@@ -1,0 +1,44 @@
+# Flutter / Dart
+.dart_tool/
+.build/
+.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+
+# IDE / OS
+*.iml
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# iOS / macOS (CocoaPods & ephemeral)
+ios/Pods/
+ios/Runner.xcworkspace/
+macos/Pods/
+macos/Flutter/ephemeral/
+
+# Environment & secrets
+.env
+.env.*
+*.key
+*.pem
+secrets.json
+
+# Firebase
+firebase_options.dart
+google-services.json
+GoogleService-Info.plist
+
+# Supabase / backend
+supabase/.temp/
+supabase/config.toml
+
+# Logs
+logs/
+
+# Cursor / AI tools
+.cursor/
+.ai/
