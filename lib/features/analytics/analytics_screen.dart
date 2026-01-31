@@ -6,8 +6,6 @@ import '../../core/services/category_providers.dart';
 import 'presentation/analytics_provider.dart';
 import 'presentation/widgets/analytics_chart.dart';
 import 'presentation/widgets/category_analytics_card.dart';
-import '../common/back_fab.dart';
-import '../common/bottom_nav_bar.dart';
 
 class AnalyticsScreen extends ConsumerWidget {
   const AnalyticsScreen({super.key});
@@ -15,7 +13,7 @@ class AnalyticsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(analyticsProvider);
-    final categories = ref.watch(categoriesProvider);
+    final trackers = ref.watch(trackersProvider);
     final range = ref.watch(analyticsRangeProvider);
     final scale = ref.watch(chartScaleProvider);
 
@@ -68,12 +66,12 @@ class AnalyticsScreen extends ConsumerWidget {
                   const SizedBox(height: 10),
                   AnalyticsStackedChartWithLabels(
                     series: state.stackedSeries,
-                    colors: categories.isEmpty
+                    colors: trackers.isEmpty
                         ? [scheme.primary]
-                        : categories.map((c) => _parseColor(c.colorHex)).toList(),
+                        : trackers.map((c) => _parseColor(c.colorHex)).toList(),
                     gridColor: scheme.outlineVariant.withOpacity(0.35),
                     maxY: state.stackedMaxY,
-                    categoryTitles: categories.map((c) => c.title).toList(),
+                    categoryTitles: trackers.map((c) => c.title).toList(),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -101,9 +99,9 @@ class AnalyticsScreen extends ConsumerWidget {
 
           const SizedBox(height: 14),
 
-          _sectionTitle('By Category'),
+          _sectionTitle('By Tracker'),
           const SizedBox(height: 8),
-          ...categories.map((category) {
+          ...trackers.map((category) {
             final catState = ref.watch(categoryAnalyticsProvider(category.id));
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -128,7 +126,7 @@ class AnalyticsScreen extends ConsumerWidget {
           _sectionTitle('Consistency'),
           const SizedBox(height: 8),
           Row(
-            children: _builtInSummaryCards(categories, state, range),
+            children: _builtInSummaryCards(trackers, state, range),
           ),
 
           const SizedBox(height: 14),
@@ -205,10 +203,10 @@ class AnalyticsScreen extends ConsumerWidget {
           ),
 
           const SizedBox(height: 18),
-          if (categories.isNotEmpty) ...[
+          if (trackers.isNotEmpty) ...[
             _sectionTitle('Plans (overview)'),
             const SizedBox(height: 8),
-            _plansOverview(context, categories),
+            _plansOverview(context, trackers),
             const SizedBox(height: 18),
           ],
           _sectionTitle('Recent (last 10)'),
@@ -224,9 +222,6 @@ class AnalyticsScreen extends ConsumerWidget {
           }),
         ],
       ),
-      bottomNavigationBar: const AppBottomNavBar(),
-      floatingActionButton: const AppBackFab(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
     );
   }
 

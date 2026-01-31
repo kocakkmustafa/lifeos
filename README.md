@@ -87,3 +87,21 @@ create policy "user_entries_update" on user_entries
 - Then pushes local changes (updated_at > lastSync).
 - Deletes are soft: `is_deleted = true`.
 - Conflict rule: newer `updated_at` wins; tie-breaker = higher `device_id`.
+
+## MVP Gate Tests
+
+Run unit/widget tests:
+```
+flutter test
+```
+
+Run integration tests (E2E mode):
+```
+flutter test integration_test/ --dart-define=E2E=true
+```
+
+Run app in E2E mode and open debug MVP gate:
+```
+flutter run --dart-define=E2E=true
+```
+Then open `/debug/mvp-gate` from Settings (Debug section).

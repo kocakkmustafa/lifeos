@@ -29,7 +29,7 @@ class DashboardScreen extends ConsumerWidget {
           _nav(context, 'Workouts', '/workouts'),
           _nav(context, 'Nutrition', '/nutrition'),
           _nav(context, 'Finance', '/finance'),
-          _nav(context, 'Categories', '/categories'),
+          _nav(context, 'Trackers', '/trackers'),
           _nav(context, 'Settings', '/settings'),
         ],
       ),

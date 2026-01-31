@@ -8,8 +8,6 @@ import '../../core/services/category_providers.dart';
 import '../../core/storage/hive_service.dart';
 import '../../core/utils/date_keys.dart';
 import '../dashboard/presentation/dashboard_metrics_provider.dart';
-import '../common/back_fab.dart';
-import '../common/bottom_nav_bar.dart';
 
 class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
@@ -114,8 +112,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ...filtered.map((category) {
             final list = entriesByCategory[category.id] ?? const [];
             final value = list.isEmpty ? 0.0 : list.last.value;
-            if (category.valueType == CategoryValueType.numeric) {
+            if (category.valueType == CategoryValueType.numeric ||
+                category.valueType == CategoryValueType.scale) {
               return Card(
+                key: ValueKey(category.id),
                 child: ListTile(
                   title: Text(category.title),
                   subtitle: Text(
@@ -124,11 +124,27 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                         : '$value ${category.unit} • ${list.length} entries',
                   ),
                   trailing: const Icon(Icons.add),
-                  onTap: () => _openNumericDialog(context, category, value),
+                  onTap: () => category.valueType == CategoryValueType.scale
+                      ? _openScaleDialog(context, category, value)
+                      : _openNumericDialog(context, category, value),
+                ),
+              );
+            }
+            if (category.valueType == CategoryValueType.text) {
+              return Card(
+                key: ValueKey(category.id),
+                child: ListTile(
+                  title: Text(category.title),
+                  subtitle: Text(
+                    list.isEmpty ? 'No entries yet' : '${list.length} entries',
+                  ),
+                  trailing: const Icon(Icons.add),
+                  onTap: () => _openTextDialog(context, category),
                 ),
               );
             }
             return _toggle(
+              key: ValueKey(category.id),
               title: category.title,
               value: list.isNotEmpty,
               onChanged: (v) async {
@@ -183,9 +199,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: const AppBottomNavBar(),
-      floatingActionButton: const AppBackFab(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
     );
   }
 
@@ -204,11 +217,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 
   Widget _toggle({
+    Key? key,
     required String title,
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
     return Card(
+      key: key,
       child: SwitchListTile(
         title: Text(title),
         value: value,
@@ -230,7 +245,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         title: Text(category.title),
         content: TextField(
           controller: controller,
-          keyboardType: TextInputType.number,
+          keyboardType: const TextInputType.numberWithOptions(
+            signed: true,
+            decimal: true,
+          ),
           decoration: InputDecoration(labelText: 'Value (${category.unit})'),
         ),
         actions: [
@@ -246,12 +264,98 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       ),
     );
     if (saved != true) return;
-    final value = double.tryParse(controller.text.trim()) ?? 0.0;
+    final value = _parseNumber(controller.text);
     await CategoryEntryWriter.addEntry(
       categoryId: category.id,
       date: _selectedDate,
       value: value,
       source: 'manual',
+    );
+    ref.read(appRefreshProvider.notifier).bump();
+  }
+
+  Future<void> _openScaleDialog(
+    BuildContext context,
+    Category category,
+    double currentValue,
+  ) async {
+    double scaleValue = currentValue == 0 ? (category.scaleMin ?? 0) : currentValue;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(category.title),
+        content: StatefulBuilder(
+          builder: (context, setState) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Slider(
+                value: scaleValue,
+                min: category.scaleMin ?? 0,
+                max: category.scaleMax ?? 10,
+                divisions: 20,
+                label: scaleValue.toStringAsFixed(1),
+                onChanged: (v) => setState(() => scaleValue = v),
+              ),
+              Text('Value: ${scaleValue.toStringAsFixed(1)} ${category.unit}'),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (saved != true) return;
+    await TrackerEntryWriter.addEntry(
+      trackerId: category.id,
+      occurredAt: _selectedDate,
+      valueNum: scaleValue,
+      note: null,
+      meta: const {'source': 'manual'},
+    );
+    ref.read(appRefreshProvider.notifier).bump();
+  }
+
+  Future<void> _openTextDialog(
+    BuildContext context,
+    Category category,
+  ) async {
+    final controller = TextEditingController();
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(category.title),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.text,
+          decoration: const InputDecoration(labelText: 'Text'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (saved != true) return;
+    await TrackerEntryWriter.addEntry(
+      trackerId: category.id,
+      occurredAt: _selectedDate,
+      valueText: controller.text.trim(),
+      note: null,
+      meta: const {'source': 'manual'},
     );
     ref.read(appRefreshProvider.notifier).bump();
   }
@@ -274,6 +378,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _noteController.text = note ?? '';
   }
 
+  double _parseNumber(String input) {
+    final normalized = input.trim().replaceAll(',', '.');
+    return double.tryParse(normalized) ?? 0.0;
+  }
+
   Widget _sectionTitle(String text) {
     return Text(
       text,
@@ -290,11 +399,18 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       final list = entriesByCategory[category.id] ?? const [];
       if (list.isEmpty) continue;
       double total = 0.0;
-      for (final e in list) {
-        total += e.value;
+      if (category.valueType == CategoryValueType.boolean) {
+        total = list.where((e) => e.valueBool == true || e.value > 0).length.toDouble();
+      } else if (category.valueType == CategoryValueType.text) {
+        total = list.where((e) => (e.valueText ?? '').isNotEmpty).length.toDouble();
+      } else {
+        for (final e in list) {
+          total += e.valueNum ?? e.value;
+        }
       }
-      final valueText = category.valueType == CategoryValueType.boolean
-          ? '${list.length} entries'
+      final valueText = category.valueType == CategoryValueType.boolean ||
+              category.valueType == CategoryValueType.text
+          ? '${total.toInt()} entries'
           : '${total.toStringAsFixed(2)} ${category.unit} • ${list.length} entries';
       items.add(Card(
         child: ListTile(

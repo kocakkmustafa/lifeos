@@ -6,8 +6,6 @@ import '../../core/services/app_refresh.dart';
 import '../../core/services/category_providers.dart';
 import '../../core/utils/date_keys.dart';
 import '../../core/domain/category_models.dart';
-import '../common/back_fab.dart';
-import '../common/bottom_nav_bar.dart';
 
 class LogEditScreen extends ConsumerWidget {
   const LogEditScreen({super.key, required this.dateKey});
@@ -40,9 +38,6 @@ class LogEditScreen extends ConsumerWidget {
           if (context.mounted) context.pop();
         },
       ),
-      bottomNavigationBar: const AppBottomNavBar(),
-      floatingActionButton: const AppBackFab(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
     );
   }
 }
@@ -128,21 +123,39 @@ class _EditFormState extends ConsumerState<_EditForm> {
         ),
         const SizedBox(height: 12),
         ...filtered.map((category) {
-          if (category.valueType == CategoryValueType.numeric) {
+          if (category.valueType == CategoryValueType.numeric ||
+              category.valueType == CategoryValueType.scale) {
             final list = widget.entriesByCategory[category.id] ?? const [];
             final value = list.isEmpty ? 0.0 : list.last.value;
             return Card(
+              key: ValueKey(category.id),
               child: ListTile(
                 title: Text(category.title),
                 subtitle: Text(list.isEmpty
                     ? 'No value yet'
                     : '$value ${category.unit} • ${list.length} entries'),
                 trailing: const Icon(Icons.add),
-                onTap: () => _openNumericDialog(category, value),
+                onTap: () => category.valueType == CategoryValueType.scale
+                    ? _openScaleDialog(category, value)
+                    : _openNumericDialog(category, value),
+              ),
+            );
+          }
+          if (category.valueType == CategoryValueType.text) {
+            final list = widget.entriesByCategory[category.id] ?? const [];
+            return Card(
+              key: ValueKey(category.id),
+              child: ListTile(
+                title: Text(category.title),
+                subtitle: Text(
+                    list.isEmpty ? 'No entries yet' : '${list.length} entries'),
+                trailing: const Icon(Icons.add),
+                onTap: () => _openTextDialog(category),
               ),
             );
           }
           return _toggle(
+            key: ValueKey(category.id),
             title: category.title,
             value: _values[category.id] ?? false,
             onChanged: (v) => setState(() => _values[category.id] = v),
@@ -152,7 +165,11 @@ class _EditFormState extends ConsumerState<_EditForm> {
         FilledButton(
           onPressed: () async {
             for (final category in widget.categories) {
-              if (category.valueType == CategoryValueType.numeric) continue;
+              if (category.valueType == CategoryValueType.numeric ||
+                  category.valueType == CategoryValueType.scale ||
+                  category.valueType == CategoryValueType.text) {
+                continue;
+              }
               final value = _values[category.id] ?? false;
               if (value) {
                 await CategoryEntryWriter.addEntry(
@@ -177,11 +194,13 @@ class _EditFormState extends ConsumerState<_EditForm> {
   }
 
   Widget _toggle({
+    Key? key,
     required String title,
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
     return Card(
+      key: key,
       child: SwitchListTile(
         title: Text(title),
         value: value,
@@ -199,7 +218,10 @@ class _EditFormState extends ConsumerState<_EditForm> {
         title: Text(category.title),
         content: TextField(
           controller: controller,
-          keyboardType: TextInputType.number,
+          keyboardType: const TextInputType.numberWithOptions(
+            signed: true,
+            decimal: true,
+          ),
           decoration: InputDecoration(labelText: 'Value (${category.unit})'),
         ),
         actions: [
@@ -215,7 +237,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
       ),
     );
     if (saved != true) return;
-    final value = double.tryParse(controller.text.trim()) ?? 0.0;
+    final value = _parseNumber(controller.text);
     await CategoryEntryWriter.addEntry(
       categoryId: category.id,
       date: dateFromKey(widget.dateKey),
@@ -223,6 +245,90 @@ class _EditFormState extends ConsumerState<_EditForm> {
       source: 'manual',
     );
     ref.read(appRefreshProvider.notifier).bump();
+  }
+
+  Future<void> _openScaleDialog(Category category, double currentValue) async {
+    double scaleValue = currentValue == 0 ? (category.scaleMin ?? 0) : currentValue;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(category.title),
+        content: StatefulBuilder(
+          builder: (context, setState) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Slider(
+                value: scaleValue,
+                min: category.scaleMin ?? 0,
+                max: category.scaleMax ?? 10,
+                divisions: 20,
+                label: scaleValue.toStringAsFixed(1),
+                onChanged: (v) => setState(() => scaleValue = v),
+              ),
+              Text('Value: ${scaleValue.toStringAsFixed(1)} ${category.unit}'),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (saved != true) return;
+    await TrackerEntryWriter.addEntry(
+      trackerId: category.id,
+      occurredAt: dateFromKey(widget.dateKey),
+      valueNum: scaleValue,
+      note: null,
+      meta: const {'source': 'manual'},
+    );
+    ref.read(appRefreshProvider.notifier).bump();
+  }
+
+  Future<void> _openTextDialog(Category category) async {
+    final controller = TextEditingController();
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(category.title),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.text,
+          decoration: const InputDecoration(labelText: 'Text'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (saved != true) return;
+    await TrackerEntryWriter.addEntry(
+      trackerId: category.id,
+      occurredAt: dateFromKey(widget.dateKey),
+      valueText: controller.text.trim(),
+      note: null,
+      meta: const {'source': 'manual'},
+    );
+    ref.read(appRefreshProvider.notifier).bump();
+  }
+
+  double _parseNumber(String input) {
+    final normalized = input.trim().replaceAll(',', '.');
+    return double.tryParse(normalized) ?? 0.0;
   }
 }
 

@@ -50,8 +50,8 @@ class CategoriesScreen extends ConsumerWidget {
                 ),
                 title: Text(category.title),
                 subtitle: Text(
-                  '${category.valueType == CategoryValueType.boolean ? 'Boolean' : 'Numeric'}'
-                  ' • Unit: ${category.unit}'
+                  '${_typeLabel(category.valueType)}'
+                  '${category.unit.isNotEmpty ? ' • Unit: ${category.unit}' : ''}'
                   '${category.isActive ? '' : ' • Inactive'}',
                 ),
                 trailing: isBuiltIn
@@ -78,6 +78,8 @@ class CategoriesScreen extends ConsumerWidget {
   Future<void> _openCreate(BuildContext context, WidgetRef ref) async {
     final titleController = TextEditingController();
     final unitController = TextEditingController();
+    final scaleMinController = TextEditingController();
+    final scaleMaxController = TextEditingController();
     String selectedColor = _colorOptions.first.hex;
     _IconOption selectedIcon = _iconOptions.first;
     CategoryValueType selectedType = CategoryValueType.boolean;
@@ -106,6 +108,14 @@ class CategoriesScreen extends ConsumerWidget {
                       value: CategoryValueType.numeric,
                       child: Text('Numeric (kg, min, ₺, count)'),
                     ),
+                    DropdownMenuItem(
+                      value: CategoryValueType.text,
+                      child: Text('Text'),
+                    ),
+                    DropdownMenuItem(
+                      value: CategoryValueType.scale,
+                      child: Text('Scale (1-10, 0-5)'),
+                    ),
                   ],
                   onChanged: (value) {
                     if (value == null) return;
@@ -116,6 +126,18 @@ class CategoriesScreen extends ConsumerWidget {
                   controller: unitController,
                   decoration: const InputDecoration(labelText: 'Unit'),
                 ),
+                if (selectedType == CategoryValueType.scale) ...[
+                  TextField(
+                    controller: scaleMinController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Scale min'),
+                  ),
+                  TextField(
+                    controller: scaleMaxController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Scale max'),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   value: selectedColor,
@@ -186,7 +208,15 @@ class CategoriesScreen extends ConsumerWidget {
         ? 'count'
         : unitText;
     if (selectedType == CategoryValueType.numeric && unit.isEmpty) return;
+    if (selectedType == CategoryValueType.scale &&
+        (scaleMinController.text.trim().isEmpty ||
+            scaleMaxController.text.trim().isEmpty)) {
+      return;
+    }
+    final scaleMin = double.tryParse(scaleMinController.text.trim());
+    final scaleMax = double.tryParse(scaleMaxController.text.trim());
 
+    final orderIndex = ref.read(allCategoriesProvider).length;
     final id = await CategoryWriter.createCategory(
       title: title,
       unit: unit,
@@ -194,9 +224,26 @@ class CategoriesScreen extends ConsumerWidget {
       iconCodePoint: selectedIcon.icon.codePoint,
       iconFontFamily: 'MaterialIcons',
       valueType: selectedType,
+      orderIndex: orderIndex,
+      scaleMin: scaleMin,
+      scaleMax: scaleMax,
     );
     ref.read(appRefreshProvider.notifier).bump();
     if (context.mounted) context.push('/categories/$id');
+  }
+
+  String _typeLabel(CategoryValueType type) {
+    switch (type) {
+      case CategoryValueType.boolean:
+        return 'Boolean';
+      case CategoryValueType.text:
+        return 'Text';
+      case CategoryValueType.scale:
+        return 'Scale';
+      case CategoryValueType.numeric:
+      default:
+        return 'Numeric';
+    }
   }
 }
 

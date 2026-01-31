@@ -3,73 +3,424 @@ import 'package:uuid/uuid.dart';
 
 import '../domain/category_models.dart';
 import '../storage/hive_service.dart';
+import 'supabase_dtos.dart';
+import 'supabase_service.dart';
 import 'sync_service.dart';
 import '../utils/date_keys.dart';
 import 'app_refresh.dart';
 
-final categoriesProvider = Provider<List<Category>>((ref) {
+final trackersProvider = Provider<List<Tracker>>((ref) {
   ref.watch(appRefreshProvider);
-  final raw = HiveService.readCategories();
+  final raw = HiveService.readTrackers();
   final items = raw
-      .map(Category.fromMap)
-      .where((c) => c.isActive && !c.isDeleted)
+      .map(Tracker.fromMap)
+      .where((t) => !t.isArchived)
       .toList();
-  items.sort((a, b) => a.title.compareTo(b.title));
+  items.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
   return items;
 });
 
-final allCategoriesProvider = Provider<List<Category>>((ref) {
+final allTrackersProvider = Provider<List<Tracker>>((ref) {
   ref.watch(appRefreshProvider);
-  final raw = HiveService.readCategories();
-  final items = raw.map(Category.fromMap).where((c) => !c.isDeleted).toList();
-  items.sort((a, b) => a.title.compareTo(b.title));
+  final raw = HiveService.readTrackers();
+  final items = raw.map(Tracker.fromMap).toList();
+  items.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
   return items;
 });
 
-final categoryByIdProvider = Provider.family<Category?, String>((ref, id) {
+final trackerByIdProvider = Provider.family<Tracker?, String>((ref, id) {
   ref.watch(appRefreshProvider);
-  final raw = HiveService.readCategory(id);
-  return raw == null ? null : Category.fromMap(raw);
+  final raw = HiveService.readTracker(id);
+  return raw == null ? null : Tracker.fromMap(raw);
 });
 
 final builtInCategoryMapProvider = Provider<Map<String, String>>((ref) {
   ref.watch(appRefreshProvider);
-  final meta = HiveService.readAppMeta() ?? {};
-  final raw = meta['builtInCategoryMap'];
-  if (raw is Map) {
-    return raw.map((key, value) => MapEntry(key.toString(), value.toString()));
-  }
   return {};
 });
 
-final categoryEntriesProvider = Provider<List<CategoryEntry>>((ref) {
+final trackerEntriesProvider = Provider<List<TrackerEntry>>((ref) {
   ref.watch(appRefreshProvider);
-  final raw = HiveService.readCategoryEntries();
-  return raw.map(CategoryEntry.fromMap).where((e) => !e.isDeleted).toList();
+  final raw = HiveService.readTrackerEntries();
+  return raw.map(TrackerEntry.fromMap).where((e) => !e.isDeleted).toList();
 });
 
-final categoryPlansProvider = Provider<List<CategoryPlan>>((ref) {
+final trackerPlansProvider = Provider<List<TrackerPlan>>((ref) {
   ref.watch(appRefreshProvider);
-  final raw = HiveService.readCategoryPlans();
-  return raw.map(CategoryPlan.fromMap).toList();
+  final raw = HiveService.readTrackerPlans();
+  return raw.map(TrackerPlan.fromMap).toList();
 });
+
+final trackerEntriesByDateProvider =
+    Provider.family<List<TrackerEntry>, DateTime>((ref, date) {
+  final all = ref.watch(trackerEntriesProvider);
+  final key = DateTime(date.year, date.month, date.day);
+  return all.where((e) => e.entryDate == key).toList();
+});
+
+final trackerEntriesByDateAndTrackerProvider = Provider.family<
+    List<TrackerEntry>, ({DateTime date, String trackerId})>((ref, key) {
+  final entries = ref.watch(trackerEntriesByDateProvider(key.date));
+  return entries.where((e) => e.trackerId == key.trackerId).toList();
+});
+
+final categoriesProvider = trackersProvider;
+final allCategoriesProvider = allTrackersProvider;
+final categoryByIdProvider = trackerByIdProvider;
+final categoryEntriesProvider = trackerEntriesProvider;
+final categoryPlansProvider = trackerPlansProvider;
 
 final categoryEntriesByDateProvider =
-    Provider.family<List<CategoryEntry>, String>((ref, dateKey) {
-  final all = ref.watch(categoryEntriesProvider);
-  return all.where((e) => e.dateKey == dateKey).toList();
+    Provider.family<List<TrackerEntry>, String>((ref, dateKey) {
+  final all = ref.watch(trackerEntriesProvider);
+  final date = dateFromKey(dateKey);
+  final key = DateTime(date.year, date.month, date.day);
+  return all.where((e) => e.entryDate == key).toList();
 });
 
-final categoryEntriesByDateAndCategoryProvider =
-    Provider.family<List<CategoryEntry>, ({String dateKey, String categoryId})>(
-        (ref, key) {
+final categoryEntriesByDateAndCategoryProvider = Provider.family<
+    List<TrackerEntry>, ({String dateKey, String categoryId})>((ref, key) {
   final entries = ref.watch(categoryEntriesByDateProvider(key.dateKey));
-  return entries.where((e) => e.categoryId == key.categoryId).toList();
+  return entries.where((e) => e.trackerId == key.categoryId).toList();
 });
 
-class CategoryEntryWriter {
+class TrackerEntryWriter {
   static const _uuid = Uuid();
 
+  static Future<void> addEntry({
+    required String trackerId,
+    required DateTime occurredAt,
+    double? valueNum,
+    bool? valueBool,
+    String? valueText,
+    String? note,
+    Map<String, dynamic>? meta,
+  }) async {
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    final entryDate = DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final entry = TrackerEntry(
+      id: _uuid.v4(),
+      trackerId: trackerId,
+      occurredAt: occurredAt,
+      entryDate: entryDate,
+      valueNum: valueNum,
+      valueBool: valueBool,
+      valueText: valueText,
+      note: note,
+      meta: meta,
+      createdAtEpochMs: now,
+      updatedAtEpochMs: now,
+      deviceId: deviceId,
+      isDeleted: false,
+    );
+    await HiveService.writeTrackerEntry(entry.id, entry.toMap());
+    await _tryPushEntry(entry);
+  }
+
+  static Future<void> updateEntry({
+    required String id,
+    required String trackerId,
+    required DateTime occurredAt,
+    double? valueNum,
+    bool? valueBool,
+    String? valueText,
+    String? note,
+    Map<String, dynamic>? meta,
+    int? createdAtEpochMs,
+  }) async {
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    final entryDate = DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
+    final updated = TrackerEntry(
+      id: id,
+      trackerId: trackerId,
+      occurredAt: occurredAt,
+      entryDate: entryDate,
+      valueNum: valueNum,
+      valueBool: valueBool,
+      valueText: valueText,
+      note: note,
+      meta: meta,
+      createdAtEpochMs: createdAtEpochMs ?? DateTime.now().millisecondsSinceEpoch,
+      updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
+      deviceId: deviceId,
+      isDeleted: false,
+    );
+    await HiveService.writeTrackerEntry(id, updated.toMap());
+    await _tryPushEntry(updated);
+  }
+
+  static Future<void> deleteEntry(String id) async {
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    final raw = HiveService.readEntry(id);
+    if (raw == null) return;
+    final entry = TrackerEntry.fromMap(raw);
+    final updated = TrackerEntry(
+      id: entry.id,
+      trackerId: entry.trackerId,
+      occurredAt: entry.occurredAt,
+      entryDate: entry.entryDate,
+      valueNum: entry.valueNum,
+      valueBool: entry.valueBool,
+      valueText: entry.valueText,
+      note: entry.note,
+      meta: entry.meta,
+      createdAtEpochMs: entry.createdAtEpochMs,
+      updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
+      deviceId: deviceId,
+      isDeleted: true,
+    );
+    await HiveService.writeTrackerEntry(entry.id, updated.toMap());
+    await _tryDeleteEntry(entry.id);
+  }
+
+  static Future<void> _tryPushEntry(TrackerEntry entry) async {
+    if (!SyncService.isEnabled ||
+        SupabaseService.client.auth.currentUser == null) {
+      SyncService.scheduleSync();
+      return;
+    }
+    final userId = SupabaseService.client.auth.currentUser!.id;
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    final row = TrackerEntryDto.toRow(
+      userId: userId,
+      deviceId: deviceId,
+      local: entry,
+    );
+    await SupabaseService.client
+        .from('tracker_entries')
+        .upsert(row, onConflict: 'id');
+    await SyncService.markSyncedNow();
+  }
+
+  static Future<void> _tryDeleteEntry(String id) async {
+    if (!SyncService.isEnabled ||
+        SupabaseService.client.auth.currentUser == null) {
+      SyncService.scheduleSync();
+      return;
+    }
+    await SupabaseService.client.from('tracker_entries').delete().eq('id', id);
+    await SyncService.markSyncedNow();
+  }
+}
+
+class TrackerWriter {
+  static const _uuid = Uuid();
+
+  static Future<String> createTracker({
+    required String title,
+    String icon = 'category',
+    String colorHex = '#5B8DEF',
+    TrackerValueType valueType = TrackerValueType.numeric,
+    String unit = '',
+    double? scaleMin,
+    double? scaleMax,
+    int sortOrder = 0,
+  }) async {
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final id = _uuid.v4();
+    final tracker = Tracker(
+      id: id,
+      title: title.trim(),
+      icon: icon,
+      colorHex: colorHex,
+      sortOrder: sortOrder,
+      isArchived: false,
+      valueType: valueType,
+      unit: unit.trim(),
+      scaleMin: scaleMin,
+      scaleMax: scaleMax,
+      deviceId: deviceId,
+      createdAtEpochMs: now,
+      updatedAtEpochMs: now,
+    );
+    await HiveService.writeTracker(id, tracker.toMap());
+    await _tryPushTracker(tracker);
+    return id;
+  }
+
+  static Future<void> updateTracker({
+    required String id,
+    required String title,
+    String? icon,
+    String? colorHex,
+    TrackerValueType? valueType,
+    String? unit,
+    double? scaleMin,
+    double? scaleMax,
+    bool? isArchived,
+    int? sortOrder,
+  }) async {
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    final existingRaw = HiveService.readTracker(id);
+    if (existingRaw == null) return;
+    final existing = Tracker.fromMap(existingRaw);
+    final updated = Tracker(
+      id: existing.id,
+      title: title.trim(),
+      icon: icon ?? existing.icon,
+      colorHex: colorHex ?? existing.colorHex,
+      sortOrder: sortOrder ?? existing.sortOrder,
+      isArchived: isArchived ?? existing.isArchived,
+      valueType: valueType ?? existing.valueType,
+      unit: unit?.trim() ?? existing.unit,
+      scaleMin: scaleMin ?? existing.scaleMin,
+      scaleMax: scaleMax ?? existing.scaleMax,
+      deviceId: deviceId,
+      createdAtEpochMs: existing.createdAtEpochMs,
+      updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
+    );
+    await HiveService.writeTracker(id, updated.toMap());
+    await _tryPushTracker(updated);
+  }
+
+  static Future<void> archiveTracker(String id) async {
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    final existingRaw = HiveService.readTracker(id);
+    if (existingRaw == null) return;
+    final existing = Tracker.fromMap(existingRaw);
+    final entries = HiveService.readTrackerEntries()
+        .map(TrackerEntry.fromMap)
+        .where((e) => e.trackerId == id && !e.isDeleted)
+        .toList();
+    for (final entry in entries) {
+      final updatedEntry = TrackerEntry(
+        id: entry.id,
+        trackerId: entry.trackerId,
+        occurredAt: entry.occurredAt,
+        entryDate: entry.entryDate,
+        valueNum: entry.valueNum,
+        valueBool: entry.valueBool,
+        valueText: entry.valueText,
+        note: entry.note,
+        meta: entry.meta,
+        createdAtEpochMs: entry.createdAtEpochMs,
+        updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
+        deviceId: deviceId,
+        isDeleted: true,
+      );
+      await HiveService.writeTrackerEntry(entry.id, updatedEntry.toMap());
+      await TrackerEntryWriter.deleteEntry(entry.id);
+    }
+    final updated = Tracker(
+      id: existing.id,
+      title: existing.title,
+      icon: existing.icon,
+      colorHex: existing.colorHex,
+      sortOrder: existing.sortOrder,
+      isArchived: true,
+      valueType: existing.valueType,
+      unit: existing.unit,
+      scaleMin: existing.scaleMin,
+      scaleMax: existing.scaleMax,
+      deviceId: deviceId,
+      createdAtEpochMs: existing.createdAtEpochMs,
+      updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
+    );
+    await HiveService.writeTracker(id, updated.toMap());
+    await _tryPushTracker(updated);
+  }
+
+  static Future<void> _tryPushTracker(Tracker tracker) async {
+    if (!SyncService.isEnabled ||
+        SupabaseService.client.auth.currentUser == null) {
+      SyncService.scheduleSync();
+      return;
+    }
+    final userId = SupabaseService.client.auth.currentUser!.id;
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    final row = TrackerDto.toRow(
+      userId: userId,
+      deviceId: deviceId,
+      local: tracker,
+    );
+    await SupabaseService.client.from('trackers').upsert(row, onConflict: 'id');
+    await SyncService.markSyncedNow();
+  }
+
+  static Future<void> setTrackerArchived(String id, bool archived) async {
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    final existingRaw = HiveService.readTracker(id);
+    if (existingRaw == null) return;
+    final existing = Tracker.fromMap(existingRaw);
+    final updated = Tracker(
+      id: existing.id,
+      title: existing.title,
+      icon: existing.icon,
+      colorHex: existing.colorHex,
+      sortOrder: existing.sortOrder,
+      isArchived: archived,
+      valueType: existing.valueType,
+      unit: existing.unit,
+      scaleMin: existing.scaleMin,
+      scaleMax: existing.scaleMax,
+      deviceId: deviceId,
+      createdAtEpochMs: existing.createdAtEpochMs,
+      updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
+    );
+    await HiveService.writeTracker(id, updated.toMap());
+    await _tryPushTracker(updated);
+  }
+}
+
+class TrackerPlanWriter {
+  static const _uuid = Uuid();
+
+  static Future<void> upsertPlan({
+    String? id,
+    required String trackerId,
+    required PlanCadence cadence,
+    required String title,
+    String? body,
+  }) async {
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (id != null) {
+      final existingRaw = HiveService.readTrackerPlans()
+          .map(TrackerPlan.fromMap)
+          .where((p) => p.id == id)
+          .toList();
+      final createdAt = existingRaw.isEmpty
+          ? now
+          : existingRaw.first.createdAtEpochMs;
+      final updated = TrackerPlan(
+        id: id,
+        trackerId: trackerId,
+        cadence: cadence,
+        title: title.trim(),
+        body: body?.trim().isEmpty ?? true ? null : body?.trim(),
+        deviceId: deviceId,
+        createdAtEpochMs: createdAt,
+        updatedAtEpochMs: now,
+      );
+      await HiveService.writeTrackerPlan(id, updated.toMap());
+      SyncService.scheduleSync();
+      return;
+    }
+
+    final newId = _uuid.v4();
+    final plan = TrackerPlan(
+      id: newId,
+      trackerId: trackerId,
+      cadence: cadence,
+      title: title.trim(),
+      body: body?.trim().isEmpty ?? true ? null : body?.trim(),
+      deviceId: deviceId,
+      createdAtEpochMs: now,
+      updatedAtEpochMs: now,
+    );
+    await HiveService.writeTrackerPlan(newId, plan.toMap());
+    SyncService.scheduleSync();
+  }
+
+  static Future<void> deletePlan(String id) async {
+    await HiveService.deleteTrackerPlan(id);
+    SyncService.scheduleSync();
+  }
+}
+
+class CategoryEntryWriter {
   static Future<void> addEntry({
     required String categoryId,
     required DateTime date,
@@ -77,26 +428,15 @@ class CategoryEntryWriter {
     String? note,
     String? source,
   }) async {
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final dateKey = dateKeyFromDate(date);
-    final dateEpochMs =
-        DateTime(date.year, date.month, date.day).millisecondsSinceEpoch;
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final entry = CategoryEntry(
-      id: _uuid.v4(),
-      categoryId: categoryId,
-      dateKey: dateKey,
-      dateEpochMs: dateEpochMs,
-      value: value,
+    await TrackerEntryWriter.addEntry(
+      trackerId: categoryId,
+      occurredAt: date,
+      valueNum: value,
+      valueBool: null,
+      valueText: null,
       note: note,
-      source: source,
-      createdAtEpochMs: now,
-      updatedAtEpochMs: now,
-      deviceId: deviceId,
-      isDeleted: false,
+      meta: source == null ? null : {'source': source},
     );
-    await HiveService.writeCategoryEntry(entry.id, entry.toMap());
-    SyncService.scheduleSync();
   }
 
   static Future<void> updateEntry({
@@ -108,59 +448,35 @@ class CategoryEntryWriter {
     String? source,
     int? createdAtEpochMs,
   }) async {
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final dateKey = dateKeyFromDate(date);
-    final dateEpochMs =
-        DateTime(date.year, date.month, date.day).millisecondsSinceEpoch;
-    final updated = CategoryEntry(
+    await TrackerEntryWriter.updateEntry(
       id: id,
-      categoryId: categoryId,
-      dateKey: dateKey,
-      dateEpochMs: dateEpochMs,
-      value: value,
+      trackerId: categoryId,
+      occurredAt: date,
+      valueNum: value,
+      valueBool: null,
+      valueText: null,
       note: note,
-      source: source,
-      createdAtEpochMs: createdAtEpochMs ?? DateTime.now().millisecondsSinceEpoch,
-      updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
-      deviceId: deviceId,
-      isDeleted: false,
+      meta: source == null ? null : {'source': source},
+      createdAtEpochMs: createdAtEpochMs,
     );
-    await HiveService.writeCategoryEntry(id, updated.toMap());
-    SyncService.scheduleSync();
   }
 
   static Future<void> deleteEntry({
     required String categoryId,
     required String dateKey,
   }) async {
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final toDelete = HiveService.readCategoryEntries()
-        .map(CategoryEntry.fromMap)
-        .where((e) => e.categoryId == categoryId && e.dateKey == dateKey)
+    final entries = HiveService.readTrackerEntries()
+        .map(TrackerEntry.fromMap)
+        .where((e) =>
+            e.trackerId == categoryId && e.dateKey == dateKey && !e.isDeleted)
         .toList();
-    for (final entry in toDelete) {
-      final updated = CategoryEntry(
-        id: entry.id,
-        categoryId: entry.categoryId,
-        dateKey: entry.dateKey,
-        dateEpochMs: entry.dateEpochMs,
-        value: entry.value,
-        note: entry.note,
-        source: entry.source,
-        createdAtEpochMs: entry.createdAtEpochMs,
-        updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
-        deviceId: deviceId,
-        isDeleted: true,
-      );
-      await HiveService.writeCategoryEntry(entry.id, updated.toMap());
+    for (final entry in entries) {
+      await TrackerEntryWriter.deleteEntry(entry.id);
     }
-    SyncService.scheduleSync();
   }
 }
 
 class CategoryWriter {
-  static const _uuid = Uuid();
-
   static Future<String> createCategory({
     required String title,
     required String unit,
@@ -169,28 +485,19 @@ class CategoryWriter {
     String iconFontFamily = 'MaterialIcons',
     CategoryValueType valueType = CategoryValueType.boolean,
     int orderIndex = 0,
+    double? scaleMin,
+    double? scaleMax,
   }) async {
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final id = _uuid.v4();
-    final category = Category(
-      id: id,
-      title: title.trim(),
-      unit: unit.trim(),
+    return TrackerWriter.createTracker(
+      title: title,
+      unit: unit,
+      icon: iconCodePoint.toString(),
       colorHex: colorHex,
-      iconCodePoint: iconCodePoint,
-      iconFontFamily: iconFontFamily,
       valueType: valueType,
-      isActive: true,
-      isDeleted: false,
-      orderIndex: orderIndex,
-      deviceId: deviceId,
-      createdAtEpochMs: now,
-      updatedAtEpochMs: now,
+      sortOrder: orderIndex,
+      scaleMin: scaleMin,
+      scaleMax: scaleMax,
     );
-    await HiveService.writeCategory(id, category.toMap());
-    SyncService.scheduleSync();
-    return id;
   }
 
   static Future<void> updateCategory({
@@ -205,101 +512,28 @@ class CategoryWriter {
     bool? isDeleted,
     int? orderIndex,
   }) async {
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final existingRaw = HiveService.readCategory(id);
-    if (existingRaw == null) return;
-    final existing = Category.fromMap(existingRaw);
-    final updated = Category(
-      id: existing.id,
-      title: title.trim(),
-      unit: unit.trim(),
-      colorHex: colorHex ?? existing.colorHex,
-      iconCodePoint: iconCodePoint ?? existing.iconCodePoint,
-      iconFontFamily: iconFontFamily ?? existing.iconFontFamily,
-      valueType: valueType ?? existing.valueType,
-      isActive: isActive ?? existing.isActive,
-      isDeleted: isDeleted ?? existing.isDeleted,
-      orderIndex: orderIndex ?? existing.orderIndex,
-      deviceId: deviceId,
-      createdAtEpochMs: existing.createdAtEpochMs,
-      updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
+    await TrackerWriter.updateTracker(
+      id: id,
+      title: title,
+      unit: unit,
+      icon: iconCodePoint?.toString(),
+      colorHex: colorHex,
+      valueType: valueType,
+      isArchived: isDeleted == true ? true : (isActive == false ? true : null),
+      sortOrder: orderIndex,
     );
-    await HiveService.writeCategory(id, updated.toMap());
-    SyncService.scheduleSync();
   }
 
   static Future<void> deleteCategory(String id) async {
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final existingRaw = HiveService.readCategory(id);
-    if (existingRaw == null) return;
-    final existing = Category.fromMap(existingRaw);
-    final entries = HiveService.readCategoryEntries()
-        .map(CategoryEntry.fromMap)
-        .where((e) => e.categoryId == id && !e.isDeleted)
-        .toList();
-    for (final entry in entries) {
-      final updatedEntry = CategoryEntry(
-        id: entry.id,
-        categoryId: entry.categoryId,
-        dateKey: entry.dateKey,
-        dateEpochMs: entry.dateEpochMs,
-        value: entry.value,
-        note: entry.note,
-        source: entry.source,
-        createdAtEpochMs: entry.createdAtEpochMs,
-        updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
-        deviceId: deviceId,
-        isDeleted: true,
-      );
-      await HiveService.writeCategoryEntry(entry.id, updatedEntry.toMap());
-    }
-    final updated = Category(
-      id: existing.id,
-      title: existing.title,
-      unit: existing.unit,
-      colorHex: existing.colorHex,
-      iconCodePoint: existing.iconCodePoint,
-      iconFontFamily: existing.iconFontFamily,
-      valueType: existing.valueType,
-      isActive: false,
-      isDeleted: true,
-      orderIndex: existing.orderIndex,
-      deviceId: deviceId,
-      createdAtEpochMs: existing.createdAtEpochMs,
-      updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
-    );
-    await HiveService.writeCategory(id, updated.toMap());
-    SyncService.scheduleSync();
+    await TrackerWriter.archiveTracker(id);
   }
 
   static Future<void> setCategoryActive(String id, bool active) async {
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final existingRaw = HiveService.readCategory(id);
-    if (existingRaw == null) return;
-    final existing = Category.fromMap(existingRaw);
-    final updated = Category(
-      id: existing.id,
-      title: existing.title,
-      unit: existing.unit,
-      colorHex: existing.colorHex,
-      iconCodePoint: existing.iconCodePoint,
-      iconFontFamily: existing.iconFontFamily,
-      valueType: existing.valueType,
-      isActive: active,
-      isDeleted: existing.isDeleted,
-      orderIndex: existing.orderIndex,
-      deviceId: deviceId,
-      createdAtEpochMs: existing.createdAtEpochMs,
-      updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
-    );
-    await HiveService.writeCategory(id, updated.toMap());
-    SyncService.scheduleSync();
+    await TrackerWriter.setTrackerArchived(id, !active);
   }
 }
 
 class CategoryPlanWriter {
-  static const _uuid = Uuid();
-
   static Future<void> upsertPlan({
     String? id,
     required String categoryId,
@@ -307,48 +541,16 @@ class CategoryPlanWriter {
     required String title,
     String? body,
   }) async {
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final now = DateTime.now().millisecondsSinceEpoch;
-    if (id != null) {
-      final existingRaw = HiveService.readCategoryPlans()
-          .map(CategoryPlan.fromMap)
-          .where((p) => p.id == id)
-          .toList();
-      final createdAt = existingRaw.isEmpty
-          ? now
-          : existingRaw.first.createdAtEpochMs;
-      final updated = CategoryPlan(
-        id: id,
-        categoryId: categoryId,
-        cadence: cadence,
-        title: title.trim(),
-        body: body?.trim().isEmpty ?? true ? null : body?.trim(),
-        deviceId: deviceId,
-        createdAtEpochMs: createdAt,
-        updatedAtEpochMs: now,
-      );
-      await HiveService.writeCategoryPlan(id, updated.toMap());
-    SyncService.scheduleSync();
-      return;
-    }
-
-    final newId = _uuid.v4();
-    final plan = CategoryPlan(
-      id: newId,
-      categoryId: categoryId,
+    await TrackerPlanWriter.upsertPlan(
+      id: id,
+      trackerId: categoryId,
       cadence: cadence,
-      title: title.trim(),
-      body: body?.trim().isEmpty ?? true ? null : body?.trim(),
-      deviceId: deviceId,
-      createdAtEpochMs: now,
-      updatedAtEpochMs: now,
+      title: title,
+      body: body,
     );
-    await HiveService.writeCategoryPlan(newId, plan.toMap());
-    SyncService.scheduleSync();
   }
 
   static Future<void> deletePlan(String id) async {
-    await HiveService.deleteCategoryPlan(id);
-    SyncService.scheduleSync();
+    await TrackerPlanWriter.deletePlan(id);
   }
 }

@@ -1,0 +1,162 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../config/runtime_flags.dart';
+import '../storage/hive_service.dart';
+
+class AuthUser {
+  final String id;
+  final String email;
+
+  const AuthUser({required this.id, required this.email});
+}
+
+abstract class AuthService {
+  AuthUser? get currentUser;
+  Stream<AuthUser?> get onAuthStateChange;
+
+  Future<AuthUser?> signInWithPassword({
+    required String email,
+    required String password,
+  });
+
+  Future<AuthUser?> signUp({
+    required String email,
+    required String password,
+  });
+
+  Future<void> signOut();
+}
+
+final authServiceProvider = Provider<AuthService>((ref) {
+  return kE2E ? FakeAuthService.instance : SupabaseAuthService();
+});
+
+final authUserProvider = StreamProvider<AuthUser?>((ref) {
+  return ref.watch(authServiceProvider).onAuthStateChange;
+});
+
+class SupabaseAuthService implements AuthService {
+  SupabaseAuthService();
+
+  AuthUser? _fromUser(User? user) {
+    if (user == null) return null;
+    return AuthUser(id: user.id, email: user.email ?? '');
+  }
+
+  @override
+  AuthUser? get currentUser =>
+      _fromUser(Supabase.instance.client.auth.currentUser);
+
+  @override
+  Stream<AuthUser?> get onAuthStateChange =>
+      Supabase.instance.client.auth.onAuthStateChange.map(
+        (event) => _fromUser(event.session?.user),
+      );
+
+  @override
+  Future<AuthUser?> signInWithPassword({
+    required String email,
+    required String password,
+  }) async {
+    final response = await Supabase.instance.client.auth.signInWithPassword(
+      email: email,
+      password: password,
+    );
+    return _fromUser(response.user ?? response.session?.user);
+  }
+
+  @override
+  Future<AuthUser?> signUp({
+    required String email,
+    required String password,
+  }) async {
+    final response = await Supabase.instance.client.auth.signUp(
+      email: email,
+      password: password,
+    );
+    return _fromUser(response.user ?? response.session?.user);
+  }
+
+  @override
+  Future<void> signOut() async {
+    await Supabase.instance.client.auth.signOut();
+  }
+}
+
+class FakeAuthService implements AuthService {
+  FakeAuthService._() {
+    _restore();
+  }
+
+  static final FakeAuthService instance = FakeAuthService._();
+
+  final StreamController<AuthUser?> _controller =
+      StreamController<AuthUser?>.broadcast();
+  AuthUser? _current;
+
+  @override
+  AuthUser? get currentUser => _current;
+
+  @override
+  Stream<AuthUser?> get onAuthStateChange => _controller.stream;
+
+  @override
+  Future<AuthUser?> signInWithPassword({
+    required String email,
+    required String password,
+  }) async {
+    _current = AuthUser(id: _idForEmail(email), email: email);
+    await _persist();
+    _controller.add(_current);
+    return _current;
+  }
+
+  @override
+  Future<AuthUser?> signUp({
+    required String email,
+    required String password,
+  }) async {
+    _current = AuthUser(id: _idForEmail(email), email: email);
+    await _persist();
+    _controller.add(_current);
+    return _current;
+  }
+
+  @override
+  Future<void> signOut() async {
+    _current = null;
+    await _persist();
+    _controller.add(null);
+  }
+
+  Future<void> _restore() async {
+    final meta = HiveService.readAppMeta() ?? {};
+    final raw = meta['e2eAuthUser'];
+    if (raw is Map) {
+      final id = raw['id']?.toString();
+      final email = raw['email']?.toString();
+      if (id != null && email != null) {
+        _current = AuthUser(id: id, email: email);
+      }
+    }
+  }
+
+  Future<void> _persist() async {
+    final meta = HiveService.readAppMeta() ?? {};
+    final value = _current == null
+        ? null
+        : {
+            'id': _current!.id,
+            'email': _current!.email,
+          };
+    await HiveService.writeAppMeta({
+      ...meta,
+      'e2eAuthUser': value,
+    });
+  }
+
+  String _idForEmail(String email) => 'e2e_${email.hashCode}';
+}

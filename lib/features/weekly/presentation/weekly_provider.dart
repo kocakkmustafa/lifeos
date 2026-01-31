@@ -7,10 +7,12 @@ import '../../../core/services/category_providers.dart';
 
 class WeeklyDayRow {
   final String dateKey;
+  final Map<String, double> valueByCategoryId;
   final Map<String, bool> completedByCategoryId;
 
   const WeeklyDayRow({
     required this.dateKey,
+    required this.valueByCategoryId,
     required this.completedByCategoryId,
   });
 }
@@ -77,12 +79,37 @@ final weeklySummaryProvider = Provider<WeeklySummary>((ref) {
     final dt = now.subtract(Duration(days: i));
     final key = dateKeyFromDate(dt);
     final dayEntries = entriesByDate[key] ?? const [];
-    final completed = <String, bool>{
-      for (final category in categories) category.id: false,
-    };
+    final completed = <String, bool>{};
+    final values = <String, double>{};
+    final entriesByCategory = <String, List<CategoryEntry>>{};
     for (final entry in dayEntries) {
-      if (entry.value > 0) {
-        completed[entry.categoryId] = true;
+      entriesByCategory.putIfAbsent(entry.categoryId, () => []).add(entry);
+    }
+    for (final category in categories) {
+      final list = entriesByCategory[category.id] ?? const [];
+      completed[category.id] = list.isNotEmpty;
+      switch (category.valueType) {
+        case CategoryValueType.numeric:
+          values[category.id] =
+              list.fold<double>(0.0, (sum, e) => sum + (e.valueNum ?? e.value));
+          break;
+        case CategoryValueType.scale:
+          if (list.isEmpty) {
+            values[category.id] = 0.0;
+          } else {
+            final sum =
+                list.fold<double>(0.0, (s, e) => s + (e.valueNum ?? e.value));
+            values[category.id] = sum / list.length;
+          }
+          break;
+        case CategoryValueType.boolean:
+          values[category.id] =
+              list.where((e) => e.valueBool == true || e.value > 0).length.toDouble();
+          break;
+        case CategoryValueType.text:
+          values[category.id] =
+              list.where((e) => (e.valueText ?? '').isNotEmpty).length.toDouble();
+          break;
       }
     }
 
@@ -90,7 +117,11 @@ final weeklySummaryProvider = Provider<WeeklySummary>((ref) {
       valuesByCategory[category.id]!.add(completed[category.id] ?? false);
     }
 
-    rows.add(WeeklyDayRow(dateKey: key, completedByCategoryId: completed));
+    rows.add(WeeklyDayRow(
+      dateKey: key,
+      valueByCategoryId: values,
+      completedByCategoryId: completed,
+    ));
   }
 
   final summaries = <WeeklyCategorySummary>[];

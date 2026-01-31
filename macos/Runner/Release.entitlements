@@ -4,5 +4,10 @@
 <dict>
 	<key>com.apple.security.app-sandbox</key>
 	<true/>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)Keychain Groups</string>
+		<string>$(AppIdentifierPrefix)com.lifeos</string>
+	</array>
 </dict>
 </plist>
