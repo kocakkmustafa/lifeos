@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -28,6 +29,11 @@ class HiveService {
   static Box<Map> get _dailyNotesBox => Hive.box<Map>(_dailyNotesBoxName);
   static Box<Map> get _tombstonesBox => Hive.box<Map>(_tombstonesBoxName);
   static Box<Map> get _metaBox => Hive.box<Map>(_metaBoxName);
+
+  static ValueListenable<Box> categoriesListenable() =>
+      _categoriesBox.listenable();
+
+  static ValueListenable<Box> entriesListenable() => _entriesBox.listenable();
 
   static Future<Box<Map>> openLegacyDailyBox() async {
     if (Hive.isBoxOpen(_legacyBoxName)) {

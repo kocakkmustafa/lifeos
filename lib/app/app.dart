@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/services/app_refresh.dart';
 import '../core/services/sync_service.dart';
+import '../core/storage/hive_service.dart';
 import 'router.dart';
 
 class LifeOSApp extends ConsumerStatefulWidget {
@@ -14,17 +16,26 @@ class LifeOSApp extends ConsumerStatefulWidget {
 
 class _LifeOSAppState extends ConsumerState<LifeOSApp>
     with WidgetsBindingObserver {
+  late final Listenable _hiveListenable;
+  bool _refreshScheduled = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     SyncService.setOnDataChanged(
-      () => ref.read(appRefreshProvider.notifier).bump(),
+      _scheduleRefresh,
     );
+    _hiveListenable = Listenable.merge([
+      HiveService.categoriesListenable(),
+      HiveService.entriesListenable(),
+    ]);
+    _hiveListenable.addListener(_scheduleRefresh);
   }
 
   @override
   void dispose() {
+    _hiveListenable.removeListener(_scheduleRefresh);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -34,6 +45,15 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     if (state == AppLifecycleState.resumed) {
       SyncService.syncNow();
     }
+  }
+
+  void _scheduleRefresh() {
+    if (_refreshScheduled) return;
+    _refreshScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshScheduled = false;
+      ref.read(appRefreshProvider.notifier).bump();
+    });
   }
 
   @override
