@@ -1,26 +1,48 @@
+import 'package:flutter/foundation.dart';
+
 import '../domain/category_models.dart';
 import '../storage/hive_service.dart';
 
 class MigrationRunner {
-  static const int currentVersion = 2;
+  static const int CURRENT_SCHEMA_VERSION = 2;
 
   static Future<void> run() async {
-    final meta = HiveService.readAppMeta() ?? {};
-    final version = meta['migrationVersion'] as int? ?? 0;
+    final currentVersion = HiveService.readSchemaVersion();
+    if (currentVersion >= CURRENT_SCHEMA_VERSION) return;
 
-    if (version >= currentVersion) return;
-
-    if (version < 2) {
-      await _migrationV2(meta);
+    for (var next = currentVersion + 1; next <= CURRENT_SCHEMA_VERSION; next++) {
+      try {
+        await _runMigration(next);
+        await HiveService.writeSchemaVersion(next);
+      } catch (error, stackTrace) {
+        logError(
+          tag: 'migration',
+          message: 'migration failed',
+          error: error,
+          stackTrace: stackTrace,
+          data: {
+            'from': next - 1,
+            'to': next,
+          },
+        );
+        return;
+      }
     }
   }
 
-  static Future<void> _migrationV2(Map<String, dynamic> meta) async {
+  static Future<void> _runMigration(int version) async {
+    if (version == 2) {
+      await _migrationV2();
+    }
+  }
+
+  static Future<void> _migrationV2() async {
     final trackers = HiveService.readTrackers();
     final entries = HiveService.readTrackerEntries();
     final now = DateTime.now().millisecondsSinceEpoch;
 
     for (final raw in trackers) {
+      if (_isTrackerAlreadyMigrated(raw)) continue;
       final id = raw['id']?.toString();
       if (id == null) continue;
       final tracker = Tracker(
@@ -42,6 +64,7 @@ class MigrationRunner {
     }
 
     for (final raw in entries) {
+      if (_isEntryAlreadyMigrated(raw)) continue;
       final id = raw['id']?.toString();
       if (id == null) continue;
       final dateEpochMs = raw['dateEpochMs'] as int? ?? 0;
@@ -64,11 +87,22 @@ class MigrationRunner {
       );
       await HiveService.writeTrackerEntry(id, entry.toMap());
     }
+  }
 
-    await HiveService.writeAppMeta({
-      ...meta,
-      'migrationVersion': 2,
-    });
+  static bool _isTrackerAlreadyMigrated(Map<String, dynamic> raw) {
+    return raw.containsKey('sortOrder') ||
+        raw.containsKey('isArchived') ||
+        raw.containsKey('scaleMin') ||
+        raw.containsKey('scaleMax');
+  }
+
+  static bool _isEntryAlreadyMigrated(Map<String, dynamic> raw) {
+    return raw.containsKey('trackerId') ||
+        raw.containsKey('occurredAtEpochMs') ||
+        raw.containsKey('entryDateEpochMs') ||
+        raw.containsKey('valueNum') ||
+        raw.containsKey('valueBool') ||
+        raw.containsKey('valueText');
   }
 
   static TrackerValueType _mapValueType(String? raw) {
@@ -83,4 +117,18 @@ class MigrationRunner {
         return TrackerValueType.numeric;
     }
   }
+}
+
+void logError({
+  required String tag,
+  required String message,
+  Object? error,
+  StackTrace? stackTrace,
+  Map<String, dynamic>? data,
+}) {
+  final buffer = StringBuffer('[$tag] $message');
+  if (error != null) buffer.write(' error=$error');
+  if (data != null && data.isNotEmpty) buffer.write(' data=$data');
+  if (stackTrace != null) buffer.write('\n$stackTrace');
+  debugPrint(buffer.toString());
 }

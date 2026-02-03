@@ -344,6 +344,22 @@ class HiveService {
     await _metaBox.put('meta', data);
   }
 
+  static int readSchemaVersion() {
+    final meta = readAppMeta();
+    final raw = meta?['schemaVersion'] ?? meta?['migrationVersion'];
+    if (raw is int) return raw;
+    if (raw is num) return raw.toInt();
+    return 0;
+  }
+
+  static Future<void> writeSchemaVersion(int v) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({
+      ...meta,
+      'schemaVersion': v,
+    });
+  }
+
   static Map<String, dynamic> readScopedMeta() {
     final meta = readAppMeta() ?? {};
     final scopes = (meta['scopes'] as Map?) ?? {};
