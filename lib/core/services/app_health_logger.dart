@@ -2,6 +2,8 @@ import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 
+export 'app_health_persistence.dart' show appHealthLoggerProvider, AppHealthLoggerWithPersistence;
+
 enum AppHealthLogLevel { info, warn, error }
 
 @immutable
