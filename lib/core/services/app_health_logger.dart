@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../storage/hive_service.dart';
 
 typedef LogEntry = Map<String, dynamic>;
 
@@ -17,14 +21,29 @@ abstract class AppHealthLogger {
 }
 
 final appHealthLoggerProvider = Provider<AppHealthLogger>((ref) {
-  return InMemoryAppHealthLogger();
+  final initialEntries = HiveService.getRecentLogs(200);
+  return InMemoryAppHealthLogger(
+    maxEntries: 200,
+    initialEntries: initialEntries,
+    onLogAppended: (entry) => unawaited(HiveService.appendLog(entry)),
+  );
 });
 
 class InMemoryAppHealthLogger implements AppHealthLogger {
-  InMemoryAppHealthLogger({int maxEntries = 200}) : _maxEntries = maxEntries;
+  InMemoryAppHealthLogger({
+    int maxEntries = 200,
+    List<LogEntry> initialEntries = const [],
+    void Function(LogEntry entry)? onLogAppended,
+  })  : _maxEntries = maxEntries,
+        _onLogAppended = onLogAppended {
+    if (initialEntries.isNotEmpty) {
+      _entries.addAll(initialEntries.take(_maxEntries));
+    }
+  }
 
   final int _maxEntries;
   final List<LogEntry> _entries = [];
+  final void Function(LogEntry entry)? _onLogAppended;
 
   @override
   List<LogEntry> get entries => List.unmodifiable(_entries);
@@ -89,5 +108,6 @@ class InMemoryAppHealthLogger implements AppHealthLogger {
     if (_entries.length > _maxEntries) {
       _entries.removeRange(_maxEntries, _entries.length);
     }
+    _onLogAppended?.call(entry);
   }
 }
