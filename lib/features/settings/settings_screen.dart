@@ -188,6 +188,19 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => context.push('/debug/mvp-gate'),
               ),
             ),
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                title: const Text('Trigger test error'),
+                subtitle: const Text('Debug only – verify app health logging'),
+                trailing: const Icon(Icons.warning_amber),
+                onTap: () {
+                  Future.microtask(() {
+                    throw Exception('Test error from Settings');
+                  });
+                },
+              ),
+            ),
           ],
         ],
       ),

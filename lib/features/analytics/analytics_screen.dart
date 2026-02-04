@@ -74,6 +74,20 @@ class AnalyticsScreen extends ConsumerWidget {
                     categoryTitles: trackers.map((c) => c.title).toList(),
                   ),
                   const SizedBox(height: 12),
+                  Text(
+                    'Per-category trends',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ..._categoryTrendCharts(
+                    ref: ref,
+                    categories: trackers,
+                    scheme: scheme,
+                  ),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
                       Expanded(
@@ -488,6 +502,69 @@ class AnalyticsScreen extends ConsumerWidget {
         ),
       );
     });
+  }
+
+  List<Widget> _categoryTrendCharts({
+    required WidgetRef ref,
+    required List<Category> categories,
+    required ColorScheme scheme,
+  }) {
+    if (categories.isEmpty) {
+      return [
+        Text(
+          'No categories yet.',
+          style: TextStyle(color: scheme.onSurfaceVariant),
+        ),
+      ];
+    }
+
+    final charts = <Widget>[];
+    for (int i = 0; i < categories.length; i++) {
+      final category = categories[i];
+      final catState = ref.watch(categoryAnalyticsProvider(category.id));
+      final chartSeries = catState.chartSeries;
+      final maxValue = catState.maxValue;
+
+      charts.add(Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 10,
+                backgroundColor: _parseColor(category.colorHex),
+                child: Icon(
+                  IconData(
+                    category.iconCodePoint,
+                    fontFamily: category.iconFontFamily,
+                  ),
+                  size: 12,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                category.title,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          AnalyticsChartWithLabels(
+            series: chartSeries,
+            lineColor: _parseColor(category.colorHex),
+            gridColor: scheme.outlineVariant.withOpacity(0.35),
+            maxY: maxValue,
+          ),
+        ],
+      ));
+
+      if (i < categories.length - 1) {
+        charts.add(const SizedBox(height: 12));
+      }
+    }
+
+    return charts;
   }
 
   List<Widget> _builtInSummaryCards(

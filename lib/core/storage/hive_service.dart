@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/widgets.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -14,6 +16,11 @@ class HiveService {
   static const String _dailyNotesBoxName = 'lifeos_daily_notes';
   static const String _tombstonesBoxName = 'lifeos_tombstones';
   static const String _metaBoxName = 'app_meta';
+  static const String _appHealthLogsBoxName = 'app_health_logs';
+  static const String _appHealthLogsKey = 'logs';
+  static const int _appHealthLogsMax = 200;
+
+  static Box<dynamic>? _appHealthLogsBox;
 
   static Future<void> init() async {
     if (_initialized) return;
@@ -41,6 +48,17 @@ class HiveService {
     await Hive.openBox<Map>(_dailyNotesBoxName);
     await Hive.openBox<Map>(_tombstonesBoxName);
     await Hive.openBox<Map>(_metaBoxName);
+    await _openAppHealthLogsBox();
+  }
+
+  static Future<void> _openAppHealthLogsBox() async {
+    try {
+      _appHealthLogsBox = await Hive.openBox(_appHealthLogsBoxName);
+    } catch (error, stackTrace) {
+      debugPrint('Failed to open app health logs box: $error');
+      debugPrint(stackTrace.toString());
+      _appHealthLogsBox = null;
+    }
   }
 
   static Future<void> _migrateUnscopedToGuest() async {
@@ -344,6 +362,22 @@ class HiveService {
     await _metaBox.put('meta', data);
   }
 
+  static int readSchemaVersion() {
+    final meta = readAppMeta();
+    final raw = meta?['schemaVersion'] ?? meta?['migrationVersion'];
+    if (raw is int) return raw;
+    if (raw is num) return raw.toInt();
+    return 0;
+  }
+
+  static Future<void> writeSchemaVersion(int v) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({
+      ...meta,
+      'schemaVersion': v,
+    });
+  }
+
   static Map<String, dynamic> readScopedMeta() {
     final meta = readAppMeta() ?? {};
     final scopes = (meta['scopes'] as Map?) ?? {};
@@ -364,6 +398,77 @@ class HiveService {
   static Future<void> updateScopedMeta(Map<String, dynamic> data) async {
     final current = readScopedMeta();
     await writeScopedMeta({...current, ...data});
+  }
+
+  static Future<void> appendLog(Map<String, dynamic> entry) async {
+    final box = _appHealthLogsBox;
+    if (box == null) return;
+    try {
+      final logs = _readAppHealthLogs(box);
+      logs.insert(0, Map<String, dynamic>.from(entry));
+      if (logs.length > _appHealthLogsMax) {
+        logs.removeRange(_appHealthLogsMax, logs.length);
+      }
+      await box.put(_appHealthLogsKey, logs);
+    } catch (error, stackTrace) {
+      debugPrint('Failed to append app health log: $error');
+      debugPrint(stackTrace.toString());
+    }
+  }
+
+  static List<Map<String, dynamic>> getRecentLogs(int limit) {
+    if (limit <= 0) return const [];
+    final box = _appHealthLogsBox;
+    if (box == null) return const [];
+    try {
+      final logs = _readAppHealthLogs(box);
+      if (logs.length <= limit) return logs;
+      return logs.take(limit).toList();
+    } catch (error, stackTrace) {
+      debugPrint('Failed to read app health logs: $error');
+      debugPrint(stackTrace.toString());
+      return const [];
+    }
+  }
+
+  static List<String> getRecentHealthLogJson({int limit = 50}) {
+    if (limit <= 0) return const [];
+    final box = _appHealthLogsBox;
+    if (box == null) return const [];
+    try {
+      final logs = _readAppHealthLogs(box);
+      final items = logs.length <= limit ? logs : logs.take(limit).toList();
+      return items.map((e) => jsonEncode(e)).toList();
+    } catch (error, stackTrace) {
+      debugPrint('Failed to read app health log json: $error');
+      debugPrint(stackTrace.toString());
+      return const [];
+    }
+  }
+
+  static Future<void> clearLogs() async {
+    final box = _appHealthLogsBox;
+    if (box == null) return;
+    try {
+      await box.delete(_appHealthLogsKey);
+    } catch (error, stackTrace) {
+      debugPrint('Failed to clear app health logs: $error');
+      debugPrint(stackTrace.toString());
+    }
+  }
+
+  static List<Map<String, dynamic>> _readAppHealthLogs(Box<dynamic> box) {
+    final raw = box.get(_appHealthLogsKey);
+    if (raw is List) {
+      final out = <Map<String, dynamic>>[];
+      for (final item in raw) {
+        if (item is Map) {
+          out.add(Map<String, dynamic>.from(item));
+        }
+      }
+      return out;
+    }
+    return const [];
   }
 
   static List<Map<String, dynamic>> readSyncLogs() {
