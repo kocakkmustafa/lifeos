@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/widgets.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -424,6 +426,21 @@ class HiveService {
       return logs.take(limit).toList();
     } catch (error, stackTrace) {
       debugPrint('Failed to read app health logs: $error');
+      debugPrint(stackTrace.toString());
+      return const [];
+    }
+  }
+
+  static List<String> getRecentHealthLogJson({int limit = 50}) {
+    if (limit <= 0) return const [];
+    final box = _appHealthLogsBox;
+    if (box == null) return const [];
+    try {
+      final logs = _readAppHealthLogs(box);
+      final items = logs.length <= limit ? logs : logs.take(limit).toList();
+      return items.map((e) => jsonEncode(e)).toList();
+    } catch (error, stackTrace) {
+      debugPrint('Failed to read app health log json: $error');
       debugPrint(stackTrace.toString());
       return const [];
     }
