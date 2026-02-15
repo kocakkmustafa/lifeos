@@ -6,21 +6,15 @@ import '../strategic_grid_card.dart';
 
 class FinanceGlassCard extends StatelessWidget {
   final FinanceModuleData data;
-  final bool isExpanded;
-  final VoidCallback onExpand;
 
   const FinanceGlassCard({
     super.key,
     required this.data,
-    required this.isExpanded,
-    required this.onExpand,
   });
 
   @override
   Widget build(BuildContext context) {
     return StrategicGridCard(
-      isExpanded: isExpanded,
-      onExpand: onExpand,
       title: 'Finance',
       icon: Icons.account_balance_wallet,
       primaryKpi: '',

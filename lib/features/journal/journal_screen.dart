@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
-import '../../app/drawer/app_drawer.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import '../../core/storage/hive_service.dart';
@@ -342,7 +341,6 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      drawer: const AppDrawer(),
       appBar: AppBar(title: const Text('Journal / Z Report')),
       floatingActionButton: FloatingActionButton(
         onPressed: _isListening ? _stopListening : _startListening,

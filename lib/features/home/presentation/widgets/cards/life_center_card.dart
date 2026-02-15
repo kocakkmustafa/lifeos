@@ -6,21 +6,15 @@ import '../strategic_grid_card.dart';
 
 class LifeCenterCard extends StatelessWidget {
   final LifeModuleData data;
-  final bool isExpanded;
-  final VoidCallback onExpand;
 
   const LifeCenterCard({
     super.key,
     required this.data,
-    required this.isExpanded,
-    required this.onExpand,
   });
 
   @override
   Widget build(BuildContext context) {
     return StrategicGridCard(
-      isExpanded: isExpanded,
-      onExpand: onExpand,
       title: 'Life Center',
       icon: Icons.track_changes,
       primaryKpi: '',

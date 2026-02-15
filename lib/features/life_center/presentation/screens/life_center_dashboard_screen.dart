@@ -8,7 +8,7 @@ import '../widgets/character_evolution_widget.dart';
 import '../widgets/completed_achievements_widget.dart';
 import '../widgets/media_tracker_widget.dart';
 import '../widgets/life_insight_widget.dart';
-import '../../../../app/drawer/app_drawer.dart';
+
 import '../../../life/screens/lifestyle_activities_screen.dart';
 
 class LifeCenterDashboardScreen extends ConsumerWidget {
@@ -32,7 +32,6 @@ class LifeCenterDashboardScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      drawer: AppDrawer(),
       appBar: AppBar(
         title: const Text('Life Center'),
         centerTitle: true,

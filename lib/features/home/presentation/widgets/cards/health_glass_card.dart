@@ -5,21 +5,15 @@ import '../strategic_grid_card.dart';
 
 class HealthGlassCard extends StatelessWidget {
   final HealthModuleData data;
-  final bool isExpanded;
-  final VoidCallback onExpand;
 
   const HealthGlassCard({
-    super.key, 
+    super.key,
     required this.data,
-    required this.isExpanded,
-    required this.onExpand,
   });
 
   @override
   Widget build(BuildContext context) {
     return StrategicGridCard(
-      isExpanded: isExpanded,
-      onExpand: onExpand,
       title: 'Health',
       icon: Icons.favorite,
       primaryKpi: '', // Removed from top

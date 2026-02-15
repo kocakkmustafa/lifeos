@@ -8,7 +8,7 @@ import 'screens/character_detail_screen.dart';
 import 'screens/project_detail_screen.dart';
 import 'screens/freedom_simulator_screen.dart';
 import 'screens/lifestyle_activities_screen.dart';
-import '../../app/drawer/app_drawer.dart';
+
 
 class LifeDashboardScreen extends ConsumerWidget {
   const LifeDashboardScreen({super.key});
@@ -18,7 +18,6 @@ class LifeDashboardScreen extends ConsumerWidget {
     final state = ref.watch(lifeProvider);
 
     return Scaffold(
-      drawer: const AppDrawer(),
       appBar: AppBar(
         title: const Text('Life Center'),
         actions: [

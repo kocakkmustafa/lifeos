@@ -7,47 +7,32 @@ import 'presentation/widgets/cards/health_glass_card.dart';
 import 'presentation/widgets/cards/education_glass_card.dart';
 import 'presentation/widgets/cards/life_center_card.dart';
 
-class HomeScreen extends ConsumerStatefulWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends ConsumerState<HomeScreen> {
-  String? _expandedCardId;
-
-  void _onExpand(String cardId) {
-    setState(() {
-      // Toggle: if clicking same card, collapse it. Else expand new one.
-      if (_expandedCardId == cardId) {
-        _expandedCardId = null;
-      } else {
-        _expandedCardId = cardId;
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final strategicAsync = ref.watch(strategicSummaryProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F1115), // Deep dark background
+      backgroundColor: const Color(0xFF0F1115),
       body: Container(
         decoration: const BoxDecoration(
           gradient: RadialGradient(
             center: Alignment.topLeft,
             radius: 1.5,
             colors: [
-              Color(0xFF1A1D24), 
+              Color(0xFF1A1D24),
               Color(0xFF0F1115),
             ],
           ),
         ),
         child: strategicAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator(color: Colors.white30)),
-          error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.redAccent))),
+          loading: () => const Center(
+              child: CircularProgressIndicator(color: Colors.white30)),
+          error: (err, stack) => Center(
+              child: Text('Error: $err',
+                  style: const TextStyle(color: Colors.redAccent))),
           data: (strategicSummary) => SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(vertical: 24),
@@ -56,35 +41,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Column(
                   children: [
                     // 1. Finance Card
-                    FinanceGlassCard(
-                      data: strategicSummary.finance,
-                      isExpanded: _expandedCardId == 'finance',
-                      onExpand: () => _onExpand('finance'),
-                    ),
+                    FinanceGlassCard(data: strategicSummary.finance),
                     const SizedBox(height: 16),
 
                     // 2. Health Card
-                    HealthGlassCard(
-                      data: strategicSummary.health,
-                      isExpanded: _expandedCardId == 'health',
-                      onExpand: () => _onExpand('health'),
-                    ),
+                    HealthGlassCard(data: strategicSummary.health),
                     const SizedBox(height: 16),
 
                     // 3. Education Card
-                    EducationGlassCard(
-                      data: strategicSummary.education,
-                      isExpanded: _expandedCardId == 'education',
-                      onExpand: () => _onExpand('education'),
-                    ),
+                    EducationGlassCard(data: strategicSummary.education),
                     const SizedBox(height: 16),
 
                     // 4. Life Center Card
-                    LifeCenterCard(
-                      data: strategicSummary.life,
-                      isExpanded: _expandedCardId == 'life',
-                      onExpand: () => _onExpand('life'),
-                    ),
+                    LifeCenterCard(data: strategicSummary.life),
                   ],
                 ),
               ),
@@ -95,4 +64,3 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 }
-

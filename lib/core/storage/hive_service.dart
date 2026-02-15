@@ -37,6 +37,15 @@ class HiveService {
   static const String _onboardingBoxName = 'onboarding_flags';
   static const String _healthV2CacheBoxName = 'health_v2_cache';
   static const String _dailySummariesBoxName = 'daily_summaries';
+  static const String _healthDailyEntriesBoxName = 'health_daily_entries';
+  static const String _educationTasksBoxName = 'education_tasks';
+  static const String _educationDailyProgressBoxName = 'education_daily_progress';
+  static const String _educationDailyCompletionBoxName = 'education_daily_completion';
+  static const String _financeDailyEntriesBoxName = 'finance_daily_entries';
+  static const String _financePortfolioAssetsBoxName = 'finance_portfolio_assets';
+  static const String _financePortfolioSnapshotsBoxName = 'finance_portfolio_snapshots';
+  static const String _lifeCenterEntriesBoxName = 'lifecenter_entries';
+  static const String _lifeCenterAlignmentSnapshotsBoxName = 'lifecenter_alignment_snapshots';
 
   static Box<dynamic>? _appHealthLogsBox;
   static Box<dynamic>? _conflictAuditsBox;
@@ -137,6 +146,15 @@ class HiveService {
     await Hive.openBox<Map>(_onboardingBoxName, compactionStrategy: strategy);
     await Hive.openBox<Map>(_healthV2CacheBoxName, compactionStrategy: strategy);
     await Hive.openBox<DailySummary>(_dailySummariesBoxName);
+    await Hive.openBox<Map>(_healthDailyEntriesBoxName, compactionStrategy: strategy);
+    await Hive.openBox<Map>(_educationTasksBoxName, compactionStrategy: strategy);
+    await Hive.openBox<Map>(_educationDailyProgressBoxName, compactionStrategy: strategy);
+    await Hive.openBox<Map>(_educationDailyCompletionBoxName, compactionStrategy: strategy);
+    await Hive.openBox<Map>(_financeDailyEntriesBoxName, compactionStrategy: strategy);
+    await Hive.openBox<Map>(_financePortfolioAssetsBoxName, compactionStrategy: strategy);
+    await Hive.openBox<Map>(_financePortfolioSnapshotsBoxName, compactionStrategy: strategy);
+    await Hive.openBox<Map>(_lifeCenterEntriesBoxName, compactionStrategy: strategy);
+    await Hive.openBox<Map>(_lifeCenterAlignmentSnapshotsBoxName, compactionStrategy: strategy);
     await _openAppHealthLogsBox();
     await _openConflictAuditsBox();
   }

@@ -5,21 +5,15 @@ import '../strategic_grid_card.dart';
 
 class EducationGlassCard extends StatelessWidget {
   final EducationModuleData data;
-  final bool isExpanded;
-  final VoidCallback onExpand;
 
   const EducationGlassCard({
     super.key,
     required this.data,
-    required this.isExpanded,
-    required this.onExpand,
   });
 
   @override
   Widget build(BuildContext context) {
     return StrategicGridCard(
-      isExpanded: isExpanded,
-      onExpand: onExpand,
       title: 'Education',
       icon: Icons.school,
       primaryKpi: '',

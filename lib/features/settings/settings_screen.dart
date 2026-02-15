@@ -61,6 +61,18 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
+          _sectionTitle('Profile'),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.person_outline),
+              title: const Text('User Identity'),
+              subtitle: const Text('Edit your personal information'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/identity'),
+            ),
+          ),
+          const SizedBox(height: 16),
           _sectionTitle('Account & Sync'),
           const SizedBox(height: 8),
           const CloudSyncSection(),

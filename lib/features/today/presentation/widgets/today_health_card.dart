@@ -1,203 +1,180 @@
 import 'package:flutter/material.dart';
-import '../../domain/models/daily_models.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../domain/providers/health_entry_providers.dart';
 import '../../../common/presentation/widgets/dark_card.dart';
-import '../modals/fitness_modal.dart';
-import '../modals/diet_modal.dart';
-import '../modals/sleep_modal.dart';
-import '../modals/stress_modal.dart';
-import '../modals/meds_modal.dart';
+import 'program_mini_tile.dart';
 
-class TodayHealthCard extends StatelessWidget {
-  final DailyHealthData data;
-
-  const TodayHealthCard({super.key, required this.data});
+/// Today > Health card — interactive daily hub.
+///
+/// Layout:
+///   Header
+///   Body View (3 program tiles)
+///   Diet (kcal) bar
+///   Hydration (ml) bar
+///   Sleep | Stress row
+///   Meds & Supplements
+class TodayHealthCard extends ConsumerWidget {
+  const TodayHealthCard({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final date = ref.watch(todayDateProvider);
+    final agg = ref.watch(healthAggregatesProvider(date));
+
     return DarkCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
+          // ── Header ─────────────────────────────────────────────
           Row(
             children: [
               const Icon(Icons.favorite, color: Colors.redAccent, size: 20),
               const SizedBox(width: 8),
-              const Text('HEALTH', style: TextStyle(color: Colors.white70, fontSize: 12, letterSpacing: 1.5, fontWeight: FontWeight.bold)),
+              const Text('HEALTH',
+                  style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                      letterSpacing: 1.5,
+                      fontWeight: FontWeight.bold)),
               const Spacer(),
-              Text('Today', style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12)),
+              Text('Today',
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      fontSize: 12)),
             ],
           ),
           const SizedBox(height: 16),
 
-          // 1. Fitness Section
-          _buildFitnessSection(context),
+          // ── A) Body View — 3 Program Tiles ─────────────────────
+          _buildBodyView(context, agg),
           const Divider(color: Colors.white10, height: 24),
 
-          // 2. Diet Section
-          _buildDietSection(context),
+          // ── B) Diet (kcal) bar ────────────────────────────────
+          _buildDietBar(context, agg),
+          const SizedBox(height: 12),
+
+          // ── B) Hydration (ml) bar ─────────────────────────────
+          _buildHydrationBar(context, agg),
           const Divider(color: Colors.white10, height: 24),
 
-          // 3. Sleep & Stress Row
+          // ── C & D) Sleep | Stress row ─────────────────────────
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _buildSleepSection(context)),
+              Expanded(child: _buildSleepSection(context, agg)),
               const SizedBox(width: 16),
-              Expanded(child: _buildStressSection(context)),
+              Expanded(child: _buildStressSection(context, agg)),
             ],
           ),
           const Divider(color: Colors.white10, height: 24),
 
-          // 4. Meds Section
-          _buildMedsSection(context),
+          // ── E) Meds & Supplements ─────────────────────────────
+          _buildMedsSection(context, agg),
         ],
       ),
     );
   }
 
-  Widget _buildFitnessSection(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        showModalBottomSheet(
-          context: context,
-          backgroundColor: Colors.transparent,
-          isScrollControlled: true, // Needed for Expanded to work with height constraints
-          builder: (context) => SizedBox(
-            height: MediaQuery.of(context).size.height * 0.7,
-            child: const FitnessModal(),
-          ),
-        );
-      },
-      child: Row(
-        children: [
-          SizedBox(
-            width: 50,
-            height: 50,
-            child: Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.orangeAccent.withValues(alpha: 0.3),
-                    blurRadius: 12,
-                    spreadRadius: -2,
-                  ),
-                ],
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    value: data.fitnessProgress,
-                    backgroundColor: Colors.white10,
-                    color: Colors.orangeAccent,
-                    strokeWidth: 4,
-                  ),
-                  Icon(
-                    data.isFitnessCompleted ? Icons.check : Icons.fitness_center,
-                    color: data.isFitnessCompleted ? Colors.orangeAccent : Colors.white54,
-                    size: 20,
-                  ),
-                ],
+  // ═══════════════════════════════════════════════════════════════════
+  //  A) Body View — 3 mini tiles
+  // ═══════════════════════════════════════════════════════════════════
+
+  Widget _buildBodyView(BuildContext context, HealthAggregates agg) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Body View',
+            style: TextStyle(
+                color: Colors.white54,
+                fontSize: 11,
+                letterSpacing: 1,
+                fontWeight: FontWeight.w600)),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: ProgramMiniTile(
+                label: 'Workout',
+                icon: Icons.fitness_center,
+                accentColor: Colors.orangeAccent,
+                progress: agg.workoutProgress,
+                onTap: () => context.push('/today/health/program/workout'),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(data.fitnessProgramName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15)),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Text(
-                      data.isFitnessCompleted ? 'Completed' : 'Tap to View',
-                      style: TextStyle(
-                        color: data.isFitnessCompleted ? Colors.greenAccent : Colors.orangeAccent,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (data.cardioDurationMinutes > 0)
-                      Text('+ ${data.cardioDurationMinutes}m Cardio', style: const TextStyle(color: Colors.blueAccent, fontSize: 11)),
-                  ],
-                )
-              ],
+            const SizedBox(width: 10),
+            Expanded(
+              child: ProgramMiniTile(
+                label: 'Cardio',
+                icon: Icons.directions_run,
+                accentColor: Colors.blueAccent,
+                progress: agg.cardioProgress,
+                onTap: () => context.push('/today/health/program/cardio'),
+              ),
             ),
-          ),
-          const Icon(Icons.chevron_right, color: Colors.white24, size: 20),
-        ],
-      ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: ProgramMiniTile(
+                label: 'Stretch',
+                icon: Icons.self_improvement,
+                accentColor: Colors.tealAccent,
+                progress: agg.stretchProgress,
+                onTap: () => context.push('/today/health/program/stretch'),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
-  Widget _buildDietSection(BuildContext context) {
+  // ═══════════════════════════════════════════════════════════════════
+  //  B) Diet bar
+  // ═══════════════════════════════════════════════════════════════════
+
+  Widget _buildDietBar(BuildContext context, HealthAggregates agg) {
     return GestureDetector(
-      onTap: () {
-        showModalBottomSheet(
-          context: context,
-          backgroundColor: Colors.transparent,
-          isScrollControlled: true,
-          builder: (context) => SizedBox(
-            height: MediaQuery.of(context).size.height * 0.75, // Taller for lists
-            child: const DietModal(),
-          ),
-        );
-      },
+      onTap: () => context.push('/today/health/diet'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Diet & Hydration', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500)),
               Row(
                 children: [
-                   const Icon(Icons.water_drop, size: 12, color: Colors.blueAccent),
-                   const SizedBox(width: 4),
-                   Text('${data.waterIntakeMl.effective(0)} ml', style: const TextStyle(color: Colors.blueAccent, fontSize: 12)),
-                   const SizedBox(width: 8),
-                   Text('${data.caloriesRemaining} kcal left', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                  const Icon(Icons.restaurant, size: 14, color: Colors.greenAccent),
+                  const SizedBox(width: 6),
+                  const Text('Diet',
+                      style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500)),
                 ],
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Stack(
-            children: [
-              Container(
-                height: 8,
-                decoration: BoxDecoration(
-                  color: Colors.white10,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              FractionallySizedBox(
-                widthFactor: data.dietProgress.clamp(0.0, 1.0),
-                child: Container(
-                  height: 8,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Colors.greenAccent, Colors.tealAccent],
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                    ),
-                    borderRadius: BorderRadius.circular(4),
-                    boxShadow: [BoxShadow(color: Colors.greenAccent.withValues(alpha: 0.4), blurRadius: 8)],
-                  ),
-                ),
-              ),
+              Text('${agg.dietTargetKcal - agg.dietKcal} kcal left',
+                  style: const TextStyle(color: Colors.white54, fontSize: 12)),
             ],
           ),
           const SizedBox(height: 6),
+          _progressBar(
+            agg.dietProgress.clamp(0.0, 1.0),
+            const [Colors.greenAccent, Colors.tealAccent],
+            Colors.greenAccent,
+          ),
+          const SizedBox(height: 4),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('${data.caloriesConsumed.effective(0)} / ${data.caloriesGoal} kcal', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-              Text('Next: ${data.nextMeal}', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              Text('${agg.dietKcal} / ${agg.dietTargetKcal} kcal',
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold)),
+              if (agg.nextMeal.isNotEmpty)
+                Text('Next: ${agg.nextMeal}',
+                    style:
+                        const TextStyle(color: Colors.white70, fontSize: 12)),
             ],
           ),
         ],
@@ -205,60 +182,115 @@ class TodayHealthCard extends StatelessWidget {
     );
   }
 
-  Widget _buildSleepSection(BuildContext context) {
+  // ═══════════════════════════════════════════════════════════════════
+  //  B) Hydration bar
+  // ═══════════════════════════════════════════════════════════════════
+
+  Widget _buildHydrationBar(BuildContext context, HealthAggregates agg) {
     return GestureDetector(
-      onTap: () {
-         showModalBottomSheet(
-          context: context,
-          backgroundColor: Colors.transparent,
-          isScrollControlled: true,
-          builder: (context) => SizedBox(
-            height: MediaQuery.of(context).size.height * 0.6,
-            child: const SleepModal(),
-          ),
-        );
-      },
+      onTap: () => context.push('/today/health/hydration'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Sleep', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500)),
-          const SizedBox(height: 8),
-          Text('${data.sleepDuration.effective(0.0)}h', style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.water_drop, size: 14, color: Colors.blueAccent),
+                  const SizedBox(width: 6),
+                  const Text('Hydration',
+                      style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500)),
+                ],
+              ),
+              Text('${agg.hydrationTargetMl - agg.hydrationMl} ml left',
+                  style: const TextStyle(color: Colors.white54, fontSize: 12)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          _progressBar(
+            agg.hydrationProgress.clamp(0.0, 1.0),
+            const [Colors.blueAccent, Colors.cyanAccent],
+            Colors.blueAccent,
+          ),
           const SizedBox(height: 4),
           Text(
-            data.sleepTargetMet ? 'Target Met' : 'Below Target',
+              '${agg.hydrationMl} / ${agg.hydrationTargetMl} ml',
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  C) Sleep
+  // ═══════════════════════════════════════════════════════════════════
+
+  Widget _buildSleepSection(BuildContext context, HealthAggregates agg) {
+    return GestureDetector(
+      onTap: () => context.push('/today/health/sleep'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Sleep',
+              style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500)),
+          const SizedBox(height: 8),
+          Text('${agg.sleepHours.toStringAsFixed(1)}h',
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          Text(
+            agg.sleepTargetMet ? 'Target Met' : 'Below Target',
             style: TextStyle(
-              color: data.sleepTargetMet ? Colors.blueAccent : Colors.amberAccent,
+              color: agg.sleepTargetMet ? Colors.blueAccent : Colors.amberAccent,
               fontSize: 11,
             ),
+          ),
+          const SizedBox(height: 2),
+          Row(
+            children: [
+              const Icon(Icons.chevron_right, color: Colors.white24, size: 14),
+              Text('Tap for details',
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.25),
+                      fontSize: 9)),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildStressSection(BuildContext context) {
-    // Simple mock radial for stress
+  // ═══════════════════════════════════════════════════════════════════
+  //  D) Stress
+  // ═══════════════════════════════════════════════════════════════════
+
+  Widget _buildStressSection(BuildContext context, HealthAggregates agg) {
     Color stressColor = Colors.greenAccent;
-    if (data.stress.score > 40) stressColor = Colors.amberAccent;
-    if (data.stress.score > 70) stressColor = Colors.redAccent;
+    if (agg.stressScore > 40) stressColor = Colors.amberAccent;
+    if (agg.stressScore > 70) stressColor = Colors.redAccent;
 
     return GestureDetector(
-      onTap: () {
-        showModalBottomSheet(
-          context: context,
-          backgroundColor: Colors.transparent,
-          isScrollControlled: true,
-          builder: (context) => SizedBox(
-            height: MediaQuery.of(context).size.height * 0.6,
-            child: const StressModal(),
-          ),
-        );
-      },
+      onTap: () => context.push('/today/health/stress'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Stress Index', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500)),
+          const Text('Stress Index',
+              style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500)),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -280,25 +312,30 @@ class TodayHealthCard extends StatelessWidget {
                     alignment: Alignment.center,
                     children: [
                       CircularProgressIndicator(
-                        value: data.stress.score / 100,
+                        value: agg.stressScore / 100,
                         backgroundColor: Colors.white10,
                         color: stressColor,
                         strokeWidth: 4,
                       ),
-                      Text('${data.stress.score}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                      Text('${agg.stressScore}',
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold)),
                     ],
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    data.stress.label,
-                    style: TextStyle(color: stressColor, fontSize: 13, fontWeight: FontWeight.bold),
-                  ),
-                ],
+              Flexible(
+                child: Text(
+                  agg.stressLabel,
+                  style: TextStyle(
+                      color: stressColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
@@ -307,58 +344,104 @@ class TodayHealthCard extends StatelessWidget {
     );
   }
 
-  Widget _buildMedsSection(BuildContext context) {
+  // ═══════════════════════════════════════════════════════════════════
+  //  E) Meds
+  // ═══════════════════════════════════════════════════════════════════
+
+  Widget _buildMedsSection(BuildContext context, HealthAggregates agg) {
+    final taken = agg.totalMedsDosesTaken;
+    final total = agg.totalMedsDosesScheduled;
+
     return GestureDetector(
-      onTap: () {
-        showModalBottomSheet(
-          context: context,
-          backgroundColor: Colors.transparent,
-          isScrollControlled: true,
-          builder: (context) => SizedBox(
-            height: MediaQuery.of(context).size.height * 0.5,
-            child: const MedsModal(),
-          ),
-        );
-      },
+      onTap: () => context.push('/today/health/meds'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Meds & Supplements', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500)),
-              Text('${data.medsTaken}/${data.medsTotal} Taken', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+              const Text('Meds & Supplements',
+                  style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500)),
+              Text('$taken/$total Taken',
+                  style: const TextStyle(color: Colors.white54, fontSize: 12)),
             ],
           ),
           const SizedBox(height: 12),
           Row(
-            children: List.generate(data.medsTotal, (index) {
-              final isTaken = index < data.medsTaken;
-              return Container(
-                margin: const EdgeInsets.only(right: 8),
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isTaken ? Colors.tealAccent.withValues(alpha: 0.2) : Colors.white10,
-                  border: Border.all(
-                    color: isTaken ? Colors.tealAccent : Colors.white24,
-                    width: 1.5,
+            children: List.generate(
+              total.clamp(0, 12),
+              (index) {
+                final isTaken = index < taken;
+                return Container(
+                  margin: const EdgeInsets.only(right: 6),
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isTaken
+                        ? Colors.tealAccent.withValues(alpha: 0.2)
+                        : Colors.white10,
+                    border: Border.all(
+                      color: isTaken ? Colors.tealAccent : Colors.white24,
+                      width: 1.5,
+                    ),
                   ),
-                ),
-                child: isTaken ? const Icon(Icons.check, size: 14, color: Colors.tealAccent) : null,
-              );
-            }),
+                  child: isTaken
+                      ? const Icon(Icons.check,
+                          size: 12, color: Colors.tealAccent)
+                      : null,
+                );
+              },
+            ),
           ),
-          if (data.meds.any((m) => !m.isTaken)) ...[
-             const SizedBox(height: 8),
-             Text(
-               'Tap to manage',
-               style: const TextStyle(color: Colors.white38, fontSize: 11, fontStyle: FontStyle.italic),
-             ),
+          if (taken < total) ...[
+            const SizedBox(height: 8),
+            const Text('Tap to manage',
+                style: TextStyle(
+                    color: Colors.white38,
+                    fontSize: 11,
+                    fontStyle: FontStyle.italic)),
           ],
         ],
       ),
+    );
+  }
+
+  // ── Shared progress bar ────────────────────────────────────────
+
+  Widget _progressBar(
+      double progress, List<Color> gradientColors, Color glowColor) {
+    return Stack(
+      children: [
+        Container(
+          height: 8,
+          decoration: BoxDecoration(
+            color: Colors.white10,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        FractionallySizedBox(
+          widthFactor: progress,
+          child: Container(
+            height: 8,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: gradientColors,
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+              ),
+              borderRadius: BorderRadius.circular(4),
+              boxShadow: [
+                BoxShadow(
+                    color: glowColor.withValues(alpha: 0.4), blurRadius: 8),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

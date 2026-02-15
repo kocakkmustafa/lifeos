@@ -1,104 +1,222 @@
 import 'package:flutter/material.dart';
-import '../../domain/models/daily_models.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../home/presentation/widgets/glass_container.dart';
+import '../../../finance/domain/providers/finance_today_providers.dart';
 
-class TodayFinanceCard extends StatelessWidget {
-  final DailyFinanceData data;
-
-  const TodayFinanceCard({super.key, required this.data});
+class TodayFinanceCard extends ConsumerWidget {
+  const TodayFinanceCard({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final isProft = data.todayNetChange >= 0;
-    
+  Widget build(BuildContext context, WidgetRef ref) {
+    final date = ref.watch(financeTodayDateProvider);
+    final summary = ref.watch(financeSummaryProvider(date));
+
+    final isProfit = summary.dailyGain >= 0;
+    final gainColor = isProfit ? Colors.greenAccent : Colors.redAccent;
+
     return GlassContainer(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ── Header ─────────────────────────────────────────
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${isProft ? "+" : ""} ₺${data.todayNetChange.abs().toStringAsFixed(0)}',
-                    style: TextStyle(
-                      color: isProft ? Colors.greenAccent : Colors.redAccent,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Text('Net Change Today', style: TextStyle(color: Colors.white54, fontSize: 12)),
-                ],
+              const Text(
+                'FINANCE',
+                style: TextStyle(
+                  color: Colors.white54,
+                  fontSize: 10,
+                  letterSpacing: 2,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-              _buildSimpleSparkline(data.intradayTrend, isProft ? Colors.greenAccent : Colors.redAccent),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: gainColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '${isProfit ? "+" : ""}${summary.dailyChangePercent.toStringAsFixed(1)}%',
+                  style: TextStyle(
+                    color: gainColor,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 20),
-          
-          Row(
-            // childAspectRatio removed as it is not a property of Row. 
-            // Layout is handled by Expanded widgets below.
-            children: [
-              Expanded(child: _buildStatItem('Income', data.todayIncome, Colors.greenAccent)),
-              const SizedBox(width: 8),
-              Expanded(child: _buildStatItem('Expense', data.todayExpense, Colors.redAccent)),
-              const SizedBox(width: 8),
-              Expanded(child: _buildStatItem('Savings', data.todaySavings, Colors.blueAccent)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+          const SizedBox(height: 12),
 
-  Widget _buildStatItem(String label, double value, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(label, style: const TextStyle(color: Colors.white54, fontSize: 10)),
-          const SizedBox(height: 2),
+          // ── Portfolio Value ─────────────────────────────────
           Text(
-            '₺${value.toStringAsFixed(0)}',
-            style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.bold),
+            '₺${_formatNumber(summary.totalPortfolio)}',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Row(
+            children: [
+              Icon(
+                isProfit ? Icons.trending_up : Icons.trending_down,
+                color: gainColor,
+                size: 14,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '${isProfit ? "+" : ""}₺${summary.dailyGain.toStringAsFixed(0)}',
+                style: TextStyle(
+                  color: gainColor,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Text(
+                'Daily Change',
+                style: TextStyle(color: Colors.white38, fontSize: 11),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // ── Action blocks (income / expense / savings) ─────
+          Row(
+            children: [
+              Expanded(
+                child: _ActionBlock(
+                  label: 'Income',
+                  value: summary.dailyIncome,
+                  color: Colors.greenAccent,
+                  icon: Icons.arrow_downward_rounded,
+                  onTap: () => context.push('/today/finance/income'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _ActionBlock(
+                  label: 'Expense',
+                  value: summary.dailyExpense,
+                  color: Colors.redAccent,
+                  icon: Icons.arrow_upward_rounded,
+                  onTap: () => context.push('/today/finance/expense'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _ActionBlock(
+                  label: 'Savings',
+                  value: summary.dailySavings,
+                  color: Colors.blueAccent,
+                  icon: Icons.savings_outlined,
+                  onTap: () => context.push('/today/finance/savings'),
+                ),
+              ),
+            ],
+          ),
+
+          // ── Net change ─────────────────────────────────────
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('Daily Net  ',
+                    style: TextStyle(color: Colors.white38, fontSize: 11)),
+                Text(
+                  '${summary.dailyNet >= 0 ? "+" : ""}₺${summary.dailyNet.toStringAsFixed(0)}',
+                  style: TextStyle(
+                    color: summary.dailyNet >= 0
+                        ? Colors.greenAccent
+                        : Colors.redAccent,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  // Very simple custom sparkline using Row of Containers for now to avoid robust chart deps if not needed
-  // Or just a placeholder Icon if keeping it ultra minimal. 
-  // Let's make a tiny bar visualizer.
-  Widget _buildSimpleSparkline(List<double> values, Color color) {
-    if (values.isEmpty) return const SizedBox.shrink();
-    final max = values.reduce((curr, next) => curr > next ? curr : next);
-    final min = values.reduce((curr, next) => curr < next ? curr : next);
-    final range = max - min;
-    
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: values.map((v) {
-        final height = range == 0 ? 10.0 : ((v - min) / range) * 20 + 5;
-        return Container(
-          width: 3,
-          height: height,
-          margin: const EdgeInsets.symmetric(horizontal: 1),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(1.5),
-          ),
-        );
-      }).toList(),
+  String _formatNumber(double value) {
+    if (value >= 1000000) {
+      return '${(value / 1000000).toStringAsFixed(1)}M';
+    } else if (value >= 1000) {
+      return '${(value / 1000).toStringAsFixed(1)}K';
+    }
+    return value.toStringAsFixed(0);
+  }
+}
+
+class _ActionBlock extends StatelessWidget {
+  final String label;
+  final double value;
+  final Color color;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _ActionBlock({
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.15)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: color.withValues(alpha: 0.6), size: 14),
+                const SizedBox(width: 4),
+                Text(label,
+                    style: TextStyle(
+                        color: color.withValues(alpha: 0.6),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600)),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '₺${value.toStringAsFixed(0)}',
+              style: TextStyle(
+                color: color,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

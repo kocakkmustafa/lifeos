@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/drawer/app_drawer.dart';
+
 import 'providers/health_provider.dart';
 import 'widgets/health_overview_ring_widget.dart';
 import 'widgets/fitness_widget.dart';
@@ -19,7 +19,6 @@ class HealthScreen extends ConsumerWidget {
     final selectedDate = ref.watch(selectedDateProvider);
 
     return Scaffold(
-      drawer: const AppDrawer(),
       appBar: AppBar(
         title: const Text(
           'Health & Vitality',
