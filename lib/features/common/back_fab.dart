@@ -15,7 +15,7 @@ class AppBackFab extends StatelessWidget {
         if (nav.canPop()) {
           nav.maybePop();
         } else {
-          context.go('/');
+          context.go('/home');
         }
       },
     );

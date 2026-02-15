@@ -17,6 +17,6 @@ final todayProgressProvider = Provider<double>((ref) {
   if (categories.isEmpty) return 0.0;
 
   final entries = ref.watch(categoryEntriesByDateProvider(key));
-  final done = entries.where((e) => e.value > 0).length;
-  return done / categories.length;
+  final doneIds = entries.map((e) => e.categoryId).toSet();
+  return doneIds.length / categories.length;
 });

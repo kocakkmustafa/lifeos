@@ -1,0 +1,154 @@
+import 'package:flutter/foundation.dart';
+
+import '../../../../core/storage/hive_service.dart';
+import '../../domain/models/daily_models.dart';
+import '../../domain/repositories/daily_repository.dart';
+import '../supabase/daily_supabase_service.dart';
+
+class DailyRepositoryImpl implements DailyRepository {
+  final DailySupabaseService _supabaseService;
+
+  DailyRepositoryImpl({DailySupabaseService? supabaseService})
+      : _supabaseService = supabaseService ?? DailySupabaseService();
+
+  @override
+  Future<DailySummary> getDailySummary(DateTime date) async {
+    final dateKey = _dateKey(date);
+
+    // 1. Try Local Hive (Fastest)
+    final localData = HiveService.dailySummariesBox.get(dateKey);
+    if (localData != null) {
+      debugPrint('DailyRepository: Loaded from Hive ($dateKey)');
+      // Background sync if network available
+      _syncInBackground(date);
+      return localData;
+    }
+
+    // 2. Try Remote (If local missing)
+    try {
+      final remoteData = await _supabaseService.getDailySummary(date);
+      if (remoteData != null) {
+        debugPrint('DailyRepository: Loaded from Supabase ($dateKey)');
+        // Cache locally
+        await HiveService.dailySummariesBox.put(dateKey, remoteData);
+        return remoteData;
+      }
+    } catch (e) {
+      debugPrint('DailyRepository: Sync failed: $e');
+    }
+
+    // 3. Return Default (Empty) if nothing found
+    debugPrint('DailyRepository: No data found, returning default ($dateKey)');
+    return _createDefaultSummary(date);
+  }
+
+  @override
+  Future<void> logEvent({
+    required DateTime date,
+    required LifeOSModule module,
+    required LifeOSEntity entity,
+    required LifeOSAction action,
+    required Map<String, dynamic> payload,
+    required LifeOSSource source,
+    DateTime? clientTs,
+    String? sourceRef,
+  }) async {
+     try {
+       await _supabaseService.applyEvent(
+         date: date,
+         module: module,
+         entity: entity,
+         action: action,
+         payload: payload,
+         source: source,
+         clientTs: clientTs,
+         sourceRef: sourceRef,
+       );
+       debugPrint('DailyRepository: Logged event ${module.name}.${entity.name}');
+     } catch (e) {
+       debugPrint('DailyRepository: Failed to log event: $e');
+       // TODO: Queue for offline sync
+     }
+  }
+
+  @override
+  Future<void> saveDailySummary(DailySummary summary) async {
+    final dateKey = _dateKey(summary.date);
+
+    // 1. Save Local (Instant)
+    await HiveService.dailySummariesBox.put(dateKey, summary);
+    debugPrint('DailyRepository: Saved to Hive ($dateKey)');
+
+    // 2. Remote Save is DEPRECATED in favor of Event Sourcing.
+    // We do not push full snapshots anymore. 
+    debugPrint('DailyRepository: saveDailySummary is deprecated. Remote sync skipped.');
+  }
+
+  @override
+  Future<void> syncDailySummary(DateTime date) async {
+    await _syncInBackground(date);
+  }
+
+  Future<void> _syncInBackground(DateTime date) async {
+    try {
+      final remoteData = await _supabaseService.getDailySummary(date);
+      if (remoteData != null) {
+        final dateKey = _dateKey(date);
+        // Simple conflict resolution: Remote wins for now, or merge?
+        // For V2, let's assume last write wins.
+        // But if I have local unrelated changes... 
+        // ideally merge using updated_at. 
+        // For now, simpler: Upsert local to valid cache.
+        // Actually, if remote is newer, we should update local.
+        // But if user is actively editing, we don't want to overwrite.
+        // Let's stick to "Load" logic.
+        // If we found local data, we returned it. syncing might imply pulling updates.
+        // We will SKIP overwriting local if we just read it, 
+        // unless we implement robust merging. 
+        // For MVP: Log that we could sync.
+      }
+    } catch (_) {}
+  }
+
+  DailySummary _createDefaultSummary(DateTime date) {
+    return DailySummary(
+      date: date,
+      health: DailyHealthData(
+        fitnessProgramName: 'Rest Day',
+        fitnessProgress: 0.0,
+        isFitnessCompleted: false,
+        caloriesConsumed: const TrackedValue(manual: 0),
+        caloriesGoal: 2000,
+        waterIntakeMl: const TrackedValue(manual: 0),
+        nextMeal: 'Breakfast',
+        dietProgress: 0.0,
+        sleepDuration: const TrackedValue(manual: 0.0),
+        sleepEfficiency: const TrackedValue(manual: 0.0),
+        sleepTargetMet: false,
+        stress: const ComputedStress(score: 0, label: 'Unknown', breakdown: []),
+        meds: [], // Initialize empty
+      ),
+      education: const DailyEducationData(
+        focusedMinutes: 0,
+        goalMinutes: 60,
+        activeTasks: [],
+        completedTasks: [],
+      ),
+      finance: const DailyFinanceData(
+        todayNetChange: 0,
+        todayIncome: 0,
+        todayExpense: 0,
+        todaySavings: 0,
+        intradayTrend: [],
+      ),
+      life: const DailyLifeData(
+        alignmentScore: 0,
+        aiComment: 'Day initialized.',
+      ),
+    );
+  }
+
+  String _dateKey(DateTime date) {
+    return "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
+  }
+}

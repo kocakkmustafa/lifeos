@@ -1,44 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-
-import '../../core/services/category_providers.dart';
-import '../common/back_fab.dart';
-import '../common/bottom_nav_bar.dart';
+import '../health/tracker_module_screen.dart';
+import '../../core/domain/category_models.dart';
 
 class WorkoutsScreen extends ConsumerWidget {
   const WorkoutsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final builtIn = ref.watch(builtInCategoryMapProvider);
-    final workoutId = builtIn['workout'];
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Workouts'),
-        leading: Navigator.of(context).canPop()
-            ? BackButton(onPressed: () => Navigator.of(context).maybePop())
-            : null,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: ListTile(
-              title: const Text('Open Workout Category'),
-              subtitle: const Text('Manage entries for Workout'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: workoutId == null
-                  ? null
-                  : () => context.push('/categories/$workoutId'),
-            ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: const AppBottomNavBar(),
-      floatingActionButton: const AppBackFab(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+    return TrackerModuleScreen(
+      title: 'Workout',
+      accent: Colors.teal,
+      matcher: (trackers) => _matchByTitle(trackers, 'workout'),
     );
+  }
+
+  Tracker? _matchByTitle(List<Tracker> trackers, String keyword) {
+    for (final t in trackers) {
+      if (t.title.toLowerCase().contains(keyword)) return t;
+    }
+    return null;
   }
 }

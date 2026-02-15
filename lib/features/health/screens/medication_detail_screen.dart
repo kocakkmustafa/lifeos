@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../models/health_models.dart';
+import '../providers/health_provider.dart';
+
+class MedicationDetailScreen extends ConsumerWidget {
+  const MedicationDetailScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final date = ref.watch(selectedDateProvider);
+    final medsAsync = ref.watch(medicationProvider(date));
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Medications & Supplements')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {},
+        child: const Icon(Icons.add),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Today\'s Schedule', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+            medsAsync.when(
+              data: (meds) {
+                 if (meds.isEmpty) return const Text('No medications scheduled for today.');
+                 return Column(
+                   children: meds.map((med) => _buildMedCard(med)).toList(),
+                 );
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(child: Text('Error: $e')),
+            ),
+            const SizedBox(height: 24),
+            // NEW SECTION: Interaction Warning
+            Container(
+              padding: const EdgeInsets.all(12),
+              margin: const EdgeInsets.only(bottom: 24),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.red.shade200),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.warning_amber_rounded, color: Colors.red.shade700),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Interaction Warning',
+                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red.shade900),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Potential interaction detected between Magnesium and Antibiotics if taken within 2 hours.',
+                          style: TextStyle(color: Colors.red.shade800, fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            
+            const Text('Supplement Stack', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Card(
+              child: ListTile(
+                title: Text('Morning Stack'),
+                subtitle: Text('Vitamin D3 - Omega 3 - Magnesium'),
+                trailing: Icon(Icons.edit),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMedCard(MedicationScheduleModel med) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        leading: Icon(
+          med.type == 'supplement' ? Icons.spa : Icons.medication,
+          color: med.isTaken ? Colors.green : Colors.grey,
+        ),
+        title: Text(
+          med.name,
+          style: TextStyle(
+            decoration: med.isTaken ? TextDecoration.lineThrough : null,
+            color: med.isTaken ? Colors.grey : Colors.black,
+          ),
+        ),
+        subtitle: Text(med.dosage),
+        trailing: Checkbox(
+          value: med.isTaken,
+          onChanged: (val) {
+            // TODO: Toggle logic via provider/repository
+          },
+          activeColor: Colors.green,
+        ),
+      ),
+    );
+  }
+}

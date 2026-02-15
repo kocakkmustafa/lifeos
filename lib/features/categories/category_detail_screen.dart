@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/domain/category_models.dart';
 import '../../core/services/app_refresh.dart';
 import '../../core/services/category_providers.dart';
-import '../common/back_fab.dart';
-import '../common/bottom_nav_bar.dart';
 
 class CategoryDetailScreen extends ConsumerStatefulWidget {
   const CategoryDetailScreen({super.key, required this.categoryId});
@@ -50,7 +48,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
         .watch(categoryEntriesProvider)
         .where((e) => e.categoryId == widget.categoryId)
         .toList()
-      ..sort((a, b) => b.dateEpochMs.compareTo(a.dateEpochMs));
+      ..sort((a, b) => b.occurredAt.millisecondsSinceEpoch
+          .compareTo(a.occurredAt.millisecondsSinceEpoch));
     final plans = ref
         .watch(categoryPlansProvider)
         .where((p) => p.categoryId == widget.categoryId)
@@ -91,10 +90,21 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                     .millisecondsSinceEpoch;
           }).toList();
 
-    final totalValue = filteredEntries.fold<double>(
-      0.0,
-      (sum, e) => sum + e.value,
-    );
+    double totalValue = 0.0;
+    if (category.valueType == CategoryValueType.boolean) {
+      totalValue =
+          filteredEntries.where((e) => e.valueBool == true || e.value > 0).length.toDouble();
+    } else if (category.valueType == CategoryValueType.text) {
+      totalValue = filteredEntries
+          .where((e) => (e.valueText ?? '').isNotEmpty)
+          .length
+          .toDouble();
+    } else {
+      totalValue = filteredEntries.fold<double>(
+        0.0,
+        (sum, e) => sum + (e.valueNum ?? e.value),
+      );
+    }
     final avgValue =
         filteredEntries.isEmpty ? 0.0 : totalValue / filteredEntries.length;
 
@@ -265,9 +275,6 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
             ..._filteredPlans(plans).map((plan) => _planTile(context, category, plan)),
         ],
       ),
-      bottomNavigationBar: const AppBottomNavBar(),
-      floatingActionButton: const AppBackFab(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
     );
   }
 
@@ -276,6 +283,20 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
   }
 
   Widget _entryTile(BuildContext context, Category category, CategoryEntry entry) {
+    String valueLabel;
+    switch (category.valueType) {
+      case CategoryValueType.boolean:
+        valueLabel = entry.valueBool == true ? 'Yes' : 'No';
+        break;
+      case CategoryValueType.text:
+        valueLabel = entry.valueText ?? '';
+        break;
+      case CategoryValueType.scale:
+      case CategoryValueType.numeric:
+        final numValue = entry.valueNum ?? entry.value;
+        valueLabel = '$numValue ${category.unit}'.trim();
+        break;
+    }
     final subtitle = [
       if (entry.note != null && entry.note!.trim().isNotEmpty) entry.note!.trim(),
       if (entry.source != null && entry.source!.trim().isNotEmpty)
@@ -284,7 +305,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
 
     return Card(
       child: ListTile(
-        title: Text('${entry.dateKey} • ${entry.value} ${category.unit}'),
+        title: Text('${entry.dateKey} • $valueLabel'),
         subtitle: subtitle.isEmpty ? null : Text(subtitle),
         trailing: const Icon(Icons.edit),
         onTap: () => _openEntryDialog(context, category, entry: entry),
@@ -404,14 +425,20 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     CategoryEntry? entry,
   }) async {
     final isBoolean = category.valueType == CategoryValueType.boolean;
+    final isText = category.valueType == CategoryValueType.text;
+    final isScale = category.valueType == CategoryValueType.scale;
     final valueController = TextEditingController(
-      text: entry == null ? '' : entry.value.toString(),
+      text: entry == null
+          ? ''
+          : (isText
+              ? (entry.valueText ?? '')
+              : (entry.valueNum ?? entry.value).toString()),
     );
     final noteController = TextEditingController(text: entry?.note ?? '');
     final sourceController = TextEditingController(text: entry?.source ?? '');
-    DateTime selectedDate =
-        entry == null ? DateTime.now() : DateTime.fromMillisecondsSinceEpoch(entry.dateEpochMs);
-    bool boolValue = (entry?.value ?? 0) > 0;
+    DateTime selectedDate = entry == null ? DateTime.now() : entry.occurredAt;
+    bool boolValue = entry?.valueBool ?? ((entry?.value ?? 0) > 0);
+    double scaleValue = entry?.valueNum ?? category.scaleMin ?? 0.0;
 
     final saved = await showDialog<bool>(
       context: context,
@@ -449,11 +476,33 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                       value: boolValue,
                       onChanged: (v) => setState(() => boolValue = v),
                     )
+                  else if (isScale)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Value (${category.unit})'),
+                        Slider(
+                          value: scaleValue,
+                          min: category.scaleMin ?? 0,
+                          max: category.scaleMax ?? 10,
+                          divisions: 20,
+                          label: scaleValue.toStringAsFixed(1),
+                          onChanged: (v) => setState(() => scaleValue = v),
+                        ),
+                      ],
+                    )
                   else
                     TextField(
                       controller: valueController,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(labelText: 'Value (${category.unit})'),
+                      keyboardType: isText
+                          ? TextInputType.text
+                          : const TextInputType.numberWithOptions(
+                              signed: true,
+                              decimal: true,
+                            ),
+                      decoration: InputDecoration(
+                        labelText: isText ? 'Text' : 'Value (${category.unit})',
+                      ),
                     ),
                   TextField(
                     controller: noteController,
@@ -482,32 +531,45 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     );
 
     if (saved != true) return;
-    final value = isBoolean
-        ? (boolValue ? 1.0 : 0.0)
-        : (double.tryParse(valueController.text.trim()) ?? 0.0);
+    final valueNum = isBoolean
+        ? null
+        : (isScale
+            ? scaleValue
+            : _parseNumber(valueController.text));
+    final valueBool = isBoolean ? boolValue : null;
+    final valueText = isText ? valueController.text.trim() : null;
     final note = noteController.text.trim().isEmpty ? null : noteController.text.trim();
     final source =
         sourceController.text.trim().isEmpty ? null : sourceController.text.trim();
     if (entry == null) {
-      await CategoryEntryWriter.addEntry(
-        categoryId: category.id,
-        date: selectedDate,
-        value: value,
+      await TrackerEntryWriter.addEntry(
+        trackerId: category.id,
+        occurredAt: selectedDate,
+        valueNum: valueNum,
+        valueBool: valueBool,
+        valueText: valueText,
         note: note,
-        source: source,
+        meta: source == null ? null : {'source': source},
       );
     } else {
-      await CategoryEntryWriter.updateEntry(
+      await TrackerEntryWriter.updateEntry(
         id: entry.id,
-        categoryId: category.id,
-        date: selectedDate,
-        value: value,
+        trackerId: category.id,
+        occurredAt: selectedDate,
+        valueNum: valueNum,
+        valueBool: valueBool,
+        valueText: valueText,
         note: note,
-        source: source,
+        meta: source == null ? null : {'source': source},
         createdAtEpochMs: entry.createdAtEpochMs,
       );
     }
     ref.read(appRefreshProvider.notifier).bump();
+  }
+
+  double _parseNumber(String input) {
+    final normalized = input.trim().replaceAll(',', '.');
+    return double.tryParse(normalized) ?? 0.0;
   }
 
   Future<void> _confirmDelete(BuildContext context, Category category) async {

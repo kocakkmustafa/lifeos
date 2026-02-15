@@ -28,8 +28,8 @@ final dashboardMetricsProvider = Provider<DashboardMetrics>((ref) {
 
   double progress = 0.0;
   if (categories.isNotEmpty) {
-    final done = entries.where((e) => e.value > 0).length;
-    progress = done / categories.length;
+    final doneIds = entries.map((e) => e.categoryId).toSet();
+    progress = doneIds.length / categories.length;
   }
 
   final builtIn = ref.watch(builtInCategoryMapProvider);

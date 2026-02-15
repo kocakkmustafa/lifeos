@@ -1,33 +1,30 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
-import '../../core/services/supabase_service.dart';
-import '../../core/services/sync_service.dart';
-import '../../core/storage/hive_service.dart';
-import '../common/back_fab.dart';
-import '../common/bottom_nav_bar.dart';
 
-class SettingsScreen extends StatefulWidget {
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/services/app_refresh.dart';
+import '../../core/services/sync_service.dart';
+import '../../core/services/theme_mode_provider.dart';
+import '../../core/services/diagnostics_settings_provider.dart';
+import '../../core/health/logging_policy.dart';
+import '../../core/storage/hive_service.dart';
+import '../settings/settings_state.dart';
+import '../home/presentation/home_card_visibility_provider.dart';
+import '../profile/widgets/cloud_sync_section.dart';
+
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(appRefreshProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
-class _SettingsScreenState extends State<SettingsScreen> {
-  bool _syncEnabled = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final meta = HiveService.readAppMeta() ?? {};
-    _syncEnabled = meta['syncEnabled'] as bool? ?? false;
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
@@ -38,22 +35,176 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _syncSection(context),
-          const SizedBox(height: 12),
+          _sectionTitle('Appearance'),
+          const SizedBox(height: 8),
           Card(
-            child: ListTile(
-              title: const Text('Manage categories'),
-              subtitle: const Text('Add or edit categories and entries'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/categories'),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Theme'),
+                  const SizedBox(height: 8),
+                  SegmentedButton<ThemeMode>(
+                    segments: const [
+                      ButtonSegment(value: ThemeMode.system, label: Text('System')),
+                      ButtonSegment(value: ThemeMode.light, label: Text('Light')),
+                      ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+                    ],
+                    selected: {themeMode},
+                    onSelectionChanged: (values) {
+                      ref.read(themeModeProvider.notifier).setThemeMode(values.first);
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 12),
-          const Text(
-            'Backup / Export',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          const SizedBox(height: 16),
+          _sectionTitle('Account & Sync'),
+          const SizedBox(height: 8),
+          const CloudSyncSection(),
+          const SizedBox(height: 16),
+          _sectionTitle('Data'),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Clear local cache'),
+              subtitle: const Text('Clears Hive cache for current mode'),
+              trailing: const Icon(Icons.delete_outline),
+              onTap: () => _confirmClearCache(context, ref),
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
+          _sectionTitle('Manage'),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Manage trackers'),
+              subtitle: const Text('Add or edit trackers and entries'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/trackers'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Health Logs'),
+              subtitle: const Text('View recent health logs'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/health-logs'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Archive Center'),
+              subtitle: const Text('Manage archived categories'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/archive-center'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Privacy & Data'),
+              subtitle: const Text('How LifeOS handles your data'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/privacy'),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _sectionTitle('Diagnostics'),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Log verbosity',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 8),
+                  SegmentedButton<LogVerbosity>(
+                    segments: const [
+                      ButtonSegment(
+                        value: LogVerbosity.quiet,
+                        label: Text('Quiet'),
+                      ),
+                      ButtonSegment(
+                        value: LogVerbosity.normal,
+                        label: Text('Normal'),
+                      ),
+                      ButtonSegment(
+                        value: LogVerbosity.verbose,
+                        label: Text('Verbose'),
+                      ),
+                    ],
+                    selected: {ref.watch(diagnosticsVerbosityProvider)},
+                    onSelectionChanged: (value) {
+                      ref
+                          .read(diagnosticsVerbosityProvider.notifier)
+                          .setVerbosity(value.first);
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Quiet logs only warnings and errors. Verbose adds more detail for support.',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Export Diagnostics'),
+              subtitle: const Text('Generate a support bundle'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/diagnostics'),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _sectionTitle('Motion'),
+          const SizedBox(height: 8),
+          Card(
+            child: SwitchListTile(
+              title: const Text('Reduce Motion'),
+              subtitle: const Text('Reduce or disable animations'),
+              value: ref.watch(reduceMotionProvider),
+              onChanged: (value) =>
+                  ref.read(reduceMotionProvider.notifier).setEnabled(value),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _sectionTitle('Home Cards'),
+          const SizedBox(height: 8),
+          _homeCardToggles(ref),
+          const SizedBox(height: 16),
+          _sectionTitle('Advanced'),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Reset onboarding'),
+              subtitle: const Text('Show onboarding on next launch'),
+              trailing: const Icon(Icons.restart_alt),
+              onTap: () => _confirmResetOnboarding(context),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _sectionTitle('Backup / Export'),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Export data'),
+              subtitle: const Text('Export entries as CSV or JSON'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/export'),
+            ),
+          ),
+          const SizedBox(height: 8),
           Card(
             child: ListTile(
               title: const Text('Copy all data as JSON'),
@@ -72,156 +223,139 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Backup & Restore'),
+              subtitle: const Text('Export or restore full local data'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/backup'),
+            ),
+          ),
+          const SizedBox(height: 8),
           Card(
             child: ListTile(
               title: const Text('Show number of saved entries'),
               trailing: Text('${HiveService.entryIds().length}'),
             ),
           ),
+          if (kDebugMode) ...[
+            const SizedBox(height: 16),
+            _sectionTitle('Debug'),
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                title: const Text('MVP Gate Debug'),
+                trailing: const Icon(Icons.bug_report),
+                onTap: () => context.push('/debug/mvp-gate'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                title: const Text('Trigger test error'),
+                subtitle: const Text('Debug only – verify app health logging'),
+                trailing: const Icon(Icons.warning_amber),
+                onTap: () {
+                  Future.microtask(() {
+                    throw Exception('Test error from Settings');
+                  });
+                },
+              ),
+            ),
+          ],
         ],
       ),
-      bottomNavigationBar: const AppBottomNavBar(),
-      floatingActionButton: const AppBackFab(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
     );
   }
 
-  Widget _syncSection(BuildContext context) {
-    final meta = HiveService.readAppMeta() ?? {};
-    final lastSync = meta['lastSyncAtEpochMs'] as int?;
-    final logs = HiveService.readSyncLogs();
-    final status = meta['syncStatus'] as String? ?? 'idle';
-    final lastError = meta['lastSyncError'] as String?;
-    final isConfigured = SupabaseService.isConfigured;
-    final user = isConfigured ? SupabaseService.client.auth.currentUser : null;
+  Widget _sectionTitle(String text) {
+    return Text(
+      text,
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+    );
+  }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Cloud Sync',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              lastSync == null
-                  ? 'Last sync: never'
-                  : 'Last sync: ${_formatDateTime(lastSync)}',
-            ),
-            const SizedBox(height: 4),
-            Text('Status: $status'),
-            if (lastError != null && lastError.isNotEmpty)
-              Text('Error: $lastError', style: const TextStyle(color: Colors.red)),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Enable cloud sync'),
-              value: _syncEnabled,
-              onChanged: (value) async {
-                if (value && !isConfigured) {
-                  _showSnack(context, 'Set Supabase URL & anon key first.');
-                  return;
-                }
-                setState(() => _syncEnabled = value);
-                await SyncService.setEnabled(value);
-                if (value) {
-                  if (user == null) {
-                    await _promptEmailLogin(context);
-                  }
-                  await SyncService.startBackground();
-                } else {
-                  SyncService.stopBackground();
-                }
-              },
-            ),
-            const SizedBox(height: 8),
-            if (isConfigured)
-              Row(
-                children: [
-                  FilledButton(
-                    onPressed: user == null
-                        ? null
-                        : () async {
-                            await SyncService.syncNow();
-                            setState(() {});
-                          },
-                    child: const Text('Sync Now'),
-                  ),
-                  const SizedBox(width: 10),
-                  if (user == null)
-                    TextButton(
-                      onPressed: () => _promptEmailLogin(context),
-                      child: const Text('Sign in'),
-                    )
-                  else
-                    TextButton(
-                      onPressed: () async {
-                        await SupabaseService.client.auth.signOut();
-                        setState(() {});
-                      },
-                      child: const Text('Sign out'),
-                    ),
-                  const SizedBox(width: 10),
-                  DropdownButton<Duration>(
-                    value: const Duration(minutes: 1),
-                    items: const [
-                      DropdownMenuItem(
-                        value: Duration(minutes: 1),
-                        child: Text('1 min'),
-                      ),
-                      DropdownMenuItem(
-                        value: Duration(minutes: 5),
-                        child: Text('5 min'),
-                      ),
-                      DropdownMenuItem(
-                        value: Duration(minutes: 15),
-                        child: Text('15 min'),
-                      ),
-                    ],
-                    onChanged: (value) {
-                      if (value == null) return;
-                      SyncService.setInterval(value);
-                    },
-                  ),
-                ],
-              ),
-            const SizedBox(height: 8),
-            const Text('Sync logs'),
-            const SizedBox(height: 6),
-            if (logs.isEmpty)
-              const Text('No logs yet.')
-            else
-              ...logs.take(5).map((log) => Text(
-                    '${_formatDateTime(log['at'] as int? ?? 0)} • ${log['status']}'
-                    '${log['message'] != null ? ' • ${log['message']}' : ''}',
-                    style: const TextStyle(fontSize: 12),
-                  )),
-          ],
+  Widget _homeCardToggles(WidgetRef ref) {
+    final visibility = ref.watch(homeCardVisibilityProvider);
+    return Column(
+      children: [
+        Card(
+          child: SwitchListTile(
+            title: const Text('Finance'),
+            value: visibility.finance,
+            onChanged: (value) => ref
+                .read(homeCardVisibilityProvider.notifier)
+                .update(visibility.copyWith(finance: value)),
+          ),
         ),
-      ),
+        const SizedBox(height: 8),
+        Card(
+          child: SwitchListTile(
+            title: const Text('Health'),
+            value: visibility.health,
+            onChanged: (value) => ref
+                .read(homeCardVisibilityProvider.notifier)
+                .update(visibility.copyWith(health: value)),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          child: SwitchListTile(
+            title: const Text('Education'),
+            value: visibility.education,
+            onChanged: (value) => ref
+                .read(homeCardVisibilityProvider.notifier)
+                .update(visibility.copyWith(education: value)),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          child: SwitchListTile(
+            title: const Text('Life'),
+            value: visibility.life,
+            onChanged: (value) => ref
+                .read(homeCardVisibilityProvider.notifier)
+                .update(visibility.copyWith(life: value)),
+          ),
+        ),
+      ],
     );
   }
 
-  String _formatDateTime(int epochMs) {
-    final dt = DateTime.fromMillisecondsSinceEpoch(epochMs);
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '${dt.year}-${two(dt.month)}-${two(dt.day)} ${two(dt.hour)}:${two(dt.minute)}';
-  }
-
-  Future<void> _promptEmailLogin(BuildContext context) async {
-    final controller = TextEditingController();
+  Future<void> _confirmResetOnboarding(BuildContext context) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sign in'),
-        content: TextField(
-          controller: controller,
-          keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(labelText: 'Email'),
+        title: const Text('Reset onboarding?'),
+        content: const Text('Onboarding will show again next launch.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await HiveService.writeOnboardingCompleted(false);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Onboarding will show next launch')),
+    );
+  }
+
+  Future<void> _confirmClearCache(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Clear local cache?'),
+        content: const Text(
+          'This will clear local Hive data and re-sync from Supabase (if enabled).',
         ),
         actions: [
           TextButton(
@@ -230,19 +364,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Send magic link'),
+            child: const Text('Clear'),
           ),
         ],
       ),
     );
     if (ok != true) return;
-    final email = controller.text.trim();
-    if (email.isEmpty) return;
-    await SupabaseService.client.auth.signInWithOtp(email: email);
-    _showSnack(context, 'Check your email for the magic link.');
+    await HiveService.clearLocalCache();
+    await SyncService.syncNow();
+    ref.read(appRefreshProvider.notifier).bump();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Local cache cleared')),
+      );
+    }
   }
 
-  void _showSnack(BuildContext context, String text) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-  }
 }

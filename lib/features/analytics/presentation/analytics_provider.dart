@@ -135,6 +135,15 @@ class AnalyticsState {
   final int bestWorkoutStreak;
   final int bestDietStreak;
   final int bestFinanceStreak;
+  final int bestOverallStreak;
+  final String? lastEntryDateKey;
+  final String? mostConsistentTitle;
+  final double? mostConsistentRate;
+  final String? topCategoryTitle;
+  final double? topCategoryValue;
+  final double? last7AvgScore;
+  final double? prev7AvgScore;
+  final bool hasEntriesInRange;
 
   final List<WeekBucket> last4Weeks; // oldest -> newest (4 items)
 
@@ -158,6 +167,15 @@ class AnalyticsState {
     required this.bestWorkoutStreak,
     required this.bestDietStreak,
     required this.bestFinanceStreak,
+    required this.bestOverallStreak,
+    required this.lastEntryDateKey,
+    required this.mostConsistentTitle,
+    required this.mostConsistentRate,
+    required this.topCategoryTitle,
+    required this.topCategoryValue,
+    required this.last7AvgScore,
+    required this.prev7AvgScore,
+    required this.hasEntriesInRange,
     required this.last4Weeks,
     required this.zeroScoreDays,
     required this.weakestWeekdays,
@@ -167,6 +185,25 @@ class AnalyticsState {
 final analyticsRangeProvider =
     NotifierProvider<_AnalyticsRangeNotifier, AnalyticsRange>(
         _AnalyticsRangeNotifier.new);
+
+final analyticsExpandedTrackersProvider =
+    NotifierProvider<_ExpandedTrackersNotifier, Set<String>>(
+        _ExpandedTrackersNotifier.new);
+
+class _ExpandedTrackersNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => <String>{};
+
+  void toggle(String trackerId) {
+    final next = Set<String>.from(state);
+    if (next.contains(trackerId)) {
+      next.remove(trackerId);
+    } else {
+      next.add(trackerId);
+    }
+    state = next;
+  }
+}
 
 class _AnalyticsRangeNotifier extends Notifier<AnalyticsRange> {
   @override
@@ -216,6 +253,44 @@ int _bestStreakFromSeries(List<bool> valuesOldestToNewest) {
 DateTime _weekStart(DateTime dt) {
   final date = DateTime(dt.year, dt.month, dt.day);
   return date.subtract(Duration(days: dt.weekday - 1));
+}
+
+Map<String, double> _aggregateByTracker(
+  List<CategoryEntry> entries,
+  Map<String, Category> trackerById,
+) {
+  final grouped = <String, List<CategoryEntry>>{};
+  for (final entry in entries) {
+    grouped.putIfAbsent(entry.categoryId, () => []).add(entry);
+  }
+  final out = <String, double>{};
+  for (final item in grouped.entries) {
+    final tracker = trackerById[item.key];
+    if (tracker == null) continue;
+    final values = item.value;
+    switch (tracker.valueType) {
+      case CategoryValueType.numeric:
+        out[item.key] = values.fold<double>(
+          0.0,
+          (sum, e) => sum + (e.valueNum ?? e.value),
+        );
+        break;
+      case CategoryValueType.scale:
+        final nums = values.map((e) => e.valueNum ?? e.value).toList();
+        out[item.key] =
+            nums.isEmpty ? 0.0 : nums.reduce((a, b) => a + b) / nums.length;
+        break;
+      case CategoryValueType.boolean:
+        out[item.key] =
+            values.where((e) => e.valueBool == true || e.value > 0).length.toDouble();
+        break;
+      case CategoryValueType.text:
+        out[item.key] =
+            values.where((e) => (e.valueText ?? '').isNotEmpty).length.toDouble();
+        break;
+    }
+  }
+  return out;
 }
 
 String _two(int v) => v.toString().padLeft(2, '0');
@@ -369,14 +444,11 @@ List<StackedPoint> _buildStackedSeries({
   required ChartScale scale,
 }) {
   if (categories.isEmpty) return const [];
+  final trackerById = {for (final c in categories) c.id: c};
 
   List<double> _dayValues(String dateKey) {
     final dayEntries = entriesByDate[dateKey] ?? const [];
-    final valuesByCategory = <String, double>{};
-    for (final entry in dayEntries) {
-      valuesByCategory[entry.categoryId] =
-          (valuesByCategory[entry.categoryId] ?? 0) + entry.value;
-    }
+    final valuesByCategory = _aggregateByTracker(dayEntries, trackerById);
     return categories
         .map((c) => (valuesByCategory[c.id] ?? 0).toDouble())
         .toList();
@@ -463,9 +535,9 @@ final analyticsProvider = Provider<AnalyticsState>((ref) {
   ref.watch(appRefreshProvider);
   final range = ref.watch(analyticsRangeProvider);
   final chartScale = ref.watch(chartScaleProvider);
-  final categories = ref.watch(categoriesProvider);
-  final builtIn = ref.watch(builtInCategoryMapProvider);
+  final categories = ref.watch(trackersProvider);
   final entries = ref.watch(categoryEntriesProvider);
+  final trackerById = {for (final t in categories) t.id: t};
 
   final now = DateTime.now();
   final dateRange = _buildDateRange(range.start, range.end);
@@ -479,6 +551,7 @@ final analyticsProvider = Provider<AnalyticsState>((ref) {
   final workoutVals = <bool>[];
   final dietVals = <bool>[];
   final finVals = <bool>[];
+  final completedDaysByCategory = <String, int>{};
 
   // track weakest weekday distribution for score=0
   final zeroByWeekday = <int, int>{}; // weekday 1..7
@@ -489,19 +562,21 @@ final analyticsProvider = Provider<AnalyticsState>((ref) {
     entriesByDate.putIfAbsent(entry.dateKey, () => []).add(entry);
   }
 
-  final workoutId = builtIn['workout'];
-  final dietId = builtIn['diet'];
-  final financeId = builtIn['finance'];
+  final workoutId = null;
+  final dietId = null;
+  final financeId = null;
 
   // oldest -> newest
   for (final dt in dateRange) {
     final key = dateKeyFromDate(dt);
     final dayEntries = entriesByDate[key] ?? const [];
     final completed = <String>{};
-    for (final entry in dayEntries) {
-      if (entry.value > 0) {
-        completed.add(entry.categoryId);
-      }
+    final valuesByCategory = _aggregateByTracker(dayEntries, trackerById);
+    valuesByCategory.forEach((id, value) {
+      if (value > 0) completed.add(id);
+    });
+    for (final id in completed) {
+      completedDaysByCategory[id] = (completedDaysByCategory[id] ?? 0) + 1;
     }
 
     final score = completed.length;
@@ -533,6 +608,70 @@ final analyticsProvider = Provider<AnalyticsState>((ref) {
 
   final avg = days == 0 ? 0.0 : totalScore / days;
   final maxScorePerDay = categories.isEmpty ? 1 : categories.length;
+  int currentStreak = 0;
+  int bestOverallStreak = 0;
+  for (final point in points) {
+    if (point.score > 0) {
+      currentStreak++;
+      if (currentStreak > bestOverallStreak) bestOverallStreak = currentStreak;
+    } else {
+      currentStreak = 0;
+    }
+  }
+
+  final entriesInRange = <CategoryEntry>[];
+  DateTime? lastEntry;
+  for (final entry in entries) {
+    if (entry.entryDate.isBefore(range.start) ||
+        entry.entryDate.isAfter(range.end)) {
+      continue;
+    }
+    entriesInRange.add(entry);
+    if (lastEntry == null || entry.occurredAt.isAfter(lastEntry!)) {
+      lastEntry = entry.occurredAt;
+    }
+  }
+  final lastEntryDateKey =
+      lastEntry == null ? null : dateKeyFromDate(lastEntry!);
+
+  String? mostConsistentTitle;
+  double? mostConsistentRate;
+  if (days > 0 && categories.isNotEmpty) {
+    for (final tracker in categories) {
+      final count = completedDaysByCategory[tracker.id] ?? 0;
+      final rate = count / days;
+      if (mostConsistentRate == null || rate > mostConsistentRate!) {
+        mostConsistentRate = rate;
+        mostConsistentTitle = tracker.title;
+      }
+    }
+  }
+
+  String? topCategoryTitle;
+  double? topCategoryValue;
+  if (entriesInRange.isNotEmpty && categories.isNotEmpty) {
+    final totals = _aggregateByTracker(entriesInRange, trackerById);
+    for (final tracker in categories) {
+      final value = totals[tracker.id] ?? 0.0;
+      if (topCategoryValue == null || value > topCategoryValue!) {
+        topCategoryValue = value;
+        topCategoryTitle = tracker.title;
+      }
+    }
+  }
+
+  double? last7AvgScore;
+  double? prev7AvgScore;
+  if (points.length >= 7) {
+    final recent = points.sublist(points.length - 7);
+    last7AvgScore =
+        recent.fold<double>(0.0, (sum, p) => sum + p.score) / 7.0;
+  }
+  if (points.length >= 14) {
+    final prev = points.sublist(points.length - 14, points.length - 7);
+    prev7AvgScore =
+        prev.fold<double>(0.0, (sum, p) => sum + p.score) / 7.0;
+  }
   final stackedSeries = _buildStackedSeries(
     now: now,
     days: days,
@@ -549,7 +688,13 @@ final analyticsProvider = Provider<AnalyticsState>((ref) {
 
   final categoryMax = <String, double>{};
   for (final category in categories) {
-    final max = category.valueType == CategoryValueType.boolean ? 1.0 : 0.0;
+    double max = 0.0;
+    if (category.valueType == CategoryValueType.boolean ||
+        category.valueType == CategoryValueType.text) {
+      max = 1.0;
+    } else if (category.valueType == CategoryValueType.scale) {
+      max = category.scaleMax ?? 0.0;
+    }
     categoryMax[category.id] = max;
   }
   for (final entry in entries) {
@@ -563,11 +708,7 @@ final analyticsProvider = Provider<AnalyticsState>((ref) {
   for (final dt in dateRange) {
     final key = dateKeyFromDate(dt);
     final dayEntries = entriesByDate[key] ?? const [];
-    final valuesByCategory = <String, double>{};
-    for (final entry in dayEntries) {
-      valuesByCategory[entry.categoryId] =
-          (valuesByCategory[entry.categoryId] ?? 0) + entry.value;
-    }
+    final valuesByCategory = _aggregateByTracker(dayEntries, trackerById);
     double totalNorm = 0.0;
     int count = 0;
     for (final category in categories) {
@@ -576,7 +717,8 @@ final analyticsProvider = Provider<AnalyticsState>((ref) {
       if (max <= 0) {
         totalNorm += 0;
       } else {
-        final normalized = category.valueType == CategoryValueType.boolean
+        final normalized = category.valueType == CategoryValueType.boolean ||
+                category.valueType == CategoryValueType.text
             ? (value > 0 ? 1.0 : 0.0)
             : (value / max).clamp(0.0, 1.0);
         totalNorm += normalized;
@@ -607,11 +749,12 @@ final analyticsProvider = Provider<AnalyticsState>((ref) {
     for (int k = 0; k < 7; k++) {
       final dt = windowStart.add(Duration(days: k));
       final key = dateKeyFromDate(dt);
-      final dayEntries = entriesByDate[key] ?? const [];
-      final completed = <String>{};
-      for (final entry in dayEntries) {
-        if (entry.value > 0) completed.add(entry.categoryId);
-      }
+    final dayEntries = entriesByDate[key] ?? const [];
+    final completed = <String>{};
+    final valuesByCategory = _aggregateByTracker(dayEntries, trackerById);
+    valuesByCategory.forEach((id, value) {
+      if (value > 0) completed.add(id);
+    });
       final score = completed.length;
       scoreSum += score;
       if (workoutId != null && completed.contains(workoutId)) wCount++;
@@ -649,6 +792,15 @@ final analyticsProvider = Provider<AnalyticsState>((ref) {
     bestWorkoutStreak: bestWorkout,
     bestDietStreak: bestDiet,
     bestFinanceStreak: bestFin,
+    bestOverallStreak: bestOverallStreak,
+    lastEntryDateKey: lastEntryDateKey,
+    mostConsistentTitle: mostConsistentTitle,
+    mostConsistentRate: mostConsistentRate,
+    topCategoryTitle: topCategoryTitle,
+    topCategoryValue: topCategoryValue,
+    last7AvgScore: last7AvgScore,
+    prev7AvgScore: prev7AvgScore,
+    hasEntriesInRange: entriesInRange.isNotEmpty,
     last4Weeks: last4,
     zeroScoreDays: zeroScoreDays,
     weakestWeekdays: top3,
@@ -661,22 +813,43 @@ final categoryAnalyticsProvider =
   final range = ref.watch(analyticsRangeProvider);
   final chartScale = ref.watch(chartScaleProvider);
   final entries = ref.watch(categoryEntriesProvider);
+  final trackers = ref.watch(trackersProvider);
+  final tracker = trackers.firstWhere(
+    (t) => t.id == categoryId,
+    orElse: () => Tracker(
+      id: categoryId,
+      title: '',
+      icon: 'category',
+      colorHex: '#5B8DEF',
+      sortOrder: 0,
+      isArchived: false,
+      pinnedRank: null,
+      valueType: TrackerValueType.numeric,
+      unit: '',
+      createdAtEpochMs: 0,
+      updatedAtEpochMs: 0,
+    ),
+  );
 
   final now = DateTime.now();
   final dateRange = _buildDateRange(range.start, range.end);
   final points = <CategoryDataPoint>[];
-  final byDate = <String, CategoryEntry>{};
+  final byDate = <String, List<CategoryEntry>>{};
   for (final entry in entries) {
     if (entry.categoryId != categoryId) continue;
-    byDate[entry.dateKey] = entry;
+    byDate.putIfAbsent(entry.dateKey, () => []).add(entry);
   }
 
   for (final dt in dateRange) {
     final key = dateKeyFromDate(dt);
-    final entry = byDate[key];
-    final value = entry?.value ?? 0.0;
-    final note = entry?.note;
-    final source = entry?.source;
+    final dayEntries = byDate[key] ?? const [];
+    final value = _aggregateByTracker(dayEntries, {tracker.id: tracker})[tracker.id] ?? 0.0;
+    final note = dayEntries.isNotEmpty ? dayEntries.last.note : null;
+    final source = dayEntries.isNotEmpty
+        ? (dayEntries.last.meta == null
+            ? null
+            : dayEntries.last.meta!['source']?.toString())
+        : null;
 
     points.add(CategoryDataPoint(
       date: dt,

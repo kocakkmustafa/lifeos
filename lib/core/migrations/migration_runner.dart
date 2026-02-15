@@ -1,218 +1,267 @@
-import 'package:uuid/uuid.dart';
-
 import '../domain/category_models.dart';
+import '../health/data_self_check.dart';
 import '../storage/hive_service.dart';
-import '../utils/date_keys.dart';
 
 class MigrationRunner {
-  static const int currentVersion = 1;
-  static final _uuid = const Uuid();
+  static const int CURRENT_SCHEMA_VERSION = 4;
 
-  static Future<void> run() async {
-    final meta = HiveService.readAppMeta() ?? {};
-    final version = meta['migrationVersion'] as int? ?? 0;
+  static Future<void> run() => ensureUpToDate();
 
-    if (version >= currentVersion) {
-      await _ensureBuiltInCategories(meta);
+  static Future<void> ensureUpToDate() async {
+    final storedVersion = HiveService.readSchemaVersion();
+    if (storedVersion > CURRENT_SCHEMA_VERSION) {
+      await _log('error', 'schema_version_ahead', data: {
+        'stored': storedVersion,
+        'current': CURRENT_SCHEMA_VERSION,
+      });
       return;
     }
 
-    if (version < 1) {
-      await _migrationV1(meta);
-    }
-  }
+    await _log('info', 'migration_start', data: {
+      'stored': storedVersion,
+      'current': CURRENT_SCHEMA_VERSION,
+    });
 
-  static Future<void> _ensureBuiltInCategories(Map<String, dynamic> meta) async {
-    final existing = HiveService.readCategories().map(Category.fromMap).toList();
-    final builtInMap = <String, String>{};
-    final now = DateTime.now().millisecondsSinceEpoch;
-
-    final defaults = [
-      const CategorySeed(
-        key: 'diet',
-        title: 'Diet',
-        unit: 'kcal',
-        colorHex: '#FF8C42',
-        iconCodePoint: 0xe56c,
-        valueType: CategoryValueType.numeric,
-      ),
-      const CategorySeed(
-        key: 'workout',
-        title: 'Workout',
-        unit: 'min',
-        colorHex: '#4CAF50',
-        iconCodePoint: 0xe3af,
-        valueType: CategoryValueType.numeric,
-      ),
-      const CategorySeed(
-        key: 'finance',
-        title: 'Finance',
-        unit: '₺',
-        colorHex: '#2D9CDB',
-        iconCodePoint: 0xe263,
-        valueType: CategoryValueType.numeric,
-      ),
-      const CategorySeed(
-        key: 'nutrition',
-        title: 'Nutrition',
-        unit: 'g',
-        colorHex: '#9B51E0',
-        iconCodePoint: 0xe56c,
-        valueType: CategoryValueType.numeric,
-      ),
-    ];
-
-    for (final seed in defaults) {
-      final match = existing.firstWhere(
-        (c) => c.title.toLowerCase() == seed.title.toLowerCase(),
-        orElse: () => Category(
-          id: '',
-          title: '',
-          unit: '',
-          colorHex: '#000000',
-          iconCodePoint: 0,
-          iconFontFamily: 'MaterialIcons',
-          valueType: CategoryValueType.boolean,
-          isActive: true,
-          isDeleted: false,
-          orderIndex: 0,
-          createdAtEpochMs: 0,
-          updatedAtEpochMs: 0,
-        ),
+    final steps = _steps;
+    for (var next = storedVersion + 1; next <= CURRENT_SCHEMA_VERSION; next++) {
+      final step = steps.firstWhere(
+        (s) => s.to == next && s.from == next - 1,
+        orElse: () => _NoopStep(from: next - 1, to: next),
       );
-
-      if (match.id.isNotEmpty) {
-        builtInMap[seed.key] = match.id;
-        if (match.valueType != seed.valueType || !match.isActive) {
-          final updated = Category(
-            id: match.id,
-            title: match.title,
-            unit: match.unit,
-            colorHex: match.colorHex,
-            iconCodePoint: match.iconCodePoint,
-            iconFontFamily: match.iconFontFamily,
-            valueType: seed.valueType,
-            isActive: true,
-            isDeleted: match.isDeleted,
-            orderIndex: match.orderIndex,
-            createdAtEpochMs: match.createdAtEpochMs,
-            updatedAtEpochMs: now,
-          );
-          await HiveService.writeCategory(match.id, updated.toMap());
-        }
-        continue;
+      final start = DateTime.now();
+      try {
+        await step.run();
+        await HiveService.writeSchemaVersion(next);
+        await _log('info', 'migration_step_complete', data: {
+          'from': step.from,
+          'to': step.to,
+          'elapsedMs': DateTime.now().difference(start).inMilliseconds,
+        });
+      } catch (error) {
+        await _log('error', 'migration_step_failed', data: {
+          'from': step.from,
+          'to': step.to,
+          'error': error.toString(),
+        });
+        return;
       }
-
-      final id = _uuid.v4();
-      builtInMap[seed.key] = id;
-      final category = Category(
-        id: id,
-        title: seed.title,
-        unit: seed.unit,
-        colorHex: seed.colorHex,
-        iconCodePoint: seed.iconCodePoint,
-        iconFontFamily: 'MaterialIcons',
-        valueType: seed.valueType,
-        isActive: true,
-        isDeleted: false,
-        orderIndex: 0,
-        createdAtEpochMs: now,
-        updatedAtEpochMs: now,
-      );
-      await HiveService.writeCategory(id, category.toMap());
-      existing.add(category);
     }
 
+    final meta = HiveService.readAppMeta() ?? {};
     await HiveService.writeAppMeta({
       ...meta,
-      'builtInCategoryMap': builtInMap,
-      'migrationVersion': meta['migrationVersion'] ?? 0,
+      'schemaVersion': CURRENT_SCHEMA_VERSION,
+      'lastMigrationAt': DateTime.now().toIso8601String(),
+    });
+
+    final report = await runSelfCheck();
+    final metaAfter = HiveService.readAppMeta() ?? {};
+    await HiveService.writeAppMeta({
+      ...metaAfter,
+      'lastSelfCheckAt': DateTime.now().toIso8601String(),
+      'lastSelfCheckSummary': report.toJson(),
+    });
+    await _log('info', 'self_check_complete', data: {
+      'summary': report.toHumanString(),
+      'issues': report.issues.take(3).toList(),
+      'fixes': report.fixesApplied.take(3).toList(),
+    });
+
+    await _log('info', 'migration_complete', data: {
+      'schemaVersion': CURRENT_SCHEMA_VERSION,
     });
   }
 
-  static Future<void> _migrationV1(Map<String, dynamic> meta) async {
-    await _ensureBuiltInCategories(meta);
-    final refreshedMeta = HiveService.readAppMeta() ?? meta;
-    final builtInMap =
-        Map<String, dynamic>.from(refreshedMeta['builtInCategoryMap'] ?? {});
+  static Future<void> _migrationV2() async {
+    final trackers = HiveService.readTrackers();
+    final entries = HiveService.readTrackerEntries();
+    final now = DateTime.now().millisecondsSinceEpoch;
 
-    final legacyBox = await HiveService.openLegacyDailyBox();
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final entriesToWrite = <String, Map<String, dynamic>>{};
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-
-    for (final key in legacyBox.keys) {
-      final dateKey = key.toString();
-      final raw = legacyBox.get(key);
-      if (raw is! Map) continue;
-      final day = Map<String, dynamic>.from(raw);
-      final date = dateFromKey(dateKey);
-      final dateEpochMs =
-          DateTime(date.year, date.month, date.day).millisecondsSinceEpoch;
-
-      final gym = (day['gym'] as bool?) ?? false;
-      final diet = (day['diet'] as bool?) ?? false;
-      final finance = (day['finance'] as bool?) ?? false;
-
-      final mappings = <String, bool>{
-        'workout': gym,
-        'diet': diet,
-        'finance': finance,
-      };
-
-      for (final entry in mappings.entries) {
-        if (!entry.value) continue;
-        final categoryId = builtInMap[entry.key]?.toString();
-        if (categoryId == null) continue;
-
-        final id = _uuid.v4();
-        final model = CategoryEntry(
-          id: id,
-          categoryId: categoryId,
-          dateKey: dateKey,
-          dateEpochMs: dateEpochMs,
-          value: 1.0,
-          note: null,
-          source: 'migration',
-          createdAtEpochMs: nowMs,
-          updatedAtEpochMs: nowMs,
-          deviceId: deviceId,
-          isDeleted: false,
-        );
-        entriesToWrite[id] = model.toMap();
-      }
+    for (final raw in trackers) {
+      if (_isTrackerAlreadyMigrated(raw)) continue;
+      final id = raw['id']?.toString();
+      if (id == null) continue;
+      final tracker = Tracker(
+        id: id,
+        title: raw['title']?.toString() ?? '',
+        icon: raw['icon']?.toString() ?? 'category',
+        colorHex: raw['colorHex']?.toString() ?? '#5B8DEF',
+        sortOrder: raw['orderIndex'] as int? ?? 0,
+        isArchived: (raw['isDeleted'] as bool? ?? false) || !(raw['isActive'] as bool? ?? true),
+        pinnedRank: null,
+        targetValue: null,
+        targetDirection: 'atLeast',
+        aggregation: 'sum',
+        valueType: _mapValueType(raw['valueType']?.toString()),
+        unit: raw['unit']?.toString() ?? '',
+        scaleMin: null,
+        scaleMax: null,
+        deviceId: raw['deviceId']?.toString(),
+        createdAtEpochMs: raw['createdAtEpochMs'] as int? ?? now,
+        updatedAtEpochMs: raw['updatedAtEpochMs'] as int? ?? now,
+      );
+      await HiveService.writeTracker(id, tracker.toMap());
     }
 
-    try {
-      for (final entry in entriesToWrite.entries) {
-        await HiveService.writeCategoryEntry(entry.key, entry.value);
-      }
-      await legacyBox.clear();
-      await HiveService.writeAppMeta({
-        ...refreshedMeta,
-        'migrationVersion': 1,
-      });
-    } catch (e) {
-      // Do not bump version if migration failed.
-      rethrow;
+    for (final raw in entries) {
+      if (_isEntryAlreadyMigrated(raw)) continue;
+      final id = raw['id']?.toString();
+      if (id == null) continue;
+      final dateEpochMs = raw['dateEpochMs'] as int? ?? 0;
+      final occurredAt = DateTime.fromMillisecondsSinceEpoch(dateEpochMs);
+      final entryDate = DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
+      final entry = TrackerEntry(
+        id: id,
+        trackerId: raw['categoryId']?.toString() ?? '',
+        occurredAt: occurredAt,
+        entryDate: entryDate,
+        valueNum: (raw['value'] as num?)?.toDouble(),
+        valueBool: null,
+        valueText: null,
+        note: raw['note'] as String?,
+        meta: raw['source'] != null ? {'source': raw['source']} : null,
+        createdAtEpochMs: raw['createdAtEpochMs'] as int? ?? now,
+        updatedAtEpochMs: raw['updatedAtEpochMs'] as int? ?? now,
+        deviceId: raw['deviceId']?.toString(),
+        isDeleted: raw['isDeleted'] as bool? ?? false,
+      );
+      await HiveService.writeTrackerEntry(id, entry.toMap());
     }
+  }
+
+  static Future<void> _migrationV3() async {
+    final trackers = HiveService.readTrackers();
+    for (final raw in trackers) {
+      if (raw.containsKey('pinnedRank')) continue;
+      final id = raw['id']?.toString();
+      if (id == null) continue;
+      final next = Map<String, dynamic>.from(raw)..['pinnedRank'] = null;
+      await HiveService.writeTracker(id, next);
+    }
+  }
+
+  static Future<void> _migrationV4() async {
+    final trackers = HiveService.readTrackers();
+    for (final raw in trackers) {
+      final id = raw['id']?.toString();
+      if (id == null) continue;
+      final next = Map<String, dynamic>.from(raw);
+      if (!next.containsKey('targetValue')) next['targetValue'] = null;
+      if (!next.containsKey('targetDirection')) next['targetDirection'] = 'atLeast';
+      if (!next.containsKey('aggregation')) next['aggregation'] = 'sum';
+      await HiveService.writeTracker(id, next);
+    }
+  }
+
+  static bool _isTrackerAlreadyMigrated(Map<String, dynamic> raw) {
+    return raw.containsKey('sortOrder') ||
+        raw.containsKey('isArchived') ||
+        raw.containsKey('scaleMin') ||
+        raw.containsKey('scaleMax');
+  }
+
+  static bool _isEntryAlreadyMigrated(Map<String, dynamic> raw) {
+    return raw.containsKey('trackerId') ||
+        raw.containsKey('occurredAtEpochMs') ||
+        raw.containsKey('entryDateEpochMs') ||
+        raw.containsKey('valueNum') ||
+        raw.containsKey('valueBool') ||
+        raw.containsKey('valueText');
+  }
+
+  static TrackerValueType _mapValueType(String? raw) {
+    switch (raw) {
+      case 'boolean':
+        return TrackerValueType.boolean;
+      case 'text':
+        return TrackerValueType.text;
+      case 'scale':
+        return TrackerValueType.scale;
+      default:
+        return TrackerValueType.numeric;
+    }
+  }
+
+  static Future<void> _log(
+    String level,
+    String message, {
+    Map<String, dynamic>? data,
+  }) async {
+    await HiveService.appendLog({
+      'level': level,
+      'tag': 'migration',
+      'message': message,
+      'timestamp': DateTime.now().toIso8601String(),
+      if (data != null) 'data': data,
+    });
   }
 }
 
-class CategorySeed {
-  final String key;
-  final String title;
-  final String unit;
-  final String colorHex;
-  final int iconCodePoint;
-  final CategoryValueType valueType;
-
-  const CategorySeed({
-    required this.key,
-    required this.title,
-    required this.unit,
-    required this.colorHex,
-    required this.iconCodePoint,
-    required this.valueType,
-  });
+abstract class MigrationStep {
+  int get from;
+  int get to;
+  Future<void> run();
 }
+
+class _NoopStep extends MigrationStep {
+  _NoopStep({required this.from, required this.to});
+  @override
+  final int from;
+  @override
+  final int to;
+  @override
+  Future<void> run() async {}
+}
+
+class _MigrationV1Step extends MigrationStep {
+  _MigrationV1Step();
+  @override
+  int get from => 0;
+  @override
+  int get to => 1;
+  @override
+  Future<void> run() async {}
+}
+
+class _MigrationV2Step extends MigrationStep {
+  _MigrationV2Step();
+  @override
+  int get from => 1;
+  @override
+  int get to => 2;
+  @override
+  Future<void> run() async {
+    await MigrationRunner._migrationV2();
+  }
+}
+
+class _MigrationV3Step extends MigrationStep {
+  _MigrationV3Step();
+  @override
+  int get from => 2;
+  @override
+  int get to => 3;
+  @override
+  Future<void> run() async {
+    await MigrationRunner._migrationV3();
+  }
+}
+
+class _MigrationV4Step extends MigrationStep {
+  _MigrationV4Step();
+  @override
+  int get from => 3;
+  @override
+  int get to => 4;
+  @override
+  Future<void> run() async {
+    await MigrationRunner._migrationV4();
+  }
+}
+
+final List<MigrationStep> _steps = [
+  _MigrationV1Step(),
+  _MigrationV2Step(),
+  _MigrationV3Step(),
+  _MigrationV4Step(),
+];

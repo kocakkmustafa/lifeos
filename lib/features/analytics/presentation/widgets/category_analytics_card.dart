@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/utils/icon_resolver.dart';
 import '../analytics_provider.dart';
 import 'analytics_chart.dart';
 
-class CategoryAnalyticsCard extends StatelessWidget {
+class CategoryAnalyticsCard extends ConsumerWidget {
   final String categoryKey;
   final String categoryTitle;
   final int rangeDays;
@@ -32,15 +35,15 @@ class CategoryAnalyticsCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final entries = dataPoints
-        .where((p) =>
-            p.value != 0 ||
-            (p.note != null && p.note!.isNotEmpty) ||
-            (p.source != null && p.source!.isNotEmpty))
-        .toList()
-        .reversed
-        .toList();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final expanded = ref.watch(analyticsExpandedTrackersProvider).contains(categoryKey);
+    final total = dataPoints.fold<double>(0.0, (sum, p) => sum + p.value);
+    final avg = dataPoints.isEmpty ? 0.0 : total / dataPoints.length;
+    final last7 = dataPoints.length <= 7
+        ? dataPoints
+        : dataPoints.sublist(dataPoints.length - 7);
+    final last7Avg =
+        last7.isEmpty ? 0.0 : last7.fold<double>(0.0, (s, p) => s + p.value) / last7.length;
 
     return Card(
       child: Padding(
@@ -54,10 +57,7 @@ class CategoryAnalyticsCard extends StatelessWidget {
                   radius: 14,
                   backgroundColor: _parseColor(colorHex ?? '#5B8DEF'),
                   child: Icon(
-                    IconData(
-                      iconCodePoint ?? Icons.category.codePoint,
-                      fontFamily: iconFontFamily ?? 'MaterialIcons',
-                    ),
+                    iconFromCodePoint(iconCodePoint ?? Icons.category.codePoint),
                     color: Colors.white,
                     size: 16,
                   ),
@@ -82,15 +82,43 @@ class CategoryAnalyticsCard extends StatelessWidget {
               maxY: maxValue,
             ),
             const SizedBox(height: 12),
-            _tableHeader(context),
-            const SizedBox(height: 6),
-            if (entries.isEmpty)
-              Text(
-                'No entries in this range',
-                style: TextStyle(color: scheme.onSurfaceVariant),
-              )
-            else
-              ...entries.map((entry) => _entryRow(context, entry)),
+            Row(
+              children: [
+                Expanded(child: _statTile('Total', _formatValue(total))),
+                const SizedBox(width: 8),
+                Expanded(child: _statTile('Avg', _formatValue(avg))),
+                const SizedBox(width: 8),
+                Expanded(child: _statTile('Last 7d', _formatValue(last7Avg))),
+              ],
+            ),
+            const SizedBox(height: 12),
+            InkWell(
+              onTap: () => ref
+                  .read(analyticsExpandedTrackersProvider.notifier)
+                  .toggle(categoryKey),
+              child: Row(
+                children: [
+                  Text(
+                    'Last 7 days',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  const Spacer(),
+                  Icon(expanded ? Icons.expand_less : Icons.expand_more),
+                ],
+              ),
+            ),
+            if (expanded) ...[
+              const SizedBox(height: 8),
+              _tableHeader(context),
+              const SizedBox(height: 6),
+              if (last7.isEmpty)
+                Text(
+                  'No entries in this range',
+                  style: TextStyle(color: scheme.onSurfaceVariant),
+                )
+              else
+                ...last7.reversed.map((entry) => _entryRow(context, entry)),
+            ],
           ],
         ),
       ),
@@ -105,6 +133,24 @@ class CategoryAnalyticsCard extends StatelessWidget {
         Expanded(flex: 2, child: Text('Value', style: labelStyle)),
         Expanded(flex: 5, child: Text('Note / Source', style: labelStyle)),
       ],
+    );
+  }
+
+  Widget _statTile(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: Colors.grey.withOpacity(0.08),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w800)),
+        ],
+      ),
     );
   }
 

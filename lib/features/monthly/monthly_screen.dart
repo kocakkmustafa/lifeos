@@ -4,8 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/monthly/presentation/monthly_provider.dart';
 import '../../core/domain/category_models.dart';
-import '../common/back_fab.dart';
-import '../common/bottom_nav_bar.dart';
+import '../../core/utils/icon_resolver.dart';
 
 class MonthlyScreen extends ConsumerWidget {
   const MonthlyScreen({super.key});
@@ -68,9 +67,6 @@ class MonthlyScreen extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: const AppBottomNavBar(),
-      floatingActionButton: const AppBackFab(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
     );
   }
 
@@ -89,8 +85,7 @@ class MonthlyScreen extends ConsumerWidget {
                       radius: 12,
                       backgroundColor: _parseColor(c.category.colorHex),
                       child: Icon(
-                        IconData(c.category.iconCodePoint,
-                            fontFamily: c.category.iconFontFamily),
+                        iconFromCodePoint(c.category.iconCodePoint),
                         size: 14,
                         color: Colors.white,
                       ),

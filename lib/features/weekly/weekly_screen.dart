@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'presentation/weekly_provider.dart';
-import '../common/back_fab.dart';
-import '../common/bottom_nav_bar.dart';
+import '../../core/utils/date_keys.dart';
+import '../../core/utils/icon_resolver.dart';
 
 class WeeklyScreen extends ConsumerWidget {
   const WeeklyScreen({super.key});
@@ -62,7 +62,7 @@ class WeeklyScreen extends ConsumerWidget {
 
           ...summary.days.map((d) => Card(
                 child: ListTile(
-                  title: Text(d.dateKey),
+                  title: Text(_formatDateLabel(d.dateKey)),
                   subtitle: Wrap(
                     spacing: 10,
                     runSpacing: 6,
@@ -70,6 +70,8 @@ class WeeklyScreen extends ConsumerWidget {
                         .map((c) => _badge(
                               c.category.title,
                               d.completedByCategoryId[c.category.id] ?? false,
+                              d.valueByCategoryId[c.category.id] ?? 0.0,
+                              c.category.unit,
                               c.category.colorHex,
                             ))
                         .toList(),
@@ -80,9 +82,6 @@ class WeeklyScreen extends ConsumerWidget {
               )),
         ],
       ),
-      bottomNavigationBar: const AppBottomNavBar(),
-      floatingActionButton: const AppBackFab(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
     );
   }
 
@@ -94,6 +93,7 @@ class WeeklyScreen extends ConsumerWidget {
     required int iconCodePoint,
     required String iconFontFamily,
   }) {
+    final _ = iconFontFamily;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Row(
@@ -102,7 +102,7 @@ class WeeklyScreen extends ConsumerWidget {
             radius: 12,
             backgroundColor: _parseColor(colorHex),
             child: Icon(
-              IconData(iconCodePoint, fontFamily: iconFontFamily),
+              iconFromCodePoint(iconCodePoint),
               size: 14,
               color: Colors.white,
             ),
@@ -137,9 +137,16 @@ class WeeklyScreen extends ConsumerWidget {
     );
   }
 
-  Widget _badge(String label, bool ok, String colorHex) {
+  Widget _badge(
+    String label,
+    bool ok,
+    double value,
+    String unit,
+    String colorHex,
+  ) {
+    final valueLabel = _formatValue(value, unit, ok);
     return Chip(
-      label: Text('$label: ${ok ? "✅" : "—"}'),
+      label: Text('$label: $valueLabel ${ok ? "✅" : "—"}'),
       backgroundColor: ok ? _parseColor(colorHex).withOpacity(0.2) : null,
     );
   }
@@ -152,5 +159,30 @@ class WeeklyScreen extends ConsumerWidget {
     final normalized = hex.replaceAll('#', '');
     final value = int.parse('FF$normalized', radix: 16);
     return Color(value);
+  }
+
+  String _formatDateLabel(String dateKey) {
+    final dt = dateFromKey(dateKey);
+    final dayNames = {
+      1: 'Pazartesi',
+      2: 'Salı',
+      3: 'Çarşamba',
+      4: 'Perşembe',
+      5: 'Cuma',
+      6: 'Cumartesi',
+      7: 'Pazar',
+    };
+    String two(int v) => v.toString().padLeft(2, '0');
+    final date = '${two(dt.day)}.${two(dt.month)}.${dt.year}';
+    final name = dayNames[dt.weekday] ?? '';
+    return '$date ($name)';
+  }
+
+  String _formatValue(double value, String unit, bool ok) {
+    if (!ok && value == 0) return '—';
+    final display = value == value.roundToDouble()
+        ? value.toInt().toString()
+        : value.toStringAsFixed(2);
+    return unit.isEmpty ? display : '$display $unit';
   }
 }

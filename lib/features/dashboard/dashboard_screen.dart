@@ -21,7 +21,6 @@ class DashboardScreen extends ConsumerWidget {
           _todayCard(context, metrics),
           const SizedBox(height: 12),
 
-          _nav(context, 'Analytics', '/analytics'),
           _nav(context, 'Weekly Summary', '/weekly'),
           _nav(context, 'Monthly', '/monthly'),
 
@@ -29,7 +28,7 @@ class DashboardScreen extends ConsumerWidget {
           _nav(context, 'Workouts', '/workouts'),
           _nav(context, 'Nutrition', '/nutrition'),
           _nav(context, 'Finance', '/finance'),
-          _nav(context, 'Categories', '/categories'),
+          _nav(context, 'Trackers', '/trackers'),
           _nav(context, 'Settings', '/settings'),
         ],
       ),

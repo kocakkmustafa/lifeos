@@ -5,12 +5,8 @@ class AppBottomNavBar extends StatelessWidget {
   const AppBottomNavBar({super.key});
 
   static const _items = [
-    _NavItem(label: 'Home', icon: Icons.home, route: '/'),
+    _NavItem(label: 'Home', icon: Icons.home, route: '/home'),
     _NavItem(label: 'Today', icon: Icons.today, route: '/today'),
-    _NavItem(label: 'Analytics', icon: Icons.show_chart, route: '/analytics'),
-    _NavItem(label: 'Weekly', icon: Icons.calendar_view_week, route: '/weekly'),
-    _NavItem(label: 'Monthly', icon: Icons.calendar_month, route: '/monthly'),
-    _NavItem(label: 'Settings', icon: Icons.settings, route: '/settings'),
   ];
 
   @override
@@ -32,7 +28,6 @@ class AppBottomNavBar extends StatelessWidget {
   }
 
   int _indexForLocation(String location) {
-    if (location.startsWith('/categories')) return _routeIndex('/settings');
     if (location.startsWith('/log/edit')) return _routeIndex('/today');
     for (final item in _items) {
       if (location == item.route || location.startsWith('${item.route}/')) {

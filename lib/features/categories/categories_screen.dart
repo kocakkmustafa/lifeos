@@ -5,79 +5,170 @@ import 'package:go_router/go_router.dart';
 import '../../core/domain/category_models.dart';
 import '../../core/services/app_refresh.dart';
 import '../../core/services/category_providers.dart';
+import '../../core/utils/icon_resolver.dart';
 import '../common/back_fab.dart';
 import '../common/bottom_nav_bar.dart';
+import '../common/state_view.dart';
 
-class CategoriesScreen extends ConsumerWidget {
+class CategoriesScreen extends ConsumerStatefulWidget {
   const CategoriesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final categories = ref.watch(allCategoriesProvider);
-    final builtInMap = ref.watch(builtInCategoryMapProvider);
-    final builtInIds = builtInMap.values.toSet();
+  ConsumerState<CategoriesScreen> createState() => _CategoriesScreenState();
+}
 
-    return Scaffold(
-      appBar: AppBar(
+class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    try {
+      final categories = ref.watch(allCategoriesProvider);
+      final builtInMap = ref.watch(builtInCategoryMapProvider);
+      final builtInIds = builtInMap.values.toSet();
+      final query = _searchController.text.trim().toLowerCase();
+      final filtered = query.isEmpty
+          ? categories
+          : categories
+              .where((c) => c.title.trim().toLowerCase().contains(query))
+              .toList();
+
+      final appBar = AppBar(
         title: const Text('Categories'),
         leading: Navigator.of(context).canPop()
             ? BackButton(onPressed: () => Navigator.of(context).maybePop())
             : null,
         actions: [
+          TextButton(
+            onPressed: () => context.push('/settings/archive-center'),
+            child: const Text('Archived'),
+          ),
           IconButton(
             tooltip: 'Add',
             icon: const Icon(Icons.add),
             onPressed: () => _openCreate(context, ref),
           ),
         ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (categories.isEmpty)
-            const Center(child: Text('No categories yet.')),
-          ...categories.map((category) {
-            final isBuiltIn = builtInIds.contains(category.id);
-            return Card(
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: _parseColor(category.colorHex),
-                  child: Icon(
-                    IconData(category.iconCodePoint,
-                        fontFamily: category.iconFontFamily),
-                    color: Colors.white,
-                  ),
-                ),
-                title: Text(category.title),
-                subtitle: Text(
-                  '${category.valueType == CategoryValueType.boolean ? 'Boolean' : 'Numeric'}'
-                  ' • Unit: ${category.unit}'
-                  '${category.isActive ? '' : ' • Inactive'}',
-                ),
-                trailing: isBuiltIn
-                    ? const Chip(label: Text('Built-in'))
-                    : Switch(
-                        value: category.isActive,
-                        onChanged: (v) async {
-                          await CategoryWriter.setCategoryActive(category.id, v);
-                          ref.read(appRefreshProvider.notifier).bump();
-                        },
-                      ),
-                onTap: () => context.push('/categories/${category.id}'),
+      );
+
+      if (categories.isEmpty) {
+        return Scaffold(
+          appBar: appBar,
+          body: StateView.empty(
+            title: 'No categories yet',
+            message: 'Add your first category to get started.',
+          ),
+          bottomNavigationBar: const AppBottomNavBar(),
+          floatingActionButton: const AppBackFab(),
+          floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+        );
+      }
+
+      return Scaffold(
+        appBar: appBar,
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextField(
+              controller: _searchController,
+              decoration: const InputDecoration(
+                labelText: 'Search categories',
+                prefixIcon: Icon(Icons.search),
               ),
-            );
-          }),
-        ],
-      ),
-      bottomNavigationBar: const AppBottomNavBar(),
-      floatingActionButton: const AppBackFab(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-    );
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            if (filtered.isEmpty)
+              StateView.empty(
+                title: 'No matches',
+                message: 'Try a different search.',
+              ),
+            ...filtered.map((category) {
+              final isBuiltIn = builtInIds.contains(category.id);
+              return Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: _parseColor(category.colorHex),
+                    child: Icon(
+                      iconFromCodePoint(category.iconCodePoint),
+                      color: Colors.white,
+                    ),
+                  ),
+                  title: Text(category.title),
+                  subtitle: Text(
+                    '${_typeLabel(category.valueType)}'
+                    '${category.unit.isNotEmpty ? ' • Unit: ${category.unit}' : ''}'
+                    '${category.isActive ? '' : ' • Inactive'}',
+                  ),
+                  trailing: isBuiltIn
+                      ? const Chip(label: Text('Built-in'))
+                      : Switch(
+                          value: category.isActive,
+                          onChanged: (v) async {
+                            try {
+                              await CategoryWriter.setCategoryActive(
+                                  category.id, v);
+                              ref.read(appRefreshProvider.notifier).bump();
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      v ? 'Category unarchived' : 'Category archived',
+                                    ),
+                                  ),
+                                );
+                              }
+                            } catch (_) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Action failed'),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                        ),
+                  onTap: () => context.push('/categories/${category.id}'),
+                ),
+              );
+            }),
+          ],
+        ),
+        bottomNavigationBar: const AppBottomNavBar(),
+        floatingActionButton: const AppBackFab(),
+        floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+      );
+    } catch (_) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Categories'),
+          leading: Navigator.of(context).canPop()
+              ? BackButton(onPressed: () => Navigator.of(context).maybePop())
+              : null,
+        ),
+        body: StateView.error(
+          title: 'Failed to load categories',
+          message: 'Please try again.',
+        ),
+        bottomNavigationBar: const AppBottomNavBar(),
+        floatingActionButton: const AppBackFab(),
+        floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+      );
+    }
   }
 
   Future<void> _openCreate(BuildContext context, WidgetRef ref) async {
     final titleController = TextEditingController();
     final unitController = TextEditingController();
+    final scaleMinController = TextEditingController();
+    final scaleMaxController = TextEditingController();
     String selectedColor = _colorOptions.first.hex;
     _IconOption selectedIcon = _iconOptions.first;
     CategoryValueType selectedType = CategoryValueType.boolean;
@@ -106,6 +197,14 @@ class CategoriesScreen extends ConsumerWidget {
                       value: CategoryValueType.numeric,
                       child: Text('Numeric (kg, min, ₺, count)'),
                     ),
+                    DropdownMenuItem(
+                      value: CategoryValueType.text,
+                      child: Text('Text'),
+                    ),
+                    DropdownMenuItem(
+                      value: CategoryValueType.scale,
+                      child: Text('Scale (1-10, 0-5)'),
+                    ),
                   ],
                   onChanged: (value) {
                     if (value == null) return;
@@ -116,6 +215,18 @@ class CategoriesScreen extends ConsumerWidget {
                   controller: unitController,
                   decoration: const InputDecoration(labelText: 'Unit'),
                 ),
+                if (selectedType == CategoryValueType.scale) ...[
+                  TextField(
+                    controller: scaleMinController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Scale min'),
+                  ),
+                  TextField(
+                    controller: scaleMaxController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Scale max'),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   value: selectedColor,
@@ -181,22 +292,78 @@ class CategoriesScreen extends ConsumerWidget {
     if (created != true) return;
     final title = titleController.text.trim();
     final unitText = unitController.text.trim();
-    if (title.isEmpty) return;
+    void showError(String message) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
+    if (title.isEmpty) {
+      showError('Name required');
+      return;
+    }
+    final normalizedTitle = title.toLowerCase();
+    final existing = ref.read(allCategoriesProvider);
+    final hasDuplicate = existing.any(
+      (c) => c.title.trim().toLowerCase() == normalizedTitle,
+    );
+    if (hasDuplicate) {
+      showError('Name already exists');
+      return;
+    }
     final unit = selectedType == CategoryValueType.boolean
         ? 'count'
         : unitText;
     if (selectedType == CategoryValueType.numeric && unit.isEmpty) return;
+    if (selectedType == CategoryValueType.scale &&
+        (scaleMinController.text.trim().isEmpty ||
+            scaleMaxController.text.trim().isEmpty)) {
+      return;
+    }
+    final scaleMin = double.tryParse(scaleMinController.text.trim());
+    final scaleMax = double.tryParse(scaleMaxController.text.trim());
 
-    final id = await CategoryWriter.createCategory(
-      title: title,
-      unit: unit,
-      colorHex: selectedColor,
-      iconCodePoint: selectedIcon.icon.codePoint,
-      iconFontFamily: 'MaterialIcons',
-      valueType: selectedType,
-    );
-    ref.read(appRefreshProvider.notifier).bump();
-    if (context.mounted) context.push('/categories/$id');
+    final orderIndex = ref.read(allCategoriesProvider).length;
+    try {
+      final id = await CategoryWriter.createCategory(
+        title: title,
+        unit: unit,
+        colorHex: selectedColor,
+        iconCodePoint: selectedIcon.icon.codePoint,
+        iconFontFamily: 'MaterialIcons',
+        valueType: selectedType,
+        orderIndex: orderIndex,
+        scaleMin: scaleMin,
+        scaleMax: scaleMax,
+      );
+      ref.read(appRefreshProvider.notifier).bump();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Category created')),
+        );
+        context.push('/categories/$id');
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to create category')),
+        );
+      }
+    }
+  }
+
+  String _typeLabel(CategoryValueType type) {
+    switch (type) {
+      case CategoryValueType.boolean:
+        return 'Boolean';
+      case CategoryValueType.text:
+        return 'Text';
+      case CategoryValueType.scale:
+        return 'Scale';
+      case CategoryValueType.numeric:
+      default:
+        return 'Numeric';
+    }
   }
 }
 
