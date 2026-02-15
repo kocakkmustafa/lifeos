@@ -1,0 +1,180 @@
+import 'package:flutter/foundation.dart';
+import 'package:hive/hive.dart';
+import '../models/daily_entry.dart';
+
+/// Offline-first repository for DailyEntry records.
+/// Stores entries as JSON maps in a dedicated Hive box.
+/// Supports multiple entries per day per trackerType and safe aggregation.
+class DailyEntryRepository {
+  static const String boxName = 'health_daily_entries';
+
+  Box<Map>? _boxCache;
+
+  /// Safe box accessor — opens the box if it isn't already open.
+  Box<Map> get _box {
+    if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
+    if (Hive.isBoxOpen(boxName)) {
+      _boxCache = Hive.box<Map>(boxName);
+      return _boxCache!;
+    }
+    // Box not open yet — this happens when the app hot-reloaded
+    // without a full restart. Return a fallback that will be populated
+    // once ensureBoxOpen() completes.
+    throw HiveError('Box $boxName not open. Call ensureBoxOpen() first.');
+  }
+
+  /// Call this once before first use if the box might not be open.
+  Future<Box<Map>> ensureBoxOpen() async {
+    if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
+    if (Hive.isBoxOpen(boxName)) {
+      _boxCache = Hive.box<Map>(boxName);
+    } else {
+      _boxCache = await Hive.openBox<Map>(boxName);
+      debugPrint('DailyEntryRepo: Opened box $boxName on demand');
+    }
+    return _boxCache!;
+  }
+
+  /// Whether the box is ready for synchronous access.
+  bool get isReady {
+    if (_boxCache != null && _boxCache!.isOpen) return true;
+    return Hive.isBoxOpen(boxName);
+  }
+
+  // ── CREATE ─────────────────────────────────────────────────────
+
+  Future<DailyEntry> addEntry(DailyEntry entry) async {
+    final box = await ensureBoxOpen();
+    await box.put(entry.id, entry.toJson());
+    debugPrint(
+        'DailyEntryRepo: Added ${entry.trackerType} = ${entry.value} [${entry.source}]');
+    return entry;
+  }
+
+  // ── READ ───────────────────────────────────────────────────────
+
+  /// All entries for a date in a module.
+  List<DailyEntry> listEntriesByDate(DateTime date,
+      {String module = 'health'}) {
+    if (!isReady) return [];
+    final box = _box;
+    final bucket = DateTime(date.year, date.month, date.day);
+    final results = <DailyEntry>[];
+    for (final key in box.keys) {
+      final raw = box.get(key);
+      if (raw == null) continue;
+      try {
+        final map = Map<String, dynamic>.from(raw);
+        final entryDate = DateTime.parse(map['date'] as String);
+        if (entryDate.year == bucket.year &&
+            entryDate.month == bucket.month &&
+            entryDate.day == bucket.day &&
+            map['module'] == module) {
+          results.add(DailyEntry.fromJson(map));
+        }
+      } catch (e) {
+        debugPrint('DailyEntryRepo: corrupt entry $key: $e');
+      }
+    }
+    return results;
+  }
+
+  /// All entries for a date + specific trackerType.
+  List<DailyEntry> listEntriesByDateAndType(
+      DateTime date, String trackerType) {
+    if (!isReady) return [];
+    final box = _box;
+    final bucket = DateTime(date.year, date.month, date.day);
+    final results = <DailyEntry>[];
+    for (final key in box.keys) {
+      final raw = box.get(key);
+      if (raw == null) continue;
+      try {
+        final map = Map<String, dynamic>.from(raw);
+        final entryDate = DateTime.parse(map['date'] as String);
+        if (entryDate.year == bucket.year &&
+            entryDate.month == bucket.month &&
+            entryDate.day == bucket.day &&
+            map['trackerType'] == trackerType) {
+          results.add(DailyEntry.fromJson(map));
+        }
+      } catch (e) {
+        debugPrint('DailyEntryRepo: corrupt entry $key: $e');
+      }
+    }
+    return results;
+  }
+
+  /// Sum values for a date + trackerType. Optionally exclude a source.
+  double sumByDateAndType(DateTime date, String trackerType,
+      {String? excludeSource}) {
+    final entries = listEntriesByDateAndType(date, trackerType);
+    double total = 0;
+    for (final entry in entries) {
+      if (excludeSource != null && entry.source == excludeSource) continue;
+      total += entry.value;
+    }
+    return total;
+  }
+
+  /// Count entries for a date + trackerType.
+  int countByDateAndType(DateTime date, String trackerType) {
+    return listEntriesByDateAndType(date, trackerType).length;
+  }
+
+  /// Most recent entry for a date + trackerType (for undo / latest).
+  DailyEntry? getLastEntry(DateTime date, String trackerType) {
+    final entries = listEntriesByDateAndType(date, trackerType);
+    if (entries.isEmpty) return null;
+    entries.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return entries.first;
+  }
+
+  /// Entries for a date range (for trend charts).
+  List<DailyEntry> listEntriesByDateRange(
+      DateTime start, DateTime end, String trackerType) {
+    if (!isReady) return [];
+    final box = _box;
+    final startBucket = DateTime(start.year, start.month, start.day);
+    final endBucket =
+        DateTime(end.year, end.month, end.day).add(const Duration(days: 1));
+    final results = <DailyEntry>[];
+    for (final key in box.keys) {
+      final raw = box.get(key);
+      if (raw == null) continue;
+      try {
+        final map = Map<String, dynamic>.from(raw);
+        if (map['trackerType'] != trackerType) continue;
+        final entryDate = DateTime.parse(map['date'] as String);
+        if (!entryDate.isBefore(startBucket) && entryDate.isBefore(endBucket)) {
+          results.add(DailyEntry.fromJson(map));
+        }
+      } catch (e) {
+        debugPrint('DailyEntryRepo: corrupt entry $key: $e');
+      }
+    }
+    return results;
+  }
+
+  // ── UPDATE ─────────────────────────────────────────────────────
+
+  Future<DailyEntry> updateEntry(String id,
+      {double? value, Map<String, dynamic>? meta}) async {
+    final box = await ensureBoxOpen();
+    final raw = box.get(id);
+    if (raw == null) throw Exception('Entry not found: $id');
+    final entry = DailyEntry.fromJson(Map<String, dynamic>.from(raw));
+    final updated = entry.copyWith(value: value, meta: meta);
+    await box.put(id, updated.toJson());
+    debugPrint('DailyEntryRepo: Updated $id');
+    return updated;
+  }
+
+  // ── DELETE ─────────────────────────────────────────────────────
+
+  Future<void> deleteEntry(String id) async {
+    final box = await ensureBoxOpen();
+    await box.delete(id);
+    debugPrint('DailyEntryRepo: Deleted $id');
+  }
+}

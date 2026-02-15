@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/drawer/app_drawer.dart';
+
 import 'providers/education_provider.dart';
 import 'widgets/dashboard/daily_progress_widget.dart';
 import 'widgets/dashboard/active_courses_widget.dart';
@@ -20,7 +20,6 @@ class EducationScreen extends ConsumerWidget {
     final state = ref.watch(educationProvider);
 
     return Scaffold(
-      drawer: const AppDrawer(),
       backgroundColor: Colors.grey.shade50,
       appBar: AppBar(
         title: const Text('Education'),

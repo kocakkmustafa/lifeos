@@ -1,0 +1,82 @@
+import 'package:flutter/foundation.dart';
+import 'package:hive/hive.dart';
+import '../models/lifecenter_models.dart';
+
+/// Offline-first repository for LifeCenter entries and alignment snapshots.
+class LifeCenterRepository {
+  static const String entriesBoxName = 'lifecenter_entries';
+  static const String snapshotsBoxName = 'lifecenter_alignment_snapshots';
+
+  Box<Map>? _entriesBox;
+  Box<Map>? _snapshotsBox;
+
+  Future<void> ensureBoxOpen() async {
+    _entriesBox ??= Hive.isBoxOpen(entriesBoxName)
+        ? Hive.box<Map>(entriesBoxName)
+        : await Hive.openBox<Map>(entriesBoxName);
+    _snapshotsBox ??= Hive.isBoxOpen(snapshotsBoxName)
+        ? Hive.box<Map>(snapshotsBoxName)
+        : await Hive.openBox<Map>(snapshotsBoxName);
+  }
+
+  bool get isReady =>
+      (_entriesBox?.isOpen ?? false) && (_snapshotsBox?.isOpen ?? false);
+
+  Box<Map> get _entries => _entriesBox ?? Hive.box<Map>(entriesBoxName);
+  Box<Map> get _snapshots =>
+      _snapshotsBox ?? Hive.box<Map>(snapshotsBoxName);
+
+  // ── ENTRIES ────────────────────────────────────────────────────
+
+  Future<LifeCenterEntry> addEntry(LifeCenterEntry entry) async {
+    await ensureBoxOpen();
+    await _entries.put(entry.id, entry.toJson());
+    debugPrint('LifeCenterRepo: Added entry "${entry.text.substring(0, entry.text.length.clamp(0, 30))}..."');
+    return entry;
+  }
+
+  List<LifeCenterEntry> listEntriesByDate(DateTime date) {
+    if (!isReady) return [];
+    final bucket = DateTime(date.year, date.month, date.day);
+    final results = <LifeCenterEntry>[];
+    for (final key in _entries.keys) {
+      final raw = _entries.get(key);
+      if (raw == null) continue;
+      try {
+        final map = Map<String, dynamic>.from(raw);
+        final d = DateTime.parse(map['date'] as String);
+        if (d.year == bucket.year &&
+            d.month == bucket.month &&
+            d.day == bucket.day) {
+          results.add(LifeCenterEntry.fromJson(map));
+        }
+      } catch (e) {
+        debugPrint('LifeCenterRepo: corrupt entry $key: $e');
+      }
+    }
+    results.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return results;
+  }
+
+  Future<void> deleteEntry(String id) async {
+    await ensureBoxOpen();
+    await _entries.delete(id);
+  }
+
+  // ── ALIGNMENT SNAPSHOTS ────────────────────────────────────────
+
+  String _snapshotKey(DateTime date) =>
+      DateTime(date.year, date.month, date.day).toIso8601String();
+
+  DailyAlignmentSnapshot? getSnapshot(DateTime date) {
+    if (!isReady) return null;
+    final raw = _snapshots.get(_snapshotKey(date));
+    if (raw == null) return null;
+    return DailyAlignmentSnapshot.fromJson(Map<String, dynamic>.from(raw));
+  }
+
+  Future<void> saveSnapshot(DailyAlignmentSnapshot snapshot) async {
+    await ensureBoxOpen();
+    await _snapshots.put(_snapshotKey(snapshot.date), snapshot.toJson());
+  }
+}

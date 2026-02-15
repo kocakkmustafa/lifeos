@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/drawer/app_drawer.dart';
+
 import '../paywall/paywall_sheet.dart';
 
 class DomainDashboardScreen extends StatelessWidget {
@@ -21,7 +21,6 @@ class DomainDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: const AppDrawer(),
       appBar: AppBar(
         title: Text(title),
       ),

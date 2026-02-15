@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/drawer/app_drawer.dart';
+
 import '../../core/domain/category_models.dart';
 import '../../core/services/app_refresh.dart';
 import '../../core/services/category_providers.dart';
@@ -37,7 +37,6 @@ class _TrackerModuleScreenState extends ConsumerState<TrackerModuleScreen> {
 
     if (tracker == null) {
       return Scaffold(
-        drawer: const AppDrawer(),
         appBar: AppBar(title: Text(widget.title)),
         body: Center(
           child: Column(
@@ -64,7 +63,6 @@ class _TrackerModuleScreenState extends ConsumerState<TrackerModuleScreen> {
     final todayTotal = _sumToday(entries);
 
     return Scaffold(
-      drawer: const AppDrawer(),
       appBar: AppBar(
         title: Text(widget.title),
         actions: [

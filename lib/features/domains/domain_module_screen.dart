@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/drawer/app_drawer.dart';
+
 import '../motion/chart_draw_controller.dart';
 import '../settings/settings_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +15,6 @@ class DomainModuleScreen extends ConsumerWidget {
     final reduceMotion = ref.watch(reduceMotionProvider);
     final series = const [12.0, 14.0, 11.0, 16.0, 18.0, 17.0, 19.0];
     return Scaffold(
-      drawer: const AppDrawer(),
       appBar: AppBar(
         title: Text(title),
         actions: [
