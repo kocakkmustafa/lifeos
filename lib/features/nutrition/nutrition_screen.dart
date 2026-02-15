@@ -1,33 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-
+import '../health/tracker_module_screen.dart';
+import '../../core/domain/category_models.dart';
 
 class NutritionScreen extends ConsumerWidget {
   const NutritionScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Nutrition'),
-        leading: Navigator.of(context).canPop()
-            ? BackButton(onPressed: () => Navigator.of(context).maybePop())
-            : null,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: ListTile(
-              title: const Text('Open Trackers'),
-              subtitle: const Text('Manage nutrition entries in trackers'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/trackers'),
-            ),
-          ),
-        ],
-      ),
+    return TrackerModuleScreen(
+      title: 'Nutrition',
+      accent: Colors.teal,
+      matcher: (trackers) =>
+          _matchByUnit(trackers, 'kcal') ??
+          _matchByTitle(trackers, 'nutrition') ??
+          _matchByTitle(trackers, 'diet'),
     );
+  }
+
+  Tracker? _matchByTitle(List<Tracker> trackers, String keyword) {
+    for (final t in trackers) {
+      if (t.title.toLowerCase().contains(keyword)) return t;
+    }
+    return null;
+  }
+
+  Tracker? _matchByUnit(List<Tracker> trackers, String keyword) {
+    for (final t in trackers) {
+      if (t.unit.toLowerCase().contains(keyword)) return t;
+    }
+    return null;
   }
 }

@@ -1,0 +1,489 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/domain/category_models.dart';
+import '../../../core/services/app_refresh.dart';
+import '../../../core/services/category_providers.dart';
+import '../../../core/storage/hive_service.dart';
+
+enum ExportFormat { csv, json }
+
+enum ExportRangePreset { days7, days30, custom }
+
+class ExportFilters {
+  final ExportFormat format;
+  final ExportRangePreset rangePreset;
+  final DateTime startDate;
+  final DateTime endDate;
+  final String? categoryId;
+  final bool includeArchived;
+
+  const ExportFilters({
+    required this.format,
+    required this.rangePreset,
+    required this.startDate,
+    required this.endDate,
+    required this.categoryId,
+    required this.includeArchived,
+  });
+
+  ExportFilters copyWith({
+    ExportFormat? format,
+    ExportRangePreset? rangePreset,
+    DateTime? startDate,
+    DateTime? endDate,
+    String? categoryId,
+    bool? includeArchived,
+  }) {
+    return ExportFilters(
+      format: format ?? this.format,
+      rangePreset: rangePreset ?? this.rangePreset,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      categoryId: categoryId ?? this.categoryId,
+      includeArchived: includeArchived ?? this.includeArchived,
+    );
+  }
+}
+
+class ExportPreview {
+  final int exportedCount;
+  final int skippedInvalid;
+  final DateTime start;
+  final DateTime end;
+  final String categoryLabel;
+  final bool includeArchived;
+
+  const ExportPreview({
+    required this.exportedCount,
+    required this.skippedInvalid,
+    required this.start,
+    required this.end,
+    required this.categoryLabel,
+    required this.includeArchived,
+  });
+}
+
+class ExportRow {
+  final String id;
+  final String dateKey;
+  final String categoryId;
+  final String categoryTitle;
+  final Object? value;
+  final String? note;
+  final String createdAtIso;
+  final String updatedAtIso;
+  final int createdAtEpochMs;
+  final int updatedAtEpochMs;
+
+  const ExportRow({
+    required this.id,
+    required this.dateKey,
+    required this.categoryId,
+    required this.categoryTitle,
+    required this.value,
+    required this.note,
+    required this.createdAtIso,
+    required this.updatedAtIso,
+    required this.createdAtEpochMs,
+    required this.updatedAtEpochMs,
+  });
+}
+
+class ExportFilterResult {
+  final List<ExportRow> rows;
+  final int skippedInvalid;
+  final DateTime start;
+  final DateTime end;
+  final String categoryLabel;
+
+  const ExportFilterResult({
+    required this.rows,
+    required this.skippedInvalid,
+    required this.start,
+    required this.end,
+    required this.categoryLabel,
+  });
+}
+
+final exportFiltersProvider =
+    NotifierProvider<ExportFiltersNotifier, ExportFilters>(
+  ExportFiltersNotifier.new,
+);
+
+class ExportFiltersNotifier extends Notifier<ExportFilters> {
+  @override
+  ExportFilters build() {
+    final now = DateTime.now();
+    final end = DateTime(now.year, now.month, now.day);
+    final start = end.subtract(const Duration(days: 6));
+    return ExportFilters(
+      format: ExportFormat.csv,
+      rangePreset: ExportRangePreset.days7,
+      startDate: start,
+      endDate: end,
+      categoryId: null,
+      includeArchived: true,
+    );
+  }
+
+  void setFormat(ExportFormat format) {
+    state = state.copyWith(format: format);
+  }
+
+  void setCategoryId(String? id) {
+    state = state.copyWith(categoryId: id);
+  }
+
+  void setIncludeArchived(bool value) {
+    state = state.copyWith(includeArchived: value);
+  }
+
+  void setRangePreset(ExportRangePreset preset) {
+    final now = DateTime.now();
+    final end = DateTime(now.year, now.month, now.day);
+    DateTime start = state.startDate;
+    if (preset == ExportRangePreset.days7) {
+      start = end.subtract(const Duration(days: 6));
+    } else if (preset == ExportRangePreset.days30) {
+      start = end.subtract(const Duration(days: 29));
+    }
+    state = state.copyWith(rangePreset: preset, startDate: start, endDate: end);
+  }
+
+  void setCustomRange(DateTime start, DateTime end) {
+    state = state.copyWith(
+      rangePreset: ExportRangePreset.custom,
+      startDate: DateTime(start.year, start.month, start.day),
+      endDate: DateTime(end.year, end.month, end.day),
+    );
+  }
+}
+
+final exportPreviewProvider = Provider<ExportPreview>((ref) {
+  ref.watch(appRefreshProvider);
+  final filters = ref.watch(exportFiltersProvider);
+  final categories = ref.watch(allTrackersProvider);
+  final entries = ref.watch(categoryEntriesProvider);
+  final result = _buildExportRows(entries, categories, filters);
+  return ExportPreview(
+    exportedCount: result.rows.length,
+    skippedInvalid: result.skippedInvalid,
+    start: result.start,
+    end: result.end,
+    categoryLabel: result.categoryLabel,
+    includeArchived: filters.includeArchived,
+  );
+});
+
+class ExportState {
+  final bool isBusy;
+  final String? lastPath;
+  final String? error;
+
+  const ExportState({
+    required this.isBusy,
+    required this.lastPath,
+    required this.error,
+  });
+
+  ExportState copyWith({
+    bool? isBusy,
+    String? lastPath,
+    String? error,
+  }) {
+    return ExportState(
+      isBusy: isBusy ?? this.isBusy,
+      lastPath: lastPath ?? this.lastPath,
+      error: error,
+    );
+  }
+}
+
+final exportControllerProvider =
+    NotifierProvider<ExportController, ExportState>(ExportController.new);
+
+class ExportController extends Notifier<ExportState> {
+  @override
+  ExportState build() {
+    return const ExportState(isBusy: false, lastPath: null, error: null);
+  }
+
+  Future<String?> exportToFile() async {
+    if (state.isBusy) return null;
+    state = state.copyWith(isBusy: true, error: null);
+    try {
+      final filters = ref.read(exportFiltersProvider);
+      final categories = ref.read(allTrackersProvider);
+      final entries = ref.read(categoryEntriesProvider);
+      final result = _buildExportRows(entries, categories, filters);
+      final data = filters.format == ExportFormat.csv
+          ? _buildCsv(result.rows)
+          : _buildJson(
+              rows: result.rows,
+              start: result.start,
+              end: result.end,
+              filters: filters,
+              categoryLabel: result.categoryLabel,
+              skippedInvalid: result.skippedInvalid,
+            );
+      final path = _exportPath(
+        extension: filters.format == ExportFormat.csv ? 'csv' : 'json',
+        categoryLabel: result.categoryLabel,
+        start: result.start,
+        end: result.end,
+      );
+      if (path == null) {
+        throw StateError('Export not supported');
+      }
+      final file = File(path);
+      await file.writeAsString(data);
+      await HiveService.appendLog({
+        'level': 'info',
+        'tag': 'export',
+        'message': 'export_completed',
+        'timestamp': DateTime.now().toIso8601String(),
+        'data': {
+          'path': path,
+          'format': filters.format.name,
+          'category': result.categoryLabel,
+          'start': _dateKey(result.start),
+          'end': _dateKey(result.end),
+          'exported': result.rows.length,
+          'skipped': result.skippedInvalid,
+        },
+      });
+      state = state.copyWith(isBusy: false, lastPath: path);
+      return path;
+    } catch (error, stackTrace) {
+      await HiveService.appendLog({
+        'level': 'error',
+        'tag': 'export',
+        'message': 'export_failed',
+        'timestamp': DateTime.now().toIso8601String(),
+        'data': {'error': error.toString()},
+      });
+      debugPrint('Export failed: $error');
+      debugPrint(stackTrace.toString());
+      state = state.copyWith(isBusy: false, error: error.toString());
+      return null;
+    }
+  }
+}
+
+ExportFilterResult _buildExportRows(
+  List<TrackerEntry> entries,
+  List<Tracker> categories,
+  ExportFilters filters,
+) {
+  final start = DateTime(
+    filters.startDate.year,
+    filters.startDate.month,
+    filters.startDate.day,
+  );
+  final end = DateTime(
+    filters.endDate.year,
+    filters.endDate.month,
+    filters.endDate.day,
+  );
+  final categoryMap = <String, Tracker>{
+    for (final c in categories) c.id: c,
+  };
+  final selectedCategory = filters.categoryId == null
+      ? null
+      : categoryMap[filters.categoryId!];
+  final categoryLabel =
+      selectedCategory == null ? 'All categories' : selectedCategory.title;
+
+  final rows = <ExportRow>[];
+  int skipped = 0;
+  for (final entry in entries) {
+    if (entry.dateEpochMs == 0) {
+      skipped++;
+      continue;
+    }
+    final date = entry.entryDate;
+    if (date.isBefore(start) || date.isAfter(end)) continue;
+    final category = categoryMap[entry.trackerId];
+    if (category == null) {
+      skipped++;
+      continue;
+    }
+    if (!filters.includeArchived && category.isArchived) {
+      continue;
+    }
+    if (filters.categoryId != null && entry.trackerId != filters.categoryId) {
+      continue;
+    }
+    final value = entry.valueNum ??
+        (entry.valueBool != null
+            ? entry.valueBool
+            : (entry.valueText?.trim().isEmpty ?? true
+                ? null
+                : entry.valueText));
+    final createdAtIso = entry.createdAtEpochMs == 0
+        ? ''
+        : DateTime.fromMillisecondsSinceEpoch(entry.createdAtEpochMs)
+            .toIso8601String();
+    final updatedAtIso = entry.updatedAtEpochMs == 0
+        ? ''
+        : DateTime.fromMillisecondsSinceEpoch(entry.updatedAtEpochMs)
+            .toIso8601String();
+    rows.add(
+      ExportRow(
+        id: entry.id,
+        dateKey: entry.dateKey,
+        categoryId: entry.trackerId,
+        categoryTitle: category.title,
+        value: value,
+        note: entry.note,
+        createdAtIso: createdAtIso,
+        updatedAtIso: updatedAtIso,
+        createdAtEpochMs: entry.createdAtEpochMs,
+        updatedAtEpochMs: entry.updatedAtEpochMs,
+      ),
+    );
+  }
+  rows.sort((a, b) {
+    final cmp = a.dateKey.compareTo(b.dateKey);
+    if (cmp != 0) return cmp;
+    final c1 = a.createdAtEpochMs.compareTo(b.createdAtEpochMs);
+    if (c1 != 0) return c1;
+    return a.updatedAtEpochMs.compareTo(b.updatedAtEpochMs);
+  });
+
+  return ExportFilterResult(
+    rows: rows,
+    skippedInvalid: skipped,
+    start: start,
+    end: end,
+    categoryLabel: categoryLabel,
+  );
+}
+
+String _buildCsv(List<ExportRow> rows) {
+  final buffer = StringBuffer();
+  buffer.writeln(
+      'date,categoryId,categoryTitle,value,note,createdAt,updatedAt');
+  for (final row in rows) {
+    buffer.writeln(_csvRow([
+      row.dateKey,
+      row.categoryId,
+      row.categoryTitle,
+      _valueToString(row.value),
+      row.note ?? '',
+      row.createdAtIso,
+      row.updatedAtIso,
+    ]));
+  }
+  return buffer.toString();
+}
+
+String _buildJson({
+  required List<ExportRow> rows,
+  required DateTime start,
+  required DateTime end,
+  required ExportFilters filters,
+  required String categoryLabel,
+  required int skippedInvalid,
+}) {
+  final meta = HiveService.readAppMeta() ?? {};
+  final schemaVersion = HiveService.readSchemaVersion();
+  final data = {
+    'meta': {
+      'exportedAt': DateTime.now().toIso8601String(),
+      'range': {'start': _dateKey(start), 'end': _dateKey(end)},
+      'category': filters.categoryId == null
+          ? {'all': true}
+          : {'id': filters.categoryId, 'title': categoryLabel},
+      'includeArchived': filters.includeArchived,
+      'schemaVersion': schemaVersion,
+      if (meta['appVersion'] != null) 'appVersion': meta['appVersion'],
+    },
+    'entries': rows
+        .map((r) => {
+              'id': r.id,
+              'date': r.dateKey,
+              'categoryId': r.categoryId,
+              'categoryTitle': r.categoryTitle,
+              'value': r.value,
+              'note': r.note,
+              'createdAt': r.createdAtIso,
+              'updatedAt': r.updatedAtIso,
+            })
+        .toList(),
+    'summary': {
+      'exported': rows.length,
+      'skippedInvalid': skippedInvalid,
+    },
+  };
+  return jsonEncode(data);
+}
+
+String _csvRow(List<String> values) {
+  return values.map(_escapeCsv).join(',');
+}
+
+String _escapeCsv(String value) {
+  final needsQuotes =
+      value.contains(',') || value.contains('"') || value.contains('\n');
+  if (!needsQuotes) return value;
+  final escaped = value.replaceAll('"', '""');
+  return '"$escaped"';
+}
+
+String _valueToString(Object? value) {
+  if (value == null) return '';
+  if (value is bool) return value ? 'true' : 'false';
+  return value.toString();
+}
+
+String? _exportPath({
+  required String extension,
+  required String categoryLabel,
+  required DateTime start,
+  required DateTime end,
+}) {
+  if (!Platform.isMacOS) return null;
+  final home = Platform.environment['HOME'];
+  if (home == null || home.isEmpty) return null;
+  final docs = Directory('$home/Documents');
+  final downloads = Directory('$home/Downloads');
+  Directory target;
+  if (docs.existsSync()) {
+    target = docs;
+  } else if (downloads.existsSync()) {
+    target = downloads;
+  } else {
+    target = Directory(home);
+  }
+  final exportDir = Directory('${target.path}/Exports');
+  if (!exportDir.existsSync()) {
+    exportDir.createSync(recursive: true);
+  }
+  final ts = DateTime.now();
+  String two(int v) => v.toString().padLeft(2, '0');
+  final range = '${_dateKey(start)}-${_dateKey(end)}';
+  final safeCat = _slug(categoryLabel.isEmpty ? 'all' : categoryLabel);
+  final name = 'lifeos_export_entries_${safeCat}_$range'
+      '_${ts.year}${two(ts.month)}${two(ts.day)}_'
+      '${two(ts.hour)}${two(ts.minute)}${two(ts.second)}.$extension';
+  return '${exportDir.path}/$name';
+}
+
+String _slug(String value) {
+  final lower = value.toLowerCase();
+  final safe = lower.replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+  return safe
+      .replaceAll(RegExp(r'_+'), '_')
+      .replaceAll(RegExp(r'^_+'), '')
+      .replaceAll(RegExp(r'_+$'), '');
+}
+
+String _dateKey(DateTime dt) {
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${dt.year}-${two(dt.month)}-${two(dt.day)}';
+}

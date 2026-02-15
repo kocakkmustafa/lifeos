@@ -96,6 +96,26 @@ class TrackerEntryWriter {
     String? note,
     Map<String, dynamic>? meta,
   }) async {
+    await addEntryWithId(
+      trackerId: trackerId,
+      occurredAt: occurredAt,
+      valueNum: valueNum,
+      valueBool: valueBool,
+      valueText: valueText,
+      note: note,
+      meta: meta,
+    );
+  }
+
+  static Future<String> addEntryWithId({
+    required String trackerId,
+    required DateTime occurredAt,
+    double? valueNum,
+    bool? valueBool,
+    String? valueText,
+    String? note,
+    Map<String, dynamic>? meta,
+  }) async {
     final deviceId = await HiveService.getOrCreateDeviceId();
     final entryDate = DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -116,6 +136,7 @@ class TrackerEntryWriter {
     );
     await HiveService.writeTrackerEntry(entry.id, entry.toMap());
     await _tryPushEntry(entry);
+    return entry.id;
   }
 
   static Future<void> updateEntry({
@@ -216,6 +237,10 @@ class TrackerWriter {
     double? scaleMin,
     double? scaleMax,
     int sortOrder = 0,
+    int? pinnedRank,
+    double? targetValue,
+    String targetDirection = 'atLeast',
+    String aggregation = 'sum',
   }) async {
     final deviceId = await HiveService.getOrCreateDeviceId();
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -227,6 +252,10 @@ class TrackerWriter {
       colorHex: colorHex,
       sortOrder: sortOrder,
       isArchived: false,
+      pinnedRank: pinnedRank,
+      targetValue: targetValue,
+      targetDirection: targetDirection,
+      aggregation: aggregation,
       valueType: valueType,
       unit: unit.trim(),
       scaleMin: scaleMin,
@@ -251,6 +280,12 @@ class TrackerWriter {
     double? scaleMax,
     bool? isArchived,
     int? sortOrder,
+    int? pinnedRank,
+    bool setPinnedRank = false,
+    double? targetValue,
+    String? targetDirection,
+    String? aggregation,
+    bool setTarget = false,
   }) async {
     final deviceId = await HiveService.getOrCreateDeviceId();
     final existingRaw = HiveService.readTracker(id);
@@ -263,6 +298,10 @@ class TrackerWriter {
       colorHex: colorHex ?? existing.colorHex,
       sortOrder: sortOrder ?? existing.sortOrder,
       isArchived: isArchived ?? existing.isArchived,
+      pinnedRank: setPinnedRank ? pinnedRank : existing.pinnedRank,
+      targetValue: setTarget ? targetValue : existing.targetValue,
+      targetDirection: setTarget ? (targetDirection ?? existing.targetDirection) : existing.targetDirection,
+      aggregation: setTarget ? (aggregation ?? existing.aggregation) : existing.aggregation,
       valueType: valueType ?? existing.valueType,
       unit: unit?.trim() ?? existing.unit,
       scaleMin: scaleMin ?? existing.scaleMin,
@@ -429,6 +468,24 @@ class CategoryEntryWriter {
     String? source,
   }) async {
     await TrackerEntryWriter.addEntry(
+      trackerId: categoryId,
+      occurredAt: date,
+      valueNum: value,
+      valueBool: null,
+      valueText: null,
+      note: note,
+      meta: source == null ? null : {'source': source},
+    );
+  }
+
+  static Future<String> addEntryWithId({
+    required String categoryId,
+    required DateTime date,
+    required double value,
+    String? note,
+    String? source,
+  }) async {
+    return TrackerEntryWriter.addEntryWithId(
       trackerId: categoryId,
       occurredAt: date,
       valueNum: value,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/icon_resolver.dart';
 import '../analytics_provider.dart';
 import 'analytics_chart.dart';
 
@@ -56,10 +57,7 @@ class CategoryAnalyticsCard extends ConsumerWidget {
                   radius: 14,
                   backgroundColor: _parseColor(colorHex ?? '#5B8DEF'),
                   child: Icon(
-                    IconData(
-                      iconCodePoint ?? Icons.category.codePoint,
-                      fontFamily: iconFontFamily ?? 'MaterialIcons',
-                    ),
+                    iconFromCodePoint(iconCodePoint ?? Icons.category.codePoint),
                     color: Colors.white,
                     size: 16,
                   ),

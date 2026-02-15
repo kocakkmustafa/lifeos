@@ -5,6 +5,10 @@ class Tracker {
   final String colorHex;
   final int sortOrder;
   final bool isArchived;
+  final int? pinnedRank;
+  final double? targetValue;
+  final String targetDirection;
+  final String aggregation;
   final TrackerValueType valueType;
   final String unit;
   final double? scaleMin;
@@ -20,6 +24,10 @@ class Tracker {
     required this.colorHex,
     required this.sortOrder,
     required this.isArchived,
+    this.pinnedRank,
+    this.targetValue,
+    this.targetDirection = 'atLeast',
+    this.aggregation = 'sum',
     required this.valueType,
     required this.unit,
     this.scaleMin,
@@ -36,6 +44,21 @@ class Tracker {
       orElse: () => TrackerValueType.numeric,
     );
     final iconCodePoint = map['iconCodePoint'] as int?;
+    final pinnedRaw = map['pinnedRank'];
+    final pinnedRank = pinnedRaw is num
+        ? pinnedRaw.toInt()
+        : pinnedRaw is String
+            ? int.tryParse(pinnedRaw)
+            : null;
+    final targetRaw = map['targetValue'];
+    final targetValue = targetRaw is num
+        ? targetRaw.toDouble()
+        : targetRaw is String
+            ? double.tryParse(targetRaw.replaceAll(',', '.'))
+            : null;
+    final targetDirection =
+        map['targetDirection']?.toString() ?? 'atLeast';
+    final aggregation = map['aggregation']?.toString() ?? 'sum';
     return Tracker(
       id: map['id'] as String,
       title: map['title'] as String,
@@ -43,6 +66,10 @@ class Tracker {
       colorHex: map['colorHex'] as String? ?? '#5B8DEF',
       sortOrder: map['sortOrder'] as int? ?? map['orderIndex'] as int? ?? 0,
       isArchived: map['isArchived'] as bool? ?? map['isDeleted'] as bool? ?? false,
+      pinnedRank: pinnedRank,
+      targetValue: targetValue,
+      targetDirection: targetDirection,
+      aggregation: aggregation,
       valueType: valueType,
       unit: map['unit'] as String? ?? '',
       scaleMin: (map['scaleMin'] as num?)?.toDouble(),
@@ -61,6 +88,10 @@ class Tracker {
       'colorHex': colorHex,
       'sortOrder': sortOrder,
       'isArchived': isArchived,
+      'pinnedRank': pinnedRank,
+      'targetValue': targetValue,
+      'targetDirection': targetDirection,
+      'aggregation': aggregation,
       'valueType': valueType.name,
       'unit': unit,
       'scaleMin': scaleMin,
@@ -76,6 +107,11 @@ class Tracker {
   bool get isActive => !isArchived;
   bool get isDeleted => isArchived;
   int get orderIndex => sortOrder;
+
+  TargetDirection get targetDirectionEnum =>
+      TargetDirectionParser.fromString(targetDirection);
+  TargetAggregation get aggregationEnum =>
+      TargetAggregationParser.fromString(aggregation);
 
 }
 
@@ -171,6 +207,38 @@ class TrackerEntry {
 }
 
 enum TrackerValueType { numeric, boolean, text, scale }
+
+enum TargetDirection { atLeast, atMost, exact }
+
+enum TargetAggregation { sum, avg, last }
+
+class TargetDirectionParser {
+  static TargetDirection fromString(String? value) {
+    switch (value) {
+      case 'atMost':
+        return TargetDirection.atMost;
+      case 'exact':
+        return TargetDirection.exact;
+      case 'atLeast':
+      default:
+        return TargetDirection.atLeast;
+    }
+  }
+}
+
+class TargetAggregationParser {
+  static TargetAggregation fromString(String? value) {
+    switch (value) {
+      case 'avg':
+        return TargetAggregation.avg;
+      case 'last':
+        return TargetAggregation.last;
+      case 'sum':
+      default:
+        return TargetAggregation.sum;
+    }
+  }
+}
 
 typedef Category = Tracker;
 typedef CategoryEntry = TrackerEntry;

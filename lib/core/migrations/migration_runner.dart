@@ -1,39 +1,75 @@
-import 'package:flutter/foundation.dart';
-
 import '../domain/category_models.dart';
+import '../health/data_self_check.dart';
 import '../storage/hive_service.dart';
 
 class MigrationRunner {
-  static const int CURRENT_SCHEMA_VERSION = 2;
+  static const int CURRENT_SCHEMA_VERSION = 4;
 
-  static Future<void> run() async {
-    final currentVersion = HiveService.readSchemaVersion();
-    if (currentVersion >= CURRENT_SCHEMA_VERSION) return;
+  static Future<void> run() => ensureUpToDate();
 
-    for (var next = currentVersion + 1; next <= CURRENT_SCHEMA_VERSION; next++) {
+  static Future<void> ensureUpToDate() async {
+    final storedVersion = HiveService.readSchemaVersion();
+    if (storedVersion > CURRENT_SCHEMA_VERSION) {
+      await _log('error', 'schema_version_ahead', data: {
+        'stored': storedVersion,
+        'current': CURRENT_SCHEMA_VERSION,
+      });
+      return;
+    }
+
+    await _log('info', 'migration_start', data: {
+      'stored': storedVersion,
+      'current': CURRENT_SCHEMA_VERSION,
+    });
+
+    final steps = _steps;
+    for (var next = storedVersion + 1; next <= CURRENT_SCHEMA_VERSION; next++) {
+      final step = steps.firstWhere(
+        (s) => s.to == next && s.from == next - 1,
+        orElse: () => _NoopStep(from: next - 1, to: next),
+      );
+      final start = DateTime.now();
       try {
-        await _runMigration(next);
+        await step.run();
         await HiveService.writeSchemaVersion(next);
-      } catch (error, stackTrace) {
-        logError(
-          tag: 'migration',
-          message: 'migration failed',
-          error: error,
-          stackTrace: stackTrace,
-          data: {
-            'from': next - 1,
-            'to': next,
-          },
-        );
+        await _log('info', 'migration_step_complete', data: {
+          'from': step.from,
+          'to': step.to,
+          'elapsedMs': DateTime.now().difference(start).inMilliseconds,
+        });
+      } catch (error) {
+        await _log('error', 'migration_step_failed', data: {
+          'from': step.from,
+          'to': step.to,
+          'error': error.toString(),
+        });
         return;
       }
     }
-  }
 
-  static Future<void> _runMigration(int version) async {
-    if (version == 2) {
-      await _migrationV2();
-    }
+    final meta = HiveService.readAppMeta() ?? {};
+    await HiveService.writeAppMeta({
+      ...meta,
+      'schemaVersion': CURRENT_SCHEMA_VERSION,
+      'lastMigrationAt': DateTime.now().toIso8601String(),
+    });
+
+    final report = await runSelfCheck();
+    final metaAfter = HiveService.readAppMeta() ?? {};
+    await HiveService.writeAppMeta({
+      ...metaAfter,
+      'lastSelfCheckAt': DateTime.now().toIso8601String(),
+      'lastSelfCheckSummary': report.toJson(),
+    });
+    await _log('info', 'self_check_complete', data: {
+      'summary': report.toHumanString(),
+      'issues': report.issues.take(3).toList(),
+      'fixes': report.fixesApplied.take(3).toList(),
+    });
+
+    await _log('info', 'migration_complete', data: {
+      'schemaVersion': CURRENT_SCHEMA_VERSION,
+    });
   }
 
   static Future<void> _migrationV2() async {
@@ -52,6 +88,10 @@ class MigrationRunner {
         colorHex: raw['colorHex']?.toString() ?? '#5B8DEF',
         sortOrder: raw['orderIndex'] as int? ?? 0,
         isArchived: (raw['isDeleted'] as bool? ?? false) || !(raw['isActive'] as bool? ?? true),
+        pinnedRank: null,
+        targetValue: null,
+        targetDirection: 'atLeast',
+        aggregation: 'sum',
         valueType: _mapValueType(raw['valueType']?.toString()),
         unit: raw['unit']?.toString() ?? '',
         scaleMin: null,
@@ -89,6 +129,30 @@ class MigrationRunner {
     }
   }
 
+  static Future<void> _migrationV3() async {
+    final trackers = HiveService.readTrackers();
+    for (final raw in trackers) {
+      if (raw.containsKey('pinnedRank')) continue;
+      final id = raw['id']?.toString();
+      if (id == null) continue;
+      final next = Map<String, dynamic>.from(raw)..['pinnedRank'] = null;
+      await HiveService.writeTracker(id, next);
+    }
+  }
+
+  static Future<void> _migrationV4() async {
+    final trackers = HiveService.readTrackers();
+    for (final raw in trackers) {
+      final id = raw['id']?.toString();
+      if (id == null) continue;
+      final next = Map<String, dynamic>.from(raw);
+      if (!next.containsKey('targetValue')) next['targetValue'] = null;
+      if (!next.containsKey('targetDirection')) next['targetDirection'] = 'atLeast';
+      if (!next.containsKey('aggregation')) next['aggregation'] = 'sum';
+      await HiveService.writeTracker(id, next);
+    }
+  }
+
   static bool _isTrackerAlreadyMigrated(Map<String, dynamic> raw) {
     return raw.containsKey('sortOrder') ||
         raw.containsKey('isArchived') ||
@@ -117,18 +181,87 @@ class MigrationRunner {
         return TrackerValueType.numeric;
     }
   }
+
+  static Future<void> _log(
+    String level,
+    String message, {
+    Map<String, dynamic>? data,
+  }) async {
+    await HiveService.appendLog({
+      'level': level,
+      'tag': 'migration',
+      'message': message,
+      'timestamp': DateTime.now().toIso8601String(),
+      if (data != null) 'data': data,
+    });
+  }
 }
 
-void logError({
-  required String tag,
-  required String message,
-  Object? error,
-  StackTrace? stackTrace,
-  Map<String, dynamic>? data,
-}) {
-  final buffer = StringBuffer('[$tag] $message');
-  if (error != null) buffer.write(' error=$error');
-  if (data != null && data.isNotEmpty) buffer.write(' data=$data');
-  if (stackTrace != null) buffer.write('\n$stackTrace');
-  debugPrint(buffer.toString());
+abstract class MigrationStep {
+  int get from;
+  int get to;
+  Future<void> run();
 }
+
+class _NoopStep extends MigrationStep {
+  _NoopStep({required this.from, required this.to});
+  @override
+  final int from;
+  @override
+  final int to;
+  @override
+  Future<void> run() async {}
+}
+
+class _MigrationV1Step extends MigrationStep {
+  _MigrationV1Step();
+  @override
+  int get from => 0;
+  @override
+  int get to => 1;
+  @override
+  Future<void> run() async {}
+}
+
+class _MigrationV2Step extends MigrationStep {
+  _MigrationV2Step();
+  @override
+  int get from => 1;
+  @override
+  int get to => 2;
+  @override
+  Future<void> run() async {
+    await MigrationRunner._migrationV2();
+  }
+}
+
+class _MigrationV3Step extends MigrationStep {
+  _MigrationV3Step();
+  @override
+  int get from => 2;
+  @override
+  int get to => 3;
+  @override
+  Future<void> run() async {
+    await MigrationRunner._migrationV3();
+  }
+}
+
+class _MigrationV4Step extends MigrationStep {
+  _MigrationV4Step();
+  @override
+  int get from => 3;
+  @override
+  int get to => 4;
+  @override
+  Future<void> run() async {
+    await MigrationRunner._migrationV4();
+  }
+}
+
+final List<MigrationStep> _steps = [
+  _MigrationV1Step(),
+  _MigrationV2Step(),
+  _MigrationV3Step(),
+  _MigrationV4Step(),
+];

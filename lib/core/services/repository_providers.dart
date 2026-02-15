@@ -38,6 +38,7 @@ class FakeTrackersRepository extends TrackersRepository {
       colorHex: colorHex,
       sortOrder: sortOrder,
       isArchived: false,
+      pinnedRank: null,
       valueType: valueType,
       unit: unit,
       scaleMin: scaleMin,

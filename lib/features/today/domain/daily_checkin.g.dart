@@ -6,8 +6,8 @@ part of 'daily_checkin.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_DailyCheckIn _$DailyCheckInFromJson(Map<String, dynamic> json) =>
-    _DailyCheckIn(
+_$DailyCheckInImpl _$$DailyCheckInImplFromJson(Map<String, dynamic> json) =>
+    _$DailyCheckInImpl(
       dateKey: json['dateKey'] as String,
       gym: json['gym'] as bool? ?? false,
       diet: json['diet'] as bool? ?? false,
@@ -15,7 +15,7 @@ _DailyCheckIn _$DailyCheckInFromJson(Map<String, dynamic> json) =>
       updatedAtEpochMs: (json['updatedAtEpochMs'] as num?)?.toInt() ?? 0,
     );
 
-Map<String, dynamic> _$DailyCheckInToJson(_DailyCheckIn instance) =>
+Map<String, dynamic> _$$DailyCheckInImplToJson(_$DailyCheckInImpl instance) =>
     <String, dynamic>{
       'dateKey': instance.dateKey,
       'gym': instance.gym,

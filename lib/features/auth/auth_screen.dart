@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/services/app_refresh.dart';
 import '../../core/services/auth_service.dart';
+import '../../core/services/sync_service.dart';
+import '../../core/services/sync_enabled_provider.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key, this.popOnSuccess = true});
@@ -52,8 +55,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       }
       if (mounted) {
         setState(() => _error = null);
-        if (authService.currentUser != null && widget.popOnSuccess) {
-          Navigator.of(context).pop(true);
+        if (authService.currentUser != null) {
+          // Enable sync and trigger initial sync on login
+          try {
+            await ref.read(syncEnabledProvider.notifier).setEnabled(true);
+            await SyncService.startBackground();
+            await SyncService.syncNow();
+            ref.read(appRefreshProvider.notifier).bump();
+          } catch (e) {
+            debugPrint('Sync start failed: $e');
+          }
+          if (mounted && widget.popOnSuccess) {
+            Navigator.of(context).pop(true);
+          }
         }
       }
     } catch (e) {

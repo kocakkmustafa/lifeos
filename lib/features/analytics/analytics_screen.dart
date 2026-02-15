@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/domain/category_models.dart';
+import '../../core/analytics/insight_engine.dart';
 import '../../core/services/category_providers.dart';
+import '../../core/utils/csv_exporter.dart';
+import '../../core/utils/icon_resolver.dart';
 import 'presentation/analytics_provider.dart';
+import 'presentation/insights_provider.dart';
+import 'presentation/target_progress_provider.dart';
 import 'presentation/widgets/analytics_chart.dart';
 import 'presentation/widgets/category_analytics_card.dart';
 
@@ -14,10 +20,32 @@ class AnalyticsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(analyticsProvider);
     final trackers = ref.watch(trackersProvider);
+    final entries = ref.watch(categoryEntriesProvider);
     final range = ref.watch(analyticsRangeProvider);
     final scale = ref.watch(chartScaleProvider);
 
     final scheme = Theme.of(context).colorScheme;
+    final start = DateTime(range.start.year, range.start.month, range.start.day);
+    final end = DateTime(range.end.year, range.end.month, range.end.day);
+    final hasDataInRange = entries.any(
+      (e) => !e.entryDate.isBefore(start) && !e.entryDate.isAfter(end),
+    );
+    final insights = ref.watch(analyticsInsightsProvider);
+    final insightsById = {
+      for (final insight in insights) insight.categoryId: insight,
+    };
+    final hasCategoryInsights = trackers.any(
+      (t) => insightsById[t.id]?.hasContent ?? false,
+    );
+    final targetTrackers = trackers
+        .where((t) => !t.isArchived && t.targetValue != null)
+        .toList()
+      ..sort((a, b) {
+        final ar = a.pinnedRank ?? 9999;
+        final br = b.pinnedRank ?? 9999;
+        if (ar != br) return ar.compareTo(br);
+        return a.title.compareTo(b.title);
+      });
 
     return Scaffold(
       appBar: AppBar(
@@ -25,12 +53,77 @@ class AnalyticsScreen extends ConsumerWidget {
         leading: Navigator.of(context).canPop()
             ? BackButton(onPressed: () => Navigator.of(context).maybePop())
             : null,
+        actions: [
+          IconButton(
+            tooltip: 'Export CSV',
+            icon: const Icon(Icons.file_download_outlined),
+            onPressed: hasDataInRange
+                ? () async {
+                    final csv = buildAnalyticsCsv(
+                      start: start,
+                      end: end,
+                      categories: trackers,
+                      entries: entries,
+                    );
+                    await Clipboard.setData(ClipboardData(text: csv));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('CSV copied')),
+                    );
+                  }
+                : null,
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           _rangePicker(context, ref, range),
           const SizedBox(height: 12),
+
+          _sectionTitle('Summary'),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              _summaryCard('Total score', '${state.totalScore}'),
+              _summaryCard('Avg / day', state.avgScore.toStringAsFixed(2)),
+              _summaryCard('Best streak', '${state.bestOverallStreak}d'),
+              _summaryCard('Last entry', state.lastEntryDateKey ?? '-'),
+              _summaryCard(
+                'Most consistent',
+                state.mostConsistentTitle == null
+                    ? '-'
+                    : '${state.mostConsistentTitle}'
+                        ' (${((state.mostConsistentRate ?? 0) * 100).round()}%)',
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          if (targetTrackers.isNotEmpty) ...[
+            _sectionTitle('Targets'),
+            const SizedBox(height: 8),
+            ...targetTrackers.map(
+              (tracker) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _targetCard(context, ref, tracker),
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
+
+          if (state.hasEntriesInRange) ...[
+            _sectionTitle('Insights'),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: _buildInsights(state, range),
+            ),
+            const SizedBox(height: 14),
+          ],
 
           _sectionTitle('Overall'),
           const SizedBox(height: 8),
@@ -134,6 +227,25 @@ class AnalyticsScreen extends ConsumerWidget {
               ),
             );
           }),
+
+          if (hasCategoryInsights) ...[
+            const SizedBox(height: 2),
+            _sectionTitle('Category Insights'),
+            const SizedBox(height: 8),
+            ...trackers
+                .map((tracker) => insightsById[tracker.id])
+                .whereType<CategoryInsights>()
+                .where((insight) => insight.hasContent)
+                .map((insight) {
+                  final tracker = trackers.firstWhere(
+                    (t) => t.id == insight.categoryId,
+                  );
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _categoryInsightsCard(context, tracker, insight),
+                  );
+                }),
+          ],
 
           const SizedBox(height: 2),
 
@@ -342,6 +454,350 @@ class AnalyticsScreen extends ConsumerWidget {
     );
   }
 
+  Widget _summaryCard(String title, String value) {
+    return Container(
+      width: 160,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: Colors.grey.withOpacity(0.08),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        ],
+      ),
+    );
+  }
+
+  Widget _targetCard(BuildContext context, WidgetRef ref, Tracker tracker) {
+    final progress = ref.watch(targetProgressProvider(tracker.id));
+    final scheme = Theme.of(context).colorScheme;
+    final color = _parseColor(tracker.colorHex);
+    final target = tracker.targetValue ?? 0;
+    final ratio = _targetProgressRatio(
+      tracker.targetDirectionEnum,
+      progress.todayAgg,
+      target,
+    );
+    final status = progress.todayHasData
+        ? (progress.todaySuccess == true ? 'Hit' : 'Miss')
+        : 'No data today';
+    final todayText = progress.todayHasData
+        ? _formatNumber(progress.todayAgg ?? 0)
+        : '-';
+    final targetText = _formatNumber(target);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 10,
+                  backgroundColor: color,
+                  child: Icon(
+                    iconFromCodePoint(tracker.iconCodePoint),
+                    size: 12,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    tracker.title,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceVariant,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    status,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            LinearProgressIndicator(
+              value: ratio,
+              color: color,
+              backgroundColor: scheme.outlineVariant.withOpacity(0.35),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Today: $todayText / Target: $targetText',
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Streak: ${progress.currentStreak}   Best: ${progress.bestStreak}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _categoryInsightsCard(
+    BuildContext context,
+    Tracker tracker,
+    CategoryInsights insight,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = _parseColor(tracker.colorHex);
+    final deltaText = _formatDelta(insight.delta, insight.deltaPct);
+    final deltaIcon = insight.delta == null
+        ? Icons.trending_flat
+        : insight.delta! >= 0
+            ? Icons.trending_up
+            : Icons.trending_down;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 10,
+                  backgroundColor: color,
+                  child: Icon(
+                    iconFromCodePoint(tracker.iconCodePoint),
+                    size: 12,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    tracker.title,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _metricCell('7d avg', _formatMaybe(insight.avg7)),
+                ),
+                Expanded(
+                  child: _metricCell('30d avg', _formatMaybe(insight.avg30)),
+                ),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(deltaIcon, size: 16, color: scheme.onSurfaceVariant),
+                      const SizedBox(width: 4),
+                      _metricCell('Delta', deltaText),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (insight.warning != null) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: scheme.errorContainer.withOpacity(0.4),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.warning_amber_outlined,
+                        size: 16, color: scheme.error),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        insight.warning!.message,
+                        style: TextStyle(color: scheme.error),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _metricCell(
+                    'Best',
+                    _dayStatText(insight.bestDay),
+                  ),
+                ),
+                Expanded(
+                  child: _metricCell(
+                    'Worst',
+                    _dayStatText(insight.worstDay),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: insight.weekdayPattern.map((stat) {
+                return _weekdayChip(
+                  _weekdayLabel(stat.weekday),
+                  _formatMaybe(stat.value),
+                  scheme,
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _metricCell(String title, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: const TextStyle(fontSize: 12)),
+        const SizedBox(height: 4),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+      ],
+    );
+  }
+
+  Widget _weekdayChip(String label, String value, ColorScheme scheme) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: scheme.surfaceVariant,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text('$label $value', style: const TextStyle(fontSize: 12)),
+    );
+  }
+
+  String _dayStatText(DayStat? stat) {
+    if (stat == null) return '-';
+    return '${stat.dateKey} • ${_formatNumber(stat.value)}';
+  }
+
+  String _formatDelta(double? delta, double? pct) {
+    if (delta == null) return '-';
+    final sign = delta >= 0 ? '+' : '';
+    final pctText = pct == null ? '' : ' (${(pct * 100).round()}%)';
+    return '$sign${_formatNumber(delta)}$pctText';
+  }
+
+  String _formatMaybe(double? value) {
+    if (value == null) return '-';
+    return _formatNumber(value);
+  }
+
+  String _weekdayLabel(int weekday) {
+    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return labels[(weekday - 1).clamp(0, 6)];
+  }
+
+  double _targetProgressRatio(
+    TargetDirection direction,
+    double? todayAgg,
+    double target,
+  ) {
+    if (todayAgg == null) return 0.0;
+    if (target == 0) return 1.0;
+    switch (direction) {
+      case TargetDirection.atLeast:
+        return (todayAgg / target).clamp(0.0, 1.0);
+      case TargetDirection.atMost:
+        return todayAgg <= target
+            ? 1.0
+            : (target / todayAgg).clamp(0.0, 1.0);
+      case TargetDirection.exact:
+        return (todayAgg - target).abs() <= 0.001 ? 1.0 : 0.0;
+    }
+  }
+
+  String _formatNumber(double value) {
+    if (value == value.roundToDouble()) {
+      return value.toStringAsFixed(0);
+    }
+    return value.toStringAsFixed(2);
+  }
+
+  List<Widget> _buildInsights(AnalyticsState state, AnalyticsRange range) {
+    final items = <Widget>[];
+    items.add(_insightCard(
+      'Zero-score days',
+      '${state.zeroScoreDays} / ${range.days}',
+    ));
+    if (state.weakestWeekdays.isNotEmpty) {
+      final wds = state.weakestWeekdays.take(2).toList();
+      items.add(_insightCard('Weak weekdays', _weekdays(wds)));
+    }
+    if (state.topCategoryTitle != null && state.topCategoryValue != null) {
+      items.add(_insightCard(
+        'Top category',
+        '${state.topCategoryTitle} (${_formatMetric(state.topCategoryValue!)})',
+      ));
+    }
+    if (state.last7AvgScore != null && state.prev7AvgScore != null) {
+      final diff = state.last7AvgScore! - state.prev7AvgScore!;
+      final trend = diff > 0.01
+          ? 'up'
+          : diff < -0.01
+              ? 'down'
+              : 'flat';
+      items.add(_insightCard(
+        '7d trend',
+        '${state.last7AvgScore!.toStringAsFixed(2)} vs '
+        '${state.prev7AvgScore!.toStringAsFixed(2)} ($trend)',
+      ));
+    }
+    return items;
+  }
+
+  Widget _insightCard(String title, String value) {
+    return Container(
+      width: 200,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: Colors.grey.withOpacity(0.08),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatMetric(double value) {
+    if (value == value.roundToDouble()) return value.toInt().toString();
+    return value.toStringAsFixed(2);
+  }
+
   Widget _statCard({
     required String title,
     required String value,
@@ -465,7 +921,7 @@ class AnalyticsScreen extends ConsumerWidget {
                         radius: 10,
                         backgroundColor: _parseColor(cat.colorHex),
                         child: Icon(
-                          IconData(cat.iconCodePoint, fontFamily: cat.iconFontFamily),
+                          iconFromCodePoint(cat.iconCodePoint),
                           size: 12,
                           color: Colors.white,
                         ),
@@ -534,10 +990,7 @@ class AnalyticsScreen extends ConsumerWidget {
                 radius: 10,
                 backgroundColor: _parseColor(category.colorHex),
                 child: Icon(
-                  IconData(
-                    category.iconCodePoint,
-                    fontFamily: category.iconFontFamily,
-                  ),
+                  iconFromCodePoint(category.iconCodePoint),
                   size: 12,
                   color: Colors.white,
                 ),
@@ -591,7 +1044,7 @@ class AnalyticsScreen extends ConsumerWidget {
           percent: state.workoutDays / range.days,
           icon: workout == null
               ? Icons.fitness_center
-              : IconData(workout.iconCodePoint, fontFamily: workout.iconFontFamily),
+              : iconFromCodePoint(workout.iconCodePoint),
           color: workout == null ? null : _parseColor(workout.colorHex),
         ),
       ),
@@ -603,7 +1056,7 @@ class AnalyticsScreen extends ConsumerWidget {
           percent: state.dietDays / range.days,
           icon: diet == null
               ? Icons.restaurant
-              : IconData(diet.iconCodePoint, fontFamily: diet.iconFontFamily),
+              : iconFromCodePoint(diet.iconCodePoint),
           color: diet == null ? null : _parseColor(diet.colorHex),
         ),
       ),
@@ -615,7 +1068,7 @@ class AnalyticsScreen extends ConsumerWidget {
           percent: state.financeDays / range.days,
           icon: finance == null
               ? Icons.account_balance_wallet
-              : IconData(finance.iconCodePoint, fontFamily: finance.iconFontFamily),
+              : iconFromCodePoint(finance.iconCodePoint),
           color: finance == null ? null : _parseColor(finance.colorHex),
         ),
       ),

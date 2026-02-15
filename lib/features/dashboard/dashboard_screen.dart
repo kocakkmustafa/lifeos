@@ -21,7 +21,6 @@ class DashboardScreen extends ConsumerWidget {
           _todayCard(context, metrics),
           const SizedBox(height: 12),
 
-          _nav(context, 'Analytics', '/analytics'),
           _nav(context, 'Weekly Summary', '/weekly'),
           _nav(context, 'Monthly', '/monthly'),
 

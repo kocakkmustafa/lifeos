@@ -4,6 +4,16 @@ import 'package:uuid/uuid.dart';
 import '../domain/category_models.dart';
 import 'supabase_dtos.dart';
 
+/// Exception thrown when attempting to create a tracker with a duplicate title
+class DuplicateTrackerException implements Exception {
+  final String title;
+  
+  DuplicateTrackerException(this.title);
+  
+  @override
+  String toString() => 'A tracker with the title "$title" already exists';
+}
+
 class TrackersRepository {
   TrackersRepository({SupabaseClient? client})
       : _client = client ?? Supabase.instance.client;
@@ -36,6 +46,17 @@ class TrackersRepository {
     if (userId == null) {
       throw StateError('No authenticated user');
     }
+    
+    // Check for duplicate title (case-insensitive, trimmed)
+    final existing = await listTrackers();
+    final normalizedTitle = title.trim().toLowerCase();
+    final duplicate = existing.any(
+      (t) => t.title.trim().toLowerCase() == normalizedTitle && !t.isArchived,
+    );
+    if (duplicate) {
+      throw DuplicateTrackerException(title);
+    }
+    
     final now = DateTime.now().millisecondsSinceEpoch;
     final local = Tracker(
       id: const Uuid().v4(),
@@ -44,6 +65,7 @@ class TrackersRepository {
       colorHex: colorHex,
       sortOrder: sortOrder,
       isArchived: false,
+      pinnedRank: null,
       valueType: valueType,
       unit: unit,
       scaleMin: scaleMin,

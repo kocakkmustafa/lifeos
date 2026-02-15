@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/domain/category_models.dart';
 import '../../core/services/app_refresh.dart';
 import '../../core/services/category_providers.dart';
+import '../../core/utils/icon_resolver.dart';
+import '../../core/storage/hive_service.dart';
 
 class TrackersScreen extends ConsumerStatefulWidget {
   const TrackersScreen({super.key});
@@ -86,7 +88,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                     leading: CircleAvatar(
                       backgroundColor: _parseColor(tracker.colorHex),
                       child: Icon(
-                        IconData(tracker.iconCodePoint, fontFamily: tracker.iconFontFamily),
+                        iconFromCodePoint(tracker.iconCodePoint),
                         color: Colors.white,
                         size: 18,
                       ),
@@ -101,6 +103,22 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                           value: _TrackerAction.edit,
                           child: Text('Edit'),
                         ),
+                        PopupMenuItem(
+                          value: tracker.pinnedRank == null
+                              ? _TrackerAction.pin
+                              : _TrackerAction.unpin,
+                          child: Text(tracker.pinnedRank == null ? 'Pin' : 'Unpin'),
+                        ),
+                        if (tracker.pinnedRank != null) ...[
+                          const PopupMenuItem(
+                            value: _TrackerAction.moveUp,
+                            child: Text('Move pinned up'),
+                          ),
+                          const PopupMenuItem(
+                            value: _TrackerAction.moveDown,
+                            child: Text('Move pinned down'),
+                          ),
+                        ],
                         PopupMenuItem(
                           value: _TrackerAction.archive,
                           child: Text(tracker.isArchived ? 'Unarchive' : 'Archive'),
@@ -125,13 +143,93 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
     switch (action) {
       case _TrackerAction.edit:
         await _openTrackerSheet(context, tracker: tracker);
+      case _TrackerAction.pin:
+        await _pinTracker(context, tracker);
+      case _TrackerAction.unpin:
+        await _unpinTracker(tracker);
+      case _TrackerAction.moveUp:
+        await _movePinned(tracker, -1);
+      case _TrackerAction.moveDown:
+        await _movePinned(tracker, 1);
       case _TrackerAction.archive:
+        final nextArchived = !tracker.isArchived;
         await TrackerWriter.updateTracker(
           id: tracker.id,
           title: tracker.title,
-          isArchived: !tracker.isArchived,
+          isArchived: nextArchived,
+          pinnedRank: nextArchived ? null : tracker.pinnedRank,
+          setPinnedRank: nextArchived,
         );
         ref.read(appRefreshProvider.notifier).bump();
+    }
+  }
+
+  List<Tracker> _pinned(List<Tracker> all) {
+    final items = all.where((t) => t.pinnedRank != null && !t.isArchived).toList();
+    items.sort((a, b) => a.pinnedRank!.compareTo(b.pinnedRank!));
+    return items;
+  }
+
+  Future<void> _pinTracker(BuildContext context, Tracker tracker) async {
+    final all = ref.read(allTrackersProvider);
+    final pinned = _pinned(all);
+    if (pinned.length >= 6) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Max 6 pinned')),
+        );
+      }
+      return;
+    }
+    final nextRank = pinned.isEmpty ? 0 : pinned.last.pinnedRank! + 1;
+    await TrackerWriter.updateTracker(
+      id: tracker.id,
+      title: tracker.title,
+      pinnedRank: nextRank,
+      setPinnedRank: true,
+    );
+    ref.read(appRefreshProvider.notifier).bump();
+  }
+
+  Future<void> _unpinTracker(Tracker tracker) async {
+    await TrackerWriter.updateTracker(
+      id: tracker.id,
+      title: tracker.title,
+      pinnedRank: null,
+      setPinnedRank: true,
+    );
+    final all = ref.read(allTrackersProvider);
+    final pinned = all.where((t) => t.pinnedRank != null && t.id != tracker.id).toList()
+      ..sort((a, b) => a.pinnedRank!.compareTo(b.pinnedRank!));
+    await _reindexPinned(pinned);
+    ref.read(appRefreshProvider.notifier).bump();
+  }
+
+  Future<void> _movePinned(Tracker tracker, int direction) async {
+    if (tracker.pinnedRank == null) return;
+    final all = ref.read(allTrackersProvider);
+    final pinned = _pinned(all);
+    final index = pinned.indexWhere((t) => t.id == tracker.id);
+    if (index == -1) return;
+    final nextIndex = index + direction;
+    if (nextIndex < 0 || nextIndex >= pinned.length) return;
+    final temp = pinned[index];
+    pinned[index] = pinned[nextIndex];
+    pinned[nextIndex] = temp;
+    await _reindexPinned(pinned);
+    ref.read(appRefreshProvider.notifier).bump();
+  }
+
+  Future<void> _reindexPinned(List<Tracker> pinned) async {
+    for (int i = 0; i < pinned.length; i++) {
+      final tracker = pinned[i];
+      if (tracker.pinnedRank == i) continue;
+      await TrackerWriter.updateTracker(
+        id: tracker.id,
+        title: tracker.title,
+        pinnedRank: i,
+        setPinnedRank: true,
+      );
     }
   }
 
@@ -147,7 +245,15 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
     final scaleMaxController = TextEditingController(
       text: tracker?.scaleMax?.toString() ?? '',
     );
+    final targetValueController = TextEditingController(
+      text: tracker?.targetValue?.toString() ?? '',
+    );
     TrackerValueType valueType = tracker?.valueType ?? TrackerValueType.numeric;
+    TargetDirection targetDirection =
+        tracker?.targetDirectionEnum ?? TargetDirection.atLeast;
+    TargetAggregation aggregation =
+        tracker?.aggregationEnum ?? TargetAggregation.sum;
+    bool targetEnabled = tracker?.targetValue != null;
     _ColorOption selectedColor = _colorOptions.firstWhere(
       (c) => c.hex == (tracker?.colorHex ?? _colorOptions.first.hex),
       orElse: () => _colorOptions.first,
@@ -205,6 +311,70 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                     controller: unitController,
                     decoration: const InputDecoration(labelText: 'Unit (optional)'),
                   ),
+                  const SizedBox(height: 10),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Enable target'),
+                    value: targetEnabled,
+                    onChanged: (v) => setState(() => targetEnabled = v),
+                  ),
+                  if (targetEnabled) ...[
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: targetValueController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        signed: true,
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(labelText: 'Target value'),
+                    ),
+                    const SizedBox(height: 10),
+                    DropdownButtonFormField<TargetDirection>(
+                      value: targetDirection,
+                      items: const [
+                        DropdownMenuItem(
+                          value: TargetDirection.atLeast,
+                          child: Text('At least'),
+                        ),
+                        DropdownMenuItem(
+                          value: TargetDirection.atMost,
+                          child: Text('At most'),
+                        ),
+                        DropdownMenuItem(
+                          value: TargetDirection.exact,
+                          child: Text('Exact'),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) setState(() => targetDirection = value);
+                      },
+                      decoration:
+                          const InputDecoration(labelText: 'Target direction'),
+                    ),
+                    const SizedBox(height: 10),
+                    DropdownButtonFormField<TargetAggregation>(
+                      value: aggregation,
+                      items: const [
+                        DropdownMenuItem(
+                          value: TargetAggregation.sum,
+                          child: Text('Sum'),
+                        ),
+                        DropdownMenuItem(
+                          value: TargetAggregation.avg,
+                          child: Text('Average'),
+                        ),
+                        DropdownMenuItem(
+                          value: TargetAggregation.last,
+                          child: Text('Last'),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) setState(() => aggregation = value);
+                      },
+                      decoration:
+                          const InputDecoration(labelText: 'Aggregation'),
+                    ),
+                  ],
                   if (valueType == TrackerValueType.scale) ...[
                     const SizedBox(height: 10),
                     Row(
@@ -310,19 +480,56 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
     final unit = unitController.text.trim();
     final scaleMin = double.tryParse(scaleMinController.text.trim());
     final scaleMax = double.tryParse(scaleMaxController.text.trim());
+    final targetValue = targetEnabled
+        ? double.tryParse(targetValueController.text.replaceAll(',', '.'))
+        : null;
+    if (targetEnabled && targetValue == null) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Invalid target value')),
+        );
+      }
+      return;
+    }
 
     if (tracker == null) {
       final orderIndex = ref.read(allTrackersProvider).length;
-      await TrackerWriter.createTracker(
-        title: title,
-        unit: unit,
-        valueType: valueType,
-        icon: selectedIcon.icon.codePoint.toString(),
-        colorHex: selectedColor.hex,
-        sortOrder: orderIndex,
-        scaleMin: scaleMin,
-        scaleMax: scaleMax,
-      );
+      try {
+        final id = await TrackerWriter.createTracker(
+          title: title,
+          unit: unit,
+          valueType: valueType,
+          icon: selectedIcon.icon.codePoint.toString(),
+          colorHex: selectedColor.hex,
+          sortOrder: orderIndex,
+          scaleMin: scaleMin,
+          scaleMax: scaleMax,
+          targetValue: targetValue,
+          targetDirection: targetDirection.name,
+          aggregation: aggregation.name,
+        );
+        if (targetValue != null) {
+          await HiveService.appendLog({
+            'level': 'info',
+            'tag': 'target',
+            'message': 'target_updated',
+            'timestamp': DateTime.now().toIso8601String(),
+            'data': {
+              'categoryId': id,
+              'value': targetValue,
+              'direction': targetDirection.name,
+              'aggregation': aggregation.name,
+            },
+          });
+        }
+      } catch (e) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(e.toString())),
+          );
+        }
+        return;
+      }
     } else {
       await TrackerWriter.updateTracker(
         id: tracker.id,
@@ -333,7 +540,23 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
         colorHex: selectedColor.hex,
         scaleMin: scaleMin,
         scaleMax: scaleMax,
+        targetValue: targetValue,
+        targetDirection: targetDirection.name,
+        aggregation: aggregation.name,
+        setTarget: true,
       );
+      await HiveService.appendLog({
+        'level': 'info',
+        'tag': 'target',
+        'message': 'target_updated',
+        'timestamp': DateTime.now().toIso8601String(),
+        'data': {
+          'categoryId': tracker.id,
+          'value': targetValue,
+          'direction': targetDirection.name,
+          'aggregation': aggregation.name,
+        },
+      });
     }
     ref.read(appRefreshProvider.notifier).bump();
   }
@@ -359,7 +582,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
   }
 }
 
-enum _TrackerAction { edit, archive }
+enum _TrackerAction { edit, pin, unpin, moveUp, moveDown, archive }
 
 enum _TrackerView { active, archived }
 

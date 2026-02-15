@@ -83,6 +83,7 @@ class TrackerDto {
       colorHex: color,
       sortOrder: sortOrder,
       isArchived: isArchived,
+      pinnedRank: null,
       valueType: valueTypeEnum,
       unit: unit,
       scaleMin: scaleMin,

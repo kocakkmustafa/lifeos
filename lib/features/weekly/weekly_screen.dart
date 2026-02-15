@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'presentation/weekly_provider.dart';
 import '../../core/utils/date_keys.dart';
+import '../../core/utils/icon_resolver.dart';
 
 class WeeklyScreen extends ConsumerWidget {
   const WeeklyScreen({super.key});
@@ -92,6 +93,7 @@ class WeeklyScreen extends ConsumerWidget {
     required int iconCodePoint,
     required String iconFontFamily,
   }) {
+    final _ = iconFontFamily;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Row(
@@ -100,7 +102,7 @@ class WeeklyScreen extends ConsumerWidget {
             radius: 12,
             backgroundColor: _parseColor(colorHex),
             child: Icon(
-              IconData(iconCodePoint, fontFamily: iconFontFamily),
+              iconFromCodePoint(iconCodePoint),
               size: 14,
               color: Colors.white,
             ),

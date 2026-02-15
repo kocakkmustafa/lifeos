@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/domain/category_models.dart';
 import '../../core/services/app_refresh.dart';
 import '../../core/services/category_providers.dart';
+import '../../core/utils/icon_resolver.dart';
 
 class TrackerDetailScreen extends ConsumerWidget {
   const TrackerDetailScreen({super.key, required this.trackerId});
@@ -69,7 +70,7 @@ class TrackerDetailScreen extends ConsumerWidget {
         leading: CircleAvatar(
           backgroundColor: _parseColor(tracker.colorHex),
           child: Icon(
-            IconData(tracker.iconCodePoint, fontFamily: tracker.iconFontFamily),
+            iconFromCodePoint(tracker.iconCodePoint),
             color: Colors.white,
             size: 18,
           ),

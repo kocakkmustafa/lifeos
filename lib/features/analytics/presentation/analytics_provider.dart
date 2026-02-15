@@ -135,6 +135,15 @@ class AnalyticsState {
   final int bestWorkoutStreak;
   final int bestDietStreak;
   final int bestFinanceStreak;
+  final int bestOverallStreak;
+  final String? lastEntryDateKey;
+  final String? mostConsistentTitle;
+  final double? mostConsistentRate;
+  final String? topCategoryTitle;
+  final double? topCategoryValue;
+  final double? last7AvgScore;
+  final double? prev7AvgScore;
+  final bool hasEntriesInRange;
 
   final List<WeekBucket> last4Weeks; // oldest -> newest (4 items)
 
@@ -158,6 +167,15 @@ class AnalyticsState {
     required this.bestWorkoutStreak,
     required this.bestDietStreak,
     required this.bestFinanceStreak,
+    required this.bestOverallStreak,
+    required this.lastEntryDateKey,
+    required this.mostConsistentTitle,
+    required this.mostConsistentRate,
+    required this.topCategoryTitle,
+    required this.topCategoryValue,
+    required this.last7AvgScore,
+    required this.prev7AvgScore,
+    required this.hasEntriesInRange,
     required this.last4Weeks,
     required this.zeroScoreDays,
     required this.weakestWeekdays,
@@ -533,6 +551,7 @@ final analyticsProvider = Provider<AnalyticsState>((ref) {
   final workoutVals = <bool>[];
   final dietVals = <bool>[];
   final finVals = <bool>[];
+  final completedDaysByCategory = <String, int>{};
 
   // track weakest weekday distribution for score=0
   final zeroByWeekday = <int, int>{}; // weekday 1..7
@@ -556,6 +575,9 @@ final analyticsProvider = Provider<AnalyticsState>((ref) {
     valuesByCategory.forEach((id, value) {
       if (value > 0) completed.add(id);
     });
+    for (final id in completed) {
+      completedDaysByCategory[id] = (completedDaysByCategory[id] ?? 0) + 1;
+    }
 
     final score = completed.length;
     totalScore += score;
@@ -586,6 +608,70 @@ final analyticsProvider = Provider<AnalyticsState>((ref) {
 
   final avg = days == 0 ? 0.0 : totalScore / days;
   final maxScorePerDay = categories.isEmpty ? 1 : categories.length;
+  int currentStreak = 0;
+  int bestOverallStreak = 0;
+  for (final point in points) {
+    if (point.score > 0) {
+      currentStreak++;
+      if (currentStreak > bestOverallStreak) bestOverallStreak = currentStreak;
+    } else {
+      currentStreak = 0;
+    }
+  }
+
+  final entriesInRange = <CategoryEntry>[];
+  DateTime? lastEntry;
+  for (final entry in entries) {
+    if (entry.entryDate.isBefore(range.start) ||
+        entry.entryDate.isAfter(range.end)) {
+      continue;
+    }
+    entriesInRange.add(entry);
+    if (lastEntry == null || entry.occurredAt.isAfter(lastEntry!)) {
+      lastEntry = entry.occurredAt;
+    }
+  }
+  final lastEntryDateKey =
+      lastEntry == null ? null : dateKeyFromDate(lastEntry!);
+
+  String? mostConsistentTitle;
+  double? mostConsistentRate;
+  if (days > 0 && categories.isNotEmpty) {
+    for (final tracker in categories) {
+      final count = completedDaysByCategory[tracker.id] ?? 0;
+      final rate = count / days;
+      if (mostConsistentRate == null || rate > mostConsistentRate!) {
+        mostConsistentRate = rate;
+        mostConsistentTitle = tracker.title;
+      }
+    }
+  }
+
+  String? topCategoryTitle;
+  double? topCategoryValue;
+  if (entriesInRange.isNotEmpty && categories.isNotEmpty) {
+    final totals = _aggregateByTracker(entriesInRange, trackerById);
+    for (final tracker in categories) {
+      final value = totals[tracker.id] ?? 0.0;
+      if (topCategoryValue == null || value > topCategoryValue!) {
+        topCategoryValue = value;
+        topCategoryTitle = tracker.title;
+      }
+    }
+  }
+
+  double? last7AvgScore;
+  double? prev7AvgScore;
+  if (points.length >= 7) {
+    final recent = points.sublist(points.length - 7);
+    last7AvgScore =
+        recent.fold<double>(0.0, (sum, p) => sum + p.score) / 7.0;
+  }
+  if (points.length >= 14) {
+    final prev = points.sublist(points.length - 14, points.length - 7);
+    prev7AvgScore =
+        prev.fold<double>(0.0, (sum, p) => sum + p.score) / 7.0;
+  }
   final stackedSeries = _buildStackedSeries(
     now: now,
     days: days,
@@ -706,6 +792,15 @@ final analyticsProvider = Provider<AnalyticsState>((ref) {
     bestWorkoutStreak: bestWorkout,
     bestDietStreak: bestDiet,
     bestFinanceStreak: bestFin,
+    bestOverallStreak: bestOverallStreak,
+    lastEntryDateKey: lastEntryDateKey,
+    mostConsistentTitle: mostConsistentTitle,
+    mostConsistentRate: mostConsistentRate,
+    topCategoryTitle: topCategoryTitle,
+    topCategoryValue: topCategoryValue,
+    last7AvgScore: last7AvgScore,
+    prev7AvgScore: prev7AvgScore,
+    hasEntriesInRange: entriesInRange.isNotEmpty,
     last4Weeks: last4,
     zeroScoreDays: zeroScoreDays,
     weakestWeekdays: top3,
@@ -728,6 +823,7 @@ final categoryAnalyticsProvider =
       colorHex: '#5B8DEF',
       sortOrder: 0,
       isArchived: false,
+      pinnedRank: null,
       valueType: TrackerValueType.numeric,
       unit: '',
       createdAtEpochMs: 0,

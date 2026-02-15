@@ -6,14 +6,16 @@ import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/services/auth_service.dart';
 
 import '../../core/services/app_refresh.dart';
 import '../../core/services/sync_service.dart';
-import '../../core/services/sync_enabled_provider.dart';
 import '../../core/services/theme_mode_provider.dart';
+import '../../core/services/diagnostics_settings_provider.dart';
+import '../../core/health/logging_policy.dart';
 import '../../core/storage/hive_service.dart';
-import '../auth/auth_screen.dart';
+import '../settings/settings_state.dart';
+import '../home/presentation/home_card_visibility_provider.dart';
+import '../profile/widgets/cloud_sync_section.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -22,11 +24,6 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(appRefreshProvider);
     final themeMode = ref.watch(themeModeProvider);
-    final scopedMeta = HiveService.readScopedMeta();
-    final lastSync = scopedMeta['lastSyncAtEpochMs'] as int?;
-    final authService = ref.watch(authServiceProvider);
-    final user = authService.currentUser;
-    final syncEnabled = ref.watch(syncEnabledProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -66,67 +63,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           _sectionTitle('Account & Sync'),
           const SizedBox(height: 8),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(user == null ? 'Mode: Guest' : 'Signed in: ${user.email ?? '-'}'),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      OutlinedButton(
-                        onPressed: user == null ? () => _openAuth(context) : null,
-                        child: const Text('Sign in'),
-                      ),
-                      const SizedBox(width: 8),
-                      OutlinedButton(
-                        onPressed: user == null ? () => _openAuth(context) : null,
-                        child: const Text('Sign up'),
-                      ),
-                      const SizedBox(width: 8),
-                      TextButton(
-                        onPressed: user == null
-                            ? null
-                            : () async {
-                        await authService.signOut();
-                                await ref
-                                    .read(syncEnabledProvider.notifier)
-                                    .setEnabled(false);
-                                SyncService.stopBackground();
-                                ref.read(appRefreshProvider.notifier).bump();
-                              },
-                        child: const Text('Sign out'),
-                      ),
-                    ],
-                  ),
-                  if (user != null) ...[
-                    const SizedBox(height: 8),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Enable sync'),
-                      value: syncEnabled,
-                      onChanged: (value) async {
-                        await ref.read(syncEnabledProvider.notifier).setEnabled(value);
-                        if (value) {
-                          await SyncService.startBackground();
-                          await SyncService.syncNow();
-                        } else {
-                          SyncService.stopBackground();
-                        }
-                        ref.read(appRefreshProvider.notifier).bump();
-                      },
-                    ),
-                    if (syncEnabled)
-                      Text(
-                        lastSync == null ? 'Last sync: never' : 'Last sync: ${_formatDateTime(lastSync)}',
-                      ),
-                  ],
-                ],
-              ),
-            ),
-          ),
+          const CloudSyncSection(),
           const SizedBox(height: 16),
           _sectionTitle('Data'),
           const SizedBox(height: 8),
@@ -149,8 +86,124 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.push('/trackers'),
             ),
           ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Health Logs'),
+              subtitle: const Text('View recent health logs'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/health-logs'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Archive Center'),
+              subtitle: const Text('Manage archived categories'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/archive-center'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Privacy & Data'),
+              subtitle: const Text('How LifeOS handles your data'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/privacy'),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _sectionTitle('Diagnostics'),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Log verbosity',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 8),
+                  SegmentedButton<LogVerbosity>(
+                    segments: const [
+                      ButtonSegment(
+                        value: LogVerbosity.quiet,
+                        label: Text('Quiet'),
+                      ),
+                      ButtonSegment(
+                        value: LogVerbosity.normal,
+                        label: Text('Normal'),
+                      ),
+                      ButtonSegment(
+                        value: LogVerbosity.verbose,
+                        label: Text('Verbose'),
+                      ),
+                    ],
+                    selected: {ref.watch(diagnosticsVerbosityProvider)},
+                    onSelectionChanged: (value) {
+                      ref
+                          .read(diagnosticsVerbosityProvider.notifier)
+                          .setVerbosity(value.first);
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Quiet logs only warnings and errors. Verbose adds more detail for support.',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Export Diagnostics'),
+              subtitle: const Text('Generate a support bundle'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/diagnostics'),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _sectionTitle('Motion'),
+          const SizedBox(height: 8),
+          Card(
+            child: SwitchListTile(
+              title: const Text('Reduce Motion'),
+              subtitle: const Text('Reduce or disable animations'),
+              value: ref.watch(reduceMotionProvider),
+              onChanged: (value) =>
+                  ref.read(reduceMotionProvider.notifier).setEnabled(value),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _sectionTitle('Home Cards'),
+          const SizedBox(height: 8),
+          _homeCardToggles(ref),
+          const SizedBox(height: 16),
+          _sectionTitle('Advanced'),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Reset onboarding'),
+              subtitle: const Text('Show onboarding on next launch'),
+              trailing: const Icon(Icons.restart_alt),
+              onTap: () => _confirmResetOnboarding(context),
+            ),
+          ),
           const SizedBox(height: 16),
           _sectionTitle('Backup / Export'),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Export data'),
+              subtitle: const Text('Export entries as CSV or JSON'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/export'),
+            ),
+          ),
           const SizedBox(height: 8),
           Card(
             child: ListTile(
@@ -168,6 +221,15 @@ class SettingsScreen extends ConsumerWidget {
                   );
                 }
               },
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              title: const Text('Backup & Restore'),
+              subtitle: const Text('Export or restore full local data'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/backup'),
             ),
           ),
           const SizedBox(height: 8),
@@ -214,10 +276,77 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  String _formatDateTime(int epochMs) {
-    final dt = DateTime.fromMillisecondsSinceEpoch(epochMs);
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '${dt.year}-${two(dt.month)}-${two(dt.day)} ${two(dt.hour)}:${two(dt.minute)}';
+  Widget _homeCardToggles(WidgetRef ref) {
+    final visibility = ref.watch(homeCardVisibilityProvider);
+    return Column(
+      children: [
+        Card(
+          child: SwitchListTile(
+            title: const Text('Finance'),
+            value: visibility.finance,
+            onChanged: (value) => ref
+                .read(homeCardVisibilityProvider.notifier)
+                .update(visibility.copyWith(finance: value)),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          child: SwitchListTile(
+            title: const Text('Health'),
+            value: visibility.health,
+            onChanged: (value) => ref
+                .read(homeCardVisibilityProvider.notifier)
+                .update(visibility.copyWith(health: value)),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          child: SwitchListTile(
+            title: const Text('Education'),
+            value: visibility.education,
+            onChanged: (value) => ref
+                .read(homeCardVisibilityProvider.notifier)
+                .update(visibility.copyWith(education: value)),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          child: SwitchListTile(
+            title: const Text('Life'),
+            value: visibility.life,
+            onChanged: (value) => ref
+                .read(homeCardVisibilityProvider.notifier)
+                .update(visibility.copyWith(life: value)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _confirmResetOnboarding(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset onboarding?'),
+        content: const Text('Onboarding will show again next launch.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await HiveService.writeOnboardingCompleted(false);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Onboarding will show next launch')),
+    );
   }
 
   Future<void> _confirmClearCache(BuildContext context, WidgetRef ref) async {
@@ -251,9 +380,4 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
-  void _openAuth(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const AuthScreen()),
-    );
-  }
 }

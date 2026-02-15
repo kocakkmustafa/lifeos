@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../domain/category_models.dart' as models;
 import '../storage/hive_service.dart';
 import 'device_id_service.dart';
+import '../sync/conflict_resolver.dart';
 import 'supabase_dtos.dart';
 import 'supabase_service.dart';
 import '../config/runtime_flags.dart';
@@ -88,7 +89,8 @@ class SyncService {
     _syncing = true;
     await _setStatus('syncing', null);
     try {
-      final maxSeen = await _syncOnce();
+      final result = await _syncOnce();
+      final maxSeen = result.maxSeen;
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       final userId = _userId!;
       final nextSyncAt = maxSeen > nowMs ? maxSeen : nowMs;
@@ -98,6 +100,7 @@ class SyncService {
         'at': DateTime.now().millisecondsSinceEpoch,
         'status': 'ok',
       });
+      await _logConflictStats(result.stats);
       _onDataChanged?.call();
     } catch (e) {
       final ok = await _retryOnce();
@@ -123,22 +126,25 @@ class SyncService {
     _onDataChanged?.call();
   }
 
-  static Future<int> _syncOnce() async {
+  static Future<_SyncResult> _syncOnce() async {
     final deviceId = await DeviceIdService.getOrCreateDeviceId();
     final userId = _userId!;
     final lastSync = _getLastSyncForUser(userId);
 
-    final pullMax = await _pullRemote(userId, deviceId, lastSync);
-    final pushMax = await _pushLocal(userId, deviceId, lastSync);
+    final stats = SyncConflictStats();
+    final pullMax = await _pullRemote(userId, deviceId, lastSync, stats);
+    final pushMax = await _pushLocal(userId, deviceId, lastSync, stats);
     await _pruneLocalEntries(days: 30);
-    return pullMax > pushMax ? pullMax : pushMax;
+    final maxSeen = pullMax > pushMax ? pullMax : pushMax;
+    return _SyncResult(maxSeen, stats);
   }
 
   static Future<bool> _retryOnce() async {
     await Future<void>.delayed(const Duration(seconds: 2));
     try {
-      await _syncOnce();
+      final result = await _syncOnce();
       await _setStatus('success', null);
+      await _logConflictStats(result.stats);
       return true;
     } catch (_) {
       return false;
@@ -167,6 +173,7 @@ class SyncService {
     String userId,
     String deviceId,
     int lastSync,
+    SyncConflictStats stats,
   ) async {
     final client = SupabaseService.client;
     final lastSyncIso =
@@ -191,7 +198,7 @@ class SyncService {
     for (final row in entries) {
       final dto = TrackerEntryDto.fromRow(row);
       maxSeen = _maxIso(maxSeen, dto.updatedAtIso);
-      _applyRemoteEntry(dto, deviceId);
+      await _applyRemoteEntry(dto, deviceId, lastSync, stats);
     }
     return maxSeen;
   }
@@ -200,6 +207,7 @@ class SyncService {
     String userId,
     String deviceId,
     int lastSync,
+    SyncConflictStats stats,
   ) async {
     final client = SupabaseService.client;
     final trackers = HiveService.readTrackers()
@@ -220,23 +228,68 @@ class SyncService {
     final localEntries = HiveService.readTrackerEntries()
         .map(models.TrackerEntry.fromMap)
         .toList();
-    final toUpsert = localEntries
-        .where((e) => e.updatedAtEpochMs > lastSync && !e.isDeleted)
-        .map((e) => TrackerEntryDto.toRow(
-              userId: userId,
-              deviceId: deviceId,
-              local: e,
-            ))
-        .toList();
-    if (toUpsert.isNotEmpty) {
-      await client.from('tracker_entries').upsert(toUpsert, onConflict: 'id');
-    }
-    final toDelete = localEntries
-        .where((e) => e.updatedAtEpochMs > lastSync && e.isDeleted)
-        .map((e) => e.id)
-        .toList();
-    if (toDelete.isNotEmpty) {
-      await client.from('tracker_entries').delete().inFilter('id', toDelete);
+    for (final entry in localEntries.where((e) => e.updatedAtEpochMs > lastSync)) {
+      final remoteRows = await client
+          .from('tracker_entries')
+          .select()
+          .eq('id', entry.id)
+          .limit(1);
+      final remoteRow = remoteRows is List && remoteRows.isNotEmpty
+          ? remoteRows.first
+          : null;
+      if (remoteRow == null) {
+        if (lastSync == 0 && !entry.isDeleted) {
+          await client.from('tracker_entries').upsert(
+                [TrackerEntryDto.toRow(userId: userId, deviceId: deviceId, local: entry)],
+                onConflict: 'id',
+              );
+          continue;
+        }
+        if (entry.isDeleted) {
+          continue;
+        }
+        final remoteDeleted = _buildDeletedRemote(entry, lastSync);
+        final result = ConflictResolver().resolveEntry(
+          local: entry,
+          remote: remoteDeleted,
+          lastSyncedAtEpochMs: lastSync,
+          localDeviceId: deviceId,
+          remoteDeleted: true,
+        );
+        await _applyResolution(result, stats);
+        continue;
+      }
+      final remoteDto = TrackerEntryDto.fromRow(
+        Map<String, dynamic>.from(remoteRow as Map),
+      );
+      final remote = remoteDto.toLocal();
+      if (!_shouldResolve(entry, remote, lastSync)) {
+        if (entry.isDeleted) {
+          await client.from('tracker_entries').delete().eq('id', entry.id);
+        } else {
+          await client.from('tracker_entries').upsert(
+                [TrackerEntryDto.toRow(userId: userId, deviceId: deviceId, local: entry)],
+                onConflict: 'id',
+              );
+        }
+        continue;
+      }
+      final result = ConflictResolver().resolveEntry(
+        local: entry,
+        remote: remote,
+        lastSyncedAtEpochMs: lastSync,
+        localDeviceId: deviceId,
+        remoteDeleted: false,
+      );
+      await _applyResolution(result, stats);
+      if (result.merged.isDeleted) {
+        await client.from('tracker_entries').delete().eq('id', entry.id);
+      } else {
+        await client.from('tracker_entries').upsert(
+              [TrackerEntryDto.toRow(userId: userId, deviceId: deviceId, local: result.merged)],
+              onConflict: 'id',
+            );
+      }
     }
     final maxTracker = trackers.fold(
       lastSync,
@@ -260,20 +313,51 @@ class SyncService {
         return;
       }
     }
-    HiveService.writeTracker(dto.id, dto.toLocal().toMap());
+    final merged = dto.toLocal().toMap();
+    if (localModel?.pinnedRank != null) {
+      merged['pinnedRank'] = localModel!.pinnedRank;
+    }
+    if (localModel?.targetValue != null) {
+      merged['targetValue'] = localModel!.targetValue;
+    }
+    if (localModel != null) {
+      merged['targetDirection'] = localModel.targetDirection;
+      merged['aggregation'] = localModel.aggregation;
+    }
+    HiveService.writeTracker(dto.id, merged);
   }
 
-  static void _applyRemoteEntry(TrackerEntryDto dto, String localDeviceId) {
+  static Future<void> _applyRemoteEntry(
+    TrackerEntryDto dto,
+    String localDeviceId,
+    int lastSync,
+    SyncConflictStats stats,
+  ) async {
     if (dto.id.isEmpty) return;
-    final updatedAt = _parseUpdatedAt(dto.updatedAtIso);
-    final local = HiveService.readEntry(dto.id);
-    if (local != null) {
-      final localUpdated = local['updatedAtEpochMs'] as int? ?? 0;
+    final remote = dto.toLocal();
+    final localMap = HiveService.readEntry(dto.id);
+    if (localMap == null) {
+      HiveService.writeTrackerEntry(dto.id, remote.toMap());
+      return;
+    }
+    final local = models.TrackerEntry.fromMap(localMap);
+    if (!_shouldResolve(local, remote, lastSync)) {
+      final updatedAt = _parseUpdatedAt(dto.updatedAtIso);
+      final localUpdated = local.updatedAtEpochMs;
       if (!_isRemoteNewer(updatedAt, localUpdated, dto.deviceId, localDeviceId)) {
         return;
       }
+      HiveService.writeTrackerEntry(dto.id, remote.toMap());
+      return;
     }
-    HiveService.writeTrackerEntry(dto.id, dto.toLocal().toMap());
+    final result = ConflictResolver().resolveEntry(
+      local: local,
+      remote: remote,
+      lastSyncedAtEpochMs: lastSync,
+      localDeviceId: localDeviceId,
+      remoteDeleted: false,
+    );
+    await _applyResolution(result, stats);
   }
 
   static int _parseUpdatedAt(String? value, {int fallback = 0}) {
@@ -312,4 +396,94 @@ class SyncService {
     if (remoteDeviceId == null) return false;
     return remoteDeviceId.compareTo(localDeviceId) > 0;
   }
+
+  static bool _shouldResolve(
+    models.TrackerEntry local,
+    models.TrackerEntry remote,
+    int lastSync,
+  ) {
+    if (local.updatedAtEpochMs != remote.updatedAtEpochMs) return true;
+    if (local.updatedAtEpochMs > lastSync) return true;
+    return false;
+  }
+
+  static models.TrackerEntry _buildDeletedRemote(
+    models.TrackerEntry local,
+    int lastSync,
+  ) {
+    return models.TrackerEntry(
+      id: local.id,
+      trackerId: local.trackerId,
+      occurredAt: local.occurredAt,
+      entryDate: local.entryDate,
+      valueNum: local.valueNum,
+      valueBool: local.valueBool,
+      valueText: local.valueText,
+      note: local.note,
+      meta: local.meta,
+      createdAtEpochMs: local.createdAtEpochMs,
+      updatedAtEpochMs: lastSync,
+      deviceId: local.deviceId,
+      isDeleted: true,
+    );
+  }
+
+  static Future<void> _applyResolution(
+    ResolutionResult result,
+    SyncConflictStats stats,
+  ) async {
+    final mergedMap = result.merged.toMap();
+    mergedMap['lastSyncedAtEpochMs'] = DateTime.now().millisecondsSinceEpoch;
+    await HiveService.writeTrackerEntry(result.merged.id, mergedMap);
+    if (result.audit != null) {
+      await HiveService.appendConflictAudit(result.audit!.toMap());
+      await HiveService.appendLog({
+        'level': 'warn',
+        'tag': 'sync',
+        'message': 'Entry conflict detected',
+        'timestamp': DateTime.now().toIso8601String(),
+        'data': {
+          'entryId': result.audit!.entityId,
+          'strategy': result.audit!.strategyUsed,
+          'needsReview': result.audit!.needsReview,
+        },
+      });
+    }
+    if (result.audit != null) {
+      stats.total++;
+      if (result.strategy == 'auto-merge') stats.autoMerged++;
+      if (result.strategy == 'delete-wins') stats.deleteWins++;
+      if (result.needsReview) stats.manualNeeded++;
+    }
+  }
+
+  static Future<void> _logConflictStats(SyncConflictStats stats) async {
+    if (stats.total == 0) return;
+    await HiveService.appendLog({
+      'level': 'info',
+      'tag': 'sync',
+      'message': 'Sync conflicts summary',
+      'timestamp': DateTime.now().toIso8601String(),
+      'data': {
+        'total': stats.total,
+        'autoMerged': stats.autoMerged,
+        'deleteWins': stats.deleteWins,
+        'manualNeeded': stats.manualNeeded,
+      },
+    });
+  }
+}
+
+class SyncConflictStats {
+  int total = 0;
+  int autoMerged = 0;
+  int deleteWins = 0;
+  int manualNeeded = 0;
+}
+
+class _SyncResult {
+  final int maxSeen;
+  final SyncConflictStats stats;
+
+  const _SyncResult(this.maxSeen, this.stats);
 }
