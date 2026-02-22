@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../domain/entities/asset.dart';
 import '../providers/finance_provider.dart';
@@ -35,7 +36,11 @@ class FinanceDashboardScreen extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
-          // DEV TOGGLE for Subscription
+          IconButton(
+            onPressed: () => context.push('/onboarding/finance'),
+            icon: const Icon(Icons.tune, color: Colors.white54),
+            tooltip: 'Update Finance Setup',
+          ),
           Switch(
             value: isPremium,
             onChanged: (val) {

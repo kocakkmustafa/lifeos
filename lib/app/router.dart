@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/auth_screen.dart';
 import '../features/debug/mvp_gate_screen.dart';
+import '../features/debug/debug_qa_screen.dart';
 import '../features/today/today_screen.dart';
 import '../features/weekly/weekly_screen.dart';
 import '../features/monthly/monthly_screen.dart';
@@ -18,6 +19,10 @@ import '../features/export/export_screen.dart';
 import '../features/privacy/privacy_data_screen.dart';
 import '../features/diagnostics/diagnostics_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
+import '../features/onboarding/presentation/screens/education_onboarding_flow.dart';
+import '../features/onboarding/presentation/screens/finance_onboarding_flow.dart';
+import '../features/onboarding/presentation/screens/life_onboarding_flow.dart';
+import '../features/onboarding/presentation/screens/health_onboarding_flow.dart';
 import '../core/storage/hive_service.dart';
 import '../features/settings/settings_screen.dart';
 
@@ -56,14 +61,16 @@ import '../features/education/presentation/screens/task_detail_screen.dart';
 import '../features/finance/presentation/screens/finance_entry_screen.dart';
 import '../features/finance/data/models/finance_models.dart';
 import '../features/lifecenter/presentation/screens/lifecenter_screen.dart';
+import '../features/today/presentation/screens/ai_journal_entry_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/home',
   redirect: (context, state) {
     final completed = HiveService.readOnboardingCompleted();
-    final isOnboarding = state.uri.path == '/onboarding';
+    final path = state.uri.path;
+    final isOnboarding = path == '/onboarding' || path.startsWith('/onboarding/');
     if (!completed && !isOnboarding) return '/onboarding';
-    if (completed && isOnboarding) return '/home';
+    if (completed && path == '/onboarding') return '/home';
     return null;
   },
   routes: [
@@ -78,6 +85,22 @@ final router = GoRouter(
     GoRoute(
       path: '/onboarding',
       builder: (_, __) => const OnboardingScreen(),
+    ),
+    GoRoute(
+      path: '/onboarding/education',
+      builder: (_, __) => const EducationOnboardingFlow(),
+    ),
+    GoRoute(
+      path: '/onboarding/finance',
+      builder: (_, __) => const FinanceOnboardingFlow(),
+    ),
+    GoRoute(
+      path: '/onboarding/life',
+      builder: (_, __) => const LifeOnboardingFlow(),
+    ),
+    GoRoute(
+      path: '/onboarding/health',
+      builder: (_, __) => const HealthOnboardingFlow(),
     ),
 
     // ── Shell Route: persistent bottom bar on all screens ──────
@@ -131,6 +154,7 @@ final router = GoRouter(
 
         // ── Domain dashboards ──────────────────────────────────
         GoRoute(path: '/health', builder: (_, __) => const HealthScreen()),
+        GoRoute(path: '/health-dashboard', redirect: (_, __) => '/health'),
         GoRoute(path: '/health/workout', builder: (_, __) => const FitnessDetailScreen()),
         GoRoute(path: '/health/nutrition', builder: (_, __) => const DietDetailScreen()),
         GoRoute(path: '/health/biology', builder: (_, __) => const BiologyDetailScreen()),
@@ -147,6 +171,7 @@ final router = GoRouter(
           path: '/finance',
           builder: (_, __) => const PremiumGate(domain: 'Finance', child: FinanceDashboardScreen()),
         ),
+        GoRoute(path: '/finance-dashboard', redirect: (_, __) => '/finance'),
         GoRoute(
           path: '/finance/portfolio',
           builder: (_, __) => const PremiumGate(domain: 'Finance', child: PortfolioScreen()),
@@ -168,6 +193,7 @@ final router = GoRouter(
           path: '/education',
           builder: (_, __) => const PremiumGate(domain: 'Education', child: EducationScreen()),
         ),
+        GoRoute(path: '/education-dashboard', redirect: (_, __) => '/education'),
         GoRoute(
           path: '/education/courses',
           builder: (_, __) => const PremiumGate(domain: 'Education', child: DomainModuleScreen(title: 'Courses')),
@@ -185,10 +211,13 @@ final router = GoRouter(
           builder: (_, __) => const PremiumGate(domain: 'Education', child: DomainModuleScreen(title: 'Goals')),
         ),
 
+        // ── Life — canonical route ────────────────────────────
         GoRoute(
-          path: '/life',
-          builder: (_, __) => const PremiumGate(domain: 'Life', child: LifeScreen()),
+          path: '/life-dashboard',
+          builder: (_, __) => const LifeScreen(),
         ),
+        GoRoute(path: '/life', redirect: (_, __) => '/life-dashboard'),
+        GoRoute(path: '/life-center', redirect: (_, __) => '/life-dashboard'),
         GoRoute(
           path: '/life/journal',
           builder: (_, __) => const JournalScreen(),
@@ -238,8 +267,12 @@ final router = GoRouter(
           },
         ),
 
-        if (kDebugMode)
-          GoRoute(path: '/debug/mvp-gate', builder: (_, __) => const MvpGateScreen()),
+        // ── AI Journal entry ──────────────────────────────────
+        GoRoute(path: '/ai-journal', builder: (_, __) => const AiJournalEntryScreen()),
+
+        if (kDebugMode) ...[          GoRoute(path: '/debug/mvp-gate', builder: (_, __) => const MvpGateScreen()),
+          GoRoute(path: '/debug/qa', builder: (_, __) => const DebugQaScreen()),
+        ],
       ],
     ),
   ],

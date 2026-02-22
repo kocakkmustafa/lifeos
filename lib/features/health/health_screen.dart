@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'providers/health_provider.dart';
 import 'widgets/health_overview_ring_widget.dart';
@@ -29,6 +30,11 @@ class HealthScreen extends ConsumerWidget {
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.tune),
+            tooltip: 'Update Health Setup',
+            onPressed: () => context.push('/onboarding/health'),
+          ),
           IconButton(
             icon: const Icon(Icons.calendar_today),
             onPressed: () async {
