@@ -33,32 +33,29 @@ Future<void> main() async {
 
   await runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
-    debugPrint('[MAIN] Step 1: HiveService.init()');
+
+    // ── Init local storage ──
     await HiveService.init();
-    debugPrint('[MAIN] Step 2: MigrationRunner.run()');
     await MigrationRunner.run();
-    debugPrint('[MAIN] Step 3: MigrationRunner done');
+
+    // ── Init Supabase (non-blocking, fails gracefully offline) ──
     if (!kE2E) {
-      debugPrint('[MAIN] Step 4: Supabase.initialize()');
-      await Supabase.initialize(
-        url: 'https://hidivnqmuhqjehmozbks.supabase.co',
-        anonKey: 'sb_publishable_0nhUeVpOHIuNWjFVK3q23w_3nQxIEXR',
-      );
-      debugPrint('[MAIN] Step 5: Supabase initialized');
-      final supabase = Supabase.instance.client;
-      if (kDebugMode) {
-        debugPrint('Supabase REST URL: ${supabase.rest.url}');
-      }
       try {
-        debugPrint('[MAIN] Step 6: SyncService.startBackground()');
-        await SyncService.startBackground();
-        debugPrint('[MAIN] Step 7: SyncService started');
-      } catch (e) {
-        debugPrint('SyncService failed to start (Offline): $e');
+        await Supabase.initialize(
+          url: 'https://hidivnqmuhqjehmozbks.supabase.co',
+          anonKey: 'sb_publishable_0nhUeVpOHIuNWjFVK3q23w_3nQxIEXR',
+        );
+        try {
+          await SyncService.startBackground();
+        } catch (_) {
+          // Offline — sync will retry later
+        }
+      } catch (_) {
+        // Supabase init failed — app works fully offline
       }
     }
 
-    debugPrint('[MAIN] Step 8: Creating ProviderContainer');
+    // ── Build provider tree and run app ──
     final container = ProviderContainer();
     logger = container.read(appHealthLoggerProvider);
 
@@ -70,16 +67,15 @@ Future<void> main() async {
       safeLog('flutter', 'unhandled flutter error', error, details.stack);
     };
 
-
-    debugPrint('[MAIN] Step 9: runApp()');
     runApp(UncontrolledProviderScope(
       container: container,
       child: const LifeOSApp(),
     ));
-    debugPrint('[MAIN] Step 10: runApp() called');
   }, (error, stackTrace) {
-    debugPrint('[MAIN] ZONE ERROR: $error');
-    debugPrint(stackTrace.toString());
+    if (kDebugMode) {
+      debugPrint('[MAIN] ZONE ERROR: $error');
+      debugPrint(stackTrace.toString());
+    }
     safeLog('zone', 'unhandled async error', error, stackTrace);
   });
 }

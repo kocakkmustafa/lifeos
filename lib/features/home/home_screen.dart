@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import 'domain/aggregators/strategic_aggregator.dart';
-import 'presentation/widgets/cards/finance_glass_card.dart';
-import 'presentation/widgets/cards/health_glass_card.dart';
-import 'presentation/widgets/cards/education_glass_card.dart';
-import 'presentation/widgets/cards/life_center_card.dart';
+import 'presentation/controllers/home_launchpad_viewmodel.dart';
+import 'presentation/widgets/animated_launchpad_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strategicAsync = ref.watch(strategicSummaryProvider);
+    final state = ref.watch(homeLaunchpadProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFF0F1115),
@@ -27,37 +25,88 @@ class HomeScreen extends ConsumerWidget {
             ],
           ),
         ),
-        child: strategicAsync.when(
-          loading: () => const Center(
-              child: CircularProgressIndicator(color: Colors.white30)),
-          error: (err, stack) => Center(
-              child: Text('Error: $err',
-                  style: const TextStyle(color: Colors.redAccent))),
-          data: (strategicSummary) => SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Column(
-                  children: [
-                    // 1. Finance Card
-                    FinanceGlassCard(data: strategicSummary.finance),
-                    const SizedBox(height: 16),
-
-                    // 2. Health Card
-                    HealthGlassCard(data: strategicSummary.health),
-                    const SizedBox(height: 16),
-
-                    // 3. Education Card
-                    EducationGlassCard(data: strategicSummary.education),
-                    const SizedBox(height: 16),
-
-                    // 4. Life Center Card
-                    LifeCenterCard(data: strategicSummary.life),
-                  ],
+        child: SafeArea(
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'LifeOS',
+                        style: TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          letterSpacing: -1,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Choose a dashboard to begin.',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.white.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
+              if (state.isLoading)
+                const SliverFillRemaining(
+                  child: Center(
+                    child: CircularProgressIndicator(color: Colors.white30),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  sliver: SliverGrid.count(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    childAspectRatio: 0.85,
+                    children: [
+                      AnimatedLaunchpadCard(
+                        index: 0,
+                        title: 'Health',
+                        microStatus: state.healthMicroStatus,
+                        icon: Icons.monitor_heart_outlined,
+                        baseColor: const Color(0xFFE94E4E),
+                        onTap: () => context.push('/health'),
+                      ),
+                      AnimatedLaunchpadCard(
+                        index: 1,
+                        title: 'Education',
+                        microStatus: state.educationMicroStatus,
+                        icon: Icons.school_outlined,
+                        baseColor: const Color(0xFF457AED),
+                        onTap: () => context.push('/education'),
+                      ),
+                      AnimatedLaunchpadCard(
+                        index: 2,
+                        title: 'Finance',
+                        microStatus: state.financeMicroStatus,
+                        icon: Icons.account_balance_wallet_outlined,
+                        baseColor: const Color(0xFF34A853),
+                        onTap: () => context.push('/finance'),
+                      ),
+                      AnimatedLaunchpadCard(
+                        index: 3,
+                        title: 'Life',
+                        microStatus: state.lifeMicroStatus,
+                        icon: Icons.spa_outlined,
+                        baseColor: const Color(0xFFA159D7),
+                        onTap: () => context.push('/life-dashboard'),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ),
       ),

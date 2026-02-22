@@ -1,0 +1,257 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+
+import '../data/models/med_management_model.dart';
+import '../data/models/nutrition_plan_model.dart';
+import '../data/models/routine_model.dart';
+import '../data/models/training_program_model.dart';
+import '../data/repositories/meds_management_repository.dart';
+import '../data/repositories/nutrition_management_repository.dart';
+import '../data/repositories/routine_management_repository.dart';
+import '../data/repositories/training_management_repository.dart';
+import '../domain/state/meds_management_state.dart';
+import '../domain/state/nutrition_management_state.dart';
+import '../domain/state/routine_management_state.dart';
+import '../domain/state/training_management_state.dart';
+
+// ─── Repositories ─────────────────────────────────────────────────────────────
+
+final routineManagementRepoProvider = Provider<RoutineManagementRepository>(
+    (ref) => RoutineManagementRepository());
+
+final trainingManagementRepoProvider = Provider<TrainingManagementRepository>(
+    (ref) => TrainingManagementRepository());
+
+final nutritionManagementRepoProvider = Provider<NutritionManagementRepository>(
+    (ref) => NutritionManagementRepository());
+
+final medsManagementRepoProvider = Provider<MedsManagementRepository>(
+    (ref) => MedsManagementRepository());
+
+// ─── Routine Management ──────────────────────────────────────────────────────
+
+final routineManagementProvider = StateNotifierProvider<
+    RoutineManagementNotifier, RoutineManagementState>((ref) {
+  final repo = ref.watch(routineManagementRepoProvider);
+  return RoutineManagementNotifier(repo);
+});
+
+class RoutineManagementNotifier extends StateNotifier<RoutineManagementState> {
+  RoutineManagementNotifier(this._repo)
+      : super(const RoutineManagementState()) {
+    load();
+  }
+
+  final RoutineManagementRepository _repo;
+  static const _uuid = Uuid();
+
+  Future<void> load() async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final list = _repo.load();
+      state = state.copyWith(routines: list, isLoading: false);
+    } catch (e, _) {
+      state = state.copyWith(
+          error: e.toString(), isLoading: false);
+    }
+  }
+
+  Future<void> add(RoutineModel item) async {
+    final now = DateTime.now();
+    final newItem = item.id.isEmpty
+        ? item.copyWith(
+            id: _uuid.v4(),
+            createdAt: now,
+            updatedAt: now,
+          )
+        : item.copyWith(updatedAt: now);
+    final list = [...state.routines, newItem];
+    state = state.copyWith(routines: list);
+    await _repo.saveAll(list);
+  }
+
+  Future<void> update(RoutineModel item) async {
+    final list = state.routines
+        .map((e) => e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e)
+        .toList();
+    state = state.copyWith(routines: list);
+    await _repo.saveAll(list);
+  }
+
+  Future<void> delete(String id) async {
+    final list = state.routines.where((e) => e.id != id).toList();
+    state = state.copyWith(routines: list);
+    await _repo.saveAll(list);
+  }
+}
+
+// ─── Training Management ──────────────────────────────────────────────────────
+
+final trainingManagementProvider = StateNotifierProvider<
+    TrainingManagementNotifier, TrainingManagementState>((ref) {
+  final repo = ref.watch(trainingManagementRepoProvider);
+  return TrainingManagementNotifier(repo);
+});
+
+class TrainingManagementNotifier extends StateNotifier<TrainingManagementState> {
+  TrainingManagementNotifier(this._repo)
+      : super(const TrainingManagementState()) {
+    load();
+  }
+
+  final TrainingManagementRepository _repo;
+  static const _uuid = Uuid();
+
+  Future<void> load() async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final list = _repo.load();
+      state = state.copyWith(programs: list, isLoading: false);
+    } catch (e, _) {
+      state = state.copyWith(error: e.toString(), isLoading: false);
+    }
+  }
+
+  Future<void> add(TrainingProgramModel item) async {
+    final now = DateTime.now();
+    final newItem = item.id.isEmpty
+        ? item.copyWith(
+            id: _uuid.v4(),
+            createdAt: now,
+            updatedAt: now,
+          )
+        : item.copyWith(updatedAt: now);
+    final list = [...state.programs, newItem];
+    state = state.copyWith(programs: list);
+    await _repo.saveAll(list);
+  }
+
+  Future<void> update(TrainingProgramModel item) async {
+    final list = state.programs
+        .map((e) =>
+            e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e)
+        .toList();
+    state = state.copyWith(programs: list);
+    await _repo.saveAll(list);
+  }
+
+  Future<void> delete(String id) async {
+    final list = state.programs.where((e) => e.id != id).toList();
+    state = state.copyWith(programs: list);
+    await _repo.saveAll(list);
+  }
+}
+
+// ─── Nutrition Management ────────────────────────────────────────────────────
+
+final nutritionManagementProvider = StateNotifierProvider<
+    NutritionManagementNotifier, NutritionManagementState>((ref) {
+  final repo = ref.watch(nutritionManagementRepoProvider);
+  return NutritionManagementNotifier(repo);
+});
+
+class NutritionManagementNotifier
+    extends StateNotifier<NutritionManagementState> {
+  NutritionManagementNotifier(this._repo)
+      : super(const NutritionManagementState()) {
+    load();
+  }
+
+  final NutritionManagementRepository _repo;
+  static const _uuid = Uuid();
+
+  Future<void> load() async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final list = _repo.load();
+      state = state.copyWith(plans: list, isLoading: false);
+    } catch (e, _) {
+      state = state.copyWith(error: e.toString(), isLoading: false);
+    }
+  }
+
+  Future<void> add(NutritionPlanModel item) async {
+    final now = DateTime.now();
+    final newItem = item.id.isEmpty
+        ? item.copyWith(
+            id: _uuid.v4(),
+            createdAt: now,
+            updatedAt: now,
+          )
+        : item.copyWith(updatedAt: now);
+    final list = [...state.plans, newItem];
+    state = state.copyWith(plans: list);
+    await _repo.saveAll(list);
+  }
+
+  Future<void> update(NutritionPlanModel item) async {
+    final list = state.plans
+        .map((e) =>
+            e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e)
+        .toList();
+    state = state.copyWith(plans: list);
+    await _repo.saveAll(list);
+  }
+
+  Future<void> delete(String id) async {
+    final list = state.plans.where((e) => e.id != id).toList();
+    state = state.copyWith(plans: list);
+    await _repo.saveAll(list);
+  }
+}
+
+// ─── Meds Management ──────────────────────────────────────────────────────────
+
+final medsManagementProvider = StateNotifierProvider<MedsManagementNotifier,
+    MedsManagementState>((ref) {
+  final repo = ref.watch(medsManagementRepoProvider);
+  return MedsManagementNotifier(repo);
+});
+
+class MedsManagementNotifier extends StateNotifier<MedsManagementState> {
+  MedsManagementNotifier(this._repo) : super(const MedsManagementState()) {
+    load();
+  }
+
+  final MedsManagementRepository _repo;
+  static const _uuid = Uuid();
+
+  Future<void> load() async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final list = _repo.load();
+      state = state.copyWith(items: list, isLoading: false);
+    } catch (e, _) {
+      state = state.copyWith(error: e.toString(), isLoading: false);
+    }
+  }
+
+  Future<void> add(MedManagementModel item) async {
+    final now = DateTime.now();
+    final newItem = item.id.isEmpty
+        ? item.copyWith(
+            id: _uuid.v4(),
+            createdAt: now,
+            updatedAt: now,
+          )
+        : item.copyWith(updatedAt: now);
+    final list = [...state.items, newItem];
+    state = state.copyWith(items: list);
+    await _repo.saveAll(list);
+  }
+
+  Future<void> update(MedManagementModel item) async {
+    final list = state.items
+        .map((e) =>
+            e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e)
+        .toList();
+    state = state.copyWith(items: list);
+    await _repo.saveAll(list);
+  }
+
+  Future<void> delete(String id) async {
+    final list = state.items.where((e) => e.id != id).toList();
+    state = state.copyWith(items: list);
+    await _repo.saveAll(list);
+  }
+}

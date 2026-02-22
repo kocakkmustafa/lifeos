@@ -8,6 +8,7 @@ import '../core/services/sync_service.dart';
 import '../core/storage/hive_service.dart';
 import '../core/services/theme_mode_provider.dart';
 import '../core/services/scope_service.dart';
+import '../features/debug/boot_screen.dart';
 import 'router.dart';
 
 class LifeOSApp extends ConsumerStatefulWidget {
@@ -72,6 +73,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
         brightness: Brightness.dark,
         useMaterial3: true,
       ),
+      builder: (context, child) => BootScreen(child: child ?? const SizedBox.shrink()),
     );
   }
 }

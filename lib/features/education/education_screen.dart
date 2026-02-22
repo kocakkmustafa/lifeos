@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'providers/education_provider.dart';
 import 'widgets/dashboard/daily_progress_widget.dart';
@@ -27,6 +28,11 @@ class EducationScreen extends ConsumerWidget {
         elevation: 0,
         foregroundColor: Colors.black87,
         actions: [
+          IconButton(
+            onPressed: () => context.push('/onboarding/education'),
+            icon: const Icon(Icons.tune),
+            tooltip: 'Update Education Setup',
+          ),
           IconButton(
             onPressed: () {
                Navigator.push(context, MaterialPageRoute(builder: (_) => const WeeklyPlanningScreen()));

@@ -20,7 +20,6 @@ class _TagInputState extends State<TagInput> {
   final TextEditingController _controller = TextEditingController();
 
   void _addTag(String val) {
-    print("Adding tag: $val"); // Debug print
     if (val.trim().isNotEmpty && !widget.tags.contains(val.trim())) {
       final newTags = List<String>.from(widget.tags)..add(val.trim());
       widget.onChanged(newTags);

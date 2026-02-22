@@ -16,6 +16,8 @@ import '../../core/storage/hive_service.dart';
 import '../settings/settings_state.dart';
 import '../home/presentation/home_card_visibility_provider.dart';
 import '../profile/widgets/cloud_sync_section.dart';
+import '../../core/database/secure_wipe_service.dart';
+import '../debug/debug_security_panel.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -85,6 +87,27 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: const Text('Clears Hive cache for current mode'),
               trailing: const Icon(Icons.delete_outline),
               onTap: () => _confirmClearCache(context, ref),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _sectionTitle('Security'),
+          const SizedBox(height: 8),
+          Card(
+            child: Column(
+              children: [
+                const ListTile(
+                  leading: Icon(Icons.lock_outline, color: Colors.green),
+                  title: Text('Local Storage'),
+                  trailing: Text('Encrypted (AES-256)', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.delete_forever_outlined, color: Colors.red),
+                  title: const Text('Reset Local Data', style: TextStyle(color: Colors.red)),
+                  subtitle: const Text('Destructive: Clears all local data & keys'),
+                  onTap: () => _handleSecureWipe(context),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 16),
@@ -276,6 +299,21 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ],
+          const SizedBox(height: 32),
+          Center(
+            child: GestureDetector(
+              onLongPress: () {
+                if (kDebugMode) {
+                  showDialog(context: context, builder: (ctx) => const DebugSecurityPanel());
+                }
+              },
+              child: const Text(
+                'Version 1.2.0 • LifeOS',
+                style: TextStyle(color: Colors.white24, fontSize: 12),
+              ),
+            ),
+          ),
+          const SizedBox(height: 32),
         ],
       ),
     );
@@ -392,4 +430,56 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _handleSecureWipe(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Full Data Wipe?'),
+        content: const Text(
+          'This will permanently delete ALL local health, education, and finance data. '
+          'You will be returned to onboarding.',
+          style: TextStyle(color: Colors.red),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            child: const Text('WIPE EVERYTHING'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      if (!context.mounted) return;
+      // Secondary confirmation for production safety
+      final typeReset = await showDialog<String>(
+        context: context,
+        builder: (ctx) {
+          final controller = TextEditingController();
+          return AlertDialog(
+            title: const Text('Confirm Action'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Type "RESET" to confirm:'),
+                TextField(controller: controller, autofocus: true),
+              ],
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+              TextButton(onPressed: () => Navigator.pop(ctx, controller.text), child: const Text('Confirm')),
+            ],
+          );
+        },
+      );
+
+      if (typeReset == 'RESET') {
+        await SecureWipeService.wipeAllData();
+        if (!context.mounted) return;
+        context.go('/'); // Return to start
+      }
+    }
+  }
 }
