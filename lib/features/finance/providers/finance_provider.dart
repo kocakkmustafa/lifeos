@@ -1,16 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lifeos/features/finance/domain/repositories/i_finance_repository.dart';
-import 'package:lifeos/features/finance/data/datasources/finance_mock_datasource.dart';
-import 'package:lifeos/features/finance/data/repositories/finance_repository_impl.dart';
 import 'package:lifeos/features/finance/domain/entities/financial_health.dart';
 import 'package:lifeos/features/finance/domain/entities/fire_projection.dart';
 import 'package:lifeos/features/finance/models/finance_models.dart';
-
-// 1. Repository Provider
-final financeRepositoryProvider = Provider<IFinanceRepository>((ref) {
-  return FinanceRepositoryImpl(FinanceMockDataSource());
-});
+import 'package:lifeos/app/di/finance_providers.dart';
 
 // 2. Portfolio Provider
 final portfolioProvider = FutureProvider<Portfolio>((ref) async {

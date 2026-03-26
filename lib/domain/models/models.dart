@@ -1,10 +1,5 @@
-/// This barrel file exposes all data models (Drift generated rows and companions)
-/// to the rest of the application, EXCEPT for the AppDatabase and DAOs.
-/// The Presentation layer must import this instead of drift data classes directly.
-
-/// This barrel file exposes all data models (Drift generated rows and companions)
-/// to the rest of the application, EXCEPT for the AppDatabase and DAOs.
-/// The Presentation layer must import this instead of drift data classes directly.
+/// Barrel file exposing all domain models to the application.
+/// Presentation layer should import this instead of DB-generated classes directly.
 
 export 'core/user_profile.dart';
 export 'core/app_setting.dart';
