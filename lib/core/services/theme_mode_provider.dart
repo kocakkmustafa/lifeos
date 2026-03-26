@@ -9,9 +9,14 @@ final themeModeProvider =
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
-    final meta = HiveService.readAppMeta() ?? {};
-    final raw = meta['themeMode'] as String? ?? 'system';
-    return _fromString(raw);
+    try {
+      final meta = HiveService.readAppMeta() ?? {};
+      final raw = meta['themeMode'] as String? ?? 'system';
+      return _fromString(raw);
+    } catch (_) {
+      // Hive not yet initialized — default to system
+      return ThemeMode.system;
+    }
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
