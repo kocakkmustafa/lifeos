@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
@@ -31,7 +32,8 @@ abstract class AuthService {
 }
 
 final authServiceProvider = Provider<AuthService>((ref) {
-  return kE2E ? FakeAuthService.instance : SupabaseAuthService();
+  if (kE2E || !SupabaseConfig.isConfigured) return FakeAuthService.instance;
+  return SupabaseAuthService();
 });
 
 final authUserProvider = StreamProvider<AuthUser?>((ref) {
