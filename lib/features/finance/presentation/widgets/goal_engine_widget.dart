@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/goal_allocation_service.dart';
-import '../../providers/finance_advanced_providers.dart';
+import 'package:lifeos/features/finance/providers/finance_viewmodels_provider.dart';
 
 /// Multi-Goal Capital Engine — per-goal success probability and allocation.
 class GoalEngineWidget extends ConsumerWidget {
@@ -10,7 +9,7 @@ class GoalEngineWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final analysisAsync = ref.watch(goalAnalysisProvider);
+    final vm = ref.watch(goalAnalysisVMProvider);
 
     return Container(
       width: double.infinity,
@@ -39,19 +38,8 @@ class GoalEngineWidget extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 16),
-          analysisAsync.when(
-            data: (goals) => Column(
-              children: goals.map((g) => _GoalCard(goal: g)).toList(),
-            ),
-            loading: () => const SizedBox(
-              height: 100,
-              child: Center(
-                child: CircularProgressIndicator(
-                    color: Colors.white12, strokeWidth: 2),
-              ),
-            ),
-            error: (e, _) => Text('Error: $e',
-                style: const TextStyle(color: Colors.redAccent, fontSize: 10)),
+          Column(
+            children: vm.goals.map((g) => _GoalCard(goal: g)).toList(),
           ),
         ],
       ),
@@ -60,17 +48,13 @@ class GoalEngineWidget extends ConsumerWidget {
 }
 
 class _GoalCard extends StatelessWidget {
-  final GoalAnalysisResult goal;
+  final GoalItemVM goal;
   const _GoalCard({required this.goal});
 
   @override
   Widget build(BuildContext context) {
-    final prob = goal.successProbability;
-    final color = prob >= 70
-        ? Colors.greenAccent
-        : prob >= 40
-            ? Colors.orangeAccent
-            : Colors.redAccent;
+    final prob = goal.probability;
+    final color = _getStatusColor(goal.statusColor);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -87,15 +71,12 @@ class _GoalCard extends StatelessWidget {
             width: 48,
             height: 48,
             child: CustomPaint(
-              painter: _GoalRingPainter(
-                  progress: prob / 100, color: color),
+              painter: _GoalRingPainter(progress: prob / 100, color: color),
               child: Center(
                 child: Text(
-                  '${prob.toStringAsFixed(0)}%',
+                  goal.probabilityStr,
                   style: TextStyle(
-                      color: color,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold),
+                      color: color, fontSize: 10, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -108,12 +89,12 @@ class _GoalCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(_categoryIcon(goal.category),
+                    Icon(_categoryIcon(goal.categoryIconKey),
                         color: Colors.white54, size: 12),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        goal.goalName,
+                        goal.name,
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
@@ -127,13 +108,11 @@ class _GoalCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    _GoalMetric(
-                        'Target', '\$${_fmt(goal.targetAmount)}'),
+                    _GoalMetric('Target', '\$${goal.targetStr}'),
                     const SizedBox(width: 10),
-                    _GoalMetric(
-                        'Projected', '\$${_fmt(goal.projectedAmount)}'),
+                    _GoalMetric('Projected', '\$${goal.projectedStr}'),
                     const SizedBox(width: 10),
-                    _GoalMetric('${goal.yearsRemaining}yr', 'horizon'),
+                    _GoalMetric('${goal.years}yr', 'horizon'),
                   ],
                 ),
                 if (goal.shortfall > 0) ...[
@@ -144,7 +123,7 @@ class _GoalCard extends StatelessWidget {
                           color: Colors.orangeAccent, size: 10),
                       const SizedBox(width: 4),
                       Text(
-                        'Shortfall: \$${_fmt(goal.shortfall)} · Need \$${goal.requiredMonthly.toStringAsFixed(0)}/mo',
+                        'Shortfall: \$${goal.shortfallStr} · Need \$${goal.requiredMonthlyStr}/mo',
                         style: const TextStyle(
                             color: Colors.orangeAccent, fontSize: 9),
                         maxLines: 1,
@@ -161,27 +140,32 @@ class _GoalCard extends StatelessWidget {
     );
   }
 
-  IconData _categoryIcon(GoalCategory cat) {
-    switch (cat) {
-      case GoalCategory.retirement:
-        return Icons.beach_access;
-      case GoalCategory.house:
-        return Icons.home;
-      case GoalCategory.vehicle:
-        return Icons.directions_car;
-      case GoalCategory.education:
-        return Icons.school;
-      case GoalCategory.emergency:
-        return Icons.local_hospital;
-      case GoalCategory.custom:
-        return Icons.star;
+  Color _getStatusColor(String colorKey) {
+    switch (colorKey) {
+      case 'green':
+        return Colors.greenAccent;
+      case 'orange':
+        return Colors.orangeAccent;
+      default:
+        return Colors.redAccent;
     }
   }
 
-  String _fmt(double v) {
-    if (v.abs() >= 1000000) return '${(v / 1000000).toStringAsFixed(1)}M';
-    if (v.abs() >= 1000) return '${(v / 1000).toStringAsFixed(0)}k';
-    return v.toStringAsFixed(0);
+  IconData _categoryIcon(String categoryKey) {
+    switch (categoryKey) {
+      case 'retirement':
+        return Icons.beach_access;
+      case 'house':
+        return Icons.home;
+      case 'vehicle':
+        return Icons.directions_car;
+      case 'education':
+        return Icons.school;
+      case 'emergency':
+        return Icons.local_hospital;
+      default:
+        return Icons.star;
+    }
   }
 }
 
@@ -195,8 +179,7 @@ class _GoalMetric extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(color: Colors.white24, fontSize: 7)),
+        Text(label, style: const TextStyle(color: Colors.white24, fontSize: 7)),
         Text(value,
             style: const TextStyle(
                 color: Colors.white54,

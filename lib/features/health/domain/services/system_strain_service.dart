@@ -86,8 +86,7 @@ class SystemStrainService {
     // 2. HRV deviation (below baseline = more strain)
     // Normalize: 0% below = 0, 30%+ below = 100
     final hrvPctBelow = hrvBaseline > 0
-        ? ((hrvBaseline - hrvCurrent) / hrvBaseline * 100)
-            .clamp(0.0, 30.0)
+        ? ((hrvBaseline - hrvCurrent) / hrvBaseline * 100).clamp(0.0, 30.0)
         : 0.0;
     final hrvStrain = (hrvPctBelow / 30 * 100).clamp(0.0, 100.0);
     if (hrvStrain > 40) {

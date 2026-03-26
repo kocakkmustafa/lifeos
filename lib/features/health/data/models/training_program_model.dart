@@ -52,11 +52,10 @@ class TrainingProgramModel {
         weeklyFrequency: json['weeklyFrequency'] as int? ?? 3,
         durationMinutes: json['durationMinutes'] as int? ?? 45,
         intensityLevel: json['intensityLevel'] as String? ?? 'moderate',
-        targetMuscleGroups:
-            (json['targetMuscleGroups'] as List<dynamic>?)
+        targetMuscleGroups: (json['targetMuscleGroups'] as List<dynamic>?)
                 ?.map((e) => e as String)
                 .toList() ??
-                [],
+            [],
         notes: json['notes'] as String? ?? '',
         isActive: json['isActive'] as bool? ?? true,
         sportBranch: json['sportBranch'] as String?,

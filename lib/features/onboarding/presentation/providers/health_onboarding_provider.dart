@@ -1,17 +1,10 @@
-import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/domain/compute/health/health_compute_service.dart';
 import 'package:lifeos/application/services/onboarding_service.dart';
-import 'package:lifeos/data/models/models.dart';
-import 'package:lifeos/core/database/database_provider.dart';
-import 'package:lifeos/data/repositories/write/core_write_repository_impl.dart';
-import 'package:lifeos/data/repositories/write/health_write_repository_impl.dart';
-import 'package:lifeos/data/repositories/write/education_write_repository_impl.dart';
-import 'package:lifeos/data/repositories/write/finance_write_repository_impl.dart';
-import 'package:lifeos/data/repositories/write/life_write_repository_impl.dart';
-import 'package:lifeos/data/repositories/write/cross_module_write_repository_impl.dart';
+import 'package:lifeos/application/providers/onboarding_providers.dart';
+import 'package:lifeos/app/di/exports/onboarding_models.dart';
 
 class HealthOnboardingState {
   // 1. Basic Info
@@ -29,13 +22,13 @@ class HealthOnboardingState {
   final String? goalType; // cut, bulk, maintain, recomposition
 
   // 4. Activity
-  final double? activityFactor; 
+  final double? activityFactor;
 
   // 5. Diet Preference
-  final String? dietPreference; 
+  final String? dietPreference;
 
   // 6. Workout Structure
-  final String? splitType; 
+  final String? splitType;
   final int? weeklyFrequency;
 
   // 7. Exercises (Day -> List of exercises)
@@ -156,13 +149,22 @@ class HealthOnboardingNotifier extends StateNotifier<HealthOnboardingState> {
   HealthOnboardingNotifier(this._compute, this._onboardingService)
       : super(const HealthOnboardingState());
 
-  void setBasicInfo({required int age, required bool isMale, required double heightCm, required double weightKg}) {
-    state = state.copyWith(age: age, isMale: isMale, heightCm: heightCm, weightKg: weightKg);
+  void setBasicInfo(
+      {required int age,
+      required bool isMale,
+      required double heightCm,
+      required double weightKg}) {
+    state = state.copyWith(
+        age: age, isMale: isMale, heightCm: heightCm, weightKg: weightKg);
     _recalculate();
   }
 
-  void setMedical({required List<String> illnesses, required List<String> medications, required List<String> allergies}) {
-    state = state.copyWith(illnesses: illnesses, medications: medications, allergies: allergies);
+  void setMedical(
+      {required List<String> illnesses,
+      required List<String> medications,
+      required List<String> allergies}) {
+    state = state.copyWith(
+        illnesses: illnesses, medications: medications, allergies: allergies);
   }
 
   void setGoalType(String goalType) {
@@ -179,8 +181,10 @@ class HealthOnboardingNotifier extends StateNotifier<HealthOnboardingState> {
     state = state.copyWith(dietPreference: pref);
   }
 
-  void setWorkoutStructure({required String splitType, required int weeklyFrequency}) {
-    state = state.copyWith(splitType: splitType, weeklyFrequency: weeklyFrequency);
+  void setWorkoutStructure(
+      {required String splitType, required int weeklyFrequency}) {
+    state =
+        state.copyWith(splitType: splitType, weeklyFrequency: weeklyFrequency);
   }
 
   void setWorkoutExercises(Map<String, List<Map<String, dynamic>>> exercises) {
@@ -204,8 +208,13 @@ class HealthOnboardingNotifier extends StateNotifier<HealthOnboardingState> {
   }
 
   void _recalculate() {
-    if (state.age == null || state.weightKg == null || state.heightCm == null || state.isMale == null) return;
-    
+    if (state.age == null ||
+        state.weightKg == null ||
+        state.heightCm == null ||
+        state.isMale == null) {
+      return;
+    }
+
     // BMR
     final bmr = _compute.calculateBMR(
       weightKg: state.weightKg!,
@@ -213,7 +222,7 @@ class HealthOnboardingNotifier extends StateNotifier<HealthOnboardingState> {
       age: state.age!,
       isMale: state.isMale!,
     );
-    
+
     // TDEE
     final activity = state.activityFactor ?? 1.2;
     final tdee = _compute.calculateTDEE(bmr, activityFactor: activity);
@@ -221,7 +230,7 @@ class HealthOnboardingNotifier extends StateNotifier<HealthOnboardingState> {
     // Goal Adjustments & Macros
     double? targetCals;
     int? p, f, c;
-    
+
     if (state.goalType != null) {
       targetCals = _compute.calculateGoalTDEE(tdee, goalType: state.goalType!);
       final macros = _compute.calculateMacros(
@@ -241,77 +250,93 @@ class HealthOnboardingNotifier extends StateNotifier<HealthOnboardingState> {
       targetProteinG: p,
       targetFatsG: f,
       targetCarbsG: c,
-      hydrationMlPerDay: state.hydrationMlPerDay ?? (state.weightKg! * 35).round(),
+      hydrationMlPerDay:
+          state.hydrationMlPerDay ?? (state.weightKg! * 35).round(),
       sleepHoursPerNight: state.sleepHoursPerNight ?? 8.0,
     );
   }
 
   Future<void> submit() async {
     state = state.copyWith(isSubmitting: true, error: null);
-    
+
     try {
-      final uuid = const Uuid();
+      const uuid = Uuid();
       final userId = 'user_${uuid.v4().substring(0, 8)}';
-      
+
       // Compute final daily structure date
       final now = DateTime.now();
-      final todayStr = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final todayStr =
+          '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
       // Maps to DB Models
-      final coreProfile = UserProfilesCompanion.insert(
+      final coreProfile = UserProfile(
         id: userId,
         name: 'User',
         age: state.age ?? 25,
         gender: state.isMale == true ? 'male' : 'female',
         heightCm: state.heightCm ?? 170,
         weightKg: state.weightKg ?? 70,
+        createdAt: now,
+        updatedAt: now,
       );
 
-      final settingsProfile = AppSettingsCompanion.insert(
-        themeMode: const Value('system'),
-        onboardingCompleted: const Value(true),
+      const settingsProfile = AppSetting(
+        id: 1,
+        themeMode: 'system',
+        reduceMotion: false,
+        onboardingCompleted: true,
       );
 
-      final healthProfile = HealthProfilesCompanion.insert(
+      final healthProfile = HealthProfile(
         userId: userId,
         bmr: state.bmr ?? 0.0,
         tdee: state.tdee ?? 0.0,
         goalType: state.goalType ?? 'maintain',
+        createdAt: now,
+        updatedAt: now,
       );
 
       final dietID = uuid.v4();
-      final dietTarget = DietTargetsCompanion.insert(
+      final dietTarget = DietTarget(
         id: dietID,
         calories: state.targetCalories?.round() ?? 0,
         proteinG: state.targetProteinG ?? 0,
         carbsG: state.targetCarbsG ?? 0,
         fatsG: state.targetFatsG ?? 0,
+        createdAt: now,
+        updatedAt: now,
       );
 
       final hydrationID = uuid.v4();
-      final hydrationTarget = HydrationTargetsCompanion.insert(
+      final hydrationTarget = HydrationTarget(
         id: hydrationID,
         dailyMl: state.hydrationMlPerDay ?? 2000,
+        createdAt: now,
+        updatedAt: now,
       );
 
       final sleepID = uuid.v4();
-      final sleepTarget = SleepTargetsCompanion.insert(
+      final sleepTarget = SleepTarget(
         id: sleepID,
         targetHours: state.sleepHoursPerNight ?? 8.0,
+        createdAt: now,
+        updatedAt: now,
       );
 
       final programID = uuid.v4();
-      final workoutProgram = WorkoutProgramsCompanion.insert(
+      final workoutProgram = WorkoutProgram(
         id: programID,
         userId: userId,
         splitType: state.splitType ?? 'General',
         weeklyFrequency: state.weeklyFrequency ?? 3,
+        createdAt: now,
+        updatedAt: now,
       );
 
-      final workoutExercises = <WorkoutExercisesCompanion>[];
+      final workoutExercises = <WorkoutExercise>[];
       state.workoutExercises.forEach((day, exercises) {
         for (final ex in exercises) {
-          workoutExercises.add(WorkoutExercisesCompanion.insert(
+          workoutExercises.add(WorkoutExercise(
             id: uuid.v4(),
             programId: programID,
             dayName: day,
@@ -319,26 +344,33 @@ class HealthOnboardingNotifier extends StateNotifier<HealthOnboardingState> {
             exerciseName: ex['exerciseName'] ?? '',
             sets: ex['sets'] ?? 3,
             reps: ex['reps'] ?? '10-12',
+            createdAt: now,
+            updatedAt: now,
           ));
         }
       });
 
-      final supplementsList = <SupplementListsCompanion>[];
+      final supplementsList = <Supplement>[];
       for (final supp in state.supplements) {
-        supplementsList.add(SupplementListsCompanion.insert(
+        supplementsList.add(Supplement(
           id: uuid.v4(),
           name: supp['name'] ?? '',
           dosage: supp['dosage'] ?? '',
           frequency: supp['frequency'] ?? 'Daily',
+          createdAt: now,
+          updatedAt: now,
         ));
       }
 
-      final initialDailyEntry = DailyEntriesCompanion.insert(
+      final initialDailyEntry = DailyEntry(
+        id: uuid.v4(),
         date: todayStr,
         hasHealthEntry: false,
         hasFinanceEntry: false,
         hasEducationEntry: false,
         hasLifeEntry: false,
+        createdAt: now,
+        updatedAt: now,
       );
 
       await _onboardingService.completeHealthOnboarding(
@@ -363,25 +395,13 @@ class HealthOnboardingNotifier extends StateNotifier<HealthOnboardingState> {
 
 // ── Providers ─────────────────────────────────────────────────────────────
 
-final onboardingServiceProvider = Provider<OnboardingService>((ref) {
-  final db = ref.watch(appDatabaseV2Provider);
-  return OnboardingService(
-    CoreWriteRepositoryImpl(db),
-    HealthWriteRepositoryImpl(db),
-    EducationWriteRepositoryImpl(db),
-    FinanceWriteRepositoryImpl(db),
-    LifeWriteRepositoryImpl(db),
-    CrossModuleWriteRepositoryImpl(db),
-  );
-});
-
 final healthComputeProvider = Provider<HealthComputeService>((ref) {
   return HealthComputeService();
 });
 
-final healthOnboardingProvider = StateNotifierProvider<HealthOnboardingNotifier, HealthOnboardingState>((ref) {
+final healthOnboardingProvider =
+    StateNotifierProvider<HealthOnboardingNotifier, HealthOnboardingState>(
+        (ref) {
   return HealthOnboardingNotifier(
-    ref.watch(healthComputeProvider), 
-    ref.watch(onboardingServiceProvider)
-  );
+      ref.watch(healthComputeProvider), ref.watch(onboardingServiceProvider));
 });

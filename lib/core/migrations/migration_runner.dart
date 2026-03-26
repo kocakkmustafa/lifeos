@@ -1,6 +1,7 @@
-import '../domain/category_models.dart';
-import '../health/data_self_check.dart';
-import '../storage/hive_service.dart';
+// ignore_for_file: constant_identifier_names
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/health/data_self_check.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 class MigrationRunner {
   static const int CURRENT_SCHEMA_VERSION = 4;
@@ -22,6 +23,7 @@ class MigrationRunner {
       'current': CURRENT_SCHEMA_VERSION,
     });
 
+    final lastStep = storedVersion;
     final steps = _steps;
     for (var next = storedVersion + 1; next <= CURRENT_SCHEMA_VERSION; next++) {
       final step = steps.firstWhere(
@@ -48,27 +50,36 @@ class MigrationRunner {
     }
 
     final meta = HiveService.readAppMeta() ?? {};
-    await HiveService.writeAppMeta({
-      ...meta,
-      'schemaVersion': CURRENT_SCHEMA_VERSION,
-      'lastMigrationAt': DateTime.now().toIso8601String(),
-    });
+    final lastCheckStr = meta['lastSelfCheckAt'] as String?;
+    final lastCheck = lastCheckStr != null ? DateTime.tryParse(lastCheckStr) : null;
+    final needsCheck = lastStep != CURRENT_SCHEMA_VERSION || 
+                       lastCheck == null || 
+                       DateTime.now().difference(lastCheck).inHours > 24;
 
-    final report = await runSelfCheck();
-    final metaAfter = HiveService.readAppMeta() ?? {};
-    await HiveService.writeAppMeta({
-      ...metaAfter,
-      'lastSelfCheckAt': DateTime.now().toIso8601String(),
-      'lastSelfCheckSummary': report.toJson(),
-    });
-    await _log('info', 'self_check_complete', data: {
-      'summary': report.toHumanString(),
-      'issues': report.issues.take(3).toList(),
-      'fixes': report.fixesApplied.take(3).toList(),
-    });
+    if (needsCheck) {
+      final report = await runSelfCheck();
+      await HiveService.writeAppMeta({
+        ...HiveService.readAppMeta() ?? {},
+        'schemaVersion': CURRENT_SCHEMA_VERSION,
+        'lastMigrationAt': DateTime.now().toIso8601String(),
+        'lastSelfCheckAt': DateTime.now().toIso8601String(),
+        'lastSelfCheckSummary': report.toJson(),
+      });
+      await _log('info', 'self_check_complete', data: {
+        'summary': report.toHumanString(),
+        'issues': report.issues.take(3).toList(),
+        'fixes': report.fixesApplied.take(3).toList(),
+      });
+    } else {
+      await HiveService.writeAppMeta({
+        ...meta,
+        'schemaVersion': CURRENT_SCHEMA_VERSION,
+      });
+    }
 
     await _log('info', 'migration_complete', data: {
       'schemaVersion': CURRENT_SCHEMA_VERSION,
+      'selfCheckSkipped': !needsCheck,
     });
   }
 
@@ -87,7 +98,8 @@ class MigrationRunner {
         icon: raw['icon']?.toString() ?? 'category',
         colorHex: raw['colorHex']?.toString() ?? '#5B8DEF',
         sortOrder: raw['orderIndex'] as int? ?? 0,
-        isArchived: (raw['isDeleted'] as bool? ?? false) || !(raw['isActive'] as bool? ?? true),
+        isArchived: (raw['isDeleted'] as bool? ?? false) ||
+            !(raw['isActive'] as bool? ?? true),
         pinnedRank: null,
         targetValue: null,
         targetDirection: 'atLeast',
@@ -109,7 +121,8 @@ class MigrationRunner {
       if (id == null) continue;
       final dateEpochMs = raw['dateEpochMs'] as int? ?? 0;
       final occurredAt = DateTime.fromMillisecondsSinceEpoch(dateEpochMs);
-      final entryDate = DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
+      final entryDate =
+          DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
       final entry = TrackerEntry(
         id: id,
         trackerId: raw['categoryId']?.toString() ?? '',
@@ -147,7 +160,9 @@ class MigrationRunner {
       if (id == null) continue;
       final next = Map<String, dynamic>.from(raw);
       if (!next.containsKey('targetValue')) next['targetValue'] = null;
-      if (!next.containsKey('targetDirection')) next['targetDirection'] = 'atLeast';
+      if (!next.containsKey('targetDirection')) {
+        next['targetDirection'] = 'atLeast';
+      }
       if (!next.containsKey('aggregation')) next['aggregation'] = 'sum';
       await HiveService.writeTracker(id, next);
     }

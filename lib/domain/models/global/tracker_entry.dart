@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'tracker_definition.dart';
+import 'package:lifeos/domain/models/global/tracker_definition.dart';
 
 part 'tracker_entry.freezed.dart';
 part 'tracker_entry.g.dart';

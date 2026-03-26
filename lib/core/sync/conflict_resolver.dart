@@ -1,5 +1,5 @@
-import '../domain/category_models.dart';
-import 'models/conflict_audit.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/sync/models/conflict_audit.dart';
 
 class ResolutionResult {
   final TrackerEntry merged;
@@ -34,7 +34,8 @@ class ConflictResolver {
     final isLocalDeleted = local.isDeleted;
     final isRemoteDeleted = remoteDeleted || remote.isDeleted;
     if (isLocalDeleted || isRemoteDeleted) {
-      final merged = _deletedMerge(local, remote, localDeviceId, isLocalDeleted);
+      final merged =
+          _deletedMerge(local, remote, localDeviceId, isLocalDeleted);
       final audit = ConflictAudit(
         entityId: local.id,
         detectedAtIso: resolvedAtIso,
@@ -289,8 +290,9 @@ class ConflictResolver {
       field: field,
       localValue: localValue.toIso8601String(),
       remoteValue: remoteValue.toIso8601String(),
-      mergedValue:
-          side == 'remote' ? remoteValue.toIso8601String() : localValue.toIso8601String(),
+      mergedValue: side == 'remote'
+          ? remoteValue.toIso8601String()
+          : localValue.toIso8601String(),
       resolvedBy: side,
     ));
     return side == 'remote' ? remoteValue : localValue;
@@ -562,7 +564,11 @@ class ConflictResolver {
       return raw.map((e) => e.toString()).toSet();
     }
     if (raw is String) {
-      return raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toSet();
+      return raw
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toSet();
     }
     return {};
   }

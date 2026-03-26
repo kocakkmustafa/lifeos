@@ -1,4 +1,4 @@
-import '../domain/category_models.dart';
+import 'package:lifeos/core/domain/category_models.dart';
 
 class TrackerDto {
   TrackerDto({
@@ -134,7 +134,9 @@ class TrackerEntryDto {
       valueBool: row['value_bool'] as bool?,
       valueText: row['value_text']?.toString(),
       note: row['note']?.toString(),
-      meta: row['meta'] is Map ? Map<String, dynamic>.from(row['meta'] as Map) : null,
+      meta: row['meta'] is Map
+          ? Map<String, dynamic>.from(row['meta'] as Map)
+          : null,
       deviceId: row['device_id']?.toString(),
       createdAtIso: row['created_at']?.toString(),
       updatedAtIso: row['updated_at']?.toString(),

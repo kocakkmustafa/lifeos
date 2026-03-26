@@ -1,6 +1,6 @@
 import 'package:hive/hive.dart';
-import '../../domain/entities/growth_recommendation.dart';
-import '../models/growth_recommendation_model.dart';
+import 'package:lifeos/features/education/domain/entities/growth_recommendation.dart';
+import 'package:lifeos/features/education/data/models/growth_recommendation_model.dart';
 
 class GrowthRecommendationRepository {
   static const String boxName = 'education_growth_feed';
@@ -32,7 +32,7 @@ class GrowthRecommendationRepository {
     }
     await box.putAll(map);
   }
-  
+
   Future<void> update(GrowthRecommendation item) async {
     final box = await ensureBoxOpen();
     await box.put(item.id, GrowthRecommendationModel.fromEntity(item));

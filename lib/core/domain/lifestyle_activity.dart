@@ -107,8 +107,7 @@ class LifestyleActivity {
       rating: clearRating ? null : (rating ?? this.rating),
       notes: notes ?? this.notes,
       createdAt: createdAt,
-      completedAt:
-          clearCompletedAt ? null : (completedAt ?? this.completedAt),
+      completedAt: clearCompletedAt ? null : (completedAt ?? this.completedAt),
     );
   }
 }

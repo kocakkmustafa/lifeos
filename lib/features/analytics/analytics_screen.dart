@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/domain/category_models.dart';
-import '../../core/analytics/insight_engine.dart';
-import '../../core/services/category_providers.dart';
-import '../../core/utils/csv_exporter.dart';
-import '../../core/utils/icon_resolver.dart';
-import 'presentation/analytics_provider.dart';
-import 'presentation/insights_provider.dart';
-import 'presentation/target_progress_provider.dart';
-import 'presentation/widgets/analytics_chart.dart';
-import 'presentation/widgets/category_analytics_card.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/analytics/insight_engine.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/utils/csv_exporter.dart';
+import 'package:lifeos/core/utils/icon_resolver.dart';
+import 'package:lifeos/features/analytics/presentation/analytics_provider.dart';
+import 'package:lifeos/features/analytics/presentation/insights_provider.dart';
+import 'package:lifeos/features/analytics/presentation/target_progress_provider.dart';
+import 'package:lifeos/features/analytics/presentation/widgets/analytics_chart.dart';
+import 'package:lifeos/features/analytics/presentation/widgets/category_analytics_card.dart';
 
 class AnalyticsScreen extends ConsumerWidget {
   const AnalyticsScreen({super.key});
@@ -25,7 +25,8 @@ class AnalyticsScreen extends ConsumerWidget {
     final scale = ref.watch(chartScaleProvider);
 
     final scheme = Theme.of(context).colorScheme;
-    final start = DateTime(range.start.year, range.start.month, range.start.day);
+    final start =
+        DateTime(range.start.year, range.start.month, range.start.day);
     final end = DateTime(range.end.year, range.end.month, range.end.day);
     final hasDataInRange = entries.any(
       (e) => !e.entryDate.isBefore(start) && !e.entryDate.isAfter(end),
@@ -37,15 +38,14 @@ class AnalyticsScreen extends ConsumerWidget {
     final hasCategoryInsights = trackers.any(
       (t) => insightsById[t.id]?.hasContent ?? false,
     );
-    final targetTrackers = trackers
-        .where((t) => !t.isArchived && t.targetValue != null)
-        .toList()
-      ..sort((a, b) {
-        final ar = a.pinnedRank ?? 9999;
-        final br = b.pinnedRank ?? 9999;
-        if (ar != br) return ar.compareTo(br);
-        return a.title.compareTo(b.title);
-      });
+    final targetTrackers =
+        trackers.where((t) => !t.isArchived && t.targetValue != null).toList()
+          ..sort((a, b) {
+            final ar = a.pinnedRank ?? 9999;
+            final br = b.pinnedRank ?? 9999;
+            if (ar != br) return ar.compareTo(br);
+            return a.title.compareTo(b.title);
+          });
 
     return Scaffold(
       appBar: AppBar(
@@ -80,7 +80,6 @@ class AnalyticsScreen extends ConsumerWidget {
         children: [
           _rangePicker(context, ref, range),
           const SizedBox(height: 12),
-
           _sectionTitle('Summary'),
           const SizedBox(height: 8),
           Wrap(
@@ -101,7 +100,6 @@ class AnalyticsScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 14),
-
           if (targetTrackers.isNotEmpty) ...[
             _sectionTitle('Targets'),
             const SizedBox(height: 8),
@@ -113,7 +111,6 @@ class AnalyticsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
           ],
-
           if (state.hasEntriesInRange) ...[
             _sectionTitle('Insights'),
             const SizedBox(height: 8),
@@ -124,7 +121,6 @@ class AnalyticsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
           ],
-
           _sectionTitle('Overall'),
           const SizedBox(height: 8),
           Card(
@@ -147,7 +143,7 @@ class AnalyticsScreen extends ConsumerWidget {
                       key: ValueKey(scale),
                       series: state.normalizedSeries,
                       lineColor: scheme.primary,
-                      gridColor: scheme.outlineVariant.withOpacity(0.35),
+                      gridColor: scheme.outlineVariant.withValues(alpha: 0.35),
                       maxY: 1,
                     ),
                   ),
@@ -162,7 +158,7 @@ class AnalyticsScreen extends ConsumerWidget {
                     colors: trackers.isEmpty
                         ? [scheme.primary]
                         : trackers.map((c) => _parseColor(c.colorHex)).toList(),
-                    gridColor: scheme.outlineVariant.withOpacity(0.35),
+                    gridColor: scheme.outlineVariant.withValues(alpha: 0.35),
                     maxY: state.stackedMaxY,
                     categoryTitles: trackers.map((c) => c.title).toList(),
                   ),
@@ -203,9 +199,7 @@ class AnalyticsScreen extends ConsumerWidget {
               ),
             ),
           ),
-
           const SizedBox(height: 14),
-
           _sectionTitle('By Tracker'),
           const SizedBox(height: 8),
           ...trackers.map((category) {
@@ -227,7 +221,6 @@ class AnalyticsScreen extends ConsumerWidget {
               ),
             );
           }),
-
           if (hasCategoryInsights) ...[
             const SizedBox(height: 2),
             _sectionTitle('Category Insights'),
@@ -237,26 +230,22 @@ class AnalyticsScreen extends ConsumerWidget {
                 .whereType<CategoryInsights>()
                 .where((insight) => insight.hasContent)
                 .map((insight) {
-                  final tracker = trackers.firstWhere(
-                    (t) => t.id == insight.categoryId,
-                  );
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _categoryInsightsCard(context, tracker, insight),
-                  );
-                }),
+              final tracker = trackers.firstWhere(
+                (t) => t.id == insight.categoryId,
+              );
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _categoryInsightsCard(context, tracker, insight),
+              );
+            }),
           ],
-
           const SizedBox(height: 2),
-
           _sectionTitle('Consistency'),
           const SizedBox(height: 8),
           Row(
             children: _builtInSummaryCards(trackers, state, range),
           ),
-
           const SizedBox(height: 14),
-
           _sectionTitle('Best streaks (in range)'),
           const SizedBox(height: 8),
           Card(
@@ -272,9 +261,7 @@ class AnalyticsScreen extends ConsumerWidget {
               ),
             ),
           ),
-
           const SizedBox(height: 14),
-
           _sectionTitle('Last 4 weeks'),
           const SizedBox(height: 8),
           Card(
@@ -282,7 +269,8 @@ class AnalyticsScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: state.last4Weeks.map((w) {
-                  final overall = (w.avgScore / state.maxScorePerDay).clamp(0.0, 1.0);
+                  final overall =
+                      (w.avgScore / state.maxScorePerDay).clamp(0.0, 1.0);
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 14),
                     child: Column(
@@ -290,14 +278,18 @@ class AnalyticsScreen extends ConsumerWidget {
                       children: [
                         Row(
                           children: [
-                            Text(w.label, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            Text(w.label,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700)),
                             const SizedBox(width: 10),
                             Expanded(
                               child: LinearProgressIndicator(value: overall),
                             ),
                             const SizedBox(width: 10),
-                            Text('${w.avgScore.toStringAsFixed(2)}/${state.maxScorePerDay}',
-                                style: const TextStyle(fontWeight: FontWeight.w600)),
+                            Text(
+                                '${w.avgScore.toStringAsFixed(2)}/${state.maxScorePerDay}',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
                           ],
                         ),
                         const SizedBox(height: 10),
@@ -313,9 +305,7 @@ class AnalyticsScreen extends ConsumerWidget {
               ),
             ),
           ),
-
           const SizedBox(height: 14),
-
           _sectionTitle('Insight'),
           const SizedBox(height: 8),
           _infoCard(
@@ -327,7 +317,6 @@ class AnalyticsScreen extends ConsumerWidget {
                 'Most common weak weekdays: ${_weekdays(state.weakestWeekdays)}',
             ],
           ),
-
           const SizedBox(height: 18),
           if (trackers.isNotEmpty) ...[
             _sectionTitle('Plans (overview)'),
@@ -375,7 +364,8 @@ class AnalyticsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _rangePicker(BuildContext context, WidgetRef ref, AnalyticsRange range) {
+  Widget _rangePicker(
+      BuildContext context, WidgetRef ref, AnalyticsRange range) {
     bool isDays(int days) =>
         range.label == 'Last $days days' && range.days == days;
     return Row(
@@ -441,14 +431,16 @@ class AnalyticsScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        color: Colors.grey.withOpacity(0.08),
+        color: Colors.grey.withValues(alpha: 0.08),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
-          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          Text(value,
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
         ],
       ),
     );
@@ -460,14 +452,16 @@ class AnalyticsScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        color: Colors.grey.withOpacity(0.08),
+        color: Colors.grey.withValues(alpha: 0.08),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
-          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          Text(value,
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
         ],
       ),
     );
@@ -486,9 +480,8 @@ class AnalyticsScreen extends ConsumerWidget {
     final status = progress.todayHasData
         ? (progress.todaySuccess == true ? 'Hit' : 'Miss')
         : 'No data today';
-    final todayText = progress.todayHasData
-        ? _formatNumber(progress.todayAgg ?? 0)
-        : '-';
+    final todayText =
+        progress.todayHasData ? _formatNumber(progress.todayAgg ?? 0) : '-';
     final targetText = _formatNumber(target);
     return Card(
       child: Padding(
@@ -515,9 +508,10 @@ class AnalyticsScreen extends ConsumerWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: scheme.surfaceVariant,
+                    color: scheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
@@ -534,7 +528,7 @@ class AnalyticsScreen extends ConsumerWidget {
             LinearProgressIndicator(
               value: ratio,
               color: color,
-              backgroundColor: scheme.outlineVariant.withOpacity(0.35),
+              backgroundColor: scheme.outlineVariant.withValues(alpha: 0.35),
             ),
             const SizedBox(height: 8),
             Text(
@@ -616,7 +610,7 @@ class AnalyticsScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: scheme.errorContainer.withOpacity(0.4),
+                  color: scheme.errorContainer.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
@@ -684,7 +678,7 @@ class AnalyticsScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: scheme.surfaceVariant,
+        color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text('$label $value', style: const TextStyle(fontSize: 12)),
@@ -724,9 +718,7 @@ class AnalyticsScreen extends ConsumerWidget {
       case TargetDirection.atLeast:
         return (todayAgg / target).clamp(0.0, 1.0);
       case TargetDirection.atMost:
-        return todayAgg <= target
-            ? 1.0
-            : (target / todayAgg).clamp(0.0, 1.0);
+        return todayAgg <= target ? 1.0 : (target / todayAgg).clamp(0.0, 1.0);
       case TargetDirection.exact:
         return (todayAgg - target).abs() <= 0.001 ? 1.0 : 0.0;
     }
@@ -765,7 +757,7 @@ class AnalyticsScreen extends ConsumerWidget {
       items.add(_insightCard(
         '7d trend',
         '${state.last7AvgScore!.toStringAsFixed(2)} vs '
-        '${state.prev7AvgScore!.toStringAsFixed(2)} ($trend)',
+            '${state.prev7AvgScore!.toStringAsFixed(2)} ($trend)',
       ));
     }
     return items;
@@ -777,7 +769,7 @@ class AnalyticsScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        color: Colors.grey.withOpacity(0.08),
+        color: Colors.grey.withValues(alpha: 0.08),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -816,14 +808,16 @@ class AnalyticsScreen extends ConsumerWidget {
               children: [
                 Icon(icon, size: 18, color: color),
                 const SizedBox(width: 8),
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(title,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
               ],
             ),
             const SizedBox(height: 10),
             LinearProgressIndicator(value: percent.clamp(0.0, 1.0)),
             const SizedBox(height: 8),
             Text('$value  •  $pct%',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                style:
+                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           ],
         ),
       ),
@@ -841,7 +835,10 @@ class AnalyticsScreen extends ConsumerWidget {
     final pct = (rate * 100).round();
     return Row(
       children: [
-        SizedBox(width: 70, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
+        SizedBox(
+            width: 70,
+            child: Text(label,
+                style: const TextStyle(fontWeight: FontWeight.w600))),
         Expanded(child: LinearProgressIndicator(value: rate.clamp(0.0, 1.0))),
         const SizedBox(width: 8),
         Text('$pct%'),
@@ -859,8 +856,8 @@ class AnalyticsScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        color: scheme.primaryContainer.withOpacity(0.35),
-        border: Border.all(color: scheme.outlineVariant.withOpacity(0.35)),
+        color: scheme.primaryContainer.withValues(alpha: 0.35),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -896,7 +893,9 @@ class AnalyticsScreen extends ConsumerWidget {
         return const Text('No plans yet.');
       }
 
-      final byCategory = <String, Category>{for (final c in categories) c.id: c};
+      final byCategory = <String, Category>{
+        for (final c in categories) c.id: c
+      };
       final grouped = <PlanCadence, List<CategoryPlan>>{};
       for (final p in plans) {
         grouped.putIfAbsent(p.cadence, () => []).add(p);
@@ -1006,7 +1005,7 @@ class AnalyticsScreen extends ConsumerWidget {
           AnalyticsChartWithLabels(
             series: chartSeries,
             lineColor: _parseColor(category.colorHex),
-            gridColor: scheme.outlineVariant.withOpacity(0.35),
+            gridColor: scheme.outlineVariant.withValues(alpha: 0.35),
             maxY: maxValue,
           ),
         ],
@@ -1039,7 +1038,7 @@ class AnalyticsScreen extends ConsumerWidget {
     final cards = <Widget>[
       Expanded(
         child: _statCard(
-                  title: 'Workout',
+          title: 'Workout',
           value: '${state.workoutDays}/${range.days}',
           percent: state.workoutDays / range.days,
           icon: workout == null

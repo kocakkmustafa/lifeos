@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/health_models.dart';
-import '../providers/health_provider.dart';
-import 'base_health_widget.dart';
-import '../screens/fitness_detail_screen.dart';
+import 'package:lifeos/features/health/models/health_models.dart';
+import 'package:lifeos/features/health/providers/health_provider.dart';
+import 'package:lifeos/features/health/widgets/base_health_widget.dart';
+import 'package:lifeos/features/health/screens/fitness_detail_screen.dart';
 
 class FitnessWidget extends ConsumerWidget {
   const FitnessWidget({super.key});
@@ -20,7 +20,8 @@ class FitnessWidget extends ConsumerWidget {
       collapsedContent: fitnessAsync.when(
         data: (data) => _buildCollapsed(context, data),
         loading: () => const LinearProgressIndicator(),
-        error: (e, _) => const Text('Error loading fitness data'),
+        error: (e, _) => const Text('Error loading fitness data',
+            style: TextStyle(color: Colors.white)),
       ),
       onTap: () {
         Navigator.of(context).push(
@@ -36,12 +37,13 @@ class FitnessWidget extends ConsumerWidget {
       children: [
         Text(
           data.workoutPlanName ?? 'Rest Day',
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+          style: const TextStyle(
+              fontSize: 16, fontWeight: FontWeight.w500, color: Colors.white),
         ),
         const SizedBox(height: 8),
         LinearProgressIndicator(
           value: data.completionPercentage,
-          backgroundColor: Colors.redAccent.withOpacity(0.1),
+          backgroundColor: Colors.redAccent.withValues(alpha: 0.1),
           valueColor: const AlwaysStoppedAnimation(Colors.redAccent),
           borderRadius: BorderRadius.circular(4),
         ),
@@ -49,7 +51,8 @@ class FitnessWidget extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildStat(Icons.local_fire_department, '${data.caloriesBurned} kcal'),
+            _buildStat(
+                Icons.local_fire_department, '${data.caloriesBurned} kcal'),
             _buildStat(Icons.directions_walk, '${data.steps} steps'),
             _buildStat(Icons.timer, '${data.activeMinutes} min'),
           ],
@@ -61,9 +64,10 @@ class FitnessWidget extends ConsumerWidget {
   Widget _buildStat(IconData icon, String label) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: Colors.grey),
+        Icon(icon, size: 16, color: Colors.white54),
         const SizedBox(width: 4),
-        Text(label, style: const TextStyle(fontSize: 14)),
+        Text(label,
+            style: const TextStyle(fontSize: 14, color: Colors.white70)),
       ],
     );
   }

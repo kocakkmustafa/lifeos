@@ -1,107 +1,158 @@
-# lifeos
+# LifeOS
 
-A new Flutter project.
+A comprehensive personal life operating system built with Flutter. Track, analyze, and optimize four key life domains — **Health**, **Finance**, **Education**, and **Life** — all from a single offline-first mobile app.
+
+## Features
+
+### Health Module (~85%)
+- Fitness tracking (workouts, cardio, stretching)
+- Nutrition & diet management with calorie tracking
+- Sleep analysis & hydration monitoring
+- Medication management & supplement tracking
+- Unified Health Index (UHI v2) — weighted 0-100 health score
+- Smart reminders & recovery analytics
+
+### Finance Module (~80%)
+- Portfolio management (stocks, ETFs, crypto, real estate)
+- Budget tracking (income/expense/savings)
+- Debt management with payoff projections
+- FIRE projections & Monte Carlo simulations
+- Risk scoring (volatility, concentration, liquidity, drawdown)
+- Net worth waterfall & performance analytics
+
+### Education Module (~70%)
+- Course & study tracking with daily progress
+- Focus session timer & deep work analytics
+- Skill scoring & gamification badges
+- Weekly planning & routine templates
+- Growth feed & learning ROI analysis
+
+### Life Module (~65%)
+- Long-term goal tracking & alignment scoring
+- Daily alignment logs with cross-domain insights
+- Character evolution & identity framework
+- Vision architecture & strategic planning
+- Freedom simulator with life score computation
+
+### Cross-Domain Features
+- **Today Screen** — Dynamic daily dashboard with DB-driven cards
+- **Journal** — Free-text entries with AI-powered data extraction (Gemini)
+- **Analytics** — Cross-module insights, trends, and streak tracking
+- **Home Dashboard** — Launchpad with domain summary cards
+- **Backup & Restore** — Encrypted database export/import
+- **Cloud Sync** — Optional Supabase sync with LWW conflict resolution
+
+## Architecture
+
+Clean Architecture with strict layer isolation:
+
+```
+lib/
+├── app/          # Composition root, routing, shell
+├── core/         # Infrastructure (DB, services, config, error handling)
+├── domain/       # Entities, repositories, compute services (no framework deps)
+├── data/         # Repository implementations, Drift ORM, DAOs
+└── features/     # Feature modules (UI, providers, screens)
+```
+
+**Key technologies:**
+- **State Management**: Flutter Riverpod
+- **Database**: Drift ORM with SQLCipher encryption
+- **Cache**: Hive (offline-first source of truth)
+- **Cloud**: Supabase (optional auth & sync)
+- **AI**: Google Gemini (journal analysis, metric extraction)
+- **Navigation**: GoRouter with shell routes
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+### Prerequisites
+- Flutter SDK (stable channel)
+- Dart SDK
+- Android Studio / Xcode (for mobile builds)
 
-A few resources to get you started if this is your first Flutter project:
+### Setup
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```bash
+# Clone the repository
+git clone git@github.com:kocakkmustafa/lifeos.git
+cd lifeos
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+# Install dependencies
+flutter pub get
+
+# Run code generation (required after model changes)
+dart run build_runner build
+```
+
+### Environment Configuration
+
+LifeOS uses `--dart-define` for sensitive configuration. Copy `.env.example` for reference:
+
+```bash
+# Run with all services configured
+flutter run \
+  --dart-define=GEMINI_API_KEY=your_gemini_key \
+  --dart-define=SUPABASE_URL=https://your-project.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=your_anon_key
+
+# Run in E2E test mode (fake auth, no cloud)
+flutter run --dart-define=E2E=true
+```
+
+### Build
+
+```bash
+flutter build apk                    # Android APK
+flutter build appbundle              # Android App Bundle
+flutter build ios                    # iOS
+flutter build macos --release        # macOS
+```
+
+## Testing
+
+```bash
+# Unit & widget tests
+flutter test
+
+# Integration tests
+flutter test integration_test/ --dart-define=E2E=true
+
+# Static analysis
+flutter analyze
+```
 
 ## Cloud Sync (Supabase)
 
-LifeOS uses offline-first local storage (Hive) as the source of truth.
-Supabase sync is optional and can be enabled in Settings.
+LifeOS uses an offline-first architecture:
+- **Hive** is the local source of truth
+- **Supabase** provides optional cloud sync
+- Sync uses Last-Write-Wins (LWW) conflict resolution
+- Deletes are soft (`deleted_at` timestamp)
+- Background sync runs at 1-minute intervals when enabled
 
-### Configure Supabase
-Edit `lib/core/services/supabase_config.dart`:
-```
-static const supabaseUrl = 'https://YOUR_PROJECT.supabase.co';
-static const supabaseAnonKey = 'YOUR_ANON_KEY';
-```
+Configure Supabase via `--dart-define` flags (see Environment Configuration above).
 
-### SQL (Supabase)
-Run this in Supabase SQL editor:
-```
-create table if not exists user_categories (
-  id uuid primary key,
-  user_id uuid references auth.users,
-  name text not null,
-  type text not null, -- number | boolean
-  unit text,
-  order_index int,
-  created_at timestamptz,
-  updated_at timestamptz,
-  device_id text,
-  is_deleted boolean default false
-);
+## Project Structure
 
-create table if not exists user_entries (
-  id uuid primary key,
-  user_id uuid references auth.users,
-  category_id uuid references user_categories(id),
-  entry_date date,
-  value_number double precision,
-  value_bool boolean,
-  created_at timestamptz,
-  updated_at timestamptz,
-  device_id text,
-  is_deleted boolean default false
-);
+| Directory | Purpose |
+|-----------|---------|
+| `lib/app/` | App shell, router, DI composition root |
+| `lib/core/` | Database, services, config, error handling |
+| `lib/domain/` | Domain models, repository interfaces, compute |
+| `lib/data/` | Repository implementations, Drift tables, DAOs |
+| `lib/features/` | Feature modules (health, finance, education, life, today, etc.) |
+| `test/` | Unit & widget tests |
+| `integration_test/` | E2E integration tests |
+| `supabase/` | Supabase configuration |
 
-create index if not exists idx_user_categories_updated on user_categories(user_id, updated_at);
-create index if not exists idx_user_categories_deleted on user_categories(user_id, is_deleted);
-create index if not exists idx_user_entries_updated on user_entries(user_id, updated_at);
-create index if not exists idx_user_entries_date on user_entries(user_id, entry_date);
-create index if not exists idx_user_entries_cat_date on user_entries(user_id, category_id, entry_date);
-create index if not exists idx_user_entries_deleted on user_entries(user_id, is_deleted);
+## Security
 
-alter table user_categories enable row level security;
-alter table user_entries enable row level security;
+- Database encrypted with SQLCipher
+- Encryption keys stored via Flutter Secure Storage
+- HTTPS-only network configuration (iOS & Android)
+- All API keys loaded from environment variables (never hardcoded)
+- Row Level Security (RLS) enforced on Supabase tables
 
-create policy "user_categories_select" on user_categories
-  for select using (user_id = auth.uid());
-create policy "user_categories_insert" on user_categories
-  for insert with check (user_id = auth.uid());
-create policy "user_categories_update" on user_categories
-  for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+## License
 
-create policy "user_entries_select" on user_entries
-  for select using (user_id = auth.uid());
-create policy "user_entries_insert" on user_entries
-  for insert with check (user_id = auth.uid());
-create policy "user_entries_update" on user_entries
-  for update using (user_id = auth.uid()) with check (user_id = auth.uid());
-```
-
-### How sync works
-- Local Hive is source of truth.
-- Sync pulls remote updates (since last sync), merges locally using LWW.
-- Then pushes local changes (updated_at > lastSync).
-- Deletes are soft: `is_deleted = true`.
-- Conflict rule: newer `updated_at` wins; tie-breaker = higher `device_id`.
-
-## MVP Gate Tests
-
-Run unit/widget tests:
-```
-flutter test
-```
-
-Run integration tests (E2E mode):
-```
-flutter test integration_test/ --dart-define=E2E=true
-```
-
-Run app in E2E mode and open debug MVP gate:
-```
-flutter run --dart-define=E2E=true
-```
-Then open `/debug/mvp-gate` from Settings (Debug section).
+Private project. All rights reserved.

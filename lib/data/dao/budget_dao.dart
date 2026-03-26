@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import '../db/app_database.dart';
-import '../tables/budget_entries.dart';
+import 'package:lifeos/data/db/app_database.dart';
+import 'package:lifeos/data/tables/budget_entries.dart';
 
 part 'budget_dao.g.dart';
 
@@ -17,7 +17,8 @@ class BudgetDao extends DatabaseAccessor<AppDatabase> with _$BudgetDaoMixin {
             ..orderBy([(t) => OrderingTerm.asc(t.date)]))
           .get();
 
-  Future<Map<String, double>> getIncomeExpenseTotalsForRange(int startMs, int endMs) async {
+  Future<Map<String, double>> getIncomeExpenseTotalsForRange(
+      int startMs, int endMs) async {
     final entries = await getBudgetEntriesForRange(startMs, endMs);
     double income = 0;
     double expense = 0;
@@ -38,8 +39,9 @@ class BudgetDao extends DatabaseAccessor<AppDatabase> with _$BudgetDaoMixin {
 
   Future<Map<String, double>> getIncomeExpenseTotalsForMonth(DateTime date) {
     final startMs = DateTime(date.year, date.month, 1).millisecondsSinceEpoch;
-    final endMs = DateTime(date.year, date.month + 1, 1).subtract(const Duration(milliseconds: 1)).millisecondsSinceEpoch;
+    final endMs = DateTime(date.year, date.month + 1, 1)
+        .subtract(const Duration(milliseconds: 1))
+        .millisecondsSinceEpoch;
     return getIncomeExpenseTotalsForRange(startMs, endMs);
   }
 }
-

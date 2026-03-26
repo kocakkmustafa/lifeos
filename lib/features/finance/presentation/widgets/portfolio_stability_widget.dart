@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/finance_projection_service.dart';
-import '../../providers/finance_advanced_providers.dart';
+import 'package:lifeos/features/finance/domain/services/finance_projection_service.dart';
+import 'package:lifeos/features/finance/providers/finance_advanced_providers.dart';
 
 /// Portfolio Stability Score — the meta-score for LifeOS Finance.
 class PortfolioStabilityWidget extends ConsumerWidget {
@@ -25,7 +25,8 @@ class PortfolioStabilityWidget extends ConsumerWidget {
         loading: () => const SizedBox(
           height: 120,
           child: Center(
-            child: CircularProgressIndicator(color: Colors.white12, strokeWidth: 2),
+            child: CircularProgressIndicator(
+                color: Colors.white12, strokeWidth: 2),
           ),
         ),
         error: (e, _) => Text('Error: $e',
@@ -62,9 +63,7 @@ class PortfolioStabilityWidget extends ConsumerWidget {
               ),
               child: Text(label,
                   style: TextStyle(
-                      color: color,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 10)),
+                      color: color, fontWeight: FontWeight.bold, fontSize: 10)),
             ),
           ],
         ),
@@ -92,8 +91,7 @@ class PortfolioStabilityWidget extends ConsumerWidget {
                       ),
                     ),
                     const Text('/100',
-                        style:
-                            TextStyle(color: Colors.white24, fontSize: 10)),
+                        style: TextStyle(color: Colors.white24, fontSize: 10)),
                   ],
                 ),
               ),
@@ -175,7 +173,8 @@ class _ComponentRow extends StatelessWidget {
         SizedBox(
           width: 28,
           child: Text('${(weight * 100).toStringAsFixed(0)}%',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.16), fontSize: 7),
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.16), fontSize: 7),
               textAlign: TextAlign.right),
         ),
       ],

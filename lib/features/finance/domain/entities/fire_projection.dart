@@ -16,8 +16,10 @@ class FireProjection extends Equatable {
     required this.currentPortfolioValue,
     this.projectionCurve = const [],
   });
-  
-  double get percentComplete => requiredPortfolio == 0 ? 0 : (currentPortfolioValue / requiredPortfolio).clamp(0.0, 1.0) * 100;
+
+  double get percentComplete => requiredPortfolio == 0
+      ? 0
+      : (currentPortfolioValue / requiredPortfolio).clamp(0.0, 1.0) * 100;
 
   @override
   List<Object?> get props => [

@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'health_platform_service.dart';
-import '../data/repositories/health_repository_v2.dart';
+import 'package:lifeos/features/health/integrations/health_platform_service.dart';
+import 'package:lifeos/features/health/data/repositories/health_repository_v2.dart';
 
 /// Schedules periodic background syncs from platform health APIs.
 class HealthSyncScheduler {

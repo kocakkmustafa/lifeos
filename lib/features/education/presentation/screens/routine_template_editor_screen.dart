@@ -1,18 +1,22 @@
+// ignore_for_file: use_build_context_synchronously
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/education_tracker.dart';
-import '../../domain/entities/routine_template.dart';
-import '../providers/education_providers.dart';
+import 'package:lifeos/app/di/education_providers.dart';
+import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
+import 'package:lifeos/features/education/domain/entities/routine_template.dart';
+import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
 
 class RoutineTemplateEditorScreen extends ConsumerStatefulWidget {
   final String? templateId;
   const RoutineTemplateEditorScreen({super.key, this.templateId});
 
   @override
-  ConsumerState<RoutineTemplateEditorScreen> createState() => _RoutineTemplateEditorScreenState();
+  ConsumerState<RoutineTemplateEditorScreen> createState() =>
+      _RoutineTemplateEditorScreenState();
 }
 
-class _RoutineTemplateEditorScreenState extends ConsumerState<RoutineTemplateEditorScreen> {
+class _RoutineTemplateEditorScreenState
+    extends ConsumerState<RoutineTemplateEditorScreen> {
   late WeeklyRoutineTemplate _template;
   int _selectedDay = DateTime.now().weekday; // 1=Mon
 
@@ -21,14 +25,14 @@ class _RoutineTemplateEditorScreenState extends ConsumerState<RoutineTemplateEdi
     super.initState();
     // Initialize with empty or fetch active
     _template = const WeeklyRoutineTemplate(
-      id: 'default_routine', 
-      name: 'My Weekly Schedule', 
+      id: 'default_routine',
+      name: 'My Weekly Schedule',
       days: {},
     );
-    
+
     // Defer loading to post-frame or use simpler logic?
     // Let's just load in build or use a FutureBuilder wrapper if we want to edit existing.
-    // For now, we start fresh or load if we can. 
+    // For now, we start fresh or load if we can.
   }
 
   // Load existing template helper
@@ -41,7 +45,7 @@ class _RoutineTemplateEditorScreenState extends ConsumerState<RoutineTemplateEdi
       });
     }
   }
-  
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -63,7 +67,8 @@ class _RoutineTemplateEditorScreenState extends ConsumerState<RoutineTemplateEdi
               final repo = ref.read(routineTemplateRepositoryProvider);
               await repo.save(_template);
               await repo.setActiveTemplateId(_template.id);
-              ref.invalidate(activeRoutineTemplateProvider); // Refresh dashboard
+              ref.invalidate(
+                  activeRoutineTemplateProvider); // Refresh dashboard
               if (mounted) Navigator.pop(context);
             },
           ),
@@ -80,17 +85,22 @@ class _RoutineTemplateEditorScreenState extends ConsumerState<RoutineTemplateEdi
               itemBuilder: (context, index) {
                 final day = index + 1;
                 final isSelected = day == _selectedDay;
-                final dayName = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][index];
-                
+                final dayName =
+                    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][index];
+
                 return GestureDetector(
                   onTap: () => setState(() => _selectedDay = day),
                   child: Container(
                     width: 50,
-                    margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                     decoration: BoxDecoration(
                       color: isSelected ? Colors.indigo : Colors.white,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: isSelected ? Colors.indigo : Colors.grey.shade300),
+                      border: Border.all(
+                          color: isSelected
+                              ? Colors.indigo
+                              : Colors.grey.shade300),
                     ),
                     alignment: Alignment.center,
                     child: Text(
@@ -105,47 +115,53 @@ class _RoutineTemplateEditorScreenState extends ConsumerState<RoutineTemplateEdi
               },
             ),
           ),
-          
+
           Expanded(
-            child: blocks.isEmpty 
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.calendar_today, size: 48, color: Colors.grey),
-                      const SizedBox(height: 16),
-                      const Text("No blocks for this day"),
-                      TextButton(
-                        onPressed: () => _showAddBlockSheet(context, trackers),
-                        child: const Text("Add Block"),
-                      ),
-                    ],
-                  ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: blocks.length,
-                  itemBuilder: (context, index) {
-                    final block = blocks[index];
-                    return Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.schedule),
-                        title: Text(block.title),
-                        subtitle: Text("${block.startTime} - ${block.endTime}"),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete),
-                          onPressed: () {
-                            setState(() {
-                              final newDays = Map<int, List<RoutineBlock>>.from(_template.days);
-                              newDays[_selectedDay] = [...blocks]..removeAt(index);
-                              _template = _template.copyWith(days: newDays);
-                            });
-                          },
+            child: blocks.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.calendar_today,
+                            size: 48, color: Colors.grey),
+                        const SizedBox(height: 16),
+                        const Text("No blocks for this day"),
+                        TextButton(
+                          onPressed: () =>
+                              _showAddBlockSheet(context, trackers),
+                          child: const Text("Add Block"),
                         ),
-                      ),
-                    );
-                  },
-                ),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: blocks.length,
+                    itemBuilder: (context, index) {
+                      final block = blocks[index];
+                      return Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.schedule),
+                          title: Text(block.title),
+                          subtitle:
+                              Text("${block.startTime} - ${block.endTime}"),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete),
+                            onPressed: () {
+                              setState(() {
+                                final newDays =
+                                    Map<int, List<RoutineBlock>>.from(
+                                        _template.days);
+                                newDays[_selectedDay] = [...blocks]
+                                  ..removeAt(index);
+                                _template = _template.copyWith(days: newDays);
+                              });
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
@@ -156,7 +172,8 @@ class _RoutineTemplateEditorScreenState extends ConsumerState<RoutineTemplateEdi
     );
   }
 
-  void _showAddBlockSheet(BuildContext context, List<EducationTracker> trackers) {
+  void _showAddBlockSheet(
+      BuildContext context, List<EducationTracker> trackers) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -166,8 +183,8 @@ class _RoutineTemplateEditorScreenState extends ConsumerState<RoutineTemplateEdi
           setState(() {
             final newDays = Map<int, List<RoutineBlock>>.from(_template.days);
             final currentCheck = newDays[_selectedDay] ?? [];
-            newDays[_selectedDay] = [...currentCheck, block]
-              ..sort((a, b) => a.startTime.compareTo(b.startTime)); // Keep sorted
+            newDays[_selectedDay] = [...currentCheck, block]..sort(
+                (a, b) => a.startTime.compareTo(b.startTime)); // Keep sorted
             _template = _template.copyWith(days: newDays);
           });
           Navigator.pop(context);
@@ -192,20 +209,23 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
   TimeOfDay _start = const TimeOfDay(hour: 9, minute: 0);
   TimeOfDay _end = const TimeOfDay(hour: 10, minute: 0);
   String? _selectedTrackerId;
-  RoutineBlockType _type = RoutineBlockType.study;
+  final RoutineBlockType _type = RoutineBlockType.study;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 16, right: 16, top: 16,
+        left: 16,
+        right: 16,
+        top: 16,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
-            decoration: const InputDecoration(labelText: "Block Title (e.g. Morning Study)"),
+            decoration: const InputDecoration(
+                labelText: "Block Title (e.g. Morning Study)"),
             onChanged: (v) => _title = v,
           ),
           const SizedBox(height: 16),
@@ -214,7 +234,8 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
               Expanded(
                 child: TextButton(
                   onPressed: () async {
-                    final t = await showTimePicker(context: context, initialTime: _start);
+                    final t = await showTimePicker(
+                        context: context, initialTime: _start);
                     if (t != null) setState(() => _start = t);
                   },
                   child: Text("Start: ${_start.format(context)}"),
@@ -223,7 +244,8 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
               Expanded(
                 child: TextButton(
                   onPressed: () async {
-                    final t = await showTimePicker(context: context, initialTime: _end);
+                    final t = await showTimePicker(
+                        context: context, initialTime: _end);
                     if (t != null) setState(() => _end = t);
                   },
                   child: Text("End: ${_end.format(context)}"),
@@ -235,10 +257,12 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
             hint: const Text("Select Subject (Optional)"),
             value: _selectedTrackerId,
             isExpanded: true,
-            items: widget.trackers.map((t) => DropdownMenuItem(
-              value: t.id,
-              child: Text(t.title),
-            )).toList(),
+            items: widget.trackers
+                .map((t) => DropdownMenuItem(
+                      value: t.id,
+                      child: Text(t.title),
+                    ))
+                .toList(),
             onChanged: (v) => setState(() => _selectedTrackerId = v),
           ),
           const SizedBox(height: 16),
@@ -248,8 +272,10 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
               widget.onAdd(RoutineBlock(
                 trackerId: _selectedTrackerId ?? '',
                 title: _title,
-                startTime: "${_start.hour.toString().padLeft(2,'0')}:${_start.minute.toString().padLeft(2,'0')}",
-                endTime: "${_end.hour.toString().padLeft(2,'0')}:${_end.minute.toString().padLeft(2,'0')}",
+                startTime:
+                    "${_start.hour.toString().padLeft(2, '0')}:${_start.minute.toString().padLeft(2, '0')}",
+                endTime:
+                    "${_end.hour.toString().padLeft(2, '0')}:${_end.minute.toString().padLeft(2, '0')}",
                 blockType: _type,
               ));
             },

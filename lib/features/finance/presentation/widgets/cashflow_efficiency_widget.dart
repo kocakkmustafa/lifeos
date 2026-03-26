@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../providers/finance_advanced_providers.dart';
+import 'package:lifeos/features/finance/providers/finance_advanced_providers.dart';
 
 /// Cash Drag + Runway indicator widget.
 class CashflowEfficiencyWidget extends ConsumerWidget {

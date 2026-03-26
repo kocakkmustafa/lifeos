@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/asset.dart';
-import '../../domain/services/finance_projection_service.dart';
+import 'package:lifeos/features/finance/domain/entities/asset.dart';
+import 'package:lifeos/features/finance/domain/services/finance_projection_service.dart';
 
 /// Beta & Correlation Matrix Widget.
 class BetaCorrelationWidget extends StatelessWidget {

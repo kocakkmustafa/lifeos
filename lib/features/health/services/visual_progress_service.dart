@@ -1,10 +1,10 @@
 import 'dart:math';
 import 'package:uuid/uuid.dart';
 import 'package:lifeos/features/health/models/health_types.dart';
-import '../models/visual_progress_models.dart';
+import 'package:lifeos/features/health/models/visual_progress_models.dart';
 
 class VisualProgressService {
-  static final _uuid = const Uuid();
+  static const _uuid = Uuid();
   static final _random = Random();
 
   static Future<VisualAnalysis> analyzePhoto(String photoPath) async {

@@ -15,6 +15,9 @@ class WeeklySummaries extends Table {
   RealColumn get liquidityMonths => real()();
   RealColumn get portfolioReturn => real()();
   RealColumn get riskScore => real()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -34,6 +37,9 @@ class MonthlySummaries extends Table {
   RealColumn get volatility => real().nullable()();
   RealColumn get sharpeRatio => real().nullable()();
   RealColumn get riskScore => real()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../domain/entities/health_goal_profile.dart';
-import '../../domain/services/uhi_v2/unified_health_index_engine.dart';
-import '../../domain/services/uhi_v2/explanation_builder.dart';
-import '../../providers/health_providers_v2.dart';
-import '../widgets/shared/glass_health_card.dart';
-import 'activity_ring_widget.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/services/uhi_v2/unified_health_index_engine.dart';
+import 'package:lifeos/features/health/domain/services/uhi_v2/explanation_builder.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
+import 'package:lifeos/features/health/presentation/widgets/activity_ring_widget.dart';
 
 /// v2 Health Index widget based on UnifiedHealthIndexEngine.
 class HealthIndexWidget extends ConsumerWidget {
@@ -35,8 +35,7 @@ class HealthIndexWidget extends ConsumerWidget {
               children: [
                 CircularProgressIndicator(color: Colors.cyanAccent),
                 SizedBox(height: 8),
-                Text('UHI Loading...',
-                    style: TextStyle(color: Colors.white54)),
+                Text('UHI Loading...', style: TextStyle(color: Colors.white54)),
               ],
             ),
           ),
@@ -55,9 +54,8 @@ class HealthIndexWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildContent(
-      BuildContext context, WidgetRef ref, UHIv2Result result, HealthGoalProfile profile) {
-
+  Widget _buildContent(BuildContext context, WidgetRef ref, UHIv2Result result,
+      HealthGoalProfile profile) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -210,7 +208,9 @@ class _ScoreBanner extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            result.totalScore.isFinite ? result.totalScore.toStringAsFixed(0) : '—',
+            result.totalScore.isFinite
+                ? result.totalScore.toStringAsFixed(0)
+                : '—',
             style: TextStyle(
               color: color,
               fontSize: 32,
@@ -235,8 +235,7 @@ class _ScoreBanner extends StatelessWidget {
                           fontSize: 10),
                     ),
                     const SizedBox(width: 6),
-                    _ConfidenceIndicator(
-                        confidence: result.totalConfidence),
+                    _ConfidenceIndicator(confidence: result.totalConfidence),
                   ],
                 ),
                 if (summaryLine.isNotEmpty)
@@ -344,7 +343,8 @@ class _ModChip extends StatelessWidget {
           const SizedBox(width: 3),
           Text(
             '$label ${isNeg ? "" : "+"}${value.toStringAsFixed(1)}',
-            style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w600),
+            style: TextStyle(
+                color: color, fontSize: 9, fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -365,8 +365,7 @@ class _ProfileDropdown extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.cyanAccent.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border:
-            Border.all(color: Colors.cyanAccent.withValues(alpha: 0.2)),
+        border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.2)),
       ),
       child: DropdownButton<HealthGoalProfile>(
         value: current,
@@ -472,11 +471,11 @@ class _LegendRow extends StatelessWidget {
             _ConfidenceIndicator(confidence: confidence ?? 0),
           const SizedBox(width: 4),
           Text(
-            isExcluded ? '—' : (score.isFinite ? score.toStringAsFixed(0) : '?'),
+            isExcluded
+                ? '—'
+                : (score.isFinite ? score.toStringAsFixed(0) : '?'),
             style: TextStyle(
-                color: dimColor,
-                fontSize: 12,
-                fontWeight: FontWeight.w600),
+                color: dimColor, fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -519,8 +518,7 @@ class _ExplainSectionState extends State<_ExplainSection> {
                 Text(
                   _expanded ? 'Hide Details' : 'How Calculated?',
                   style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.6),
-                      fontSize: 12),
+                      color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
                 ),
               ],
             ),
@@ -649,8 +647,8 @@ class _ExplainSectionState extends State<_ExplainSection> {
                           fontSize: 11,
                           fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
-                  ...widget.result.explanation.actionSuggestions.map(
-                      (a) => Padding(
+                  ...widget.result.explanation.actionSuggestions
+                      .map((a) => Padding(
                             padding: const EdgeInsets.only(top: 2),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -695,7 +693,8 @@ class _ConfidenceBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text('$pct%',
-          style: TextStyle(color: color, fontSize: 8, fontWeight: FontWeight.w600)),
+          style: TextStyle(
+              color: color, fontSize: 8, fontWeight: FontWeight.w600)),
     );
   }
 }
@@ -727,8 +726,7 @@ class _DataQualityCard extends StatelessWidget {
               Text(
                 '${quality.activeDimensions}/${quality.totalDimensions} dimensions',
                 style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.35),
-                    fontSize: 9),
+                    color: Colors.white.withValues(alpha: 0.35), fontSize: 9),
               ),
             ],
           ),
@@ -759,8 +757,7 @@ class _DataQualityCard extends StatelessWidget {
             ...quality.missingComponents.entries.map((e) => Text(
                   '${e.key.name}: ${e.value}',
                   style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.25),
-                      fontSize: 8),
+                      color: Colors.white.withValues(alpha: 0.25), fontSize: 8),
                 )),
           ],
         ],

@@ -1,4 +1,4 @@
-import 'risk_trajectory_service.dart';
+import 'package:lifeos/features/health/domain/services/risk_trajectory_service.dart';
 
 /// Inflammation Watch — CRP Trend Monitoring.
 ///
@@ -36,7 +36,7 @@ class InflammationTrend {
     this.possibleCorrelations = const [],
     this.disclaimer =
         'CRP trends are for awareness only. Clinical interpretation '
-        'requires healthcare provider evaluation.',
+            'requires healthcare provider evaluation.',
   });
 }
 
@@ -70,8 +70,7 @@ class InflammationWatchService {
       );
     }
 
-    final sorted = [...crpReadings]
-      ..sort((a, b) => a.date.compareTo(b.date));
+    final sorted = [...crpReadings]..sort((a, b) => a.date.compareTo(b.date));
 
     final latest = sorted.last.valueMgL;
 
@@ -88,8 +87,7 @@ class InflammationWatchService {
     }
 
     // Spike detection: latest > 2x baseline OR latest > 3.0 mg/L when baseline < 1.5
-    final spikeDetected =
-        (baseline > 0 && latest > baseline * 2) ||
+    final spikeDetected = (baseline > 0 && latest > baseline * 2) ||
         (baseline < 1.5 && latest > 3.0);
 
     // Trend direction
@@ -111,8 +109,7 @@ class InflammationWatchService {
     // Interpretation
     String interpretation;
     if (spikeDetected) {
-      interpretation =
-          'CRP spike detected: ${latest.toStringAsFixed(1)} mg/L '
+      interpretation = 'CRP spike detected: ${latest.toStringAsFixed(1)} mg/L '
           '(baseline: ${baseline.toStringAsFixed(1)} mg/L). '
           'May indicate acute inflammation.';
     } else if (latest > 3.0) {
@@ -130,13 +127,12 @@ class InflammationWatchService {
     // Possible correlations
     final correlations = <String>[];
     if (spikeDetected && recentTrainingLoadSpike) {
-      correlations.add(
-          'Training load spike detected around same period — '
+      correlations.add('Training load spike detected around same period — '
           'may contribute to transient CRP elevation.');
     }
     if (spikeDetected && recentIllnessLogged) {
-      correlations.add(
-          'Recent illness logged — likely contributor to CRP elevation.');
+      correlations
+          .add('Recent illness logged — likely contributor to CRP elevation.');
     }
 
     return InflammationTrend(

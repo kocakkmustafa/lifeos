@@ -1,21 +1,19 @@
-import 'dart:io';
+// ignore_for_file: experimental_member_use
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as p;
-import 'package:sqlite3/sqlite3.dart';
-import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 
-import '../../core/database/encryption_key_manager.dart';
-import '../../core/database/encrypted_db_migrator.dart';
+import 'package:lifeos/core/database/db_factory.dart';
+import 'package:lifeos/core/database/db_instance_guard.dart';
 
-import 'tables/core_tables.dart';
-import 'tables/health_tables.dart';
-import 'tables/education_tables.dart';
-import 'tables/finance_tables.dart';
-import 'tables/life_tables.dart';
-import 'tables/cross_module_tables.dart';
+import 'package:lifeos/data/database/tables/core_tables.dart';
+import 'package:lifeos/data/database/tables/health_tables.dart';
+import 'package:lifeos/data/database/tables/education_tables.dart';
+import 'package:lifeos/data/database/tables/finance_tables.dart';
+import 'package:lifeos/data/database/tables/life_tables.dart';
+import 'package:lifeos/data/database/tables/cross_module_tables.dart';
+import 'package:lifeos/data/database/tables/today_tables.dart';
+import 'package:lifeos/data/database/tables/summary_tables.dart';
+import 'package:lifeos/data/database/tables/alignment_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -45,23 +43,40 @@ part 'app_database.g.dart';
   Routines,
   RoutineLogs,
   DailyEntries,
+  LegacyWeeklySummaries,
+  LegacyMonthlySummaries,
+  DailyStatus,
+  OnboardingStates,
+  TodayCardConfigs,
   WeeklySummaries,
   MonthlySummaries,
-  DailyStatus,
+  AlignmentDays,
 ])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  /// Production constructor — uses the centralized [createAppDatabase] factory.
+  AppDatabase() : super(createAppDatabase());
 
-  /// For testing only.
+  /// For testing only — bypasses encryption and instance guard.
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 11;
+
+  @override
+  Future<void> close() {
+    DbInstanceGuard.onClose();
+    return super.close();
+  }
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
+          // Manual indexes for performance
+          await customStatement(
+              'CREATE INDEX IF NOT EXISTS routine_logs_routine_date_idx ON routine_logs (routine_id, date)');
+          await customStatement(
+              'CREATE INDEX IF NOT EXISTS today_card_configs_pos_idx ON today_card_configs (position)');
         },
         onUpgrade: (m, from, to) async {
           // v1 → v2: Finance schema expansion
@@ -69,9 +84,12 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(financeProfiles, financeProfiles.incomeType);
             await m.addColumn(financeProfiles, financeProfiles.payFrequency);
             await m.addColumn(financeProfiles, financeProfiles.currency);
-            await m.addColumn(financeProfiles, financeProfiles.investmentHorizon);
-            await m.addColumn(financeProfiles, financeProfiles.targetSavingsRatePercent);
-            await m.addColumn(financeProfiles, financeProfiles.emergencyFundMonths);
+            await m.addColumn(
+                financeProfiles, financeProfiles.investmentHorizon);
+            await m.addColumn(
+                financeProfiles, financeProfiles.targetSavingsRatePercent);
+            await m.addColumn(
+                financeProfiles, financeProfiles.emergencyFundMonths);
             await m.addColumn(assets, assets.currentValueOverride);
             await m.addColumn(financeTransactions, financeTransactions.note);
           }
@@ -98,6 +116,150 @@ class AppDatabase extends _$AppDatabase {
           // v4 → v5: FK enforcement (schema unchanged — constraints are
           //           only enforced on new DBs; existing data validated
           //           via PRAGMA foreign_key_check below).
+          // v5 → v6: Onboarding state table
+          if (from < 6) {
+            await m.createTable(onboardingStates);
+          }
+          // v6 → v7: Today card config table
+          if (from < 7) {
+            await m.createTable(todayCardConfigs);
+          }
+          // v7 → v8: Summary Finalization
+          if (from < 8) {
+            await m.createTable(weeklySummaries);
+            await m.createTable(monthlySummaries);
+          }
+          // v8 → v9: AlignmentDays table
+          if (from < 9) {
+            await m.createTable(alignmentDays);
+          }
+          // v9 → v10: Performance indexes
+          if (from < 10) {
+            await customStatement(
+                'CREATE INDEX IF NOT EXISTS routine_logs_routine_date_idx ON routine_logs (routine_id, date)');
+            await customStatement(
+                'CREATE INDEX IF NOT EXISTS today_card_configs_pos_idx ON today_card_configs (position)');
+          }
+
+          // v10 → v11: Sync readiness (UUIDs + Timestamps + Soft Delete)
+          if (from < 11) {
+            // A. Add new columns to existing tables
+            // Safe column injection checking system pragmas
+            Future<void> safeAddColumn(dynamic table, GeneratedColumn col) async {
+              try {
+                // Ignore missing TableInfo types since drift wraps this safely natively
+                await m.addColumn(table, col);
+              } catch (e) {
+                if (!e.toString().contains('duplicate column name')) {
+                  rethrow;
+                }
+              }
+            }
+
+            await safeAddColumn(userProfiles, userProfiles.updatedAt);
+            await safeAddColumn(userProfiles, userProfiles.deletedAt);
+
+            await safeAddColumn(healthProfiles, healthProfiles.createdAt);
+            await safeAddColumn(healthProfiles, healthProfiles.updatedAt);
+            await safeAddColumn(healthProfiles, healthProfiles.deletedAt);
+
+            await safeAddColumn(workoutPrograms, workoutPrograms.createdAt);
+            await safeAddColumn(workoutPrograms, workoutPrograms.updatedAt);
+            await safeAddColumn(workoutPrograms, workoutPrograms.deletedAt);
+
+            await safeAddColumn(workoutExercises, workoutExercises.createdAt);
+            await safeAddColumn(workoutExercises, workoutExercises.updatedAt);
+            await safeAddColumn(workoutExercises, workoutExercises.deletedAt);
+
+            await safeAddColumn(dietTargets, dietTargets.createdAt);
+            await safeAddColumn(dietTargets, dietTargets.updatedAt);
+            await safeAddColumn(dietTargets, dietTargets.deletedAt);
+
+            await safeAddColumn(hydrationTargets, hydrationTargets.createdAt);
+            await safeAddColumn(hydrationTargets, hydrationTargets.updatedAt);
+            await safeAddColumn(hydrationTargets, hydrationTargets.deletedAt);
+
+            await safeAddColumn(sleepTargets, sleepTargets.createdAt);
+            await safeAddColumn(sleepTargets, sleepTargets.updatedAt);
+            await safeAddColumn(sleepTargets, sleepTargets.deletedAt);
+
+            await safeAddColumn(supplementLists, supplementLists.createdAt);
+            await safeAddColumn(supplementLists, supplementLists.updatedAt);
+            await safeAddColumn(supplementLists, supplementLists.deletedAt);
+
+            await safeAddColumn(educationProfiles, educationProfiles.createdAt);
+            await safeAddColumn(educationProfiles, educationProfiles.updatedAt);
+            await safeAddColumn(educationProfiles, educationProfiles.deletedAt);
+
+            await safeAddColumn(courses, courses.createdAt);
+            await safeAddColumn(courses, courses.updatedAt);
+            await safeAddColumn(courses, courses.deletedAt);
+
+            await safeAddColumn(studyPrograms, studyPrograms.createdAt);
+            await safeAddColumn(studyPrograms, studyPrograms.updatedAt);
+            await safeAddColumn(studyPrograms, studyPrograms.deletedAt);
+
+            await safeAddColumn(studyDailyLogs, studyDailyLogs.createdAt);
+            await safeAddColumn(studyDailyLogs, studyDailyLogs.updatedAt);
+            await safeAddColumn(studyDailyLogs, studyDailyLogs.deletedAt);
+
+            await safeAddColumn(financeProfiles, financeProfiles.createdAt);
+            await safeAddColumn(financeProfiles, financeProfiles.updatedAt);
+            await safeAddColumn(financeProfiles, financeProfiles.deletedAt);
+
+            await safeAddColumn(assets, assets.createdAt);
+            await safeAddColumn(assets, assets.updatedAt);
+            await safeAddColumn(assets, assets.deletedAt);
+
+            await safeAddColumn(financeTransactions, financeTransactions.createdAt);
+            await safeAddColumn(financeTransactions, financeTransactions.updatedAt);
+            await safeAddColumn(financeTransactions, financeTransactions.deletedAt);
+
+            await safeAddColumn(lifeProfiles, lifeProfiles.createdAt);
+            await safeAddColumn(lifeProfiles, lifeProfiles.updatedAt);
+            await safeAddColumn(lifeProfiles, lifeProfiles.deletedAt);
+
+            await safeAddColumn(longTermGoals, longTermGoals.createdAt);
+            await safeAddColumn(longTermGoals, longTermGoals.updatedAt);
+            await safeAddColumn(longTermGoals, longTermGoals.deletedAt);
+
+            await safeAddColumn(goalProgressLogs, goalProgressLogs.createdAt);
+            await safeAddColumn(goalProgressLogs, goalProgressLogs.updatedAt);
+            await safeAddColumn(goalProgressLogs, goalProgressLogs.deletedAt);
+
+            await safeAddColumn(routines, routines.createdAt);
+            await safeAddColumn(routines, routines.updatedAt);
+            await safeAddColumn(routines, routines.deletedAt);
+
+            await safeAddColumn(routineLogs, routineLogs.createdAt);
+            await safeAddColumn(routineLogs, routineLogs.updatedAt);
+            await safeAddColumn(routineLogs, routineLogs.deletedAt);
+
+            await safeAddColumn(todayCardConfigs, todayCardConfigs.deletedAt);
+            await safeAddColumn(weeklySummaries, weeklySummaries.deletedAt);
+            await safeAddColumn(monthlySummaries, monthlySummaries.deletedAt);
+            await safeAddColumn(alignmentDays, alignmentDays.deletedAt);
+
+            // B. Recreate tables that changed Primary Keys
+            // We use recreateTable and provide a way to map values if needed.
+            // For id backfill, we'll use customStatement to populate with hex(randomblob(16))
+            // but Drift doesn't have a built-in 'backfill' arg in recreateTable.
+            // Simplified: Add column first, backfill via SQL, then recreate.
+            
+            // Unrolled for Drift TableInfo macro typing
+            Future<void> upgradeTableWithId(dynamic table) async {
+              await m.addColumn(table, table.id);
+              await customStatement(
+                  "UPDATE ${table.actualTableName} SET id = lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || substr('89ab', 1 + (abs(random()) % 4), 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6))) WHERE id IS NULL");
+              await m.alterTable(TableMigration(table));
+            }
+
+            await upgradeTableWithId(healthDailyLogs);
+            await upgradeTableWithId(portfolioSnapshots);
+            await upgradeTableWithId(dailyAlignmentLogs);
+            await upgradeTableWithId(dailyEntries);
+            await upgradeTableWithId(dailyStatus);
+          }
         },
         beforeOpen: (details) async {
           // Enable foreign key enforcement on every connection.
@@ -116,54 +278,3 @@ class AppDatabase extends _$AppDatabase {
         },
       );
 }
-
-LazyDatabase _openConnection() {
-  return LazyDatabase(() async {
-    final dbFolder = await getApplicationDocumentsDirectory();
-    final plaintextFile = File(p.join(dbFolder.path, 'lifeos_drift.sqlite'));
-    final encryptedFile = File(p.join(dbFolder.path, 'lifeos_encrypted.sqlite'));
-
-    if (Platform.isAndroid) {
-      await applyWorkaroundToOpenSqlCipherOnOldAndroidVersions();
-    }
-
-    // 1. Get or generate encryption key
-    final key = await EncryptionKeyManager.getOrGenerateKey();
-
-    // 2. Perform migration if needed
-    final migrator = EncryptedDbMigrator(
-      plaintextFile: plaintextFile,
-      encryptedFile: encryptedFile,
-      encryptionKey: key,
-    );
-    await migrator.migrateIfNeeded();
-
-    // 3. Open the encrypted database
-    final cachebase = (await getTemporaryDirectory()).path;
-    sqlite3.tempDirectory = cachebase;
-
-    return NativeDatabase.createInBackground(
-      encryptedFile,
-      setup: (db) {
-        // Apply encryption key
-        db.execute("PRAGMA key = '$key'");
-
-        // Verify encryption in debug mode
-        if (kDebugMode) {
-          final result = db.select('PRAGMA cipher_version');
-          if (result.isNotEmpty && result.first.isNotEmpty) {
-            debugPrint('[DB] SQLCipher active: ${result.first[0]}');
-          } else {
-            debugPrint('[DB] WARNING: SQLCipher NOT active or not using encryption!');
-          }
-        }
-
-        // Enable WAL mode for better concurrent read/write performance.
-        db.execute('PRAGMA journal_mode = WAL');
-        // Enable FK enforcement at the SQLite connection level.
-        db.execute('PRAGMA foreign_keys = ON');
-      },
-    );
-  });
-}
-

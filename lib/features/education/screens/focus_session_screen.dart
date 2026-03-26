@@ -1,13 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/education/models/education_models.dart';
 import 'package:lifeos/features/education/providers/education_provider.dart';
 
 class FocusSessionScreen extends ConsumerStatefulWidget {
   final EducationCourse? course; // Optional: context for the session
-  final EducationTask? task;     // Optional: specific task
+  final EducationTask? task; // Optional: specific task
 
   const FocusSessionScreen({
     super.key,
@@ -62,17 +61,17 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
   void _completeSession() {
     setState(() => _isRunning = false);
     _elapsedMinutes = (_defaultDurationMinutes * 60 - _remainingSeconds) ~/ 60;
-    
+
     // Log the session
     // If no specific course, we might log to a "General" bucket or require selection.
     // For now, if course is null, we'll use a placeholder or skip logging linked to course.
     if (widget.course != null || widget.task != null) {
-       ref.read(educationProvider.notifier).logFocusSession(
-         courseId: widget.course?.id,
-         taskId: widget.task?.id,
-         minutes: _elapsedMinutes, 
-         focusScore: 8 // Mock focus score
-       );
+      ref.read(educationProvider.notifier).logFocusSession(
+          courseId: widget.course?.id,
+          taskId: widget.task?.id,
+          minutes: _elapsedMinutes,
+          focusScore: 8 // Mock focus score
+          );
     }
 
     // Show Summary
@@ -86,7 +85,9 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
           children: [
             Text("You focused for $_elapsedMinutes minutes."),
             const SizedBox(height: 16),
-            const Text("Productivity Score: 8/10", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green)),
+            const Text("Productivity Score: 8/10",
+                style: TextStyle(
+                    fontWeight: FontWeight.bold, color: Colors.green)),
           ],
         ),
         actions: [
@@ -108,9 +109,12 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text("Give up?"),
-        content: const Text("You haven't finished the session yet. Progress will be lost."),
+        content: const Text(
+            "You haven't finished the session yet. Progress will be lost."),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Resume")),
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Resume")),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
@@ -146,12 +150,13 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
               padding: const EdgeInsets.all(24.0),
               child: Text(
                 "FOCUS MODE",
-                style: TextStyle(color: Colors.white.withOpacity(0.5), letterSpacing: 4),
+                style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.5), letterSpacing: 4),
               ),
             ),
-            
+
             const Spacer(),
-            
+
             // Timer Circle
             Stack(
               alignment: Alignment.center,
@@ -163,14 +168,15 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                     value: progress,
                     strokeWidth: 12,
                     backgroundColor: Colors.white10,
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.indigoAccent),
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                        Colors.indigoAccent),
                     strokeCap: StrokeCap.round,
                   ),
                 ),
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                     Text(
+                    Text(
                       _formatTime(_remainingSeconds),
                       style: const TextStyle(
                         color: Colors.white,
@@ -181,14 +187,16 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                     ),
                     const SizedBox(height: 16),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
                         color: Colors.white10,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         title,
-                        style: const TextStyle(color: Colors.white, fontSize: 16),
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 16),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -196,16 +204,17 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                 ),
               ],
             ),
-            
+
             const Spacer(),
-            
+
             // Controls
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
                   onPressed: _stopSession,
-                  icon: const Icon(Icons.stop_circle_outlined, size: 48, color: Colors.redAccent),
+                  icon: const Icon(Icons.stop_circle_outlined,
+                      size: 48, color: Colors.redAccent),
                 ),
                 const SizedBox(width: 48),
                 GestureDetector(
@@ -217,7 +226,9 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                       color: Colors.white,
                       shape: BoxShape.circle,
                       boxShadow: [
-                        BoxShadow(color: Colors.white.withOpacity(0.2), blurRadius: 16),
+                        BoxShadow(
+                            color: Colors.white.withValues(alpha: 0.2),
+                            blurRadius: 16),
                       ],
                     ),
                     child: Icon(

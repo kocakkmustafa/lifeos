@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import '../../domain/entities/questionnaire.dart';
-import '../../providers/health_providers_v2.dart';
-import '../widgets/shared/glass_health_card.dart';
+import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// PSS-10 Questionnaire screen.
 ///
@@ -83,9 +83,7 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                 Text(
                   '$_total / 40',
                   style: TextStyle(
-                      color: color,
-                      fontSize: 48,
-                      fontWeight: FontWeight.w800),
+                      color: color, fontSize: 48, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 8),
                 Text(interpretation,
@@ -150,8 +148,7 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
         LinearProgressIndicator(
           value: _responses.where((r) => r != null).length / 10,
           backgroundColor: Colors.white10,
-          valueColor:
-              const AlwaysStoppedAnimation<Color>(Colors.purpleAccent),
+          valueColor: const AlwaysStoppedAnimation<Color>(Colors.purpleAccent),
         ),
         Expanded(
           child: SingleChildScrollView(
@@ -170,8 +167,7 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                 Text(
                   'For each question, select how often you have felt or thought a certain way during the last month.',
                   style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.4),
-                      fontSize: 12),
+                      color: Colors.white.withValues(alpha: 0.4), fontSize: 12),
                 ),
                 const SizedBox(height: 16),
                 ...List.generate(10, (index) {
@@ -208,8 +204,7 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                               child: Text(
                                 PSS10Questions.items[index],
                                 style: TextStyle(
-                                    color:
-                                        Colors.white.withValues(alpha: 0.8),
+                                    color: Colors.white.withValues(alpha: 0.8),
                                     fontSize: 13),
                               ),
                             ),
@@ -229,12 +224,11 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                         const SizedBox(height: 10),
                         Wrap(
                           spacing: 6,
-                          children:
-                              List.generate(5, (optIdx) {
+                          children: List.generate(5, (optIdx) {
                             final selected = _responses[index] == optIdx;
                             return GestureDetector(
-                              onTap: () => setState(
-                                  () => _responses[index] = optIdx),
+                              onTap: () =>
+                                  setState(() => _responses[index] = optIdx),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 6),
@@ -242,15 +236,13 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                                   color: selected
                                       ? Colors.purpleAccent
                                           .withValues(alpha: 0.25)
-                                      : Colors.white
-                                          .withValues(alpha: 0.04),
+                                      : Colors.white.withValues(alpha: 0.04),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: selected
                                         ? Colors.purpleAccent
                                             .withValues(alpha: 0.4)
-                                        : Colors.white
-                                            .withValues(alpha: 0.08),
+                                        : Colors.white.withValues(alpha: 0.08),
                                   ),
                                 ),
                                 child: Text(
@@ -258,8 +250,7 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                                   style: TextStyle(
                                     color: selected
                                         ? Colors.purpleAccent
-                                        : Colors.white
-                                            .withValues(alpha: 0.6),
+                                        : Colors.white.withValues(alpha: 0.6),
                                     fontSize: 11,
                                     fontWeight: selected
                                         ? FontWeight.w600

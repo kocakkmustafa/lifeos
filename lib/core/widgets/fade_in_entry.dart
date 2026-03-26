@@ -18,7 +18,8 @@ class FadeInEntry extends StatefulWidget {
   State<FadeInEntry> createState() => _FadeInEntryState();
 }
 
-class _FadeInEntryState extends State<FadeInEntry> with SingleTickerProviderStateMixin {
+class _FadeInEntryState extends State<FadeInEntry>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _opacity;
   late Animation<Offset> _translate;

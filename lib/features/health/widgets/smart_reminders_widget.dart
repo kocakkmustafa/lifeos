@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/health_engine_provider.dart';
+import 'package:lifeos/features/health/providers/health_engine_provider.dart';
 
 class SmartRemindersWidget extends ConsumerWidget {
   const SmartRemindersWidget({super.key});
@@ -26,7 +26,7 @@ class SmartRemindersWidget extends ConsumerWidget {
 
         // 2. Sleep Check
         if (score.sleepScore < 60) {
-           suggestions.add(_Suggestion(
+          suggestions.add(_Suggestion(
             icon: Icons.nightlight_round,
             title: 'Prioritize Sleep',
             subtitle: 'Aim for 8 hours tonight.',
@@ -35,8 +35,9 @@ class SmartRemindersWidget extends ConsumerWidget {
         }
 
         // 3. Stress Check
-        if (score.stressScore < 60) { // Remember stress score 0-100 where higher is better (lower stress)
-           suggestions.add(_Suggestion(
+        if (score.stressScore < 60) {
+          // Remember stress score 0-100 where higher is better (lower stress)
+          suggestions.add(_Suggestion(
             icon: Icons.self_improvement,
             title: 'Mindfulness Break',
             subtitle: 'High stress detected. Try breathing.',
@@ -59,10 +60,12 @@ class SmartRemindersWidget extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
               child: Text(
                 'Smart Reminders',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold, color: Colors.white),
               ),
             ),
             SizedBox(
@@ -90,9 +93,9 @@ class SmartRemindersWidget extends ConsumerWidget {
       margin: const EdgeInsets.only(right: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: item.color.withOpacity(0.1),
+        color: item.color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: item.color.withOpacity(0.2)),
+        border: Border.all(color: item.color.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,18 +103,20 @@ class SmartRemindersWidget extends ConsumerWidget {
         children: [
           CircleAvatar(
             radius: 18,
-            backgroundColor: item.color.withOpacity(0.2),
+            backgroundColor: item.color.withValues(alpha: 0.2),
             child: Icon(item.icon, color: item.color, size: 20),
           ),
           const Spacer(),
           Text(
             item.title,
-            style: TextStyle(fontWeight: FontWeight.bold, color: item.color.withOpacity(0.8)),
+            style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: item.color.withValues(alpha: 0.9)),
           ),
           const SizedBox(height: 4),
           Text(
             item.subtitle,
-            style: const TextStyle(fontSize: 10, color: Colors.grey),
+            style: const TextStyle(fontSize: 10, color: Colors.white70),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -127,5 +132,9 @@ class _Suggestion {
   final String subtitle;
   final Color color;
 
-  _Suggestion({required this.icon, required this.title, required this.subtitle, required this.color});
+  _Suggestion(
+      {required this.icon,
+      required this.title,
+      required this.subtitle,
+      required this.color});
 }

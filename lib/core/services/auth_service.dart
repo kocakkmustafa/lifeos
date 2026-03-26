@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../config/runtime_flags.dart';
-import '../storage/hive_service.dart';
+import 'package:lifeos/core/config/runtime_flags.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 class AuthUser {
   final String id;

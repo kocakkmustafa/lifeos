@@ -10,7 +10,7 @@ class RoutineBlock {
   final String trackerId;
   final String title;
   final String startTime; // "HH:mm"
-  final String endTime;   // "HH:mm"
+  final String endTime; // "HH:mm"
   final RoutineBlockType blockType;
 
   const RoutineBlock({
@@ -50,8 +50,7 @@ class WeeklyRoutineTemplate {
     this.days = const {},
   });
 
-  List<RoutineBlock> blocksForDay(int weekday) =>
-      days[weekday] ?? const [];
+  List<RoutineBlock> blocksForDay(int weekday) => days[weekday] ?? const [];
 
   WeeklyRoutineTemplate copyWith({
     String? name,

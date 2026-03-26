@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 
 class BasicFinancialMetricsWidget extends StatelessWidget {
@@ -17,38 +18,65 @@ class BasicFinancialMetricsWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFF1A1D24).withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Basic Financial Metrics', // Modified title to be less aggressive
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Basic Financial Metrics', // Modified title to be less aggressive
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _MetricItem(
+                        label: 'Savings Rate',
+                        value: '${savingsRate.toStringAsFixed(1)}%',
+                        icon: Icons.savings_outlined,
+                        color: Colors.blue),
+                    _MetricItem(
+                        label: 'Liquidity',
+                        value: '${liquidityMonths.toStringAsFixed(1)} Mo',
+                        icon: Icons.water_drop_outlined,
+                        color: Colors.cyan),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const Divider(height: 1, color: Colors.white12),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _MetricItem(
+                        label: 'Debt/Asset',
+                        value: '${(debtAssetRatio * 100).toStringAsFixed(1)}%',
+                        icon: Icons.account_balance_wallet_outlined,
+                        color: Colors.orange),
+                    _MetricItem(
+                        label: 'Risk Level',
+                        value: _getRiskLabel(riskScore),
+                        icon: Icons.speed,
+                        color: _getRiskColor(riskScore)),
+                  ],
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _MetricItem(label: 'Savings Rate', value: '${savingsRate.toStringAsFixed(1)}%', icon: Icons.savings_outlined, color: Colors.blue),
-              _MetricItem(label: 'Liquidity', value: '${liquidityMonths.toStringAsFixed(1)} Mo', icon: Icons.water_drop_outlined, color: Colors.cyan),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Divider(height: 1),
-          const SizedBox(height: 16),
-          Row(
-             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _MetricItem(label: 'Debt/Asset', value: (debtAssetRatio * 100).toStringAsFixed(1) + '%', icon: Icons.account_balance_wallet_outlined, color: Colors.orange),
-              _MetricItem(label: 'Risk Level', value: _getRiskLabel(riskScore), icon: Icons.speed, color: _getRiskColor(riskScore)),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -72,7 +100,11 @@ class _MetricItem extends StatelessWidget {
   final IconData icon;
   final Color color;
 
-  const _MetricItem({required this.label, required this.value, required this.icon, required this.color});
+  const _MetricItem(
+      {required this.label,
+      required this.value,
+      required this.icon,
+      required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -81,15 +113,22 @@ class _MetricItem extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8)),
             child: Icon(icon, color: color, size: 20),
           ),
           const SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
-              Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+              Text(label,
+                  style: const TextStyle(fontSize: 12, color: Colors.white70)),
+              Text(value,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: Colors.white)),
             ],
           ),
         ],

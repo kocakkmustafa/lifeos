@@ -1,14 +1,16 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../providers/health_onboarding_provider.dart';
+import 'package:lifeos/features/onboarding/presentation/providers/health_onboarding_provider.dart';
 
 class HealthOnboardingFlow extends ConsumerStatefulWidget {
   const HealthOnboardingFlow({super.key});
 
   @override
-  ConsumerState<HealthOnboardingFlow> createState() => _HealthOnboardingFlowState();
+  ConsumerState<HealthOnboardingFlow> createState() =>
+      _HealthOnboardingFlowState();
 }
 
 class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
@@ -41,11 +43,13 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   }
 
   void _nextPage() {
-    _pageController.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+    _pageController.nextPage(
+        duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
   }
 
   void _prevPage() {
-    _pageController.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+    _pageController.previousPage(
+        duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
   }
 
   @override
@@ -70,7 +74,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
           _buildStep3Goal(notifier, state.goalType),
           _buildStep4Activity(notifier),
           _buildStep5DietPref(notifier, state.dietPreference),
-          _buildStep6WorkoutConfig(notifier, state.splitType, state.weeklyFrequency),
+          _buildStep6WorkoutConfig(
+              notifier, state.splitType, state.weeklyFrequency),
           _buildStep7ExerciseBuilder(notifier),
           _buildStep8Cardio(notifier),
           _buildStep9Hydration(notifier, state.hydrationMlPerDay),
@@ -92,10 +97,12 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
         final h = double.tryParse(_heightCtrl.text);
         final w = double.tryParse(_weightCtrl.text);
         if (age != null && h != null && w != null) {
-          notifier.setBasicInfo(age: age, isMale: _isMale, heightCm: h, weightKg: w);
+          notifier.setBasicInfo(
+              age: age, isMale: _isMale, heightCm: h, weightKg: w);
           _nextPage();
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please fill all fields')));
+          ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Please fill all fields')));
         }
       },
       child: Column(
@@ -120,9 +127,18 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
               ),
             ],
           ),
-          TextField(controller: _ageCtrl, decoration: const InputDecoration(labelText: 'Age'), keyboardType: TextInputType.number),
-          TextField(controller: _heightCtrl, decoration: const InputDecoration(labelText: 'Height (cm)'), keyboardType: TextInputType.number),
-          TextField(controller: _weightCtrl, decoration: const InputDecoration(labelText: 'Weight (kg)'), keyboardType: TextInputType.number),
+          TextField(
+              controller: _ageCtrl,
+              decoration: const InputDecoration(labelText: 'Age'),
+              keyboardType: TextInputType.number),
+          TextField(
+              controller: _heightCtrl,
+              decoration: const InputDecoration(labelText: 'Height (cm)'),
+              keyboardType: TextInputType.number),
+          TextField(
+              controller: _weightCtrl,
+              decoration: const InputDecoration(labelText: 'Weight (kg)'),
+              keyboardType: TextInputType.number),
         ],
       ),
     );
@@ -144,7 +160,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   }
 
   // ── 3. Goal ──────────────────────────────────────────────────────────────
-  Widget _buildStep3Goal(HealthOnboardingNotifier notifier, String? currentGoal) {
+  Widget _buildStep3Goal(
+      HealthOnboardingNotifier notifier, String? currentGoal) {
     final goals = ['Cut', 'Bulk', 'Maintain', 'Recomposition'];
     return _WizardPage(
       title: 'Primary Goal',
@@ -180,10 +197,26 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
       },
       child: Column(
         children: [
-          RadioListTile<double>(title: const Text('Sedentary (1.2)'), value: 1.2, groupValue: _activityFactor, onChanged: (v) => setState(() => _activityFactor = v!)),
-          RadioListTile<double>(title: const Text('Light (1.375)'), value: 1.375, groupValue: _activityFactor, onChanged: (v) => setState(() => _activityFactor = v!)),
-          RadioListTile<double>(title: const Text('Moderate (1.55)'), value: 1.55, groupValue: _activityFactor, onChanged: (v) => setState(() => _activityFactor = v!)),
-          RadioListTile<double>(title: const Text('Active (1.725)'), value: 1.725, groupValue: _activityFactor, onChanged: (v) => setState(() => _activityFactor = v!)),
+          RadioListTile<double>(
+              title: const Text('Sedentary (1.2)'),
+              value: 1.2,
+              groupValue: _activityFactor,
+              onChanged: (v) => setState(() => _activityFactor = v!)),
+          RadioListTile<double>(
+              title: const Text('Light (1.375)'),
+              value: 1.375,
+              groupValue: _activityFactor,
+              onChanged: (v) => setState(() => _activityFactor = v!)),
+          RadioListTile<double>(
+              title: const Text('Moderate (1.55)'),
+              value: 1.55,
+              groupValue: _activityFactor,
+              onChanged: (v) => setState(() => _activityFactor = v!)),
+          RadioListTile<double>(
+              title: const Text('Active (1.725)'),
+              value: 1.725,
+              groupValue: _activityFactor,
+              onChanged: (v) => setState(() => _activityFactor = v!)),
         ],
       ),
     );
@@ -198,29 +231,34 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
       onBack: _prevPage,
       onNext: pref == null ? null : _nextPage,
       child: Column(
-        children: prefs.map((p) => RadioListTile<String>(
-          title: Text(p),
-          value: p.toLowerCase(),
-          groupValue: pref?.toLowerCase(),
-          onChanged: (v) {
-            if(v != null) notifier.setDietPreference(v);
-          },
-        )).toList(),
+        children: prefs
+            .map((p) => RadioListTile<String>(
+                  title: Text(p),
+                  value: p.toLowerCase(),
+                  groupValue: pref?.toLowerCase(),
+                  onChanged: (v) {
+                    if (v != null) notifier.setDietPreference(v);
+                  },
+                ))
+            .toList(),
       ),
     );
   }
 
   // ── 6. Workout Config ────────────────────────────────────────────────────
-  Widget _buildStep6WorkoutConfig(HealthOnboardingNotifier notifier, String? split, int? freq) {
+  Widget _buildStep6WorkoutConfig(
+      HealthOnboardingNotifier notifier, String? split, int? freq) {
     return _WizardPage(
       title: 'Workout Structure',
       description: 'Define your weekly training split.',
       onBack: _prevPage,
       onNext: () {
-        notifier.setWorkoutStructure(splitType: split ?? 'Push/Pull/Legs', weeklyFrequency: freq ?? 4);
+        notifier.setWorkoutStructure(
+            splitType: split ?? 'Push/Pull/Legs', weeklyFrequency: freq ?? 4);
         _nextPage();
       },
-      child: const Center(child: Text('Draft Split Config... Select Next for now.')),
+      child: const Center(
+          child: Text('Draft Split Config... Select Next for now.')),
     );
   }
 
@@ -234,12 +272,18 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
         // Skip for MVP, assume default list mapped
         notifier.setWorkoutExercises({
           'Day 1': [
-            {'muscleGroup': 'Chest', 'exerciseName': 'Bench Press', 'sets': 3, 'reps': '8-10'}
+            {
+              'muscleGroup': 'Chest',
+              'exerciseName': 'Bench Press',
+              'sets': 3,
+              'reps': '8-10'
+            }
           ]
         });
         _nextPage();
       },
-      child: const Center(child: Text('Build routine... Select Next to skip to Cardio')),
+      child: const Center(
+          child: Text('Build routine... Select Next to skip to Cardio')),
     );
   }
 
@@ -254,12 +298,16 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
         notifier.setCardio(val);
         _nextPage();
       },
-      child: TextField(controller: _cardioCtrl, decoration: const InputDecoration(labelText: 'Minutes / Week'), keyboardType: TextInputType.number),
+      child: TextField(
+          controller: _cardioCtrl,
+          decoration: const InputDecoration(labelText: 'Minutes / Week'),
+          keyboardType: TextInputType.number),
     );
   }
 
   // ── 9. Hydration ─────────────────────────────────────────────────────────
-  Widget _buildStep9Hydration(HealthOnboardingNotifier notifier, int? recommendedMl) {
+  Widget _buildStep9Hydration(
+      HealthOnboardingNotifier notifier, int? recommendedMl) {
     if (_hydrationCtrl.text.isEmpty && recommendedMl != null) {
       _hydrationCtrl.text = recommendedMl.toString();
     }
@@ -272,12 +320,17 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
         notifier.setHydration(val);
         _nextPage();
       },
-      child: TextField(controller: _hydrationCtrl, decoration: const InputDecoration(labelText: 'Ml / Day', suffixText: 'ml'), keyboardType: TextInputType.number),
+      child: TextField(
+          controller: _hydrationCtrl,
+          decoration:
+              const InputDecoration(labelText: 'Ml / Day', suffixText: 'ml'),
+          keyboardType: TextInputType.number),
     );
   }
 
   // ── 10. Sleep ────────────────────────────────────────────────────────────
-  Widget _buildStep10Sleep(HealthOnboardingNotifier notifier, double? recommendedHours) {
+  Widget _buildStep10Sleep(
+      HealthOnboardingNotifier notifier, double? recommendedHours) {
     if (_sleepCtrl.text.isEmpty && recommendedHours != null) {
       _sleepCtrl.text = recommendedHours.toString();
     }
@@ -290,32 +343,41 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
         notifier.setSleep(val);
         _nextPage();
       },
-      child: TextField(controller: _sleepCtrl, decoration: const InputDecoration(labelText: 'Hours', suffixText: 'hrs'), keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+      child: TextField(
+          controller: _sleepCtrl,
+          decoration:
+              const InputDecoration(labelText: 'Hours', suffixText: 'hrs'),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true)),
     );
   }
 
   // ── 11. Final Submit ─────────────────────────────────────────────────────
-  Widget _buildStep11FinalSubmit(HealthOnboardingState state, HealthOnboardingNotifier notifier) {
+  Widget _buildStep11FinalSubmit(
+      HealthOnboardingState state, HealthOnboardingNotifier notifier) {
     return _WizardPage(
       title: 'Review & Build Engine',
       description: 'Here are your calculated baselines.',
       onBack: _prevPage,
-      onNext: state.isSubmitting ? null : () async {
-        await notifier.submit();
-        if (mounted && state.error == null) {
-          context.go('/health'); // Navigate to health dashboard
-        }
-      },
+      onNext: state.isSubmitting
+          ? null
+          : () async {
+              await notifier.submit();
+              if (mounted && state.error == null) {
+                context.go('/health'); // Navigate to health dashboard
+              }
+            },
       nextLabel: state.isSubmitting ? 'Building...' : 'Complete Onboarding',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (state.error != null) Text(state.error!, style: const TextStyle(color: Colors.red)),
+          if (state.error != null)
+            Text(state.error!, style: const TextStyle(color: Colors.red)),
           Text('BMR: ${state.bmr?.toStringAsFixed(0)} kcal'),
           Text('TDEE: ${state.tdee?.toStringAsFixed(0)} kcal'),
           const Divider(),
           Text('Goal: ${state.goalType?.toUpperCase()}'),
-          Text('Target Calories: ${state.targetCalories?.toStringAsFixed(0)} kcal'),
+          Text(
+              'Target Calories: ${state.targetCalories?.toStringAsFixed(0)} kcal'),
           Text('Protein: ${state.targetProteinG}g'),
           Text('Fats: ${state.targetFatsG}g'),
           Text('Carbs: ${state.targetCarbsG}g'),
@@ -353,9 +415,17 @@ class _WizardPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
+          Text(title,
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineMedium
+                  ?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          Text(description, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.grey)),
+          Text(description,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(color: Colors.grey)),
           const SizedBox(height: 32),
           Expanded(child: SingleChildScrollView(child: child)),
           const SizedBox(height: 16),

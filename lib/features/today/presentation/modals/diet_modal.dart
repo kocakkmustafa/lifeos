@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/aggregators/daily_aggregator.dart';
-import '../../domain/models/daily_models.dart';
-import '../widgets/glass_bottom_sheet.dart';
+import 'package:lifeos/features/today/domain/aggregators/daily_aggregator.dart';
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_bottom_sheet.dart';
 
 class DietModal extends ConsumerWidget {
   const DietModal({super.key});
@@ -14,7 +14,8 @@ class DietModal extends ConsumerWidget {
     return GlassBottomSheet(
       child: summaryAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Text("Error: $err", style: const TextStyle(color: Colors.red)),
+        error: (err, _) =>
+            Text("Error: $err", style: const TextStyle(color: Colors.red)),
         data: (summary) {
           final health = summary.health;
           return Column(
@@ -28,9 +29,16 @@ class DietModal extends ConsumerWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text("Nutrition & Hydration", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                      const Text("Nutrition & Hydration",
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
-                      Text("${health.caloriesConsumed.effective(0)} / ${health.caloriesGoal} kcal", style: const TextStyle(color: Colors.white54, fontSize: 13)),
+                      Text(
+                          "${health.caloriesConsumed.effective(0)} / ${health.caloriesGoal} kcal",
+                          style: const TextStyle(
+                              color: Colors.white54, fontSize: 13)),
                     ],
                   ),
                   _buildCalorieRing(health.dietProgress),
@@ -46,10 +54,15 @@ class DietModal extends ConsumerWidget {
               const SizedBox(height: 16),
 
               // Meal Checklist
-              const Text("Meals", style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold)),
+              const Text("Meals",
+                  style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
-              
-              Flexible( // Use Flexible instead of Expanded to respect modal height
+
+              Flexible(
+                // Use Flexible instead of Expanded to respect modal height
                 child: ListView.separated(
                   shrinkWrap: true,
                   physics: const BouncingScrollPhysics(),
@@ -62,13 +75,18 @@ class DietModal extends ConsumerWidget {
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: meal.isCompleted ? Colors.greenAccent.withValues(alpha: 0.3) : Colors.transparent),
+                        border: Border.all(
+                            color: meal.isCompleted
+                                ? Colors.greenAccent.withValues(alpha: 0.3)
+                                : Colors.transparent),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             _getMealIcon(meal.name),
-                            color: meal.isCompleted ? Colors.greenAccent : Colors.white54,
+                            color: meal.isCompleted
+                                ? Colors.greenAccent
+                                : Colors.white54,
                             size: 20,
                           ),
                           const SizedBox(width: 12),
@@ -76,19 +94,30 @@ class DietModal extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(meal.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                                Text(meal.foods.join(", "), style: const TextStyle(color: Colors.white54, fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+                                Text(meal.name,
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold)),
+                                Text(meal.foods.join(", "),
+                                    style: const TextStyle(
+                                        color: Colors.white54, fontSize: 11),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis),
                               ],
                             ),
                           ),
-                          Text("${meal.calories} kcal", style: const TextStyle(color: Colors.white38, fontSize: 12)),
+                          Text("${meal.calories} kcal",
+                              style: const TextStyle(
+                                  color: Colors.white38, fontSize: 12)),
                           const SizedBox(width: 8),
                           Checkbox(
                             value: meal.isCompleted,
                             activeColor: Colors.greenAccent,
                             checkColor: Colors.black,
                             onChanged: (_) {
-                              ref.read(dailySummaryProvider.notifier).toggleMeal(meal.name);
+                              ref
+                                  .read(dailySummaryProvider.notifier)
+                                  .toggleMeal(meal.name);
                             },
                           ),
                         ],
@@ -106,10 +135,12 @@ class DietModal extends ConsumerWidget {
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.black,
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () => Navigator.pop(context),
-                  child: const Text("Done", style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text("Done",
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
               const SizedBox(height: 20),
@@ -127,13 +158,23 @@ class DietModal extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text("Hydration", style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold)),
-            Text("${health.waterIntakeMl.effective(0)} / ${health.waterGoalMl} ml", style: const TextStyle(color: Colors.blueAccent, fontSize: 13, fontWeight: FontWeight.bold)),
+            const Text("Hydration",
+                style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold)),
+            Text(
+                "${health.waterIntakeMl.effective(0)} / ${health.waterGoalMl} ml",
+                style: const TextStyle(
+                    color: Colors.blueAccent,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold)),
           ],
         ),
         const SizedBox(height: 12),
         LinearProgressIndicator(
-          value: (health.waterIntakeMl.effective(0) / health.waterGoalMl).clamp(0.0, 1.0),
+          value: (health.waterIntakeMl.effective(0) / health.waterGoalMl)
+              .clamp(0.0, 1.0),
           backgroundColor: Colors.white10,
           color: Colors.blueAccent,
           borderRadius: BorderRadius.circular(4),
@@ -145,7 +186,8 @@ class DietModal extends ConsumerWidget {
           children: [
             _buildQuickAddButton(ref, 250, Icons.local_drink),
             _buildQuickAddButton(ref, 500, Icons.water_drop),
-            _buildQuickAddButton(ref, 1000, Icons.local_cafe), // Maybe cafe is bad metaphor but fits size
+            _buildQuickAddButton(ref, 1000,
+                Icons.local_cafe), // Maybe cafe is bad metaphor but fits size
           ],
         ),
       ],
@@ -167,7 +209,11 @@ class DietModal extends ConsumerWidget {
           children: [
             Icon(icon, color: Colors.blueAccent, size: 20),
             const SizedBox(height: 4),
-            Text("+$amount ml", style: const TextStyle(color: Colors.blueAccent, fontSize: 11, fontWeight: FontWeight.bold)),
+            Text("+$amount ml",
+                style: const TextStyle(
+                    color: Colors.blueAccent,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold)),
           ],
         ),
       ),
@@ -187,7 +233,11 @@ class DietModal extends ConsumerWidget {
             color: Colors.greenAccent,
             strokeWidth: 4,
           ),
-           Text("${(progress * 100).toInt()}%", style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+          Text("${(progress * 100).toInt()}%",
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold)),
         ],
       ),
     );
@@ -195,11 +245,16 @@ class DietModal extends ConsumerWidget {
 
   IconData _getMealIcon(String name) {
     switch (name.toLowerCase()) {
-      case 'breakfast': return Icons.wb_sunny_outlined;
-      case 'lunch': return Icons.restaurant;
-      case 'dinner': return Icons.nights_stay_outlined;
-      case 'snack': return Icons.cookie_outlined;
-      default: return Icons.food_bank;
+      case 'breakfast':
+        return Icons.wb_sunny_outlined;
+      case 'lunch':
+        return Icons.restaurant;
+      case 'dinner':
+        return Icons.nights_stay_outlined;
+      case 'snack':
+        return Icons.cookie_outlined;
+      default:
+        return Icons.food_bank;
     }
   }
 }

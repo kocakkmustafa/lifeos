@@ -56,8 +56,7 @@ class Tracker {
         : targetRaw is String
             ? double.tryParse(targetRaw.replaceAll(',', '.'))
             : null;
-    final targetDirection =
-        map['targetDirection']?.toString() ?? 'atLeast';
+    final targetDirection = map['targetDirection']?.toString() ?? 'atLeast';
     final aggregation = map['aggregation']?.toString() ?? 'sum';
     return Tracker(
       id: map['id'] as String,
@@ -65,7 +64,8 @@ class Tracker {
       icon: map['icon'] as String? ?? (iconCodePoint?.toString() ?? 'category'),
       colorHex: map['colorHex'] as String? ?? '#5B8DEF',
       sortOrder: map['sortOrder'] as int? ?? map['orderIndex'] as int? ?? 0,
-      isArchived: map['isArchived'] as bool? ?? map['isDeleted'] as bool? ?? false,
+      isArchived:
+          map['isArchived'] as bool? ?? map['isDeleted'] as bool? ?? false,
       pinnedRank: pinnedRank,
       targetValue: targetValue,
       targetDirection: targetDirection,
@@ -112,7 +112,6 @@ class Tracker {
       TargetDirectionParser.fromString(targetDirection);
   TargetAggregation get aggregationEnum =>
       TargetAggregationParser.fromString(aggregation);
-
 }
 
 class TrackerEntry {
@@ -146,8 +145,7 @@ class TrackerEntry {
     required this.isDeleted,
   });
 
-  String get dateKey =>
-      '${entryDate.year.toString().padLeft(4, '0')}-'
+  String get dateKey => '${entryDate.year.toString().padLeft(4, '0')}-'
       '${entryDate.month.toString().padLeft(2, '0')}-'
       '${entryDate.day.toString().padLeft(2, '0')}';
   int get dateEpochMs =>
@@ -159,6 +157,7 @@ class TrackerEntry {
     if (valueText != null && valueText!.trim().isNotEmpty) return 1.0;
     return 0.0;
   }
+
   String get categoryId => trackerId;
   String? get source => meta?['source']?.toString();
 
@@ -177,10 +176,13 @@ class TrackerEntry {
       valueBool: map['valueBool'] as bool?,
       valueText: map['valueText'] as String?,
       note: map['note'] as String?,
-      meta: map['meta'] is Map ? Map<String, dynamic>.from(map['meta'] as Map) : null,
+      meta: map['meta'] is Map
+          ? Map<String, dynamic>.from(map['meta'] as Map)
+          : null,
       createdAtEpochMs: map['createdAtEpochMs'] as int? ?? 0,
-      updatedAtEpochMs:
-          map['updatedAtEpochMs'] as int? ?? map['createdAtEpochMs'] as int? ?? 0,
+      updatedAtEpochMs: map['updatedAtEpochMs'] as int? ??
+          map['createdAtEpochMs'] as int? ??
+          0,
       deviceId: map['deviceId'] as String?,
       isDeleted: map['isDeleted'] as bool? ?? false,
     );
@@ -203,7 +205,6 @@ class TrackerEntry {
       'isDeleted': isDeleted,
     };
   }
-
 }
 
 enum TrackerValueType { numeric, boolean, text, scale }
@@ -300,5 +301,4 @@ class TrackerPlan {
       'updatedAtEpochMs': updatedAtEpochMs,
     };
   }
-
 }

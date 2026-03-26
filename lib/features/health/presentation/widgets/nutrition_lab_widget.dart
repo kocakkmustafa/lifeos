@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/nutrition_analytics_service.dart';
-import '../../providers/health_providers_v2.dart';
-import 'shared/glass_health_card.dart';
+import 'package:lifeos/features/health/domain/services/nutrition_analytics_service.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Metabolic & Nutrition Lab dashboard widget.
 class NutritionLabWidget extends ConsumerWidget {
@@ -22,15 +22,18 @@ class NutritionLabWidget extends ConsumerWidget {
             title: 'Metabolic & Nutrition Lab',
             icon: Icons.restaurant_rounded,
             accentColor: Colors.greenAccent,
-            trailing: Icon(Icons.chevron_right, color: Colors.white24, size: 20),
+            trailing:
+                Icon(Icons.chevron_right, color: Colors.white24, size: 20),
           ),
           const SizedBox(height: 12),
 
           // Daily aggregate
           aggAsync.when(
             data: (agg) => _DailyNutritionView(agg: agg),
-            loading: () => const LinearProgressIndicator(color: Colors.greenAccent),
-            error: (_, __) => const Text('Error', style: TextStyle(color: Colors.redAccent)),
+            loading: () =>
+                const LinearProgressIndicator(color: Colors.greenAccent),
+            error: (_, __) =>
+                const Text('Error', style: TextStyle(color: Colors.redAccent)),
           ),
           const SizedBox(height: 12),
 
@@ -46,9 +49,12 @@ class NutritionLabWidget extends ConsumerWidget {
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.check_circle, color: Colors.greenAccent, size: 14),
+                      Icon(Icons.check_circle,
+                          color: Colors.greenAccent, size: 14),
                       SizedBox(width: 6),
-                      Text('No nutrient deficiencies detected', style: TextStyle(color: Colors.greenAccent, fontSize: 11)),
+                      Text('No nutrient deficiencies detected',
+                          style: TextStyle(
+                              color: Colors.greenAccent, fontSize: 11)),
                     ],
                   ),
                 );
@@ -56,7 +62,11 @@ class NutritionLabWidget extends ConsumerWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Alerts', style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11, fontWeight: FontWeight.w600)),
+                  Text('Alerts',
+                      style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   ...alerts.map((a) => _AlertRow(alert: a)),
                 ],
@@ -82,31 +92,53 @@ class _DailyNutritionView extends StatelessWidget {
         // Macro row
         Row(
           children: [
-            Expanded(child: _MacroTile('Calories', agg.totalCalories.toString(), 'kcal', Colors.orangeAccent)),
+            Expanded(
+                child: _MacroTile('Calories', agg.totalCalories.toString(),
+                    'kcal', Colors.orangeAccent)),
             const SizedBox(width: 6),
-            Expanded(child: _MacroTile('Protein', agg.totalProteinG.toStringAsFixed(0), 'g', Colors.redAccent)),
+            Expanded(
+                child: _MacroTile(
+                    'Protein',
+                    agg.totalProteinG.toStringAsFixed(0),
+                    'g',
+                    Colors.redAccent)),
             const SizedBox(width: 6),
-            Expanded(child: _MacroTile('Carbs', agg.totalCarbsG.toStringAsFixed(0), 'g', Colors.blueAccent)),
+            Expanded(
+                child: _MacroTile('Carbs', agg.totalCarbsG.toStringAsFixed(0),
+                    'g', Colors.blueAccent)),
             const SizedBox(width: 6),
-            Expanded(child: _MacroTile('Fat', agg.totalFatG.toStringAsFixed(0), 'g', Colors.purpleAccent)),
+            Expanded(
+                child: _MacroTile('Fat', agg.totalFatG.toStringAsFixed(0), 'g',
+                    Colors.purpleAccent)),
           ],
         ),
         const SizedBox(height: 8),
         // Secondary metrics
         Row(
           children: [
-            Expanded(child: _MacroTile('Fiber', agg.totalFiberG.toStringAsFixed(0), 'g', Colors.greenAccent)),
+            Expanded(
+                child: _MacroTile('Fiber', agg.totalFiberG.toStringAsFixed(0),
+                    'g', Colors.greenAccent)),
             const SizedBox(width: 6),
-            Expanded(child: _MacroTile('Water', (agg.totalWaterMl / 1000).toStringAsFixed(1), 'L', Colors.cyanAccent)),
+            Expanded(
+                child: _MacroTile(
+                    'Water',
+                    (agg.totalWaterMl / 1000).toStringAsFixed(1),
+                    'L',
+                    Colors.cyanAccent)),
             const SizedBox(width: 6),
-            Expanded(child: _MacroTile('Meals', agg.mealCount.toString(), '', Colors.amberAccent)),
+            Expanded(
+                child: _MacroTile(
+                    'Meals', agg.mealCount.toString(), '', Colors.amberAccent)),
             const SizedBox(width: 6),
             Expanded(
               child: _MacroTile(
                 'Quality',
                 agg.foodQualityScore.toStringAsFixed(0),
                 '/100',
-                agg.foodQualityScore >= 70 ? Colors.greenAccent : Colors.orangeAccent,
+                agg.foodQualityScore >= 70
+                    ? Colors.greenAccent
+                    : Colors.orangeAccent,
               ),
             ),
           ],
@@ -121,11 +153,13 @@ class _DailyNutritionView extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(Icons.timer_outlined, color: Colors.deepPurpleAccent, size: 14),
+                const Icon(Icons.timer_outlined,
+                    color: Colors.deepPurpleAccent, size: 14),
                 const SizedBox(width: 6),
                 Text(
                   'Fasting Window: ${agg.fastingWindowHours!.toStringAsFixed(1)}h',
-                  style: const TextStyle(color: Colors.deepPurpleAccent, fontSize: 11),
+                  style: const TextStyle(
+                      color: Colors.deepPurpleAccent, fontSize: 11),
                 ),
               ],
             ),
@@ -153,10 +187,16 @@ class _MacroTile extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(value, style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.bold)),
-          Text(unit, style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 9)),
+          Text(value,
+              style: TextStyle(
+                  color: color, fontSize: 14, fontWeight: FontWeight.bold)),
+          Text(unit,
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.3), fontSize: 9)),
           const SizedBox(height: 2),
-          Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 9)),
+          Text(label,
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.4), fontSize: 9)),
         ],
       ),
     );
@@ -169,7 +209,8 @@ class _AlertRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = alert.severity == 'critical' ? Colors.redAccent : Colors.amberAccent;
+    final color =
+        alert.severity == 'critical' ? Colors.redAccent : Colors.amberAccent;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(

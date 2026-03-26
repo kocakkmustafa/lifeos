@@ -19,8 +19,10 @@ class SleepStages {
   double get efficiency =>
       totalMinutes > 0 ? (totalMinutes - awakeMinutes) / totalMinutes : 0;
 
-  double get deepPercent => totalMinutes > 0 ? deepMinutes / totalMinutes * 100 : 0;
-  double get remPercent => totalMinutes > 0 ? remMinutes / totalMinutes * 100 : 0;
+  double get deepPercent =>
+      totalMinutes > 0 ? deepMinutes / totalMinutes * 100 : 0;
+  double get remPercent =>
+      totalMinutes > 0 ? remMinutes / totalMinutes * 100 : 0;
 }
 
 /// Recovery analysis result.
@@ -144,7 +146,8 @@ class RecoveryAnalyticsService {
     if (sleepDebtHours > 5) {
       readiness -= 15;
       fatigue += 15;
-      recs.add('Accumulated sleep debt of ${sleepDebtHours.toStringAsFixed(1)}h');
+      recs.add(
+          'Accumulated sleep debt of ${sleepDebtHours.toStringAsFixed(1)}h');
     } else if (sleepDebtHours > 2) {
       readiness -= 7;
       fatigue += 7;
@@ -201,9 +204,13 @@ class RecoveryAnalyticsService {
 
     // Volume load factor
     if (previousWeekVolume > 0) {
-      final increase = (weeklyTrainingVolume - previousWeekVolume) / previousWeekVolume;
-      if (increase > 0.2) fatigue += 20;
-      else if (increase > 0.1) fatigue += 10;
+      final increase =
+          (weeklyTrainingVolume - previousWeekVolume) / previousWeekVolume;
+      if (increase > 0.2) {
+        fatigue += 20;
+      } else if (increase > 0.1) {
+        fatigue += 10;
+      }
     }
 
     // Sleep debt factor
@@ -211,9 +218,13 @@ class RecoveryAnalyticsService {
 
     // HRV factor
     if (hrvRatio != null) {
-      if (hrvRatio < 0.75) fatigue += 20;
-      else if (hrvRatio < 0.85) fatigue += 10;
-      else if (hrvRatio > 1.1) fatigue -= 10;
+      if (hrvRatio < 0.75) {
+        fatigue += 20;
+      } else if (hrvRatio < 0.85) {
+        fatigue += 10;
+      } else if (hrvRatio > 1.1) {
+        fatigue -= 10;
+      }
     }
 
     return fatigue.clamp(0, 100).toDouble();

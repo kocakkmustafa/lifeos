@@ -12,5 +12,6 @@ class SkillMetric with _$SkillMetric {
     required DateTime lastUpdated,
   }) = _SkillMetric;
 
-  factory SkillMetric.fromJson(Map<String, dynamic> json) => _$SkillMetricFromJson(json);
+  factory SkillMetric.fromJson(Map<String, dynamic> json) =>
+      _$SkillMetricFromJson(json);
 }

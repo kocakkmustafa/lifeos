@@ -1,4 +1,3 @@
-import 'package:uuid/uuid.dart';
 import 'package:hive/hive.dart';
 
 part 'education_models.g.dart';
@@ -206,7 +205,8 @@ class EducationCourse {
   @HiveField(10)
   final bool isArchived;
   @HiveField(11)
-  final double manualProgress; // 0.0 to 1.0, overrides module calculation if needed
+  final double
+      manualProgress; // 0.0 to 1.0, overrides module calculation if needed
 
   EducationCourse({
     required this.id,
@@ -226,7 +226,8 @@ class EducationCourse {
   double get totalProgress {
     if (modules.isEmpty) return manualProgress;
     final totalModules = modules.length;
-    final completedModules = modules.map((m) => m.progress).fold(0.0, (a, b) => a + b);
+    final completedModules =
+        modules.map((m) => m.progress).fold(0.0, (a, b) => a + b);
     return (completedModules / totalModules).clamp(0.0, 1.0);
   }
 
@@ -239,7 +240,8 @@ class EducationCourse {
       title: title,
       description: description,
       weeklyHoursTarget: weeklyHoursTarget,
-      completedHoursThisWeek: completedHoursThisWeek ?? this.completedHoursThisWeek,
+      completedHoursThisWeek:
+          completedHoursThisWeek ?? this.completedHoursThisWeek,
       estimatedCompletionDate: estimatedCompletionDate,
       modules: modules,
       skillTree: skillTree,
@@ -294,7 +296,8 @@ class EducationDailySnapshot {
   @HiveField(4)
   final List<String> completedTaskIds;
   @HiveField(5)
-  final double moodScore; // Optional, for "how did you feel about studying today"
+  final double
+      moodScore; // Optional, for "how did you feel about studying today"
 
   EducationDailySnapshot({
     required this.date,
@@ -325,25 +328,25 @@ class EducationDailySnapshot {
 
 @HiveType(typeId: 110)
 class PlannedScheduleItem {
-    @HiveField(0)
-    final String id;
-    @HiveField(1)
-    final String courseId;
-    @HiveField(2)
-    final int dayOfWeek; // 1 = Monday, 7 = Sunday
-    @HiveField(3)
-    final DateTime startTime; // Time part matters
-    @HiveField(4)
-    final DateTime endTime; // Time part matters
-    @HiveField(5)
-    final bool isRecurring;
+  @HiveField(0)
+  final String id;
+  @HiveField(1)
+  final String courseId;
+  @HiveField(2)
+  final int dayOfWeek; // 1 = Monday, 7 = Sunday
+  @HiveField(3)
+  final DateTime startTime; // Time part matters
+  @HiveField(4)
+  final DateTime endTime; // Time part matters
+  @HiveField(5)
+  final bool isRecurring;
 
-    PlannedScheduleItem({
-        required this.id,
-        required this.courseId,
-        required this.dayOfWeek,
-        required this.startTime,
-        required this.endTime,
-        this.isRecurring = true,
-    });
+  PlannedScheduleItem({
+    required this.id,
+    required this.courseId,
+    required this.dayOfWeek,
+    required this.startTime,
+    required this.endTime,
+    this.isRecurring = true,
+  });
 }

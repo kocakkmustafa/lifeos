@@ -20,24 +20,31 @@ class BudgetScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Heatmap / Progress
-            const Text("Monthly Spending", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text("Monthly Spending",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             budgetsAsync.when(
-              data: (budgets) => Column(children: budgets.map((b) => _BudgetRow(budget: b)).toList()),
+              data: (budgets) => Column(
+                  children: budgets.map((b) => _BudgetRow(budget: b)).toList()),
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (err, stack) => Text('Error: $err'),
             ),
 
             const SizedBox(height: 32),
-            
+
             // 2. Recent Transactions
-            const Text("Recent Transactions", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text("Recent Transactions",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             Container(
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10)],
+                boxShadow: [
+                  BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 10)
+                ],
               ),
               child: transactionsAsync.when(
                 data: (transactions) => ListView.separated(
@@ -49,26 +56,37 @@ class BudgetScreen extends ConsumerWidget {
                     final t = transactions[index];
                     return ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: t.type == TransactionType.income ? Colors.green.shade50 : Colors.red.shade50,
+                        backgroundColor: t.type == TransactionType.income
+                            ? Colors.green.shade50
+                            : Colors.red.shade50,
                         child: Icon(
-                          t.type == TransactionType.income ? Icons.arrow_downward : Icons.arrow_upward,
-                          color: t.type == TransactionType.income ? Colors.green : Colors.red,
+                          t.type == TransactionType.income
+                              ? Icons.arrow_downward
+                              : Icons.arrow_upward,
+                          color: t.type == TransactionType.income
+                              ? Colors.green
+                              : Colors.red,
                           size: 20,
                         ),
                       ),
-                      title: Text(t.description, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text(t.category, style: const TextStyle(fontSize: 12)),
+                      title: Text(t.description,
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text(t.category,
+                          style: const TextStyle(fontSize: 12)),
                       trailing: Text(
                         "${t.type == TransactionType.income ? '+' : '-'}₺${t.amount.toStringAsFixed(0)}",
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: t.type == TransactionType.income ? Colors.green : Colors.black87,
+                          color: t.type == TransactionType.income
+                              ? Colors.green
+                              : Colors.black87,
                         ),
                       ),
                     );
                   },
                 ),
-                loading: () => const Center(child: PaginationLoadingWidget()), // Or simple loader
+                loading: () => const Center(
+                    child: PaginationLoadingWidget()), // Or simple loader
                 error: (err, stack) => Text('Error: $err'),
               ),
             ),
@@ -80,9 +98,10 @@ class BudgetScreen extends ConsumerWidget {
 }
 
 class PaginationLoadingWidget extends StatelessWidget {
-    const PaginationLoadingWidget({super.key});
-    @override
-    Widget build(BuildContext context) => const Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator());
+  const PaginationLoadingWidget({super.key});
+  @override
+  Widget build(BuildContext context) => const Padding(
+      padding: EdgeInsets.all(8), child: CircularProgressIndicator());
 }
 
 class _BudgetRow extends StatelessWidget {
@@ -92,7 +111,8 @@ class _BudgetRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = (budget.actualAmount / budget.plannedAmount).clamp(0.0, 1.0);
+    final progress =
+        (budget.actualAmount / budget.plannedAmount).clamp(0.0, 1.0);
     final isOver = budget.isOverBudget;
 
     return Column(
@@ -101,10 +121,13 @@ class _BudgetRow extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(budget.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(budget.name,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
             Text(
               "₺${budget.actualAmount.toStringAsFixed(0)} / ₺${budget.plannedAmount.toStringAsFixed(0)}",
-              style: TextStyle(color: isOver ? Colors.red : Colors.grey.shade700, fontSize: 13),
+              style: TextStyle(
+                  color: isOver ? Colors.red : Colors.grey.shade700,
+                  fontSize: 13),
             ),
           ],
         ),

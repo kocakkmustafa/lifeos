@@ -85,10 +85,12 @@ class LongevityService {
     final healthspan = computeHealthspanScore(input);
     final cardioRisk = computeCardiometabolicRisk(input);
     final vo2Pct = input.vo2max != null
-        ? getVO2maxPercentile(input.vo2max!, input.chronologicalAge, input.sexAtBirth)
+        ? getVO2maxPercentile(
+            input.vo2max!, input.chronologicalAge, input.sexAtBirth)
         : null;
     final gripPct = input.gripStrengthKg != null
-        ? getGripStrengthPercentile(input.gripStrengthKg!, input.chronologicalAge, input.sexAtBirth)
+        ? getGripStrengthPercentile(
+            input.gripStrengthKg!, input.chronologicalAge, input.sexAtBirth)
         : null;
 
     final improvements = _generateImprovements(input, cardioRisk, vo2Pct);
@@ -158,7 +160,8 @@ class LongevityService {
 
     // Fitness components
     if (input.vo2max != null) {
-      final pct = getVO2maxPercentile(input.vo2max!, input.chronologicalAge, input.sexAtBirth);
+      final pct = getVO2maxPercentile(
+          input.vo2max!, input.chronologicalAge, input.sexAtBirth);
       score += (pct - 50) * 0.15;
     }
     if (input.weeklyActiveMinutes >= 150) score += 5;
@@ -167,8 +170,11 @@ class LongevityService {
 
     // Metabolic
     if (input.bmi != null) {
-      if (input.bmi! >= 18.5 && input.bmi! <= 25) score += 5;
-      else if (input.bmi! > 30) score -= 5;
+      if (input.bmi! >= 18.5 && input.bmi! <= 25) {
+        score += 5;
+      } else if (input.bmi! > 30) {
+        score -= 5;
+      }
     }
     if (input.hba1c != null && input.hba1c! < 5.7) score += 3;
     if (input.fastingGlucose != null && input.fastingGlucose! < 100) score += 2;
@@ -217,8 +223,22 @@ class LongevityService {
   /// VO2max percentile by age and sex (simplified lookup).
   static double getVO2maxPercentile(double vo2max, int age, int sex) {
     // Simplified age-sex tables (male/female means for age brackets)
-    final maleMedians = {20: 43.0, 30: 40.0, 40: 38.0, 50: 35.0, 60: 31.0, 70: 27.0};
-    final femaleMedians = {20: 36.0, 30: 33.0, 40: 31.0, 50: 28.0, 60: 25.0, 70: 22.0};
+    final maleMedians = {
+      20: 43.0,
+      30: 40.0,
+      40: 38.0,
+      50: 35.0,
+      60: 31.0,
+      70: 27.0
+    };
+    final femaleMedians = {
+      20: 36.0,
+      30: 33.0,
+      40: 31.0,
+      50: 28.0,
+      60: 25.0,
+      70: 22.0
+    };
 
     final medians = sex == 1 ? maleMedians : femaleMedians;
     final bracket = (age ~/ 10) * 10;
@@ -233,8 +253,22 @@ class LongevityService {
 
   /// Grip strength percentile by age and sex (simplified).
   static double getGripStrengthPercentile(double gripKg, int age, int sex) {
-    final maleMedians = {20: 50.0, 30: 52.0, 40: 50.0, 50: 46.0, 60: 40.0, 70: 35.0};
-    final femaleMedians = {20: 30.0, 30: 31.0, 40: 30.0, 50: 27.0, 60: 24.0, 70: 20.0};
+    final maleMedians = {
+      20: 50.0,
+      30: 52.0,
+      40: 50.0,
+      50: 46.0,
+      60: 40.0,
+      70: 35.0
+    };
+    final femaleMedians = {
+      20: 30.0,
+      30: 31.0,
+      40: 30.0,
+      50: 27.0,
+      60: 24.0,
+      70: 20.0
+    };
 
     final medians = sex == 1 ? maleMedians : femaleMedians;
     final bracket = (age ~/ 10) * 10;
@@ -257,17 +291,26 @@ class LongevityService {
     double? vo2Pct,
   ) {
     final list = <String>[];
-    if (input.weeklyZone2Minutes < 90) list.add('Increase Zone 2 cardio to 90+ min/week');
+    if (input.weeklyZone2Minutes < 90) {
+      list.add('Increase Zone 2 cardio to 90+ min/week');
+    }
     if (input.dailyFiberG < 25) list.add('Increase daily fiber to 25g+');
-    if (vo2Pct != null && vo2Pct < 50) list.add('Improve VO2max through aerobic training');
-    if (input.restingHR != null && input.restingHR! > 70) list.add('Lower resting HR with cardio');
+    if (vo2Pct != null && vo2Pct < 50) {
+      list.add('Improve VO2max through aerobic training');
+    }
+    if (input.restingHR != null && input.restingHR! > 70) {
+      list.add('Lower resting HR with cardio');
+    }
     if (cardioRisk > 50) list.add('Address cardiometabolic risk factors');
     if (input.isSmoker) list.add('Quit smoking for +5-10 healthspan years');
-    if (input.hba1c != null && input.hba1c! > 5.7) list.add('Reduce HbA1c with diet and exercise');
+    if (input.hba1c != null && input.hba1c! > 5.7) {
+      list.add('Reduce HbA1c with diet and exercise');
+    }
     return list;
   }
 
-  static String _buildSummary(double healthspan, double ageDelta, List<String> improvements) {
+  static String _buildSummary(
+      double healthspan, double ageDelta, List<String> improvements) {
     final direction = ageDelta < 0 ? 'younger' : 'older';
     final delta = ageDelta.abs().toStringAsFixed(1);
     final base = 'Bio-age is $delta years $direction than chronological age.';

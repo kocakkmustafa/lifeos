@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/finance_projection_service.dart';
-import '../../providers/finance_advanced_providers.dart';
+import 'package:lifeos/features/finance/domain/services/finance_projection_service.dart';
+import 'package:lifeos/features/finance/providers/finance_advanced_providers.dart';
 
 /// Risk-Adjusted Performance Panel — Sharpe, Sortino, Calmar, Information Ratio.
 class PerformanceRatiosWidget extends ConsumerWidget {
@@ -24,7 +24,8 @@ class PerformanceRatiosWidget extends ConsumerWidget {
         loading: () => const SizedBox(
           height: 100,
           child: Center(
-            child: CircularProgressIndicator(color: Colors.white12, strokeWidth: 2),
+            child: CircularProgressIndicator(
+                color: Colors.white12, strokeWidth: 2),
           ),
         ),
         error: (e, _) => Text('Error: $e',
@@ -240,7 +241,8 @@ class _RatioTile extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(subtitle,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.16), fontSize: 7)),
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.16), fontSize: 7)),
         ],
       ),
     );

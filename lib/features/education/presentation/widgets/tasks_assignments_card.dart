@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../domain/entities/education_task_entity.dart';
-import '../providers/education_providers.dart';
-import '../screens/task_detail_screen.dart';
-import '../sheets/add_task_sheet.dart';
+import 'package:lifeos/features/education/domain/entities/education_task_entity.dart';
+import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
+import 'package:lifeos/features/education/presentation/screens/task_detail_screen.dart';
+import 'package:lifeos/features/education/presentation/sheets/add_task_sheet.dart';
 
 class TasksAssignmentsCard extends ConsumerWidget {
   const TasksAssignmentsCard({super.key});
@@ -27,8 +27,11 @@ class TasksAssignmentsCard extends ConsumerWidget {
                 const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("Deadline Radar", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    Text("Next 3 Tasks", style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    Text("Deadline Radar",
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
+                    Text("Next 3 Tasks",
+                        style: TextStyle(fontSize: 12, color: Colors.grey)),
                   ],
                 ),
                 TextButton.icon(
@@ -48,17 +51,23 @@ class TasksAssignmentsCard extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             metricsAsync.when(
-              loading: () => const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator())),
+              loading: () => const Center(
+                  child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: CircularProgressIndicator())),
               error: (e, s) => Text("Error: $e"),
               data: (metrics) {
                 if (metrics.deadlineRadar.isEmpty) {
-                   return const Padding(
-                     padding: EdgeInsets.all(12),
-                     child: Text("No upcoming deadlines. You're clear!", style: TextStyle(color: Colors.grey)),
-                   );
+                  return const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Text("No upcoming deadlines. You're clear!",
+                        style: TextStyle(color: Colors.grey)),
+                  );
                 }
                 return Column(
-                  children: metrics.deadlineRadar.map((t) => _TaskRow(task: t)).toList(),
+                  children: metrics.deadlineRadar
+                      .map((t) => _TaskRow(task: t))
+                      .toList(),
                 );
               },
             ),
@@ -78,14 +87,20 @@ class _TaskRow extends StatelessWidget {
     final risk = task.riskLevelComputed;
     Color riskColor;
     switch (risk) {
-      case TaskRiskLevel.red: riskColor = Colors.red; break;
-      case TaskRiskLevel.yellow: riskColor = Colors.amber; break;
-      case TaskRiskLevel.green: riskColor = Colors.green; break;
+      case TaskRiskLevel.red:
+        riskColor = Colors.red;
+        break;
+      case TaskRiskLevel.yellow:
+        riskColor = Colors.amber;
+        break;
+      case TaskRiskLevel.green:
+        riskColor = Colors.green;
+        break;
     }
-    
-    final dueStr = task.dueDateTime != null 
-       ? DateFormat('MMM d, HH:mm').format(task.dueDateTime!)
-       : "No date";
+
+    final dueStr = task.dueDateTime != null
+        ? DateFormat('MMM d, HH:mm').format(task.dueDateTime!)
+        : "No date";
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -94,7 +109,10 @@ class _TaskRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.grey.shade200),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 4, offset: const Offset(0, 2)),
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 4,
+              offset: const Offset(0, 2)),
         ],
       ),
       child: InkWell(
@@ -113,38 +131,52 @@ class _TaskRow extends StatelessWidget {
                 width: 6,
                 decoration: BoxDecoration(
                   color: riskColor,
-                  borderRadius: const BorderRadius.horizontal(left: Radius.circular(8)),
+                  borderRadius:
+                      const BorderRadius.horizontal(left: Radius.circular(8)),
                 ),
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          Expanded(child: Text(task.title, style: const TextStyle(fontWeight: FontWeight.w600))),
+                          Expanded(
+                              child: Text(task.title,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w600))),
                           if (risk == TaskRiskLevel.red)
-                            const Text("Risk: 85%", style: TextStyle(color: Colors.red, fontSize: 10, fontWeight: FontWeight.bold)),
+                            const Text("Risk: 85%",
+                                style: TextStyle(
+                                    color: Colors.red,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold)),
                         ],
                       ),
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Icon(Icons.access_time, size: 12, color: Colors.grey.shade600),
+                          Icon(Icons.access_time,
+                              size: 12, color: Colors.grey.shade600),
                           const SizedBox(width: 4),
-                          Text(dueStr, style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                          Text(dueStr,
+                              style: TextStyle(
+                                  color: Colors.grey.shade600, fontSize: 12)),
                           const Spacer(),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: Colors.grey.shade100,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              task.priority.name.toUpperCase(), 
-                              style: const TextStyle(fontSize: 10, color: Colors.black54),
+                              task.priority.name.toUpperCase(),
+                              style: const TextStyle(
+                                  fontSize: 10, color: Colors.black54),
                             ),
                           ),
                         ],
@@ -154,7 +186,7 @@ class _TaskRow extends StatelessWidget {
                 ),
               ),
               Checkbox(
-                value: task.status == EducationTaskStatus.done, 
+                value: task.status == EducationTaskStatus.done,
                 onChanged: (v) {
                   // Todo: toggle status via provider
                 },

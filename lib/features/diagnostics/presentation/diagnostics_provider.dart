@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/diagnostics/diagnostics_bundle.dart';
-import '../../../core/storage/hive_service.dart';
+import 'package:lifeos/core/diagnostics/diagnostics_bundle.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 class DiagnosticsState {
   final bool isBusy;

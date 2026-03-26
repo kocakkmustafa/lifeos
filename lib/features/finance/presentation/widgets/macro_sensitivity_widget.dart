@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/finance_projection_service.dart';
-import '../../providers/finance_advanced_providers.dart';
+import 'package:lifeos/features/finance/domain/services/finance_projection_service.dart';
+import 'package:lifeos/features/finance/providers/finance_advanced_providers.dart';
 
 /// Macro Sensitivity Panel — interest rate, inflation, equity & crypto beta.
 class MacroSensitivityWidget extends ConsumerWidget {
@@ -24,7 +24,8 @@ class MacroSensitivityWidget extends ConsumerWidget {
         loading: () => const SizedBox(
           height: 100,
           child: Center(
-            child: CircularProgressIndicator(color: Colors.white12, strokeWidth: 2),
+            child: CircularProgressIndicator(
+                color: Colors.white12, strokeWidth: 2),
           ),
         ),
         error: (e, _) => Text('Error: $e',
@@ -100,8 +101,7 @@ class MacroSensitivityWidget extends ConsumerWidget {
               Expanded(
                 child: Text(
                   _interpretation(macro),
-                  style:
-                      const TextStyle(color: Colors.white54, fontSize: 10),
+                  style: const TextStyle(color: Colors.white54, fontSize: 10),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),

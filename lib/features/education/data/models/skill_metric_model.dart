@@ -1,5 +1,5 @@
 import 'package:hive/hive.dart';
-import '../../domain/entities/skill_metric.dart';
+import 'package:lifeos/features/education/domain/entities/skill_metric.dart';
 
 part 'skill_metric_model.g.dart';
 

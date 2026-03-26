@@ -1,31 +1,31 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import 'connection.dart';
-import '../tables/portfolio_assets.dart';
-import '../tables/portfolio_transactions.dart';
-import '../tables/budget_entries.dart';
-import '../tables/debts.dart';
-import '../tables/asset_goals.dart';
-import '../tables/weekly_summaries.dart';
-import '../tables/monthly_summaries.dart';
+import 'package:lifeos/data/db/connection.dart';
+import 'package:lifeos/data/tables/portfolio_assets.dart';
+import 'package:lifeos/data/tables/portfolio_transactions.dart';
+import 'package:lifeos/data/tables/budget_entries.dart';
+import 'package:lifeos/data/tables/debts.dart';
+import 'package:lifeos/data/tables/asset_goals.dart';
+import 'package:lifeos/data/tables/weekly_summaries.dart';
+import 'package:lifeos/data/tables/monthly_summaries.dart';
 
-import '../tables/global/tracker_definitions_table.dart';
-import '../tables/global/routine_templates_table.dart';
-import '../tables/global/routine_schedules_table.dart';
-import '../tables/global/routine_tracker_links_table.dart';
-import '../tables/global/goals_table.dart';
-import '../tables/global/tracker_entries_table.dart';
-import '../tables/global/user_preferences_table.dart';
+import 'package:lifeos/data/tables/global/tracker_definitions_table.dart';
+import 'package:lifeos/data/tables/global/routine_templates_table.dart';
+import 'package:lifeos/data/tables/global/routine_schedules_table.dart';
+import 'package:lifeos/data/tables/global/routine_tracker_links_table.dart';
+import 'package:lifeos/data/tables/global/goals_table.dart';
+import 'package:lifeos/data/tables/global/tracker_entries_table.dart';
+import 'package:lifeos/data/tables/global/user_preferences_table.dart';
 
-import '../dao/portfolio_dao.dart';
-import '../dao/budget_dao.dart';
-import '../dao/debt_dao.dart';
-import '../dao/goal_dao.dart';
-import '../dao/summary_dao.dart';
-import '../dao/global_dao.dart';
-import '../dao/preferences_dao.dart';
-import '../dao/today_dao.dart';
+import 'package:lifeos/data/dao/portfolio_dao.dart';
+import 'package:lifeos/data/dao/budget_dao.dart';
+import 'package:lifeos/data/dao/debt_dao.dart';
+import 'package:lifeos/data/dao/goal_dao.dart';
+import 'package:lifeos/data/dao/summary_dao.dart';
+import 'package:lifeos/data/dao/global_dao.dart';
+import 'package:lifeos/data/dao/preferences_dao.dart';
+import 'package:lifeos/data/dao/today_dao.dart';
 
 part 'app_database.g.dart';
 

@@ -1,4 +1,4 @@
-import '../../domain/entities/education_log.dart';
+import 'package:lifeos/features/education/domain/entities/education_log.dart';
 
 class DeepWorkMetrics {
   final int totalDeepWorkMinutes;
@@ -27,11 +27,10 @@ class DeepWorkService {
 
     int deepMinutes = 0;
     int totalMinutes = 0;
-    int currentStreak = 0;
     int maxStreak = 0;
-    
-    // Simplistic streak calculation: contiguous logs? 
-    // For now, let's just count high-focus logs as contributing to "streak" 
+
+    // Simplistic streak calculation: contiguous logs?
+    // For now, let's just count high-focus logs as contributing to "streak"
     // if they are on the same day. (Simplification)
 
     for (var log in logs) {
@@ -44,7 +43,8 @@ class DeepWorkService {
     return DeepWorkMetrics(
       totalDeepWorkMinutes: deepMinutes,
       deepWorkPercentage: totalMinutes == 0 ? 0 : deepMinutes / totalMinutes,
-      longestStreakMinutes: maxStreak, // implementation pending improved log timestamps
+      longestStreakMinutes:
+          maxStreak, // implementation pending improved log timestamps
       averageFocusScore: 0, // pending
     );
   }

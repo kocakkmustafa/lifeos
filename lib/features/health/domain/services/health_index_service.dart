@@ -2,19 +2,19 @@ import 'dart:math';
 
 /// Input contract for the Health Index computation engine.
 class HealthIndexInput {
-  final double fitnessLoadScore;    // 0-100
+  final double fitnessLoadScore; // 0-100
   final double nutritionCompliance; // 0-100
-  final double recoveryScore;       // 0-100
-  final double stressIndex;         // 0-100 (100 = no stress)
-  final double mobilityScore;       // 0-100
-  final double hydrationScore;      // 0-100
+  final double recoveryScore; // 0-100
+  final double stressIndex; // 0-100 (100 = no stress)
+  final double mobilityScore; // 0-100
+  final double hydrationScore; // 0-100
   final double? hrv;
   final int? restingHR;
   final double? bodyweightKg;
   final double? bodyweightTrendDelta;
   final double? vo2max;
   final double sleepDebtHours;
-  final double readinessScore;      // 0-100
+  final double readinessScore; // 0-100
 
   const HealthIndexInput({
     this.fitnessLoadScore = 50,
@@ -35,7 +35,7 @@ class HealthIndexInput {
 
 /// Result of the Health Index computation.
 class HealthIndexResult {
-  final double overallIndex;        // 0-100
+  final double overallIndex; // 0-100
   final double fitnessLoadScore;
   final double nutritionCompliance;
   final double recoveryScore;

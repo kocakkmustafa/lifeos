@@ -26,11 +26,11 @@ enum MetricSource {
 class HealthScoreModel {
   final DateTime date;
   final double fitnessScore; // 0-100
-  final double dietScore;    // 0-100
-  final double recoveryScore;// 0-100
-  final double sleepScore;   // 0-100
-  final double stressLevel;  // 0-10 (visual gradient)
-  final double energyLevel;  // 0-10 (visual gradient)
+  final double dietScore; // 0-100
+  final double recoveryScore; // 0-100
+  final double sleepScore; // 0-100
+  final double stressLevel; // 0-10 (visual gradient)
+  final double energyLevel; // 0-10 (visual gradient)
 
   HealthScoreModel({
     required this.date,
@@ -280,7 +280,7 @@ class BodyCompositionModel {
   final double weight;
   final double? bodyFatPercentage;
   final double? muscleMassPercentage;
-  
+
   BodyCompositionModel({
     required this.date,
     required this.weight,

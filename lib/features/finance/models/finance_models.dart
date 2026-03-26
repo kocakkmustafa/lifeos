@@ -1,12 +1,10 @@
-
-
-
-
-import '../domain/entities/asset.dart';
+import 'package:lifeos/features/finance/domain/entities/asset.dart';
 export '../domain/entities/asset.dart';
 
 enum TransactionType { income, expense, investment }
+
 enum NewsSentiment { positive, neutral, negative }
+
 enum GoalPriority { low, medium, high }
 
 class NetWorth {
@@ -50,7 +48,9 @@ class FinanceAsset {
 
   double get totalValue => quantity * currentPrice;
   double get unrealizedProfit => (currentPrice - averagePrice) * quantity;
-  double get profitPercent => averagePrice == 0 ? 0 : ((currentPrice - averagePrice) / averagePrice) * 100;
+  double get profitPercent => averagePrice == 0
+      ? 0
+      : ((currentPrice - averagePrice) / averagePrice) * 100;
 }
 
 class Transaction {
@@ -84,7 +84,9 @@ class BudgetCategory {
     this.actualAmount = 0.0,
   });
 
-  double get deviationPercent => plannedAmount == 0 ? 0 : ((actualAmount - plannedAmount) / plannedAmount) * 100;
+  double get deviationPercent => plannedAmount == 0
+      ? 0
+      : ((actualAmount - plannedAmount) / plannedAmount) * 100;
   bool get isOverBudget => actualAmount > plannedAmount;
 }
 

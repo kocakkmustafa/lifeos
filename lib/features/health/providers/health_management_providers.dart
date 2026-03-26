@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-import '../data/models/med_management_model.dart';
-import '../data/models/nutrition_plan_model.dart';
-import '../data/models/routine_model.dart';
-import '../data/models/training_program_model.dart';
-import '../data/repositories/meds_management_repository.dart';
-import '../data/repositories/nutrition_management_repository.dart';
-import '../data/repositories/routine_management_repository.dart';
-import '../data/repositories/training_management_repository.dart';
-import '../domain/state/meds_management_state.dart';
-import '../domain/state/nutrition_management_state.dart';
-import '../domain/state/routine_management_state.dart';
-import '../domain/state/training_management_state.dart';
+import 'package:lifeos/features/health/data/models/med_management_model.dart';
+import 'package:lifeos/features/health/data/models/nutrition_plan_model.dart';
+import 'package:lifeos/features/health/data/models/routine_model.dart';
+import 'package:lifeos/features/health/data/models/training_program_model.dart';
+import 'package:lifeos/features/health/data/repositories/meds_management_repository.dart';
+import 'package:lifeos/features/health/data/repositories/nutrition_management_repository.dart';
+import 'package:lifeos/features/health/data/repositories/routine_management_repository.dart';
+import 'package:lifeos/features/health/data/repositories/training_management_repository.dart';
+import 'package:lifeos/features/health/domain/state/meds_management_state.dart';
+import 'package:lifeos/features/health/domain/state/nutrition_management_state.dart';
+import 'package:lifeos/features/health/domain/state/routine_management_state.dart';
+import 'package:lifeos/features/health/domain/state/training_management_state.dart';
 
 // ─── Repositories ─────────────────────────────────────────────────────────────
 
@@ -25,13 +25,14 @@ final trainingManagementRepoProvider = Provider<TrainingManagementRepository>(
 final nutritionManagementRepoProvider = Provider<NutritionManagementRepository>(
     (ref) => NutritionManagementRepository());
 
-final medsManagementRepoProvider = Provider<MedsManagementRepository>(
-    (ref) => MedsManagementRepository());
+final medsManagementRepoProvider =
+    Provider<MedsManagementRepository>((ref) => MedsManagementRepository());
 
 // ─── Routine Management ──────────────────────────────────────────────────────
 
-final routineManagementProvider = StateNotifierProvider<
-    RoutineManagementNotifier, RoutineManagementState>((ref) {
+final routineManagementProvider =
+    StateNotifierProvider<RoutineManagementNotifier, RoutineManagementState>(
+        (ref) {
   final repo = ref.watch(routineManagementRepoProvider);
   return RoutineManagementNotifier(repo);
 });
@@ -51,8 +52,7 @@ class RoutineManagementNotifier extends StateNotifier<RoutineManagementState> {
       final list = _repo.load();
       state = state.copyWith(routines: list, isLoading: false);
     } catch (e, _) {
-      state = state.copyWith(
-          error: e.toString(), isLoading: false);
+      state = state.copyWith(error: e.toString(), isLoading: false);
     }
   }
 
@@ -72,7 +72,8 @@ class RoutineManagementNotifier extends StateNotifier<RoutineManagementState> {
 
   Future<void> update(RoutineModel item) async {
     final list = state.routines
-        .map((e) => e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e)
+        .map((e) =>
+            e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e)
         .toList();
     state = state.copyWith(routines: list);
     await _repo.saveAll(list);
@@ -87,13 +88,15 @@ class RoutineManagementNotifier extends StateNotifier<RoutineManagementState> {
 
 // ─── Training Management ──────────────────────────────────────────────────────
 
-final trainingManagementProvider = StateNotifierProvider<
-    TrainingManagementNotifier, TrainingManagementState>((ref) {
+final trainingManagementProvider =
+    StateNotifierProvider<TrainingManagementNotifier, TrainingManagementState>(
+        (ref) {
   final repo = ref.watch(trainingManagementRepoProvider);
   return TrainingManagementNotifier(repo);
 });
 
-class TrainingManagementNotifier extends StateNotifier<TrainingManagementState> {
+class TrainingManagementNotifier
+    extends StateNotifier<TrainingManagementState> {
   TrainingManagementNotifier(this._repo)
       : super(const TrainingManagementState()) {
     load();
@@ -202,8 +205,8 @@ class NutritionManagementNotifier
 
 // ─── Meds Management ──────────────────────────────────────────────────────────
 
-final medsManagementProvider = StateNotifierProvider<MedsManagementNotifier,
-    MedsManagementState>((ref) {
+final medsManagementProvider =
+    StateNotifierProvider<MedsManagementNotifier, MedsManagementState>((ref) {
   final repo = ref.watch(medsManagementRepoProvider);
   return MedsManagementNotifier(repo);
 });

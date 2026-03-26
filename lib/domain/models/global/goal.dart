@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'tracker_definition.dart';
+import 'package:lifeos/domain/models/global/tracker_definition.dart';
 
 part 'goal.freezed.dart';
 part 'goal.g.dart';
@@ -16,6 +16,5 @@ class Goal with _$Goal {
     String? description,
   }) = _Goal;
 
-  factory Goal.fromJson(Map<String, dynamic> json) =>
-      _$GoalFromJson(json);
+  factory Goal.fromJson(Map<String, dynamic> json) => _$GoalFromJson(json);
 }

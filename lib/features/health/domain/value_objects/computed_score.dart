@@ -1,4 +1,4 @@
-import '../entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
 
 /// A single subscore result with evidence metadata.
 ///

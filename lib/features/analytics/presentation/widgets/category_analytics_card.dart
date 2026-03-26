@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/utils/icon_resolver.dart';
-import '../analytics_provider.dart';
-import 'analytics_chart.dart';
+import 'package:lifeos/core/utils/icon_resolver.dart';
+import 'package:lifeos/features/analytics/presentation/analytics_provider.dart';
+import 'package:lifeos/features/analytics/presentation/widgets/analytics_chart.dart';
 
 class CategoryAnalyticsCard extends ConsumerWidget {
   final String categoryKey;
@@ -36,14 +36,16 @@ class CategoryAnalyticsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final expanded = ref.watch(analyticsExpandedTrackersProvider).contains(categoryKey);
+    final expanded =
+        ref.watch(analyticsExpandedTrackersProvider).contains(categoryKey);
     final total = dataPoints.fold<double>(0.0, (sum, p) => sum + p.value);
     final avg = dataPoints.isEmpty ? 0.0 : total / dataPoints.length;
     final last7 = dataPoints.length <= 7
         ? dataPoints
         : dataPoints.sublist(dataPoints.length - 7);
-    final last7Avg =
-        last7.isEmpty ? 0.0 : last7.fold<double>(0.0, (s, p) => s + p.value) / last7.length;
+    final last7Avg = last7.isEmpty
+        ? 0.0
+        : last7.fold<double>(0.0, (s, p) => s + p.value) / last7.length;
 
     return Card(
       child: Padding(
@@ -57,7 +59,8 @@ class CategoryAnalyticsCard extends ConsumerWidget {
                   radius: 14,
                   backgroundColor: _parseColor(colorHex ?? '#5B8DEF'),
                   child: Icon(
-                    iconFromCodePoint(iconCodePoint ?? Icons.category.codePoint),
+                    iconFromCodePoint(
+                        iconCodePoint ?? Icons.category.codePoint),
                     color: Colors.white,
                     size: 16,
                   ),
@@ -65,7 +68,8 @@ class CategoryAnalyticsCard extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Text(
                   categoryTitle,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, fontSize: 16),
                 ),
               ],
             ),
@@ -78,7 +82,7 @@ class CategoryAnalyticsCard extends ConsumerWidget {
             AnalyticsChartWithLabels(
               series: chartSeries,
               lineColor: scheme.primary,
-              gridColor: scheme.outlineVariant.withOpacity(0.35),
+              gridColor: scheme.outlineVariant.withValues(alpha: 0.35),
               maxY: maxValue,
             ),
             const SizedBox(height: 12),
@@ -98,9 +102,9 @@ class CategoryAnalyticsCard extends ConsumerWidget {
                   .toggle(categoryKey),
               child: Row(
                 children: [
-                  Text(
+                  const Text(
                     'Last 7 days',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const Spacer(),
                   Icon(expanded ? Icons.expand_less : Icons.expand_more),
@@ -141,12 +145,14 @@ class CategoryAnalyticsCard extends ConsumerWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
-        color: Colors.grey.withOpacity(0.08),
+        color: Colors.grey.withValues(alpha: 0.08),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(label,
+              style:
+                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w800)),
         ],

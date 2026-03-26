@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 
 class RulerPicker extends StatelessWidget {
   final double value;
@@ -40,8 +39,10 @@ class RulerPicker extends StatelessWidget {
             selectionOverlay: Container(
               decoration: BoxDecoration(
                 border: Border(
-                  top: BorderSide(color: CupertinoColors.activeBlue.withOpacity(0.5)),
-                  bottom: BorderSide(color: CupertinoColors.activeBlue.withOpacity(0.5)),
+                  top: BorderSide(
+                      color: CupertinoColors.activeBlue.withValues(alpha: 0.5)),
+                  bottom: BorderSide(
+                      color: CupertinoColors.activeBlue.withValues(alpha: 0.5)),
                 ),
               ),
             ),
@@ -58,7 +59,9 @@ class RulerPicker extends StatelessWidget {
                 child: Container(
                   width: 2,
                   height: isInteger ? 40 : 20,
-                  color: isInteger ? CupertinoColors.black : CupertinoColors.systemGrey,
+                  color: isInteger
+                      ? CupertinoColors.black
+                      : CupertinoColors.systemGrey,
                 ),
               );
             }),

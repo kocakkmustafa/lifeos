@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import '../../../core/config/ai_config.dart';
-import 'models/ai_entry_models.dart';
+import 'package:lifeos/core/config/ai_config.dart';
+import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 
 /// Builds a minimal prompt and parses the Gemini response into [AiParseResult].
 ///
@@ -47,7 +47,8 @@ Rules:
   Future<AiParseResult> parse(AiInput input) async {
     final todayStr = DateTime.now().toIso8601String().split('T')[0];
 
-    final userPrompt = 'Today: $todayStr\nSource: ${input.sourceType}\n\n${input.rawText}';
+    final userPrompt =
+        'Today: $todayStr\nSource: ${input.sourceType}\n\n${input.rawText}';
 
     final body = jsonEncode({
       'contents': [

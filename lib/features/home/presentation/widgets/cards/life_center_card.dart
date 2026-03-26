@@ -1,8 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../domain/models/strategic_models.dart';
-import '../strategic_grid_card.dart';
+import 'package:lifeos/features/home/domain/models/strategic_models.dart';
+import 'package:lifeos/features/home/presentation/widgets/strategic_grid_card.dart';
 
 class LifeCenterCard extends StatelessWidget {
   final LifeModuleData data;
@@ -58,7 +58,9 @@ class LifeCenterCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       const Padding(
                         padding: EdgeInsets.only(bottom: 3),
-                        child: Text('/100', style: TextStyle(color: Colors.white24, fontSize: 13)),
+                        child: Text('/100',
+                            style:
+                                TextStyle(color: Colors.white24, fontSize: 13)),
                       ),
                       const SizedBox(width: 8),
                       // 7D trend
@@ -67,15 +69,21 @@ class LifeCenterCard extends StatelessWidget {
                         child: Row(
                           children: [
                             Icon(
-                              data.lifeScoreTrend >= 0 ? Icons.trending_up : Icons.trending_down,
-                              color: data.lifeScoreTrend >= 0 ? Colors.greenAccent : Colors.redAccent,
+                              data.lifeScoreTrend >= 0
+                                  ? Icons.trending_up
+                                  : Icons.trending_down,
+                              color: data.lifeScoreTrend >= 0
+                                  ? Colors.greenAccent
+                                  : Colors.redAccent,
                               size: 14,
                             ),
                             const SizedBox(width: 2),
                             Text(
                               '${data.lifeScoreTrend >= 0 ? "+" : ""}${data.lifeScoreTrend.toStringAsFixed(1)}',
                               style: TextStyle(
-                                color: data.lifeScoreTrend >= 0 ? Colors.greenAccent : Colors.redAccent,
+                                color: data.lifeScoreTrend >= 0
+                                    ? Colors.greenAccent
+                                    : Colors.redAccent,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -86,7 +94,8 @@ class LifeCenterCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  const Text('Life Score', style: TextStyle(color: Colors.white38, fontSize: 10)),
+                  const Text('Life Score',
+                      style: TextStyle(color: Colors.white38, fontSize: 10)),
 
                   const SizedBox(height: 14),
 
@@ -94,7 +103,10 @@ class LifeCenterCard extends StatelessWidget {
                   if (data.shortTermGoalTitle.isNotEmpty) ...[
                     Text(
                       data.shortTermGoalTitle,
-                      style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
+                      style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -112,14 +124,18 @@ class LifeCenterCard extends StatelessWidget {
                                 ),
                               ),
                               FractionallySizedBox(
-                                widthFactor: data.shortTermGoalProgress.clamp(0.0, 1.0),
+                                widthFactor:
+                                    data.shortTermGoalProgress.clamp(0.0, 1.0),
                                 child: Container(
                                   height: 5,
                                   decoration: BoxDecoration(
                                     color: Colors.purpleAccent,
                                     borderRadius: BorderRadius.circular(2.5),
                                     boxShadow: [
-                                      BoxShadow(color: Colors.purpleAccent.withValues(alpha: 0.5), blurRadius: 6),
+                                      BoxShadow(
+                                          color: Colors.purpleAccent
+                                              .withValues(alpha: 0.5),
+                                          blurRadius: 6),
                                     ],
                                   ),
                                 ),
@@ -130,7 +146,10 @@ class LifeCenterCard extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           '${(data.shortTermGoalProgress * 100).toStringAsFixed(0)}%',
-                          style: const TextStyle(color: Colors.purpleAccent, fontSize: 11, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              color: Colors.purpleAccent,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -162,7 +181,11 @@ class LifeCenterCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 1. Long-term Goals
-        const Text('Long-term Goals', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+        const Text('Long-term Goals',
+            style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 13)),
         const SizedBox(height: 10),
         ...data.longTermGoals.map((g) => _buildGoalBlock(g)),
 
@@ -176,11 +199,16 @@ class LifeCenterCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.purpleAccent.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.purpleAccent.withValues(alpha: 0.2)),
+              border:
+                  Border.all(color: Colors.purpleAccent.withValues(alpha: 0.2)),
             ),
             child: Text(
               data.coachingSentence,
-              style: const TextStyle(color: Colors.white60, fontSize: 12, fontStyle: FontStyle.italic, height: 1.4),
+              style: const TextStyle(
+                  color: Colors.white60,
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                  height: 1.4),
             ),
           ),
       ],
@@ -201,13 +229,20 @@ class LifeCenterCard extends StatelessWidget {
                   color: Colors.purpleAccent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text(goal.horizon, style: const TextStyle(color: Colors.purpleAccent, fontSize: 10, fontWeight: FontWeight.bold)),
+                child: Text(goal.horizon,
+                    style: const TextStyle(
+                        color: Colors.purpleAccent,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold)),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   goal.title,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -236,7 +271,10 @@ class LifeCenterCard extends StatelessWidget {
                     color: Colors.purpleAccent,
                     borderRadius: BorderRadius.circular(2),
                     boxShadow: [
-                      BoxShadow(color: Colors.purpleAccent.withValues(alpha: 0.5), blurRadius: 6, spreadRadius: 0),
+                      BoxShadow(
+                          color: Colors.purpleAccent.withValues(alpha: 0.5),
+                          blurRadius: 6,
+                          spreadRadius: 0),
                     ],
                   ),
                 ),
@@ -288,7 +326,8 @@ class LifeCenterCard extends StatelessWidget {
         },
         tickCount: 1,
         ticksTextStyle: const TextStyle(fontSize: 0),
-        gridBorderData: BorderSide(color: Colors.white.withValues(alpha: 0.08), width: 1),
+        gridBorderData:
+            BorderSide(color: Colors.white.withValues(alpha: 0.08), width: 1),
       ),
     );
   }

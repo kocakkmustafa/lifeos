@@ -2,10 +2,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/models/identity_models.dart';
-import '../../core/providers/identity_provider.dart';
-import 'widgets/picker_widgets.dart';
-import 'widgets/tag_input.dart';
+import 'package:lifeos/core/models/identity_models.dart';
+import 'package:lifeos/core/providers/identity_provider.dart';
+import 'package:lifeos/features/onboarding/widgets/picker_widgets.dart';
+import 'package:lifeos/features/onboarding/widgets/tag_input.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -30,7 +30,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           children: [
             // Header with Progress
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
               child: Column(
                 children: [
                   LinearProgressIndicator(
@@ -51,7 +52,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ],
               ),
             ),
-            
+
             Expanded(
               child: PageView(
                 controller: _pageController,
@@ -66,7 +67,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ],
               ),
             ),
-            
+
             _buildFooter(),
           ],
         ),
@@ -90,43 +91,56 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 'Male': Text('Male'),
                 'Female': Text('Female'),
               },
-              onValueChanged: (v) => ref.read(identityProvider.notifier).setBiometrics(gender: v),
+              onValueChanged: (v) =>
+                  ref.read(identityProvider.notifier).setBiometrics(gender: v),
             ),
             const SizedBox(height: 40),
-            
+
             // Height Ruler
-            Text('HEIGHT', style: TextStyle(color: Colors.grey.shade500, letterSpacing: 1.2)),
+            Text('HEIGHT',
+                style:
+                    TextStyle(color: Colors.grey.shade500, letterSpacing: 1.2)),
             const SizedBox(height: 10),
             RulerPicker(
               value: identity.biometrics.height,
               min: 100,
               max: 250,
               unit: 'cm',
-              onChanged: (v) => ref.read(identityProvider.notifier).setBiometrics(height: v),
+              onChanged: (v) =>
+                  ref.read(identityProvider.notifier).setBiometrics(height: v),
             ),
-            
+
             const SizedBox(height: 40),
-            
+
             // Weight Ruler
-            Text('WEIGHT', style: TextStyle(color: Colors.grey.shade500, letterSpacing: 1.2)),
+            Text('WEIGHT',
+                style:
+                    TextStyle(color: Colors.grey.shade500, letterSpacing: 1.2)),
             const SizedBox(height: 10),
             RulerPicker(
               value: identity.biometrics.weight,
               min: 30,
               max: 200,
               unit: 'kg',
-              onChanged: (v) => ref.read(identityProvider.notifier).setBiometrics(weight: v),
+              onChanged: (v) =>
+                  ref.read(identityProvider.notifier).setBiometrics(weight: v),
             ),
-            
+
             const SizedBox(height: 40),
-             // Age Slider (Simple)
-            Text('AGE: ${identity.biometrics.age}', style: TextStyle(color: Colors.grey.shade500, letterSpacing: 1.2, fontWeight: FontWeight.bold)),
+            // Age Slider (Simple)
+            Text('AGE: ${identity.biometrics.age}',
+                style: TextStyle(
+                    color: Colors.grey.shade500,
+                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.bold)),
             Slider(
               value: identity.biometrics.age.toDouble(),
               min: 10,
               max: 100,
               activeColor: CupertinoColors.activeBlue,
-              onChanged: (v) => ref.read(identityProvider.notifier).setBiometrics(age: v.toInt()),
+              onChanged: (v) => ref
+                  .read(identityProvider.notifier)
+                  .setBiometrics(age: v.toInt()),
             ),
           ],
         ),
@@ -145,25 +159,29 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             TagInput(
               label: 'Medical Conditions',
               tags: identity.health.conditions,
-              onChanged: (tags) => ref.read(identityProvider.notifier).updateHealth(conds: tags),
+              onChanged: (tags) =>
+                  ref.read(identityProvider.notifier).updateHealth(conds: tags),
             ),
             const SizedBox(height: 20),
             TagInput(
               label: 'Active Medications',
               tags: identity.health.medications,
-              onChanged: (tags) => ref.read(identityProvider.notifier).updateHealth(meds: tags),
+              onChanged: (tags) =>
+                  ref.read(identityProvider.notifier).updateHealth(meds: tags),
             ),
             const SizedBox(height: 20),
             TagInput(
               label: 'Supplements',
               tags: identity.health.supplements,
-              onChanged: (tags) => ref.read(identityProvider.notifier).updateHealth(supps: tags),
+              onChanged: (tags) =>
+                  ref.read(identityProvider.notifier).updateHealth(supps: tags),
             ),
-             const SizedBox(height: 20),
+            const SizedBox(height: 20),
             TagInput(
               label: 'Allergies',
               tags: identity.health.allergies,
-              onChanged: (tags) => ref.read(identityProvider.notifier).updateHealth(alls: tags),
+              onChanged: (tags) =>
+                  ref.read(identityProvider.notifier).updateHealth(alls: tags),
             ),
           ],
         ),
@@ -181,46 +199,59 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             DropdownButtonFormField<ActivityLevel>(
-              value: identity.fitness.activityLevel,
+              initialValue: identity.fitness.activityLevel,
               decoration: const InputDecoration(
                 labelText: 'Activity Level',
                 border: OutlineInputBorder(),
               ),
-              items: ActivityLevel.values.map((e) => DropdownMenuItem(
-                value: e,
-                child: Text(e.name.replaceAll('ActivityLevel.', '').replaceAllMapped(RegExp(r'([A-Z])'), (match) => ' ${match.group(0)}').trim()),
-              )).toList(),
-              onChanged: (v) => ref.read(identityProvider.notifier).setFitness(level: v),
+              items: ActivityLevel.values
+                  .map((e) => DropdownMenuItem(
+                        value: e,
+                        child: Text(e.name
+                            .replaceAll('ActivityLevel.', '')
+                            .replaceAllMapped(RegExp(r'([A-Z])'),
+                                (match) => ' ${match.group(0)}')
+                            .trim()),
+                      ))
+                  .toList(),
+              onChanged: (v) =>
+                  ref.read(identityProvider.notifier).setFitness(level: v),
             ),
             const SizedBox(height: 30),
-            const Text('Workout Days', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const Text('Workout Days',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               children: List.generate(7, (index) {
                 final day = index + 1;
                 final isSelected = identity.fitness.workoutDays.contains(day);
-                final dayName = ['M','T','W','T','F','S','S'][index];
+                final dayName = ['M', 'T', 'W', 'T', 'F', 'S', 'S'][index];
                 return ChoiceChip(
                   label: Text(dayName),
                   selected: isSelected,
                   selectedColor: CupertinoColors.activeBlue,
-                  labelStyle: TextStyle(color: isSelected ? Colors.white : Colors.black),
+                  labelStyle: TextStyle(
+                      color: isSelected ? Colors.white : Colors.black),
                   onSelected: (selected) {
-                    final current = List<int>.from(identity.fitness.workoutDays);
+                    final current =
+                        List<int>.from(identity.fitness.workoutDays);
                     if (selected) {
                       current.add(day);
                     } else {
                       current.remove(day);
                     }
                     current.sort();
-                    ref.read(identityProvider.notifier).setFitness(days: current, workouts: current.length);
+                    ref
+                        .read(identityProvider.notifier)
+                        .setFitness(days: current, workouts: current.length);
                   },
                 );
               }),
             ),
             const SizedBox(height: 30),
-             const Text('Preferences', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const Text('Preferences',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
           ],
         ),
       ),
@@ -235,14 +266,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       child: Column(
         children: [
           const SizedBox(height: 20),
-          const Text('Target Sleep Duration', style: TextStyle(color: Colors.grey)),
-          Text('${identity.sleep.targetSleepHours.toStringAsFixed(1)} hrs', style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold)),
+          const Text('Target Sleep Duration',
+              style: TextStyle(color: Colors.grey)),
+          Text('${identity.sleep.targetSleepHours.toStringAsFixed(1)} hrs',
+              style:
+                  const TextStyle(fontSize: 40, fontWeight: FontWeight.bold)),
           Slider(
             value: identity.sleep.targetSleepHours,
             min: 4,
             max: 12,
             divisions: 16,
-            onChanged: (v) => ref.read(identityProvider.notifier).setSleep(target: v),
+            onChanged: (v) =>
+                ref.read(identityProvider.notifier).setSleep(target: v),
           ),
           const SizedBox(height: 40),
           Row(
@@ -250,21 +285,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             children: [
               Column(
                 children: [
-                  const Text('Bedtime', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text('Bedtime',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
                   TimeWheelPicker(
                     time: identity.sleep.typicalBedtime,
-                    onTimeChanged: (t) => ref.read(identityProvider.notifier).setSleep(bed: t),
+                    onTimeChanged: (t) =>
+                        ref.read(identityProvider.notifier).setSleep(bed: t),
                   ),
                 ],
               ),
               Column(
                 children: [
-                  const Text('Wake Up', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text('Wake Up',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
                   TimeWheelPicker(
                     time: identity.sleep.typicalWakeTime,
-                    onTimeChanged: (t) => ref.read(identityProvider.notifier).setSleep(wake: t),
+                    onTimeChanged: (t) =>
+                        ref.read(identityProvider.notifier).setSleep(wake: t),
                   ),
                 ],
               ),
@@ -283,7 +322,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     // BMR/TDEE are derived.
     final bmr = identity.biometrics.calculateBMR();
     final tdee = bmr * identity.fitness.activityFactor;
-    
+
     return _stepWrapper(
       title: 'The North Star',
       subtitle: 'Where do you want to go?',
@@ -291,23 +330,34 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         child: Column(
           children: [
             ...GoalType.values.map((g) => Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: Card(
-                elevation: identity.fitness.goalType == g ? 4 : 0,
-                color: identity.fitness.goalType == g ? Colors.blue.shade50 : Colors.grey.shade50,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: identity.fitness.goalType == g ? const BorderSide(color: Colors.blue, width: 2) : BorderSide.none,
-                ),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(16),
-                  title: Text(g.name.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-                  subtitle: Text(_getGoalDescription(g)),
-                  trailing: identity.fitness.goalType == g ? const Icon(Icons.check_circle, color: Colors.blue, size: 30) : null,
-                  onTap: () => ref.read(identityProvider.notifier).setFitness(goal: g),
-                ),
-              ),
-            )),
+                  padding: const EdgeInsets.only(bottom: 12.0),
+                  child: Card(
+                    elevation: identity.fitness.goalType == g ? 4 : 0,
+                    color: identity.fitness.goalType == g
+                        ? Colors.blue.shade50
+                        : Colors.grey.shade50,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: identity.fitness.goalType == g
+                          ? const BorderSide(color: Colors.blue, width: 2)
+                          : BorderSide.none,
+                    ),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(16),
+                      title: Text(g.name.toUpperCase(),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 18)),
+                      subtitle: Text(_getGoalDescription(g)),
+                      trailing: identity.fitness.goalType == g
+                          ? const Icon(Icons.check_circle,
+                              color: Colors.blue, size: 30)
+                          : null,
+                      onTap: () => ref
+                          .read(identityProvider.notifier)
+                          .setFitness(goal: g),
+                    ),
+                  ),
+                )),
             const SizedBox(height: 32),
             Container(
               padding: const EdgeInsets.all(20),
@@ -317,11 +367,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
               child: Column(
                 children: [
-                  const Text('YOUR DAILY FUEL', style: TextStyle(color: Colors.white70, letterSpacing: 2)),
+                  const Text('YOUR DAILY FUEL',
+                      style:
+                          TextStyle(color: Colors.white70, letterSpacing: 2)),
                   const SizedBox(height: 10),
                   Text(
                     '${identity.calculatedTargets.dailyCalories} kcal',
-                    style: const TextStyle(color: Colors.white, fontSize: 42, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 42,
+                        fontWeight: FontWeight.bold),
                   ),
                   const Divider(color: Colors.white24),
                   Row(
@@ -343,29 +398,45 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget _statItem(String label, String value) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+        Text(label,
+            style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        Text(value,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold)),
       ],
     );
   }
 
   String _getGoalDescription(GoalType type) {
     switch (type) {
-      case GoalType.lose: return 'Deficit for fat loss while preserving muscle.';
-      case GoalType.gain: return 'Surplus for maximum muscle hypertrophy.';
-      case GoalType.maintain: return 'Performance optimization and maintenance.';
+      case GoalType.lose:
+        return 'Deficit for fat loss while preserving muscle.';
+      case GoalType.gain:
+        return 'Surplus for maximum muscle hypertrophy.';
+      case GoalType.maintain:
+        return 'Performance optimization and maintenance.';
     }
   }
 
-  Widget _stepWrapper({required String title, required String subtitle, required Widget child}) {
+  Widget _stepWrapper(
+      {required String title,
+      required String subtitle,
+      required Widget child}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, letterSpacing: -1)),
+          Text(title,
+              style: const TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: -1)),
           const SizedBox(height: 8),
-          Text(subtitle, style: const TextStyle(color: Colors.grey, fontSize: 16)),
+          Text(subtitle,
+              style: const TextStyle(color: Colors.grey, fontSize: 16)),
           const SizedBox(height: 32),
           Expanded(child: child),
         ],
@@ -381,18 +452,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         children: [
           if (_currentStep > 0)
             TextButton(
-              onPressed: () => _pageController.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.ease),
-              child: const Text('Back', style: TextStyle(fontSize: 16, color: Colors.grey)),
+              onPressed: () => _pageController.previousPage(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.ease),
+              child: const Text('Back',
+                  style: TextStyle(fontSize: 16, color: Colors.grey)),
             )
-          else 
+          else
             const SizedBox(width: 60),
-            
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: CupertinoColors.activeBlue,
               foregroundColor: Colors.white,
               minimumSize: const Size(140, 56),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
               elevation: 4,
             ),
             onPressed: _handleNext,
@@ -408,7 +482,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _handleNext() async {
     if (_currentStep < 4) {
-      _pageController.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.ease);
+      _pageController.nextPage(
+          duration: const Duration(milliseconds: 300), curve: Curves.ease);
     } else {
       // Finalize
       await ref.read(identityProvider.notifier).saveIdentity();

@@ -53,12 +53,14 @@ class _TagInputState extends State<TagInput> {
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
-          children: widget.tags.map((tag) => Chip(
-            label: Text(tag),
-            backgroundColor: Colors.blue.shade50,
-            deleteIcon: const Icon(Icons.close, size: 18),
-            onDeleted: () => _removeTag(tag),
-          )).toList(),
+          children: widget.tags
+              .map((tag) => Chip(
+                    label: Text(tag),
+                    backgroundColor: Colors.blue.shade50,
+                    deleteIcon: const Icon(Icons.close, size: 18),
+                    onDeleted: () => _removeTag(tag),
+                  ))
+              .toList(),
         ),
       ],
     );

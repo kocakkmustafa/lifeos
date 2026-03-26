@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/services/app_refresh.dart';
-import '../../core/services/auth_service.dart';
-import '../../core/services/sync_service.dart';
-import '../../core/services/sync_enabled_provider.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/services/sync_enabled_provider.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key, this.popOnSuccess = true});
@@ -100,7 +100,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 ButtonSegment(value: AuthMode.signUp, label: Text('Sign up')),
               ],
               selected: {_mode},
-              onSelectionChanged: (value) => setState(() => _mode = value.first),
+              onSelectionChanged: (value) =>
+                  setState(() => _mode = value.first),
             ),
             const SizedBox(height: 12),
             TextField(

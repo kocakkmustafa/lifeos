@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/asset.dart';
+import 'package:lifeos/features/finance/domain/entities/asset.dart';
 
 /// Global Asset Volatility Heatmap — expandable, color-coded tiles with detail modal.
 class AssetVolatilityHeatmap extends StatefulWidget {
@@ -120,8 +120,8 @@ class _AssetVolatilityHeatmapState extends State<AssetVolatilityHeatmap> {
                             value: (riskScore / 100).clamp(0.0, 1.0),
                             backgroundColor:
                                 Colors.white.withValues(alpha: 0.05),
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                                _heatColor(vol)),
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(_heatColor(vol)),
                             minHeight: 3,
                           ),
                         ),
@@ -220,14 +220,13 @@ class _AssetVolatilityHeatmapState extends State<AssetVolatilityHeatmap> {
               _DetailRow('Current Price',
                   '\$${asset.currentPrice.toStringAsFixed(2)}'),
               _DetailRow('Quantity', asset.quantity.toStringAsFixed(2)),
-              _DetailRow('Total Value',
-                  '\$${asset.totalValue.toStringAsFixed(0)}'),
-              _DetailRow('Avg Price',
-                  '\$${asset.averagePrice.toStringAsFixed(2)}'),
+              _DetailRow(
+                  'Total Value', '\$${asset.totalValue.toStringAsFixed(0)}'),
+              _DetailRow(
+                  'Avg Price', '\$${asset.averagePrice.toStringAsFixed(2)}'),
               _DetailRow('Profit',
                   '${asset.profitPercent >= 0 ? "+" : ""}${asset.profitPercent.toStringAsFixed(1)}%'),
-              _DetailRow(
-                  'Volatility', '${(vol * 100).toStringAsFixed(0)}%'),
+              _DetailRow('Volatility', '${(vol * 100).toStringAsFixed(0)}%'),
               _DetailRow('Risk Score', riskScore.toStringAsFixed(0)),
               const SizedBox(height: 16),
             ],
@@ -279,8 +278,7 @@ class _LegendDot extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 4),
-        Text(label,
-            style: const TextStyle(color: Colors.white30, fontSize: 9)),
+        Text(label, style: const TextStyle(color: Colors.white30, fontSize: 9)),
       ],
     );
   }

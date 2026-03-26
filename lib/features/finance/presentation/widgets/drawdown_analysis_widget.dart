@@ -1,7 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../providers/finance_advanced_providers.dart';
+import 'package:lifeos/features/finance/providers/finance_advanced_providers.dart';
 
 /// Drawdown Analysis — max/current drawdown, recovery estimate, chart.
 class DrawdownAnalysisWidget extends ConsumerWidget {
@@ -84,8 +84,7 @@ class DrawdownAnalysisWidget extends ConsumerWidget {
                         spots: dd.drawdownCurve
                             .asMap()
                             .entries
-                            .map((e) =>
-                                FlSpot(e.key.toDouble(), e.value))
+                            .map((e) => FlSpot(e.key.toDouble(), e.value))
                             .toList(),
                         isCurved: true,
                         color: Colors.redAccent.withValues(alpha: 0.7),
@@ -100,8 +99,7 @@ class DrawdownAnalysisWidget extends ConsumerWidget {
                       LineChartBarData(
                         spots: [
                           const FlSpot(0, 0),
-                          FlSpot(
-                              (dd.drawdownCurve.length - 1).toDouble(), 0),
+                          FlSpot((dd.drawdownCurve.length - 1).toDouble(), 0),
                         ],
                         isCurved: false,
                         color: Colors.white.withValues(alpha: 0.1),

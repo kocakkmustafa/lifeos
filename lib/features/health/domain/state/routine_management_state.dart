@@ -1,4 +1,4 @@
-import '../../data/models/routine_model.dart';
+import 'package:lifeos/features/health/data/models/routine_model.dart';
 
 class RoutineManagementState {
   final List<RoutineModel> routines;

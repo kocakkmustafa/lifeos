@@ -1,11 +1,10 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:riverpod/riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/domain/category_models.dart';
-import '../../../core/services/app_refresh.dart';
-import '../../../core/storage/hive_service.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 enum SearchDatePreset { all, last7, last30, custom }
 
@@ -198,7 +197,8 @@ final filteredEntriesProvider =
     items = items.where((e) => e.entry.trackerId == filters.categoryId);
   }
   if (range != null) {
-    items = items.where((e) => _isInRange(e.entry.entryDate, range.start, range.end));
+    items = items
+        .where((e) => _isInRange(e.entry.entryDate, range.start, range.end));
   }
   items = items.where((e) => e.searchText.contains(query));
   final all = items.toList();
@@ -221,7 +221,8 @@ DateTimeRange? _resolveRange(SearchFilters filters) {
       return DateTimeRange(start: start, end: today);
     case SearchDatePreset.custom:
       if (filters.customStart == null || filters.customEnd == null) return null;
-      return DateTimeRange(start: filters.customStart!, end: filters.customEnd!);
+      return DateTimeRange(
+          start: filters.customStart!, end: filters.customEnd!);
   }
 }
 

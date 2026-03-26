@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/health_score_models.dart';
-import '../providers/health_engine_provider.dart';
-import '../providers/health_provider.dart'; // for selectedDateProvider
+import 'package:lifeos/features/health/models/health_score_models.dart';
+import 'package:lifeos/features/health/providers/health_engine_provider.dart';
+import 'package:lifeos/features/health/providers/health_provider.dart'; // for selectedDateProvider
 
 class HealthScoreDetailScreen extends ConsumerWidget {
   final HealthScoreResult? scoreResult;
@@ -14,10 +14,11 @@ class HealthScoreDetailScreen extends ConsumerWidget {
     // If passed via navigation extra, use it. Otherwise fetch today's selected date.
     final selectedDate = ref.watch(selectedDateProvider);
     // Normalize date to ensure cache hits (strip time)
-    final date = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-    
-    final result = scoreResult ??
-        ref.watch(healthScoreEngineProvider(date)).valueOrNull;
+    final date =
+        DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+
+    final result =
+        scoreResult ?? ref.watch(healthScoreEngineProvider(date)).valueOrNull;
 
     if (result == null) {
       return Scaffold(
@@ -54,7 +55,7 @@ class HealthScoreDetailScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 24),
-            
+
             // Confidence Warning
             if (result.confidence < 0.8)
               Container(
@@ -67,7 +68,8 @@ class HealthScoreDetailScreen extends ConsumerWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.warning_amber_rounded, color: Colors.amber),
+                    const Icon(Icons.warning_amber_rounded,
+                        color: Colors.amber),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -84,7 +86,7 @@ class HealthScoreDetailScreen extends ConsumerWidget {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            
+
             ...result.breakdown.map((item) => _buildBreakdownCard(item)),
 
             const SizedBox(height: 24),
@@ -118,18 +120,20 @@ class HealthScoreDetailScreen extends ConsumerWidget {
               children: [
                 Text(
                   item.domain,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _getScoreColor(item.score0to100).withOpacity(0.1),
+                    color: _getScoreColor(item.score0to100).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     item.score0to100.toInt().toString(),
                     style: TextStyle(
-                      fontSize: 16, 
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: _getScoreColor(item.score0to100),
                     ),
@@ -143,26 +147,35 @@ class HealthScoreDetailScreen extends ConsumerWidget {
               style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
             ),
             const Divider(height: 24),
-            const Text('Factors:', style: TextStyle(fontSize: 12, color: Colors.grey)),
+            const Text('Factors:',
+                style: TextStyle(fontSize: 12, color: Colors.grey)),
             ...item.reasons.map((r) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                children: [
-                  const Icon(Icons.arrow_right, size: 16, color: Colors.grey),
-                  Expanded(child: Text(r, style: const TextStyle(fontSize: 14))),
-                ],
-              ),
-            )),
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.arrow_right,
+                          size: 16, color: Colors.grey),
+                      Expanded(
+                          child: Text(r, style: const TextStyle(fontSize: 14))),
+                    ],
+                  ),
+                )),
             const SizedBox(height: 12),
             if (item.nextActions.isNotEmpty) ...[
-              const Text('Suggestion:', style: TextStyle(fontSize: 12, color: Colors.grey)),
+              const Text('Suggestion:',
+                  style: TextStyle(fontSize: 12, color: Colors.grey)),
               const SizedBox(height: 4),
               ...item.nextActions.map((a) => Row(
-                children: [
-                   Icon(Icons.lightbulb_outline, size: 16, color: Colors.blue.shade300),
-                   const SizedBox(width: 8),
-                   Expanded(child: Text(a, style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic))),
-              ],)),
+                    children: [
+                      Icon(Icons.lightbulb_outline,
+                          size: 16, color: Colors.blue.shade300),
+                      const SizedBox(width: 8),
+                      Expanded(
+                          child: Text(a,
+                              style: const TextStyle(
+                                  fontSize: 14, fontStyle: FontStyle.italic))),
+                    ],
+                  )),
             ],
           ],
         ),

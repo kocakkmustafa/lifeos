@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/finance_projection_service.dart';
-import '../../providers/finance_advanced_providers.dart';
+import 'package:lifeos/features/finance/domain/services/finance_projection_service.dart';
+import 'package:lifeos/features/finance/providers/finance_advanced_providers.dart';
 
 /// Slim horizontal market regime status strip at top of dashboard.
 class MarketRegimeBar extends ConsumerWidget {
@@ -21,8 +21,7 @@ class MarketRegimeBar extends ConsumerWidget {
           decoration: BoxDecoration(
             color: config.color.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(10),
-            border:
-                Border.all(color: config.color.withValues(alpha: 0.15)),
+            border: Border.all(color: config.color.withValues(alpha: 0.15)),
           ),
           child: Row(
             children: [

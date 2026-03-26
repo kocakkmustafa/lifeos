@@ -1,6 +1,6 @@
-import '../../../data/database/app_database.dart';
-import '../../../core/validation/data_validator.dart';
-import 'models/ai_entry_models.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/core/validation/data_validator.dart';
+import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 
 /// Applies AI-parsed actions to the database via proper DB operations.
 ///
@@ -91,6 +91,9 @@ class AiEntryApplyService {
             workoutCompleted: action.workoutCompleted ?? false,
             cardioMinutes: cardio,
             stretchCompleted: false,
+            id: DateTime.now().millisecondsSinceEpoch.toString(),
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
           ),
         );
   }
@@ -109,6 +112,8 @@ class AiEntryApplyService {
             courseId: action.courseName ?? 'general',
             minutesStudied: mins,
             completed: true,
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
           ),
         );
   }
@@ -133,6 +138,8 @@ class AiEntryApplyService {
             type: type,
             amount: amt,
             category: cat,
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
           ),
         );
   }
@@ -146,8 +153,11 @@ class AiEntryApplyService {
 
     await _db.into(_db.dailyAlignmentLogs).insertOnConflictUpdate(
           DailyAlignmentLogsCompanion.insert(
+            id: DateTime.now().millisecondsSinceEpoch.toString(),
             date: dateStr,
             alignmentScore: score,
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
           ),
         );
   }
@@ -172,6 +182,9 @@ class AiEntryApplyService {
               hasFinanceEntry: hasFinance,
               hasEducationEntry: hasEducation,
               hasLifeEntry: hasLife,
+              id: DateTime.now().millisecondsSinceEpoch.toString(),
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
             ),
           );
     }

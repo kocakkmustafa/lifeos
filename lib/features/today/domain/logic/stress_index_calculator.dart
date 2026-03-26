@@ -39,7 +39,10 @@ class StressIndexCalculator {
     double? maxHR,
     bool isMale = true,
   }) {
-    if (avgHR != null && restingHR != null && maxHR != null && maxHR > restingHR) {
+    if (avgHR != null &&
+        restingHR != null &&
+        maxHR != null &&
+        maxHR > restingHR) {
       final hrr = ((avgHR - restingHR) / (maxHR - restingHR)).clamp(0.0, 1.0);
       final b = isMale ? 1.92 : 1.67;
       return durationMinutes * hrr * exp(b * hrr);
@@ -74,8 +77,8 @@ class StressIndexCalculator {
     // 1. HRV — inverse (higher RMSSD → less stress)
     double hrvNorm = 0.5;
     if (rmssd != null) {
-      hrvNorm = 1.0 -
-          ((rmssd - rmssdLow) / (rmssdHigh - rmssdLow)).clamp(0.0, 1.0);
+      hrvNorm =
+          1.0 - ((rmssd - rmssdLow) / (rmssdHigh - rmssdLow)).clamp(0.0, 1.0);
     }
     factors.add(StressFactorResult(
       name: 'HRV (RMSSD)',
@@ -83,7 +86,8 @@ class StressIndexCalculator {
       normalizedValue: hrvNorm,
       weight: weights.hrv,
       contribution: hrvNorm * weights.hrv,
-      formula: 'norm = 1 − clamp((RMSSD − $rmssdLow) / (${rmssdHigh - rmssdLow}))',
+      formula:
+          'norm = 1 − clamp((RMSSD − $rmssdLow) / (${rmssdHigh - rmssdLow}))',
       available: rmssd != null,
     ));
 
@@ -184,11 +188,9 @@ class StressIndexCalculator {
       buf.writeln(
           '   Raw: ${f.rawValue != null ? f.rawValue!.toStringAsFixed(1) : 'N/A'}');
       buf.writeln('   ${f.formula}');
-      buf.writeln(
-          '   Normalized: ${f.normalizedValue.toStringAsFixed(3)}');
+      buf.writeln('   Normalized: ${f.normalizedValue.toStringAsFixed(3)}');
       buf.writeln('   Weight: ${f.weight.toStringAsFixed(2)}');
-      buf.writeln(
-          '   Contribution: ${f.contribution.toStringAsFixed(3)}');
+      buf.writeln('   Contribution: ${f.contribution.toStringAsFixed(3)}');
       buf.writeln('');
     }
     buf.writeln('Total  = ${r.totalContribution.toStringAsFixed(3)}');

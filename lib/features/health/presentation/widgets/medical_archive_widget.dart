@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/health_timeseries_models.dart';
-import '../../domain/services/inflammation_watch_service.dart';
-import '../../domain/services/risk_trajectory_service.dart';
-import '../../providers/health_providers_v2.dart';
-import 'shared/glass_health_card.dart';
+import 'package:lifeos/app/di/exports/health_models.dart';
+import 'package:lifeos/features/health/domain/services/inflammation_watch_service.dart';
+import 'package:lifeos/features/health/domain/services/risk_trajectory_service.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Biology & Medical Archive dashboard widget.
 class MedicalArchiveWidget extends ConsumerWidget {
@@ -25,7 +25,8 @@ class MedicalArchiveWidget extends ConsumerWidget {
             title: 'Biology & Medical Archive',
             icon: Icons.biotech_rounded,
             accentColor: Colors.pinkAccent,
-            trailing: Icon(Icons.chevron_right, color: Colors.white24, size: 20),
+            trailing:
+                Icon(Icons.chevron_right, color: Colors.white24, size: 20),
           ),
           const SizedBox(height: 12),
 
@@ -33,22 +34,28 @@ class MedicalArchiveWidget extends ConsumerWidget {
           bloodAsync.when(
             data: (tests) {
               if (tests.isEmpty) {
-                return const _EmptyState(message: 'No blood tests recorded', icon: Icons.science);
+                return const _EmptyState(
+                    message: 'No blood tests recorded', icon: Icons.science);
               }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Recent Blood Work',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 6),
                   ...tests.take(3).map((test) => _BloodTestRow(test: test)),
                 ],
               );
             },
-            loading: () => const LinearProgressIndicator(color: Colors.pinkAccent),
-            error: (_, __) => const Text('Error', style: TextStyle(color: Colors.redAccent)),
+            loading: () =>
+                const LinearProgressIndicator(color: Colors.pinkAccent),
+            error: (_, __) =>
+                const Text('Error', style: TextStyle(color: Colors.redAccent)),
           ),
           const SizedBox(height: 10),
 
@@ -119,18 +126,24 @@ class _BloodTestRow extends StatelessWidget {
                 children: [
                   Text(
                     test.category.name.toUpperCase(),
-                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600),
                   ),
                   Text(
                     '${test.markers.length} markers${abnormal > 0 ? " ($abnormal flagged)" : " - all normal"}',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 10),
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.4),
+                        fontSize: 10),
                   ),
                 ],
               ),
             ),
             Text(
               '${test.date.day}/${test.date.month}/${test.date.year}',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 10),
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.3), fontSize: 10),
             ),
           ],
         ),
@@ -157,12 +170,17 @@ class _DocumentVaultBar extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             'Document Vault: $count files',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+            style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
           ),
           const Spacer(),
-          Icon(Icons.lock, color: Colors.greenAccent.withValues(alpha: 0.5), size: 14),
+          Icon(Icons.lock,
+              color: Colors.greenAccent.withValues(alpha: 0.5), size: 14),
           const SizedBox(width: 4),
-          Text('Encrypted', style: TextStyle(color: Colors.greenAccent.withValues(alpha: 0.5), fontSize: 9)),
+          Text('Encrypted',
+              style: TextStyle(
+                  color: Colors.greenAccent.withValues(alpha: 0.5),
+                  fontSize: 9)),
         ],
       ),
     );
@@ -188,7 +206,8 @@ class _CategoryChip extends StatelessWidget {
         children: [
           Icon(icon, color: Colors.pinkAccent, size: 12),
           const SizedBox(width: 4),
-          Text(label, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+          Text(label,
+              style: const TextStyle(color: Colors.white54, fontSize: 10)),
         ],
       ),
     );
@@ -239,9 +258,7 @@ class _InflammationWatchSection extends StatelessWidget {
                 Text(
                   'CRP: ${trend.latestCRP!.toStringAsFixed(1)} mg/L',
                   style: TextStyle(
-                      color: color,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600),
+                      color: color, fontSize: 10, fontWeight: FontWeight.w600),
                 ),
             ],
           ),
@@ -287,7 +304,9 @@ class _EmptyState extends StatelessWidget {
         children: [
           Icon(icon, color: Colors.white24, size: 28),
           const SizedBox(height: 4),
-          Text(message, style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 12)),
+          Text(message,
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.3), fontSize: 12)),
         ],
       ),
     );

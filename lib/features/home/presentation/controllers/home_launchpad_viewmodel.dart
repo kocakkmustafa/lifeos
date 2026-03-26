@@ -1,11 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/application/services/dashboard_query_service.dart';
-import 'package:lifeos/data/repositories/read/cross_module_read_repository_impl.dart';
-import 'package:lifeos/data/repositories/read/health_read_repository_impl.dart';
-import 'package:lifeos/data/repositories/read/finance_read_repository_impl.dart';
-import 'package:lifeos/data/repositories/read/education_read_repository_impl.dart';
-import 'package:lifeos/data/repositories/read/life_read_repository_impl.dart';
+import 'package:lifeos/application/providers/dashboard_providers.dart';
 
 class HomeLaunchpadState {
   final String financeMicroStatus;
@@ -42,7 +37,8 @@ class HomeLaunchpadState {
 class HomeLaunchpadViewModel extends StateNotifier<HomeLaunchpadState> {
   final DashboardQueryService _queryService;
 
-  HomeLaunchpadViewModel(this._queryService) : super(const HomeLaunchpadState()) {
+  HomeLaunchpadViewModel(this._queryService)
+      : super(const HomeLaunchpadState()) {
     _init();
   }
 
@@ -51,14 +47,18 @@ class HomeLaunchpadViewModel extends StateNotifier<HomeLaunchpadState> {
       // In a real scenario we'd query `watchWeeklySummaries()` or stats from `_queryService`.
       // For this step we are implementing a dummy stat resolution ensuring it comes from the QueryService.
       final stats = await _queryService.getDashboardHeaderStats();
-      
-      final finance = stats['netWorth'] != null ? 'Weekly summary ready' : 'No data yet — start in Today';
-      final life = stats['overallLifeScore'] != null ? 'Alignment: ${stats['overallLifeScore']?.toInt()}' : 'No data yet — start in Today';
+
+      final finance = stats['netWorth'] != null
+          ? 'Weekly summary ready'
+          : 'No data yet — start in Today';
+      final life = stats['overallLifeScore'] != null
+          ? 'Alignment: ${stats['overallLifeScore']?.toInt()}'
+          : 'No data yet — start in Today';
 
       // We simulate fetching streams from other components. (Normally we'd use .listen() on the stream).
       state = state.copyWith(
         financeMicroStatus: finance,
-        healthMicroStatus: 'Streak: Active', 
+        healthMicroStatus: 'Streak: Active',
         educationMicroStatus: 'Planned today: Yes',
         lifeMicroStatus: life,
         isLoading: false,
@@ -77,18 +77,8 @@ class HomeLaunchpadViewModel extends StateNotifier<HomeLaunchpadState> {
 
 // ── Dependency Providers ──────────────────────────────────────────────────
 
-final dashboardQueryServiceProvider = Provider<DashboardQueryService>((ref) {
-  final db = ref.watch(appDatabaseV2Provider);
-  return DashboardQueryService(
-    CrossModuleReadRepositoryImpl(db),
-    HealthReadRepositoryImpl(db),
-    FinanceReadRepositoryImpl(db),
-    LifeReadRepositoryImpl(db),
-    EducationReadRepositoryImpl(db),
-  );
-});
-
-final homeLaunchpadProvider = StateNotifierProvider<HomeLaunchpadViewModel, HomeLaunchpadState>((ref) {
+final homeLaunchpadProvider =
+    StateNotifierProvider<HomeLaunchpadViewModel, HomeLaunchpadState>((ref) {
   final service = ref.watch(dashboardQueryServiceProvider);
   return HomeLaunchpadViewModel(service);
 });

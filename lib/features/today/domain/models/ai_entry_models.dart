@@ -42,7 +42,8 @@ class AiParseResult {
 // ── Action (discriminated union via type field) ───────────────────────
 
 class AiAction {
-  final String type; // health_log | education_log | finance_tx | life_alignment | unknown
+  final String
+      type; // health_log | education_log | finance_tx | life_alignment | unknown
   final String date;
   final Map<String, dynamic> data;
 

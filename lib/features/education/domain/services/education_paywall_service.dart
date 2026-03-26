@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../features/paywall/paywall_sheet.dart';
-import '../entities/education_settings.dart';
+import 'package:lifeos/features/paywall/paywall_sheet.dart';
+import 'package:lifeos/features/education/domain/entities/education_settings.dart';
 
 /// Feature gating for Education: Free / Pro / Elite.
 /// Use settings.paywallTier or override for dev.
@@ -20,7 +20,8 @@ class EducationPaywallService {
   }
 
   Future<void> routeToPaywall(BuildContext context, {String? source}) async {
-    await showPaywallSheet(context, domain: 'Education${source != null ? ' — $source' : ''}');
+    await showPaywallSheet(context,
+        domain: 'Education${source != null ? ' — $source' : ''}');
   }
 
   /// Show locked feature preview and "Unlock Pro" CTA.
@@ -39,7 +40,11 @@ class EducationPaywallService {
           children: [
             Icon(Icons.lock, size: 14, color: Colors.amber),
             SizedBox(width: 4),
-            Text('Pro', style: TextStyle(color: Colors.amber, fontSize: 11, fontWeight: FontWeight.w600)),
+            Text('Pro',
+                style: TextStyle(
+                    color: Colors.amber,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600)),
           ],
         ),
       ),

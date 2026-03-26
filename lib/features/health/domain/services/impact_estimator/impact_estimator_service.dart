@@ -1,16 +1,17 @@
-import '../../entities/health_goal_profile.dart';
-import '../../entities/impact_estimation.dart';
-import '../uhi_v2/unified_health_index_engine.dart';
-import 'behavior_sensitivity_analyzer.dart';
-import 'impact_confidence_calculator.dart';
-import 'index_delta_simulator.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/entities/impact_estimation.dart';
+import 'package:lifeos/features/health/domain/services/uhi_v2/unified_health_index_engine.dart';
+import 'package:lifeos/features/health/domain/services/impact_estimator/behavior_sensitivity_analyzer.dart';
+import 'package:lifeos/features/health/domain/services/impact_estimator/impact_confidence_calculator.dart';
+import 'package:lifeos/features/health/domain/services/impact_estimator/index_delta_simulator.dart';
 
 /// Per-lever analysis result from correlation + sensitivity.
 class LeverAnalysis {
   final ActionableLever lever;
   final double correlation;
   final int dataPointCount;
-  final Map<String, double> componentSensitivities; // componentName -> sensitivity
+  final Map<String, double>
+      componentSensitivities; // componentName -> sensitivity
   final double targetChangeMagnitude;
 
   const LeverAnalysis({
@@ -129,10 +130,12 @@ class ImpactEstimatorService {
     );
   }
 
-  static ({String title, String targetChange}) _leverMeta(ActionableLever lever) {
+  static ({String title, String targetChange}) _leverMeta(
+      ActionableLever lever) {
     return (
       title: _leverTitles[lever] ?? lever.name,
-      targetChange: BehaviorSensitivityAnalyzer.defaultTargetChanges[lever] ?? '',
+      targetChange:
+          BehaviorSensitivityAnalyzer.defaultTargetChanges[lever] ?? '',
     );
   }
 
@@ -155,7 +158,8 @@ class ImpactEstimatorService {
     required List<String> affectedComponents,
   }) {
     final parts = <String>[];
-    final primaryComponent = affectedComponents.isNotEmpty ? affectedComponents.first : 'health';
+    final primaryComponent =
+        affectedComponents.isNotEmpty ? affectedComponents.first : 'health';
     final primaryWeight = _getWeightForComponent(
       primaryComponent,
       weights,

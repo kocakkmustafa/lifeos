@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/impact_estimation.dart';
-import '../../domain/services/impact_estimator/impact_confidence_calculator.dart';
-import '../../providers/health_providers_v2.dart';
-import 'shared/glass_health_card.dart';
+import 'package:lifeos/features/health/domain/entities/impact_estimation.dart';
+import 'package:lifeos/features/health/domain/services/impact_estimator/impact_confidence_calculator.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Action Plan (Next 7 Days) — Impact Estimator integration.
 ///
@@ -70,21 +70,23 @@ class ActionPlanWidget extends ConsumerWidget {
                   children: estimations
                       .map((e) => _ActionPlanCard(
                             estimation: e,
-                            onApplyToRoutine: () =>
-                                _applyToRoutine(ref, e),
+                            onApplyToRoutine: () => _applyToRoutine(ref, e),
                           ))
                       .toList(),
                 );
               },
               loading: () => const Padding(
                 padding: EdgeInsets.symmetric(vertical: 20),
-                child: Center(child: LinearProgressIndicator(color: Colors.tealAccent)),
+                child: Center(
+                    child: LinearProgressIndicator(color: Colors.tealAccent)),
               ),
               error: (e, _) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
                   'Unable to load impact estimates',
-                  style: TextStyle(color: Colors.redAccent.withValues(alpha: 0.8), fontSize: 12),
+                  style: TextStyle(
+                      color: Colors.redAccent.withValues(alpha: 0.8),
+                      fontSize: 12),
                 ),
               ),
             ),
@@ -98,7 +100,8 @@ class ActionPlanWidget extends ConsumerWidget {
     ref.read(plannedBehaviorChangesProvider.notifier).add(estimation);
     ScaffoldMessenger.of(ref.context).showSnackBar(
       SnackBar(
-        content: Text('Added "${estimation.actionTitle}" to your weekly routine'),
+        content:
+            Text('Added "${estimation.actionTitle}" to your weekly routine'),
         backgroundColor: Colors.tealAccent.withValues(alpha: 0.3),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
@@ -152,10 +155,10 @@ class _ActionPlanCardState extends State<_ActionPlanCard> {
   @override
   Widget build(BuildContext context) {
     final e = widget.estimation;
-    final isLowConfidence = e.confidence < ImpactConfidenceCalculator.lowConfidenceThreshold;
-    final deltaColor = e.expectedDeltaIndex >= 0
-        ? Colors.greenAccent
-        : Colors.orangeAccent;
+    final isLowConfidence =
+        e.confidence < ImpactConfidenceCalculator.lowConfidenceThreshold;
+    final deltaColor =
+        e.expectedDeltaIndex >= 0 ? Colors.greenAccent : Colors.orangeAccent;
 
     return GestureDetector(
       onTap: () => setState(() => _expanded = !_expanded),

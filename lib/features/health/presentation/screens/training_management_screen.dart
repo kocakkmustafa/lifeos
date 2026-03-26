@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/models/training_program_model.dart';
-import '../../providers/health_management_providers.dart';
-import '../widgets/shared/glass_health_card.dart';
+import 'package:lifeos/app/di/exports/health_models.dart';
+import 'package:lifeos/features/health/providers/health_management_providers.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Dashboard management screen: workout programs, cardio, stretch, sport.
 /// No progress tracking; structure only.
@@ -133,7 +133,8 @@ class TrainingManagementScreen extends ConsumerWidget {
                   dropdownColor: const Color(0xFF1E1E24),
                   style: const TextStyle(color: Colors.white),
                   items: const [
-                    DropdownMenuItem(value: 'strength', child: Text('Strength')),
+                    DropdownMenuItem(
+                        value: 'strength', child: Text('Strength')),
                     DropdownMenuItem(value: 'cardio', child: Text('Cardio')),
                     DropdownMenuItem(value: 'stretch', child: Text('Stretch')),
                     DropdownMenuItem(value: 'sport', child: Text('Sport')),
@@ -143,31 +144,37 @@ class TrainingManagementScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    const Text('Weekly frequency', style: TextStyle(color: Colors.white70)),
+                    const Text('Weekly frequency',
+                        style: TextStyle(color: Colors.white70)),
                     const SizedBox(width: 8),
                     DropdownButton<int>(
                       value: frequency.clamp(1, 7),
                       dropdownColor: const Color(0xFF1E1E24),
                       style: const TextStyle(color: Colors.white),
                       items: List.generate(7, (i) => i + 1)
-                          .map((i) => DropdownMenuItem(value: i, child: Text('$i')))
+                          .map((i) =>
+                              DropdownMenuItem(value: i, child: Text('$i')))
                           .toList(),
-                      onChanged: (v) => setState(() => frequency = v ?? frequency),
+                      onChanged: (v) =>
+                          setState(() => frequency = v ?? frequency),
                     ),
                   ],
                 ),
                 Row(
                   children: [
-                    const Text('Duration (min)', style: TextStyle(color: Colors.white70)),
+                    const Text('Duration (min)',
+                        style: TextStyle(color: Colors.white70)),
                     const SizedBox(width: 8),
                     DropdownButton<int>(
-                      value: duration >= 15 && duration <= 180
-                          ? duration
-                          : 45,
+                      value: duration >= 15 && duration <= 180 ? duration : 45,
                       dropdownColor: const Color(0xFF1E1E24),
                       style: const TextStyle(color: Colors.white),
-                      items: [15, 30, 45, 60, 90, 120].map((i) => DropdownMenuItem(value: i, child: Text('$i'))).toList(),
-                      onChanged: (v) => setState(() => duration = v ?? duration),
+                      items: [15, 30, 45, 60, 90, 120]
+                          .map((i) =>
+                              DropdownMenuItem(value: i, child: Text('$i')))
+                          .toList(),
+                      onChanged: (v) =>
+                          setState(() => duration = v ?? duration),
                     ),
                   ],
                 ),
@@ -177,7 +184,8 @@ class TrainingManagementScreen extends ConsumerWidget {
                   style: const TextStyle(color: Colors.white),
                   items: const [
                     DropdownMenuItem(value: 'low', child: Text('Low')),
-                    DropdownMenuItem(value: 'moderate', child: Text('Moderate')),
+                    DropdownMenuItem(
+                        value: 'moderate', child: Text('Moderate')),
                     DropdownMenuItem(value: 'high', child: Text('High')),
                   ],
                   onChanged: (v) => setState(() => intensity = v ?? intensity),
@@ -198,7 +206,8 @@ class TrainingManagementScreen extends ConsumerWidget {
                       onChanged: (v) => setState(() => active = v ?? true),
                       activeColor: Colors.redAccent,
                     ),
-                    const Text('Active', style: TextStyle(color: Colors.white70)),
+                    const Text('Active',
+                        style: TextStyle(color: Colors.white70)),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -214,7 +223,9 @@ class TrainingManagementScreen extends ConsumerWidget {
                         final now = DateTime.now();
                         final model = TrainingProgramModel(
                           id: existing?.id ?? '',
-                          name: nameC.text.trim().isEmpty ? 'Unnamed' : nameC.text.trim(),
+                          name: nameC.text.trim().isEmpty
+                              ? 'Unnamed'
+                              : nameC.text.trim(),
                           type: type,
                           weeklyFrequency: frequency,
                           durationMinutes: duration,
@@ -225,9 +236,13 @@ class TrainingManagementScreen extends ConsumerWidget {
                           updatedAt: now,
                         );
                         if (existing != null) {
-                          ref.read(trainingManagementProvider.notifier).update(model.copyWith(id: existing.id));
+                          ref
+                              .read(trainingManagementProvider.notifier)
+                              .update(model.copyWith(id: existing.id));
                         } else {
-                          ref.read(trainingManagementProvider.notifier).add(model);
+                          ref
+                              .read(trainingManagementProvider.notifier)
+                              .add(model);
                         }
                         Navigator.pop(ctx);
                       },
@@ -279,7 +294,8 @@ class _ProgramTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                icon: const Icon(Icons.delete_outline,
+                    color: Colors.redAccent, size: 20),
                 onPressed: onDelete,
               ),
             ],
@@ -287,7 +303,8 @@ class _ProgramTile extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '${program.type} · ${program.weeklyFrequency}x/week · ${program.durationMinutes} min',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
+            style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
           ),
         ],
       ),

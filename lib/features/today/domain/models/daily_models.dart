@@ -74,7 +74,7 @@ class TrackedValue {
   const TrackedValue({this.manual, this.auto, this.ai});
 
   dynamic get value => manual ?? auto ?? ai;
-  
+
   T effective<T>(T defaultValue) {
     final val = manual ?? auto ?? ai;
     if (val == null) return defaultValue;
@@ -91,7 +91,7 @@ class TrackedValue {
     if (ai != null) return 0.5;
     return 0.0;
   }
-  
+
   String get source {
     if (manual != null) return 'manual';
     if (auto != null) return 'auto';
@@ -108,19 +108,21 @@ class TrackedValue {
   }
 
   Map<String, dynamic> toJson(Object? Function(dynamic value) toJsonT) => {
-    'manual': manual != null ? toJsonT(manual) : null,
-    'auto': auto != null ? toJsonT(auto) : null,
-    'ai': ai != null ? toJsonT(ai) : null,
-  };
+        'manual': manual != null ? toJsonT(manual) : null,
+        'auto': auto != null ? toJsonT(auto) : null,
+        'ai': ai != null ? toJsonT(ai) : null,
+      };
 
-  factory TrackedValue.fromJson(Map<String, dynamic> json, dynamic Function(Object? json) fromJsonT) {
+  factory TrackedValue.fromJson(
+      Map<String, dynamic> json, dynamic Function(Object? json) fromJsonT) {
     dynamic extract(dynamic data) {
       if (data is Map && data.containsKey('value')) return data['value'];
       return data;
     }
 
     return TrackedValue(
-      manual: json['manual'] != null ? fromJsonT(extract(json['manual'])) : null,
+      manual:
+          json['manual'] != null ? fromJsonT(extract(json['manual'])) : null,
       auto: json['auto'] != null ? fromJsonT(extract(json['auto'])) : null,
       ai: json['ai'] != null ? fromJsonT(extract(json['ai'])) : null,
     );
@@ -148,17 +150,20 @@ class ComputedStress {
   });
 
   Map<String, dynamic> toJson() => {
-    'score': score,
-    'label': label,
-    'breakdown': breakdown.map((e) => e.toJson()).toList(),
-    'confidence': confidence,
-  };
+        'score': score,
+        'label': label,
+        'breakdown': breakdown.map((e) => e.toJson()).toList(),
+        'confidence': confidence,
+      };
 
   factory ComputedStress.fromJson(Map<String, dynamic> json) {
     return ComputedStress(
       score: json['score'] ?? 0,
       label: json['label'] ?? 'Unknown',
-      breakdown: (json['breakdown'] as List?)?.map((e) => StressFactor.fromJson(e)).toList() ?? [],
+      breakdown: (json['breakdown'] as List?)
+              ?.map((e) => StressFactor.fromJson(e))
+              .toList() ??
+          [],
       confidence: (json['confidence'] as num?)?.toDouble() ?? 0.0,
     );
   }
@@ -173,16 +178,17 @@ class StressFactor {
   @HiveField(2)
   final String status; // "Optimal", "High"
 
-  const StressFactor({required this.name, required this.impact, required this.status});
+  const StressFactor(
+      {required this.name, required this.impact, required this.status});
 
-  Map<String, dynamic> toJson() => {'name': name, 'impact': impact, 'status': status};
+  Map<String, dynamic> toJson() =>
+      {'name': name, 'impact': impact, 'status': status};
   factory StressFactor.fromJson(Map<String, dynamic> json) => StressFactor(
-    name: json['name'] ?? '',
-    impact: (json['impact'] as num?)?.toDouble() ?? 0.0,
-    status: json['status'] ?? '',
-  );
+        name: json['name'] ?? '',
+        impact: (json['impact'] as num?)?.toDouble() ?? 0.0,
+        status: json['status'] ?? '',
+      );
 }
-
 
 @HiveType(typeId: 60)
 class DailyHealthData {
@@ -234,7 +240,7 @@ class DailyHealthData {
   @HiveField(19)
   final TrackedValue sleepEfficiency; // Now Tracked
   @HiveField(20)
-  final Map<String, double> sleepStages; 
+  final Map<String, double> sleepStages;
   @HiveField(21)
   final bool sleepTargetMet;
 
@@ -308,11 +314,13 @@ class DailyHealthData {
       fitnessProgramName: fitnessProgramName ?? this.fitnessProgramName,
       fitnessProgress: fitnessProgress ?? this.fitnessProgress,
       isFitnessCompleted: isFitnessCompleted ?? this.isFitnessCompleted,
-      workoutDurationMinutes: workoutDurationMinutes ?? this.workoutDurationMinutes,
+      workoutDurationMinutes:
+          workoutDurationMinutes ?? this.workoutDurationMinutes,
       caloriesBurned: caloriesBurned ?? this.caloriesBurned,
       exercises: exercises ?? this.exercises,
       cardioProgramName: cardioProgramName ?? this.cardioProgramName,
-      cardioDurationMinutes: cardioDurationMinutes ?? this.cardioDurationMinutes,
+      cardioDurationMinutes:
+          cardioDurationMinutes ?? this.cardioDurationMinutes,
       cardioTargetMinutes: cardioTargetMinutes ?? this.cardioTargetMinutes,
       isCardioCompleted: isCardioCompleted ?? this.isCardioCompleted,
       caloriesConsumed: caloriesConsumed ?? this.caloriesConsumed,
@@ -368,28 +376,37 @@ class DailyHealthData {
       isFitnessCompleted: json['isFitnessCompleted'] ?? false,
       workoutDurationMinutes: json['workoutDurationMinutes'] ?? 0,
       caloriesBurned: json['caloriesBurned'] ?? 0,
-      exercises: (json['exercises'] as List?)?.map((e) => WorkoutExercise.fromJson(e)).toList() ?? [],
+      exercises: (json['exercises'] as List?)
+              ?.map((e) => WorkoutExercise.fromJson(e))
+              .toList() ??
+          [],
       cardioProgramName: json['cardioProgramName'] ?? '',
       cardioDurationMinutes: json['cardioDurationMinutes'] ?? 0,
       cardioTargetMinutes: json['cardioTargetMinutes'] ?? 0,
       isCardioCompleted: json['isCardioCompleted'] ?? false,
-      
-      caloriesConsumed: TrackedValue.fromJson(json['caloriesConsumed'], (j) => j as int),
+      caloriesConsumed:
+          TrackedValue.fromJson(json['caloriesConsumed'], (j) => j as int),
       caloriesGoal: json['caloriesGoal'] ?? 0,
-      waterIntakeMl: TrackedValue.fromJson(json['waterIntakeMl'], (j) => j as int),
+      waterIntakeMl:
+          TrackedValue.fromJson(json['waterIntakeMl'], (j) => j as int),
       waterGoalMl: json['waterGoalMl'] ?? 2500,
       nextMeal: json['nextMeal'] ?? '',
       dietProgress: (json['dietProgress'] as num?)?.toDouble() ?? 0.0,
-      meals: (json['meals'] as List?)?.map((e) => DailyMeal.fromJson(e)).toList() ?? [],
-      
-      sleepDuration: TrackedValue.fromJson(json['sleepDuration'], (j) => (j as num).toDouble()),
+      meals: (json['meals'] as List?)
+              ?.map((e) => DailyMeal.fromJson(e))
+              .toList() ??
+          [],
+      sleepDuration: TrackedValue.fromJson(
+          json['sleepDuration'], (j) => (j as num).toDouble()),
       sleepQualityScore: json['sleepQualityScore'] ?? 0,
-      sleepEfficiency: TrackedValue.fromJson(json['sleepEfficiency'], (j) => (j as num).toDouble()),
+      sleepEfficiency: TrackedValue.fromJson(
+          json['sleepEfficiency'], (j) => (j as num).toDouble()),
       sleepStages: (json['sleepStages'] as Map?)?.cast<String, double>() ?? {},
       sleepTargetMet: json['sleepTargetMet'] ?? false,
-      
       stress: ComputedStress.fromJson(json['stress']),
-      meds: (json['meds'] as List?)?.map((e) => DailyMed.fromJson(e)).toList() ?? [],
+      meds:
+          (json['meds'] as List?)?.map((e) => DailyMed.fromJson(e)).toList() ??
+              [],
     );
   }
 }
@@ -399,33 +416,41 @@ class DailyHealthData {
 @HiveType(typeId: 61)
 class DailyMeal {
   @HiveField(0)
-  final String name; 
+  final String name;
   @HiveField(1)
   final int calories;
   @HiveField(2)
   final bool isCompleted;
   @HiveField(3)
-  final List<String> foods; 
+  final List<String> foods;
 
-  const DailyMeal({required this.name, required this.calories, required this.foods, this.isCompleted = false});
+  const DailyMeal(
+      {required this.name,
+      required this.calories,
+      required this.foods,
+      this.isCompleted = false});
 
   DailyMeal copyWith({bool? isCompleted}) {
-    return DailyMeal(name: name, calories: calories, foods: foods, isCompleted: isCompleted ?? this.isCompleted);
+    return DailyMeal(
+        name: name,
+        calories: calories,
+        foods: foods,
+        isCompleted: isCompleted ?? this.isCompleted);
   }
 
   Map<String, dynamic> toJson() => {
-      'name': name,
-      'calories': calories,
-      'isCompleted': isCompleted,
-      'foods': foods,
-  };
+        'name': name,
+        'calories': calories,
+        'isCompleted': isCompleted,
+        'foods': foods,
+      };
 
   factory DailyMeal.fromJson(Map<String, dynamic> json) => DailyMeal(
-      name: json['name'] ?? '',
-      calories: json['calories'] ?? 0,
-      isCompleted: json['isCompleted'] ?? false,
-      foods: (json['foods'] as List?)?.cast<String>() ?? [],
-  );
+        name: json['name'] ?? '',
+        calories: json['calories'] ?? 0,
+        isCompleted: json['isCompleted'] ?? false,
+        foods: (json['foods'] as List?)?.cast<String>() ?? [],
+      );
 }
 
 @HiveType(typeId: 62)
@@ -437,21 +462,28 @@ class WorkoutExercise {
   @HiveField(2)
   final bool isCompleted;
 
-  const WorkoutExercise({required this.name, required this.setsReps, this.isCompleted = false});
-  
+  const WorkoutExercise(
+      {required this.name, required this.setsReps, this.isCompleted = false});
+
   WorkoutExercise copyWith({bool? isCompleted}) {
-    return WorkoutExercise(name: name, setsReps: setsReps, isCompleted: isCompleted ?? this.isCompleted);
+    return WorkoutExercise(
+        name: name,
+        setsReps: setsReps,
+        isCompleted: isCompleted ?? this.isCompleted);
   }
 
   Map<String, dynamic> toJson() => {
-      'name': name, 'setsReps': setsReps, 'isCompleted': isCompleted,
-  };
+        'name': name,
+        'setsReps': setsReps,
+        'isCompleted': isCompleted,
+      };
 
-  factory WorkoutExercise.fromJson(Map<String, dynamic> json) => WorkoutExercise(
-      name: json['name'] ?? '',
-      setsReps: json['setsReps'] ?? '',
-      isCompleted: json['isCompleted'] ?? false,
-  );
+  factory WorkoutExercise.fromJson(Map<String, dynamic> json) =>
+      WorkoutExercise(
+        name: json['name'] ?? '',
+        setsReps: json['setsReps'] ?? '',
+        isCompleted: json['isCompleted'] ?? false,
+      );
 }
 
 @HiveType(typeId: 63)
@@ -465,22 +497,34 @@ class DailyMed {
   @HiveField(3)
   final DateTime? takenAt;
 
-  const DailyMed({required this.name, required this.time, this.isTaken = false, this.takenAt});
+  const DailyMed(
+      {required this.name,
+      required this.time,
+      this.isTaken = false,
+      this.takenAt});
 
   DailyMed copyWith({bool? isTaken, DateTime? takenAt}) {
-    return DailyMed(name: name, time: time, isTaken: isTaken ?? this.isTaken, takenAt: takenAt ?? this.takenAt);
+    return DailyMed(
+        name: name,
+        time: time,
+        isTaken: isTaken ?? this.isTaken,
+        takenAt: takenAt ?? this.takenAt);
   }
 
   Map<String, dynamic> toJson() => {
-      'name': name, 'time': time, 'isTaken': isTaken, 'takenAt': takenAt?.toIso8601String(),
-  };
+        'name': name,
+        'time': time,
+        'isTaken': isTaken,
+        'takenAt': takenAt?.toIso8601String(),
+      };
 
   factory DailyMed.fromJson(Map<String, dynamic> json) => DailyMed(
-      name: json['name'] ?? '',
-      time: json['time'] ?? '',
-      isTaken: json['isTaken'] ?? false,
-      takenAt: json['takenAt'] != null ? DateTime.parse(json['takenAt']) : null,
-  );
+        name: json['name'] ?? '',
+        time: json['time'] ?? '',
+        isTaken: json['isTaken'] ?? false,
+        takenAt:
+            json['takenAt'] != null ? DateTime.parse(json['takenAt']) : null,
+      );
 }
 
 @HiveType(typeId: 64)
@@ -502,18 +546,25 @@ class DailyEducationData {
   });
 
   Map<String, dynamic> toJson() => {
-      'focusedMinutes': focusedMinutes,
-      'goalMinutes': goalMinutes,
-      'activeTasks': activeTasks.map((e) => e.toJson()).toList(),
-      'completedTasks': completedTasks.map((e) => e.toJson()).toList(),
-  };
+        'focusedMinutes': focusedMinutes,
+        'goalMinutes': goalMinutes,
+        'activeTasks': activeTasks.map((e) => e.toJson()).toList(),
+        'completedTasks': completedTasks.map((e) => e.toJson()).toList(),
+      };
 
-  factory DailyEducationData.fromJson(Map<String, dynamic> json) => DailyEducationData(
-      focusedMinutes: (json['focusedMinutes'] as num?)?.toDouble() ?? 0.0,
-      goalMinutes: (json['goalMinutes'] as num?)?.toDouble() ?? 0.0,
-      activeTasks: (json['activeTasks'] as List?)?.map((e) => DailyTask.fromJson(e)).toList() ?? [],
-      completedTasks: (json['completedTasks'] as List?)?.map((e) => DailyTask.fromJson(e)).toList() ?? [],
-  );
+  factory DailyEducationData.fromJson(Map<String, dynamic> json) =>
+      DailyEducationData(
+        focusedMinutes: (json['focusedMinutes'] as num?)?.toDouble() ?? 0.0,
+        goalMinutes: (json['goalMinutes'] as num?)?.toDouble() ?? 0.0,
+        activeTasks: (json['activeTasks'] as List?)
+                ?.map((e) => DailyTask.fromJson(e))
+                .toList() ??
+            [],
+        completedTasks: (json['completedTasks'] as List?)
+                ?.map((e) => DailyTask.fromJson(e))
+                .toList() ??
+            [],
+      );
 }
 
 @HiveType(typeId: 65)
@@ -521,18 +572,20 @@ class DailyTask {
   @HiveField(0)
   final String title;
   @HiveField(1)
-  final double progress; 
+  final double progress;
   @HiveField(2)
   final bool isCompleted;
 
-  const DailyTask({required this.title, required this.progress, required this.isCompleted});
+  const DailyTask(
+      {required this.title, required this.progress, required this.isCompleted});
 
-  Map<String, dynamic> toJson() => {'title': title, 'progress': progress, 'isCompleted': isCompleted};
+  Map<String, dynamic> toJson() =>
+      {'title': title, 'progress': progress, 'isCompleted': isCompleted};
   factory DailyTask.fromJson(Map<String, dynamic> json) => DailyTask(
-      title: json['title'] ?? '',
-      progress: (json['progress'] as num?)?.toDouble() ?? 0.0,
-      isCompleted: json['isCompleted'] ?? false,
-  );
+        title: json['title'] ?? '',
+        progress: (json['progress'] as num?)?.toDouble() ?? 0.0,
+        isCompleted: json['isCompleted'] ?? false,
+      );
 }
 
 @HiveType(typeId: 66)
@@ -557,16 +610,21 @@ class DailyFinanceData {
   });
 
   Map<String, dynamic> toJson() => {
-      'todayNetChange': todayNetChange, 'todayIncome': todayIncome, 'todayExpense': todayExpense, 'todaySavings': todaySavings, 'intradayTrend': intradayTrend
-  };
+        'todayNetChange': todayNetChange,
+        'todayIncome': todayIncome,
+        'todayExpense': todayExpense,
+        'todaySavings': todaySavings,
+        'intradayTrend': intradayTrend
+      };
 
-  factory DailyFinanceData.fromJson(Map<String, dynamic> json) => DailyFinanceData(
-      todayNetChange: (json['todayNetChange'] as num?)?.toDouble() ?? 0.0,
-      todayIncome: (json['todayIncome'] as num?)?.toDouble() ?? 0.0,
-      todayExpense: (json['todayExpense'] as num?)?.toDouble() ?? 0.0,
-      todaySavings: (json['todaySavings'] as num?)?.toDouble() ?? 0.0,
-      intradayTrend: (json['intradayTrend'] as List?)?.cast<double>() ?? [],
-  );
+  factory DailyFinanceData.fromJson(Map<String, dynamic> json) =>
+      DailyFinanceData(
+        todayNetChange: (json['todayNetChange'] as num?)?.toDouble() ?? 0.0,
+        todayIncome: (json['todayIncome'] as num?)?.toDouble() ?? 0.0,
+        todayExpense: (json['todayExpense'] as num?)?.toDouble() ?? 0.0,
+        todaySavings: (json['todaySavings'] as num?)?.toDouble() ?? 0.0,
+        intradayTrend: (json['intradayTrend'] as List?)?.cast<double>() ?? [],
+      );
 }
 
 @HiveType(typeId: 67)
@@ -578,11 +636,12 @@ class DailyLifeData {
 
   const DailyLifeData({required this.alignmentScore, required this.aiComment});
 
-  Map<String, dynamic> toJson() => {'alignmentScore': alignmentScore, 'aiComment': aiComment};
+  Map<String, dynamic> toJson() =>
+      {'alignmentScore': alignmentScore, 'aiComment': aiComment};
   factory DailyLifeData.fromJson(Map<String, dynamic> json) => DailyLifeData(
-      alignmentScore: json['alignmentScore'] ?? 0,
-      aiComment: json['aiComment'] ?? '',
-  );
+        alignmentScore: json['alignmentScore'] ?? 0,
+        aiComment: json['aiComment'] ?? '',
+      );
 }
 
 // ─── Event Sourcing Enums ──────────────────────────────────────────

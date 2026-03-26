@@ -30,8 +30,7 @@ class WorkoutPlanToday {
     required this.exercises,
   });
 
-  int get totalSets =>
-      exercises.fold(0, (sum, e) => sum + e.totalSetSlots);
+  int get totalSets => exercises.fold(0, (sum, e) => sum + e.totalSetSlots);
 }
 
 // ── Cardio ───────────────────────────────────────────────────────
@@ -117,10 +116,16 @@ class DietPlanItem {
 
 class DietPlanToday {
   final int targetKcal;
+  final int targetProtein;
+  final int targetCarbs;
+  final int targetFat;
   final List<DietPlanItem> items;
 
   const DietPlanToday({
     required this.targetKcal,
+    this.targetProtein = 150,
+    this.targetCarbs = 200,
+    this.targetFat = 70,
     required this.items,
   });
 
@@ -165,8 +170,7 @@ class MedPlanToday {
       items.where((i) => i.category == 'med').toList();
   List<MedPlanItem> get supplements =>
       items.where((i) => i.category == 'supp').toList();
-  int get totalScheduledDoses =>
-      items.fold(0, (sum, i) => sum + i.totalDoses);
+  int get totalScheduledDoses => items.fold(0, (sum, i) => sum + i.totalDoses);
 }
 
 // ── Progress Helper ─────────────────────────────────────────────
@@ -176,8 +180,7 @@ class ProgramProgress {
 
   const ProgramProgress({required this.completed, required this.total});
 
-  double get fraction =>
-      total > 0 ? (completed / total).clamp(0.0, 1.0) : 0.0;
+  double get fraction => total > 0 ? (completed / total).clamp(0.0, 1.0) : 0.0;
   int get percent => (fraction * 100).toInt();
   bool get isComplete => total > 0 && completed >= total;
 }

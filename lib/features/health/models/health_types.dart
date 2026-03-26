@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 
 enum HealthMetricType {
   heartRate,
@@ -62,22 +61,22 @@ class HealthMetric {
   });
 
   Map<String, dynamic> toMap() => {
-    'id': id,
-    'type': type.name,
-    'value': value,
-    'unit': unit,
-    'timestamp': timestamp.toIso8601String(),
-    'source': source.name,
-  };
+        'id': id,
+        'type': type.name,
+        'value': value,
+        'unit': unit,
+        'timestamp': timestamp.toIso8601String(),
+        'source': source.name,
+      };
 
   factory HealthMetric.fromMap(Map<String, dynamic> map) => HealthMetric(
-    id: map['id'],
-    type: HealthMetricType.values.firstWhere((e) => e.name == map['type']),
-    value: map['value'],
-    unit: map['unit'],
-    timestamp: DateTime.parse(map['timestamp']),
-    source: MetricSource.values.firstWhere((e) => e.name == map['source']),
-  );
+        id: map['id'],
+        type: HealthMetricType.values.firstWhere((e) => e.name == map['type']),
+        value: map['value'],
+        unit: map['unit'],
+        timestamp: DateTime.parse(map['timestamp']),
+        source: MetricSource.values.firstWhere((e) => e.name == map['source']),
+      );
 }
 
 class DailyJournal {
@@ -104,21 +103,21 @@ class DailyJournal {
   }
 
   Map<String, dynamic> toMap() => {
-    'date': date.toIso8601String(),
-    'inputs': inputs.map((k, v) => MapEntry(k.name, v)),
-    'notes': notes,
-  };
-  
+        'date': date.toIso8601String(),
+        'inputs': inputs.map((k, v) => MapEntry(k.name, v)),
+        'notes': notes,
+      };
+
   factory DailyJournal.fromMap(Map<String, dynamic> map) => DailyJournal(
-    date: DateTime.parse(map['date']),
-    inputs: (map['inputs'] as Map<String, dynamic>).map(
-      (k, v) => MapEntry(
-        JournalEntryType.values.firstWhere((e) => e.name == k),
-        (v as num).toDouble(),
-      ),
-    ),
-    notes: map['notes'],
-  );
+        date: DateTime.parse(map['date']),
+        inputs: (map['inputs'] as Map<String, dynamic>).map(
+          (k, v) => MapEntry(
+            JournalEntryType.values.firstWhere((e) => e.name == k),
+            (v as num).toDouble(),
+          ),
+        ),
+        notes: map['notes'],
+      );
 }
 
 class BodyComposition {
@@ -137,35 +136,37 @@ class BodyComposition {
   });
 
   Map<String, dynamic> toMap() => {
-    'date': date.toIso8601String(),
-    'weight': weight,
-    'bodyFatPercentage': bodyFatPercentage,
-    'muscleMassPercentage': muscleMassPercentage,
-    'regionMeasurements': regionMeasurements.map((k, v) => MapEntry(k.name, v)),
-  };
+        'date': date.toIso8601String(),
+        'weight': weight,
+        'bodyFatPercentage': bodyFatPercentage,
+        'muscleMassPercentage': muscleMassPercentage,
+        'regionMeasurements':
+            regionMeasurements.map((k, v) => MapEntry(k.name, v)),
+      };
 
   factory BodyComposition.fromMap(Map<String, dynamic> map) => BodyComposition(
-    date: DateTime.parse(map['date']),
-    weight: (map['weight'] as num).toDouble(),
-    bodyFatPercentage: (map['bodyFatPercentage'] as num).toDouble(),
-    muscleMassPercentage: (map['muscleMassPercentage'] as num).toDouble(),
-    regionMeasurements: (map['regionMeasurements'] as Map<String, dynamic>).map(
-      (k, v) => MapEntry(
-        BodyRegion.values.firstWhere((e) => e.name == k),
-        (v as num).toDouble(),
-      ),
-    ),
-  );
+        date: DateTime.parse(map['date']),
+        weight: (map['weight'] as num).toDouble(),
+        bodyFatPercentage: (map['bodyFatPercentage'] as num).toDouble(),
+        muscleMassPercentage: (map['muscleMassPercentage'] as num).toDouble(),
+        regionMeasurements:
+            (map['regionMeasurements'] as Map<String, dynamic>).map(
+          (k, v) => MapEntry(
+            BodyRegion.values.firstWhere((e) => e.name == k),
+            (v as num).toDouble(),
+          ),
+        ),
+      );
 }
 
 class DailyHealthSummary {
   final DateTime date;
   final double fitnessScore; // 0-100
-  final double dietScore;    // 0-100
-  final double recoveryScore;// 0-100
-  final double sleepScore;   // 0-100
-  final double stressLevel;  // 0-10 (visual gradient)
-  final double energyLevel;  // 0-10 (visual gradient)
+  final double dietScore; // 0-100
+  final double recoveryScore; // 0-100
+  final double sleepScore; // 0-100
+  final double stressLevel; // 0-10 (visual gradient)
+  final double energyLevel; // 0-10 (visual gradient)
 
   DailyHealthSummary({
     required this.date,
@@ -178,22 +179,23 @@ class DailyHealthSummary {
   });
 
   Map<String, dynamic> toMap() => {
-    'date': date.toIso8601String(),
-    'fitnessScore': fitnessScore,
-    'dietScore': dietScore,
-    'recoveryScore': recoveryScore,
-    'sleepScore': sleepScore,
-    'stressLevel': stressLevel,
-    'energyLevel': energyLevel,
-  };
+        'date': date.toIso8601String(),
+        'fitnessScore': fitnessScore,
+        'dietScore': dietScore,
+        'recoveryScore': recoveryScore,
+        'sleepScore': sleepScore,
+        'stressLevel': stressLevel,
+        'energyLevel': energyLevel,
+      };
 
-  factory DailyHealthSummary.fromMap(Map<String, dynamic> map) => DailyHealthSummary(
-    date: DateTime.parse(map['date']),
-    fitnessScore: (map['fitnessScore'] as num).toDouble(),
-    dietScore: (map['dietScore'] as num).toDouble(),
-    recoveryScore: (map['recoveryScore'] as num).toDouble(),
-    sleepScore: (map['sleepScore'] as num).toDouble(),
-    stressLevel: (map['stressLevel'] as num).toDouble(),
-    energyLevel: (map['energyLevel'] as num).toDouble(),
-  );
+  factory DailyHealthSummary.fromMap(Map<String, dynamic> map) =>
+      DailyHealthSummary(
+        date: DateTime.parse(map['date']),
+        fitnessScore: (map['fitnessScore'] as num).toDouble(),
+        dietScore: (map['dietScore'] as num).toDouble(),
+        recoveryScore: (map['recoveryScore'] as num).toDouble(),
+        sleepScore: (map['sleepScore'] as num).toDouble(),
+        stressLevel: (map['stressLevel'] as num).toDouble(),
+        energyLevel: (map['energyLevel'] as num).toDouble(),
+      );
 }

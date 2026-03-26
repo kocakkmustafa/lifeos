@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import '../entities/asset.dart';
+import 'package:lifeos/features/finance/domain/entities/asset.dart';
 
 /// Results from Monte Carlo simulation.
 class MonteCarloResult {
@@ -268,18 +268,19 @@ class StressTestResult {
 
 /// Pure computation service — no Flutter dependencies, memoizable.
 class FinanceProjectionService {
-
   // ── FIRE Projection ──
 
   /// Future Value with compound growth + regular contributions.
   /// FV = PV*(1+r)^n + PMT*[((1+r)^n - 1)/r]
-  static double futureValue(double pv, double annualContribution, double r, int n) {
+  static double futureValue(
+      double pv, double annualContribution, double r, int n) {
     if (r <= 0) return pv + annualContribution * n;
     return pv * pow(1 + r, n) + annualContribution * ((pow(1 + r, n) - 1) / r);
   }
 
   /// Years until portfolio reaches target.
-  static int yearsToTarget(double pv, double annualContribution, double r, double target) {
+  static int yearsToTarget(
+      double pv, double annualContribution, double r, double target) {
     if (target <= pv) return 0;
     if (r <= 0 && annualContribution <= 0) return 999;
     for (int n = 1; n <= 100; n++) {
@@ -295,7 +296,8 @@ class FinanceProjectionService {
   }
 
   /// Inflation-adjusted future expenses.
-  static double inflationAdjustedExpenses(double currentExpenses, double inflationRate, int years) {
+  static double inflationAdjustedExpenses(
+      double currentExpenses, double inflationRate, int years) {
     return currentExpenses * pow(1 + inflationRate, years);
   }
 
@@ -417,7 +419,8 @@ class FinanceProjectionService {
 
   static double _percentile(List<double> sorted, int p) {
     if (sorted.isEmpty) return 0;
-    final idx = ((p / 100) * (sorted.length - 1)).round().clamp(0, sorted.length - 1);
+    final idx =
+        ((p / 100) * (sorted.length - 1)).round().clamp(0, sorted.length - 1);
     return sorted[idx];
   }
 
@@ -451,7 +454,11 @@ class FinanceProjectionService {
     }
 
     // Estimate risk change after rebalance (simplified)
-    final riskChange = maxDev > 7 ? -5.0 : maxDev > 3 ? -2.0 : 0.0;
+    final riskChange = maxDev > 7
+        ? -5.0
+        : maxDev > 3
+            ? -2.0
+            : 0.0;
 
     return RebalanceAnalysis(
       actions: actions,
@@ -495,7 +502,8 @@ class FinanceProjectionService {
     final liqScore = ((6 - liquidityMonths).clamp(0.0, 6.0) / 6 * 100);
 
     // Composite: 0.4*debt + 0.3*vol + 0.2*conc + 0.1*liq
-    final composite = 0.4 * debtScore + 0.3 * volScore + 0.2 * concScore + 0.1 * liqScore;
+    final composite =
+        0.4 * debtScore + 0.3 * volScore + 0.2 * concScore + 0.1 * liqScore;
     final total = composite.clamp(0.0, 100.0);
 
     String level;
@@ -582,9 +590,8 @@ class FinanceProjectionService {
     final liqEff = ((20 - idleCashPercent).clamp(0.0, 20.0) / 20 * 100);
 
     // Risk-adjusted return (Sharpe-like): return / vol
-    final sharpe = portfolioVolatility > 0
-        ? (portfolioReturn / portfolioVolatility)
-        : 0.0;
+    final sharpe =
+        portfolioVolatility > 0 ? (portfolioReturn / portfolioVolatility) : 0.0;
     final riskAdjScore = (sharpe / 1.5 * 100).clamp(0.0, 100.0);
 
     // Allocation optimization
@@ -601,7 +608,8 @@ class FinanceProjectionService {
     } else if (total >= 60) {
       interpretation = 'Good efficiency, minor optimization possible';
     } else if (total >= 40) {
-      interpretation = 'Capital underutilized — review idle cash and allocation';
+      interpretation =
+          'Capital underutilized — review idle cash and allocation';
     } else {
       interpretation = 'Significant capital inefficiency detected';
     }
@@ -695,7 +703,8 @@ class FinanceProjectionService {
 
   // ── Inflation Impact ──
 
-  static double inflationErodedValue(double nominal, double inflationRate, int years) {
+  static double inflationErodedValue(
+      double nominal, double inflationRate, int years) {
     if (inflationRate <= 0) return nominal;
     return nominal / pow(1 + inflationRate, years);
   }
@@ -761,7 +770,8 @@ class FinanceProjectionService {
     final insights = <String>[];
 
     // Savings drop during volatility spike
-    if (portfolioVolatility > 0.25 && savingsRate < savingsRateLastQuarter - 3) {
+    if (portfolioVolatility > 0.25 &&
+        savingsRate < savingsRateLastQuarter - 3) {
       insights.add(
           'Savings rate dropped ${(savingsRateLastQuarter - savingsRate).toStringAsFixed(1)}% during high volatility — avoid panic-driven behavioral shifts.');
     }
@@ -774,7 +784,8 @@ class FinanceProjectionService {
 
     // Risk appetite shift
     if ((riskScore - riskScoreLastMonth).abs() > 10) {
-      final direction = riskScore > riskScoreLastMonth ? 'increased' : 'decreased';
+      final direction =
+          riskScore > riskScoreLastMonth ? 'increased' : 'decreased';
       insights.add(
           'Risk appetite $direction significantly (${(riskScore - riskScoreLastMonth).abs().toStringAsFixed(0)} pts) — reassess alignment with long-term strategy.');
     }
@@ -792,7 +803,8 @@ class FinanceProjectionService {
     }
 
     if (insights.isEmpty) {
-      insights.add('No significant behavioral patterns detected. Portfolio behavior is consistent.');
+      insights.add(
+          'No significant behavioral patterns detected. Portfolio behavior is consistent.');
     }
 
     return insights;
@@ -820,9 +832,8 @@ class FinanceProjectionService {
     final sortino = downsideDeviation > 0
         ? (annualReturn - _riskFreeRate) / downsideDeviation
         : 0.0;
-    final calmar = maxDrawdown.abs() > 0
-        ? annualReturn / maxDrawdown.abs()
-        : 0.0;
+    final calmar =
+        maxDrawdown.abs() > 0 ? annualReturn / maxDrawdown.abs() : 0.0;
     final info = trackingError > 0
         ? (annualReturn - benchmarkReturn) / trackingError
         : 0.0;
@@ -884,11 +895,11 @@ class FinanceProjectionService {
     if (monthlyReturns.length >= 12) {
       final last12 = monthlyReturns.sublist(monthlyReturns.length - 12);
       final mean12 = last12.fold(0.0, (s, v) => s + v) / 12;
-      final var12 = last12.fold(0.0, (s, v) => s + (v - mean12) * (v - mean12)) / 12;
+      final var12 =
+          last12.fold(0.0, (s, v) => s + (v - mean12) * (v - mean12)) / 12;
       rollingVol = sqrt(var12) * sqrt(12); // annualize
-      rollingSharpe = rollingVol > 0
-          ? (mean12 * 12 - _riskFreeRate) / rollingVol
-          : 0;
+      rollingSharpe =
+          rollingVol > 0 ? (mean12 * 12 - _riskFreeRate) / rollingVol : 0;
     }
 
     return PerformanceRatios(
@@ -972,7 +983,9 @@ class FinanceProjectionService {
   static DistributionMetrics computeDistributionMetrics(List<double> returns) {
     if (returns.length < 4) {
       return const DistributionMetrics(
-        skewness: 0, kurtosis: 3, interpretation: 'Insufficient data',
+        skewness: 0,
+        kurtosis: 3,
+        interpretation: 'Insufficient data',
       );
     }
 
@@ -995,11 +1008,14 @@ class FinanceProjectionService {
 
     String interp;
     if (skew < -0.5 && kurt > 4) {
-      interp = 'Left-skewed with fat tails — higher crash risk than normal distribution suggests.';
+      interp =
+          'Left-skewed with fat tails — higher crash risk than normal distribution suggests.';
     } else if (skew > 0.5) {
-      interp = 'Right-skewed returns — occasional large gains offset moderate losses.';
+      interp =
+          'Right-skewed returns — occasional large gains offset moderate losses.';
     } else if (kurt > 4) {
-      interp = 'Leptokurtic (fat tails) — extreme events more likely than expected.';
+      interp =
+          'Leptokurtic (fat tails) — extreme events more likely than expected.';
     } else {
       interp = 'Near-normal distribution — standard risk metrics are reliable.';
     }
@@ -1057,7 +1073,8 @@ class FinanceProjectionService {
     required double portfolioReturn,
   }) {
     // Cash drag: opportunity cost of holding cash vs investing
-    final cashPercent = totalAssets > 0 ? (liquidAssets / totalAssets) * 100 : 0.0;
+    final cashPercent =
+        totalAssets > 0 ? (liquidAssets / totalAssets) * 100 : 0.0;
     final cashDrag = cashPercent * portfolioReturn; // lost return per year
 
     // Runway: months of expenses covered by liquid assets
@@ -1201,7 +1218,8 @@ class FinanceProjectionService {
   }
 
   /// Current portfolio position on the frontier.
-  static List<double> portfolioFrontierPosition(Map<AssetType, double> allocation) {
+  static List<double> portfolioFrontierPosition(
+      Map<AssetType, double> allocation) {
     final vol = estimatedVolatility(allocation); // already in % form
     final ret = weightedExpectedReturn(allocation) * 100;
     return [vol, ret];
@@ -1323,7 +1341,8 @@ class FinanceProjectionService {
 
   // ── 11. Macro Sensitivity ──
 
-  static MacroSensitivity computeMacroSensitivity(Map<AssetType, double> allocation) {
+  static MacroSensitivity computeMacroSensitivity(
+      Map<AssetType, double> allocation) {
     final total = allocation.values.fold(0.0, (s, v) => s + v);
     if (total <= 0) {
       return const MacroSensitivity(

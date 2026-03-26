@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import '../storage/hive_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 class DiagnosticsBundle {
   final Map<String, dynamic> data;

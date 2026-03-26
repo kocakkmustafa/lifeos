@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../common/state_view.dart';
-import 'presentation/health_logs_provider.dart';
+import 'package:lifeos/features/common/state_view.dart';
+import 'package:lifeos/features/health_logs/presentation/health_logs_provider.dart';
 
 class HealthLogsScreen extends ConsumerWidget {
   const HealthLogsScreen({super.key});
@@ -50,7 +50,8 @@ class HealthLogsScreen extends ConsumerWidget {
             Text(
               error.toString(),
               textAlign: TextAlign.center,
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
             FilledButton(
@@ -86,9 +87,8 @@ class HealthLogsScreen extends ConsumerWidget {
           runSpacing: 8,
           children: [
             OutlinedButton.icon(
-              onPressed: filtered.isEmpty
-                  ? null
-                  : () => _copyLogs(context, filtered),
+              onPressed:
+                  filtered.isEmpty ? null : () => _copyLogs(context, filtered),
               icon: const Icon(Icons.copy),
               label: const Text('Copy'),
             ),
@@ -100,8 +100,7 @@ class HealthLogsScreen extends ConsumerWidget {
               label: const Text('Export'),
             ),
             OutlinedButton.icon(
-              onPressed:
-                  hasAny ? () => _confirmClear(context, ref) : null,
+              onPressed: hasAny ? () => _confirmClear(context, ref) : null,
               icon: const Icon(Icons.delete_outline),
               label: const Text('Clear'),
             ),
@@ -119,7 +118,9 @@ class HealthLogsScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           StateView.empty(
             title: hasAny ? 'No logs for this filter' : 'No logs yet',
-            message: hasAny ? 'Try another filter.' : 'Health logs will appear here.',
+            message: hasAny
+                ? 'Try another filter.'
+                : 'Health logs will appear here.',
           ),
         ] else ...[
           const SizedBox(height: 8),
@@ -222,7 +223,7 @@ class HealthLogsScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
@@ -268,7 +269,8 @@ class HealthLogsScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _copyLogs(BuildContext context, List<HealthLogItem> items) async {
+  Future<void> _copyLogs(
+      BuildContext context, List<HealthLogItem> items) async {
     final lines = items.map((e) {
       final ts = _formatTimestamp(e.timestamp);
       final tag = e.tag.isEmpty ? '-' : e.tag;

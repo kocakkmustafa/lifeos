@@ -24,9 +24,13 @@ class HealthTimelineWidget extends StatelessWidget {
             children: [
               Text(
                 'Today\'s Timeline',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold, color: Colors.white),
               ),
-              TextButton(onPressed: () {}, child: const Text('View All')),
+              TextButton(
+                  onPressed: () {},
+                  child: const Text('View All',
+                      style: TextStyle(color: Colors.white70))),
             ],
           ),
         ),
@@ -53,21 +57,22 @@ class HealthTimelineWidget extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Colors.white.withValues(alpha: 0.1),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey.shade200),
-              boxShadow: [
-                 BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 4, offset: const Offset(0, 2))
-              ],
+              border: Border.all(color: Colors.white12),
             ),
             child: Icon(event.icon, size: 20, color: event.color),
           ),
           const SizedBox(height: 8),
-          Text(event.time, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey)),
+          Text(event.time,
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white54)),
           const SizedBox(height: 2),
           Text(
-            event.title, 
-            style: const TextStyle(fontSize: 12),
+            event.title,
+            style: const TextStyle(fontSize: 12, color: Colors.white),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

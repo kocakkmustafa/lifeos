@@ -6,7 +6,8 @@ String _generateUuid() => const Uuid().v4();
 @DataClassName('PortfolioAsset')
 class PortfolioAssets extends Table {
   TextColumn get id => text().clientDefault(() => _generateUuid())();
-  TextColumn get assetType => text()(); // stock, etf, crypto, commodity, cash, fund, real_estate
+  TextColumn get assetType =>
+      text()(); // stock, etf, crypto, commodity, cash, fund, real_estate
   TextColumn get ticker => text()();
   RealColumn get quantity => real()();
   RealColumn get avgBuyPrice => real()();
@@ -14,6 +15,8 @@ class PortfolioAssets extends Table {
   RealColumn get volatility => real().nullable()();
   RealColumn get beta => real().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -30,6 +33,9 @@ class PortfolioTransactions extends Table {
   RealColumn get price => real()();
   RealColumn get fee => real()();
   DateTimeColumn get date => dateTime()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -43,6 +49,9 @@ class BudgetEntries extends Table {
   RealColumn get amount => real()();
   BoolColumn get recurring => boolean().withDefault(const Constant(false))();
   DateTimeColumn get date => dateTime()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -56,6 +65,9 @@ class Debts extends Table {
   RealColumn get interestRate => real()();
   RealColumn get remainingBalance => real()();
   RealColumn get minimumPayment => real()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -68,6 +80,9 @@ class AssetGoals extends Table {
   RealColumn get monthlyTarget => real()();
   DateTimeColumn get startDate => dateTime()();
   DateTimeColumn get endDate => dateTime()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

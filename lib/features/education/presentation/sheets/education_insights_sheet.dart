@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/providers/education_dashboard_providers.dart';
-import '../../domain/services/education_analytics_service.dart';
+import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
+import 'package:lifeos/features/education/domain/services/education_analytics_service.dart';
 
 /// Education Insights bottom sheet: summary, top/behind tracker, deadline risk, recommendations, Weekly Review & Study Coach.
 class EducationInsightsSheet extends ConsumerWidget {
@@ -14,7 +14,8 @@ class EducationInsightsSheet extends ConsumerWidget {
     final range = ref.watch(educationDashboardRangeProvider);
 
     return Container(
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
+      constraints:
+          BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
       padding: const EdgeInsets.all(24),
       decoration: const BoxDecoration(
         color: Color(0xFF1E1E24),
@@ -40,7 +41,9 @@ class EducationInsightsSheet extends ConsumerWidget {
                     const SizedBox(height: 8),
                     Text(
                       _rangeLabel(range),
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                      style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.6),
+                          fontSize: 13),
                     ),
                     const SizedBox(height: 20),
                     _Section(
@@ -50,17 +53,21 @@ class EducationInsightsSheet extends ConsumerWidget {
                         children: [
                           Text(
                             '${(a.totalMinutes / 60).toStringAsFixed(1)}h studied • ${a.completionRatePercent.toStringAsFixed(0)}% of goal',
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.9)),
+                            style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.9)),
                           ),
                           Text(
                             '${a.totalTasksCompleted}/${a.totalTasksInRange} tasks done',
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                            style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 12),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 16),
-                    if (a.topTrackerByMinutes != null || a.bottomTrackerByCompletionRate != null)
+                    if (a.topTrackerByMinutes != null ||
+                        a.bottomTrackerByCompletionRate != null)
                       _Section(
                         title: 'Trackers',
                         child: Column(
@@ -69,22 +76,33 @@ class EducationInsightsSheet extends ConsumerWidget {
                             if (a.topTrackerByMinutes != null)
                               Text(
                                 'Top: ${a.topTrackerByMinutes!.title}',
-                                style: TextStyle(color: Colors.greenAccent.withValues(alpha: 0.9), fontSize: 13),
+                                style: TextStyle(
+                                    color: Colors.greenAccent
+                                        .withValues(alpha: 0.9),
+                                    fontSize: 13),
                               ),
-                            if (a.bottomTrackerByCompletionRate != null && a.behindTrackers.isNotEmpty)
+                            if (a.bottomTrackerByCompletionRate != null &&
+                                a.behindTrackers.isNotEmpty)
                               Text(
                                 'Behind: ${a.behindTrackers.first.title} (${a.behindTrackers.first.behindByMinutes}m)',
-                                style: TextStyle(color: Colors.orangeAccent.withValues(alpha: 0.9), fontSize: 13),
+                                style: TextStyle(
+                                    color: Colors.orangeAccent
+                                        .withValues(alpha: 0.9),
+                                    fontSize: 13),
                               ),
                           ],
                         ),
                       ),
-                    if (a.topTrackerByMinutes != null || a.bottomTrackerByCompletionRate != null) const SizedBox(height: 16),
+                    if (a.topTrackerByMinutes != null ||
+                        a.bottomTrackerByCompletionRate != null)
+                      const SizedBox(height: 16),
                     _Section(
                       title: 'Deadline risk',
                       child: Text(
                         '${a.riskCounts.overdue} overdue • ${a.riskCounts.dueSoon} due soon • ${a.riskCounts.ok} on track',
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13),
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: 13),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -100,23 +118,31 @@ class EducationInsightsSheet extends ConsumerWidget {
                         Expanded(
                           child: OutlinedButton.icon(
                             onPressed: () => _showWeeklyReview(context, ref),
-                            icon: const Icon(Icons.summarize, size: 18, color: Colors.cyanAccent),
-                            label: const Text('Weekly Review', style: TextStyle(color: Colors.cyanAccent)),
+                            icon: const Icon(Icons.summarize,
+                                size: 18, color: Colors.cyanAccent),
+                            label: const Text('Weekly Review',
+                                style: TextStyle(color: Colors.cyanAccent)),
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(color: Colors.cyanAccent),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)),
                             ),
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: () => _showStudyCoach(context, ref, a, c),
-                            icon: const Icon(Icons.school, size: 18, color: Colors.purpleAccent),
-                            label: const Text('Study Coach', style: TextStyle(color: Colors.purpleAccent)),
+                            onPressed: () =>
+                                _showStudyCoach(context, ref, a, c),
+                            icon: const Icon(Icons.school,
+                                size: 18, color: Colors.purpleAccent),
+                            label: const Text('Study Coach',
+                                style: TextStyle(color: Colors.purpleAccent)),
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Colors.purpleAccent),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              side:
+                                  const BorderSide(color: Colors.purpleAccent),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)),
                             ),
                           ),
                         ),
@@ -126,17 +152,21 @@ class EducationInsightsSheet extends ConsumerWidget {
                   ],
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator(color: Colors.white24)),
-              error: (e, _) => Text('Error: $e', style: const TextStyle(color: Colors.redAccent)),
+              loading: () => const Center(
+                  child: CircularProgressIndicator(color: Colors.white24)),
+              error: (e, _) => Text('Error: $e',
+                  style: const TextStyle(color: Colors.redAccent)),
             );
           },
           loading: () => const Padding(
             padding: EdgeInsets.all(32),
-            child: Center(child: CircularProgressIndicator(color: Colors.white24)),
+            child:
+                Center(child: CircularProgressIndicator(color: Colors.white24)),
           ),
           error: (e, _) => Padding(
             padding: const EdgeInsets.all(16),
-            child: Text('Error: $e', style: const TextStyle(color: Colors.redAccent)),
+            child: Text('Error: $e',
+                style: const TextStyle(color: Colors.redAccent)),
           ),
         ),
       ),
@@ -154,33 +184,46 @@ class EducationInsightsSheet extends ConsumerWidget {
     }
   }
 
-  static Widget _buildRecommendations(EducationRangeAnalytics a, ConsistencyMetrics c) {
+  static Widget _buildRecommendations(
+      EducationRangeAnalytics a, ConsistencyMetrics c) {
     final bullets = <String>[];
     if (a.remainingMinutesToTarget > 60) {
-      bullets.add('Add ${(a.remainingMinutesToTarget / 60).toStringAsFixed(0)}h to reach your goal this period.');
+      bullets.add(
+          'Add ${(a.remainingMinutesToTarget / 60).toStringAsFixed(0)}h to reach your goal this period.');
     }
     if (a.behindTrackers.isNotEmpty) {
-      bullets.add('Focus on "${a.behindTrackers.first.title}" — ${a.behindTrackers.first.behindByMinutes}m behind.');
+      bullets.add(
+          'Focus on "${a.behindTrackers.first.title}" — ${a.behindTrackers.first.behindByMinutes}m behind.');
     }
     if (a.nextDeadlines.isNotEmpty) {
-      bullets.add('${a.nextDeadlines.first.title} is due soon — schedule time for it.');
+      bullets.add(
+          '${a.nextDeadlines.first.title} is due soon — schedule time for it.');
     }
     if (c.consistencyPercent < 50 && c.totalDaysInRange > 0) {
-      bullets.add('Study on more days this period to build consistency (${c.consistencyPercent.toStringAsFixed(0)}% so far).');
+      bullets.add(
+          'Study on more days this period to build consistency (${c.consistencyPercent.toStringAsFixed(0)}% so far).');
     }
     if (bullets.isEmpty) bullets.add('Keep going — you\'re on track.');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: bullets.map((b) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('• ', style: TextStyle(color: Colors.cyanAccent.withValues(alpha: 0.9))),
-            Expanded(child: Text(b, style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13))),
-          ],
-        ),
-      )).toList(),
+      children: bullets
+          .map((b) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('• ',
+                        style: TextStyle(
+                            color: Colors.cyanAccent.withValues(alpha: 0.9))),
+                    Expanded(
+                        child: Text(b,
+                            style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.9),
+                                fontSize: 13))),
+                  ],
+                ),
+              ))
+          .toList(),
     );
   }
 
@@ -194,7 +237,8 @@ class EducationInsightsSheet extends ConsumerWidget {
     );
   }
 
-  static void _showStudyCoach(BuildContext context, WidgetRef ref, EducationRangeAnalytics a, ConsistencyMetrics c) {
+  static void _showStudyCoach(BuildContext context, WidgetRef ref,
+      EducationRangeAnalytics a, ConsistencyMetrics c) {
     Navigator.of(context).pop();
     showModalBottomSheet<void>(
       context: context,
@@ -218,20 +262,24 @@ class _CloudBackupSection extends ConsumerWidget {
           children: [
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text('Sync education data', style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13)),
+              title: Text('Sync education data',
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 13)),
               value: s.cloudSyncEnabled,
               onChanged: (v) async {
                 await syncService.setCloudSyncEnabled(v);
                 ref.invalidate(educationSettingsProvider);
               },
-              activeColor: Colors.cyanAccent,
+              activeThumbColor: Colors.cyanAccent,
             ),
             if (s.cloudSyncEnabled && s.lastSyncAt != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   'Last sync: ${_formatDate(s.lastSyncAt!)}',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11),
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.5), fontSize: 11),
                 ),
               ),
           ],
@@ -284,7 +332,8 @@ class _WeeklyReviewContent extends ConsumerWidget {
     final consistencyAsync = ref.watch(educationConsistencyProvider);
 
     return Container(
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.7),
+      constraints:
+          BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.7),
       padding: const EdgeInsets.all(24),
       decoration: const BoxDecoration(
         color: Color(0xFF1E1E24),
@@ -297,28 +346,44 @@ class _WeeklyReviewContent extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Weekly Review', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                const Text('Weekly Review',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold)),
                 const SizedBox(height: 16),
-                Text('Highlights: ${(a.totalMinutes / 60).toStringAsFixed(1)}h studied. ${a.topTrackerByMinutes != null ? "Most focus: ${a.topTrackerByMinutes!.title}." : ""}',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13)),
+                Text(
+                    'Highlights: ${(a.totalMinutes / 60).toStringAsFixed(1)}h studied. ${a.topTrackerByMinutes != null ? "Most focus: ${a.topTrackerByMinutes!.title}." : ""}',
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 13)),
                 const SizedBox(height: 12),
-                Text('Consistency: ${c.consistencyPercent.toStringAsFixed(0)}% days (streak ${c.currentStreakDays}, best ${c.bestStreakDays}).',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13)),
+                Text(
+                    'Consistency: ${c.consistencyPercent.toStringAsFixed(0)}% days (streak ${c.currentStreakDays}, best ${c.bestStreakDays}).',
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 13)),
                 if (a.behindTrackers.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text('Issue: ${a.behindTrackers.first.title} is ${a.behindTrackers.first.behindByMinutes}m behind.',
-                        style: TextStyle(color: Colors.orangeAccent.withValues(alpha: 0.9), fontSize: 13)),
+                    child: Text(
+                        'Issue: ${a.behindTrackers.first.title} is ${a.behindTrackers.first.behindByMinutes}m behind.',
+                        style: TextStyle(
+                            color: Colors.orangeAccent.withValues(alpha: 0.9),
+                            fontSize: 13)),
                   ),
                 const SizedBox(height: 16),
-                const Text('Next week: Keep momentum. Schedule time for due tasks.',
+                const Text(
+                    'Next week: Keep momentum. Schedule time for due tasks.',
                     style: TextStyle(color: Colors.cyanAccent, fontSize: 12)),
               ],
             ),
-            loading: () => const Center(child: CircularProgressIndicator(color: Colors.white24)),
+            loading: () => const Center(
+                child: CircularProgressIndicator(color: Colors.white24)),
             error: (_, __) => const SizedBox.shrink(),
           ),
-          loading: () => const Center(child: CircularProgressIndicator(color: Colors.white24)),
+          loading: () => const Center(
+              child: CircularProgressIndicator(color: Colors.white24)),
           error: (_, __) => const SizedBox.shrink(),
         ),
       ),
@@ -330,32 +395,44 @@ class _StudyCoachContent extends StatelessWidget {
   final EducationRangeAnalytics analytics;
   final ConsistencyMetrics consistency;
 
-  const _StudyCoachContent({required this.analytics, required this.consistency});
+  const _StudyCoachContent(
+      {required this.analytics, required this.consistency});
 
   @override
   Widget build(BuildContext context) {
     final wentWell = <String>[
-      if (analytics.completionRatePercent >= 70) 'You\'re meeting or exceeding your goal this period.',
-      if (consistency.currentStreakDays >= 2) 'You have a ${consistency.currentStreakDays}-day streak.',
-      if (analytics.totalTasksCompleted > 0) '${analytics.totalTasksCompleted} tasks completed.',
+      if (analytics.completionRatePercent >= 70)
+        'You\'re meeting or exceeding your goal this period.',
+      if (consistency.currentStreakDays >= 2)
+        'You have a ${consistency.currentStreakDays}-day streak.',
+      if (analytics.totalTasksCompleted > 0)
+        '${analytics.totalTasksCompleted} tasks completed.',
     ];
-    if (wentWell.isEmpty) wentWell.add('You\'ve logged study time — every bit counts.');
+    if (wentWell.isEmpty) {
+      wentWell.add('You\'ve logged study time — every bit counts.');
+    }
 
     final toFix = <String>[
-      if (analytics.remainingMinutesToTarget > 60) 'Add ${(analytics.remainingMinutesToTarget / 60).toStringAsFixed(0)}h to hit your goal.',
-      if (analytics.behindTrackers.isNotEmpty) 'Catch up on "${analytics.behindTrackers.first.title}".',
-      if (analytics.riskCounts.overdue > 0) 'You have ${analytics.riskCounts.overdue} overdue task(s).',
-      if (consistency.consistencyPercent < 40) 'Study on more days to build consistency.',
+      if (analytics.remainingMinutesToTarget > 60)
+        'Add ${(analytics.remainingMinutesToTarget / 60).toStringAsFixed(0)}h to hit your goal.',
+      if (analytics.behindTrackers.isNotEmpty)
+        'Catch up on "${analytics.behindTrackers.first.title}".',
+      if (analytics.riskCounts.overdue > 0)
+        'You have ${analytics.riskCounts.overdue} overdue task(s).',
+      if (consistency.consistencyPercent < 40)
+        'Study on more days to build consistency.',
     ];
 
     final nextActions = <String>[
-      if (analytics.nextDeadlines.isNotEmpty) 'Schedule "${analytics.nextDeadlines.first.title}" in your plan.',
+      if (analytics.nextDeadlines.isNotEmpty)
+        'Schedule "${analytics.nextDeadlines.first.title}" in your plan.',
       'Block time for your top priority tracker tomorrow.',
       'Review your weekly routine and adjust if needed.',
     ];
 
     return Container(
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.7),
+      constraints:
+          BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.7),
       padding: const EdgeInsets.all(24),
       decoration: const BoxDecoration(
         color: Color(0xFF1E1E24),
@@ -366,19 +443,51 @@ class _StudyCoachContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Study Coach', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text('Study Coach',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold)),
             const SizedBox(height: 20),
-            const Text('What went well', style: TextStyle(color: Colors.greenAccent, fontSize: 14, fontWeight: FontWeight.w600)),
+            const Text('What went well',
+                style: TextStyle(
+                    color: Colors.greenAccent,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
-            ...wentWell.map((s) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $s', style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13)))),
+            ...wentWell.map((s) => Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text('• $s',
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 13)))),
             const SizedBox(height: 16),
-            const Text('What to fix', style: TextStyle(color: Colors.orangeAccent, fontSize: 14, fontWeight: FontWeight.w600)),
+            const Text('What to fix',
+                style: TextStyle(
+                    color: Colors.orangeAccent,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
-            ...(toFix.isEmpty ? ['No major issues — keep going.'] : toFix).map((s) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $s', style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13)))),
+            ...(toFix.isEmpty ? ['No major issues — keep going.'] : toFix).map(
+                (s) => Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text('• $s',
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: 13)))),
             const SizedBox(height: 16),
-            const Text('Next best actions', style: TextStyle(color: Colors.cyanAccent, fontSize: 14, fontWeight: FontWeight.w600)),
+            const Text('Next best actions',
+                style: TextStyle(
+                    color: Colors.cyanAccent,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
-            ...nextActions.take(3).map((s) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $s', style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13)))),
+            ...nextActions.take(3).map((s) => Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text('• $s',
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 13)))),
           ],
         ),
       ),

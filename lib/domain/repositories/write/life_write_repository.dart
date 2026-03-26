@@ -1,7 +1,9 @@
-import '../../../data/models/models.dart';
+import 'package:lifeos/domain/models/life/life_profile.dart';
+import 'package:lifeos/domain/models/life/daily_alignment_log.dart';
+import 'package:lifeos/domain/models/life/long_term_goal.dart';
 
 abstract class LifeWriteRepository {
-  Future<void> insertLifeProfile(LifeProfilesCompanion profile);
-  Future<void> insertDailyAlignmentLog(DailyAlignmentLogsCompanion log);
-  Future<void> insertLongTermGoal(LongTermGoalsCompanion goal);
+  Future<void> insertLifeProfile(LifeProfile profile);
+  Future<void> insertDailyAlignmentLog(DailyAlignmentLog log);
+  Future<void> insertLongTermGoal(LongTermGoal goal);
 }

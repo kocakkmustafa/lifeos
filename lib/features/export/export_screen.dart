@@ -1,11 +1,12 @@
+// ignore_for_file: use_build_context_synchronously
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
-import '../common/state_view.dart';
-import '../common/back_fab.dart';
-import 'presentation/export_providers.dart';
-import '../../core/services/category_providers.dart';
+import 'package:lifeos/features/common/state_view.dart';
+import 'package:lifeos/features/common/back_fab.dart';
+import 'package:lifeos/features/export/presentation/export_providers.dart';
+import 'package:lifeos/core/services/category_providers.dart';
 
 class ExportScreen extends ConsumerStatefulWidget {
   const ExportScreen({super.key});
@@ -40,15 +41,14 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
               ButtonSegment(value: ExportFormat.json, label: Text('JSON')),
             ],
             selected: {filters.format},
-            onSelectionChanged: (value) => ref
-                .read(exportFiltersProvider.notifier)
-                .setFormat(value.first),
+            onSelectionChanged: (value) =>
+                ref.read(exportFiltersProvider.notifier).setFormat(value.first),
           ),
           const SizedBox(height: 16),
           _sectionTitle('Category'),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
-            value: filters.categoryId,
+            initialValue: filters.categoryId,
             items: [
               const DropdownMenuItem(
                 value: null,
@@ -108,9 +108,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: exportState.isBusy
-                ? null
-                : () => _export(context),
+            onPressed: exportState.isBusy ? null : () => _export(context),
             child: Text(exportState.isBusy ? 'Exporting...' : 'Export to file'),
           ),
           if (exportState.lastPath != null) ...[
@@ -254,7 +252,8 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
   }
 
   Future<void> _export(BuildContext context) async {
-    final path = await ref.read(exportControllerProvider.notifier).exportToFile();
+    final path =
+        await ref.read(exportControllerProvider.notifier).exportToFile();
     if (!mounted) return;
     if (path == null) {
       ScaffoldMessenger.of(context).showSnackBar(

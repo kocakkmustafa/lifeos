@@ -18,9 +18,8 @@ class RoutineComputeService {
 
     // weekly_specific_days
     try {
-      final days = (jsonDecode(specificDaysJson) as List)
-          .map((e) => e as int)
-          .toList();
+      final days =
+          (jsonDecode(specificDaysJson) as List).map((e) => e as int).toList();
       return days.contains(date.weekday);
     } catch (_) {
       return true; // fallback: treat as daily

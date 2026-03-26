@@ -1,54 +1,72 @@
 import 'package:drift/drift.dart';
-import 'core_tables.dart';
+import 'package:lifeos/data/database/tables/core_tables.dart';
 
-@DataClassName('LifeProfile')
+@DataClassName('LifeProfileData')
 class LifeProfiles extends Table {
   TextColumn get userId => text().references(UserProfiles, #id)();
   RealColumn get lifeScore => real()();
 
   // ── Onboarding fields ──────────────────────────────────────
   TextColumn get identityStatement => text().nullable()();
-  TextColumn get identityTags => text().nullable()();        // JSON array
+  TextColumn get identityTags => text().nullable()(); // JSON array
   TextColumn get primaryFocusThisYear => text().nullable()();
   TextColumn get whatMustChange => text().nullable()();
   TextColumn get alignmentRule => text().nullable()();
-  TextColumn get domainWeights => text().nullable()();       // JSON map {health:5,...}
+  TextColumn get domainWeights =>
+      text().nullable()(); // JSON map {health:5,...}
+
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {userId};
 }
 
-@DataClassName('LongTermGoal')
+@DataClassName('LongTermGoalData')
 class LongTermGoals extends Table {
   TextColumn get id => text()();
   TextColumn get horizon => text()(); // 1Y / 3Y / 5Y / 10Y
   TextColumn get title => text().withDefault(const Constant(''))();
   TextColumn get description => text()();
   TextColumn get targetDate => text()();
-  TextColumn get linkedModule => text().nullable()();        // health/finance/education/life
+  TextColumn get linkedModule =>
+      text().nullable()(); // health/finance/education/life
   TextColumn get measurableTarget => text().nullable()();
+
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
 }
 
-@DataClassName('GoalProgressLog')
+@DataClassName('GoalProgressLogData')
 class GoalProgressLogs extends Table {
   TextColumn get id => text()();
   TextColumn get goalId => text().references(LongTermGoals, #id)();
   TextColumn get date => text()();
   RealColumn get progressPercent => real()();
 
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
-@DataClassName('DailyAlignmentLog')
+@DataClassName('DailyAlignmentLogData')
 class DailyAlignmentLogs extends Table {
-  TextColumn get date => text()();
+  TextColumn get id => text()();
+  TextColumn get date => text().unique()();
   RealColumn get alignmentScore => real()();
 
-  @override
-  Set<Column> get primaryKey => {date};
-}
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
+  @override
+  Set<Column> get primaryKey => {id};
+}

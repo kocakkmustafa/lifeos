@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'presentation/weekly_provider.dart';
-import '../../core/utils/date_keys.dart';
-import '../../core/utils/icon_resolver.dart';
+import 'package:lifeos/features/weekly/presentation/weekly_provider.dart';
+import 'package:lifeos/core/utils/date_keys.dart';
+import 'package:lifeos/core/utils/icon_resolver.dart';
 
 class WeeklyScreen extends ConsumerWidget {
   const WeeklyScreen({super.key});
@@ -25,7 +25,6 @@ class WeeklyScreen extends ConsumerWidget {
         children: [
           Text('Last 7 days', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
-
           ...summary.categories.map((category) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -43,7 +42,6 @@ class WeeklyScreen extends ConsumerWidget {
                   ),
                 ],
               )),
-
           const SizedBox(height: 20),
           Card(
             color: Colors.amberAccent,
@@ -55,11 +53,10 @@ class WeeklyScreen extends ConsumerWidget {
               ),
             ),
           ),
-
           const SizedBox(height: 16),
-          Text('Daily breakdown', style: Theme.of(context).textTheme.titleMedium),
+          Text('Daily breakdown',
+              style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-
           ...summary.days.map((d) => Card(
                 child: ListTile(
                   title: Text(_formatDateLabel(d.dateKey)),
@@ -125,7 +122,8 @@ class WeeklyScreen extends ConsumerWidget {
       children: valuesOldestToNewest
           .map((v) => Expanded(
                 child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
                   height: 10,
                   decoration: BoxDecoration(
                     color: v ? _parseColor(colorHex) : Colors.grey.shade300,
@@ -147,7 +145,7 @@ class WeeklyScreen extends ConsumerWidget {
     final valueLabel = _formatValue(value, unit, ok);
     return Chip(
       label: Text('$label: $valueLabel ${ok ? "✅" : "—"}'),
-      backgroundColor: ok ? _parseColor(colorHex).withOpacity(0.2) : null,
+      backgroundColor: ok ? _parseColor(colorHex).withValues(alpha: 0.2) : null,
     );
   }
 

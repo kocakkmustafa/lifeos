@@ -1,5 +1,5 @@
-import '../../../../core/storage/hive_service.dart';
-import '../models/med_management_model.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/health/data/models/med_management_model.dart';
 
 const String _key = 'health_meds_management';
 

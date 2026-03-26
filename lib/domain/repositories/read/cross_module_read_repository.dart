@@ -1,7 +1,9 @@
-import '../../../data/models/models.dart';
+import 'package:lifeos/domain/models/cross_module/daily_entry.dart';
+import 'package:lifeos/domain/models/cross_module/legacy_weekly_summary.dart';
+import 'package:lifeos/domain/models/cross_module/legacy_monthly_summary.dart';
 
 abstract class CrossModuleReadRepository {
   Future<DailyEntry?> getDailyEntry(String date);
-  Future<WeeklySummary?> getWeeklySummary(String weekStart);
-  Future<MonthlySummary?> getMonthlySummary(String monthStart);
+  Future<LegacyWeeklySummary?> getWeeklySummary(String weekStart);
+  Future<LegacyMonthlySummary?> getMonthlySummary(String monthStart);
 }

@@ -1,9 +1,7 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/database/database_provider.dart';
-import '../../../domain/compute/routine_compute_service.dart';
-import '../../../domain/compute/routine_providers.dart';
-import '../../../domain/compute/day_closure_service.dart';
-import 'models/today_card_models.dart';
+import 'package:lifeos/domain/compute/routine_compute_service.dart';
+import 'package:lifeos/application/compute/day_closure_service.dart';
+import 'package:lifeos/features/today/domain/models/today_card_models.dart';
+import 'package:lifeos/domain/core/clock.dart';
 
 /// Reads DB state and generates the dynamic list of cards
 /// to show on the Today screen for the current date.
@@ -19,14 +17,16 @@ class TodayController {
   final dynamic db; // AppDatabase
   final RoutineComputeService compute;
   final DayClosureService dayClosure;
+  final Clock clock;
 
-  TodayController(this.db, this.compute, this.dayClosure);
+  TodayController(this.db, this.compute, this.dayClosure, this.clock);
 
   Future<List<TodayCardModel>> buildCards() async {
     final cards = <TodayCardModel>[];
-    final now = DateTime.now();
+    final now = clock.now();
     final weekday = now.weekday; // 1=Mon..7=Sun
-    final todayStr = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final todayStr =
+        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
     // ── Ensure daily entry exists ──
     await dayClosure.ensureTodayEntry();
@@ -47,9 +47,18 @@ class TodayController {
     } catch (_) {}
 
     cards.addAll(const [
-      TodayCardModel(type: TodayCardType.healthDiet, title: 'Diet', subtitle: 'Track calories & macros'),
-      TodayCardModel(type: TodayCardType.healthHydration, title: 'Hydration', subtitle: 'Track water intake'),
-      TodayCardModel(type: TodayCardType.healthSleep, title: 'Sleep', subtitle: 'Log last night\'s sleep'),
+      TodayCardModel(
+          type: TodayCardType.healthDiet,
+          title: 'Diet',
+          subtitle: 'Track calories & macros'),
+      TodayCardModel(
+          type: TodayCardType.healthHydration,
+          title: 'Hydration',
+          subtitle: 'Track water intake'),
+      TodayCardModel(
+          type: TodayCardType.healthSleep,
+          title: 'Sleep',
+          subtitle: 'Log last night\'s sleep'),
     ]);
 
     // ── Education ──────────────────────────────────────────
@@ -95,7 +104,8 @@ class TodayController {
             .where((l) => l.routineId == routine.id)
             .map((l) => {'date': l.date, 'completed': l.completed})
             .toList()
-          ..sort((a, b) => (b['date'] as String).compareTo(a['date'] as String));
+          ..sort(
+              (a, b) => (b['date'] as String).compareTo(a['date'] as String));
 
         final streak = compute.getCurrentStreak(
           logs: routineLogs,
@@ -133,17 +143,4 @@ class TodayController {
   }
 }
 
-// ── Provider ──────────────────────────────────────────────────────────
-
-final todayControllerProvider = Provider<TodayController>((ref) {
-  final db = ref.watch(appDatabaseV2Provider);
-  final compute = ref.watch(routineComputeProvider);
-  final dayClosure = ref.watch(dayClosureServiceProvider);
-  return TodayController(db, compute, dayClosure);
-});
-
-/// Cached async provider — rebuilds when date or DB state changes.
-final todayCardsProvider = FutureProvider<List<TodayCardModel>>((ref) async {
-  final controller = ref.watch(todayControllerProvider);
-  return controller.buildCards();
-});
+// Providers live in app/di/today_providers.dart: todayControllerProvider, todayCardsProvider.

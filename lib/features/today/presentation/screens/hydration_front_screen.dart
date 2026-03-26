@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/daily_entry.dart';
-import '../../domain/providers/health_entry_providers.dart';
-import '../widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/app/di/exports/today_models.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 
 class HydrationFrontScreen extends ConsumerStatefulWidget {
   const HydrationFrontScreen({super.key});
@@ -14,7 +15,6 @@ class HydrationFrontScreen extends ConsumerStatefulWidget {
 
 class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
   final _customMlCtrl = TextEditingController();
-  static const int _targetMl = 3000;
 
   @override
   void dispose() {
@@ -25,18 +25,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
   @override
   Widget build(BuildContext context) {
     final date = ref.watch(todayDateProvider);
-    final entries = ref.watch(healthEntriesProvider(date));
-
-    final waterEntries = entries
-        .where((e) => e.trackerType == TrackerTypes.hydrationMl)
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-
-    final totalMl =
-        waterEntries.fold(0.0, (sum, e) => sum + e.value).toInt();
-    final progress = _targetMl > 0
-        ? (totalMl / _targetMl).clamp(0.0, 1.5)
-        : 0.0;
+    final vm = ref.watch(hydrationFrontVMProvider(date));
 
     return GlassScreenScaffold(
       title: 'Hydration',
@@ -49,7 +38,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
               children: [
                 // Big number
                 Text(
-                  '$totalMl',
+                  '${vm.totalMl}',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 48,
@@ -57,8 +46,9 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                   ),
                 ),
                 Text(
-                  'of $_targetMl ml',
-                  style: const TextStyle(color: Colors.blueAccent, fontSize: 14),
+                  'of ${vm.targetMl} ml',
+                  style:
+                      const TextStyle(color: Colors.blueAccent, fontSize: 14),
                 ),
                 const SizedBox(height: 16),
                 // Progress bar
@@ -72,7 +62,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                       ),
                     ),
                     FractionallySizedBox(
-                      widthFactor: progress.clamp(0.0, 1.0),
+                      widthFactor: vm.progress.clamp(0.0, 1.0),
                       child: Container(
                         height: 12,
                         decoration: BoxDecoration(
@@ -93,7 +83,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${(progress * 100).toInt()}%',
+                  '${(vm.progress * 100).toInt()}%',
                   style: const TextStyle(color: Colors.white38, fontSize: 12),
                 ),
               ],
@@ -145,8 +135,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                             borderRadius: BorderRadius.circular(12)),
                       ),
                       onPressed: () {
-                        final ml =
-                            int.tryParse(_customMlCtrl.text) ?? 0;
+                        final ml = int.tryParse(_customMlCtrl.text) ?? 0;
                         if (ml > 0) {
                           _addWater(ml);
                           _customMlCtrl.clear();
@@ -174,13 +163,13 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                             color: Colors.white70,
                             fontWeight: FontWeight.bold,
                             fontSize: 14)),
-                    Text('${waterEntries.length} entries',
+                    Text('${vm.entries.length} entries',
                         style: const TextStyle(
                             color: Colors.white38, fontSize: 12)),
                   ],
                 ),
                 const SizedBox(height: 12),
-                if (waterEntries.isEmpty)
+                if (vm.entries.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Center(
@@ -189,7 +178,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                     ),
                   )
                 else
-                  ...waterEntries.map((entry) => _EntryRow(
+                  ...vm.entries.map((entry) => _EntryRow(
                         entry: entry,
                         onDelete: () => _deleteEntry(entry.id),
                       )),
@@ -265,7 +254,8 @@ class _EntryRow extends StatelessWidget {
               style: const TextStyle(
                   color: Colors.white, fontWeight: FontWeight.w500)),
           const SizedBox(width: 8),
-          Text(time, style: const TextStyle(color: Colors.white38, fontSize: 12)),
+          Text(time,
+              style: const TextStyle(color: Colors.white38, fontSize: 12)),
           const Spacer(),
           GestureDetector(
             onTap: onDelete,

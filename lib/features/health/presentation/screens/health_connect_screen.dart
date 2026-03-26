@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../widgets/shared/glass_health_card.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Health Connect / HealthKit permissions and sync management screen.
 ///
@@ -106,9 +106,7 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                   children: [
                     Icon(
                       _metricIcon(entry.key),
-                      color: entry.value
-                          ? Colors.greenAccent
-                          : Colors.white30,
+                      color: entry.value ? Colors.greenAccent : Colors.white30,
                       size: 20,
                     ),
                     const SizedBox(width: 12),
@@ -122,7 +120,8 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                     ),
                     Switch(
                       value: entry.value,
-                      activeTrackColor: Colors.greenAccent.withValues(alpha: 0.4),
+                      activeTrackColor:
+                          Colors.greenAccent.withValues(alpha: 0.4),
                       thumbColor: WidgetStateProperty.resolveWith(
                         (states) => states.contains(WidgetState.selected)
                             ? Colors.greenAccent
@@ -154,8 +153,7 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                     : const Icon(Icons.sync, size: 18),
                 label: Text(_syncing ? 'Syncing...' : 'Sync Now'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      Colors.cyanAccent.withValues(alpha: 0.2),
+                  backgroundColor: Colors.cyanAccent.withValues(alpha: 0.2),
                   foregroundColor: Colors.cyanAccent,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'screens/finance_dashboard_screen.dart';
+import 'package:lifeos/features/finance/screens/finance_dashboard_screen.dart';
 
 class FinanceScreen extends ConsumerWidget {
   const FinanceScreen({super.key});

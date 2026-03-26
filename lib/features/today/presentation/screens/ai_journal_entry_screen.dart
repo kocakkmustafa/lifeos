@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import '../../domain/models/ai_entry_models.dart';
-import '../../domain/ai_parse_service.dart';
-import '../../domain/ai_providers.dart';
-import '../widgets/ai_confirmation_sheet.dart';
+import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+import 'package:lifeos/features/today/domain/ai_parse_service.dart';
+import 'package:lifeos/features/today/domain/ai_providers.dart';
+import 'package:lifeos/app/di/today_providers.dart';
+import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
 
 /// Quick AI journal entry screen.
 ///
@@ -132,8 +133,8 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.04),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.08)),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: 0.08)),
                   ),
                   child: TextField(
                     controller: _controller,
@@ -144,8 +145,8 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
                     decoration: InputDecoration(
                       hintText:
                           'e.g. "Worked out for 45min, ate chicken salad ~500cal, drank 2L water, studied math for 30min"',
-                      hintStyle: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.2)),
+                      hintStyle:
+                          TextStyle(color: Colors.white.withValues(alpha: 0.2)),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.all(16),
                     ),

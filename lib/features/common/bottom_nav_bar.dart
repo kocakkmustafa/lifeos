@@ -37,8 +37,9 @@ class AppBottomNavBar extends StatelessWidget {
     return 0;
   }
 
-  int _routeIndex(String route) =>
-      _items.indexWhere((item) => item.route == route).clamp(0, _items.length - 1);
+  int _routeIndex(String route) => _items
+      .indexWhere((item) => item.route == route)
+      .clamp(0, _items.length - 1);
 }
 
 class _NavItem {

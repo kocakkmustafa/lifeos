@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../providers/finance_advanced_providers.dart';
+import 'package:lifeos/features/finance/providers/finance_advanced_providers.dart';
 
 /// Capital Efficiency Score — composite score with AI interpretation.
 class CapitalEfficiencyWidget extends ConsumerWidget {
@@ -187,7 +187,12 @@ class _ScoreRingPainter extends CustomPainter {
 
     // Background ring
     canvas.drawCircle(
-        center, radius, Paint()..color = Colors.white.withValues(alpha: 0.05)..style = PaintingStyle.stroke..strokeWidth = 4);
+        center,
+        radius,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.05)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4);
 
     // Score arc
     final sweepAngle = (score / 100) * 2 * math.pi;

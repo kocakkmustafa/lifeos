@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../domain/services/longevity_service.dart';
-import '../../domain/services/cardiometabolic_risk_service.dart';
-import '../../providers/health_providers_v2.dart';
-import 'shared/glass_health_card.dart';
+import 'package:lifeos/features/health/domain/services/longevity_service.dart';
+import 'package:lifeos/features/health/domain/services/cardiometabolic_risk_service.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Longevity Mode dashboard widget with biological age, healthspan metrics,
 /// cardiometabolic risk model, and risk trajectory projections.
@@ -32,8 +32,8 @@ class LongevityWidget extends ConsumerWidget {
             data: (result) => _LongevityContent(result: result),
             loading: () =>
                 const LinearProgressIndicator(color: Colors.tealAccent),
-            error: (_, __) => const Text('Error',
-                style: TextStyle(color: Colors.redAccent)),
+            error: (_, __) =>
+                const Text('Error', style: TextStyle(color: Colors.redAccent)),
           ),
           const SizedBox(height: 12),
 
@@ -66,16 +66,14 @@ class _LongevityContent extends StatelessWidget {
       children: [
         Container(
           width: double.infinity,
-          padding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             gradient: LinearGradient(colors: [
               deltaColor.withValues(alpha: 0.1),
               Colors.transparent,
             ]),
             borderRadius: BorderRadius.circular(12),
-            border:
-                Border.all(color: deltaColor.withValues(alpha: 0.15)),
+            border: Border.all(color: deltaColor.withValues(alpha: 0.15)),
           ),
           child: Row(
             children: [
@@ -134,8 +132,7 @@ class _LongevityContent extends StatelessWidget {
             Expanded(
               child: _ScoreTile(
                 label: 'Healthspan',
-                value:
-                    '${result.healthspanScore.toStringAsFixed(0)}/100',
+                value: '${result.healthspanScore.toStringAsFixed(0)}/100',
                 color: _scoreColor(result.healthspanScore),
               ),
             ),
@@ -143,8 +140,7 @@ class _LongevityContent extends StatelessWidget {
             Expanded(
               child: _ScoreTile(
                 label: 'Cardio Risk',
-                value:
-                    '${result.cardiometabolicRisk.toStringAsFixed(0)}%',
+                value: '${result.cardiometabolicRisk.toStringAsFixed(0)}%',
                 color: result.cardiometabolicRisk > 50
                     ? Colors.redAccent
                     : Colors.greenAccent,
@@ -155,8 +151,7 @@ class _LongevityContent extends StatelessWidget {
               Expanded(
                 child: _ScoreTile(
                   label: 'VO2max %ile',
-                  value:
-                      '${result.vo2maxPercentile!.toStringAsFixed(0)}th',
+                  value: '${result.vo2maxPercentile!.toStringAsFixed(0)}th',
                   color: result.vo2maxPercentile! >= 50
                       ? Colors.greenAccent
                       : Colors.orangeAccent,
@@ -195,8 +190,7 @@ class _LongevityContent extends StatelessWidget {
                     Expanded(
                       child: Text(imp,
                           style: TextStyle(
-                              color:
-                                  Colors.white.withValues(alpha: 0.6),
+                              color: Colors.white.withValues(alpha: 0.6),
                               fontSize: 10)),
                     ),
                   ],
@@ -258,8 +252,7 @@ class _CardioRiskBadgeState extends State<_CardioRiskBadge> {
                       fontWeight: FontWeight.w600)),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
@@ -267,9 +260,7 @@ class _CardioRiskBadgeState extends State<_CardioRiskBadge> {
                 child: Text(
                   risk.category.name.toUpperCase(),
                   style: TextStyle(
-                      color: color,
-                      fontSize: 9,
-                      fontWeight: FontWeight.bold),
+                      color: color, fontSize: 9, fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(width: 6),
@@ -277,8 +268,8 @@ class _CardioRiskBadgeState extends State<_CardioRiskBadge> {
                 onTap: () => setState(() => _showWhy = !_showWhy),
                 borderRadius: BorderRadius.circular(10),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 6, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(6),
@@ -309,14 +300,12 @@ class _CardioRiskBadgeState extends State<_CardioRiskBadge> {
               Text(
                 'Score: ${risk.riskScore.toStringAsFixed(0)}/100',
                 style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.4),
-                    fontSize: 9),
+                    color: Colors.white.withValues(alpha: 0.4), fontSize: 9),
               ),
               Text(
                 'Confidence: ${(risk.confidence * 100).toStringAsFixed(0)}%',
                 style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.3),
-                    fontSize: 8),
+                    color: Colors.white.withValues(alpha: 0.3), fontSize: 8),
               ),
             ],
           ),
@@ -327,14 +316,12 @@ class _CardioRiskBadgeState extends State<_CardioRiskBadge> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.info_outline,
-                          color: color, size: 11),
+                      Icon(Icons.info_outline, color: color, size: 11),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(f,
                             style: TextStyle(
-                                color: Colors.white
-                                    .withValues(alpha: 0.5),
+                                color: Colors.white.withValues(alpha: 0.5),
                                 fontSize: 9)),
                       ),
                     ],
@@ -385,14 +372,11 @@ class _ScoreTile extends StatelessWidget {
         children: [
           Text(value,
               style: TextStyle(
-                  color: color,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold)),
+                  color: color, fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 2),
           Text(label,
               style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9)),
+                  color: Colors.white.withValues(alpha: 0.4), fontSize: 9)),
         ],
       ),
     );

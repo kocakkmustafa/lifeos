@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/domain/category_models.dart';
-import '../../core/services/app_refresh.dart';
-import '../common/state_view.dart';
-import 'presentation/quick_add_provider.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/features/common/state_view.dart';
+import 'package:lifeos/features/quick_add/presentation/quick_add_provider.dart';
 
 class QuickAddScreen extends ConsumerWidget {
   const QuickAddScreen({super.key});
@@ -139,7 +139,8 @@ class QuickAddScreen extends ConsumerWidget {
             else
               TextField(
                 controller: TextEditingController(text: valueText)
-                  ..selection = TextSelection.collapsed(offset: valueText.length),
+                  ..selection =
+                      TextSelection.collapsed(offset: valueText.length),
                 keyboardType: isText
                     ? TextInputType.text
                     : const TextInputType.numberWithOptions(
@@ -163,7 +164,8 @@ class QuickAddScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               TextField(
                 controller: TextEditingController(text: noteText)
-                  ..selection = TextSelection.collapsed(offset: noteText.length),
+                  ..selection =
+                      TextSelection.collapsed(offset: noteText.length),
                 decoration: const InputDecoration(labelText: 'Note'),
                 onChanged: (v) => controller.updateNote(tracker.id, v),
               ),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../home/presentation/widgets/glass_container.dart';
-import '../../../finance/domain/providers/finance_today_providers.dart';
+import 'package:lifeos/features/home/presentation/widgets/glass_container.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 
 class TodayFinanceCard extends ConsumerWidget {
   const TodayFinanceCard({super.key});
@@ -33,8 +33,7 @@ class TodayFinanceCard extends ConsumerWidget {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: gainColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),

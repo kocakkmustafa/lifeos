@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/health_models.dart';
-import '../providers/health_provider.dart';
-import 'base_health_widget.dart';
-import '../screens/diet_detail_screen.dart';
+import 'package:lifeos/features/health/models/health_models.dart';
+import 'package:lifeos/features/health/providers/health_provider.dart';
+import 'package:lifeos/features/health/widgets/base_health_widget.dart';
+import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
 
 class DietWidget extends ConsumerWidget {
   const DietWidget({super.key});
@@ -20,7 +20,8 @@ class DietWidget extends ConsumerWidget {
       collapsedContent: nutritionAsync.when(
         data: (data) => _buildCollapsed(context, data),
         loading: () => const LinearProgressIndicator(),
-        error: (e, _) => const Text('Error loading diet data'),
+        error: (e, _) => const Text('Error loading diet data',
+            style: TextStyle(color: Colors.white)),
       ),
       onTap: () {
         Navigator.of(context).push(
@@ -41,25 +42,29 @@ class DietWidget extends ConsumerWidget {
               children: [
                 Text(
                   '${data.caloriesConsumed} / ${data.calorieTarget} kcal',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white),
                 ),
                 Text(
                   '${data.caloriesConsumed < data.calorieTarget ? data.calorieTarget - data.caloriesConsumed : 0} remaining',
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  style: const TextStyle(fontSize: 12, color: Colors.white70),
                 ),
               ],
             ),
             // Mini Macro Pie Chart Placeholder or similar visual
             SizedBox(
-              width: 60, 
+              width: 60,
               height: 60,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   CircularProgressIndicator(
-                    value: (data.caloriesConsumed / data.calorieTarget).clamp(0.0, 1.0),
+                    value: (data.caloriesConsumed / data.calorieTarget)
+                        .clamp(0.0, 1.0),
                     color: Colors.green,
-                    backgroundColor: Colors.green.withOpacity(0.2),
+                    backgroundColor: Colors.green.withValues(alpha: 0.2),
                   ),
                   const Icon(Icons.local_dining, size: 16, color: Colors.green),
                 ],
@@ -71,7 +76,8 @@ class DietWidget extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildMacroPill('Protein', '${data.proteinConsumed}g', Colors.redAccent),
+            _buildMacroPill(
+                'Protein', '${data.proteinConsumed}g', Colors.redAccent),
             _buildMacroPill('Carbs', '${data.carbsConsumed}g', Colors.amber),
             _buildMacroPill('Fats', '${data.fatConsumed}g', Colors.blue),
           ],
@@ -84,12 +90,13 @@ class DietWidget extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         '$label: $value',
-        style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600),
+        style:
+            TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600),
       ),
     );
   }

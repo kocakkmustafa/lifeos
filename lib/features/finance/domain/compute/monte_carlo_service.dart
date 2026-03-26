@@ -25,12 +25,12 @@ class MonteCarloService {
         double randStdNormal = sqrt(-2.0 * log(u1)) * cos(2.0 * pi * u2);
 
         double simulatedReturn = annualReturn + (volatility * randStdNormal);
-        
+
         currentBalance = currentBalance * (1 + simulatedReturn);
         currentBalance -= annualWithdrawal;
 
         // Inflation adjust withdrawal for next year (assuming 3% default for simulation simplicity if not passed)
-        annualWithdrawal *= 1.03; 
+        annualWithdrawal *= 1.03;
 
         if (currentBalance <= 0) {
           earlyRuins++;
@@ -38,7 +38,7 @@ class MonteCarloService {
           break;
         }
       }
-      
+
       endingBalances.add(currentBalance);
       if (currentBalance > 0) {
         successes++;
@@ -46,8 +46,12 @@ class MonteCarloService {
     }
 
     endingBalances.sort();
-    double medianOutcome = endingBalances.length > 0 ? endingBalances[(simulations * 0.50).floor()] : 0;
-    double p90Outcome = endingBalances.length > 0 ? endingBalances[(simulations * 0.90).floor()] : 0; // 90th percentile (good outcome)
+    double medianOutcome = endingBalances.isNotEmpty
+        ? endingBalances[(simulations * 0.50).floor()]
+        : 0;
+    double p90Outcome = endingBalances.isNotEmpty
+        ? endingBalances[(simulations * 0.90).floor()]
+        : 0; // 90th percentile (good outcome)
 
     return {
       'successProbability': successes / simulations,

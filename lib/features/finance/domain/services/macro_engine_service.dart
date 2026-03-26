@@ -21,12 +21,13 @@ class MacroEngineService {
     if (countryCode.toUpperCase() == 'TR') {
       return 0.05; // Slightly higher example adjustment
     }
-    return 0.04; 
+    return 0.04;
   }
 
   /// Growth Rate - weighted portfolio expected return
   /// AI sets these expected returns per asset class.
-  double getGrowthRate(Map<String, double> assetWeights, Map<String, double> assetExpectedReturns) {
+  double getGrowthRate(Map<String, double> assetWeights,
+      Map<String, double> assetExpectedReturns) {
     double totalGrowth = 0.0;
     for (var entry in assetWeights.entries) {
       final expectedReturn = assetExpectedReturns[entry.key] ?? 0.0;

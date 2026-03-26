@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/services/diagnostics_settings_provider.dart';
-import '../../core/health/logging_policy.dart';
+import 'package:lifeos/core/services/diagnostics_settings_provider.dart';
+import 'package:lifeos/core/health/logging_policy.dart';
 
 class PrivacyDataScreen extends ConsumerWidget {
   const PrivacyDataScreen({super.key});

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/domain/category_models.dart';
-import '../../core/services/app_refresh.dart';
-import '../../core/services/category_providers.dart';
-import '../../core/utils/icon_resolver.dart';
-import '../common/state_view.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/utils/icon_resolver.dart';
+import 'package:lifeos/features/common/state_view.dart';
 
 class ArchivedCategoriesScreen extends ConsumerWidget {
   const ArchivedCategoriesScreen({super.key});
@@ -58,11 +58,13 @@ class ArchivedCategoriesScreen extends ConsumerWidget {
                     icon: const Icon(Icons.unarchive),
                     onPressed: () async {
                       try {
-                        await CategoryWriter.setCategoryActive(category.id, true);
+                        await CategoryWriter.setCategoryActive(
+                            category.id, true);
                         ref.read(appRefreshProvider.notifier).bump();
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Category unarchived')),
+                            const SnackBar(
+                                content: Text('Category unarchived')),
                           );
                         }
                       } catch (_) {

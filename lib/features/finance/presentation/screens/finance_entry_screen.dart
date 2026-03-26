@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../today/presentation/widgets/glass_screen_scaffold.dart';
-import '../../data/models/finance_models.dart';
-import '../../domain/providers/finance_today_providers.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/app/di/exports/finance_models.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 
 /// Shared front screen for Income, Expense, and Savings logging.
 class FinanceEntryScreen extends ConsumerStatefulWidget {
@@ -67,9 +67,11 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
   @override
   Widget build(BuildContext context) {
     final isSavings = widget.entryType == FinanceEntryType.savings;
-    final assets = isSavings ? ref.watch(portfolioProvider) : <PortfolioAsset>[];
+    final assets =
+        isSavings ? ref.watch(portfolioProvider) : <PortfolioAsset>[];
     final date = ref.watch(financeTodayDateProvider);
-    final entries = ref.watch(financeEntriesProvider(date))
+    final entries = ref
+        .watch(financeEntriesProvider(date))
         .where((e) => e.type == widget.entryType)
         .toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -128,8 +130,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                       hintStyle:
                           TextStyle(color: Colors.white.withValues(alpha: 0.2)),
                       prefixText: '₺ ',
-                      prefixStyle:
-                          TextStyle(color: _accentColor, fontSize: 20),
+                      prefixStyle: TextStyle(color: _accentColor, fontSize: 20),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.05),
                       border: OutlineInputBorder(
@@ -153,8 +154,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                     children: _categories.map((cat) {
                       final selected = _selectedCategory == cat;
                       return GestureDetector(
-                        onTap: () =>
-                            setState(() => _selectedCategory = cat),
+                        onTap: () => setState(() => _selectedCategory = cat),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 8),
@@ -212,8 +212,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                             ),
                           ),
                           child: Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(asset.name,
                                   style: TextStyle(
@@ -267,8 +266,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14)),
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  side: BorderSide(
-                      color: _accentColor.withValues(alpha: 0.3)),
+                  side: BorderSide(color: _accentColor.withValues(alpha: 0.3)),
                 ),
               ),
             ),
@@ -336,7 +334,8 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
           content: const Text('Enter a valid amount'),
           backgroundColor: Colors.redAccent.withValues(alpha: 0.8),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
       return;

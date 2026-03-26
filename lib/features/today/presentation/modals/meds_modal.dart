@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/aggregators/daily_aggregator.dart';
-import '../../domain/models/daily_models.dart';
-import '../widgets/glass_bottom_sheet.dart';
+import 'package:lifeos/features/today/domain/aggregators/daily_aggregator.dart';
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_bottom_sheet.dart';
 
 class MedsModal extends ConsumerWidget {
   const MedsModal({super.key});
@@ -14,7 +14,8 @@ class MedsModal extends ConsumerWidget {
     return GlassBottomSheet(
       child: summaryAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Text("Error: $err", style: const TextStyle(color: Colors.red)),
+        error: (err, _) =>
+            Text("Error: $err", style: const TextStyle(color: Colors.red)),
         data: (summary) {
           final health = summary.health;
           return Column(
@@ -22,9 +23,14 @@ class MedsModal extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
-              const Text("Meds & Supplements", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+              const Text("Meds & Supplements",
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
-              Text("${health.medsTaken}/${health.medsTotal} Taken", style: const TextStyle(color: Colors.white54, fontSize: 13)),
+              Text("${health.medsTaken}/${health.medsTotal} Taken",
+                  style: const TextStyle(color: Colors.white54, fontSize: 13)),
               const SizedBox(height: 24),
 
               // Meds List
@@ -41,19 +47,26 @@ class MedsModal extends ConsumerWidget {
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: med.isTaken ? Colors.tealAccent.withValues(alpha: 0.3) : Colors.transparent),
+                        border: Border.all(
+                            color: med.isTaken
+                                ? Colors.tealAccent.withValues(alpha: 0.3)
+                                : Colors.transparent),
                       ),
                       child: Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: med.isTaken ? Colors.tealAccent.withValues(alpha: 0.1) : Colors.white10,
+                              color: med.isTaken
+                                  ? Colors.tealAccent.withValues(alpha: 0.1)
+                                  : Colors.white10,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               Icons.medication,
-                              color: med.isTaken ? Colors.tealAccent : Colors.white54,
+                              color: med.isTaken
+                                  ? Colors.tealAccent
+                                  : Colors.white54,
                               size: 20,
                             ),
                           ),
@@ -62,29 +75,46 @@ class MedsModal extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(med.name, style: TextStyle(color: med.isTaken ? Colors.white54 : Colors.white, fontWeight: FontWeight.bold, decoration: med.isTaken ? TextDecoration.lineThrough : null)),
-                                Text(med.time, style: TextStyle(color: _getTimeColor(med), fontSize: 12)),
+                                Text(med.name,
+                                    style: TextStyle(
+                                        color: med.isTaken
+                                            ? Colors.white54
+                                            : Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        decoration: med.isTaken
+                                            ? TextDecoration.lineThrough
+                                            : null)),
+                                Text(med.time,
+                                    style: TextStyle(
+                                        color: _getTimeColor(med),
+                                        fontSize: 12)),
                               ],
                             ),
                           ),
                           if (!med.isTaken)
-                           PopupMenuButton<String>(
-                             icon: const Icon(Icons.more_vert, color: Colors.white30),
-                             color: const Color(0xFF222222),
-                             onSelected: (value) {
-                               if (value == 'snooze') {
-                                 ref.read(dailySummaryProvider.notifier).snoozeMed(med.name);
-                                 Navigator.pop(context); // Close popup
-                                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Snoozed for 30 min")));
-                               }
-                             },
-                             itemBuilder: (context) => [
-                               const PopupMenuItem(
-                                 value: 'snooze',
-                                 child: Text('Snooze 30 min', style: TextStyle(color: Colors.white)),
-                               ),
-                             ],
-                           ),
+                            PopupMenuButton<String>(
+                              icon: const Icon(Icons.more_vert,
+                                  color: Colors.white30),
+                              color: const Color(0xFF222222),
+                              onSelected: (value) {
+                                if (value == 'snooze') {
+                                  ref
+                                      .read(dailySummaryProvider.notifier)
+                                      .snoozeMed(med.name);
+                                  Navigator.pop(context); // Close popup
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                          content: Text("Snoozed for 30 min")));
+                                }
+                              },
+                              itemBuilder: (context) => [
+                                const PopupMenuItem(
+                                  value: 'snooze',
+                                  child: Text('Snooze 30 min',
+                                      style: TextStyle(color: Colors.white)),
+                                ),
+                              ],
+                            ),
                           const SizedBox(width: 8),
                           Transform.scale(
                             scale: 1.2,
@@ -94,7 +124,9 @@ class MedsModal extends ConsumerWidget {
                               checkColor: Colors.black,
                               shape: const CircleBorder(),
                               onChanged: (_) {
-                                ref.read(dailySummaryProvider.notifier).toggleMed(med.name);
+                                ref
+                                    .read(dailySummaryProvider.notifier)
+                                    .toggleMed(med.name);
                               },
                             ),
                           ),
@@ -113,10 +145,12 @@ class MedsModal extends ConsumerWidget {
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.black,
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () => Navigator.pop(context),
-                  child: const Text("Done", style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text("Done",
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
               const SizedBox(height: 20),

@@ -1,4 +1,4 @@
-import '../../entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
 
 /// Formal weight redistribution for UHIv2.
 ///

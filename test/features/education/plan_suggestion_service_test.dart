@@ -65,7 +65,8 @@ void main() {
     test('deadlineFirst prioritizes urgent tasks first', () {
       final trackers = [tracker('t1', 'A', 90)];
       final dueSoon = [
-        task('task1', 'Due tomorrow', DateTime.now().add(const Duration(days: 1))),
+        task('task1', 'Due tomorrow',
+            DateTime.now().add(const Duration(days: 1))),
       ];
       final result = PlanSuggestionService.suggest(
         trackersWithProgress: trackers,
@@ -94,7 +95,11 @@ void main() {
     test('includes routine blocks when enabled', () {
       final trackers = <EducationTracker>[];
       final blocks = [
-        RoutineBlock(trackerId: 't1', title: 'Morning', startTime: '09:00', endTime: '10:00'),
+        const RoutineBlock(
+            trackerId: 't1',
+            title: 'Morning',
+            startTime: '09:00',
+            endTime: '10:00'),
       ];
       final result = PlanSuggestionService.suggest(
         trackersWithProgress: trackers,

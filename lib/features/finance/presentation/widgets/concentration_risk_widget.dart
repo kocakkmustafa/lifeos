@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/asset.dart';
-import '../../domain/services/finance_projection_service.dart';
+import 'package:lifeos/features/finance/domain/entities/asset.dart';
+import 'package:lifeos/features/finance/domain/services/finance_projection_service.dart';
 
 /// Concentration Risk Scanner — HHI index, warnings, color-coded.
 class ConcentrationRiskWidget extends StatelessWidget {
@@ -51,13 +51,11 @@ class ConcentrationRiskWidget extends StatelessWidget {
               ),
               const Spacer(),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: levelColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
-                  border:
-                      Border.all(color: levelColor.withValues(alpha: 0.2)),
+                  border: Border.all(color: levelColor.withValues(alpha: 0.2)),
                 ),
                 child: Text(level,
                     style: TextStyle(
@@ -98,8 +96,8 @@ class ConcentrationRiskWidget extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.redAccent.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                    color: Colors.redAccent.withValues(alpha: 0.12)),
+                border:
+                    Border.all(color: Colors.redAccent.withValues(alpha: 0.12)),
               ),
               child: Row(
                 children: [

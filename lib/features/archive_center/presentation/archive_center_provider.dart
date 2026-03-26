@@ -1,9 +1,9 @@
-import 'package:riverpod/riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/domain/category_models.dart';
-import '../../../core/services/app_refresh.dart';
-import '../../../core/services/category_providers.dart';
-import '../../../core/storage/hive_service.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 final archiveCenterQueryProvider =
     NotifierProvider<ArchiveCenterQueryNotifier, String>(
@@ -128,20 +128,20 @@ class ArchiveCenterController extends Notifier<ArchiveCenterState> {
 
   Future<void> deleteOne(Tracker tracker) async {
     if (!tracker.isArchived) return;
-    
+
     // Delete all entries for this tracker
     final entries = HiveService.readTrackerEntries()
         .map(TrackerEntry.fromMap)
         .where((e) => e.trackerId == tracker.id)
         .toList();
-    
+
     for (final entry in entries) {
       await HiveService.deleteTrackerEntry(entry.id);
     }
-    
+
     // Delete the tracker itself
     await HiveService.deleteTracker(tracker.id);
-    
+
     await HiveService.appendLog({
       'level': 'info',
       'tag': 'archive',
@@ -149,28 +149,28 @@ class ArchiveCenterController extends Notifier<ArchiveCenterState> {
       'timestamp': DateTime.now().toIso8601String(),
       'data': {'id': tracker.id, 'title': tracker.title},
     });
-    
+
     ref.read(appRefreshProvider.notifier).bump();
   }
 
   Future<void> deleteMany(List<Tracker> trackers) async {
     for (final tracker in trackers) {
       if (!tracker.isArchived) continue;
-      
+
       // Delete all entries for this tracker
       final entries = HiveService.readTrackerEntries()
           .map(TrackerEntry.fromMap)
           .where((e) => e.trackerId == tracker.id)
           .toList();
-      
+
       for (final entry in entries) {
         await HiveService.deleteTrackerEntry(entry.id);
       }
-      
+
       // Delete the tracker itself
       await HiveService.deleteTracker(tracker.id);
     }
-    
+
     await HiveService.appendLog({
       'level': 'info',
       'tag': 'archive',
@@ -178,7 +178,7 @@ class ArchiveCenterController extends Notifier<ArchiveCenterState> {
       'timestamp': DateTime.now().toIso8601String(),
       'data': {'count': trackers.length},
     });
-    
+
     ref.read(appRefreshProvider.notifier).bump();
     clearSelection();
   }

@@ -1,7 +1,9 @@
-import '../../../data/models/models.dart';
+import 'package:lifeos/domain/models/finance/finance_profile.dart';
+import 'package:lifeos/domain/models/finance/finance_transaction.dart';
+import 'package:lifeos/domain/models/finance/asset.dart';
 
 abstract class FinanceWriteRepository {
-  Future<void> insertFinanceProfile(FinanceProfilesCompanion profile);
-  Future<void> insertTransaction(FinanceTransactionsCompanion transaction);
-  Future<void> insertAsset(AssetsCompanion asset);
+  Future<void> insertFinanceProfile(FinanceProfile profile);
+  Future<void> insertTransaction(FinanceTransaction transaction);
+  Future<void> insertAsset(Asset asset);
 }

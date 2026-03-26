@@ -1,4 +1,4 @@
-import '../domain/category_models.dart';
+import 'package:lifeos/core/domain/category_models.dart';
 
 class DailyAggResult {
   final Map<String, double> byDateKey;
@@ -83,8 +83,9 @@ TargetProgress computeTargetProgress({
   final todayKey = _dateKey(today);
   final todayAgg = dailyAgg.byDateKey[todayKey];
   final todayHasData = todayAgg != null;
-  final todaySuccess =
-      todayHasData ? _isSuccess(todayAgg!, tracker.targetDirectionEnum, target, tolerance) : null;
+  final todaySuccess = todayHasData
+      ? _isSuccess(todayAgg, tracker.targetDirectionEnum, target, tolerance)
+      : null;
 
   int currentStreak = 0;
   int bestStreak = 0;
@@ -127,7 +128,8 @@ TargetProgress computeTargetProgress({
   );
 }
 
-bool _isSuccess(double value, TargetDirection direction, double target, double tolerance) {
+bool _isSuccess(
+    double value, TargetDirection direction, double target, double tolerance) {
   switch (direction) {
     case TargetDirection.atLeast:
       return value >= target;

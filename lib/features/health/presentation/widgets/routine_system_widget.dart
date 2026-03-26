@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../data/models/health_timeseries_models.dart';
-import '../../providers/health_providers_v2.dart';
-import 'shared/glass_health_card.dart';
+import 'package:lifeos/app/di/exports/health_models.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Dashboard widget showing daily/weekly routine compliance, streaks, heatmap.
 class RoutineSystemWidget extends ConsumerWidget {
@@ -23,7 +23,8 @@ class RoutineSystemWidget extends ConsumerWidget {
             title: 'Daily & Weekly Routine',
             icon: Icons.checklist_rounded,
             accentColor: Colors.tealAccent,
-            trailing: Icon(Icons.chevron_right, color: Colors.white24, size: 20),
+            trailing:
+                Icon(Icons.chevron_right, color: Colors.white24, size: 20),
           ),
           const SizedBox(height: 12),
 
@@ -31,7 +32,8 @@ class RoutineSystemWidget extends ConsumerWidget {
           routineAsync.when(
             data: (routine) {
               if (routine == null) {
-                return const Text('No routine data', style: TextStyle(color: Colors.white54));
+                return const Text('No routine data',
+                    style: TextStyle(color: Colors.white54));
               }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,32 +55,44 @@ class RoutineSystemWidget extends ConsumerWidget {
                   // Daily items grid
                   Text(
                     'Today\'s Tasks',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
-                    children: routine.dailyItems.map((item) => _RoutineChip(item: item)).toList(),
+                    children: routine.dailyItems
+                        .map((item) => _RoutineChip(item: item))
+                        .toList(),
                   ),
                   const SizedBox(height: 10),
 
                   // Weekly items
                   Text(
                     'This Week',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
-                    children: routine.weeklyItems.map((item) => _RoutineChip(item: item)).toList(),
+                    children: routine.weeklyItems
+                        .map((item) => _RoutineChip(item: item))
+                        .toList(),
                   ),
                 ],
               );
             },
-            loading: () => const LinearProgressIndicator(color: Colors.tealAccent),
-            error: (e, _) => Text('Error: $e', style: const TextStyle(color: Colors.redAccent)),
+            loading: () =>
+                const LinearProgressIndicator(color: Colors.tealAccent),
+            error: (e, _) => Text('Error: $e',
+                style: const TextStyle(color: Colors.redAccent)),
           ),
 
           // Heatmap (from range data)
@@ -99,7 +113,8 @@ class _ComplianceBar extends StatelessWidget {
   final double percent;
   final Color color;
 
-  const _ComplianceBar({required this.label, required this.percent, required this.color});
+  const _ComplianceBar(
+      {required this.label, required this.percent, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +122,9 @@ class _ComplianceBar extends StatelessWidget {
       children: [
         SizedBox(
           width: 50,
-          child: Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11)),
+          child: Text(label,
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.6), fontSize: 11)),
         ),
         Expanded(
           child: ClipRRect(
@@ -123,7 +140,8 @@ class _ComplianceBar extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           '${percent.toStringAsFixed(0)}%',
-          style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold),
+          style: TextStyle(
+              color: color, fontSize: 12, fontWeight: FontWeight.bold),
         ),
       ],
     );
@@ -140,10 +158,14 @@ class _RoutineChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: done ? Colors.greenAccent.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.04),
+        color: done
+            ? Colors.greenAccent.withValues(alpha: 0.12)
+            : Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: done ? Colors.greenAccent.withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.08),
+          color: done
+              ? Colors.greenAccent.withValues(alpha: 0.3)
+              : Colors.white.withValues(alpha: 0.08),
         ),
       ),
       child: Row(
@@ -164,7 +186,10 @@ class _RoutineChip extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               '${item.currentStreak}d',
-              style: const TextStyle(color: Colors.amberAccent, fontSize: 9, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                  color: Colors.amberAccent,
+                  fontSize: 9,
+                  fontWeight: FontWeight.bold),
             ),
           ],
         ],
@@ -186,7 +211,10 @@ class _StreakHeatmap extends StatelessWidget {
       children: [
         Text(
           'Compliance Heatmap',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11, fontWeight: FontWeight.w600),
+          style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.5),
+              fontSize: 11,
+              fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 6),
         SizedBox(

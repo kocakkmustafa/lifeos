@@ -3,16 +3,17 @@ import 'dart:math';
 class RiskNormalization {
   /// Normalizes any given value to a 0-100 scale based on defined min and max bounds.
   /// If clamp is true, it bounds the output strictly to [0, 100].
-  static double normalizeTo0_100(double value, double minVal, double maxVal, {bool clampOutput = true}) {
+  static double normalizeTo0_100(double value, double minVal, double maxVal,
+      {bool clampOutput = true}) {
     if (maxVal == minVal) return 0.0;
-    
+
     double normalized = ((value - minVal) / (maxVal - minVal)) * 100;
-    
+
     if (clampOutput) {
       if (normalized > 100) return 100;
       if (normalized < 0) return 0;
     }
-    
+
     return normalized;
   }
 
@@ -31,11 +32,12 @@ class RiskNormalization {
   /// Liquidity scale in months: 0 to 12.
   /// INVERTED: 0 months liquidity = 100 risk. 12+ months liquidity = 0 risk.
   static double liquidityScore(double liquidityMonths) {
-    final cappedLiquidity = min(liquidityMonths, 12.0); // anything above 12 is same zero risk
+    final cappedLiquidity =
+        min(liquidityMonths, 12.0); // anything above 12 is same zero risk
     return 100 - normalizeTo0_100(cappedLiquidity, 0.0, 12.0);
   }
 
-  /// Debt Ratio scale: 0.0 to 1.0. 
+  /// Debt Ratio scale: 0.0 to 1.0.
   /// 0 debt is 0 risk. Debt equal to 100% of assets is 100 risk.
   static double debtScore(double debtRatio) {
     return normalizeTo0_100(debtRatio, 0.0, 1.0);

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/models/nutrition_plan_model.dart';
-import '../../providers/health_management_providers.dart';
-import '../widgets/shared/glass_health_card.dart';
+import 'package:lifeos/app/di/exports/health_models.dart';
+import 'package:lifeos/features/health/providers/health_management_providers.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Dashboard management screen: diet templates, macro/calorie targets.
 /// No calorie logging here; logging remains Today-only.
@@ -54,7 +54,8 @@ class NutritionManagementScreen extends ConsumerWidget {
                     const Center(
                         child: Padding(
                       padding: EdgeInsets.all(24),
-                      child: CircularProgressIndicator(color: Colors.greenAccent),
+                      child:
+                          CircularProgressIndicator(color: Colors.greenAccent),
                     ))
                   else
                     ...state.plans.map((p) => _PlanTile(
@@ -95,8 +96,8 @@ class NutritionManagementScreen extends ConsumerWidget {
         text: (existing?.proteinG ?? 150).toInt().toString());
     final carbsC = TextEditingController(
         text: (existing?.carbsG ?? 250).toInt().toString());
-    final fatsC = TextEditingController(
-        text: (existing?.fatsG ?? 65).toInt().toString());
+    final fatsC =
+        TextEditingController(text: (existing?.fatsG ?? 65).toInt().toString());
     var type = existing?.type ?? 'daily';
     var meals = existing?.mealCount ?? 4;
     var active = existing?.isActive ?? true;
@@ -187,7 +188,8 @@ class NutritionManagementScreen extends ConsumerWidget {
                   style: const TextStyle(color: Colors.white),
                   hint: const Text('Meals per day'),
                   items: List.generate(6, (i) => i + 1)
-                      .map((i) => DropdownMenuItem(value: i, child: Text('$i meals')))
+                      .map((i) =>
+                          DropdownMenuItem(value: i, child: Text('$i meals')))
                       .toList(),
                   onChanged: (v) => setState(() => meals = v ?? meals),
                 ),
@@ -207,7 +209,8 @@ class NutritionManagementScreen extends ConsumerWidget {
                       onChanged: (v) => setState(() => active = v ?? true),
                       activeColor: Colors.greenAccent,
                     ),
-                    const Text('Active', style: TextStyle(color: Colors.white70)),
+                    const Text('Active',
+                        style: TextStyle(color: Colors.white70)),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -221,13 +224,16 @@ class NutritionManagementScreen extends ConsumerWidget {
                     FilledButton(
                       onPressed: () {
                         final now = DateTime.now();
-                        final calories = double.tryParse(caloriesC.text) ?? 2000;
+                        final calories =
+                            double.tryParse(caloriesC.text) ?? 2000;
                         final protein = double.tryParse(proteinC.text) ?? 150;
                         final carbs = double.tryParse(carbsC.text) ?? 250;
                         final fats = double.tryParse(fatsC.text) ?? 65;
                         final model = NutritionPlanModel(
                           id: existing?.id ?? '',
-                          name: nameC.text.trim().isEmpty ? 'Unnamed' : nameC.text.trim(),
+                          name: nameC.text.trim().isEmpty
+                              ? 'Unnamed'
+                              : nameC.text.trim(),
                           type: type,
                           targetCalories: calories,
                           proteinG: protein,
@@ -240,9 +246,13 @@ class NutritionManagementScreen extends ConsumerWidget {
                           updatedAt: now,
                         );
                         if (existing != null) {
-                          ref.read(nutritionManagementProvider.notifier).update(model.copyWith(id: existing.id));
+                          ref
+                              .read(nutritionManagementProvider.notifier)
+                              .update(model.copyWith(id: existing.id));
                         } else {
-                          ref.read(nutritionManagementProvider.notifier).add(model);
+                          ref
+                              .read(nutritionManagementProvider.notifier)
+                              .add(model);
                         }
                         Navigator.pop(ctx);
                       },
@@ -294,7 +304,8 @@ class _PlanTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                icon: const Icon(Icons.delete_outline,
+                    color: Colors.redAccent, size: 20),
                 onPressed: onDelete,
               ),
             ],
@@ -302,7 +313,8 @@ class _PlanTile extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '${plan.targetCalories.toInt()} kcal · P ${plan.proteinG.toInt()}g C ${plan.carbsG.toInt()}g F ${plan.fatsG.toInt()}g',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
+            style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
           ),
         ],
       ),

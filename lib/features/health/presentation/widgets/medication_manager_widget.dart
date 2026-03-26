@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/health_timeseries_models.dart';
-import '../../providers/health_providers_v2.dart';
-import 'shared/glass_health_card.dart';
+import 'package:lifeos/app/di/exports/health_models.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Medication & Supplement Manager dashboard widget.
 class MedicationManagerWidget extends ConsumerWidget {
@@ -21,24 +21,27 @@ class MedicationManagerWidget extends ConsumerWidget {
             title: 'Medications & Supplements',
             icon: Icons.medication_rounded,
             accentColor: Colors.deepOrangeAccent,
-            trailing: Icon(Icons.chevron_right, color: Colors.white24, size: 20),
+            trailing:
+                Icon(Icons.chevron_right, color: Colors.white24, size: 20),
           ),
           const SizedBox(height: 12),
-
           medsAsync.when(
             data: (meds) {
               final active = meds.where((m) => m.isActive).toList();
               if (active.isEmpty) {
                 return const Center(
-                  child: Text('No active medications', style: TextStyle(color: Colors.white38, fontSize: 12)),
+                  child: Text('No active medications',
+                      style: TextStyle(color: Colors.white38, fontSize: 12)),
                 );
               }
               return Column(
                 children: active.map((med) => _MedCard(med: med)).toList(),
               );
             },
-            loading: () => const LinearProgressIndicator(color: Colors.deepOrangeAccent),
-            error: (_, __) => const Text('Error', style: TextStyle(color: Colors.redAccent)),
+            loading: () =>
+                const LinearProgressIndicator(color: Colors.deepOrangeAccent),
+            error: (_, __) =>
+                const Text('Error', style: TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -77,21 +80,29 @@ class _MedCard extends StatelessWidget {
               children: [
                 Text(
                   med.name,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600),
                 ),
                 Text(
                   med.dosage,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 10),
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.4), fontSize: 10),
                 ),
               ],
             ),
           ),
           if (med.effectivenessRating != null) ...[
-            ...List.generate(5, (i) => Icon(
-              i < med.effectivenessRating! ? Icons.star : Icons.star_border,
-              color: Colors.amberAccent,
-              size: 10,
-            )),
+            ...List.generate(
+                5,
+                (i) => Icon(
+                      i < med.effectivenessRating!
+                          ? Icons.star
+                          : Icons.star_border,
+                      color: Colors.amberAccent,
+                      size: 10,
+                    )),
             const SizedBox(width: 6),
           ],
           if (med.isCyclic)
@@ -101,13 +112,18 @@ class _MedCard extends StatelessWidget {
                 color: Colors.purpleAccent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: const Text('CYCLE', style: TextStyle(color: Colors.purpleAccent, fontSize: 8, fontWeight: FontWeight.bold)),
+              child: const Text('CYCLE',
+                  style: TextStyle(
+                      color: Colors.purpleAccent,
+                      fontSize: 8,
+                      fontWeight: FontWeight.bold)),
             ),
           if (med.monthlyCost != null) ...[
             const SizedBox(width: 6),
             Text(
               '\$${med.monthlyCost!.toStringAsFixed(0)}/mo',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 9),
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.3), fontSize: 9),
             ),
           ],
         ],

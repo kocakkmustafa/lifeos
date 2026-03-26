@@ -29,29 +29,29 @@ class VisualAnalysis {
     required this.regionScores,
     this.detectedChanges = const [],
   });
-  
+
   Map<String, dynamic> toMap() => {
-    'id': id,
-    'bodyFatEstimate': bodyFatEstimate,
-    'muscleDefinitionScore': muscleDefinitionScore,
-    'symmetryScore': symmetryScore,
-    'regionScores': regionScores.map((k, v) => MapEntry(k.name, v)),
-    'detectedChanges': detectedChanges,
-  };
+        'id': id,
+        'bodyFatEstimate': bodyFatEstimate,
+        'muscleDefinitionScore': muscleDefinitionScore,
+        'symmetryScore': symmetryScore,
+        'regionScores': regionScores.map((k, v) => MapEntry(k.name, v)),
+        'detectedChanges': detectedChanges,
+      };
 
   factory VisualAnalysis.fromMap(Map<String, dynamic> map) => VisualAnalysis(
-    id: map['id'],
-    bodyFatEstimate: (map['bodyFatEstimate'] as num).toDouble(),
-    muscleDefinitionScore: (map['muscleDefinitionScore'] as num).toDouble(),
-    symmetryScore: (map['symmetryScore'] as num).toDouble(),
-    regionScores: (map['regionScores'] as Map<String, dynamic>).map(
-      (k, v) => MapEntry(
-        BodyRegion.values.firstWhere((e) => e.name == k),
-        (v as num).toDouble(),
-      ),
-    ),
-    detectedChanges: List<String>.from(map['detectedChanges'] ?? []),
-  );
+        id: map['id'],
+        bodyFatEstimate: (map['bodyFatEstimate'] as num).toDouble(),
+        muscleDefinitionScore: (map['muscleDefinitionScore'] as num).toDouble(),
+        symmetryScore: (map['symmetryScore'] as num).toDouble(),
+        regionScores: (map['regionScores'] as Map<String, dynamic>).map(
+          (k, v) => MapEntry(
+            BodyRegion.values.firstWhere((e) => e.name == k),
+            (v as num).toDouble(),
+          ),
+        ),
+        detectedChanges: List<String>.from(map['detectedChanges'] ?? []),
+      );
 }
 
 class BodyPhotoLog {
@@ -94,22 +94,24 @@ class BodyPhotoLog {
   }
 
   Map<String, dynamic> toMap() => {
-    'id': id,
-    'date': date.toIso8601String(),
-    'photoPath': photoPath,
-    'angle': angle.name,
-    'phase': phase.name,
-    'notes': notes,
-    'analysis': analysis?.toMap(),
-  };
-  
+        'id': id,
+        'date': date.toIso8601String(),
+        'photoPath': photoPath,
+        'angle': angle.name,
+        'phase': phase.name,
+        'notes': notes,
+        'analysis': analysis?.toMap(),
+      };
+
   factory BodyPhotoLog.fromMap(Map<String, dynamic> map) => BodyPhotoLog(
-    id: map['id'],
-    date: DateTime.parse(map['date']),
-    photoPath: map['photoPath'],
-    angle: PhotoAngle.values.firstWhere((e) => e.name == map['angle']),
-    phase: PhotoPhase.values.firstWhere((e) => e.name == map['phase']),
-    notes: map['notes'],
-    analysis: map['analysis'] != null ? VisualAnalysis.fromMap(map['analysis']) : null,
-  );
+        id: map['id'],
+        date: DateTime.parse(map['date']),
+        photoPath: map['photoPath'],
+        angle: PhotoAngle.values.firstWhere((e) => e.name == map['angle']),
+        phase: PhotoPhase.values.firstWhere((e) => e.name == map['phase']),
+        notes: map['notes'],
+        analysis: map['analysis'] != null
+            ? VisualAnalysis.fromMap(map['analysis'])
+            : null,
+      );
 }

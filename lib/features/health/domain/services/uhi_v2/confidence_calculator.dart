@@ -79,8 +79,7 @@ class ConfidenceCalculator {
     const manualBase = 0.70;
     const manualConsistentBonus = 0.10;
 
-    final manualScore =
-        manualBase + (isConsistent ? manualConsistentBonus : 0);
+    final manualScore = manualBase + (isConsistent ? manualConsistentBonus : 0);
     return (autoFraction * autoBase + (1 - autoFraction) * manualScore)
         .clamp(0.0, 1.0);
   }

@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../../data/models/plan_models.dart';
+import 'package:lifeos/app/di/exports/today_models.dart';
 
 /// A compact glass tile used in the "Body View" row on the Health card.
 /// Shows program name, tap hint, progress ring, and a unique icon.
@@ -57,9 +57,8 @@ class ProgramMiniTile extends StatelessWidget {
                       ),
                       Icon(
                         progress.isComplete ? Icons.check : icon,
-                        color: progress.isComplete
-                            ? accentColor
-                            : Colors.white54,
+                        color:
+                            progress.isComplete ? accentColor : Colors.white54,
                         size: 18,
                       ),
                     ],

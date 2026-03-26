@@ -1,6 +1,6 @@
 import 'package:hive/hive.dart';
-import '../../domain/entities/education_settings.dart';
-import '../models/education_settings_model.dart';
+import 'package:lifeos/features/education/domain/entities/education_settings.dart';
+import 'package:lifeos/features/education/data/models/education_settings_model.dart';
 
 /// Single-document settings for Education module.
 class EducationSettingsRepository {

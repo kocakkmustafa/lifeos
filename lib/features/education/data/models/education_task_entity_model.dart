@@ -1,25 +1,32 @@
 import 'package:uuid/uuid.dart';
-import '../../domain/entities/education_tracker.dart';
-import '../../domain/entities/education_task_entity.dart';
+import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
+import 'package:lifeos/features/education/domain/entities/education_task_entity.dart';
 
 const _uuid = Uuid();
 
 String _priorityStr(EducationPriority p) => p.name;
 EducationPriority _priorityFrom(String? v) {
   switch (v) {
-    case 'high': return EducationPriority.high;
-    case 'low': return EducationPriority.low;
-    default: return EducationPriority.medium;
+    case 'high':
+      return EducationPriority.high;
+    case 'low':
+      return EducationPriority.low;
+    default:
+      return EducationPriority.medium;
   }
 }
 
 String _statusStr(EducationTaskStatus s) => s.name;
 EducationTaskStatus _statusFrom(String? v) {
   switch (v) {
-    case 'done': return EducationTaskStatus.done;
-    case 'deferred': return EducationTaskStatus.deferred;
-    case 'rescheduled': return EducationTaskStatus.rescheduled;
-    default: return EducationTaskStatus.todo;
+    case 'done':
+      return EducationTaskStatus.done;
+    case 'deferred':
+      return EducationTaskStatus.deferred;
+    case 'rescheduled':
+      return EducationTaskStatus.rescheduled;
+    default:
+      return EducationTaskStatus.todo;
   }
 }
 
@@ -44,16 +51,16 @@ EducationTaskEntity taskEntityFromJson(Map<String, dynamic> json) {
 }
 
 Map<String, dynamic> taskEntityToJson(EducationTaskEntity t) => {
-  'id': t.id,
-  'title': t.title,
-  'trackerId': t.trackerId,
-  'dueDateTime': t.dueDateTime?.toIso8601String(),
-  'priority': _priorityStr(t.priority),
-  'estimatedMinutes': t.estimatedMinutes,
-  'status': _statusStr(t.status),
-  'createdAt': t.createdAt.toIso8601String(),
-  'completedAt': t.completedAt?.toIso8601String(),
-};
+      'id': t.id,
+      'title': t.title,
+      'trackerId': t.trackerId,
+      'dueDateTime': t.dueDateTime?.toIso8601String(),
+      'priority': _priorityStr(t.priority),
+      'estimatedMinutes': t.estimatedMinutes,
+      'status': _statusStr(t.status),
+      'createdAt': t.createdAt.toIso8601String(),
+      'completedAt': t.completedAt?.toIso8601String(),
+    };
 
 EducationTaskEntity createTaskEntity({
   String? id,

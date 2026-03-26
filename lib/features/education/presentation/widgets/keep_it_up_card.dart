@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/providers/education_dashboard_providers.dart';
-import '../screens/education_history_screen.dart';
+import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
 
 class KeepItUpCard extends ConsumerWidget {
   const KeepItUpCard({super.key});
@@ -24,9 +23,11 @@ class KeepItUpCard extends ConsumerWidget {
               children: [
                 const Row(
                   children: [
-                     Icon(Icons.local_fire_department, color: Colors.orange),
-                     SizedBox(width: 8),
-                     Text("Keep it up!", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    Icon(Icons.local_fire_department, color: Colors.orange),
+                    SizedBox(width: 8),
+                    Text("Keep it up!",
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                   ],
                 ),
                 TextButton(
@@ -40,48 +41,56 @@ class KeepItUpCard extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             metricsAsync.when(
-               loading: () => const Center(child: CircularProgressIndicator()),
-               error: (e, s) => Text("Error loading stats: $e", style: const TextStyle(color: Colors.red)),
-               data: (metrics) => Column(
-                 children: [
-                   Row(
-                     mainAxisAlignment: MainAxisAlignment.spaceAround,
-                     children: [
-                       _buildStat("Current Streak", "${metrics.currentStreakDays} days", Colors.orange),
-                       _buildStat("Best Streak", "${metrics.bestStreakDays} days", Colors.redAccent),
-                       _buildStat("Consistency", "${(metrics.consistencyPercent).toStringAsFixed(0)}%", Colors.blue),
-                     ],
-                   ),
-                   const SizedBox(height: 16),
-                   // Mini Heatmap Placeholder
-                   Container(
-                     height: 60,
-                     decoration: BoxDecoration(
-                       color: Colors.grey.shade50,
-                       borderRadius: BorderRadius.circular(8),
-                     ),
-                     child: Row(
-                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                       children: List.generate(14, (i) {
-                         // Mock heatmap dots
-                         return Container(
-                           width: 12,
-                           height: 12,
-                           decoration: BoxDecoration(
-                             color: Colors.green.withValues(alpha: (i % 5 + 1) * 0.2),
-                             borderRadius: BorderRadius.circular(2),
-                           ),
-                         );
-                       }),
-                     ),
-                   ),
-                   const SizedBox(height: 4),
-                   const Align(
-                     alignment: Alignment.centerRight,
-                     child: Text("Last 14 Days", style: TextStyle(fontSize: 10, color: Colors.grey)),
-                   ),
-                 ],
-               ),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, s) => Text("Error loading stats: $e",
+                  style: const TextStyle(color: Colors.red)),
+              data: (metrics) => Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildStat("Current Streak",
+                          "${metrics.currentStreakDays} days", Colors.orange),
+                      _buildStat("Best Streak",
+                          "${metrics.bestStreakDays} days", Colors.redAccent),
+                      _buildStat(
+                          "Consistency",
+                          "${(metrics.consistencyPercent).toStringAsFixed(0)}%",
+                          Colors.blue),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  // Mini Heatmap Placeholder
+                  Container(
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: List.generate(14, (i) {
+                        // Mock heatmap dots
+                        return Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            color: Colors.green
+                                .withValues(alpha: (i % 5 + 1) * 0.2),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Align(
+                    alignment: Alignment.centerRight,
+                    child: Text("Last 14 Days",
+                        style: TextStyle(fontSize: 10, color: Colors.grey)),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -92,7 +101,9 @@ class KeepItUpCard extends ConsumerWidget {
   Widget _buildStat(String label, String value, Color color) {
     return Column(
       children: [
-        Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color)),
+        Text(value,
+            style: TextStyle(
+                fontSize: 18, fontWeight: FontWeight.bold, color: color)),
         Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
       ],
     );

@@ -1,6 +1,6 @@
 class TodayFinancePayload {
   final String type;
-  // Expected types: "income", "expense", "buy_asset", "sell_asset", 
+  // Expected types: "income", "expense", "buy_asset", "sell_asset",
   // "debt_payment", "add_debt", "savings"
 
   final Map<String, dynamic> data;

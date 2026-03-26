@@ -1,5 +1,5 @@
-import '../value_objects/computed_score.dart';
-import '../entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/value_objects/computed_score.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
 
 /// Evidence-based Strength (Musculoskeletal) scoring using WHO guidelines.
 ///
@@ -42,28 +42,22 @@ class StrengthScoreService {
           'Exceeds WHO strength guideline: $strengthDaysThisWeek days/week (target: 2+)');
     } else if (strengthDaysThisWeek == 2) {
       score = 85;
-      explain.add(
-          'Meets WHO strength guideline: 2 days/week');
+      explain.add('Meets WHO strength guideline: 2 days/week');
     } else if (strengthDaysThisWeek == 1) {
       score = 50;
-      explain.add(
-          'Below WHO strength guideline: 1 day/week (need 2+)');
+      explain.add('Below WHO strength guideline: 1 day/week (need 2+)');
     } else {
       score = 0;
-      explain.add(
-          'No strength training this week (WHO recommends 2+ days)');
+      explain.add('No strength training this week (WHO recommends 2+ days)');
     }
 
     // Session-RPE load trend analysis (informational only)
     if (sessionRPELoads.isNotEmpty) {
-      final currentWeekTotal =
-          sessionRPELoads.fold(0.0, (a, b) => a + b);
-      explain.add(
-          'Weekly sRPE load: ${currentWeekTotal.round()} AU');
+      final currentWeekTotal = sessionRPELoads.fold(0.0, (a, b) => a + b);
+      explain.add('Weekly sRPE load: ${currentWeekTotal.round()} AU');
 
       if (previousWeekLoads.isNotEmpty) {
-        final prevWeekTotal =
-            previousWeekLoads.fold(0.0, (a, b) => a + b);
+        final prevWeekTotal = previousWeekLoads.fold(0.0, (a, b) => a + b);
         if (prevWeekTotal > 0) {
           final ratio = currentWeekTotal / prevWeekTotal;
           if (ratio > 1.5) {

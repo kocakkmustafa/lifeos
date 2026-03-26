@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:math';
-import '../models/health_models.dart';
-import '../providers/health_provider.dart';
-import 'base_health_widget.dart';
-import '../screens/health_score_detail_screen.dart';
+import 'package:lifeos/features/health/models/health_models.dart';
+import 'package:lifeos/features/health/providers/health_provider.dart';
+import 'package:lifeos/features/health/widgets/base_health_widget.dart';
+import 'package:lifeos/features/health/screens/health_score_detail_screen.dart';
 
 class HealthOverviewRingWidget extends ConsumerWidget {
   const HealthOverviewRingWidget({super.key});
@@ -16,12 +16,15 @@ class HealthOverviewRingWidget extends ConsumerWidget {
 
     return BaseHealthWidget(
       title: 'Activity Rings',
-      icon: Icons.pie_chart_outline, // Changed to a simpler icon if donut_large is not what we want, but donut_large is standard.
+      icon: Icons
+          .pie_chart_outline, // Changed to a simpler icon if donut_large is not what we want, but donut_large is standard.
       color: Colors.blueGrey,
       collapsedContent: scoreAsync.when(
         data: (score) => _buildCollapsedContent(context, score),
-        loading: () => const SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
-        error: (err, stack) => Text('Error: $err'),
+        loading: () => const SizedBox(
+            height: 200, child: Center(child: CircularProgressIndicator())),
+        error: (err, stack) =>
+            Text('Error: $err', style: const TextStyle(color: Colors.white)),
       ),
       onTap: () {
         Navigator.of(context).push(
@@ -46,10 +49,18 @@ class HealthOverviewRingWidget extends ConsumerWidget {
                 child: CustomPaint(
                   painter: _RingsPainter(
                     rings: [
-                      _RingData(color: Colors.redAccent, percentage: score.fitnessScore / 100),
-                      _RingData(color: Colors.green, percentage: score.dietScore / 100),
-                      _RingData(color: Colors.blue, percentage: score.recoveryScore / 100),
-                      _RingData(color: Colors.purple, percentage: score.sleepScore / 100),
+                      _RingData(
+                          color: Colors.redAccent,
+                          percentage: score.fitnessScore / 100),
+                      _RingData(
+                          color: Colors.green,
+                          percentage: score.dietScore / 100),
+                      _RingData(
+                          color: Colors.blue,
+                          percentage: score.recoveryScore / 100),
+                      _RingData(
+                          color: Colors.purple,
+                          percentage: score.sleepScore / 100),
                     ],
                     strokeWidth: 10,
                     gap: 3,
@@ -66,12 +77,27 @@ class HealthOverviewRingWidget extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _LegendItem(color: Colors.redAccent, label: 'Fitness', value: '${score.fitnessScore.toInt()}%'),
-                _LegendItem(color: Colors.green, label: 'Diet', value: '${score.dietScore.toInt()}%'),
-                _LegendItem(color: Colors.blue, label: 'Recovery', value: '${score.recoveryScore.toInt()}%'),
-                _LegendItem(color: Colors.purple, label: 'Sleep', value: '${score.sleepScore.toInt()}%'),
+                _LegendItem(
+                    color: Colors.redAccent,
+                    label: 'Fitness',
+                    value: '${score.fitnessScore.toInt()}%'),
+                _LegendItem(
+                    color: Colors.green,
+                    label: 'Diet',
+                    value: '${score.dietScore.toInt()}%'),
+                _LegendItem(
+                    color: Colors.blue,
+                    label: 'Recovery',
+                    value: '${score.recoveryScore.toInt()}%'),
+                _LegendItem(
+                    color: Colors.purple,
+                    label: 'Sleep',
+                    value: '${score.sleepScore.toInt()}%'),
                 const Divider(),
-                _LegendItem(color: Colors.orange, label: 'Stress', value: '${score.stressLevel.toInt()}/10'),
+                _LegendItem(
+                    color: Colors.orange,
+                    label: 'Stress',
+                    value: '${score.stressLevel.toInt()}/10'),
               ],
             ),
           ),
@@ -107,9 +133,14 @@ class _LegendItem extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(label, style: const TextStyle(fontSize: 14, color: Colors.grey)),
+          Text(label,
+              style: const TextStyle(fontSize: 14, color: Colors.white70)),
           const Spacer(),
-          Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+          Text(value,
+              style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white)),
         ],
       ),
     );
@@ -142,12 +173,14 @@ class _RingsPainter extends CustomPainter {
       final ring = rings[i];
       // Calculate radius for this specific ring, starting from outside
       final radius = maxRadius - (i * (strokeWidth + gap));
-      
-      if (radius <= strokeWidth / 2) break; // Prevent drawing too small or negative
+
+      if (radius <= strokeWidth / 2) {
+        break; // Prevent drawing too small or negative
+      }
 
       // Draw background circle (dimmed)
       final bgPaint = Paint()
-        ..color = ring.color.withOpacity(0.15)
+        ..color = ring.color.withValues(alpha: 0.15)
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;

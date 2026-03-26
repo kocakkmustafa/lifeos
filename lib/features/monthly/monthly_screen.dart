@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/monthly/presentation/monthly_provider.dart';
-import '../../core/domain/category_models.dart';
-import '../../core/utils/icon_resolver.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/utils/icon_resolver.dart';
 
 class MonthlyScreen extends ConsumerWidget {
   const MonthlyScreen({super.key});
@@ -133,12 +133,13 @@ class MonthlyScreen extends ConsumerWidget {
       2 => 0.36,
       _ => 0.52,
     };
-    return base.withOpacity(opacity);
+    return base.withValues(alpha: opacity);
   }
 
   Widget _dayCell(BuildContext context, MonthDay day, MonthState state) {
     final dayNum = day.date.day;
-    final completedCount = day.completedByCategoryId.values.where((v) => v).length;
+    final completedCount =
+        day.completedByCategoryId.values.where((v) => v).length;
     final total = day.completedByCategoryId.length;
     final completedColors = day.completedByCategoryId.entries
         .where((e) => e.value)

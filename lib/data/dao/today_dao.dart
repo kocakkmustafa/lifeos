@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart';
-import '../db/app_database.dart';
-import '../tables/global/routine_templates_table.dart';
-import '../tables/global/routine_schedules_table.dart';
-import '../tables/global/routine_tracker_links_table.dart';
-import '../tables/global/tracker_definitions_table.dart';
-import '../tables/global/tracker_entries_table.dart';
+import 'package:lifeos/data/db/app_database.dart';
+import 'package:lifeos/data/tables/global/routine_templates_table.dart';
+import 'package:lifeos/data/tables/global/routine_schedules_table.dart';
+import 'package:lifeos/data/tables/global/routine_tracker_links_table.dart';
+import 'package:lifeos/data/tables/global/tracker_definitions_table.dart';
+import 'package:lifeos/data/tables/global/tracker_entries_table.dart';
 
 part 'today_dao.g.dart';
 
@@ -18,7 +18,8 @@ part 'today_dao.g.dart';
 class TodayDao extends DatabaseAccessor<AppDatabase> with _$TodayDaoMixin {
   TodayDao(AppDatabase db) : super(db);
 
-  Stream<List<RoutineWithSchedule>> watchEnabledRoutinesWithSchedules(String module) {
+  Stream<List<RoutineWithSchedule>> watchEnabledRoutinesWithSchedules(
+      String module) {
     final query = select(routineTemplates).join([
       innerJoin(
         routineSchedules,
@@ -49,7 +50,8 @@ class TodayDao extends DatabaseAccessor<AppDatabase> with _$TodayDaoMixin {
     final query = select(routineTrackerLinks).join([
       innerJoin(
         trackerDefinitions,
-        trackerDefinitions.id.equalsExp(routineTrackerLinks.trackerDefinitionId),
+        trackerDefinitions.id
+            .equalsExp(routineTrackerLinks.trackerDefinitionId),
       ),
     ])
       ..where(routineTrackerLinks.routineId.equals(routineId))
@@ -71,17 +73,24 @@ class TodayDao extends DatabaseAccessor<AppDatabase> with _$TodayDaoMixin {
     });
   }
 
-  Stream<List<TrackerEntryRow>> watchEntriesForDay(DateTime dayStart, DateTime dayEnd, {String? module}) {
+  Stream<List<TrackerEntryRow>> watchEntriesForDay(
+      DateTime dayStart, DateTime dayEnd,
+      {String? module, int? limit, int? offset}) {
     final query = select(trackerEntries)
       ..where((e) => e.entryAt.isBiggerOrEqualValue(dayStart))
       ..where((e) => e.entryAt.isSmallerThanValue(dayEnd))
       ..where((e) => e.deletedAt.isNull());
-      
+
     if (module != null) {
       query.where((e) => e.module.equals(module));
     }
-    
-    query.orderBy([(e) => OrderingTerm(expression: e.entryAt, mode: OrderingMode.asc)]);
+
+    if (limit != null) {
+      query.limit(limit, offset: offset);
+    }
+
+    query.orderBy(
+        [(e) => OrderingTerm(expression: e.entryAt, mode: OrderingMode.asc)]);
     return query.watch();
   }
 }
@@ -92,7 +101,12 @@ class RoutineWithSchedule {
   final String? iconKey;
   final String? themeKey;
   final int weekMask;
-  RoutineWithSchedule({required this.routineId, required this.title, this.iconKey, this.themeKey, required this.weekMask});
+  RoutineWithSchedule(
+      {required this.routineId,
+      required this.title,
+      this.iconKey,
+      this.themeKey,
+      required this.weekMask});
 }
 
 class TrackerItemData {
@@ -101,5 +115,10 @@ class TrackerItemData {
   final String aggregation;
   final String? unit;
   final double? targetValue;
-  TrackerItemData({required this.trackerKey, required this.type, required this.aggregation, this.unit, this.targetValue});
+  TrackerItemData(
+      {required this.trackerKey,
+      required this.type,
+      required this.aggregation,
+      this.unit,
+      this.targetValue});
 }

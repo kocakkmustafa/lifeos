@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../domain/providers/education_dashboard_providers.dart';
-import '../../domain/entities/growth_recommendation.dart';
+import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
+import 'package:lifeos/features/education/domain/entities/growth_recommendation.dart';
 
 class GrowthFeedCard extends ConsumerWidget {
   const GrowthFeedCard({super.key});
@@ -30,7 +30,7 @@ class GrowthFeedCard extends ConsumerWidget {
                     Text(
                       "Growth Feed",
                       style: TextStyle(
-                        fontSize: 18, 
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: Colors.black87,
                       ),
@@ -38,23 +38,30 @@ class GrowthFeedCard extends ConsumerWidget {
                   ],
                 ),
                 IconButton(
-                  onPressed: () {
-                    // TODO: Premium archive view
-                  }, 
-                  icon: const Icon(Icons.arrow_forward, color: Colors.grey, size: 20)
-                ),
+                    onPressed: () {
+                      // TODO: Premium archive view
+                    },
+                    icon: const Icon(Icons.arrow_forward,
+                        color: Colors.grey, size: 20)),
               ],
             ),
             const SizedBox(height: 16),
             feedAsync.when(
-              loading: () => const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator())),
-              error: (e, s) => Text("Failed to load feed: $e", style: const TextStyle(color: Colors.red)),
+              loading: () => const Center(
+                  child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: CircularProgressIndicator())),
+              error: (e, s) => Text("Failed to load feed: $e",
+                  style: const TextStyle(color: Colors.red)),
               data: (feed) {
                 if (feed.isEmpty) {
                   return _buildEmptyState();
                 }
                 return Column(
-                  children: feed.take(3).map((item) => _RecommendationItem(item: item)).toList(),
+                  children: feed
+                      .take(3)
+                      .map((item) => _RecommendationItem(item: item))
+                      .toList(),
                 );
               },
             ),
@@ -143,7 +150,10 @@ class _RecommendationItem extends StatelessWidget {
                     children: [
                       Text(
                         "Source: ${item.sourceName}",
-                        style: const TextStyle(fontSize: 11, color: Colors.grey, fontStyle: FontStyle.italic),
+                        style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey,
+                            fontStyle: FontStyle.italic),
                       ),
                       ElevatedButton(
                         onPressed: _launchUrl,
@@ -170,17 +180,35 @@ class _RecommendationItem extends StatelessWidget {
     IconData icon;
     Color color;
     switch (type) {
-      case RecommendationType.article: icon = Icons.article; color = Colors.blue; break;
-      case RecommendationType.book: icon = Icons.menu_book; color = Colors.orange; break;
-      case RecommendationType.research: icon = Icons.science; color = Colors.purple; break;
-      case RecommendationType.talk: icon = Icons.mic; color = Colors.red; break;
-      case RecommendationType.podcast: icon = Icons.headphones; color = Colors.teal; break;
-      case RecommendationType.video: icon = Icons.play_circle_fill; color = Colors.redAccent; break;
+      case RecommendationType.article:
+        icon = Icons.article;
+        color = Colors.blue;
+        break;
+      case RecommendationType.book:
+        icon = Icons.menu_book;
+        color = Colors.orange;
+        break;
+      case RecommendationType.research:
+        icon = Icons.science;
+        color = Colors.purple;
+        break;
+      case RecommendationType.talk:
+        icon = Icons.mic;
+        color = Colors.red;
+        break;
+      case RecommendationType.podcast:
+        icon = Icons.headphones;
+        color = Colors.teal;
+        break;
+      case RecommendationType.video:
+        icon = Icons.play_circle_fill;
+        color = Colors.redAccent;
+        break;
     }
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Icon(icon, color: color, size: 20),
@@ -194,7 +222,9 @@ class _RecommendationItem extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(text, style: TextStyle(color: fg, fontSize: 10, fontWeight: FontWeight.bold)),
+      child: Text(text,
+          style:
+              TextStyle(color: fg, fontSize: 10, fontWeight: FontWeight.bold)),
     );
   }
 }

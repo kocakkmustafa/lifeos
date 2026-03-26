@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/domain/category_models.dart';
-import '../../../core/services/app_refresh.dart';
-import '../../../core/services/category_providers.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/category_providers.dart';
 
 final pinnedTrackersProvider = Provider<List<Tracker>>((ref) {
   ref.watch(appRefreshProvider);
   final trackers = ref.watch(trackersProvider);
-  final pinned = trackers.where((t) => !t.isArchived && t.pinnedRank != null).toList();
+  final pinned =
+      trackers.where((t) => !t.isArchived && t.pinnedRank != null).toList();
   pinned.sort((a, b) => a.pinnedRank!.compareTo(b.pinnedRank!));
   return pinned;
 });
@@ -82,8 +83,13 @@ class QuickAddController extends Notifier<QuickAddState> {
     final pinned = ref.watch(pinnedTrackersProvider);
     final next = <String, QuickAddRowState>{};
     for (final tracker in pinned) {
-      next[tracker.id] =
-          _rows[tracker.id] ?? const QuickAddRowState(value: '', note: '', showNote: false, boolValue: false, error: null);
+      next[tracker.id] = _rows[tracker.id] ??
+          const QuickAddRowState(
+              value: '',
+              note: '',
+              showNote: false,
+              boolValue: false,
+              error: null);
     }
     _rows
       ..clear()
@@ -122,7 +128,8 @@ class QuickAddController extends Notifier<QuickAddState> {
   void clearRow(String id) {
     final row = _rows[id];
     if (row == null) return;
-    _rows[id] = row.copyWith(value: '', note: '', error: null, boolValue: false);
+    _rows[id] =
+        row.copyWith(value: '', note: '', error: null, boolValue: false);
     state = state.copyWith(rows: Map<String, QuickAddRowState>.from(_rows));
   }
 

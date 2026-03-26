@@ -1,49 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hive_flutter/hive_flutter.dart';
-import '../../data/repositories/education_log_repository.dart';
-import '../../data/repositories/education_plan_repository.dart';
-import '../../data/repositories/education_settings_repository.dart';
-import '../../data/repositories/education_task_repository.dart';
-import '../../data/repositories/education_tracker_repository.dart';
-import '../../data/repositories/routine_template_repository.dart';
-import '../../domain/entities/education_log.dart';
-import '../../domain/entities/education_settings.dart';
-import '../../domain/entities/education_task_entity.dart';
-import '../../domain/entities/education_tracker.dart';
-import '../../domain/entities/education_plan.dart';
-import '../../domain/services/analytics_service.dart';
-import '../../domain/entities/routine_template.dart';
-import '../../domain/services/planning_service.dart';
+import 'package:lifeos/app/di/education_providers.dart';
+import 'package:lifeos/features/education/domain/entities/education_log.dart';
+import 'package:lifeos/features/education/domain/entities/education_settings.dart';
+import 'package:lifeos/features/education/domain/entities/education_task_entity.dart';
+import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
+import 'package:lifeos/features/education/domain/entities/education_plan.dart';
+import 'package:lifeos/features/education/domain/services/analytics_service.dart';
+import 'package:lifeos/features/education/domain/entities/routine_template.dart';
+import 'package:lifeos/features/education/domain/services/planning_service.dart';
 
 // ─── REPOSITORIES ───────────────────────────────────────────────────
-
-final educationTrackerRepositoryProvider = Provider<EducationTrackerRepository>((ref) {
-  return EducationTrackerRepository();
-});
-
-final educationTaskRepositoryProvider = Provider<EducationTaskRepository>((ref) {
-  return EducationTaskRepository();
-});
-
-final educationPlanRepositoryProvider = Provider<EducationPlanRepository>((ref) {
-  return EducationPlanRepository();
-});
-
-final routineTemplateRepositoryProvider = Provider<RoutineTemplateRepository>((ref) {
-  return RoutineTemplateRepository();
-});
-
-final educationSettingsRepositoryProvider = Provider<EducationSettingsRepository>((ref) {
-  return EducationSettingsRepository();
-});
-
-final educationLogRepositoryProvider = Provider<EducationLogRepository>((ref) {
-  return EducationLogRepository();
-});
+// Defined in app/di/education_providers.dart (composition root).
 
 // ─── SETTINGS STATE ─────────────────────────────────────────────────
 
-final educationSettingsProvider = FutureProvider<EducationSettings>((ref) async {
+final educationSettingsProvider =
+    FutureProvider<EducationSettings>((ref) async {
   final repo = ref.watch(educationSettingsRepositoryProvider);
   return repo.get();
 });
@@ -117,13 +89,14 @@ class EducationRangeNotifier extends StateNotifier<PlatformDateRange> {
   static PlatformDateRange _computeRange(TimeRangeType type, DateTime anchor) {
     DateTime start, end;
     final now = anchor;
-    
+
     switch (type) {
       case TimeRangeType.week:
         // Week starts Monday
         final diff = now.weekday - 1;
         start = DateTime(now.year, now.month, now.day - diff);
-        end = start.add(const Duration(days: 6, hours: 23, minutes: 59, seconds: 59));
+        end = start
+            .add(const Duration(days: 6, hours: 23, minutes: 59, seconds: 59));
         break;
       case TimeRangeType.month:
         start = DateTime(now.year, now.month, 1);
@@ -135,25 +108,28 @@ class EducationRangeNotifier extends StateNotifier<PlatformDateRange> {
         end = DateTime(now.year, 12, 31, 23, 59, 59);
         break;
     }
-    return PlatformDateRange(start: start, end: end, type: type, anchor: anchor);
+    return PlatformDateRange(
+        start: start, end: end, type: type, anchor: anchor);
   }
 }
 
-final educationRangeProvider = StateNotifierProvider<EducationRangeNotifier, PlatformDateRange>((ref) {
+final educationRangeProvider =
+    StateNotifierProvider<EducationRangeNotifier, PlatformDateRange>((ref) {
   return EducationRangeNotifier();
 });
 
 // ─── DATA STREAMS ───────────────────────────────────────────────────
 
-/// All trackers (listens to Box changes via stream or polling? 
-/// Hive watch is good but we need custom notification or value listenable builder. 
+/// All trackers (listens to Box changes via stream or polling?
+/// Hive watch is good but we need custom notification or value listenable builder.
 /// For simplicity in Riverpod, we can use a StreamProvider that watches the box).
-final educationTrackersProvider = StreamProvider<List<EducationTracker>>((ref) async* {
+final educationTrackersProvider =
+    StreamProvider<List<EducationTracker>>((ref) async* {
   final repo = ref.watch(educationTrackerRepositoryProvider);
   await repo.ensureBoxOpen(); // Ensure ready
   // Initial
   yield repo.listAll();
-  
+
   // Watch (if Hive supports direct watch on box, usually ValueListenable)
   // Converting ValueListenable to Stream:
   final box = await repo.ensureBoxOpen();
@@ -169,10 +145,11 @@ final activeTrackersProvider = Provider<List<EducationTracker>>((ref) {
 });
 
 /// Logs in selected range
-final educationLogsInRangeProvider = FutureProvider<List<EducationLog>>((ref) async {
+final educationLogsInRangeProvider =
+    FutureProvider<List<EducationLog>>((ref) async {
   final range = ref.watch(educationRangeProvider);
   final repo = ref.watch(educationLogRepositoryProvider);
-  // Re-fetch when range changes. 
+  // Re-fetch when range changes.
   // Note: Logs are in DailySummaries box. We might want to watch that box too?
   // For MVP, user pulls to refresh or we trust StreamProvider elsewhere.
   // DailyLog updates are frequent. Let's make this simple Future for now.
@@ -180,11 +157,12 @@ final educationLogsInRangeProvider = FutureProvider<List<EducationLog>>((ref) as
 });
 
 /// Tasks (all)
-final educationTasksProvider = StreamProvider<List<EducationTaskEntity>>((ref) async* {
-  final repo = ref.watch(educationTaskRepositoryProvider);
+final educationTasksProvider =
+    StreamProvider<List<EducationTaskEntity>>((ref) async* {
+  final repo = ref.watch(educationTaskEntityRepositoryProvider);
   await repo.ensureBoxOpen();
   yield repo.listAll();
-  
+
   final box = await repo.ensureBoxOpen();
   await for (final _ in box.watch()) {
     yield repo.listAll();
@@ -196,7 +174,7 @@ final educationPlanProvider = StreamProvider<List<EducationPlan>>((ref) async* {
   final repo = ref.watch(educationPlanRepositoryProvider);
   await repo.ensureBoxOpen();
   yield repo.listAll();
-  
+
   final box = await repo.ensureBoxOpen();
   await for (final _ in box.watch()) {
     yield repo.listAll();
@@ -204,23 +182,26 @@ final educationPlanProvider = StreamProvider<List<EducationPlan>>((ref) async* {
 });
 
 /// Dashboard Metrics (Combined Analytics)
-final educationMetricsProvider = FutureProvider<EducationDashboardMetrics>((ref) async {
+final educationMetricsProvider =
+    FutureProvider<EducationDashboardMetrics>((ref) async {
   // Watch dependencies so metrics refresh when data changes
   ref.watch(educationTrackersProvider);
   ref.watch(educationTasksProvider);
   ref.watch(educationLogsInRangeProvider);
-  
+
   final service = ref.watch(educationAnalyticsServiceProvider);
   return service.computeMetrics();
 });
 
 // ─── SERVICES ───────────────────────────────────────────────────────
 
-final educationAnalyticsServiceProvider = Provider<EducationAnalyticsService>((ref) {
+final educationAnalyticsServiceProvider =
+    Provider<EducationAnalyticsService>((ref) {
   return EducationAnalyticsService(ref);
 });
 
-final educationPlanningServiceProvider = Provider<EducationPlanningService>((ref) {
+final educationPlanningServiceProvider =
+    Provider<EducationPlanningService>((ref) {
   return EducationPlanningService(ref);
 });
 
@@ -229,19 +210,21 @@ final tomorrowPlanProvider = FutureProvider<EducationPlan?>((ref) async {
   final repo = ref.watch(educationPlanRepositoryProvider);
   // Re-fetch when plans change
   ref.watch(educationPlanProvider);
-  
+
   final tomorrow = DateTime.now().add(const Duration(days: 1));
   return repo.getByDate(tomorrow);
 });
 
 /// Fetch a tracker by ID
-final trackerByIdProvider = Provider.family<EducationTracker?, String>((ref, id) {
+final trackerByIdProvider =
+    Provider.family<EducationTracker?, String>((ref, id) {
   final trackers = ref.watch(educationTrackersProvider).asData?.value ?? [];
   return trackers.firstWhere((t) => t.id == id);
 });
 
 /// Active Template Placeholder/Provider
-final activeRoutineTemplateProvider = FutureProvider<WeeklyRoutineTemplate?>((ref) async {
+final activeRoutineTemplateProvider =
+    FutureProvider<WeeklyRoutineTemplate?>((ref) async {
   final repo = ref.watch(routineTemplateRepositoryProvider);
   return repo.getActiveTemplate();
 });

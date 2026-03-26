@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/growth_profile.dart';
-import '../../domain/providers/education_dashboard_providers.dart';
+import 'package:lifeos/features/education/domain/entities/growth_profile.dart';
+import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
 
 class GrowthProfileSheet extends ConsumerStatefulWidget {
   const GrowthProfileSheet({super.key});
@@ -13,7 +13,7 @@ class GrowthProfileSheet extends ConsumerStatefulWidget {
 class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
   final _goalController = TextEditingController();
   final _interestsController = TextEditingController();
-  
+
   String _skillLevel = 'beginner';
   String _learningPreference = 'mixed';
   String _focusIntensity = 'medium';
@@ -38,8 +38,12 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
   }
 
   Future<void> _save() async {
-    final interests = _interestsController.text.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
-    
+    final interests = _interestsController.text
+        .split(',')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+
     final profile = GrowthProfile(
       careerGoal: _goalController.text.trim(),
       interests: interests,
@@ -70,7 +74,10 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
           children: [
             const Text(
               "Growth Profile",
-              style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -78,19 +85,35 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
               style: TextStyle(color: Colors.grey, fontSize: 13),
             ),
             const SizedBox(height: 24),
-            
-            _buildTextField("Career Goal", "e.g., Senior ML Engineer", _goalController),
+
+            _buildTextField(
+                "Career Goal", "e.g., Senior ML Engineer", _goalController),
             const SizedBox(height: 16),
-            _buildTextField("Interests", "Comma separated (e.g., Python, System Design)", _interestsController),
-            
+            _buildTextField(
+                "Interests",
+                "Comma separated (e.g., Python, System Design)",
+                _interestsController),
+
             const SizedBox(height: 20),
-            _buildDropdown("Current Skill Level", _skillLevel, ['beginner', 'intermediate', 'advanced'], (v) => setState(() => _skillLevel = v!)),
-            
+            _buildDropdown(
+                "Current Skill Level",
+                _skillLevel,
+                ['beginner', 'intermediate', 'advanced'],
+                (v) => setState(() => _skillLevel = v!)),
+
             const SizedBox(height: 16),
-            _buildDropdown("Learning Preference", _learningPreference, ['reading', 'video', 'podcast', 'mixed'], (v) => setState(() => _learningPreference = v!)),
-            
+            _buildDropdown(
+                "Learning Preference",
+                _learningPreference,
+                ['reading', 'video', 'podcast', 'mixed'],
+                (v) => setState(() => _learningPreference = v!)),
+
             const SizedBox(height: 16),
-            _buildDropdown("Focus Intensity", _focusIntensity, ['low', 'medium', 'high'], (v) => setState(() => _focusIntensity = v!)),
+            _buildDropdown(
+                "Focus Intensity",
+                _focusIntensity,
+                ['low', 'medium', 'high'],
+                (v) => setState(() => _focusIntensity = v!)),
 
             const SizedBox(height: 32),
             SizedBox(
@@ -101,7 +124,8 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
                   backgroundColor: Colors.indigoAccent,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
                 child: const Text("Save Profile"),
               ),
@@ -113,38 +137,51 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
     );
   }
 
-  Widget _buildTextField(String label, String hint, TextEditingController controller) {
+  Widget _buildTextField(
+      String label, String hint, TextEditingController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+        Text(label,
+            style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 13,
+                fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         TextField(
           controller: controller,
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)),
+            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
             filled: true,
-            fillColor: Colors.white.withOpacity(0.05),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            fillColor: Colors.white.withValues(alpha: 0.05),
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildDropdown(String label, String value, List<String> items, ValueChanged<String?> onChanged) {
+  Widget _buildDropdown(String label, String value, List<String> items,
+      ValueChanged<String?> onChanged) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+        Text(label,
+            style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 13,
+                fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.05),
+            color: Colors.white.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(12),
           ),
           child: DropdownButtonHideUnderline(
@@ -153,7 +190,10 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
               isExpanded: true,
               dropdownColor: const Color(0xFF2A2A35),
               style: const TextStyle(color: Colors.white),
-              items: items.map((e) => DropdownMenuItem(value: e, child: Text(e.toUpperCase()))).toList(),
+              items: items
+                  .map((e) =>
+                      DropdownMenuItem(value: e, child: Text(e.toUpperCase())))
+                  .toList(),
               onChanged: onChanged,
             ),
           ),

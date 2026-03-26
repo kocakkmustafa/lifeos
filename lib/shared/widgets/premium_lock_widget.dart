@@ -30,7 +30,7 @@ class PremiumLockWidget extends StatelessWidget {
             ),
           ),
         ),
-        
+
         // Overlay Pattern (Optional, for premium feel)
         Positioned.fill(
           child: Container(
@@ -53,23 +53,31 @@ class PremiumLockWidget extends StatelessWidget {
             child: GestureDetector(
               onTap: onUnlockTap,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.8),
                   borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: Colors.amber.withValues(alpha: 0.5), width: 1),
+                  border: Border.all(
+                      color: Colors.amber.withValues(alpha: 0.5), width: 1),
                   boxShadow: [
-                    BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4)),
+                    BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.3),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4)),
                   ],
                 ),
-                child: Row(
+                child: const Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
+                  children: [
                     Icon(Icons.lock_outline, color: Colors.amber, size: 20),
                     SizedBox(width: 8),
                     Text(
                       'Upgrade to Unlock',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13),
                     ),
                   ],
                 ),

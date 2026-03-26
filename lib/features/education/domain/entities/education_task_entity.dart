@@ -1,4 +1,4 @@
-import 'education_tracker.dart';
+import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
 
 /// Task/assignment status.
 enum EducationTaskStatus {

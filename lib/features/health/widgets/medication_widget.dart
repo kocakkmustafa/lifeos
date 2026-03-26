@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/health_models.dart';
-import '../providers/health_provider.dart';
-import 'base_health_widget.dart';
-import '../screens/medication_detail_screen.dart';
+import 'package:lifeos/features/health/models/health_models.dart';
+import 'package:lifeos/features/health/providers/health_provider.dart';
+import 'package:lifeos/features/health/widgets/base_health_widget.dart';
+import 'package:lifeos/features/health/screens/medication_detail_screen.dart';
 
 class MedicationWidget extends ConsumerWidget {
   const MedicationWidget({super.key});
@@ -20,7 +20,8 @@ class MedicationWidget extends ConsumerWidget {
       collapsedContent: medsAsync.when(
         data: (meds) => _buildCollapsed(context, meds),
         loading: () => const LinearProgressIndicator(),
-        error: (e, _) => const Text('Error loading medications'),
+        error: (e, _) => const Text('Error loading medications',
+            style: TextStyle(color: Colors.white)),
       ),
       onTap: () {
         Navigator.of(context).push(
@@ -30,12 +31,14 @@ class MedicationWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildCollapsed(BuildContext context, List<MedicationScheduleModel> meds) {
+  Widget _buildCollapsed(
+      BuildContext context, List<MedicationScheduleModel> meds) {
     final total = meds.length;
     final taken = meds.where((m) => m.isTaken).length;
 
     if (total == 0) {
-      return const Text('No medications scheduled');
+      return const Text('No medications scheduled',
+          style: TextStyle(color: Colors.white70));
     }
 
     return Column(
@@ -46,34 +49,35 @@ class MedicationWidget extends ConsumerWidget {
           children: [
             Text(
               '$taken/$total taken',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                  fontWeight: FontWeight.bold, color: Colors.white),
             ),
             Text(
-              '${((taken/total)*100).toInt()}%',
-              style: const TextStyle(color: Colors.grey),
+              '${((taken / total) * 100).toInt()}%',
+              style: const TextStyle(color: Colors.white70),
             ),
           ],
         ),
         const SizedBox(height: 8),
         LinearProgressIndicator(
           value: taken / total,
-          backgroundColor: Colors.orange.withOpacity(0.1),
+          backgroundColor: Colors.orange.withValues(alpha: 0.1),
           valueColor: const AlwaysStoppedAnimation(Colors.orange),
           borderRadius: BorderRadius.circular(4),
         ),
         const SizedBox(height: 12),
         // Next due medication or brief list
         if (taken < total)
-           Row(
-             children: [
-               const Icon(Icons.schedule, size: 14, color: Colors.grey),
-               const SizedBox(width: 4),
-               Text(
-                 'Next: ${meds.firstWhere((m) => !m.isTaken).name}',
-                 style: const TextStyle(fontSize: 14),
-               ),
-             ],
-           ),
+          Row(
+            children: [
+              const Icon(Icons.schedule, size: 14, color: Colors.white54),
+              const SizedBox(width: 4),
+              Text(
+                'Next: ${meds.firstWhere((m) => !m.isTaken).name}',
+                style: const TextStyle(fontSize: 14, color: Colors.white),
+              ),
+            ],
+          ),
       ],
     );
   }

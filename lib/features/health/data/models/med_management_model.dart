@@ -54,11 +54,10 @@ class MedManagementModel {
         type: json['type'] as String,
         dose: json['dose'] as String,
         frequency: json['frequency'] as String? ?? 'daily',
-        intakeTiming:
-            (json['intakeTiming'] as List<dynamic>?)
+        intakeTiming: (json['intakeTiming'] as List<dynamic>?)
                 ?.map((e) => e as String)
                 .toList() ??
-                [],
+            [],
         startDate: json['startDate'] != null
             ? DateTime.parse(json['startDate'] as String)
             : null,

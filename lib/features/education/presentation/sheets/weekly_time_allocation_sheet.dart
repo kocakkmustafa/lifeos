@@ -1,30 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/education_tracker.dart';
-import '../../domain/providers/education_dashboard_providers.dart';
+import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
+import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
 
 /// Premium: "I have X minutes this week" — distribute across trackers by priority/deadline/behind.
 class WeeklyTimeAllocationSheet extends ConsumerStatefulWidget {
   const WeeklyTimeAllocationSheet({super.key});
 
   @override
-  ConsumerState<WeeklyTimeAllocationSheet> createState() => _WeeklyTimeAllocationSheetState();
+  ConsumerState<WeeklyTimeAllocationSheet> createState() =>
+      _WeeklyTimeAllocationSheetState();
 }
 
-class _WeeklyTimeAllocationSheetState extends ConsumerState<WeeklyTimeAllocationSheet> {
+class _WeeklyTimeAllocationSheetState
+    extends ConsumerState<WeeklyTimeAllocationSheet> {
   int _totalMinutes = 180; // 3h default
   Map<String, int> _allocation = {};
   bool _computed = false;
 
   void _compute(WidgetRef ref) {
-    final trackers = ref.read(educationTrackersWithProgressProvider).valueOrNull ?? [];
+    final trackers =
+        ref.read(educationTrackersWithProgressProvider).valueOrNull ?? [];
     final active = trackers.where((t) => t.isActive).toList();
     if (active.isEmpty) {
       setState(() => _computed = true);
       return;
     }
-    final withTarget = active.where((t) => t.goal.weeklyTargetMinutes > 0).toList();
-    final behind = withTarget.where((t) => t.behindByMinutes > 0).toList()..sort((a, b) => b.behindByMinutes.compareTo(a.behindByMinutes));
+    final withTarget =
+        active.where((t) => t.goal.weeklyTargetMinutes > 0).toList();
+    final behind = withTarget.where((t) => t.behindByMinutes > 0).toList()
+      ..sort((a, b) => b.behindByMinutes.compareTo(a.behindByMinutes));
     final remaining = withTarget.where((t) => t.behindByMinutes <= 0).toList();
     int left = _totalMinutes;
     final alloc = <String, int>{};
@@ -69,12 +74,16 @@ class _WeeklyTimeAllocationSheetState extends ConsumerState<WeeklyTimeAllocation
           children: [
             const Text(
               'Weekly Time Budget Allocation',
-              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
               'I have … minutes this week',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
             ),
             const SizedBox(height: 12),
             Row(
@@ -104,7 +113,8 @@ class _WeeklyTimeAllocationSheetState extends ConsumerState<WeeklyTimeAllocation
                 backgroundColor: Colors.purpleAccent,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
             ),
             if (_computed) ...[
@@ -117,13 +127,19 @@ class _WeeklyTimeAllocationSheetState extends ConsumerState<WeeklyTimeAllocation
                     }
                     return null;
                   }
+
                   return _allocation.entries.map((e) {
                     final t = find(e.key);
                     if (t == null) return const SizedBox.shrink();
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(t.title, style: const TextStyle(color: Colors.white, fontSize: 14)),
-                      trailing: Text('${e.value} min', style: const TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.w600)),
+                      title: Text(t.title,
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 14)),
+                      trailing: Text('${e.value} min',
+                          style: const TextStyle(
+                              color: Colors.purpleAccent,
+                              fontWeight: FontWeight.w600)),
                     );
                   }).toList();
                 },

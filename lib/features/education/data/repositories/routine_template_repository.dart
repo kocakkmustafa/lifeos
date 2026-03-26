@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
-import '../../domain/entities/routine_template.dart';
-import '../models/routine_template_model.dart';
+import 'package:lifeos/features/education/domain/entities/routine_template.dart';
+import 'package:lifeos/features/education/data/models/routine_template_model.dart';
 
 /// CRUD for weekly routine templates.
 /// Uses Hive box education_routine_templates.

@@ -1,10 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../providers/education_provider.dart';
-import '../../models/education_models.dart';
-import '../common/expandable_dashboard_widget.dart';
-import 'course_card.dart';
+import 'package:lifeos/features/education/providers/education_provider.dart';
+import 'package:lifeos/features/education/widgets/common/expandable_dashboard_widget.dart';
+import 'package:lifeos/features/education/widgets/dashboard/course_card.dart';
 
 class ActiveCoursesWidget extends ConsumerWidget {
   const ActiveCoursesWidget({super.key});
@@ -15,7 +13,8 @@ class ActiveCoursesWidget extends ConsumerWidget {
     final courses = state.courses;
 
     // Logic for "Top 3 Progress"
-    final sortedCourses = [...courses]..sort((a, b) => b.totalProgress.compareTo(a.totalProgress));
+    final sortedCourses = [...courses]
+      ..sort((a, b) => b.totalProgress.compareTo(a.totalProgress));
     final top3 = sortedCourses.take(3).toList();
 
     return ExpandableDashboardWidget(
@@ -23,9 +22,9 @@ class ActiveCoursesWidget extends ConsumerWidget {
       icon: Icons.school,
       color: Colors.blueAccent,
       collapsedChild: Column(
-        children: top3.isEmpty 
-          ? [const Text("No active courses yet.")]
-          : top3.map((course) => CourseCard(course: course)).toList(),
+        children: top3.isEmpty
+            ? [const Text("No active courses yet.")]
+            : top3.map((course) => CourseCard(course: course)).toList(),
       ),
       expandedChild: Column(
         children: [
@@ -44,7 +43,7 @@ class ActiveCoursesWidget extends ConsumerWidget {
         ],
       ),
       onAddPressed: () {
-         // Navigate to Add Course Screen
+        // Navigate to Add Course Screen
       },
     );
   }

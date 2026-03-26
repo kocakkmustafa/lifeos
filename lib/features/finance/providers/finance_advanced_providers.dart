@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../domain/entities/asset.dart';
-import '../domain/services/finance_projection_service.dart';
-import '../domain/services/goal_allocation_service.dart';
-import 'finance_provider.dart';
+import 'package:lifeos/features/finance/domain/entities/asset.dart';
+import 'package:lifeos/features/finance/domain/services/finance_projection_service.dart';
+import 'package:lifeos/features/finance/domain/services/goal_allocation_service.dart';
+import 'package:lifeos/features/finance/providers/finance_provider.dart';
 
 // ── FIRE Advanced State ──
 
@@ -26,7 +26,8 @@ final compositeRiskProvider = FutureProvider<CompositeRiskScore>((ref) async {
 
 // ── Rebalance Analysis (derived) ──
 
-final rebalanceAnalysisProvider = FutureProvider<RebalanceAnalysis>((ref) async {
+final rebalanceAnalysisProvider =
+    FutureProvider<RebalanceAnalysis>((ref) async {
   final portfolio = await ref.watch(portfolioProvider.future);
   final target = await ref.watch(targetAllocationProvider.future);
   final health = await ref.watch(financialHealthProvider.future);
@@ -48,11 +49,15 @@ final monteCarloProvider = FutureProvider<MonteCarloResult>((ref) async {
   final inflationRate = ref.watch(fireInflationRateProvider);
 
   final allocation = portfolio.allocation;
-  final meanReturn = FinanceProjectionService.weightedExpectedReturn(allocation);
-  final volatility = FinanceProjectionService.estimatedVolatility(allocation) / 100;
+  final meanReturn =
+      FinanceProjectionService.weightedExpectedReturn(allocation);
+  final volatility =
+      FinanceProjectionService.estimatedVolatility(allocation) / 100;
   // Adjust expenses for inflation over 10-year horizon
   final adjustedExpenses = FinanceProjectionService.inflationAdjustedExpenses(
-    fire.currentAnnualExpenses, inflationRate, 10,
+    fire.currentAnnualExpenses,
+    inflationRate,
+    10,
   );
   final target = FinanceProjectionService.fireTarget(
     adjustedExpenses,
@@ -101,7 +106,8 @@ final marketRegimeProvider = FutureProvider<MarketRegime>((ref) async {
 
 // ── Capital Efficiency ──
 
-final capitalEfficiencyProvider = FutureProvider<CapitalEfficiencyResult>((ref) async {
+final capitalEfficiencyProvider =
+    FutureProvider<CapitalEfficiencyResult>((ref) async {
   final portfolio = await ref.watch(portfolioProvider.future);
   final health = await ref.watch(financialHealthProvider.future);
   final allocation = portfolio.allocation;
@@ -160,7 +166,8 @@ final inflationYearsSliderProvider = StateProvider<int>((ref) => 20);
 
 // ── Performance Ratios (Extended) ──
 
-final performanceRatiosProvider = FutureProvider<PerformanceRatios>((ref) async {
+final performanceRatiosProvider =
+    FutureProvider<PerformanceRatios>((ref) async {
   final portfolio = await ref.watch(portfolioProvider.future);
   final dd = await ref.watch(drawdownProvider.future);
   final allocation = portfolio.allocation;
@@ -191,7 +198,8 @@ final performanceRatiosProvider = FutureProvider<PerformanceRatios>((ref) async 
 final varCvarProvider = FutureProvider<VarCvarResult>((ref) async {
   final portfolio = await ref.watch(portfolioProvider.future);
   final allocation = portfolio.allocation;
-  final annualVol = FinanceProjectionService.estimatedVolatility(allocation) / 100;
+  final annualVol =
+      FinanceProjectionService.estimatedVolatility(allocation) / 100;
   final annualRet = FinanceProjectionService.weightedExpectedReturn(allocation);
 
   return FinanceProjectionService.computeVarCvar(
@@ -203,7 +211,8 @@ final varCvarProvider = FutureProvider<VarCvarResult>((ref) async {
 
 // ── Stability Score ──
 
-final stabilityScoreProvider = FutureProvider<PortfolioStabilityScore>((ref) async {
+final stabilityScoreProvider =
+    FutureProvider<PortfolioStabilityScore>((ref) async {
   final perf = await ref.watch(performanceRatiosProvider.future);
   final dd = await ref.watch(drawdownProvider.future);
   final health = await ref.watch(financialHealthProvider.future);
@@ -219,9 +228,11 @@ final stabilityScoreProvider = FutureProvider<PortfolioStabilityScore>((ref) asy
 
 // ── Crisis Elasticity ──
 
-final crisisElasticityProvider = FutureProvider<CrisisElasticityResult>((ref) async {
+final crisisElasticityProvider =
+    FutureProvider<CrisisElasticityResult>((ref) async {
   final portfolio = await ref.watch(portfolioProvider.future);
-  final ret = FinanceProjectionService.weightedExpectedReturn(portfolio.allocation);
+  final ret =
+      FinanceProjectionService.weightedExpectedReturn(portfolio.allocation);
 
   return FinanceProjectionService.computeCrisisElasticity(annualReturn: ret);
 });
@@ -242,7 +253,8 @@ final macroSensitivityProvider = FutureProvider<MacroSensitivity>((ref) async {
 final riskContributionsProvider =
     FutureProvider<List<AssetRiskContribution>>((ref) async {
   final portfolio = await ref.watch(portfolioProvider.future);
-  return FinanceProjectionService.computeRiskContributions(portfolio.allocation);
+  return FinanceProjectionService.computeRiskContributions(
+      portfolio.allocation);
 });
 
 // ── Distribution Metrics (Skewness/Kurtosis) ──
@@ -277,15 +289,16 @@ final transactionCostProvider =
 final cashflowEfficiencyProvider =
     FutureProvider<CashflowEfficiency>((ref) async {
   final portfolio = await ref.watch(portfolioProvider.future);
-  final health = await ref.watch(financialHealthProvider.future);
+  final fire = await ref.watch(fireProjectionProvider.future);
   final allocation = portfolio.allocation;
-  final cashValue = (allocation[AssetType.cash] ?? 0) / 100 * portfolio.totalAssets;
+  final cashValue =
+      (allocation[AssetType.cash] ?? 0) / 100 * portfolio.totalAssets;
   final ret = FinanceProjectionService.weightedExpectedReturn(allocation);
 
   return FinanceProjectionService.computeCashflowEfficiency(
     liquidAssets: cashValue,
     totalAssets: portfolio.totalAssets,
-    monthlyExpenses: health.monthlyExpenses,
+    monthlyExpenses: fire.currentAnnualExpenses / 12,
     portfolioReturn: ret,
   );
 });
@@ -293,34 +306,34 @@ final cashflowEfficiencyProvider =
 // ── Multi-Goal Capital Engine ──
 
 final financialGoalsProvider = StateProvider<List<FinancialGoal>>((ref) => [
-  const FinancialGoal(
-    id: 'retirement',
-    name: 'Retirement',
-    category: GoalCategory.retirement,
-    targetAmount: 1000000,
-    timeHorizonYears: 25,
-    currentAllocation: 50000,
-    monthlyContribution: 1000,
-  ),
-  const FinancialGoal(
-    id: 'house',
-    name: 'House Down Payment',
-    category: GoalCategory.house,
-    targetAmount: 200000,
-    timeHorizonYears: 7,
-    currentAllocation: 15000,
-    monthlyContribution: 800,
-  ),
-  const FinancialGoal(
-    id: 'emergency',
-    name: 'Emergency Fund',
-    category: GoalCategory.emergency,
-    targetAmount: 30000,
-    timeHorizonYears: 2,
-    currentAllocation: 12000,
-    monthlyContribution: 500,
-  ),
-]);
+      const FinancialGoal(
+        id: 'retirement',
+        name: 'Retirement',
+        category: GoalCategory.retirement,
+        targetAmount: 1000000,
+        timeHorizonYears: 25,
+        currentAllocation: 50000,
+        monthlyContribution: 1000,
+      ),
+      const FinancialGoal(
+        id: 'house',
+        name: 'House Down Payment',
+        category: GoalCategory.house,
+        targetAmount: 200000,
+        timeHorizonYears: 7,
+        currentAllocation: 15000,
+        monthlyContribution: 800,
+      ),
+      const FinancialGoal(
+        id: 'emergency',
+        name: 'Emergency Fund',
+        category: GoalCategory.emergency,
+        targetAmount: 30000,
+        timeHorizonYears: 2,
+        currentAllocation: 12000,
+        monthlyContribution: 500,
+      ),
+    ]);
 
 final goalAnalysisProvider =
     FutureProvider<List<GoalAnalysisResult>>((ref) async {

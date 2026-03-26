@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
-import '../models/daily_task_progress.dart';
+import 'package:lifeos/domain/models/education/daily_task_progress.dart';
 
 /// Offline-first repository for DailyTaskProgress records.
 /// Supports multiple entries per task per day with proper aggregation.
@@ -10,6 +10,8 @@ class DailyTaskProgressRepository {
 
   Box<Map>? _boxCache;
   Box<Map>? _completionBoxCache;
+
+  DailyTaskProgressRepository();
 
   // ── Box accessors ─────────────────────────────────────────────
 
@@ -55,8 +57,8 @@ class DailyTaskProgressRepository {
   }
 
   bool get isReady {
-    final mainReady = (_boxCache != null && _boxCache!.isOpen) ||
-        Hive.isBoxOpen(boxName);
+    final mainReady =
+        (_boxCache != null && _boxCache!.isOpen) || Hive.isBoxOpen(boxName);
     final compReady =
         (_completionBoxCache != null && _completionBoxCache!.isOpen) ||
             Hive.isBoxOpen(_completionBoxName);
@@ -68,8 +70,7 @@ class DailyTaskProgressRepository {
   Future<DailyTaskProgress> addProgress(DailyTaskProgress entry) async {
     await ensureBoxOpen();
     await _box.put(entry.id, entry.toJson());
-    debugPrint(
-        'DailyTaskProgressRepo: Added progress for task ${entry.taskId} '
+    debugPrint('DailyTaskProgressRepo: Added progress for task ${entry.taskId} '
         '(${entry.progressPercent}%, ${entry.minutesWorked}min)');
     return entry;
   }
@@ -162,8 +163,7 @@ class DailyTaskProgressRepository {
     if (!isReady) return null;
     final raw = _completionBox.get(_completionKey(date));
     if (raw == null) return null;
-    return DailyEducationCompletion.fromJson(
-        Map<String, dynamic>.from(raw));
+    return DailyEducationCompletion.fromJson(Map<String, dynamic>.from(raw));
   }
 
   Future<void> markNotified(DateTime date) async {

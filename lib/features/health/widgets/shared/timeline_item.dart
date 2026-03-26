@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../models/health_types.dart';
+import 'package:lifeos/features/health/models/health_types.dart';
 import 'package:intl/intl.dart';
 
 class TimelineItem extends StatelessWidget {
@@ -51,7 +51,7 @@ class TimelineItem extends StatelessWidget {
             border: Border.all(color: Colors.white, width: 2),
             boxShadow: [
               BoxShadow(
-                color: _getColorForType(metric.type).withOpacity(0.3),
+                color: _getColorForType(metric.type).withValues(alpha: 0.3),
                 blurRadius: 4,
               ),
             ],
@@ -83,7 +83,8 @@ class TimelineItem extends StatelessWidget {
               children: [
                 Text(
                   _getLabelForType(metric.type),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 Text(
                   '${metric.value} ${metric.unit}',
@@ -99,27 +100,40 @@ class TimelineItem extends StatelessWidget {
 
   Color _getColorForType(HealthMetricType type) {
     switch (type) {
-      case HealthMetricType.heartRate: return Colors.red;
-      case HealthMetricType.bloodOxygen: return Colors.blue;
-      case HealthMetricType.activeMinutes: return Colors.orange;
-      case HealthMetricType.sleepDuration: return Colors.deepPurple;
-      default: return Colors.teal;
+      case HealthMetricType.heartRate:
+        return Colors.red;
+      case HealthMetricType.bloodOxygen:
+        return Colors.blue;
+      case HealthMetricType.activeMinutes:
+        return Colors.orange;
+      case HealthMetricType.sleepDuration:
+        return Colors.deepPurple;
+      default:
+        return Colors.teal;
     }
   }
 
   IconData _getIconForType(HealthMetricType type) {
     switch (type) {
-      case HealthMetricType.heartRate: return Icons.favorite;
-      case HealthMetricType.bloodOxygen: return Icons.water_drop; // approximate
-      case HealthMetricType.activeMinutes: return Icons.directions_run;
-      case HealthMetricType.sleepDuration: return Icons.bed;
-      default: return Icons.monitor_heart;
+      case HealthMetricType.heartRate:
+        return Icons.favorite;
+      case HealthMetricType.bloodOxygen:
+        return Icons.water_drop; // approximate
+      case HealthMetricType.activeMinutes:
+        return Icons.directions_run;
+      case HealthMetricType.sleepDuration:
+        return Icons.bed;
+      default:
+        return Icons.monitor_heart;
     }
   }
-  
+
   String _getLabelForType(HealthMetricType type) {
     // Convert camelCase to Title Case
     final name = type.name;
-    return name[0].toUpperCase() + name.substring(1).replaceAllMapped(RegExp(r'([A-Z])'), (m) => ' ${m.group(0)}');
+    return name[0].toUpperCase() +
+        name
+            .substring(1)
+            .replaceAllMapped(RegExp(r'([A-Z])'), (m) => ' ${m.group(0)}');
   }
 }

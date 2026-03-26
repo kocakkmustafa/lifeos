@@ -1,8 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/providers/education_dashboard_providers.dart';
-import '../../domain/entities/skill_metric.dart';
+import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
 
 class SkillMapCard extends ConsumerWidget {
   const SkillMapCard({super.key});
@@ -29,19 +28,18 @@ class SkillMapCard extends ConsumerWidget {
                     Text(
                       "Competency Radar",
                       style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18, 
-                        fontWeight: FontWeight.bold
-                      ),
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
                 IconButton(
-                  onPressed: () {
-                    // TODO: Show historical details (Phase 12)
-                  }, 
-                  icon: const Icon(Icons.info_outline, color: Colors.grey, size: 20)
-                ),
+                    onPressed: () {
+                      // TODO: Show historical details (Phase 12)
+                    },
+                    icon: const Icon(Icons.info_outline,
+                        color: Colors.grey, size: 20)),
               ],
             ),
             const SizedBox(height: 24),
@@ -49,34 +47,46 @@ class SkillMapCard extends ConsumerWidget {
               height: 200,
               child: skillsAsync.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, s) => Center(child: Text("Error: $e", style: const TextStyle(color: Colors.red))),
+                error: (e, s) => Center(
+                    child: Text("Error: $e",
+                        style: const TextStyle(color: Colors.red))),
                 data: (skills) {
                   if (skills.isEmpty) {
-                    return const Center(child: Text("No skills analyzed yet.", style: TextStyle(color: Colors.grey)));
+                    return const Center(
+                        child: Text("No skills analyzed yet.",
+                            style: TextStyle(color: Colors.grey)));
                   }
                   return RadarChart(
                     RadarChartData(
                       dataSets: [
                         RadarDataSet(
-                          fillColor: Colors.cyan.withOpacity(0.2),
+                          fillColor: Colors.cyan.withValues(alpha: 0.2),
                           borderColor: Colors.cyanAccent,
                           entryRadius: 2,
-                          dataEntries: skills.map((s) => RadarEntry(value: s.score)).toList(),
+                          dataEntries: skills
+                              .map((s) => RadarEntry(value: s.score))
+                              .toList(),
                           borderWidth: 2,
                         ),
                       ],
                       radarBackgroundColor: Colors.transparent,
                       borderData: FlBorderData(show: false),
-                      radarBorderData: const BorderSide(color: Colors.transparent),
+                      radarBorderData:
+                          const BorderSide(color: Colors.transparent),
                       titlePositionPercentageOffset: 0.2,
-                      titleTextStyle: const TextStyle(color: Colors.white70, fontSize: 10),
+                      titleTextStyle:
+                          const TextStyle(color: Colors.white70, fontSize: 10),
                       getTitle: (index, angle) {
-                        if (index >= skills.length) return const RadarChartTitle(text: "");
+                        if (index >= skills.length) {
+                          return const RadarChartTitle(text: "");
+                        }
                         return RadarChartTitle(text: skills[index].skillName);
                       },
                       tickCount: 1,
-                      ticksTextStyle: const TextStyle(color: Colors.transparent),
-                      gridBorderData: BorderSide(color: Colors.white.withOpacity(0.1), width: 1),
+                      ticksTextStyle:
+                          const TextStyle(color: Colors.transparent),
+                      gridBorderData: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.1), width: 1),
                     ),
                   );
                 },
@@ -85,7 +95,10 @@ class SkillMapCard extends ConsumerWidget {
             const SizedBox(height: 16),
             const Text(
               "Based on activity difficulty, consistency, and focus.",
-              style: TextStyle(color: Colors.grey, fontSize: 11, fontStyle: FontStyle.italic),
+              style: TextStyle(
+                  color: Colors.grey,
+                  fontSize: 11,
+                  fontStyle: FontStyle.italic),
             ),
           ],
         ),

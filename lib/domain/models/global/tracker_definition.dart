@@ -4,7 +4,9 @@ part 'tracker_definition.freezed.dart';
 part 'tracker_definition.g.dart';
 
 enum AppModule { health, finance, education, life }
+
 enum TrackerType { number, boolean, duration, scale, checklist, text, money }
+
 enum Aggregation { sum, last, avg, max, min }
 
 @freezed

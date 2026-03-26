@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import 'package:hive/hive.dart';
-import '../models/education_models.dart';
+import 'package:lifeos/features/education/models/education_models.dart';
 
 // ── STATE ─────────────────────────────────────────────────────────────────────
 
@@ -45,7 +44,9 @@ class EducationState {
     final now = DateTime.now();
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     return tasks.where((t) {
-      if (t.status == TaskStatus.completed || t.status == TaskStatus.archived) return false;
+      if (t.status == TaskStatus.completed || t.status == TaskStatus.archived) {
+        return false;
+      }
       if (t.dueDate == null) return false;
       return t.dueDate!.isBefore(tomorrow);
     }).toList();
@@ -55,7 +56,9 @@ class EducationState {
     final now = DateTime.now();
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     return tasks.where((t) {
-      if (t.status == TaskStatus.completed || t.status == TaskStatus.archived) return false;
+      if (t.status == TaskStatus.completed || t.status == TaskStatus.archived) {
+        return false;
+      }
       if (t.dueDate == null) return true; // No date means backlog/upcoming
       return t.dueDate!.isAfter(tomorrow);
     }).toList();
@@ -64,28 +67,30 @@ class EducationState {
 
 // ── PROVIDER ──────────────────────────────────────────────────────────────────
 
-final educationProvider = StateNotifierProvider<EducationNotifier, EducationState>((ref) {
+final educationProvider =
+    StateNotifierProvider<EducationNotifier, EducationState>((ref) {
   return EducationNotifier();
 });
 
 class EducationNotifier extends StateNotifier<EducationState> {
   static const _uuid = Uuid();
 
-  EducationNotifier() : super(EducationState(
-    dailySnapshot: EducationDailySnapshot(date: DateTime.now()),
-    isLoading: true,
-  )) {
+  EducationNotifier()
+      : super(EducationState(
+          dailySnapshot: EducationDailySnapshot(date: DateTime.now()),
+          isLoading: true,
+        )) {
     loadData();
   }
 
   Future<void> loadData() async {
     // TOD0: Replace with Hive load
     await Future.delayed(const Duration(milliseconds: 500));
-    
+
     // MOCK INIT
     final courses = _generateMockCourses();
     final tasks = _generateMockTasks(courses);
-    
+
     state = state.copyWith(
       courses: courses,
       tasks: tasks,
@@ -100,10 +105,10 @@ class EducationNotifier extends StateNotifier<EducationState> {
   void _checkDailyReset() {
     final lastSnapshotDate = state.dailySnapshot.date;
     final now = DateTime.now();
-    
+
     // If last snapshot was not today (different day, month, or year)
-    if (lastSnapshotDate.year != now.year || 
-        lastSnapshotDate.month != now.month || 
+    if (lastSnapshotDate.year != now.year ||
+        lastSnapshotDate.month != now.month ||
         lastSnapshotDate.day != now.day) {
       startNewDay();
     }
@@ -138,8 +143,10 @@ class EducationNotifier extends StateNotifier<EducationState> {
     if (task.courseId.isNotEmpty) {
       updatedCourses = state.courses.map((c) {
         if (c.id == task.courseId) {
-             // Increment completed hours mock
-             return c.copyWith(completedHoursThisWeek: c.completedHoursThisWeek + (task.estimatedDuration.inMinutes / 60));
+          // Increment completed hours mock
+          return c.copyWith(
+              completedHoursThisWeek: c.completedHoursThisWeek +
+                  (task.estimatedDuration.inMinutes / 60));
         }
         return c;
       }).toList();
@@ -152,10 +159,15 @@ class EducationNotifier extends StateNotifier<EducationState> {
     );
   }
 
-  void logFocusSession({String? courseId, String? taskId, required int minutes, int focusScore = 5, String? notes}) {
+  void logFocusSession(
+      {String? courseId,
+      String? taskId,
+      required int minutes,
+      int focusScore = 5,
+      String? notes}) {
     final end = DateTime.now();
     final start = end.subtract(Duration(minutes: minutes));
-    
+
     final session = FocusSession(
       id: _uuid.v4(),
       courseId: courseId,
@@ -165,16 +177,19 @@ class EducationNotifier extends StateNotifier<EducationState> {
       focusScore: focusScore,
       notes: notes,
     );
-    
+
     // Update snapshot
-    final newTotalHours = state.dailySnapshot.totalStudyTimeHours + (minutes / 60.0);
-    
+    final newTotalHours =
+        state.dailySnapshot.totalStudyTimeHours + (minutes / 60.0);
+
     // Update course stats
     List<EducationCourse> updatedCourses = state.courses;
     if (courseId != null) {
-       updatedCourses = state.courses.map((c) {
+      updatedCourses = state.courses.map((c) {
         if (c.id == courseId) {
-             return c.copyWith(completedHoursThisWeek: c.completedHoursThisWeek + (minutes / 60.0));
+          return c.copyWith(
+              completedHoursThisWeek:
+                  c.completedHoursThisWeek + (minutes / 60.0));
         }
         return c;
       }).toList();
@@ -182,19 +197,20 @@ class EducationNotifier extends StateNotifier<EducationState> {
 
     state = state.copyWith(
       recentSessions: [...state.recentSessions, session],
-      dailySnapshot: state.dailySnapshot.copyWith(totalStudyTimeHours: newTotalHours),
+      dailySnapshot:
+          state.dailySnapshot.copyWith(totalStudyTimeHours: newTotalHours),
       courses: updatedCourses,
     );
   }
 
   void startNewDay() {
     // Archive yesterday's snapshot logic would go here (saving state.dailySnapshot to history)
-    
+
     // Reset for new day
     state = state.copyWith(
       dailySnapshot: EducationDailySnapshot(date: DateTime.now()),
     );
-    
+
     // Move unfinished tasks from "today" to backlog?
     // For now we just keep them as is (they will naturally fall out of "today" view if due date passed, or stay if overdue)
     // If we want to explicitly tag them or move them, we can do it here.
@@ -213,8 +229,16 @@ class EducationNotifier extends StateNotifier<EducationState> {
         priority: CoursePriority.high,
         iconEmoji: '🐦',
         modules: [
-          EducationModule(id: _uuid.v4(), title: 'Dependency Injection', lessons: [], progress: 1.0),
-          EducationModule(id: _uuid.v4(), title: 'State Management', lessons: [], progress: 0.5),
+          EducationModule(
+              id: _uuid.v4(),
+              title: 'Dependency Injection',
+              lessons: [],
+              progress: 1.0),
+          EducationModule(
+              id: _uuid.v4(),
+              title: 'State Management',
+              lessons: [],
+              progress: 0.5),
         ],
       ),
       EducationCourse(
@@ -261,3 +285,38 @@ class EducationNotifier extends StateNotifier<EducationState> {
   }
 }
 
+// ── VIEW MODELS ──────────────────────────────────────────────────────────────
+
+class EducationAnalyticsVM {
+  final List<double> weeklyStudyHours;
+  final double maxHours;
+
+  const EducationAnalyticsVM({
+    required this.weeklyStudyHours,
+    required this.maxHours,
+  });
+}
+
+final educationAnalyticsVMProvider = Provider<EducationAnalyticsVM>((ref) {
+  final state = ref.watch(educationProvider);
+  final todayHours = state.dailySnapshot.totalStudyTimeHours;
+
+  // Mock Weekly Data (TODO: Replace with real history)
+  final weeklyStudyHours = [
+    3.5,
+    4.0,
+    2.0,
+    5.5,
+    3.0,
+    1.5,
+    todayHours
+  ]; // Last val is today
+  final maxHours =
+      (weeklyStudyHours.reduce((curr, next) => curr > next ? curr : next) + 2)
+          .toDouble();
+
+  return EducationAnalyticsVM(
+    weeklyStudyHours: weeklyStudyHours,
+    maxHours: maxHours,
+  );
+});

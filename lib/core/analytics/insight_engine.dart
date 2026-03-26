@@ -1,4 +1,4 @@
-import '../domain/category_models.dart';
+import 'package:lifeos/core/domain/category_models.dart';
 
 class CategoryInsights {
   final String categoryId;
@@ -93,7 +93,8 @@ CategoryInsights computeCategoryInsights({
   final bestWorst = _bestWorst(dailyAgg, rangeStart, rangeEnd);
   final weekdayPattern = _weekdayPattern(dailyAgg, rangeStart, rangeEnd);
 
-  final dataPoints7 = _dataPoints(dailyAgg, _maxDate(rangeStart, window7Start), anchorEnd);
+  final dataPoints7 =
+      _dataPoints(dailyAgg, _maxDate(rangeStart, window7Start), anchorEnd);
   final dataPoints30 =
       _dataPoints(dailyAgg, _maxDate(rangeStart, window30Start), anchorEnd);
 
@@ -228,14 +229,16 @@ int _consecutiveMisses(
     final key = _dateKey(day);
     final value = dailyAgg[key];
     final success = value != null &&
-        _isSuccess(value, tracker.targetDirectionEnum, tracker.targetValue!, tolerance);
+        _isSuccess(value, tracker.targetDirectionEnum, tracker.targetValue!,
+            tolerance);
     if (success) break;
     count++;
   }
   return count;
 }
 
-bool _isSuccess(double value, TargetDirection direction, double target, double tolerance) {
+bool _isSuccess(
+    double value, TargetDirection direction, double target, double tolerance) {
   switch (direction) {
     case TargetDirection.atLeast:
       return value >= target;

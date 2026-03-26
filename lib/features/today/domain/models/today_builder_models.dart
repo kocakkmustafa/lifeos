@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../../../../domain/models/global/tracker_definition.dart';
-import '../../../../data/db/app_database.dart';
+import 'package:lifeos/domain/models/global/tracker_definition.dart';
+import 'package:lifeos/data/db/app_database.dart';
 
 part 'today_builder_models.freezed.dart';
 

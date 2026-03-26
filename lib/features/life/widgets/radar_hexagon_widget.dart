@@ -70,7 +70,8 @@ class _RadarPainter extends CustomPainter {
       final path = Path();
       for (var i = 0; i < n; i++) {
         final angle = -pi / 2 + i * angleStep;
-        final p = Offset(center.dx + r * cos(angle), center.dy + r * sin(angle));
+        final p =
+            Offset(center.dx + r * cos(angle), center.dy + r * sin(angle));
         if (i == 0) {
           path.moveTo(p.dx, p.dy);
         } else {
@@ -84,7 +85,8 @@ class _RadarPainter extends CustomPainter {
     // Draw axis lines
     for (var i = 0; i < n; i++) {
       final angle = -pi / 2 + i * angleStep;
-      final end = Offset(center.dx + radius * cos(angle), center.dy + radius * sin(angle));
+      final end = Offset(
+          center.dx + radius * cos(angle), center.dy + radius * sin(angle));
       canvas.drawLine(center, end, gridPaint);
     }
 
@@ -132,12 +134,14 @@ class _RadarPainter extends CustomPainter {
     for (var i = 0; i < n; i++) {
       final angle = -pi / 2 + i * angleStep;
       final labelRadius = radius + 18;
-      final p = Offset(center.dx + labelRadius * cos(angle), center.dy + labelRadius * sin(angle));
+      final p = Offset(center.dx + labelRadius * cos(angle),
+          center.dy + labelRadius * sin(angle));
 
       final tp = TextPainter(
         text: TextSpan(
           text: labels[i],
-          style: const TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.w500),
+          style: const TextStyle(
+              color: Colors.white54, fontSize: 11, fontWeight: FontWeight.w500),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

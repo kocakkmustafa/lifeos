@@ -1,4 +1,4 @@
-import '../../data/models/training_program_model.dart';
+import 'package:lifeos/features/health/data/models/training_program_model.dart';
 
 class TrainingManagementState {
   final List<TrainingProgramModel> programs;

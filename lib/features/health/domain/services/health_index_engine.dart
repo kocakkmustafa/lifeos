@@ -1,6 +1,6 @@
-import '../entities/health_goal_profile.dart';
-import '../value_objects/computed_score.dart';
-import 'weight_resolver_service.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/value_objects/computed_score.dart';
+import 'package:lifeos/features/health/domain/services/weight_resolver_service.dart';
 
 /// The central Health Index Engine.
 ///
@@ -41,8 +41,7 @@ class HealthIndexEngine {
     }
 
     // Determine which dimensions have data
-    final availableDimensions =
-        subScores.map((s) => s.dimension).toSet();
+    final availableDimensions = subScores.map((s) => s.dimension).toSet();
 
     // Resolve weights with redistribution
     final resolvedWeights = WeightResolverService.resolve(
@@ -72,17 +71,18 @@ class HealthIndexEngine {
         confidenceSum += weight * subscore.confidence;
         totalWeight += weight;
 
-        explain.add(
-            '${dim.name}: ${subscore.value.toStringAsFixed(0)}/100 '
+        explain.add('${dim.name}: ${subscore.value.toStringAsFixed(0)}/100 '
             '(weight: ${(weight * 100).toStringAsFixed(0)}%, '
             'confidence: ${(subscore.confidence * 100).toStringAsFixed(0)}%)');
       }
     }
 
-    final totalScore =
-        totalWeight > 0 ? (weightedSum / totalWeight).clamp(0, 100).toDouble() : 0.0;
-    final totalConfidence =
-        totalWeight > 0 ? (confidenceSum / totalWeight).clamp(0, 1).toDouble() : 0.0;
+    final totalScore = totalWeight > 0
+        ? (weightedSum / totalWeight).clamp(0, 100).toDouble()
+        : 0.0;
+    final totalConfidence = totalWeight > 0
+        ? (confidenceSum / totalWeight).clamp(0, 1).toDouble()
+        : 0.0;
 
     // Add profile context
     explain.insert(0, 'Profile: ${profile.label}');

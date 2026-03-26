@@ -1,5 +1,5 @@
 import 'package:uuid/uuid.dart';
-import '../../domain/entities/education_log.dart';
+import 'package:lifeos/features/education/domain/entities/education_log.dart';
 
 const _uuid = Uuid();
 
@@ -16,14 +16,15 @@ EducationLog logFromJson(Map<String, dynamic> json) {
 }
 
 Map<String, dynamic> logToJson(EducationLog l) => {
-  'id': l.id,
-  'date': '${l.date.year}-${l.date.month.toString().padLeft(2, '0')}-${l.date.day.toString().padLeft(2, '0')}',
-  'trackerId': l.trackerId,
-  'minutesStudied': l.minutesStudied,
-  'tasksCompletedCount': l.tasksCompletedCount,
-  'focusLevel': l.focusLevel,
-  'notes': l.notes,
-};
+      'id': l.id,
+      'date':
+          '${l.date.year}-${l.date.month.toString().padLeft(2, '0')}-${l.date.day.toString().padLeft(2, '0')}',
+      'trackerId': l.trackerId,
+      'minutesStudied': l.minutesStudied,
+      'tasksCompletedCount': l.tasksCompletedCount,
+      'focusLevel': l.focusLevel,
+      'notes': l.notes,
+    };
 
 EducationLog createLog({
   String? id,

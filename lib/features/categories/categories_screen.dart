@@ -1,14 +1,15 @@
+// ignore_for_file: unreachable_switch_default
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/domain/category_models.dart';
-import '../../core/services/app_refresh.dart';
-import '../../core/services/category_providers.dart';
-import '../../core/utils/icon_resolver.dart';
-import '../common/back_fab.dart';
-import '../common/bottom_nav_bar.dart';
-import '../common/state_view.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/utils/icon_resolver.dart';
+import 'package:lifeos/features/common/back_fab.dart';
+import 'package:lifeos/features/common/bottom_nav_bar.dart';
+import 'package:lifeos/features/common/state_view.dart';
 
 class CategoriesScreen extends ConsumerStatefulWidget {
   const CategoriesScreen({super.key});
@@ -119,7 +120,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                      v ? 'Category unarchived' : 'Category archived',
+                                      v
+                                          ? 'Category unarchived'
+                                          : 'Category archived',
                                     ),
                                   ),
                                 );
@@ -186,7 +189,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   decoration: const InputDecoration(labelText: 'Title'),
                 ),
                 DropdownButtonFormField<CategoryValueType>(
-                  value: selectedType,
+                  initialValue: selectedType,
                   decoration: const InputDecoration(labelText: 'Type'),
                   items: const [
                     DropdownMenuItem(
@@ -229,7 +232,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 ],
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: selectedColor,
+                  initialValue: selectedColor,
                   decoration: const InputDecoration(labelText: 'Color'),
                   items: _colorOptions
                       .map((c) => DropdownMenuItem(
@@ -253,7 +256,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<_IconOption>(
-                  value: selectedIcon,
+                  initialValue: selectedIcon,
                   decoration: const InputDecoration(labelText: 'Icon'),
                   items: _iconOptions
                       .map((i) => DropdownMenuItem(
@@ -298,6 +301,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
         SnackBar(content: Text(message)),
       );
     }
+
     if (title.isEmpty) {
       showError('Name required');
       return;
@@ -311,9 +315,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       showError('Name already exists');
       return;
     }
-    final unit = selectedType == CategoryValueType.boolean
-        ? 'count'
-        : unitText;
+    final unit = selectedType == CategoryValueType.boolean ? 'count' : unitText;
     if (selectedType == CategoryValueType.numeric && unit.isEmpty) return;
     if (selectedType == CategoryValueType.scale &&
         (scaleMinController.text.trim().isEmpty ||

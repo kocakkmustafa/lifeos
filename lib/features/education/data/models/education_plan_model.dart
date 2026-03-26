@@ -1,22 +1,28 @@
 import 'package:uuid/uuid.dart';
-import '../../domain/entities/education_plan.dart';
+import 'package:lifeos/features/education/domain/entities/education_plan.dart';
 
 const _uuid = Uuid();
 
 String _itemStatusStr(PlanItemStatus s) => s.name;
 PlanItemStatus _itemStatusFrom(String? v) {
   switch (v) {
-    case 'done': return PlanItemStatus.done;
-    case 'skipped': return PlanItemStatus.skipped;
-    default: return PlanItemStatus.planned;
+    case 'done':
+      return PlanItemStatus.done;
+    case 'skipped':
+      return PlanItemStatus.skipped;
+    default:
+      return PlanItemStatus.planned;
   }
 }
 
 PlanFocusMode _focusModeFrom(String? v) {
   switch (v) {
-    case 'deadlineFirst': return PlanFocusMode.deadlineFirst;
-    case 'goalFirst': return PlanFocusMode.goalFirst;
-    default: return PlanFocusMode.balanced;
+    case 'deadlineFirst':
+      return PlanFocusMode.deadlineFirst;
+    case 'goalFirst':
+      return PlanFocusMode.goalFirst;
+    default:
+      return PlanFocusMode.balanced;
   }
 }
 
@@ -40,36 +46,40 @@ PlanItem planItemFromJson(Map<String, dynamic> json) {
 }
 
 Map<String, dynamic> planItemToJson(PlanItem i) => {
-  'id': i.id,
-  'trackerId': i.trackerId,
-  'taskId': i.taskId,
-  'title': i.title,
-  'plannedMinutes': i.plannedMinutes,
-  'timeBlockStart': i.timeBlockStart?.toIso8601String(),
-  'timeBlockEnd': i.timeBlockEnd?.toIso8601String(),
-  'status': _itemStatusStr(i.status),
-};
+      'id': i.id,
+      'trackerId': i.trackerId,
+      'taskId': i.taskId,
+      'title': i.title,
+      'plannedMinutes': i.plannedMinutes,
+      'timeBlockStart': i.timeBlockStart?.toIso8601String(),
+      'timeBlockEnd': i.timeBlockEnd?.toIso8601String(),
+      'status': _itemStatusStr(i.status),
+    };
 
 EducationPlan planFromJson(Map<String, dynamic> json) {
   final items = (json['items'] as List<dynamic>?)
-      ?.map((e) => planItemFromJson(Map<String, dynamic>.from(e as Map)))
-      .toList() ?? [];
+          ?.map((e) => planItemFromJson(Map<String, dynamic>.from(e as Map)))
+          .toList() ??
+      [];
   return EducationPlan(
     id: json['id'] as String,
     date: DateTime.parse(json['date'] as String),
     items: items,
-    focusMode: json['focusMode'] != null ? _focusModeFrom(json['focusMode'] as String?) : null,
+    focusMode: json['focusMode'] != null
+        ? _focusModeFrom(json['focusMode'] as String?)
+        : null,
     timeBudgetMinutes: json['timeBudgetMinutes'] as int?,
   );
 }
 
 Map<String, dynamic> planToJson(EducationPlan p) => {
-  'id': p.id,
-  'date': '${p.date.year}-${p.date.month.toString().padLeft(2, '0')}-${p.date.day.toString().padLeft(2, '0')}',
-  'items': p.items.map(planItemToJson).toList(),
-  if (p.focusMode != null) 'focusMode': _focusModeStr(p.focusMode!),
-  if (p.timeBudgetMinutes != null) 'timeBudgetMinutes': p.timeBudgetMinutes,
-};
+      'id': p.id,
+      'date':
+          '${p.date.year}-${p.date.month.toString().padLeft(2, '0')}-${p.date.day.toString().padLeft(2, '0')}',
+      'items': p.items.map(planItemToJson).toList(),
+      if (p.focusMode != null) 'focusMode': _focusModeStr(p.focusMode!),
+      if (p.timeBudgetMinutes != null) 'timeBudgetMinutes': p.timeBudgetMinutes,
+    };
 
 EducationPlan createPlan({
   String? id,

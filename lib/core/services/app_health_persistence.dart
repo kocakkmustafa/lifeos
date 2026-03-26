@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../storage/app_health_log_persistence_provider.dart';
-import 'app_health_logger.dart';
+import 'package:lifeos/core/storage/app_health_log_persistence_provider.dart';
+import 'package:lifeos/core/services/app_health_logger.dart';
 
 class AppHealthLoggerWithPersistence extends AppHealthLogger {
   AppHealthLoggerWithPersistence({

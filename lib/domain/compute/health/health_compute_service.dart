@@ -76,7 +76,7 @@ class HealthComputeService {
   }
 
   /// Calculates a daily adherence score (0-100) based on health logs vs targets.
-  /// 
+  ///
   /// Weights:
   /// - Calories (35%): proximity to target
   /// - Hydration (15%): ml / target ml
@@ -97,18 +97,20 @@ class HealthComputeService {
         caloriesScore = 0.0;
       } else {
         // Evaluate distance from target. Assume +/- 20% is acceptable dropoff.
-        double diffRatio = (caloriesConsumed - targetCalories).abs() / targetCalories;
+        double diffRatio =
+            (caloriesConsumed - targetCalories).abs() / targetCalories;
         // 0 diff -> 1.0 score. 50% diff -> 0.0 score.
         caloriesScore = (1.0 - (diffRatio * 2)).clamp(0.0, 1.0);
       }
     } else {
       // If no caloric target, give full credit for this component if any food is logged, or assume neutral.
-      caloriesScore = 1.0; 
+      caloriesScore = 1.0;
     }
 
     double hydrationScore = 0.0;
     if (targetWaterMl != null && targetWaterMl > 0) {
-      hydrationScore = ((waterMlConsumed ?? 0.0) / targetWaterMl).clamp(0.0, 1.0);
+      hydrationScore =
+          ((waterMlConsumed ?? 0.0) / targetWaterMl).clamp(0.0, 1.0);
     } else {
       hydrationScore = 1.0;
     }
@@ -124,9 +126,9 @@ class HealthComputeService {
 
     // Apply weights
     return (caloriesScore * 35.0) +
-           (hydrationScore * 15.0) +
-           (sleepScore * 25.0) +
-           (workoutScore * 25.0);
+        (hydrationScore * 15.0) +
+        (sleepScore * 25.0) +
+        (workoutScore * 25.0);
   }
 
   /// Calculate current health streak length given a chronologically sorted list of recent daily scores

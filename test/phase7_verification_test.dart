@@ -2,12 +2,16 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/core/models/health_models.dart';
+import 'package:lifeos/domain/models/health/workout_session.dart';
+import 'package:lifeos/domain/models/health/recovery_log.dart';
+import 'package:lifeos/domain/models/health/routine_type.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
-class MockPathProviderPlatform extends Fake with MockPlatformInterfaceMixin implements PathProviderPlatform {
+class MockPathProviderPlatform extends Fake
+    with MockPlatformInterfaceMixin
+    implements PathProviderPlatform {
   @override
   Future<String?> getApplicationSupportPath() async {
     return Directory.systemTemp.createTempSync().path;
@@ -56,9 +60,9 @@ void main() {
         'warningLevel': 5,
       };
       await HiveService.addSupplement(supplement);
-      
+
       await HiveService.updateSupplementStock('Creatine', -1);
-      
+
       final items = HiveService.readSupplementInventory();
       final creatine = items.firstWhere((i) => i['name'] == 'Creatine');
       expect(creatine['currentServings'], 29);

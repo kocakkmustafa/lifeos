@@ -1,8 +1,8 @@
+// ignore_for_file: non_constant_identifier_names
 import 'dart:math';
-import '../models/health_score_models.dart';
+import 'package:lifeos/features/health/models/health_score_models.dart';
 
 class HealthScoreEngine {
-  
   /// Main entry point to compute the daily health score.
   HealthScoreResult computeDailyScore({
     required HealthInputsDaily inputs,
@@ -17,8 +17,7 @@ class HealthScoreEngine {
 
     // 2. Compute Overall Score (Weighted)
     // Weights: CRF 30%, Sleep 20%, Nutrition 20%, HRV 20%, Stress 10%
-    double rawOverall = 
-        (fitnessResult.score0to100 * 0.30) +
+    double rawOverall = (fitnessResult.score0to100 * 0.30) +
         (sleepResult.score0to100 * 0.20) +
         (nutritionResult.score0to100 * 0.20) +
         (recoveryResult.score0to100 * 0.20) +
@@ -32,7 +31,9 @@ class HealthScoreEngine {
     if (recoveryResult.confidence0to1 < 0.5) confidence -= 0.15;
     if (nutritionResult.confidence0to1 < 0.5) confidence -= 0.15;
     if (stressResult.confidence0to1 < 0.5) confidence -= 0.10;
-    if (inputs.steps == 0 && inputs.activeMinutesModerate == 0) confidence -= 0.15; // Basic activity check
+    if (inputs.steps == 0 && inputs.activeMinutesModerate == 0) {
+      confidence -= 0.15; // Basic activity check
+    }
     confidence = _clamp(confidence, 0, 1.0);
 
     return HealthScoreResult(
@@ -63,24 +64,38 @@ class HealthScoreEngine {
     // Moderate-equivalent = activeModerate + 2 * activeVigorous
     // We assume 'steps' implies some activity if activeMinutes is missing, but preferable to use minutes.
     // For single day input, we project to weekly (simple heuristic for daily score).
-    
-    final dailyModerateEq = inputs.activeMinutesModerate + (2 * inputs.activeMinutesVigorous);
-    final weeklyProj = dailyModerateEq * 7; 
+
+    final dailyModerateEq =
+        inputs.activeMinutesModerate + (2 * inputs.activeMinutesVigorous);
+    final weeklyProj = dailyModerateEq * 7;
 
     int paR = 0;
-    if (weeklyProj < 30) paR = 0;
-    else if (weeklyProj < 60) paR = 1;
-    else if (weeklyProj < 90) paR = 2;
-    else if (weeklyProj < 150) paR = 3;
-    else if (weeklyProj < 300) paR = 4; // WHO minimum
-    else if (weeklyProj < 450) paR = 5;
-    else if (weeklyProj < 600) paR = 6;
-    else paR = 7;
+    if (weeklyProj < 30) {
+      paR = 0;
+    } else if (weeklyProj < 60) {
+      paR = 1;
+    } else if (weeklyProj < 90) {
+      paR = 2;
+    } else if (weeklyProj < 150) {
+      paR = 3;
+    } else if (weeklyProj < 300) {
+      paR = 4; // WHO minimum
+    } else if (weeklyProj < 450) {
+      paR = 5;
+    } else if (weeklyProj < 600) {
+      paR = 6;
+    } else {
+      paR = 7;
+    }
 
     // B. Jackson et al. 1990 Non-Exercise Equation
     // VO2 = 57.402 + 1.396*PA_R - 0.372*age - 0.683*BMI + 8.596*sex
     final bmi = inputs.bmi;
-    final vo2Est = 57.402 + (1.396 * paR) - (0.372 * inputs.ageYears) - (0.683 * bmi) + (8.596 * inputs.sexAtBirth);
+    final vo2Est = 57.402 +
+        (1.396 * paR) -
+        (0.372 * inputs.ageYears) -
+        (0.683 * bmi) +
+        (8.596 * inputs.sexAtBirth);
 
     // C. Normalize VO2max to 0-100 Score
     // Simplified age/sex norms (Expand to full table later)
@@ -88,9 +103,9 @@ class HealthScoreEngine {
     // We'll use a rough linear map: <20 -> 0, >60 -> 100 adjusted by age slightly?
     // For Version 1, we use widely accepted "Fitness" bands.
     // >50 is 'Superior', <30 is 'Very Poor' for young adults.
-    
+
     // Simple approach: Map 20(Poor)-55(Elite) range to 0-100.
-    // Ideally this should be age adjusted. 
+    // Ideally this should be age adjusted.
     double fitnessNorm = (vo2Est - 20) / (55 - 20) * 100;
     fitnessNorm = _clamp(fitnessNorm, 10, 95); // Baseline 10 points
 
@@ -107,10 +122,15 @@ class HealthScoreEngine {
       reasons: [
         'Physical Activity Rating (PA-R): $paR/7',
         'Weekly Activity Projection: $weeklyProj mod-min',
-        inputs.strengthTrainingDone ? 'Strength training detected (+3)' : 'No strength training recorded',
+        inputs.strengthTrainingDone
+            ? 'Strength training detected (+3)'
+            : 'No strength training recorded',
       ],
       nextActions: [
-        if (weeklyProj < 150) 'Aim for 150+ moderate minutes/week' else 'Maintain activity levels',
+        if (weeklyProj < 150)
+          'Aim for 150+ moderate minutes/week'
+        else
+          'Maintain activity levels',
         if (!inputs.strengthTrainingDone) 'Add 2 days of strength training',
       ],
       confidence0to1: 0.9, // Model based, fairly stable
@@ -118,15 +138,16 @@ class HealthScoreEngine {
   }
 
   /// 4.2 HRV Recovery Subscore
-  ScoreBreakdownItem _computeRecoveryScore(HealthInputsDaily inputs, Baselines30d baselines) {
+  ScoreBreakdownItem _computeRecoveryScore(
+      HealthInputsDaily inputs, Baselines30d baselines) {
     double rmssd = inputs.rmssdProvided ?? 0.0;
     bool hasData = rmssd > 0;
-    
+
     // If list provided, compute rMSSD
     if (inputs.rrIntervalsMs != null && inputs.rrIntervalsMs!.length > 1) {
       double sumSqDiff = 0;
       for (int i = 0; i < inputs.rrIntervalsMs!.length - 1; i++) {
-        final diff = inputs.rrIntervalsMs![i+1] - inputs.rrIntervalsMs![i];
+        final diff = inputs.rrIntervalsMs![i + 1] - inputs.rrIntervalsMs![i];
         sumSqDiff += diff * diff;
       }
       rmssd = sqrt(sumSqDiff / (inputs.rrIntervalsMs!.length - 1));
@@ -144,9 +165,10 @@ class HealthScoreEngine {
       );
     }
 
-    final baseline = baselines.rmssdBaseline ?? rmssd; // Fallback to current if no baseline
+    final baseline =
+        baselines.rmssdBaseline ?? rmssd; // Fallback to current if no baseline
     final ratio = rmssd / baseline;
-    
+
     double score;
     // Map ratio to score
     if (ratio <= 0.7) {
@@ -176,22 +198,29 @@ class HealthScoreEngine {
     return ScoreBreakdownItem(
       domain: 'Recovery',
       score0to100: finalScore,
-      summary: '${rmssd.toStringAsFixed(0)}ms rMSSD (${(ratio * 100).toStringAsFixed(0)}% of baseline)',
+      summary:
+          '${rmssd.toStringAsFixed(0)}ms rMSSD (${(ratio * 100).toStringAsFixed(0)}% of baseline)',
       reasons: [
         'Daily rMSSD: ${rmssd.toStringAsFixed(1)}ms',
         '30-day Baseline: ${baseline.toStringAsFixed(1)}ms',
-         if (inputs.restingHeartRate != null && baselines.rhrBaseline != null && inputs.restingHeartRate! > baselines.rhrBaseline!)
+        if (inputs.restingHeartRate != null &&
+            baselines.rhrBaseline != null &&
+            inputs.restingHeartRate! > baselines.rhrBaseline!)
           'Resting HR elevated (+${inputs.restingHeartRate! - baselines.rhrBaseline!} bpm)',
       ],
       nextActions: [
-        if (ratio < 0.85) 'Prioritize sleep and low stress today' else 'Recovery looks good, ready to train',
+        if (ratio < 0.85)
+          'Prioritize sleep and low stress today'
+        else
+          'Recovery looks good, ready to train',
       ],
       confidence0to1: baselines.rmssdBaseline != null ? 1.0 : 0.6,
     );
   }
 
   /// 4.3 Sleep Subscore
-  ScoreBreakdownItem _computeSleepScore(HealthInputsDaily inputs, Baselines30d baselines) {
+  ScoreBreakdownItem _computeSleepScore(
+      HealthInputsDaily inputs, Baselines30d baselines) {
     if (inputs.totalSleepMinutes == 0) {
       return ScoreBreakdownItem(
         domain: 'Sleep',
@@ -206,14 +235,14 @@ class HealthScoreEngine {
     // A. Duration Score (center around 8h = 480m)
     final hours = inputs.totalSleepMinutes / 60.0;
     double durationScore = 0;
-    
+
     if (hours < 5) {
       durationScore = 10;
     } else if (hours < 7) {
       // 5h->10, 7h->80. Range 2h, score +70. Slope = 35.
       durationScore = 10 + ((hours - 5) * 35);
     } else if (hours <= 9) {
-      // 7h->80, 8h->100, 9h->80? 
+      // 7h->80, 8h->100, 9h->80?
       // Prompt says: 7-9h -> 80-100 linear peaking at 8h
       // Let's simplified peak at 8.
       if (hours <= 8) {
@@ -232,32 +261,41 @@ class HealthScoreEngine {
     if (inputs.timeInBedMinutes > 0) {
       efficiency = inputs.totalSleepMinutes / inputs.timeInBedMinutes;
     }
-    
+
     double effScore = 0;
     // <70% -> 10
     // 70-85 -> 10-80
     // 85-95 -> 80-100
     // >95 -> 95-100
-    
-    if (efficiency < 0.70) effScore = 10;
-    else if (efficiency < 0.85) effScore = 10 + ((efficiency - 0.70) / 0.15 * 70);
-    else if (efficiency < 0.95) effScore = 80 + ((efficiency - 0.85) / 0.10 * 20);
-    else effScore = 95 + ((efficiency - 0.95) / 0.05 * 5);
-    
+
+    if (efficiency < 0.70) {
+      effScore = 10;
+    } else if (efficiency < 0.85) {
+      effScore = 10 + ((efficiency - 0.70) / 0.15 * 70);
+    } else if (efficiency < 0.95) {
+      effScore = 80 + ((efficiency - 0.85) / 0.10 * 20);
+    } else {
+      effScore = 95 + ((efficiency - 0.95) / 0.05 * 5);
+    }
+
     effScore = _clamp(effScore, 0, 100);
 
     final finalScore = (0.6 * durationScore) + (0.4 * effScore);
-    
+
     return ScoreBreakdownItem(
       domain: 'Sleep',
       score0to100: finalScore,
-      summary: '${hours.toStringAsFixed(1)}h Sleep • ${(efficiency * 100).toStringAsFixed(0)}% Eff.',
+      summary:
+          '${hours.toStringAsFixed(1)}h Sleep • ${(efficiency * 100).toStringAsFixed(0)}% Eff.',
       reasons: [
         'Duration: ${hours.toStringAsFixed(1)}h (${durationScore.toStringAsFixed(0)}/100)',
         'Efficiency: ${(efficiency * 100).toStringAsFixed(1)}% (${effScore.toStringAsFixed(0)}/100)',
       ],
       nextActions: [
-        if (hours < 7) 'Try to get to bed earlier' else 'Maintain decent sleep schedule',
+        if (hours < 7)
+          'Try to get to bed earlier'
+        else
+          'Maintain decent sleep schedule',
         if (efficiency < 0.85) 'Limit screen time and caffeine before bed',
       ],
       confidence0to1: 1.0,
@@ -272,7 +310,8 @@ class HealthScoreEngine {
     if (inputs.pss10Total != null) {
       pssTotal = inputs.pss10Total!.toDouble();
       hasData = true;
-    } else if (inputs.pss10Responses != null && inputs.pss10Responses!.length == 10) {
+    } else if (inputs.pss10Responses != null &&
+        inputs.pss10Responses!.length == 10) {
       // Reverse score Logic: items 4, 5, 7, 8 (Indices 3, 4, 6, 7) are 0=4, 1=3...
       // Indices: 0,1,2, 3(R), 4(R), 5, 6(R), 7(R), 8, 9
       for (int i = 0; i < 10; i++) {
@@ -287,7 +326,7 @@ class HealthScoreEngine {
     }
 
     if (!hasData) {
-       return ScoreBreakdownItem(
+      return ScoreBreakdownItem(
         domain: 'Stress',
         score0to100: 50.0,
         summary: 'No Stress Data',
@@ -323,7 +362,7 @@ class HealthScoreEngine {
   /// 4.5 Nutrition Subscore
   ScoreBreakdownItem _computeNutritionScore(HealthInputsDaily inputs) {
     if (inputs.caloriesConsumed == null || inputs.caloriesTarget == null) {
-       return ScoreBreakdownItem(
+      return ScoreBreakdownItem(
         domain: 'Nutrition',
         score0to100: 50.0,
         summary: 'Missing targets/logs',
@@ -334,7 +373,8 @@ class HealthScoreEngine {
     }
 
     // A. Calorie Adherence
-    double cErr = (inputs.caloriesConsumed! - inputs.caloriesTarget!).abs() / inputs.caloriesTarget!;
+    double cErr = (inputs.caloriesConsumed! - inputs.caloriesTarget!).abs() /
+        inputs.caloriesTarget!;
     double cScore = 100 * (1.0 - cErr);
     cScore = _clamp(cScore, 0, 100);
 
@@ -354,7 +394,9 @@ class HealthScoreEngine {
     addMacro(inputs.carbConsumedG, inputs.carbTargetG);
     addMacro(inputs.fatConsumedG, inputs.fatTargetG);
 
-    double macroScore = mCount > 0 ? (mScoreSum / mCount) : cScore; // Fallback to cScore if no macros
+    double macroScore = mCount > 0
+        ? (mScoreSum / mCount)
+        : cScore; // Fallback to cScore if no macros
 
     // Weighted Combine: 55% Calories, 45% Macros
     double finalScore = (0.55 * cScore) + (0.45 * macroScore);
@@ -366,7 +408,8 @@ class HealthScoreEngine {
       summary: '${cScore.toInt()}% Calorie Adherence',
       reasons: [
         'Calories: ${inputs.caloriesConsumed} / ${inputs.caloriesTarget}',
-        if (mCount > 0) 'Macro Adherence: ${macroScore.toInt()}% (Avg of P/C/F)',
+        if (mCount > 0)
+          'Macro Adherence: ${macroScore.toInt()}% (Avg of P/C/F)',
       ],
       nextActions: [
         if (cScore < 80) 'Focus on hitting calorie goal (+/- 100kcal)',

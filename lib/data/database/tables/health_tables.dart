@@ -1,29 +1,37 @@
 import 'package:drift/drift.dart';
-import 'core_tables.dart';
+import 'package:lifeos/data/database/tables/core_tables.dart';
 
-@DataClassName('HealthProfile')
+@DataClassName('HealthProfileData')
 class HealthProfiles extends Table {
   TextColumn get userId => text().references(UserProfiles, #id)();
   RealColumn get bmr => real()();
   RealColumn get tdee => real()();
   TextColumn get goalType => text()(); // cut / bulk / maintain / recomposition
 
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
   @override
   Set<Column> get primaryKey => {userId};
 }
 
-@DataClassName('WorkoutProgram')
+@DataClassName('WorkoutProgramData')
 class WorkoutPrograms extends Table {
   TextColumn get id => text()();
   TextColumn get userId => text().references(UserProfiles, #id)();
   TextColumn get splitType => text()();
   IntColumn get weeklyFrequency => integer()();
 
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
-@DataClassName('WorkoutExercise')
+@DataClassName('WorkoutExerciseData')
 class WorkoutExercises extends Table {
   TextColumn get id => text()();
   TextColumn get programId => text().references(WorkoutPrograms, #id)();
@@ -33,11 +41,15 @@ class WorkoutExercises extends Table {
   IntColumn get sets => integer()();
   TextColumn get reps => text()(); // e.g., '10-12', '8-10'
 
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
-@DataClassName('DietTarget')
+@DataClassName('DietTargetData')
 class DietTargets extends Table {
   TextColumn get id => text()();
   IntColumn get calories => integer()();
@@ -45,42 +57,59 @@ class DietTargets extends Table {
   IntColumn get carbsG => integer()();
   IntColumn get fatsG => integer()();
 
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
-@DataClassName('HydrationTarget')
+@DataClassName('HydrationTargetData')
 class HydrationTargets extends Table {
   TextColumn get id => text()();
   IntColumn get dailyMl => integer()();
 
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
-@DataClassName('SleepTarget')
+@DataClassName('SleepTargetData')
 class SleepTargets extends Table {
   TextColumn get id => text()();
   RealColumn get targetHours => real()();
 
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
-@DataClassName('Supplement')
+@DataClassName('SupplementData')
 class SupplementLists extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   TextColumn get dosage => text()();
   TextColumn get frequency => text()();
 
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
-@DataClassName('HealthDailyLog')
+@DataClassName('HealthDailyLogData')
 class HealthDailyLogs extends Table {
-  TextColumn get date => text()(); // YYYY-MM-DD
+  TextColumn get id => text()();
+  TextColumn get date => text().unique()(); // YYYY-MM-DD
   IntColumn get caloriesConsumed => integer()();
   IntColumn get protein => integer()();
   IntColumn get carbs => integer()();
@@ -91,6 +120,10 @@ class HealthDailyLogs extends Table {
   IntColumn get cardioMinutes => integer()();
   BoolColumn get stretchCompleted => boolean()();
 
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
   @override
-  Set<Column> get primaryKey => {date};
+  Set<Column> get primaryKey => {id};
 }

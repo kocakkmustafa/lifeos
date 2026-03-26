@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
-import '../models/lifecenter_models.dart';
+import 'package:lifeos/features/lifecenter/data/models/lifecenter_models.dart';
 
 /// Offline-first repository for LifeCenter entries and alignment snapshots.
 class LifeCenterRepository {
@@ -23,15 +23,15 @@ class LifeCenterRepository {
       (_entriesBox?.isOpen ?? false) && (_snapshotsBox?.isOpen ?? false);
 
   Box<Map> get _entries => _entriesBox ?? Hive.box<Map>(entriesBoxName);
-  Box<Map> get _snapshots =>
-      _snapshotsBox ?? Hive.box<Map>(snapshotsBoxName);
+  Box<Map> get _snapshots => _snapshotsBox ?? Hive.box<Map>(snapshotsBoxName);
 
   // ── ENTRIES ────────────────────────────────────────────────────
 
   Future<LifeCenterEntry> addEntry(LifeCenterEntry entry) async {
     await ensureBoxOpen();
     await _entries.put(entry.id, entry.toJson());
-    debugPrint('LifeCenterRepo: Added entry "${entry.text.substring(0, entry.text.length.clamp(0, 30))}..."');
+    debugPrint(
+        'LifeCenterRepo: Added entry "${entry.text.substring(0, entry.text.length.clamp(0, 30))}..."');
     return entry;
   }
 

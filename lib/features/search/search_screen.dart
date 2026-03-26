@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/domain/category_models.dart';
-import '../../core/storage/hive_service.dart';
-import '../common/state_view.dart';
-import 'presentation/search_providers.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/common/state_view.dart';
+import 'package:lifeos/features/search/presentation/search_providers.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -116,7 +116,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           if (results.total > results.items.length)
             Text(
               'Showing latest ${results.items.length} (refine to see more)',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           const SizedBox(height: 8),
           ListView.builder(
@@ -151,7 +152,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           if (results.total > results.items.length)
             Text(
               'Showing latest ${results.items.length} (refine to see more)',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           const SizedBox(height: 8),
           ListView.builder(
@@ -202,19 +204,32 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       spacing: 8,
       runSpacing: 8,
       children: [
-        _chip('All', filters.preset == SearchDatePreset.all,
-            () => ref.read(searchFiltersProvider.notifier).setPreset(SearchDatePreset.all)),
-        _chip('7d', filters.preset == SearchDatePreset.last7,
-            () => ref.read(searchFiltersProvider.notifier).setPreset(SearchDatePreset.last7)),
-        _chip('30d', filters.preset == SearchDatePreset.last30,
-            () => ref.read(searchFiltersProvider.notifier).setPreset(SearchDatePreset.last30)),
+        _chip(
+            'All',
+            filters.preset == SearchDatePreset.all,
+            () => ref
+                .read(searchFiltersProvider.notifier)
+                .setPreset(SearchDatePreset.all)),
+        _chip(
+            '7d',
+            filters.preset == SearchDatePreset.last7,
+            () => ref
+                .read(searchFiltersProvider.notifier)
+                .setPreset(SearchDatePreset.last7)),
+        _chip(
+            '30d',
+            filters.preset == SearchDatePreset.last30,
+            () => ref
+                .read(searchFiltersProvider.notifier)
+                .setPreset(SearchDatePreset.last30)),
         _chip('Custom', filters.preset == SearchDatePreset.custom, () async {
           final picked = await showDateRangePicker(
             context: context,
             firstDate: DateTime.now().subtract(const Duration(days: 365 * 5)),
             lastDate: DateTime.now(),
             initialDateRange: DateTimeRange(
-              start: filters.customStart ?? DateTime.now().subtract(const Duration(days: 6)),
+              start: filters.customStart ??
+                  DateTime.now().subtract(const Duration(days: 6)),
               end: filters.customEnd ?? DateTime.now(),
             ),
           );
@@ -227,7 +242,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         FilterChip(
           label: const Text('Include archived'),
           selected: filters.includeArchived,
-          onSelected: (v) => ref.read(searchFiltersProvider.notifier).setIncludeArchived(v),
+          onSelected: (v) =>
+              ref.read(searchFiltersProvider.notifier).setIncludeArchived(v),
         ),
       ],
     );
@@ -238,7 +254,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final filters = ref.watch(searchFiltersProvider);
     final categories = data?.categories ?? [];
     return DropdownButtonFormField<String?>(
-      value: filters.categoryId,
+      initialValue: filters.categoryId,
       decoration: const InputDecoration(labelText: 'Category'),
       items: [
         const DropdownMenuItem(value: null, child: Text('All categories')),
@@ -259,7 +275,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       child: ListTile(
         title: Text('${hit.categoryTitle} • $dateKey'),
         subtitle: Text(
-          '${valueText}${hit.entry.note?.trim().isEmpty ?? true ? '' : ' • ${hit.entry.note}'}',
+          '$valueText${hit.entry.note?.trim().isEmpty ?? true ? '' : ' • ${hit.entry.note}'}',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
@@ -274,7 +290,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       child: ListTile(
         title: Text(tracker.title),
         subtitle: Text(tracker.isArchived ? 'Archived' : 'Active'),
-        trailing: tracker.pinnedRank != null ? const Icon(Icons.push_pin) : null,
+        trailing:
+            tracker.pinnedRank != null ? const Icon(Icons.push_pin) : null,
         onTap: () => context.push('/trackers/${tracker.id}'),
       ),
     );

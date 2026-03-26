@@ -41,7 +41,7 @@ class PreventiveReminder {
     this.ageRationale = '',
     this.disclaimer =
         'General health awareness reminder. Consult your healthcare '
-        'provider for personalized screening recommendations.',
+            'provider for personalized screening recommendations.',
   });
 
   Map<String, dynamic> toJson() => {
@@ -149,8 +149,7 @@ class PreventiveScreeningService {
       type: ScreeningType.bloodPressureCheck,
       title: 'Blood Pressure Check',
       interval: const Duration(days: 180),
-      lastCompleted:
-          completedScreenings[ScreeningType.bloodPressureCheck],
+      lastCompleted: completedScreenings[ScreeningType.bloodPressureCheck],
       now: now,
       rationale: 'Regular BP monitoring recommended for all adults.',
     ));
@@ -173,10 +172,10 @@ class PreventiveScreeningService {
         type: ScreeningType.diabetesScreening,
         title: 'Diabetes Screening (HbA1c/Fasting Glucose)',
         interval: const Duration(days: 1095),
-        lastCompleted:
-            completedScreenings[ScreeningType.diabetesScreening],
+        lastCompleted: completedScreenings[ScreeningType.diabetesScreening],
         now: now,
-        rationale: 'Diabetes screening recommended every 3 years for adults 35+.',
+        rationale:
+            'Diabetes screening recommended every 3 years for adults 35+.',
       ));
     }
 
@@ -186,8 +185,7 @@ class PreventiveScreeningService {
         type: ScreeningType.colonScreening,
         title: 'Colorectal Cancer Screening',
         interval: const Duration(days: 3650), // every 10 years
-        lastCompleted:
-            completedScreenings[ScreeningType.colonScreening],
+        lastCompleted: completedScreenings[ScreeningType.colonScreening],
         now: now,
         rationale: 'Colorectal screening recommended starting at age 45.',
       ));

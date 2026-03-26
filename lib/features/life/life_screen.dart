@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'life_dashboard_screen.dart';
+import 'package:lifeos/features/life/life_dashboard_screen.dart';
 
 class LifeScreen extends ConsumerWidget {
   const LifeScreen({super.key});

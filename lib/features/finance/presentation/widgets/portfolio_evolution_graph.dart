@@ -122,8 +122,9 @@ class PortfolioEvolutionGraph extends ConsumerWidget {
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,
-                  getDrawingHorizontalLine: (value) =>
-                      FlLine(color: Colors.white.withValues(alpha: 0.04), strokeWidth: 1),
+                  getDrawingHorizontalLine: (value) => FlLine(
+                      color: Colors.white.withValues(alpha: 0.04),
+                      strokeWidth: 1),
                 ),
                 titlesData: const FlTitlesData(show: false),
                 borderData: FlBorderData(show: false),
@@ -177,9 +178,8 @@ class PortfolioEvolutionGraph extends ConsumerWidget {
   }
 
   List<FlSpot> _sliceData(List<double> data, int maxLen) {
-    final sliced = data.length > maxLen
-        ? data.sublist(data.length - maxLen)
-        : data;
+    final sliced =
+        data.length > maxLen ? data.sublist(data.length - maxLen) : data;
     return sliced
         .asMap()
         .entries

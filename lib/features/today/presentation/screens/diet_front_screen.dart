@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/daily_entry.dart';
-import '../../data/models/plan_models.dart';
-import '../../domain/providers/health_entry_providers.dart';
-import '../../domain/providers/plan_providers.dart';
-import '../widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/app/di/exports/today_models.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 
 class DietFrontScreen extends ConsumerStatefulWidget {
   const DietFrontScreen({super.key});
@@ -27,27 +26,7 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
   @override
   Widget build(BuildContext context) {
     final date = ref.watch(todayDateProvider);
-    final plan = ref.watch(dietPlanProvider);
-    final entries = ref.watch(healthEntriesProvider(date));
-
-    // Which items have been eaten?
-    final eatenIds = entries
-        .where((e) => e.trackerType == TrackerTypes.dietKcal)
-        .map((e) => e.meta?['itemId'] as String?)
-        .whereType<String>()
-        .toSet();
-
-    // Total consumed
-    final consumed = entries
-        .where((e) =>
-            e.trackerType == TrackerTypes.dietKcal &&
-            e.source != EntrySources.aiEstimated)
-        .fold(0.0, (sum, e) => sum + e.value)
-        .toInt();
-
-    final progress = plan.targetKcal > 0
-        ? (consumed / plan.targetKcal).clamp(0.0, 1.5)
-        : 0.0;
+    final vm = ref.watch(dietFrontVMProvider(date));
 
     return GlassScreenScaffold(
       title: 'Diet',
@@ -62,21 +41,21 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('$consumed / ${plan.targetKcal} kcal',
+                    Text('${vm.consumedKcal} / ${vm.targetKcal} kcal',
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
                             fontWeight: FontWeight.bold)),
-                    Text('${(progress * 100).toInt()}%',
+                    Text('${(vm.progress * 100).toInt()}%',
                         style: const TextStyle(
                             color: Colors.greenAccent, fontSize: 14)),
                   ],
                 ),
                 const SizedBox(height: 12),
-                _progressBar(progress),
+                _progressBar(vm.progress),
                 const SizedBox(height: 8),
                 Text(
-                  '${plan.targetKcal - consumed} kcal remaining',
+                  '${vm.remainingKcal} kcal remaining',
                   style: const TextStyle(color: Colors.white38, fontSize: 12),
                 ),
               ],
@@ -85,14 +64,9 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
           const SizedBox(height: 16),
 
           // Meals grouped
-          ...plan.mealOrder.map((mealName) {
-            final items =
-                plan.items.where((i) => i.mealName == mealName).toList();
-            if (items.isEmpty) return const SizedBox.shrink();
+          ...vm.mealGroups.map((group) {
             return _MealGroup(
-              mealName: mealName,
-              items: items,
-              eatenIds: eatenIds,
+              mealGroup: group,
               date: date,
             );
           }),
@@ -218,20 +192,16 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
 }
 
 class _MealGroup extends ConsumerWidget {
-  final String mealName;
-  final List<DietPlanItem> items;
-  final Set<String> eatenIds;
+  final DietMealGroupVM mealGroup;
   final DateTime date;
 
   const _MealGroup({
-    required this.mealName,
-    required this.items,
-    required this.eatenIds,
+    required this.mealGroup,
     required this.date,
   });
 
   IconData get _icon {
-    switch (mealName.toLowerCase()) {
+    switch (mealGroup.mealName.toLowerCase()) {
       case 'breakfast':
         return Icons.wb_sunny_outlined;
       case 'lunch':
@@ -247,10 +217,6 @@ class _MealGroup extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final totalKcal = items.fold(0, (s, i) => s + i.kcal);
-    final eatenKcal =
-        items.where((i) => eatenIds.contains(i.id)).fold(0, (s, i) => s + i.kcal);
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: GlassSection(
@@ -261,27 +227,27 @@ class _MealGroup extends ConsumerWidget {
               children: [
                 Icon(_icon, color: Colors.greenAccent, size: 20),
                 const SizedBox(width: 8),
-                Text(mealName,
+                Text(mealGroup.mealName,
                     style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                         fontSize: 15)),
                 const Spacer(),
-                Text('$eatenKcal / $totalKcal kcal',
+                Text('${mealGroup.eatenKcal} / ${mealGroup.totalKcal} kcal',
                     style:
                         const TextStyle(color: Colors.white38, fontSize: 12)),
               ],
             ),
             const SizedBox(height: 10),
-            ...items.map((item) {
-              final isEaten = eatenIds.contains(item.id);
+            ...mealGroup.items.map((item) {
+              final isEaten = item.isEaten;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: GestureDetector(
-                  onTap: () => _toggleItem(ref, item, isEaten),
+                  onTap: () => _toggleItem(ref, item),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
                       color: isEaten
                           ? Colors.greenAccent.withValues(alpha: 0.08)
@@ -299,20 +265,16 @@ class _MealGroup extends ConsumerWidget {
                           isEaten
                               ? Icons.check_box
                               : Icons.check_box_outline_blank,
-                          color: isEaten
-                              ? Colors.greenAccent
-                              : Colors.white38,
+                          color: isEaten ? Colors.greenAccent : Colors.white38,
                           size: 20,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(item.foodName,
                               style: TextStyle(
-                                color:
-                                    isEaten ? Colors.white54 : Colors.white,
-                                decoration: isEaten
-                                    ? TextDecoration.lineThrough
-                                    : null,
+                                color: isEaten ? Colors.white54 : Colors.white,
+                                decoration:
+                                    isEaten ? TextDecoration.lineThrough : null,
                               )),
                         ),
                         Text('${item.kcal} kcal',
@@ -330,9 +292,8 @@ class _MealGroup extends ConsumerWidget {
     );
   }
 
-  Future<void> _toggleItem(
-      WidgetRef ref, DietPlanItem item, bool isEaten) async {
-    if (isEaten) {
+  Future<void> _toggleItem(WidgetRef ref, DietMealItemVM item) async {
+    if (item.isEaten) {
       // Un-eat: delete the entry
       final entries = ref.read(healthEntriesProvider(date));
       final match = entries.where((e) =>

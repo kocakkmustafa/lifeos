@@ -1,4 +1,4 @@
-import '../../data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 
 /// Weekly training volume summary.
 class WeeklyVolumeSummary {
@@ -142,7 +142,8 @@ class TrainingAnalyticsService {
   /// Check if a set is a new PR compared to history.
   static bool isNewPR(ExerciseSet set, List<PersonalRecord> currentPRs) {
     final oneRM = _estimateOneRM(set.weight, set.reps);
-    final existing = currentPRs.where((pr) => pr.exerciseName == set.exerciseName);
+    final existing =
+        currentPRs.where((pr) => pr.exerciseName == set.exerciseName);
     if (existing.isEmpty) return true;
     return oneRM > existing.first.estimatedOneRM;
   }
@@ -187,7 +188,8 @@ class TrainingAnalyticsService {
         final increase = (current - previous) / previous;
         if (increase > 0.20) {
           risk += 25;
-          signals.add('Volume spike: +${(increase * 100).toStringAsFixed(0)}% vs last week');
+          signals.add(
+              'Volume spike: +${(increase * 100).toStringAsFixed(0)}% vs last week');
           recs.add('Consider a deload week');
         }
       }
@@ -221,13 +223,19 @@ class TrainingAnalyticsService {
     }
 
     // Elevated RHR
-    if (restingHR != null && baselineRHR != null && restingHR > baselineRHR + 5) {
+    if (restingHR != null &&
+        baselineRHR != null &&
+        restingHR > baselineRHR + 5) {
       risk += 10;
       signals.add('Resting HR elevated by ${restingHR - baselineRHR} bpm');
     }
 
     risk = risk.clamp(0, 100);
-    final level = risk >= 60 ? 'High' : risk >= 30 ? 'Moderate' : 'Low';
+    final level = risk >= 60
+        ? 'High'
+        : risk >= 30
+            ? 'Moderate'
+            : 'Low';
 
     if (recs.isEmpty) recs.add('Training load looks sustainable');
 
@@ -240,7 +248,8 @@ class TrainingAnalyticsService {
   }
 
   /// Analyze movement pattern coverage over recent workouts.
-  static MovementCoverage analyzeMovementCoverage(List<WorkoutRecord> workouts) {
+  static MovementCoverage analyzeMovementCoverage(
+      List<WorkoutRecord> workouts) {
     final patterns = {for (final p in MovementPattern.values) p: 0};
 
     for (final w in workouts) {
@@ -295,7 +304,8 @@ class TrainingAnalyticsService {
     for (final w in workouts) {
       for (final s in w.sets) {
         if (!s.isWarmup) {
-          result[s.exerciseName] = (result[s.exerciseName] ?? 0) + s.reps * s.weight;
+          result[s.exerciseName] =
+              (result[s.exerciseName] ?? 0) + s.reps * s.weight;
         }
       }
     }

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/models/med_management_model.dart';
-import '../../providers/health_management_providers.dart';
-import '../widgets/shared/glass_health_card.dart';
+import 'package:lifeos/app/di/exports/health_models.dart';
+import 'package:lifeos/features/health/providers/health_management_providers.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Dashboard management screen: medications & supplements stack.
 /// Intake marking remains Today-only.
@@ -54,7 +54,8 @@ class MedsManagementScreen extends ConsumerWidget {
                     const Center(
                         child: Padding(
                       padding: EdgeInsets.all(24),
-                      child: CircularProgressIndicator(color: Colors.deepOrangeAccent),
+                      child: CircularProgressIndicator(
+                          color: Colors.deepOrangeAccent),
                     ))
                   else
                     ...state.items.map((m) => _MedTile(
@@ -133,7 +134,8 @@ class MedsManagementScreen extends ConsumerWidget {
                   style: const TextStyle(color: Colors.white),
                   items: const [
                     DropdownMenuItem(value: 'med', child: Text('Medication')),
-                    DropdownMenuItem(value: 'supplement', child: Text('Supplement')),
+                    DropdownMenuItem(
+                        value: 'supplement', child: Text('Supplement')),
                   ],
                   onChanged: (v) => setState(() => type = v ?? type),
                 ),
@@ -174,7 +176,8 @@ class MedsManagementScreen extends ConsumerWidget {
                       onChanged: (v) => setState(() => active = v ?? true),
                       activeColor: Colors.deepOrangeAccent,
                     ),
-                    const Text('Active', style: TextStyle(color: Colors.white70)),
+                    const Text('Active',
+                        style: TextStyle(color: Colors.white70)),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -190,9 +193,13 @@ class MedsManagementScreen extends ConsumerWidget {
                         final now = DateTime.now();
                         final model = MedManagementModel(
                           id: existing?.id ?? '',
-                          name: nameC.text.trim().isEmpty ? 'Unnamed' : nameC.text.trim(),
+                          name: nameC.text.trim().isEmpty
+                              ? 'Unnamed'
+                              : nameC.text.trim(),
                           type: type,
-                          dose: doseC.text.trim().isEmpty ? '—' : doseC.text.trim(),
+                          dose: doseC.text.trim().isEmpty
+                              ? '—'
+                              : doseC.text.trim(),
                           frequency: frequency,
                           notes: notesC.text.trim(),
                           isActive: active,
@@ -200,7 +207,9 @@ class MedsManagementScreen extends ConsumerWidget {
                           updatedAt: now,
                         );
                         if (existing != null) {
-                          ref.read(medsManagementProvider.notifier).update(model.copyWith(id: existing.id));
+                          ref
+                              .read(medsManagementProvider.notifier)
+                              .update(model.copyWith(id: existing.id));
                         } else {
                           ref.read(medsManagementProvider.notifier).add(model);
                         }
@@ -263,7 +272,8 @@ class _MedTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                icon: const Icon(Icons.delete_outline,
+                    color: Colors.redAccent, size: 20),
                 onPressed: onDelete,
               ),
             ],
@@ -271,7 +281,8 @@ class _MedTile extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '${med.dose} · ${med.frequency}',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
+            style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
           ),
         ],
       ),

@@ -9,7 +9,8 @@ void main() {
   });
 
   group('MonteCarloService Tests', () {
-    test('simulateRetirement deterministic assertions for massive simulation', () {
+    test('simulateRetirement deterministic assertions for massive simulation',
+        () {
       final result = service.simulateRetirement(
         initialPortfolio: 1000000,
         annualReturn: 0.07,
@@ -26,10 +27,16 @@ void main() {
       expect(result.containsKey('medianOutcome'), true);
       expect(result.containsKey('p90Outcome'), true);
 
-      expect(result['successProbability'] >= 0.0 && result['successProbability'] <= 1.0, true);
-      expect(result['earlyRuinProbability'] >= 0.0 && result['earlyRuinProbability'] <= 1.0, true);
+      expect(
+          result['successProbability'] >= 0.0 &&
+              result['successProbability'] <= 1.0,
+          true);
+      expect(
+          result['earlyRuinProbability'] >= 0.0 &&
+              result['earlyRuinProbability'] <= 1.0,
+          true);
       expect(result['medianOutcome'] >= 0.0, true);
-      expect(result['p90Outcome'] >= result['medianOutcome'], true); 
+      expect(result['p90Outcome'] >= result['medianOutcome'], true);
     });
   });
 }

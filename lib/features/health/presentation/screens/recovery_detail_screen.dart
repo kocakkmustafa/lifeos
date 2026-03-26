@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/sleep_score_service.dart';
-import '../../providers/health_providers_v2.dart';
-import '../widgets/shared/glass_health_card.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/providers/health_viewmodels_provider.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Recovery Center detail screen.
 /// Shows sleep duration, sleep stages, sleep debt, HRV/Resting HR baseline,
@@ -13,9 +13,9 @@ class RecoveryDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final recoveryAsync = ref.watch(recoveryResultProvider);
-    final sleepDurationsAsync = ref.watch(sleepDurationsProvider);
-    final hrvAsync = ref.watch(hrvValuesProvider);
-    final rhrAsync = ref.watch(restingHRValuesProvider);
+    final sleepVmAsync = ref.watch(sleepDurationVMProvider);
+    final hrvVmAsync = ref.watch(hrvTrendVMProvider);
+    final rhrVmAsync = ref.watch(rhrTrendVMProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFF0A0A0E),
@@ -27,8 +27,10 @@ class RecoveryDetailScreen extends ConsumerWidget {
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_circle_outline, color: Colors.indigoAccent),
-            onPressed: () => Navigator.of(context).pushNamed('/today/health/sleep'),
+            icon: const Icon(Icons.add_circle_outline,
+                color: Colors.indigoAccent),
+            onPressed: () =>
+                Navigator.of(context).pushNamed('/today/health/sleep'),
             tooltip: 'Log Sleep Data',
           ),
         ],
@@ -66,38 +68,31 @@ class RecoveryDetailScreen extends ConsumerWidget {
             const SizedBox(height: 16),
 
             // Sleep Duration Chart
-            sleepDurationsAsync.when(
-              data: (durations) =>
-                  _SleepDurationCard(durations: durations),
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
+            sleepVmAsync.when(
+              data: (vm) => _SleepDurationCard(vm: vm),
+              loading: () => const Center(child: CircularProgressIndicator()),
               error: (_, __) => const Text('Error loading sleep data',
                   style: TextStyle(color: Colors.redAccent)),
             ),
             const SizedBox(height: 12),
 
             // Sleep Debt
-            sleepDurationsAsync.when(
-              data: (durations) {
-                final debt = SleepScoreService.computeSleepDebt(
-                    durations.length > 7
-                        ? durations.sublist(durations.length - 7)
-                        : durations);
-                return _SleepDebtCard(debtHours: debt);
-              },
+            sleepVmAsync.when(
+              data: (vm) => _SleepDebtCard(debtHours: vm.sleepDebtHours),
               loading: () => const SizedBox(),
               error: (_, __) => const SizedBox(),
             ),
             const SizedBox(height: 12),
 
             // HRV Baseline Trend
-            hrvAsync.when(
-              data: (values) => _BaselineTrendCard(
+            hrvVmAsync.when(
+              data: (vm) => _BaselineTrendCard(
                 title: 'HRV (RMSSD) Baseline',
-                values: values,
+                vm: vm,
                 unit: 'ms',
                 color: Colors.cyanAccent,
-                note: 'Personal 21-day baseline. No universal thresholds applied.',
+                note:
+                    'Personal 21-day baseline. No universal thresholds applied.',
               ),
               loading: () => const SizedBox(),
               error: (_, __) => const SizedBox(),
@@ -105,13 +100,14 @@ class RecoveryDetailScreen extends ConsumerWidget {
             const SizedBox(height: 12),
 
             // Resting HR Baseline Trend
-            rhrAsync.when(
-              data: (values) => _BaselineTrendCard(
+            rhrVmAsync.when(
+              data: (vm) => _BaselineTrendCard(
                 title: 'Resting Heart Rate Baseline',
-                values: values,
+                vm: vm,
                 unit: 'bpm',
                 color: Colors.pinkAccent,
-                note: 'Elevated RHR above personal baseline may indicate incomplete recovery.',
+                note:
+                    'Elevated RHR above personal baseline may indicate incomplete recovery.',
               ),
               loading: () => const SizedBox(),
               error: (_, __) => const SizedBox(),
@@ -171,8 +167,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
+              loading: () => const Center(child: CircularProgressIndicator()),
               error: (_, __) => const SizedBox(),
             ),
           ],
@@ -183,18 +178,11 @@ class RecoveryDetailScreen extends ConsumerWidget {
 }
 
 class _SleepDurationCard extends StatelessWidget {
-  final List<double> durations;
-  const _SleepDurationCard({required this.durations});
+  final SleepDurationVM vm;
+  const _SleepDurationCard({required this.vm});
 
   @override
   Widget build(BuildContext context) {
-    final recent = durations.length > 7
-        ? durations.sublist(durations.length - 7)
-        : durations;
-    final avg = recent.isEmpty
-        ? 0.0
-        : recent.fold(0.0, (a, b) => a + b) / recent.length;
-
     return GlassHealthCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,13 +196,15 @@ class _SleepDurationCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('7-day avg: ${avg.toStringAsFixed(1)}h',
+              Text('7-day avg: ${vm.averageHours.toStringAsFixed(1)}h',
                   style: const TextStyle(
-                      color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold)),
               Text(
-                avg >= 7 ? 'Meets AASM' : 'Below AASM (7h+)',
+                vm.meetsAASM ? 'Meets AASM' : 'Below AASM (7h+)',
                 style: TextStyle(
-                  color: avg >= 7 ? Colors.greenAccent : Colors.amberAccent,
+                  color: vm.meetsAASM ? Colors.greenAccent : Colors.amberAccent,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
@@ -226,7 +216,7 @@ class _SleepDurationCard extends StatelessWidget {
             height: 60,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
-              children: recent.map((h) {
+              children: vm.recentDurations.map((h) {
                 final ratio = (h / 10).clamp(0.0, 1.0);
                 return Expanded(
                   child: Padding(
@@ -290,10 +280,13 @@ class _SleepDebtCard extends StatelessWidget {
             children: [
               const Text('Sleep Debt (7-day)',
                   style: TextStyle(
-                      color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600)),
               Text('${debtHours.toStringAsFixed(1)} hours below AASM target',
                   style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5), fontSize: 11)),
+                      color: Colors.white.withValues(alpha: 0.5),
+                      fontSize: 11)),
             ],
           ),
         ],
@@ -304,14 +297,14 @@ class _SleepDebtCard extends StatelessWidget {
 
 class _BaselineTrendCard extends StatelessWidget {
   final String title;
-  final List<double> values;
+  final BaselineTrendVM vm;
   final String unit;
   final Color color;
   final String note;
 
   const _BaselineTrendCard({
     required this.title,
-    required this.values,
+    required this.vm,
     required this.unit,
     required this.color,
     required this.note,
@@ -319,31 +312,23 @@ class _BaselineTrendCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final recent = values.length > 14
-        ? values.sublist(values.length - 14)
-        : values;
-    final current = recent.isNotEmpty ? recent.last : 0.0;
-    final sorted = [...recent]..sort();
-    final median = sorted.isEmpty
-        ? 0.0
-        : sorted.length.isOdd
-            ? sorted[sorted.length ~/ 2]
-            : (sorted[sorted.length ~/ 2 - 1] + sorted[sorted.length ~/ 2]) / 2;
-
     return GlassHealthCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GlassCardHeader(title: title, icon: Icons.timeline, accentColor: color),
+          GlassCardHeader(
+              title: title, icon: Icons.timeline, accentColor: color),
           const SizedBox(height: 10),
           Row(
             children: [
-              Text('Current: ${current.toStringAsFixed(1)} $unit',
-                  style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.bold)),
-              const SizedBox(width: 12),
-              Text('Baseline: ${median.toStringAsFixed(1)} $unit',
+              Text('Current: ${vm.currentValue.toStringAsFixed(1)} $unit',
                   style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5), fontSize: 12)),
+                      color: color, fontSize: 14, fontWeight: FontWeight.bold)),
+              const SizedBox(width: 12),
+              Text('Baseline: ${vm.medianBaseline.toStringAsFixed(1)} $unit',
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      fontSize: 12)),
             ],
           ),
           const SizedBox(height: 8),

@@ -148,22 +148,22 @@ class NetWorthWaterfallWidget extends ConsumerWidget {
                   maxY: _maxValue(segments) * 1.15,
                   minY: 0,
                   barTouchData: const BarTouchData(enabled: false),
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  getDrawingHorizontalLine: (value) => const FlLine(
-                    color: Color(0x0AFFFFFF),
-                    strokeWidth: 1,
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    getDrawingHorizontalLine: (value) => const FlLine(
+                      color: Color(0x0AFFFFFF),
+                      strokeWidth: 1,
+                    ),
                   ),
-                ),
                   borderData: FlBorderData(show: false),
                   titlesData: FlTitlesData(
-                    leftTitles:
-                        const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    rightTitles:
-                        const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    topTitles:
-                        const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    leftTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    topTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
@@ -197,7 +197,8 @@ class NetWorthWaterfallWidget extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _SummaryItem('Start', startNetWorth, Colors.white54),
-              _SummaryItem('Net Flow',
+              _SummaryItem(
+                  'Net Flow',
                   income - expenses - debtPayments + investmentGains,
                   (income - expenses - debtPayments + investmentGains) >= 0
                       ? Colors.greenAccent
@@ -245,8 +246,7 @@ class _SummaryItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(label,
-            style: const TextStyle(color: Colors.white30, fontSize: 9)),
+        Text(label, style: const TextStyle(color: Colors.white30, fontSize: 9)),
         const SizedBox(height: 2),
         Text(
           '\$${_formatCompact(value)}',

@@ -21,7 +21,7 @@ class DomainCard extends StatelessWidget {
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       elevation: 0,
-      color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5),
+      color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
@@ -46,7 +46,8 @@ class DomainCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     const Text(
                       'Upgrade',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                      style:
+                          TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ],

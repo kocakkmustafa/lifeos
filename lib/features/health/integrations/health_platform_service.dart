@@ -1,4 +1,4 @@
-import '../data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 
 /// Supported health data types for platform integration.
 enum HealthDataType {
@@ -82,7 +82,8 @@ class HealthPlatformServiceStub implements HealthPlatformService {
     required HealthDataType type,
     required DateTime from,
     required DateTime to,
-  }) async => [];
+  }) async =>
+      [];
 
   @override
   Future<int> fetchSteps(DateTime from, DateTime to) async => 0;
@@ -91,7 +92,8 @@ class HealthPlatformServiceStub implements HealthPlatformService {
   Future<Map<String, int>> fetchSleepStages(DateTime date) async => {};
 
   @override
-  Future<List<WorkoutRecord>> fetchWorkouts(DateTime from, DateTime to) async => [];
+  Future<List<WorkoutRecord>> fetchWorkouts(DateTime from, DateTime to) async =>
+      [];
 
   @override
   Future<bool> writeBiometric(BiometricReading reading) async => false;

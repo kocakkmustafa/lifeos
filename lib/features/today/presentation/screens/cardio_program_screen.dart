@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/daily_entry.dart';
-import '../../domain/providers/health_entry_providers.dart';
-import '../../domain/providers/plan_providers.dart';
-import '../widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/app/di/exports/today_models.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 
 class CardioProgramScreen extends ConsumerStatefulWidget {
   const CardioProgramScreen({super.key});
@@ -25,24 +25,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
   @override
   Widget build(BuildContext context) {
     final date = ref.watch(todayDateProvider);
-    final plan = ref.watch(cardioPlanProvider);
-    final entries = ref.watch(healthEntriesProvider(date));
-
-    final loggedMinutes = entries
-        .where((e) => e.trackerType == TrackerTypes.cardioMinutes)
-        .fold(0.0, (sum, e) => sum + e.value);
-    final targetMinutes = plan.totalTargetMinutes;
-    final progress =
-        targetMinutes > 0 ? (loggedMinutes / targetMinutes).clamp(0.0, 1.0) : 0.0;
-
-    // Per-session completion
-    final sessionLogs = <String, double>{};
-    for (final e in entries) {
-      if (e.trackerType == TrackerTypes.cardioMinutes) {
-        final sid = e.meta?['sessionId'] as String? ?? 'unknown';
-        sessionLogs[sid] = (sessionLogs[sid] ?? 0) + e.value;
-      }
-    }
+    final vm = ref.watch(cardioProgramVMProvider(date));
 
     return GlassScreenScaffold(
       title: 'Cardio Program',
@@ -60,30 +43,29 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(plan.programName,
+                      Text(vm.programName,
                           style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       Text(
-                        '${loggedMinutes.toInt()} / $targetMinutes min',
+                        '${vm.loggedMinutes} / ${vm.targetMinutes} min',
                         style: const TextStyle(
                             color: Colors.blueAccent, fontSize: 13),
                       ),
                     ],
                   ),
                 ),
-                _ring(progress),
+                _ring(vm.progress),
               ],
             ),
           ),
           const SizedBox(height: 16),
 
           // Sessions
-          ...plan.sessions.map((session) {
-            final done = sessionLogs[session.id] ?? 0;
-            final sessionDone = done >= session.targetMinutes;
+          ...vm.sessions.map((session) {
+            final sessionDone = session.isDone;
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: GlassSection(
@@ -96,9 +78,8 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                           sessionDone
                               ? Icons.check_circle
                               : Icons.radio_button_unchecked,
-                          color: sessionDone
-                              ? Colors.blueAccent
-                              : Colors.white38,
+                          color:
+                              sessionDone ? Colors.blueAccent : Colors.white38,
                           size: 20,
                         ),
                         const SizedBox(width: 12),
@@ -118,7 +99,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                           ),
                         ),
                         Text(
-                          '${done.toInt()} / ${session.targetMinutes} min',
+                          '${session.loggedMinutes} / ${session.targetMinutes} min',
                           style: const TextStyle(
                               color: Colors.white54, fontSize: 12),
                         ),
@@ -133,7 +114,8 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                           child: _quickButton(
                             '+$min min',
                             Colors.blueAccent,
-                            () => _logMinutes(session.id, session.name, min.toDouble()),
+                            () => _logMinutes(
+                                session.id, session.name, min.toDouble()),
                           ),
                         );
                       }).toList(),
@@ -156,8 +138,8 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
                       hintText: 'Custom minutes',
-                      hintStyle: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.3)),
+                      hintStyle:
+                          TextStyle(color: Colors.white.withValues(alpha: 0.3)),
                       border: InputBorder.none,
                     ),
                   ),
@@ -170,8 +152,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                         borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () {
-                    final min =
-                        double.tryParse(_durationController.text) ?? 0;
+                    final min = double.tryParse(_durationController.text) ?? 0;
                     if (min > 0) {
                       _logMinutes('custom', 'Custom Session', min);
                       _durationController.clear();

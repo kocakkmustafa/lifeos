@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/health_models.dart';
-import '../providers/health_provider.dart';
+import 'package:lifeos/features/health/models/health_models.dart';
+import 'package:lifeos/features/health/providers/health_provider.dart';
 
 class FitnessDetailScreen extends ConsumerWidget {
   const FitnessDetailScreen({super.key});
@@ -19,25 +19,30 @@ class FitnessDetailScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Weekly Progress', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text('Weekly Progress',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
-            SizedBox(
+            const SizedBox(
               height: 200,
               child: Card(
                 child: Center(child: Text("Weekly Charts Placeholder")),
               ),
             ),
             const SizedBox(height: 24),
-            const Text('Training Program', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text('Training Program',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             fitnessAsync.when(
               data: (data) => _buildTrainingCard(data),
               loading: () => const LinearProgressIndicator(),
               error: (e, _) => Text('Error: $e'),
             ),
             const SizedBox(height: 24),
-            const Text('Body Composition', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text('Body Composition',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             bodyCompAsync.when(
-              data: (data) => data == null ? const Text('No data') : _buildBodyCompCard(data),
+              data: (data) => data == null
+                  ? const Text('No data')
+                  : _buildBodyCompCard(data),
               loading: () => const LinearProgressIndicator(),
               error: (e, _) => Text('Error: $e'),
             ),
@@ -60,9 +65,9 @@ class FitnessDetailScreen extends ConsumerWidget {
       child: ListTile(
         title: Text(data.workoutPlanName ?? 'No workout plan'),
         subtitle: Text('${data.activeMinutes} active minutes'),
-        trailing: data.workoutCompleted 
-          ? const Icon(Icons.check_circle, color: Colors.green)
-          : const Icon(Icons.circle_outlined),
+        trailing: data.workoutCompleted
+            ? const Icon(Icons.check_circle, color: Colors.green)
+            : const Icon(Icons.circle_outlined),
       ),
     );
   }
@@ -86,7 +91,8 @@ class FitnessDetailScreen extends ConsumerWidget {
   Widget _buildStatItem(String label, String value) {
     return Column(
       children: [
-        Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        Text(value,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
         Text(label, style: const TextStyle(color: Colors.grey)),
       ],
     );

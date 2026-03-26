@@ -23,7 +23,8 @@ class AnimatedLaunchpadCard extends StatefulWidget {
   State<AnimatedLaunchpadCard> createState() => _AnimatedLaunchpadCardState();
 }
 
-class _AnimatedLaunchpadCardState extends State<AnimatedLaunchpadCard> with SingleTickerProviderStateMixin {
+class _AnimatedLaunchpadCardState extends State<AnimatedLaunchpadCard>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _scaleAnimation;
   bool _isHovered = false;
@@ -78,15 +79,16 @@ class _AnimatedLaunchpadCardState extends State<AnimatedLaunchpadCard> with Sing
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
-              color: widget.baseColor.withValues(alpha: 0.05),
+              color: const Color(0xFF1A1D24).withValues(alpha: 0.6),
               border: Border.all(
-                color: widget.baseColor.withValues(alpha: _isHovered ? 0.3 : 0.1),
+                color:
+                    widget.baseColor.withValues(alpha: _isHovered ? 0.5 : 0.2),
                 width: 1,
               ),
               boxShadow: _isHovered
                   ? [
                       BoxShadow(
-                        color: widget.baseColor.withValues(alpha: 0.15),
+                        color: widget.baseColor.withValues(alpha: 0.2),
                         blurRadius: 20,
                         spreadRadius: -5,
                       )
@@ -96,7 +98,7 @@ class _AnimatedLaunchpadCardState extends State<AnimatedLaunchpadCard> with Sing
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -107,14 +109,15 @@ class _AnimatedLaunchpadCardState extends State<AnimatedLaunchpadCard> with Sing
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: widget.baseColor.withValues(alpha: 0.1),
+                            color: widget.baseColor.withValues(alpha: 0.15),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(widget.icon, color: widget.baseColor, size: 28),
+                          child: Icon(widget.icon,
+                              color: widget.baseColor, size: 28),
                         ),
                         Icon(
                           Icons.chevron_right_rounded,
-                          color: Colors.white.withValues(alpha: 0.3),
+                          color: widget.baseColor.withValues(alpha: 0.5),
                           size: 24,
                         ),
                       ],
@@ -127,7 +130,7 @@ class _AnimatedLaunchpadCardState extends State<AnimatedLaunchpadCard> with Sing
                           widget.title,
                           style: const TextStyle(
                             fontSize: 22,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                             color: Colors.white,
                             letterSpacing: -0.5,
                           ),
@@ -137,7 +140,7 @@ class _AnimatedLaunchpadCardState extends State<AnimatedLaunchpadCard> with Sing
                           widget.microStatus,
                           style: TextStyle(
                             fontSize: 13,
-                            color: Colors.white.withValues(alpha: 0.5),
+                            color: Colors.white.withValues(alpha: 0.7),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -162,11 +165,8 @@ class _AnimatedLaunchpadCardState extends State<AnimatedLaunchpadCard> with Sing
       tween: Tween(begin: 0.0, end: 1.0),
       duration: const Duration(milliseconds: 600),
       // Delay stagger based on index
-      curve: Interval(
-        (widget.index * 0.1).clamp(0.0, 1.0), 
-        1.0, 
-        curve: Curves.easeOutCubic
-      ),
+      curve: Interval((widget.index * 0.1).clamp(0.0, 1.0), 1.0,
+          curve: Curves.easeOutCubic),
       builder: (context, value, child) {
         return Opacity(
           opacity: value,

@@ -1,9 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../domain/models/models.dart';
-import '../../../domain/models/global/tracker_definition.dart';
-import '../../../application/services/settings_service.dart';
-import '../../../core/database/database_provider.dart';
+import 'package:lifeos/domain/models/models.dart';
+import 'package:lifeos/data/db/app_database.dart';
+import 'package:lifeos/domain/models/global/tracker_definition.dart';
+import 'package:lifeos/application/services/settings_service.dart';
+import 'package:lifeos/application/providers/settings_providers.dart';
 
 part 'module_plan_provider.freezed.dart';
 
@@ -23,7 +24,8 @@ class ModulePlanNotifier extends StateNotifier<ModulePlanState> {
   final SettingsService service;
   final AppModule module;
 
-  ModulePlanNotifier(this.service, this.module) : super(const ModulePlanState()) {
+  ModulePlanNotifier(this.service, this.module)
+      : super(const ModulePlanState()) {
     _load();
   }
 
@@ -39,9 +41,11 @@ class ModulePlanNotifier extends StateNotifier<ModulePlanState> {
 
     final templates = allTemplates.where((t) => t.module == moduleStr).toList();
     final templateIds = templates.map((t) => t.id).toSet();
-    
-    final schedules = allSchedules.where((s) => templateIds.contains(s.routineId)).toList();
-    final links = allLinks.where((l) => templateIds.contains(l.routineId)).toList();
+
+    final schedules =
+        allSchedules.where((s) => templateIds.contains(s.routineId)).toList();
+    final links =
+        allLinks.where((l) => templateIds.contains(l.routineId)).toList();
     final defs = allDefs.where((d) => d.module == moduleStr).toList();
     final goals = allGoals.where((g) => g.module == moduleStr).toList();
 
@@ -70,12 +74,14 @@ class ModulePlanNotifier extends StateNotifier<ModulePlanState> {
     await _load();
   }
 
-  Future<void> addGoal(String title, String goalType, double? targetValue) async {
+  Future<void> addGoal(
+      String title, String goalType, double? targetValue) async {
     await service.addGoal(title, goalType, targetValue, module.name);
     await _load();
   }
 
-  Future<void> updateGoal(GoalRow goal, String title, double? targetValue) async {
+  Future<void> updateGoal(
+      GoalRow goal, String title, double? targetValue) async {
     await service.updateGoal(goal, title, targetValue);
     await _load();
   }
@@ -86,12 +92,8 @@ class ModulePlanNotifier extends StateNotifier<ModulePlanState> {
   }
 }
 
-final settingsServiceProvider = Provider<SettingsService>((ref) {
-  final db = ref.watch(appDatabaseV2Provider);
-  return SettingsService(db.globalDao);
-});
-
-final modulePlanProvider = StateNotifierProvider.family<ModulePlanNotifier, ModulePlanState, AppModule>((ref, module) {
+final modulePlanProvider = StateNotifierProvider.family<ModulePlanNotifier,
+    ModulePlanState, AppModule>((ref, module) {
   final service = ref.watch(settingsServiceProvider);
   return ModulePlanNotifier(service, module);
 });

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/education_plan.dart';
-import '../../domain/entities/education_task_entity.dart';
-import '../../domain/providers/education_dashboard_providers.dart';
-import '../../domain/services/plan_suggestion_service.dart';
-import '../../data/models/education_plan_model.dart';
+import 'package:lifeos/features/education/domain/entities/education_plan.dart';
+import 'package:lifeos/features/education/domain/entities/education_task_entity.dart';
+import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
+import 'package:lifeos/features/education/domain/services/plan_suggestion_service.dart';
+import 'package:lifeos/features/education/data/models/education_plan_model.dart';
+
 
 /// Plan Generator: time budget, focus mode, include routine → suggested items → edit → save.
 class PlanGeneratorSheet extends ConsumerStatefulWidget {
@@ -24,14 +25,16 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
   List<String> _lastReasons = [];
 
   Future<void> _generate(WidgetRef ref) async {
-    final trackers = await ref.read(educationTrackersWithProgressProvider.future);
+    final trackers =
+        await ref.read(educationTrackersWithProgressProvider.future);
     final tasks = await ref.read(educationTaskEntitiesProvider.future);
     final template = await ref.read(activeRoutineTemplateProvider.future);
     final tomorrow = DateTime.now().add(const Duration(days: 1));
     final weekday = tomorrow.weekday;
     final blocks = template?.blocksForDay(weekday) ?? [];
 
-    final incomplete = tasks.where((t) => t.status != EducationTaskStatus.done).toList();
+    final incomplete =
+        tasks.where((t) => t.status != EducationTaskStatus.done).toList();
     final result = PlanSuggestionService.suggestWithReasons(
       trackersWithProgress: trackers,
       incompleteTasks: incomplete,
@@ -77,10 +80,15 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
           children: [
             const Text(
               'Plan Generator',
-              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
-            Text('Time budget', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+            Text('Time budget',
+                style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
             Row(
               children: [30, 60, 90].map((m) {
                 final selected = _timeBudgetMinutes == m;
@@ -97,7 +105,9 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
               }).toList(),
             ),
             const SizedBox(height: 12),
-            Text('Focus', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+            Text('Focus',
+                style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
             Row(
               children: PlanFocusMode.values.map((m) {
                 final selected = _focusMode == m;
@@ -115,10 +125,11 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
             ),
             const SizedBox(height: 8),
             SwitchListTile(
-              title: Text('Include routine blocks', style: TextStyle(color: Colors.white.withValues(alpha: 0.9))),
+              title: Text('Include routine blocks',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.9))),
               value: _includeRoutine,
               onChanged: (v) => setState(() => _includeRoutine = v),
-              activeColor: Colors.indigoAccent,
+              activeThumbColor: Colors.indigoAccent,
             ),
             const SizedBox(height: 16),
             Row(
@@ -132,7 +143,8 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                       backgroundColor: Colors.indigoAccent,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
                 ),
@@ -145,24 +157,38 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                   tilePadding: EdgeInsets.zero,
                   title: Text(
                     'Why this plan?',
-                    style: TextStyle(color: Colors.cyanAccent.withValues(alpha: 0.9), fontSize: 13, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                        color: Colors.cyanAccent.withValues(alpha: 0.9),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600),
                   ),
-                  children: _lastReasons.map((r) => Padding(
-                    padding: const EdgeInsets.only(left: 16, bottom: 6),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('• ', style: TextStyle(color: Colors.cyanAccent.withValues(alpha: 0.7))),
-                        Expanded(child: Text(r, style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12))),
-                      ],
-                    ),
-                  )).toList(),
+                  children: _lastReasons
+                      .map((r) => Padding(
+                            padding: const EdgeInsets.only(left: 16, bottom: 6),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('• ',
+                                    style: TextStyle(
+                                        color: Colors.cyanAccent
+                                            .withValues(alpha: 0.7))),
+                                Expanded(
+                                    child: Text(r,
+                                        style: TextStyle(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.8),
+                                            fontSize: 12))),
+                              ],
+                            ),
+                          ))
+                      .toList(),
                 ),
                 const SizedBox(height: 8),
               ],
               Text(
                 'Total: ${_items.fold<int>(0, (s, i) => s + i.plannedMinutes)} min',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
               ),
               const SizedBox(height: 8),
               ..._items.asMap().entries.map((e) {
@@ -171,28 +197,39 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                   color: Colors.white.withValues(alpha: 0.06),
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
-                    title: Text(i.title, style: const TextStyle(color: Colors.white, fontSize: 13)),
-                    subtitle: Text('${i.plannedMinutes} min', style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11)),
+                    title: Text(i.title,
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 13)),
+                    subtitle: Text('${i.plannedMinutes} min',
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.5),
+                            fontSize: 11)),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
-                          icon: const Icon(Icons.remove, color: Colors.white54, size: 20),
+                          icon: const Icon(Icons.remove,
+                              color: Colors.white54, size: 20),
                           onPressed: () {
                             if (i.plannedMinutes > 15) {
-                              setState(() => _items[e.key] = i.copyWith(plannedMinutes: i.plannedMinutes - 15));
+                              setState(() => _items[e.key] = i.copyWith(
+                                  plannedMinutes: i.plannedMinutes - 15));
                             }
                           },
                         ),
                         IconButton(
-                          icon: const Icon(Icons.add, color: Colors.white54, size: 20),
+                          icon: const Icon(Icons.add,
+                              color: Colors.white54, size: 20),
                           onPressed: () {
-                            setState(() => _items[e.key] = i.copyWith(plannedMinutes: i.plannedMinutes + 15));
+                            setState(() => _items[e.key] = i.copyWith(
+                                plannedMinutes: i.plannedMinutes + 15));
                           },
                         ),
                         IconButton(
-                          icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
-                          onPressed: () => setState(() => _items.removeAt(e.key)),
+                          icon: const Icon(Icons.delete_outline,
+                              color: Colors.redAccent, size: 20),
+                          onPressed: () =>
+                              setState(() => _items.removeAt(e.key)),
                         ),
                       ],
                     ),
@@ -208,7 +245,8 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                     backgroundColor: Colors.green,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   child: const Text('Save plan for tomorrow'),
                 ),

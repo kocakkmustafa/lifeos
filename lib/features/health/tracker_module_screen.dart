@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-
-import '../../core/domain/category_models.dart';
-import '../../core/services/app_refresh.dart';
-import '../../core/services/category_providers.dart';
-import '../../core/utils/icon_resolver.dart';
-import '../settings/settings_state.dart';
-import '../motion/chart_draw_controller.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/utils/icon_resolver.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 class TrackerModuleScreen extends ConsumerStatefulWidget {
   const TrackerModuleScreen({
@@ -32,7 +30,7 @@ class _TrackerModuleScreenState extends ConsumerState<TrackerModuleScreen> {
   Widget build(BuildContext context) {
     final trackers = ref.watch(trackersProvider);
     final entriesAll = ref.watch(trackerEntriesProvider);
-    final reduceMotion = ref.watch(reduceMotionProvider);
+    final reduceMotion = HiveService.readReduceMotion();
     final tracker = widget.matcher(trackers);
 
     if (tracker == null) {
@@ -77,12 +75,19 @@ class _TrackerModuleScreenState extends ConsumerState<TrackerModuleScreen> {
         children: [
           _summaryHeader(tracker, todayTotal),
           const SizedBox(height: 12),
-          AnimatedLineChart(
-            values: series,
-            color: widget.accent,
-            reduceMotion: reduceMotion,
-            height: 80,
-          ),
+          if (!reduceMotion && series.isNotEmpty)
+            Container(
+              height: 80,
+              decoration: BoxDecoration(
+                color: widget.accent.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                '${series.length} days tracked',
+                style: TextStyle(color: widget.accent),
+              ),
+            ),
           const SizedBox(height: 12),
           if (entries.isEmpty)
             Text(
@@ -102,14 +107,15 @@ class _TrackerModuleScreenState extends ConsumerState<TrackerModuleScreen> {
     return Card(
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: widget.accent.withOpacity(0.2),
+          backgroundColor: widget.accent.withValues(alpha: 0.2),
           child: Icon(
             iconFromCodePoint(tracker.iconCodePoint),
             color: widget.accent,
           ),
         ),
         title: Text(tracker.title),
-        subtitle: Text('Today: ${todayTotal.toStringAsFixed(0)} ${tracker.unit}'),
+        subtitle:
+            Text('Today: ${todayTotal.toStringAsFixed(0)} ${tracker.unit}'),
       ),
     );
   }
@@ -186,7 +192,8 @@ class _TrackerModuleScreenState extends ConsumerState<TrackerModuleScreen> {
           context: context,
           builder: (context) => AlertDialog(
             title: const Text('Delete entry?'),
-            content: const Text('This will remove the entry from your tracker.'),
+            content:
+                const Text('This will remove the entry from your tracker.'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
@@ -257,7 +264,8 @@ class _TrackerModuleScreenState extends ConsumerState<TrackerModuleScreen> {
                             context: context,
                             initialDate: selectedDate,
                             firstDate: DateTime(2000),
-                            lastDate: DateTime.now().add(const Duration(days: 1)),
+                            lastDate:
+                                DateTime.now().add(const Duration(days: 1)),
                           );
                           if (picked != null) {
                             setState(() => selectedDate = picked);
@@ -290,7 +298,7 @@ class _TrackerModuleScreenState extends ConsumerState<TrackerModuleScreen> {
                   else
                     TextField(
                       controller: valueController,
-                      keyboardType: TextInputType.numberWithOptions(
+                      keyboardType: const TextInputType.numberWithOptions(
                         signed: true,
                         decimal: true,
                       ),

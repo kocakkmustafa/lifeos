@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/app_refresh.dart';
-import '../../../finance/providers/finance_provider.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/features/finance/providers/finance_provider.dart';
 
-import '../../../education/providers/education_provider.dart';
-import '../../../life/providers/life_provider.dart';
-import 'weekly_aggregator.dart';
-import 'monthly_aggregator.dart';
-import '../models/strategic_models.dart';
+import 'package:lifeos/features/education/providers/education_provider.dart';
+import 'package:lifeos/features/life/providers/life_provider.dart';
+import 'package:lifeos/features/home/domain/aggregators/weekly_aggregator.dart';
+import 'package:lifeos/features/home/domain/aggregators/monthly_aggregator.dart';
+import 'package:lifeos/features/home/domain/models/strategic_models.dart';
 
 // ─── AGGREGATOR PROVIDER ──────────────────────────────────────────────────────
 
@@ -15,7 +15,7 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
   ref.watch(appRefreshProvider);
 
   // ─── 1. FETCH AGGREGATED LAYERS ─────────────────────────────────────────────
-  
+
   // The architecture requires: Weekly -> Monthly -> Strategic
   final weeklyData = await ref.watch(weeklyAggregatorProvider.future);
   final monthlyData = await ref.watch(monthlyAggregatorProvider.future);
@@ -27,10 +27,8 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
   final educationState = ref.watch(educationProvider);
   final lifeState = ref.watch(lifeProvider);
 
-
-
   // ─── 2. CALCULATE RADAR AXES (FROM MONTHLY AVG) ─────────────────────────────
-  
+
   final radarData = StrategicRadarData(
     freedom: monthlyData.radarFreedom,
     discipline: monthlyData.radarDiscipline,
@@ -43,9 +41,15 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
   // ─── 3. GLOBAL LIFE SCORE ───────────────────────────────────────────────────
 
   // Weighted Average from Radar
-  final avgScore = (radarData.freedom + radarData.discipline + radarData.growth + 
-                    radarData.energy + radarData.alignment + radarData.satisfaction) / 6 * 10;
-  
+  final avgScore = (radarData.freedom +
+          radarData.discipline +
+          radarData.growth +
+          radarData.energy +
+          radarData.alignment +
+          radarData.satisfaction) /
+      6 *
+      10;
+
   final globalLifeScore = GlobalLifeScore(
     currentScore: avgScore.round(),
     weeklyTrend: 2.4, // TODO: Calc delta(current, weekly.avg)
@@ -55,7 +59,7 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
   );
 
   // ─── 4. MILESTONES ──────────────────────────────────────────────────────────
-  
+
   final milestones = <Milestone>[];
 
   // Finance Milestone
@@ -63,37 +67,39 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
     id: 'nw_100k',
     title: 'Net Worth',
     current: portfolio.netWorth,
-    target: 100000, 
+    target: 100000,
     remainingText: '${(100000 - portfolio.netWorth).toStringAsFixed(0)} left',
     estimatedCompletionDate: DateTime.now().add(const Duration(days: 90)),
   ));
 
   // Education Milestone
   if (educationState.courses.isNotEmpty) {
-      final bestCourse = educationState.courses.first;
-      milestones.add(Milestone(
-        id: bestCourse.id,
-        title: bestCourse.title,
-        current: bestCourse.completedHoursThisWeek,
-        target: bestCourse.weeklyHoursTarget > 0 ? bestCourse.weeklyHoursTarget : 10,
-        remainingText: 'Week Goal',
-        estimatedCompletionDate: DateTime.now(),
-      ));
+    final bestCourse = educationState.courses.first;
+    milestones.add(Milestone(
+      id: bestCourse.id,
+      title: bestCourse.title,
+      current: bestCourse.completedHoursThisWeek,
+      target:
+          bestCourse.weeklyHoursTarget > 0 ? bestCourse.weeklyHoursTarget : 10,
+      remainingText: 'Week Goal',
+      estimatedCompletionDate: DateTime.now(),
+    ));
   }
 
   // Life Milestone
   if (lifeState.projects.isNotEmpty) {
-      final project = lifeState.projects.first;
-      milestones.add(Milestone(
-        id: project.id,
-        title: project.title,
-        current: project.progress * 100,
-        target: 100,
-        remainingText: '${project.deadline?.difference(DateTime.now()).inDays ?? 0} days',
-        estimatedCompletionDate: project.deadline ?? DateTime.now().add(const Duration(days: 30)),
-      ));
+    final project = lifeState.projects.first;
+    milestones.add(Milestone(
+      id: project.id,
+      title: project.title,
+      current: project.progress * 100,
+      target: 100,
+      remainingText:
+          '${project.deadline?.difference(DateTime.now()).inDays ?? 0} days',
+      estimatedCompletionDate:
+          project.deadline ?? DateTime.now().add(const Duration(days: 30)),
+    ));
   }
-
 
   // ─── 5. MODULE DATA ─────────────────────────────────────────────────────────
 
@@ -105,7 +111,18 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
     financialFreedomProgress: (radarData.freedom / 10).clamp(0.0, 1.0),
     isGrowthMode: monthlyData.netWorthTrend > 0,
     assetAllocation: {'Stocks': 0.6, 'Real Estate': 0.3, 'Cash': 0.1},
-    netWorthHistory: [100.0, 102.0, 101.5, 103.0, 104.2, 105.0, 106.0, 106.5, 107.0, 108.0],
+    netWorthHistory: [
+      100.0,
+      102.0,
+      101.5,
+      103.0,
+      104.2,
+      105.0,
+      106.0,
+      106.5,
+      107.0,
+      108.0
+    ],
     todayChange: 0.42,
     monthlyChange: 3.1,
     yearlyChange: 12.7,
@@ -130,7 +147,9 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
       'Emergency fund covers 6 months — well positioned.',
       'Tax-loss harvesting opportunity in crypto holdings.',
     ],
-    status: monthlyData.netWorthTrend > 0.02 ? ModuleStatus.strong : ModuleStatus.stable,
+    status: monthlyData.netWorthTrend > 0.02
+        ? ModuleStatus.strong
+        : ModuleStatus.stable,
     trendValue: monthlyData.netWorthTrend,
     insight: 'Market trajectory is positive (+5%).',
   );
@@ -144,10 +163,10 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
     totalAdherenceScore: 29, // Sum of above
     dailyAdherence: {
       'Fitness': [true, true, false, true, true, false, true], // 5/7
-      'Diet': [true, true, true, false, true, true, true],    // 6/7
+      'Diet': [true, true, true, false, true, true, true], // 6/7
       'Sleep': [false, true, false, true, true, false, true], // 4/7
-      'Stress': [true, true, true, true, true, true, true],   // 7/7
-      'Meds': [true, true, true, true, true, true, true],     // 7/7
+      'Stress': [true, true, true, true, true, true, true], // 7/7
+      'Meds': [true, true, true, true, true, true, true], // 7/7
     },
     // Mock Monthly Data
     fitnessMonthlyDays: 18,
@@ -155,7 +174,7 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
     sleepMonthlyDays: 15,
     stressMonthlyDays: 24,
     medMonthlyDays: 28,
-    
+
     // Mock Streaks
     fitnessStreak: 6,
     dietStreak: 12,
@@ -166,7 +185,8 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
     // Momentum
     // Momentum Logic
     weeklyMomentum: _getWeeklyMomentum(29), // totalAdherenceScore
-    monthlyMomentum: _getMonthlyMomentum((6 + 12 + 4 + 9 + 21) / 5), // avgStreak
+    monthlyMomentum:
+        _getMonthlyMomentum((6 + 12 + 4 + 9 + 21) / 5), // avgStreak
 
     status: ModuleStatus.strong,
     trendValue: 0.1,
@@ -182,9 +202,21 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
     momentumStability: 0.9,
     weeklyStudyHoursGraph: [2, 3, 1.5, 4, 3, 0, 2],
     topTasks: const [
-      EducationTask(title: 'Flutter State Management', progress: 0.7, nextStep: 'Watch Lecture 4', isCompleted: false),
-      EducationTask(title: 'Data Structures Quiz', progress: 1.0, nextStep: 'Review results', isCompleted: true),
-      EducationTask(title: 'System Design Chapter', progress: 0.3, nextStep: 'Read Ch.5 patterns', isCompleted: false),
+      EducationTask(
+          title: 'Flutter State Management',
+          progress: 0.7,
+          nextStep: 'Watch Lecture 4',
+          isCompleted: false),
+      EducationTask(
+          title: 'Data Structures Quiz',
+          progress: 1.0,
+          nextStep: 'Review results',
+          isCompleted: true),
+      EducationTask(
+          title: 'System Design Chapter',
+          progress: 0.3,
+          nextStep: 'Read Ch.5 patterns',
+          isCompleted: false),
     ],
     monthlyCompleted: 18,
     monthlyTotal: 24,
@@ -195,9 +227,12 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
       ScheduleEntry(day: 'Thu', time: '14:00', courseName: 'Flutter Advanced'),
       ScheduleEntry(day: 'Fri', time: '10:00', courseName: 'Data Structures'),
     ],
-    status: weeklyData.avgStudyConsistency > 0.7 ? ModuleStatus.strong : ModuleStatus.stable,
+    status: weeklyData.avgStudyConsistency > 0.7
+        ? ModuleStatus.strong
+        : ModuleStatus.stable,
     trendValue: monthlyData.learningMomentum,
-    insight: 'Consistency is high (${(weeklyData.avgStudyConsistency*100).round()}%)',
+    insight:
+        'Consistency is high (${(weeklyData.avgStudyConsistency * 100).round()}%)',
   );
 
   final lifeModule = LifeModuleData(
@@ -211,12 +246,27 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
     shortTermGoalTitle: 'Complete Q1 Fitness Challenge',
     shortTermGoalProgress: 0.62,
     longTermGoals: const [
-      LongTermGoal(horizon: '1Y', title: 'Reach Financial Independence Milestone', progress: 0.35, summary: 'Build 12-month emergency fund and hit savings target.'),
-      LongTermGoal(horizon: '3Y', title: 'Career Transition to Senior Engineering', progress: 0.20, summary: 'Complete certifications and build portfolio projects.'),
-      LongTermGoal(horizon: '5Y', title: 'Build Sustainable Passive Income', progress: 0.10, summary: 'Real estate and dividend portfolio generating steady returns.'),
+      LongTermGoal(
+          horizon: '1Y',
+          title: 'Reach Financial Independence Milestone',
+          progress: 0.35,
+          summary: 'Build 12-month emergency fund and hit savings target.'),
+      LongTermGoal(
+          horizon: '3Y',
+          title: 'Career Transition to Senior Engineering',
+          progress: 0.20,
+          summary: 'Complete certifications and build portfolio projects.'),
+      LongTermGoal(
+          horizon: '5Y',
+          title: 'Build Sustainable Passive Income',
+          progress: 0.10,
+          summary:
+              'Real estate and dividend portfolio generating steady returns.'),
     ],
-    coachingSentence: 'Your consistency this month proves discipline scales — keep building.',
-    status: weeklyData.avgAlignment > 8 ? ModuleStatus.strong : ModuleStatus.stable,
+    coachingSentence:
+        'Your consistency this month proves discipline scales — keep building.',
+    status:
+        weeklyData.avgAlignment > 8 ? ModuleStatus.strong : ModuleStatus.stable,
     trendValue: monthlyData.lifeBalanceDelta,
     insight: 'Alignment is stable.',
   );
@@ -233,14 +283,22 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
 });
 
 String _getWeeklyMomentum(int score) {
-  if (score >= 28) return 'Your weekly discipline is stabilizing — consistency is becoming a habit.';
-  if (score >= 20) return 'Solid effort this week — extending streaks will compound results.';
+  if (score >= 28) {
+    return 'Your weekly discipline is stabilizing — consistency is becoming a habit.';
+  }
+  if (score >= 20) {
+    return 'Solid effort this week — extending streaks will compound results.';
+  }
   return 'This week is a reset opportunity — small daily wins rebuild momentum.';
 }
 
 String _getMonthlyMomentum(double avgStreak) {
-  if (avgStreak >= 10) return 'Long streak patterns show strong behavioral momentum.';
-  if (avgStreak >= 5) return 'Monthly adherence is steady, push for longer streak continuity.';
+  if (avgStreak >= 10) {
+    return 'Long streak patterns show strong behavioral momentum.';
+  }
+  if (avgStreak >= 5) {
+    return 'Monthly adherence is steady, push for longer streak continuity.';
+  }
   return 'Consistency compounds monthly — focus on rebuilding streak chains.';
 }
 

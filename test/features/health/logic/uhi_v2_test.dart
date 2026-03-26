@@ -100,7 +100,8 @@ void main() {
     });
 
     test('measurementDensity helper', () {
-      expect(ConfidenceCalculator.measurementDensity(5, 7), closeTo(0.714, 0.01));
+      expect(
+          ConfidenceCalculator.measurementDensity(5, 7), closeTo(0.714, 0.01));
       expect(ConfidenceCalculator.measurementDensity(7, 7), 1.0);
       expect(ConfidenceCalculator.measurementDensity(0, 7), 0);
     });
@@ -109,8 +110,8 @@ void main() {
       final autoOnly = ConfidenceCalculator.sourceQuality(autoFraction: 1.0);
       expect(autoOnly, closeTo(0.85, 0.01));
 
-      final manualConsistent =
-          ConfidenceCalculator.sourceQuality(autoFraction: 0, isConsistent: true);
+      final manualConsistent = ConfidenceCalculator.sourceQuality(
+          autoFraction: 0, isConsistent: true);
       expect(manualConsistent, closeTo(0.80, 0.01));
 
       final manualInconsistent = ConfidenceCalculator.sourceQuality(
@@ -205,7 +206,8 @@ void main() {
     });
 
     test('computeBaseline returns median', () {
-      expect(ScoreNormalizer.computeBaseline([3, 1, 4, 1, 5]), closeTo(3, 0.01));
+      expect(
+          ScoreNormalizer.computeBaseline([3, 1, 4, 1, 5]), closeTo(3, 0.01));
       expect(ScoreNormalizer.computeBaseline([2, 4, 6, 8]), closeTo(5, 0.01));
       expect(ScoreNormalizer.computeBaseline([]), 0);
     });
@@ -242,7 +244,9 @@ void main() {
       expect(sum, closeTo(1.0, 0.001));
       expect(result.activeWeights.containsKey(HealthDimension.cardiometabolic),
           false);
-      expect(result.excludedComponents.containsKey(HealthDimension.cardiometabolic),
+      expect(
+          result.excludedComponents
+              .containsKey(HealthDimension.cardiometabolic),
           true);
     });
 
@@ -258,7 +262,8 @@ void main() {
       );
 
       expect(result.activeWeights.containsKey(HealthDimension.stress), false);
-      expect(result.excludedComponents.containsKey(HealthDimension.stress), true);
+      expect(
+          result.excludedComponents.containsKey(HealthDimension.stress), true);
     });
 
     test('goal profiles affect weight distribution', () {
@@ -293,7 +298,7 @@ void main() {
   // 4. UnifiedHealthIndexEngine Tests
   // ═══════════════════════════════════════════════════════════════════════════
   group('UnifiedHealthIndexEngine', () {
-    List<SubScore> _fullScores({double value = 80, double conf = 0.9}) {
+    List<SubScore> fullScores({double value = 80, double conf = 0.9}) {
       return HealthDimension.values
           .map((d) => SubScore(
                 dimension: d,
@@ -309,7 +314,7 @@ void main() {
     test('compute with full high-quality data', () {
       final result = UnifiedHealthIndexEngine.compute(
         profile: HealthGoalProfile.balanced,
-        rawSubScores: _fullScores(value: 85, conf: 0.95),
+        rawSubScores: fullScores(value: 85, conf: 0.95),
         rangeStart: DateTime(2026, 2, 1),
         rangeEnd: DateTime(2026, 2, 8),
       );
@@ -337,13 +342,13 @@ void main() {
     test('confidence shrinkage brings low-confidence scores toward 70', () {
       final highConf = UnifiedHealthIndexEngine.compute(
         profile: HealthGoalProfile.balanced,
-        rawSubScores: _fullScores(value: 40, conf: 0.95),
+        rawSubScores: fullScores(value: 40, conf: 0.95),
         rangeStart: DateTime(2026, 2, 1),
         rangeEnd: DateTime(2026, 2, 8),
       );
       final lowConf = UnifiedHealthIndexEngine.compute(
         profile: HealthGoalProfile.balanced,
-        rawSubScores: _fullScores(value: 40, conf: 0.3),
+        rawSubScores: fullScores(value: 40, conf: 0.3),
         rangeStart: DateTime(2026, 2, 1),
         rangeEnd: DateTime(2026, 2, 8),
       );
@@ -367,13 +372,13 @@ void main() {
 
       final withoutStrain = UnifiedHealthIndexEngine.compute(
         profile: HealthGoalProfile.balanced,
-        rawSubScores: _fullScores(value: 80, conf: 0.9),
+        rawSubScores: fullScores(value: 80, conf: 0.9),
         rangeStart: DateTime(2026, 2, 1),
         rangeEnd: DateTime(2026, 2, 8),
       );
       final withStrain = UnifiedHealthIndexEngine.compute(
         profile: HealthGoalProfile.balanced,
-        rawSubScores: _fullScores(value: 80, conf: 0.9),
+        rawSubScores: fullScores(value: 80, conf: 0.9),
         rangeStart: DateTime(2026, 2, 1),
         rangeEnd: DateTime(2026, 2, 8),
         systemStrain: strain,
@@ -397,7 +402,7 @@ void main() {
 
       final result = UnifiedHealthIndexEngine.compute(
         profile: HealthGoalProfile.balanced,
-        rawSubScores: _fullScores(value: 80, conf: 0.9),
+        rawSubScores: fullScores(value: 80, conf: 0.9),
         rangeStart: DateTime(2026, 2, 1),
         rangeEnd: DateTime(2026, 2, 8),
         systemStrain: extremeStrain,
@@ -417,7 +422,7 @@ void main() {
 
       final result = UnifiedHealthIndexEngine.compute(
         profile: HealthGoalProfile.balanced,
-        rawSubScores: _fullScores(value: 75, conf: 0.9),
+        rawSubScores: fullScores(value: 75, conf: 0.9),
         rangeStart: DateTime(2026, 2, 1),
         rangeEnd: DateTime(2026, 2, 8),
         autonomicBalance: balance,
@@ -436,7 +441,7 @@ void main() {
 
       final result = UnifiedHealthIndexEngine.compute(
         profile: HealthGoalProfile.balanced,
-        rawSubScores: _fullScores(value: 75, conf: 0.9),
+        rawSubScores: fullScores(value: 75, conf: 0.9),
         rangeStart: DateTime(2026, 2, 1),
         rangeEnd: DateTime(2026, 2, 8),
         autonomicBalance: balance,
@@ -449,7 +454,7 @@ void main() {
     test('backward compatibility: toComputedHealthScore', () {
       final result = UnifiedHealthIndexEngine.compute(
         profile: HealthGoalProfile.balanced,
-        rawSubScores: _fullScores(value: 75, conf: 0.85),
+        rawSubScores: fullScores(value: 75, conf: 0.85),
         rangeStart: DateTime(2026, 2, 1),
         rangeEnd: DateTime(2026, 2, 8),
       );

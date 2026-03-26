@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/daily_entry.dart';
-import '../../domain/logic/stress_index_calculator.dart';
-import '../../domain/providers/health_entry_providers.dart';
-import '../widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/app/di/exports/today_models.dart';
+import 'package:lifeos/features/today/domain/logic/stress_index_calculator.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 
 class StressFrontScreen extends ConsumerStatefulWidget {
   const StressFrontScreen({super.key});
@@ -45,8 +45,8 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
     double trimpToday = 0;
     for (final e in entries) {
       if (e.trackerType == TrackerTypes.cardioMinutes) {
-        trimpToday += StressIndexCalculator.computeTRIMP(
-            durationMinutes: e.value);
+        trimpToday +=
+            StressIndexCalculator.computeTRIMP(durationMinutes: e.value);
       }
       if (e.trackerType == TrackerTypes.workoutSetDone) {
         trimpToday += 2; // ~2 TRIMP units per set
@@ -170,12 +170,24 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
                         fontWeight: FontWeight.bold,
                         fontSize: 14)),
                 const SizedBox(height: 12),
-                _inputRow('HRV RMSSD (ms)', _rmssd,
-                    (v) => setState(() { _rmssd = v; })),
-                _inputRow('Resting HR (bpm)', _restingHR,
-                    (v) => setState(() { _restingHR = v; })),
-                _inputRow('NASA-TLX (0-100)', _nasaTlx,
-                    (v) => setState(() { _nasaTlx = v; })),
+                _inputRow(
+                    'HRV RMSSD (ms)',
+                    _rmssd,
+                    (v) => setState(() {
+                          _rmssd = v;
+                        })),
+                _inputRow(
+                    'Resting HR (bpm)',
+                    _restingHR,
+                    (v) => setState(() {
+                          _restingHR = v;
+                        })),
+                _inputRow(
+                    'NASA-TLX (0-100)',
+                    _nasaTlx,
+                    (v) => setState(() {
+                          _nasaTlx = v;
+                        })),
               ],
             ),
           ),
@@ -269,7 +281,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
               SizedBox(
                 width: 48,
                 child: Text(
-                  '${(f.contribution * 100).toStringAsFixed(1)}',
+                  (f.contribution * 100).toStringAsFixed(1),
                   textAlign: TextAlign.right,
                   style: TextStyle(
                       color: _factorColor(f.normalizedValue),
@@ -297,8 +309,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
         children: [
           Expanded(
               child: Text(label,
-                  style:
-                      const TextStyle(color: Colors.white54, fontSize: 13))),
+                  style: const TextStyle(color: Colors.white54, fontSize: 13))),
           SizedBox(
             width: 100,
             child: TextField(
@@ -353,8 +364,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             Text(
               ['M', 'T', 'W', 'T', 'F', 'S', 'S'][d.weekday - 1],
               style: TextStyle(
-                  color: isToday ? Colors.white : Colors.white38,
-                  fontSize: 9),
+                  color: isToday ? Colors.white : Colors.white38, fontSize: 9),
             ),
           ],
         );

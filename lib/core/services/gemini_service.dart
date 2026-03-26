@@ -2,15 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../config/ai_config.dart';
-import '../models/identity_models.dart';
-import '../storage/hive_service.dart';
+import 'package:lifeos/core/config/ai_config.dart';
+import 'package:lifeos/core/models/identity_models.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 class GeminiService {
-
-
   static const _systemPrompt = '''
 You are a Data Extraction Engine for LifeOS.
 User will send a daily summary. You must extract data into a strictly valid JSON format.
@@ -69,7 +66,8 @@ Rules:
 - Example: "Ate a burger" -> label: "Burger", value: 1, unit: "count", calories: 600.
 ''';
 
-  static Future<List<Map<String, dynamic>>> analyzeInputForMetrics(String userText) async {
+  static Future<List<Map<String, dynamic>>> analyzeInputForMetrics(
+      String userText) async {
     final body = jsonEncode({
       'contents': [
         {
@@ -95,23 +93,23 @@ Rules:
 
     final json = jsonDecode(response.body) as Map<String, dynamic>;
     final candidates = json['candidates'] as List<dynamic>?;
-    
+
     if (candidates == null || candidates.isEmpty) {
       throw Exception('No candidates');
     }
-    
+
     final text = candidates[0]['content']['parts'][0]['text'] as String;
     final cleanJson = _stripCodeFences(text);
     final parsed = jsonDecode(cleanJson) as Map<String, dynamic>;
     return List<Map<String, dynamic>>.from(parsed['items'] ?? []);
   }
 
-
   static Future<String> generateDailyInsight(
       List<Map<String, dynamic>> dailyLogs, Map<String, dynamic> trends) async {
-    
     // Prepare context
-    final logSummary = dailyLogs.map((l) => "${l['label']}: ${l['value']} ${l['unit']}").join(", ");
+    final logSummary = dailyLogs
+        .map((l) => "${l['label']}: ${l['value']} ${l['unit']}")
+        .join(", ");
     final trendSummary = trends.entries.take(5).map((e) {
       final key = e.key;
       final data = e.value;
@@ -130,13 +128,16 @@ Example: "Great job on the reading habit, it's up 50% this week! Remember to sta
       'contents': [
         {
           'parts': [
-            {'text': '$prompt\n\nDaily Logs: $logSummary\nTrends: $trendSummary'}
+            {
+              'text':
+                  '$prompt\n\nDaily Logs: $logSummary\nTrends: $trendSummary'
+            }
           ]
         }
       ],
     });
 
-     final url = Uri.parse(
+    final url = Uri.parse(
         'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${AiConfig.apiKey}');
 
     try {
@@ -172,7 +173,7 @@ Analyze the input for Health/Performance data and return a JSON object.
 Return ONLY the JSON. Do not include markdown formatting or extra text.
 ''';
 
-     final body = jsonEncode({
+    final body = jsonEncode({
       'contents': [
         {
           'parts': [
@@ -198,7 +199,8 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
       if (response.statusCode != 200) return null;
 
       final json = jsonDecode(response.body) as Map<String, dynamic>;
-      final textResult = json['candidates'][0]['content']['parts'][0]['text'] as String;
+      final textResult =
+          json['candidates'][0]['content']['parts'][0]['text'] as String;
       return jsonDecode(textResult) as Map<String, dynamic>;
     } catch (e) {
       return null;
@@ -214,7 +216,10 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
       'contents': [
         {
           'parts': [
-            {'text': '$_systemPrompt$identityContext$memoryContext\n\nUSER PROMPT: $userText'}
+            {
+              'text':
+                  '$_systemPrompt$identityContext$memoryContext\n\nUSER PROMPT: $userText'
+            }
           ]
         }
       ],
@@ -241,8 +246,7 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
       throw Exception('Gemini returned no candidates.');
     }
 
-    final parts =
-        (candidates[0]['content']['parts'] as List<dynamic>?) ?? [];
+    final parts = (candidates[0]['content']['parts'] as List<dynamic>?) ?? [];
     if (parts.isEmpty) {
       throw Exception('Gemini returned an empty response.');
     }
@@ -279,12 +283,12 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
       'contents': [
         {
           'parts': [
-            {'text': '$_systemPrompt$identityContext$memoryContext\n\nUSER PROMPT: $userPrompt\n\nINSTRUCTION: Analyze the attached image details specifically (e.g. food type, environment, screen content) and incorporate them into your advice.'},
             {
-              'inline_data': {
-                'mime_type': 'image/jpeg',
-                'data': base64Image
-              }
+              'text':
+                  '$_systemPrompt$identityContext$memoryContext\n\nUSER PROMPT: $userPrompt\n\nINSTRUCTION: Analyze the attached image details specifically (e.g. food type, environment, screen content) and incorporate them into your advice.'
+            },
+            {
+              'inline_data': {'mime_type': 'image/jpeg', 'data': base64Image}
             }
           ]
         }
@@ -312,8 +316,7 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
       throw Exception('Gemini returned no candidates.');
     }
 
-    final parts =
-        (candidates[0]['content']['parts'] as List<dynamic>?) ?? [];
+    final parts = (candidates[0]['content']['parts'] as List<dynamic>?) ?? [];
     if (parts.isEmpty) {
       throw Exception('Gemini returned an empty response.');
     }
@@ -343,11 +346,12 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
       if (summaries.isEmpty) return "";
 
       // Sort by end date descending (newest first)
-      summaries.sort((a, b) => (b['endDate'] as String).compareTo(a['endDate'] as String));
+      summaries.sort(
+          (a, b) => (b['endDate'] as String).compareTo(a['endDate'] as String));
 
       // Take the last 3 summaries to keep context window manageable
       final recent = summaries.take(3);
-      
+
       final sb = StringBuffer();
       sb.writeln("\n\nLONG-TERM MEMORY (PAST WEEKS):");
       for (final s in recent) {

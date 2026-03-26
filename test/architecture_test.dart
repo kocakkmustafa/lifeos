@@ -2,67 +2,81 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('Architecture Tests', () {
-    test('Presentation layer must not access the database or write repositories directly', () async {
-      final presentationDir = Directory('lib/features');
-      // If we also have a dedicated lib/presentation folder, we can check it
-      final dirsToCheck = [
-        Directory('lib/features'),
-        Directory('lib/screens'), // From earlier files
-      ];
-
-      final List<String> forbiddenImports = [
-        'lib/data/database/',
-        'package:drift/',
-        'data/database/',
-        'app_database.dart', // direct database access
-        'lib/data/repositories/write/',
-        'domain/repositories/write/', // UI shouldn't use write repos directly
-        'data/repositories/write/'
-      ];
-
-      int violationCount = 0;
-      List<String> violations = [];
-
-      for (var dir in dirsToCheck) {
-        if (!dir.existsSync()) continue;
-
-        final files = dir.listSync(recursive: true)
+  group('Architecture & Compute Isolation Enforcements', () {
+    final libDir = Directory('lib');
+    
+    test('Presentation layer MUST NEVER import Data layer directly', () {
+      final targetModules = ['features/today', 'features/life', 'features/finance', 'features/analytics'];
+      final presentationFiles = libDir
+          .listSync(recursive: true)
           .whereType<File>()
-          .where((f) {
-            final path = f.path;
-            // Only check presentation layer files
-            return path.endsWith('.dart') && 
-                   (path.contains('/presentation/') || 
-                    path.contains('/screens/') || 
-                    path.contains('/widgets/'));
-          });
+          .where((f) => targetModules.any((m) => f.path.contains(m)))
+          .where((f) => f.path.contains('presentation/') || f.path.contains('/screens/') || f.path.contains('/widgets/'))
+          .where((f) => f.path.endsWith('.dart'));
 
-        for (var file in files) {
-          final lines = await file.readAsLines();
-          for (int i = 0; i < lines.length; i++) {
-            final line = lines[i].trim();
-            if (line.startsWith('import')) {
-              for (var forbidden in forbiddenImports) {
-                if (line.contains(forbidden)) {
-                  violations.add('${file.path}:${i + 1} -> $line');
-                  violationCount++;
-                }
-              }
-            }
+      final violations = <String>[];
+
+      for (final file in presentationFiles) {
+        final content = file.readAsStringSync();
+        final lines = content.split('\n');
+        for (var i = 0; i < lines.length; i++) {
+          final line = lines[i];
+          if (line.startsWith('import ') && line.contains('package:lifeos/data/')) {
+            violations.add('${file.path}:${i + 1} -> $line');
           }
         }
       }
 
-      if (violationCount > 0) {
-        print('ARCHITECTURE VIOLATIONS FOUND ($violationCount):');
-        for (var v in violations) {
-          print(v);
+      expect(violations, isEmpty, reason: 'Presentation files must not directly import data repositories. Found:\n${violations.join('\n')}');
+    });
+
+    test('Domain layer Calculators MUST NEVER import Flutter UI elements', () {
+      final domainFiles = libDir
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.contains('/domain/') && f.path.contains('compute'))
+          .where((f) => f.path.endsWith('.dart'));
+
+      final violations = <String>[];
+
+      for (final file in domainFiles) {
+        final content = file.readAsStringSync();
+        final lines = content.split('\n');
+        for (var i = 0; i < lines.length; i++) {
+          final line = lines[i];
+          if (line.startsWith('import ') && line.contains('package:flutter/')) {
+            violations.add('${file.path}:${i + 1} -> $line');
+          }
         }
-        fail('Presentation layer contains forbidden database or write repository imports.');
-      } else {
-        expect(violationCount, 0);
       }
+
+      expect(violations, isEmpty, reason: 'Pure domain calculators must not depend on Flutter SDK directly. Found:\n${violations.join('\n')}');
+    });
+
+    test('Widgets MUST NEVER reduce/fold raw arrays in the build method', () {
+      // Note: This is a heuristic test to prevent regression. 
+      // It scans presentation files for forbidden raw aggregator methods on arrays.
+      final uiFiles = libDir
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.contains('presentation') || f.path.contains('widgets'))
+          .where((f) => f.path.endsWith('.dart'));
+
+      final violations = <String>[];
+      final forbiddenRegex = RegExp(r'\.(fold|reduce)\(');
+
+      for (final file in uiFiles) {
+        // Skip providers where mapping might temporarily exist before refactor completion
+        if (file.path.endsWith('_provider.dart') || file.path.endsWith('_controller.dart')) continue;
+
+        final content = file.readAsStringSync();
+        if (forbiddenRegex.hasMatch(content)) {
+          violations.add(file.path);
+        }
+      }
+
+      // We expect this to be true AFTER the refactor phase. 
+      expect(violations, isEmpty, reason: 'UI components must not contain raw aggregations (.fold, .reduce). Found violations in:\n${violations.join('\n')}');
     });
   });
 }

@@ -1,7 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import '../../domain/entities/asset.dart';
-import '../../domain/services/finance_projection_service.dart';
+import 'package:lifeos/features/finance/domain/entities/asset.dart';
+import 'package:lifeos/features/finance/domain/services/finance_projection_service.dart';
 
 /// Efficient Frontier Mini-Graph — mean-variance optimization visualization.
 class EfficientFrontierWidget extends StatelessWidget {
@@ -16,9 +16,7 @@ class EfficientFrontierWidget extends StatelessWidget {
     final portfolioPos =
         FinanceProjectionService.portfolioFrontierPosition(allocation);
 
-    final spots = frontierPts
-        .map((p) => FlSpot(p[0], p[1]))
-        .toList();
+    final spots = frontierPts.map((p) => FlSpot(p[0], p[1])).toList();
     final portfolioSpot = FlSpot(portfolioPos[0], portfolioPos[1]);
 
     return Container(
@@ -143,8 +141,8 @@ class EfficientFrontierWidget extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.orangeAccent.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(10),
-              border:
-                  Border.all(color: Colors.orangeAccent.withValues(alpha: 0.15)),
+              border: Border.all(
+                  color: Colors.orangeAccent.withValues(alpha: 0.15)),
             ),
             child: Row(
               children: [

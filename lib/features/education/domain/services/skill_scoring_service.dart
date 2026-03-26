@@ -1,6 +1,5 @@
-import '../entities/skill_metric.dart';
-import '../../data/models/education_tracker_model.dart';
-import '../entities/education_tracker.dart';
+import 'package:lifeos/features/education/domain/entities/skill_metric.dart';
+import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
 
 class SkillScoringService {
   /// Calculate skill scores based on tracked activity.
@@ -23,12 +22,13 @@ class SkillScoringService {
 
     for (var name in defaults) {
       if (!skillMap.containsKey(name)) {
-        skillMap[name] = SkillMetric(skillName: name, lastUpdated: DateTime.now());
+        skillMap[name] =
+            SkillMetric(skillName: name, lastUpdated: DateTime.now());
       }
     }
 
     // --- Scoring Logic ---
-    
+
     // 1. Consistency & Focus based on tracker stats
     double consistencyPoints = 0;
     double focusPoints = 0;
@@ -36,25 +36,28 @@ class SkillScoringService {
 
     for (var t in trackers) {
       // Consistency: completion rate
-      consistencyPoints += t.completionRateWeekly * 10; 
+      consistencyPoints += t.completionRateWeekly * 10;
 
       // Focus: if average session > 45m (mock logic for now, using goal as proxy)
-       if (t.goal.minimumDailyMinutesForStreak > 40) {
-         focusPoints += 5;
-       }
+      if (t.goal.minimumDailyMinutesForStreak > 40) {
+        focusPoints += 5;
+      }
 
-       // Technical: types
-       if (t.type == EducationTrackerType.university_course || 
-           t.type == EducationTrackerType.project_learning) {
-         // simplified: use weeklyMinutesSpent if available, else 0
-         technicalPoints += (t.progressWeeklyMinutes / 60) * 2;
-       }
+      // Technical: types
+      if (t.type == EducationTrackerType.university_course ||
+          t.type == EducationTrackerType.project_learning) {
+        // simplified: use weeklyMinutesSpent if available, else 0
+        technicalPoints += (t.progressWeeklyMinutes / 60) * 2;
+      }
     }
 
     // Update specific skills
-    skillMap['Consistency'] = _updateSkill(skillMap['Consistency']!, consistencyPoints);
-    skillMap['Focus Discipline'] = _updateSkill(skillMap['Focus Discipline']!, focusPoints);
-    skillMap['Technical Depth'] = _updateSkill(skillMap['Technical Depth']!, technicalPoints);
+    skillMap['Consistency'] =
+        _updateSkill(skillMap['Consistency']!, consistencyPoints);
+    skillMap['Focus Discipline'] =
+        _updateSkill(skillMap['Focus Discipline']!, focusPoints);
+    skillMap['Technical Depth'] =
+        _updateSkill(skillMap['Technical Depth']!, technicalPoints);
 
     // TODO: Add Problem Solving & System Thinking logic based on Task difficulty later.
 
@@ -64,7 +67,7 @@ class SkillScoringService {
   static SkillMetric _updateSkill(SkillMetric current, double pointsToAdd) {
     // Cap score at 100
     double newScore = (current.score + pointsToAdd).clamp(0.0, 100.0);
-    
+
     String direction = 'stable';
     if (newScore > current.score) direction = 'up';
     if (newScore < current.score) direction = 'down';

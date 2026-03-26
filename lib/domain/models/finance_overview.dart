@@ -1,4 +1,4 @@
-import '../compute/monte_carlo_service.dart';
+import 'package:lifeos/domain/compute/monte_carlo_service.dart';
 
 class FinanceOverview {
   final double totalPortfolioValue;

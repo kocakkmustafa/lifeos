@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../domain/models/ai_entry_models.dart';
+import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 
 /// Minimal confirmation bottom sheet for AI-parsed actions.
 ///
@@ -49,7 +49,9 @@ class AiConfirmationSheet extends StatelessWidget {
           Row(
             children: [
               Icon(
-                result.confidence < 0.6 ? Icons.help_outline : Icons.check_circle_outline,
+                result.confidence < 0.6
+                    ? Icons.help_outline
+                    : Icons.check_circle_outline,
                 color: result.confidence < 0.6
                     ? const Color(0xFFFFA726)
                     : const Color(0xFF34A853),

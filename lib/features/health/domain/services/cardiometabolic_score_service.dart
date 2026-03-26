@@ -1,5 +1,5 @@
-import '../value_objects/computed_score.dart';
-import '../entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/value_objects/computed_score.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
 
 /// Evidence-based Cardiometabolic Snapshot scoring.
 ///
@@ -72,8 +72,7 @@ class CardiometabolicScoreService {
       totalScore += bpScore * 0.6;
       totalWeight += 0.6;
 
-      explain.add(
-          'BP: ${sbp.round()}/${dbp.round()} mmHg ($category) '
+      explain.add('BP: ${sbp.round()}/${dbp.round()} mmHg ($category) '
           '[$bpMeasurementCount measurements]');
       explain.add('Not a diagnosis. Consult your healthcare provider.');
     }

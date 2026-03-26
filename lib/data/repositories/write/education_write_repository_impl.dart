@@ -1,28 +1,77 @@
-import '../../../domain/repositories/write/education_write_repository.dart';
-import '../../database/app_database.dart';
+import 'package:lifeos/domain/repositories/write/education_write_repository.dart';
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/domain/today/entities/domain_event_bus.dart';
+import 'package:lifeos/data/mappers/education/education_mappers.dart';
+import 'package:lifeos/domain/models/education/education_profile.dart';
+import 'package:lifeos/domain/models/education/course.dart';
+import 'package:lifeos/domain/models/education/study_program.dart';
+import 'package:lifeos/domain/models/education/study_daily_log.dart';
 
 class EducationWriteRepositoryImpl implements EducationWriteRepository {
   final AppDatabase db;
-  EducationWriteRepositoryImpl(this.db);
+  final DomainEventBus? domainEventBus;
+  final _uuid = const Uuid();
+
+  EducationWriteRepositoryImpl(this.db, {this.domainEventBus});
 
   @override
-  Future<void> insertEducationProfile(EducationProfilesCompanion profile) async {
-    await db.into(db.educationProfiles).insert(profile, mode: InsertMode.replace);
+  Future<void> insertEducationProfile(
+      EducationProfile profile) async {
+    final now = DateTime.now().toUtc();
+    final companion = profile.toCompanion();
+    final prepared = companion.copyWith(
+      createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
+      updatedAt: Value(now),
+    );
+    await db
+        .into(db.educationProfiles)
+        .insert(prepared, mode: InsertMode.replace);
   }
 
   @override
-  Future<void> insertCourse(CoursesCompanion course) async {
-    await db.into(db.courses).insert(course, mode: InsertMode.replace);
+  Future<void> insertCourse(Course course) async {
+    final now = DateTime.now().toUtc();
+    final companion = course.toCompanion();
+    final prepared = companion.copyWith(
+      id: companion.id.present ? companion.id : Value(_uuid.v4()),
+      createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
+      updatedAt: Value(now),
+    );
+    await db.into(db.courses).insert(prepared, mode: InsertMode.replace);
   }
 
   @override
-  Future<void> insertStudyProgram(StudyProgramsCompanion program) async {
-    await db.into(db.studyPrograms).insert(program, mode: InsertMode.replace);
+  Future<void> insertStudyProgram(StudyProgram program) async {
+    final now = DateTime.now().toUtc();
+    final companion = program.toCompanion();
+    final prepared = companion.copyWith(
+      id: companion.id.present ? companion.id : Value(_uuid.v4()),
+      createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
+      updatedAt: Value(now),
+    );
+    await db.into(db.studyPrograms).insert(prepared, mode: InsertMode.replace);
   }
 
   @override
-  Future<void> insertStudyDailyLog(StudyDailyLogsCompanion log) async {
-    await db.into(db.studyDailyLogs).insert(log, mode: InsertMode.replace);
+  Future<void> insertStudyDailyLog(StudyDailyLog log) async {
+    final now = DateTime.now().toUtc();
+    final companion = log.toCompanion();
+    final prepared = companion.copyWith(
+      id: companion.id.present ? companion.id : Value(_uuid.v4()),
+      createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
+      updatedAt: Value(now),
+    );
+    await db.into(db.studyDailyLogs).insert(prepared, mode: InsertMode.replace);
+    if (companion.date.present && domainEventBus != null) {
+      domainEventBus!.broadcast(LogChangedEvent(
+        date: companion.date.value,
+        module: 'education',
+        entityType: 'daily_log',
+        change: ChangeType.created,
+      ));
+    }
   }
 }

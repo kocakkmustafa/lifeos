@@ -1,8 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../domain/models/strategic_models.dart';
-import '../strategic_grid_card.dart';
+import 'package:lifeos/features/home/domain/models/strategic_models.dart';
+import 'package:lifeos/features/home/presentation/widgets/strategic_grid_card.dart';
 
 class FinanceGlassCard extends StatelessWidget {
   final FinanceModuleData data;
@@ -51,7 +51,8 @@ class FinanceGlassCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  const Text('Total Portfolio', style: TextStyle(color: Colors.white38, fontSize: 10)),
+                  const Text('Total Portfolio',
+                      style: TextStyle(color: Colors.white38, fontSize: 10)),
                   const SizedBox(height: 8),
                   // Change rates row
                   Row(
@@ -102,9 +103,12 @@ class FinanceGlassCard extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildMiniMetric(Icons.savings_outlined, 'Savings', '${(data.savingsRate * 100).toStringAsFixed(0)}%'),
-            _buildMiniMetric(Icons.water_drop_outlined, 'Liquidity', data.liquidityRatio),
-            _buildMiniMetric(Icons.balance_outlined, 'Debt/Asset', data.debtAssetRatio),
+            _buildMiniMetric(Icons.savings_outlined, 'Savings',
+                '${(data.savingsRate * 100).toStringAsFixed(0)}%'),
+            _buildMiniMetric(
+                Icons.water_drop_outlined, 'Liquidity', data.liquidityRatio),
+            _buildMiniMetric(
+                Icons.balance_outlined, 'Debt/Asset', data.debtAssetRatio),
             _buildMiniMetric(Icons.shield_outlined, 'Risk', data.riskLevel),
           ],
         ),
@@ -119,7 +123,11 @@ class FinanceGlassCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 1. Portfolio Growth Chart
-        const Text('Portfolio Growth', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+        const Text('Portfolio Growth',
+            style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 13)),
         const SizedBox(height: 8),
         SizedBox(
           height: 120,
@@ -127,12 +135,18 @@ class FinanceGlassCard extends StatelessWidget {
             LineChartData(
               lineBarsData: [
                 LineChartBarData(
-                  spots: data.netWorthHistory.asMap().entries.map((e) => FlSpot(e.key.toDouble(), e.value)).toList(),
+                  spots: data.netWorthHistory
+                      .asMap()
+                      .entries
+                      .map((e) => FlSpot(e.key.toDouble(), e.value))
+                      .toList(),
                   isCurved: true,
                   color: Colors.greenAccent,
                   barWidth: 2,
                   dotData: const FlDotData(show: false),
-                  belowBarData: BarAreaData(show: true, color: Colors.greenAccent.withValues(alpha: 0.08)),
+                  belowBarData: BarAreaData(
+                      show: true,
+                      color: Colors.greenAccent.withValues(alpha: 0.08)),
                 ),
               ],
               titlesData: const FlTitlesData(show: false),
@@ -145,29 +159,45 @@ class FinanceGlassCard extends StatelessWidget {
         const SizedBox(height: 20),
 
         // 2. Financial Health Intelligence
-        const Text('Financial Health', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+        const Text('Financial Health',
+            style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 13)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 6,
-          children: data.healthIndicators.entries.map((e) => _buildHealthChip(e.key, e.value)).toList(),
+          children: data.healthIndicators.entries
+              .map((e) => _buildHealthChip(e.key, e.value))
+              .toList(),
         ),
 
         const SizedBox(height: 20),
 
         // 3. AI Suggestions
-        const Text('Suggestions', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+        const Text('Suggestions',
+            style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 13)),
         const SizedBox(height: 8),
         ...data.aiSuggestions.map((s) => Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('\u2022 ', style: TextStyle(color: Colors.white38, fontSize: 12)),
-              Expanded(child: Text(s, style: const TextStyle(color: Colors.white60, fontSize: 12, height: 1.3))),
-            ],
-          ),
-        )),
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('\u2022 ',
+                      style: TextStyle(color: Colors.white38, fontSize: 12)),
+                  Expanded(
+                      child: Text(s,
+                          style: const TextStyle(
+                              color: Colors.white60,
+                              fontSize: 12,
+                              height: 1.3))),
+                ],
+              ),
+            )),
       ],
     );
   }
@@ -181,7 +211,8 @@ class FinanceGlassCard extends StatelessWidget {
       children: [
         Text(
           '${isPositive ? "+" : ""}${value.toStringAsFixed(1)}%',
-          style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold),
+          style: TextStyle(
+              color: color, fontSize: 11, fontWeight: FontWeight.bold),
         ),
         Text(label, style: const TextStyle(color: Colors.white30, fontSize: 9)),
       ],
@@ -191,25 +222,31 @@ class FinanceGlassCard extends StatelessWidget {
   Widget _buildHoldingRow(TopHolding h) {
     final isPositive = h.plPercent >= 0;
     final color = isPositive ? Colors.greenAccent : Colors.redAccent;
-    
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 6), // Increased spacing
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(h.name, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600)),
-          
+          Text(h.name,
+              style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600)),
+
           // Badge style for consistency with Health card
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: color.withValues(alpha: 0.3), width: 0.5),
+              border:
+                  Border.all(color: color.withValues(alpha: 0.3), width: 0.5),
             ),
             child: Text(
               '${isPositive ? "+" : ""}${h.plPercent.toStringAsFixed(1)}%',
-              style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  color: color, fontSize: 10, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -222,7 +259,11 @@ class FinanceGlassCard extends StatelessWidget {
       children: [
         Icon(icon, color: Colors.white30, size: 14),
         const SizedBox(height: 2),
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+        Text(value,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.bold)),
         Text(label, style: const TextStyle(color: Colors.white30, fontSize: 9)),
       ],
     );
@@ -254,13 +295,19 @@ class FinanceGlassCard extends StatelessWidget {
       ),
       child: Text(
         '$label: $status',
-        style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w600),
+        style:
+            TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w600),
       ),
     );
   }
 
   List<PieChartSectionData> _getSections(Map<String, double> allocation) {
-    final colors = [Colors.blueAccent, Colors.purpleAccent, Colors.tealAccent, Colors.orangeAccent];
+    final colors = [
+      Colors.blueAccent,
+      Colors.purpleAccent,
+      Colors.tealAccent,
+      Colors.orangeAccent
+    ];
     int i = 0;
     return allocation.entries.map((e) {
       final color = colors[i % colors.length];

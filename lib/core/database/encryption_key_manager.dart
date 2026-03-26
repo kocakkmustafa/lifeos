@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 class EncryptionKeyManager {
   static const String _activeKeyIdName = 'lifeos_db_active_key_id';
   static const String _keyPrefix = 'lifeos_db_key_';
-  
+
   static FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   /// Sets a custom storage instance (for testing).
@@ -19,7 +19,7 @@ class EncryptionKeyManager {
   /// Gets the encryption key from secure storage, generating one if it doesn't exist.
   static Future<String> getOrGenerateKey() async {
     String? activeId = await _storage.read(key: _activeKeyIdName);
-    
+
     if (activeId == null) {
       if (kDebugMode) {
         debugPrint('[Encryption] No active key ID found. Initializing v1...');
@@ -53,11 +53,11 @@ class EncryptionKeyManager {
     final currentId = await _storage.read(key: _activeKeyIdName) ?? 'v0';
     final currentNum = int.tryParse(currentId.replaceAll('v', '')) ?? 0;
     final nextId = 'v${currentNum + 1}';
-    
+
     final newKey = _generateKey();
     await _storage.write(key: _activeKeyIdName, value: nextId);
     await _storage.write(key: '$_keyPrefix$nextId', value: newKey);
-    
+
     if (kDebugMode) {
       debugPrint('[Encryption] Rotated to key version: $nextId');
     }
@@ -73,6 +73,9 @@ class EncryptionKeyManager {
     }
     return base64Url.encode(values);
   }
+
+  /// Alias for test compatibility.
+  static Future<void> resetKey() => resetAllKeys();
 
   /// Clears ALL keys and ID from secure storage (DANGER: only for reset scenarios).
   static Future<void> resetAllKeys() async {

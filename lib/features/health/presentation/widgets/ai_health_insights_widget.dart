@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/health_insights_service.dart';
-import '../../providers/health_providers_v2.dart';
-import 'shared/glass_health_card.dart';
+import 'package:lifeos/features/health/domain/services/health_insights_service.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Evidence-based Health Insights widget.
 /// Displays non-diagnostic behavioral recommendations with
@@ -52,8 +52,8 @@ class AIHealthInsightsWidget extends ConsumerWidget {
                     .toList(),
               );
             },
-            loading: () => const LinearProgressIndicator(
-                color: Colors.amberAccent),
+            loading: () =>
+                const LinearProgressIndicator(color: Colors.amberAccent),
             error: (_, __) => const Text('Error generating insights',
                 style: TextStyle(color: Colors.redAccent)),
           ),
@@ -69,8 +69,7 @@ class _DisclaimerBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message:
-          'These are behavioral suggestions, not medical advice.',
+      message: 'These are behavioral suggestions, not medical advice.',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
@@ -187,8 +186,7 @@ class _InsightCardState extends State<_InsightCard> {
                       style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.4),
                           fontSize: 9)),
-                  Text(
-                      '${(insight.confidence * 100).toStringAsFixed(0)}%',
+                  Text('${(insight.confidence * 100).toStringAsFixed(0)}%',
                       style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.6),
                           fontSize: 9,
@@ -202,8 +200,7 @@ class _InsightCardState extends State<_InsightCard> {
                 Text(
                   'Based on: ${insight.dataUsed.join(", ")}',
                   style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.3),
-                      fontSize: 9),
+                      color: Colors.white.withValues(alpha: 0.3), fontSize: 9),
                 ),
               const SizedBox(height: 6),
 
@@ -227,8 +224,7 @@ class _InsightCardState extends State<_InsightCard> {
                           Expanded(
                             child: Text(step,
                                 style: TextStyle(
-                                    color: Colors.white
-                                        .withValues(alpha: 0.6),
+                                    color: Colors.white.withValues(alpha: 0.6),
                                     fontSize: 10)),
                           ),
                         ],

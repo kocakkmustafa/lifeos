@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../providers/life_onboarding_provider.dart';
+import 'package:lifeos/features/onboarding/presentation/providers/life_onboarding_provider.dart';
 
 class LifeOnboardingFlow extends ConsumerStatefulWidget {
   const LifeOnboardingFlow({super.key});
@@ -32,9 +32,18 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
   static const _accentColor = Color(0xFFA159D7);
 
   static const _identityTags = [
-    'Disciplined', 'Financially Independent', 'Fit', 'Calm',
-    'Strategic', 'Deep Thinker', 'Leader', 'Creator',
-    'Resilient', 'Focused', 'Empathetic', 'Ambitious',
+    'Disciplined',
+    'Financially Independent',
+    'Fit',
+    'Calm',
+    'Strategic',
+    'Deep Thinker',
+    'Leader',
+    'Creator',
+    'Resilient',
+    'Focused',
+    'Empathetic',
+    'Ambitious',
   ];
 
   static const _alignmentRules = {
@@ -105,18 +114,20 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
-                children: List.generate(_totalSteps, (i) => Expanded(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: i <= _currentPage
-                          ? _accentColor
-                          : _surfaceColor.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                )),
+                children: List.generate(
+                    _totalSteps,
+                    (i) => Expanded(
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 2),
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: i <= _currentPage
+                                  ? _accentColor
+                                  : _surfaceColor.withValues(alpha: 0.5),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        )),
               ),
             ),
             Expanded(
@@ -141,7 +152,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
 
   // ── STEP 1: Identity ──────────────────────────────────────────────
 
-  Widget _buildStep1Identity(LifeOnboardingState state, LifeOnboardingNotifier notifier) {
+  Widget _buildStep1Identity(
+      LifeOnboardingState state, LifeOnboardingNotifier notifier) {
     return _WizardPage(
       title: 'Who Do You Want to Become?',
       subtitle: 'Define the person you are building towards.',
@@ -153,7 +165,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             maxLines: 3,
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
-              hintText: 'e.g. A disciplined, financially independent creator who lives on their own terms.',
+              hintText:
+                  'e.g. A disciplined, financially independent creator who lives on their own terms.',
               hintStyle: TextStyle(color: Colors.grey.shade600),
               filled: true,
               fillColor: _surfaceColor,
@@ -165,7 +178,11 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             onChanged: (val) => notifier.setIdentity(val, state.identityTags),
           ),
           const SizedBox(height: 24),
-          const Text('Identity Tags', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+          const Text('Identity Tags',
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -178,21 +195,26 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                 onSelected: (_) => notifier.toggleTag(tag),
                 selectedColor: _accentColor.withValues(alpha: 0.3),
                 backgroundColor: _surfaceColor,
-                labelStyle: TextStyle(color: selected ? _accentColor : Colors.white70),
+                labelStyle:
+                    TextStyle(color: selected ? _accentColor : Colors.white70),
                 checkmarkColor: _accentColor,
-                side: BorderSide(color: selected ? _accentColor : Colors.transparent),
+                side: BorderSide(
+                    color: selected ? _accentColor : Colors.transparent),
               );
             }).toList(),
           ),
         ],
       ),
-      onNext: _identityCtrl.text.isNotEmpty || state.identityTags.isNotEmpty ? _nextPage : null,
+      onNext: _identityCtrl.text.isNotEmpty || state.identityTags.isNotEmpty
+          ? _nextPage
+          : null,
     );
   }
 
   // ── STEP 2: Domain Priorities ─────────────────────────────────────
 
-  Widget _buildStep2Domains(LifeOnboardingState state, LifeOnboardingNotifier notifier) {
+  Widget _buildStep2Domains(
+      LifeOnboardingState state, LifeOnboardingNotifier notifier) {
     final domains = state.domainWeights.entries.toList();
     return _WizardPage(
       title: 'Life Priorities',
@@ -205,7 +227,9 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
               children: [
                 SizedBox(
                   width: 110,
-                  child: Text(entry.key, style: const TextStyle(color: Colors.white, fontSize: 15)),
+                  child: Text(entry.key,
+                      style:
+                          const TextStyle(color: Colors.white, fontSize: 15)),
                 ),
                 Expanded(
                   child: SliderTheme(
@@ -221,7 +245,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                       max: 5,
                       divisions: 4,
                       label: entry.value.toString(),
-                      onChanged: (val) => notifier.setDomainWeight(entry.key, val.toInt()),
+                      onChanged: (val) =>
+                          notifier.setDomainWeight(entry.key, val.toInt()),
                     ),
                   ),
                 ),
@@ -229,7 +254,10 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                   width: 28,
                   child: Text(
                     entry.value.toString(),
-                    style: const TextStyle(color: _accentColor, fontWeight: FontWeight.bold, fontSize: 16),
+                    style: const TextStyle(
+                        color: _accentColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -244,58 +272,72 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
 
   // ── STEP 3: Long-Term Vision ──────────────────────────────────────
 
-  Widget _buildStep3Vision(LifeOnboardingState state, LifeOnboardingNotifier notifier) {
+  Widget _buildStep3Vision(
+      LifeOnboardingState state, LifeOnboardingNotifier notifier) {
     return _WizardPage(
       title: 'Long-Term Vision',
       subtitle: 'Add goals across different time horizons.',
       content: Column(
         children: [
           ...state.goals.map((g) => Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: _surfaceColor,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: _accentColor.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(g.horizon, style: const TextStyle(color: _accentColor, fontWeight: FontWeight.bold, fontSize: 12)),
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: _surfaceColor,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(g.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                      if (g.measurableTarget.isNotEmpty)
-                        Text(g.measurableTarget, style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
-                    ],
-                  ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: _accentColor.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(g.horizon,
+                          style: const TextStyle(
+                              color: _accentColor,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(g.title,
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600)),
+                          if (g.measurableTarget.isNotEmpty)
+                            Text(g.measurableTarget,
+                                style: TextStyle(
+                                    color: Colors.grey.shade500, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon:
+                          const Icon(Icons.close, color: Colors.grey, size: 18),
+                      onPressed: () => notifier.removeGoal(g.id),
+                    ),
+                  ],
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close, color: Colors.grey, size: 18),
-                  onPressed: () => notifier.removeGoal(g.id),
-                ),
-              ],
-            ),
-          )),
+              )),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: () => _showAddGoalDialog(notifier),
               icon: const Icon(Icons.add, color: _accentColor),
-              label: const Text('Add Goal', style: TextStyle(color: _accentColor)),
+              label:
+                  const Text('Add Goal', style: TextStyle(color: _accentColor)),
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: _accentColor),
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
             ),
           ),
@@ -321,7 +363,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                  DropdownButtonFormField<String>(
+                DropdownButtonFormField<String>(
                   initialValue: _selectedHorizon,
                   dropdownColor: _surfaceColor,
                   style: const TextStyle(color: Colors.white),
@@ -330,10 +372,15 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                     labelStyle: TextStyle(color: Colors.grey.shade500),
                     filled: true,
                     fillColor: _bgColor,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide.none),
                   ),
-                  items: ['1Y', '3Y', '5Y', '10Y'].map((h) => DropdownMenuItem(value: h, child: Text(h))).toList(),
-                  onChanged: (val) => setDialogState(() => _selectedHorizon = val ?? '1Y'),
+                  items: ['1Y', '3Y', '5Y', '10Y']
+                      .map((h) => DropdownMenuItem(value: h, child: Text(h)))
+                      .toList(),
+                  onChanged: (val) =>
+                      setDialogState(() => _selectedHorizon = val ?? '1Y'),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -344,7 +391,9 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                     labelStyle: TextStyle(color: Colors.grey.shade500),
                     filled: true,
                     fillColor: _bgColor,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide.none),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -358,14 +407,19 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                     labelStyle: TextStyle(color: Colors.grey.shade500),
                     filled: true,
                     fillColor: _bgColor,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide.none),
                   ),
                 ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.grey))),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child:
+                    const Text('Cancel', style: TextStyle(color: Colors.grey))),
             FilledButton(
               onPressed: () {
                 if (_goalTitleCtrl.text.isNotEmpty) {
@@ -389,14 +443,16 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
 
   // ── STEP 4: Strategic Direction ───────────────────────────────────
 
-  Widget _buildStep4Direction(LifeOnboardingState state, LifeOnboardingNotifier notifier) {
+  Widget _buildStep4Direction(
+      LifeOnboardingState state, LifeOnboardingNotifier notifier) {
     return _WizardPage(
       title: 'Strategic Direction',
       subtitle: 'What guides your decisions this year?',
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Primary Focus This Year', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          const Text('Primary Focus This Year',
+              style: TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 8),
           TextField(
             controller: _focusCtrl,
@@ -407,12 +463,16 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
               hintStyle: TextStyle(color: Colors.grey.shade700),
               filled: true,
               fillColor: _surfaceColor,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none),
             ),
-            onChanged: (val) => notifier.setStrategicDirection(val, _changeCtrl.text),
+            onChanged: (val) =>
+                notifier.setStrategicDirection(val, _changeCtrl.text),
           ),
           const SizedBox(height: 24),
-          const Text('What Must Change', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          const Text('What Must Change',
+              style: TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 8),
           TextField(
             controller: _changeCtrl,
@@ -423,9 +483,12 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
               hintStyle: TextStyle(color: Colors.grey.shade700),
               filled: true,
               fillColor: _surfaceColor,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none),
             ),
-            onChanged: (val) => notifier.setStrategicDirection(_focusCtrl.text, val),
+            onChanged: (val) =>
+                notifier.setStrategicDirection(_focusCtrl.text, val),
           ),
         ],
       ),
@@ -435,7 +498,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
 
   // ── STEP 5: Alignment Rule + Review ───────────────────────────────
 
-  Widget _buildStep5Alignment(LifeOnboardingState state, LifeOnboardingNotifier notifier, BuildContext context) {
+  Widget _buildStep5Alignment(LifeOnboardingState state,
+      LifeOnboardingNotifier notifier, BuildContext context) {
     return _WizardPage(
       title: 'Alignment Rule',
       subtitle: 'When should a day count as aligned with your goals?',
@@ -451,9 +515,12 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: selected ? _accentColor.withValues(alpha: 0.15) : _surfaceColor,
+                  color: selected
+                      ? _accentColor.withValues(alpha: 0.15)
+                      : _surfaceColor,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: selected ? _accentColor : Colors.transparent),
+                  border: Border.all(
+                      color: selected ? _accentColor : Colors.transparent),
                 ),
                 child: Text(
                   entry.value,
@@ -469,7 +536,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
           if (state.error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
-              child: Text(state.error!, style: const TextStyle(color: Colors.redAccent)),
+              child: Text(state.error!,
+                  style: const TextStyle(color: Colors.redAccent)),
             ),
         ],
       ),
@@ -519,9 +587,14 @@ class _WizardPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
+          Text(title,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          Text(subtitle, style: TextStyle(color: Colors.grey.shade500, fontSize: 15)),
+          Text(subtitle,
+              style: TextStyle(color: Colors.grey.shade500, fontSize: 15)),
           const SizedBox(height: 28),
           Expanded(child: SingleChildScrollView(child: content)),
           SizedBox(
@@ -531,9 +604,14 @@ class _WizardPage extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFA159D7),
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
-              child: Text(nextLabel, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+              child: Text(nextLabel,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16)),
             ),
           ),
         ],

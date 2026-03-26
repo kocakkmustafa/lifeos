@@ -1,5 +1,5 @@
-import '../value_objects/computed_score.dart';
-import '../entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/value_objects/computed_score.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
 
 /// Evidence-based Nutrition scoring using target compliance.
 ///
@@ -59,7 +59,8 @@ class NutritionScoreService {
         explain.add(
             'Calories slightly off: ${caloriesActual.round()}/${caloriesTarget.round()} kcal');
       } else {
-        calScore = calMax * 0.2 * (1 - (deviation - 0.25).clamp(0, 0.75) / 0.75);
+        calScore =
+            calMax * 0.2 * (1 - (deviation - 0.25).clamp(0, 0.75) / 0.75);
         explain.add(
             'Calories significantly off: ${caloriesActual.round()}/${caloriesTarget.round()} kcal');
       }
@@ -75,8 +76,8 @@ class NutritionScoreService {
         proteinActual, proteinTarget, 'Protein', macroThird, explain);
     macroScore += _macroCompliance(
         carbsActual, carbsTarget, 'Carbs', macroThird, explain);
-    macroScore += _macroCompliance(
-        fatsActual, fatsTarget, 'Fats', macroThird, explain);
+    macroScore +=
+        _macroCompliance(fatsActual, fatsTarget, 'Fats', macroThird, explain);
 
     // C) Micro nutrient compliance
     double microScore = 0;
@@ -85,7 +86,8 @@ class NutritionScoreService {
       explain.add(
           'Micronutrient compliance: ${(microComplianceRatio * 100).round()}% of RDA targets');
     } else if (loggedDays > 0) {
-      explain.add('No micronutrient data logged; redistribution applied to cal/macro');
+      explain.add(
+          'No micronutrient data logged; redistribution applied to cal/macro');
     }
 
     double score = calScore + macroScore + microScore;
@@ -110,7 +112,8 @@ class NutritionScoreService {
       confidence: confidence,
       explain: explain,
       sourcesUsed: sources,
-      guidelineRef: 'Target compliance scoring (calorie + macro + micro vs RDA)',
+      guidelineRef:
+          'Target compliance scoring (calorie + macro + micro vs RDA)',
     );
   }
 
@@ -132,8 +135,7 @@ class NutritionScoreService {
     } else {
       points = maxPoints * 0.1;
     }
-    explain.add(
-        '$label: ${actual.round()}g / ${target.round()}g target');
+    explain.add('$label: ${actual.round()}g / ${target.round()}g target');
     return points;
   }
 }

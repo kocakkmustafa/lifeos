@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/analytics/streak_engine.dart';
-import '../../../core/domain/category_models.dart';
-import '../../../core/services/app_refresh.dart';
-import '../../../core/services/category_providers.dart';
-import '../../../core/storage/hive_service.dart';
+import 'package:lifeos/core/analytics/streak_engine.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 class TargetProgressState {
   final double? todayAgg;
@@ -28,7 +28,7 @@ final targetProgressProvider =
   final trackers = ref.watch(allTrackersProvider);
   final tracker = trackers.firstWhere(
     (t) => t.id == trackerId,
-    orElse: () => Tracker(
+    orElse: () => const Tracker(
       id: '',
       title: '',
       icon: 'category',

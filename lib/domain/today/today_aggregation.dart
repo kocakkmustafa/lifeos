@@ -1,4 +1,4 @@
-import 'today_models.dart';
+import 'package:lifeos/domain/today/today_models.dart';
 
 class TodayAggregation {
   static double? aggregateNumeric(List<double> values, Aggregation agg) {

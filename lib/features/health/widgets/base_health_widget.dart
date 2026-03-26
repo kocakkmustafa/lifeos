@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/shared/widgets/glass_card.dart';
 
 class BaseHealthWidget extends ConsumerWidget {
   final String title;
@@ -23,14 +24,11 @@ class BaseHealthWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      elevation: elevation,
-      shadowColor: Colors.black12,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: InkWell(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: GlassCard(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: 20.0,
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
@@ -45,7 +43,7 @@ class BaseHealthWidget extends ConsumerWidget {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.1),
+                          color: color.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(icon, color: color, size: 20),
@@ -57,13 +55,14 @@ class BaseHealthWidget extends ConsumerWidget {
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.5,
+                          color: Colors.white,
                         ),
                       ),
                     ],
                   ),
                   if (trailing != null) trailing!,
                   if (trailing == null)
-                    Icon(Icons.chevron_right, color: Colors.grey.shade400),
+                    const Icon(Icons.chevron_right, color: Colors.white54),
                 ],
               ),
               const SizedBox(height: 16),

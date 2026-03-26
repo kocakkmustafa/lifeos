@@ -1,4 +1,4 @@
-import '../models/daily_models.dart';
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
 
 abstract class DailyRepository {
   /// Fetch daily summary for a given date.

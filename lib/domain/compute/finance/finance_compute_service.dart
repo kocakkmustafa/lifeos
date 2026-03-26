@@ -1,4 +1,3 @@
-import 'dart:math';
 
 class FinanceComputeService {
   /// Computes the daily net change.
@@ -36,12 +35,19 @@ class FinanceComputeService {
     return monthlyFixedExpenses / portfolioTotalValue;
   }
 
+  /// Simple debt ratio (debt / assets)
+  double calculateDebtRatio(double assets, double debt) {
+    if (assets <= 0) return 0.0;
+    return debt / assets;
+  }
+
   // HHI = sum(weight_i^2)
   double calculateHHI(List<double> weights) {
     return weights.fold(0.0, (sum, w) => sum + (w * w));
   }
 
-  double calculateSharpe(double returnRate, double riskFreeRate, double volatility) {
+  double calculateSharpe(
+      double returnRate, double riskFreeRate, double volatility) {
     if (volatility <= 0) return 0.0;
     return (returnRate - riskFreeRate) / volatility;
   }

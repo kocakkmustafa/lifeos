@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import '../../entities/impact_estimation.dart';
-import 'correlation_engine.dart';
+import 'package:lifeos/features/health/domain/entities/impact_estimation.dart';
+import 'package:lifeos/features/health/domain/services/impact_estimator/correlation_engine.dart';
 
 /// Sensitivity of a component to a behavior change (from historical data).
 class LeverSensitivity {
@@ -99,7 +99,8 @@ class BehaviorSensitivityAnalyzer {
     return ActionableLever.values.where((lever) {
       final r = correlations[lever];
       if (r == null) return false;
-      return r.pearsonR.abs() >= minCorrelation && r.dataPointCount >= minDataPoints;
+      return r.pearsonR.abs() >= minCorrelation &&
+          r.dataPointCount >= minDataPoints;
     }).toList();
   }
 }

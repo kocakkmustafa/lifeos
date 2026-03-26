@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/health_models.dart';
-import '../providers/health_provider.dart';
-import 'base_health_widget.dart';
-import '../screens/biology_detail_screen.dart';
+import 'package:lifeos/features/health/models/health_models.dart';
+import 'package:lifeos/features/health/providers/health_provider.dart';
+import 'package:lifeos/features/health/widgets/base_health_widget.dart';
+import 'package:lifeos/features/health/screens/biology_detail_screen.dart';
 
 class BiologyWidget extends ConsumerWidget {
   const BiologyWidget({super.key});
@@ -20,7 +20,8 @@ class BiologyWidget extends ConsumerWidget {
       collapsedContent: vitalsAsync.when(
         data: (vitals) => _buildCollapsed(context, vitals),
         loading: () => const LinearProgressIndicator(),
-        error: (e, _) => const Text('Error loading vitals'),
+        error: (e, _) => const Text('Error loading vitals',
+            style: TextStyle(color: Colors.white)),
       ),
       onTap: () {
         Navigator.of(context).push(
@@ -30,11 +31,13 @@ class BiologyWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildCollapsed(BuildContext context, List<VitalMeasurementModel> vitals) {
+  Widget _buildCollapsed(
+      BuildContext context, List<VitalMeasurementModel> vitals) {
     if (vitals.isEmpty) {
-      return const Text('No recent vitals recorded');
+      return const Text('No recent vitals recorded',
+          style: TextStyle(color: Colors.white70));
     }
-    
+
     // Horizontal scrollable list of mini-cards
     return SizedBox(
       height: 80,
@@ -48,22 +51,26 @@ class BiologyWidget extends ConsumerWidget {
             width: 100,
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.grey.withOpacity(0.05),
+              color: Colors.white.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.black12),
+              border: Border.all(color: Colors.white12),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(_getIconForType(vital.type), size: 20, color: Colors.purple.withOpacity(0.7)),
+                Icon(_getIconForType(vital.type),
+                    size: 20, color: Colors.purple.withValues(alpha: 0.7)),
                 const SizedBox(height: 4),
                 Text(
                   '${vital.value} ${vital.unit}',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      color: Colors.white),
                 ),
                 Text(
                   _getShortName(vital.type),
-                  style: const TextStyle(fontSize: 10, color: Colors.grey),
+                  style: const TextStyle(fontSize: 10, color: Colors.white70),
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -76,19 +83,27 @@ class BiologyWidget extends ConsumerWidget {
 
   IconData _getIconForType(HealthMetricType type) {
     switch (type) {
-      case HealthMetricType.heartRate: return Icons.favorite;
-      case HealthMetricType.bloodOxygen: return Icons.air;
-      case HealthMetricType.bodyTemp: return Icons.thermostat;
-      default: return Icons.health_and_safety;
+      case HealthMetricType.heartRate:
+        return Icons.favorite;
+      case HealthMetricType.bloodOxygen:
+        return Icons.air;
+      case HealthMetricType.bodyTemp:
+        return Icons.thermostat;
+      default:
+        return Icons.health_and_safety;
     }
   }
 
   String _getShortName(HealthMetricType type) {
     switch (type) {
-      case HealthMetricType.heartRate: return 'HR';
-      case HealthMetricType.bloodOxygen: return 'SpO2';
-      case HealthMetricType.bodyTemp: return 'Temp';
-      default: return type.name;
+      case HealthMetricType.heartRate:
+        return 'HR';
+      case HealthMetricType.bloodOxygen:
+        return 'SpO2';
+      case HealthMetricType.bodyTemp:
+        return 'Temp';
+      default:
+        return type.name;
     }
   }
 }

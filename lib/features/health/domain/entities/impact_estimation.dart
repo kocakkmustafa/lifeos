@@ -91,8 +91,7 @@ class ImpactEstimation {
         confidence: (json['confidence'] as num).toDouble(),
         reasoning: json['reasoning'] as String,
         timeframeDays: (json['timeframeDays'] as num?)?.toInt() ?? 30,
-        affectedComponents:
-            List<String>.from(json['affectedComponents'] ?? []),
+        affectedComponents: List<String>.from(json['affectedComponents'] ?? []),
       );
 }
 

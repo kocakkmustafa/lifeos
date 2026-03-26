@@ -18,12 +18,14 @@ class FinanceComputeService {
     return weights.fold(0.0, (sum, weight) => sum + (weight * weight));
   }
 
-  double calculateSharpe(double returnRate, double riskFree, double volatility) {
+  double calculateSharpe(
+      double returnRate, double riskFree, double volatility) {
     if (volatility <= 0) return 0.0;
     return (returnRate - riskFree) / volatility;
   }
 
-  double calculateSortino(double returnRate, double riskFree, double downsideDeviation) {
+  double calculateSortino(
+      double returnRate, double riskFree, double downsideDeviation) {
     if (downsideDeviation <= 0) return 0.0;
     return (returnRate - riskFree) / downsideDeviation;
   }
@@ -34,11 +36,11 @@ class FinanceComputeService {
   }
 
   double calculateRiskScore({
-    required double volatilityScore,     // 0-100 normalized
-    required double concentrationScore,  // 0-100 normalized
-    required double liquidityScore,      // 0-100 normalized
-    required double debtScore,           // 0-100 normalized
-    required double drawdownScore,       // 0-100 normalized
+    required double volatilityScore, // 0-100 normalized
+    required double concentrationScore, // 0-100 normalized
+    required double liquidityScore, // 0-100 normalized
+    required double debtScore, // 0-100 normalized
+    required double drawdownScore, // 0-100 normalized
   }) {
     // Custom weighted sum logic (example below based on prev spec, adjusted to names)
     return (volatilityScore * 0.30) +

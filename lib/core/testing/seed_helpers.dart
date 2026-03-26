@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import '../domain/category_models.dart';
-import '../services/category_providers.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/category_providers.dart';
 
 class SeedHelpers {
   SeedHelpers._();

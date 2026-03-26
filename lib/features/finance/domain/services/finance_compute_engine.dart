@@ -8,7 +8,8 @@ class FinanceComputeEngine {
   }
 
   /// Liquidity Months = Liquid Assets / Monthly Expenses
-  static double calculateLiquidityMonths(double liquidAssets, double monthlyExpenses) {
+  static double calculateLiquidityMonths(
+      double liquidAssets, double monthlyExpenses) {
     if (monthlyExpenses <= 0) return 0.0;
     return liquidAssets / monthlyExpenses;
   }
@@ -25,25 +26,29 @@ class FinanceComputeEngine {
   }
 
   /// Sharpe = (Return - RiskFreeRate) / Volatility
-  static double calculateSharpeRatio(double expectedReturn, double riskFreeRate, double volatility) {
+  static double calculateSharpeRatio(
+      double expectedReturn, double riskFreeRate, double volatility) {
     if (volatility <= 0) return 0.0;
     return (expectedReturn - riskFreeRate) / volatility;
   }
 
   /// Sortino = (Return - RiskFreeRate) / DownsideDeviation
-  static double calculateSortinoRatio(double expectedReturn, double riskFreeRate, double downsideDeviation) {
+  static double calculateSortinoRatio(
+      double expectedReturn, double riskFreeRate, double downsideDeviation) {
     if (downsideDeviation <= 0) return 0.0;
     return (expectedReturn - riskFreeRate) / downsideDeviation;
   }
 
   /// Calmar = Return / MaxDrawdown
-  static double calculateCalmarRatio(double expectedReturn, double maxDrawdown) {
+  static double calculateCalmarRatio(
+      double expectedReturn, double maxDrawdown) {
     if (maxDrawdown <= 0) return 0.0;
     return expectedReturn / maxDrawdown;
   }
 
   /// FIRE Target = Annual Expenses * 25 (4% rule default)
-  static double calculateFIRETarget(double annualExpenses, {double withdrawalRate = 0.04}) {
+  static double calculateFIRETarget(double annualExpenses,
+      {double withdrawalRate = 0.04}) {
     if (withdrawalRate <= 0) return 0.0;
     return annualExpenses / withdrawalRate;
   }
@@ -53,7 +58,8 @@ class FinanceComputeEngine {
   static double calculateRiskScore({
     required double volatilityFactor, // 0-100 normalized
     required double concentrationFactor, // 0-100 normalized
-    required double liquidityFactor, // 0-100 normalized (inverted: less liquidity = higher risk)
+    required double
+        liquidityFactor, // 0-100 normalized (inverted: less liquidity = higher risk)
     required double debtRatioFactor, // 0-100 normalized
     required double drawdownRiskFactor, // 0-100 normalized
   }) {

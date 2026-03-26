@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/preventive_screening_service.dart';
-import '../../providers/health_providers_v2.dart';
-import '../widgets/shared/glass_health_card.dart';
+import 'package:lifeos/features/health/domain/services/preventive_screening_service.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Health Trajectory Timeline — Lifetime view of health milestones.
 ///
@@ -67,7 +67,8 @@ class HealthTimelineScreen extends ConsumerWidget {
                   );
                 }
                 return Column(
-                  children: milestones.map((m) => _TimelineEntry(event: m)).toList(),
+                  children:
+                      milestones.map((m) => _TimelineEntry(event: m)).toList(),
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -121,8 +122,9 @@ class _ScreeningRemindersCard extends StatelessWidget {
                   fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
-            ...upcoming.take(4).map(
-                (r) => _ReminderTile(reminder: r, isOverdue: false)),
+            ...upcoming
+                .take(4)
+                .map((r) => _ReminderTile(reminder: r, isOverdue: false)),
           ],
           const SizedBox(height: 6),
           Text(
@@ -185,7 +187,8 @@ class _ReminderTile extends StatelessWidget {
             if (reminder.nextDue != null)
               Text(
                 _formatDate(reminder.nextDue!),
-                style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                    color: color, fontSize: 10, fontWeight: FontWeight.w600),
               ),
           ],
         ),
@@ -193,8 +196,7 @@ class _ReminderTile extends StatelessWidget {
     );
   }
 
-  String _formatDate(DateTime dt) =>
-      '${dt.day}/${dt.month}/${dt.year}';
+  String _formatDate(DateTime dt) => '${dt.day}/${dt.month}/${dt.year}';
 }
 
 class _TimelineEntry extends StatelessWidget {

@@ -1,12 +1,12 @@
 import 'dart:math';
 
-import '../../entities/health_goal_profile.dart';
-import '../../value_objects/computed_score.dart';
-import '../system_strain_service.dart';
-import '../autonomic_balance_service.dart';
-import 'confidence_calculator.dart';
-import 'weight_redistributor.dart';
-import 'explanation_builder.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/value_objects/computed_score.dart';
+import 'package:lifeos/features/health/domain/services/system_strain_service.dart';
+import 'package:lifeos/features/health/domain/services/autonomic_balance_service.dart';
+import 'package:lifeos/features/health/domain/services/uhi_v2/confidence_calculator.dart';
+import 'package:lifeos/features/health/domain/services/uhi_v2/weight_redistributor.dart';
+import 'package:lifeos/features/health/domain/services/uhi_v2/explanation_builder.dart';
 
 /// Unified Health Index v2 (UHIv2) Engine.
 ///
@@ -68,7 +68,9 @@ class UnifiedHealthIndexEngine {
             missingComponents: {},
           ),
           trendNotes: [],
-          actionSuggestions: ['Start tracking health data to build your index.'],
+          actionSuggestions: [
+            'Start tracking health data to build your index.'
+          ],
         ),
       );
     }
@@ -229,9 +231,7 @@ class UnifiedHealthIndexEngine {
       sumWeightedConf += weight * entry.value.confidence;
       sumWeights += weight;
     }
-    return sumWeights > 0
-        ? (sumWeightedConf / sumWeights).clamp(0.0, 1.0)
-        : 0;
+    return sumWeights > 0 ? (sumWeightedConf / sumWeights).clamp(0.0, 1.0) : 0;
   }
 }
 

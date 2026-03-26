@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../domain/models/global/tracker_definition.dart';
+import 'package:lifeos/domain/models/global/tracker_definition.dart';
 
 class SettingsPlansPage extends StatelessWidget {
   const SettingsPlansPage({super.key});
@@ -12,10 +12,18 @@ class SettingsPlansPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: const [
-          _ModuleCard(module: AppModule.health, title: 'Health', icon: Icons.favorite),
-          _ModuleCard(module: AppModule.finance, title: 'Finance', icon: Icons.attach_money),
-          _ModuleCard(module: AppModule.education, title: 'Education', icon: Icons.school),
-          _ModuleCard(module: AppModule.life, title: 'Life Center', icon: Icons.star),
+          _ModuleCard(
+              module: AppModule.health, title: 'Health', icon: Icons.favorite),
+          _ModuleCard(
+              module: AppModule.finance,
+              title: 'Finance',
+              icon: Icons.attach_money),
+          _ModuleCard(
+              module: AppModule.education,
+              title: 'Education',
+              icon: Icons.school),
+          _ModuleCard(
+              module: AppModule.life, title: 'Life Center', icon: Icons.star),
         ],
       ),
     );
@@ -27,7 +35,8 @@ class _ModuleCard extends StatelessWidget {
   final String title;
   final IconData icon;
 
-  const _ModuleCard({required this.module, required this.title, required this.icon});
+  const _ModuleCard(
+      {required this.module, required this.title, required this.icon});
 
   @override
   Widget build(BuildContext context) {

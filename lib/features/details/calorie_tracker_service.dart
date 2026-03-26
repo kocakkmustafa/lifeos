@@ -1,6 +1,5 @@
-import '../../core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
-import '../../core/storage/hive_service.dart';
 
 class MetricService {
   static const int defaultDailyGoal = 2000;
@@ -19,16 +18,17 @@ class MetricService {
       if (log['calories'] is num) {
         final cals = log['calories'] as num;
         if (cals != 0) {
-          aggregates.update('Calories', (value) => value + cals, ifAbsent: () => cals);
+          aggregates.update('Calories', (value) => value + cals,
+              ifAbsent: () => cals);
         }
       }
 
       // 2. Aggregate Generic Label (Dynamic)
       final label = log['label'] as String?;
       final value = log['value'] as num?;
-      
-      // If we have a label/value, sum it up. 
-      // Exclude "Food" generic label if it's just a container for calories, 
+
+      // If we have a label/value, sum it up.
+      // Exclude "Food" generic label if it's just a container for calories,
       // but usually "Burger" or "Coffee" is useful.
       if (label != null && value != null && label.isNotEmpty) {
         aggregates.update(label, (v) => v + value, ifAbsent: () => value);
@@ -47,8 +47,9 @@ class MetricService {
   }) async {
     final now = timestamp ?? DateTime.now();
     final uniqueNow = DateTime.now();
-    final id = '${uniqueNow.millisecondsSinceEpoch}_${(uniqueNow.microsecond % 1000)}_${(uniqueNow.hashCode)}';
-    
+    final id =
+        '${uniqueNow.millisecondsSinceEpoch}_${(uniqueNow.microsecond % 1000)}_${(uniqueNow.hashCode)}';
+
     final entry = {
       'id': id,
       'label': label,
@@ -65,4 +66,3 @@ class MetricService {
     await HiveService.deleteDailyLog(id);
   }
 }
-

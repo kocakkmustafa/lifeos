@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import '../db/app_database.dart';
-import '../tables/debts.dart';
+import 'package:lifeos/data/db/app_database.dart';
+import 'package:lifeos/data/tables/debts.dart';
 
 part 'debt_dao.g.dart';
 
@@ -21,12 +21,12 @@ class DebtDao extends DatabaseAccessor<AppDatabase> with _$DebtDaoMixin {
   }
 
   Future<int> updateRemainingBalance(String id, double paymentAmount) async {
-    final debtMatch = await (select(debts)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final debtMatch =
+        await (select(debts)..where((t) => t.id.equals(id))).getSingleOrNull();
     if (debtMatch == null) return 0;
-    
+
     final newBalance = debtMatch.remainingBalance - paymentAmount;
     return (update(debts)..where((t) => t.id.equals(id)))
         .write(DebtsCompanion(remainingBalance: Value(newBalance)));
   }
 }
-

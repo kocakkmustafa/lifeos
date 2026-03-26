@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/education_plan.dart';
-import '../providers/education_providers.dart';
-import 'plan_generator_sheet.dart';
-
+import 'package:lifeos/features/education/domain/entities/education_plan.dart';
+import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
+import 'package:lifeos/features/education/presentation/widgets/plan_generator_sheet.dart';
 
 class TomorrowsPlanCard extends ConsumerWidget {
   const TomorrowsPlanCard({super.key});
@@ -25,9 +24,11 @@ class TomorrowsPlanCard extends ConsumerWidget {
               children: [
                 const Row(
                   children: [
-                     Icon(Icons.next_plan_outlined, color: Colors.indigo),
-                     SizedBox(width: 8),
-                     Text("Tomorrow's Plan", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    Icon(Icons.next_plan_outlined, color: Colors.indigo),
+                    SizedBox(width: 8),
+                    Text("Tomorrow's Plan",
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                   ],
                 ),
                 IconButton(
@@ -36,7 +37,9 @@ class TomorrowsPlanCard extends ConsumerWidget {
                       context: context,
                       useRootNavigator: true,
                       builder: (_) => const PlanGeneratorSheet(),
-                      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+                      shape: const RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.vertical(top: Radius.circular(20))),
                     );
                   },
                   icon: const Icon(Icons.bolt, size: 20),
@@ -45,7 +48,10 @@ class TomorrowsPlanCard extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             planAsync.when(
-              loading: () => const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator())),
+              loading: () => const Center(
+                  child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: CircularProgressIndicator())),
               error: (e, s) => Text("Error loading plan: $e"),
               data: (plan) {
                 if (plan == null || plan.items.isEmpty) {
@@ -82,7 +88,9 @@ class TomorrowsPlanCard extends ConsumerWidget {
                   context: context,
                   useRootNavigator: true,
                   builder: (_) => const PlanGeneratorSheet(),
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+                  shape: const RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.vertical(top: Radius.circular(20))),
                 );
               },
               style: ElevatedButton.styleFrom(
@@ -107,27 +115,30 @@ class TomorrowsPlanCard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (plan.focusMode != null)
-           Padding(
-             padding: const EdgeInsets.only(bottom: 8.0),
-             child: Chip(
-               label: Text("Focus: ${plan.focusMode.toString().split('.').last}"),
-               backgroundColor: Colors.indigo.shade50,
-               labelStyle: const TextStyle(fontSize: 11, color: Colors.indigo),
-             ),
-           ),
-           
-        ...plan.items.map((item) => ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const CircleAvatar(
-            radius: 16,
-            backgroundColor: Colors.grey,
-            child: Icon(Icons.school, size: 16, color: Colors.white),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Chip(
+              label:
+                  Text("Focus: ${plan.focusMode.toString().split('.').last}"),
+              backgroundColor: Colors.indigo.shade50,
+              labelStyle: const TextStyle(fontSize: 11, color: Colors.indigo),
+            ),
           ),
-          title: Text(item.title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-          subtitle: Text("${item.plannedMinutes} min", style: const TextStyle(fontSize: 12)),
-          trailing: const Icon(Icons.check_circle_outline, color: Colors.grey),
-        )),
-        
+        ...plan.items.map((item) => ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const CircleAvatar(
+                radius: 16,
+                backgroundColor: Colors.grey,
+                child: Icon(Icons.school, size: 16, color: Colors.white),
+              ),
+              title: Text(item.title,
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w600)),
+              subtitle: Text("${item.plannedMinutes} min",
+                  style: const TextStyle(fontSize: 12)),
+              trailing:
+                  const Icon(Icons.check_circle_outline, color: Colors.grey),
+            )),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.all(8),
@@ -138,14 +149,14 @@ class TomorrowsPlanCard extends ConsumerWidget {
           ),
           child: const Row(
             children: [
-               Icon(Icons.lightbulb, size: 16, color: Colors.amber),
-               SizedBox(width: 8),
-               Expanded(
-                 child: Text(
-                   "Why? Focus mode set to 'Deadline First' prioritized the Algebra exam.",
-                   style: TextStyle(fontSize: 11, color: Colors.black87),
-                 ),
-               ),
+              Icon(Icons.lightbulb, size: 16, color: Colors.amber),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  "Why? Focus mode set to 'Deadline First' prioritized the Algebra exam.",
+                  style: TextStyle(fontSize: 11, color: Colors.black87),
+                ),
+              ),
             ],
           ),
         ),

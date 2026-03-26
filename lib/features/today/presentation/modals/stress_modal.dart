@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/aggregators/daily_aggregator.dart';
-import '../widgets/glass_bottom_sheet.dart';
+import 'package:lifeos/features/today/domain/aggregators/daily_aggregator.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_bottom_sheet.dart';
 
 class StressModal extends ConsumerWidget {
   const StressModal({super.key});
@@ -13,62 +13,91 @@ class StressModal extends ConsumerWidget {
     return GlassBottomSheet(
       child: summaryAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Text("Error: $err", style: const TextStyle(color: Colors.red)),
+        error: (err, _) =>
+            Text("Error: $err", style: const TextStyle(color: Colors.red)),
         data: (summary) {
           final health = summary.health;
-          
+
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-               Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text("Scientific Stress Index", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                  const Text("Scientific Stress Index",
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold)),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: _getScoreColor(health.stress.score).withValues(alpha: 0.2),
+                      color: _getScoreColor(health.stress.score)
+                          .withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: _getScoreColor(health.stress.score)),
+                      border: Border.all(
+                          color: _getScoreColor(health.stress.score)),
                     ),
-                    child: Text("${health.stress.score}/100", style: TextStyle(color: _getScoreColor(health.stress.score), fontWeight: FontWeight.bold)),
+                    child: Text("${health.stress.score}/100",
+                        style: TextStyle(
+                            color: _getScoreColor(health.stress.score),
+                            fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
-              
+
               // Breakdown based on calculation logic in aggregator
-              _buildStressFactor("Baseline Load", 20, "Constant metabolic load"),
               _buildStressFactor(
-                "Sleep Debt", 
-                ((8.0 - health.sleepDuration.effective(0.0)).clamp(0, 8) / 8 * 40).toInt(), 
-                health.sleepDuration.effective(0.0) < 7 ? "High impact from low duration" : "Minimal impact"
-              ),
+                  "Baseline Load", 20, "Constant metabolic load"),
               _buildStressFactor(
-                "Dietary Deficit", 
-                health.caloriesConsumed.effective(0) < (health.caloriesGoal * 0.8) ? 20 : 0, 
-                health.caloriesConsumed.effective(0) < (health.caloriesGoal * 0.8) ? "High deficit increases cortisol" : "Adequate fueling"
-              ),
+                  "Sleep Debt",
+                  ((8.0 - health.sleepDuration.effective(0.0)).clamp(0, 8) /
+                          8 *
+                          40)
+                      .toInt(),
+                  health.sleepDuration.effective(0.0) < 7
+                      ? "High impact from low duration"
+                      : "Minimal impact"),
               _buildStressFactor(
-                "Hydration Stress", 
-                health.waterIntakeMl.effective(0) < (health.waterGoalMl * 0.5) ? 20 : 0, 
-                "Dehydration marker"
-              ),
+                  "Dietary Deficit",
+                  health.caloriesConsumed.effective(0) <
+                          (health.caloriesGoal * 0.8)
+                      ? 20
+                      : 0,
+                  health.caloriesConsumed.effective(0) <
+                          (health.caloriesGoal * 0.8)
+                      ? "High deficit increases cortisol"
+                      : "Adequate fueling"),
+              _buildStressFactor(
+                  "Hydration Stress",
+                  health.waterIntakeMl.effective(0) < (health.waterGoalMl * 0.5)
+                      ? 20
+                      : 0,
+                  "Dehydration marker"),
 
               const SizedBox(height: 24),
               const Divider(color: Colors.white10),
               const SizedBox(height: 16),
 
-              const Text("Recovery Recommendations", style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold)),
+              const Text("Recovery Recommendations",
+                  style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               if (health.stress.score > 50)
-                _buildRecommendation(Icons.self_improvement, "Mindfulness", "10 min breathing session recommended to lower cortisol.")
+                _buildRecommendation(Icons.self_improvement, "Mindfulness",
+                    "10 min breathing session recommended to lower cortisol.")
               else
-                _buildRecommendation(Icons.check_circle, "Optimal State", "Your stress load is balanced. Good for high cognitive work."),
-                
+                _buildRecommendation(Icons.check_circle, "Optimal State",
+                    "Your stress load is balanced. Good for high cognitive work."),
+
               if (health.waterIntakeMl.effective(0) < health.waterGoalMl)
-                _buildRecommendation(Icons.water_drop, "Hydrate", "Drink 500ml water to reduce physiological stress."),
+                _buildRecommendation(Icons.water_drop, "Hydrate",
+                    "Drink 500ml water to reduce physiological stress."),
 
               const SizedBox(height: 24),
               SizedBox(
@@ -78,10 +107,12 @@ class StressModal extends ConsumerWidget {
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.black,
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () => Navigator.pop(context),
-                  child: const Text("Done", style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text("Done",
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
               const SizedBox(height: 20),
@@ -101,11 +132,17 @@ class StressModal extends ConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              Text(description, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+              Text(label,
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold)),
+              Text(description,
+                  style: const TextStyle(color: Colors.white54, fontSize: 11)),
             ],
           ),
-          Text("+$impact", style: TextStyle(color: impact > 0 ? Colors.redAccent : Colors.white24, fontWeight: FontWeight.bold)),
+          Text("+$impact",
+              style: TextStyle(
+                  color: impact > 0 ? Colors.redAccent : Colors.white24,
+                  fontWeight: FontWeight.bold)),
         ],
       ),
     );
@@ -122,8 +159,14 @@ class StressModal extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 13)),
-                Text(desc, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                Text(title,
+                    style: const TextStyle(
+                        color: Colors.tealAccent,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13)),
+                Text(desc,
+                    style:
+                        const TextStyle(color: Colors.white70, fontSize: 12)),
               ],
             ),
           ),

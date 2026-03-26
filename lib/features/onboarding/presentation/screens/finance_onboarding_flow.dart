@@ -1,14 +1,16 @@
+// ignore_for_file: use_build_context_synchronously
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../providers/finance_onboarding_provider.dart';
+import 'package:lifeos/features/onboarding/presentation/providers/finance_onboarding_provider.dart';
 
 class FinanceOnboardingFlow extends ConsumerStatefulWidget {
   const FinanceOnboardingFlow({super.key});
 
   @override
-  ConsumerState<FinanceOnboardingFlow> createState() => _FinanceOnboardingFlowState();
+  ConsumerState<FinanceOnboardingFlow> createState() =>
+      _FinanceOnboardingFlowState();
 }
 
 class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
@@ -58,7 +60,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
       backgroundColor: _bgColor,
       appBar: AppBar(
         backgroundColor: _bgColor,
-        title: const Text('Finance Setup', style: TextStyle(color: Colors.white)),
+        title:
+            const Text('Finance Setup', style: TextStyle(color: Colors.white)),
         leading: _currentPage > 0
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_ios, color: _accentColor),
@@ -77,7 +80,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
           children: [
             // Progress bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
               child: Row(
                 children: List.generate(7, (i) {
                   return Expanded(
@@ -116,29 +120,52 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   }
 
   // ── Step 1: Finance Identity ────────────────────────────────────────────
-  Widget _buildStep1Identity(FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
+  Widget _buildStep1Identity(
+      FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
     return _WizardPage(
       title: 'Income Type',
       subtitle: 'How do you earn your primary income?',
       onNext: _nextPage,
       child: Column(
         children: [
-          _buildOptionTile('Salary', 'salary', state.incomeType, (v) => notifier.setIdentity(v, state.payFrequency, state.currency)),
-          _buildOptionTile('Self-Employed', 'self_employed', state.incomeType, (v) => notifier.setIdentity(v, state.payFrequency, state.currency)),
-          _buildOptionTile('Mixed', 'mixed', state.incomeType, (v) => notifier.setIdentity(v, state.payFrequency, state.currency)),
+          _buildOptionTile(
+              'Salary',
+              'salary',
+              state.incomeType,
+              (v) =>
+                  notifier.setIdentity(v, state.payFrequency, state.currency)),
+          _buildOptionTile(
+              'Self-Employed',
+              'self_employed',
+              state.incomeType,
+              (v) =>
+                  notifier.setIdentity(v, state.payFrequency, state.currency)),
+          _buildOptionTile(
+              'Mixed',
+              'mixed',
+              state.incomeType,
+              (v) =>
+                  notifier.setIdentity(v, state.payFrequency, state.currency)),
           const SizedBox(height: 24),
-          const Align(alignment: Alignment.centerLeft, child: Text('Pay Frequency', style: TextStyle(color: Colors.white, fontSize: 16))),
+          const Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Pay Frequency',
+                  style: TextStyle(color: Colors.white, fontSize: 16))),
           const SizedBox(height: 8),
-          _buildOptionTile('Weekly', 'weekly', state.payFrequency, (v) => notifier.setIdentity(state.incomeType, v, state.currency)),
-          _buildOptionTile('Biweekly', 'biweekly', state.payFrequency, (v) => notifier.setIdentity(state.incomeType, v, state.currency)),
-          _buildOptionTile('Monthly', 'monthly', state.payFrequency, (v) => notifier.setIdentity(state.incomeType, v, state.currency)),
+          _buildOptionTile('Weekly', 'weekly', state.payFrequency,
+              (v) => notifier.setIdentity(state.incomeType, v, state.currency)),
+          _buildOptionTile('Biweekly', 'biweekly', state.payFrequency,
+              (v) => notifier.setIdentity(state.incomeType, v, state.currency)),
+          _buildOptionTile('Monthly', 'monthly', state.payFrequency,
+              (v) => notifier.setIdentity(state.incomeType, v, state.currency)),
         ],
       ),
     );
   }
 
   // ── Step 2: Baseline Numbers ────────────────────────────────────────────
-  Widget _buildStep2Baseline(FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
+  Widget _buildStep2Baseline(
+      FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
     if (_incomeCtrl.text.isEmpty && state.monthlyIncome > 0) {
       _incomeCtrl.text = state.monthlyIncome.toStringAsFixed(0);
     }
@@ -158,17 +185,25 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
         children: [
           _buildTextField(_incomeCtrl, 'Monthly Income', prefix: '\$ '),
           const SizedBox(height: 16),
-          _buildTextField(_expenseCtrl, 'Monthly Fixed Expenses', prefix: '\$ '),
+          _buildTextField(_expenseCtrl, 'Monthly Fixed Expenses',
+              prefix: '\$ '),
           const SizedBox(height: 16),
           if (state.monthlyIncome > 0)
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: _surfaceColor, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(
+                  color: _surfaceColor,
+                  borderRadius: BorderRadius.circular(12)),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Daily Net Budget', style: TextStyle(color: Colors.grey)),
-                  Text('\$${state.dailyNetBudget.toStringAsFixed(2)}', style: const TextStyle(color: _accentColor, fontWeight: FontWeight.bold, fontSize: 18)),
+                  const Text('Daily Net Budget',
+                      style: TextStyle(color: Colors.grey)),
+                  Text('\$${state.dailyNetBudget.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                          color: _accentColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18)),
                 ],
               ),
             ),
@@ -178,50 +213,84 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   }
 
   // ── Step 3: Debt ────────────────────────────────────────────────────────
-  Widget _buildStep3Debt(FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
+  Widget _buildStep3Debt(
+      FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
     return _WizardPage(
       title: 'Obligations',
       subtitle: 'Do you have any active debts or ongoing obligations?',
       onNext: _nextPage,
       child: Column(
         children: [
-          _buildOptionTile('No Debt', 'no', state.hasDebt ? 'yes' : 'no', (v) => notifier.setDebt(false, state.debtNotes, state.obligationLevel)),
-          _buildOptionTile('Has Debt', 'yes', state.hasDebt ? 'yes' : 'no', (v) => notifier.setDebt(true, state.debtNotes, state.obligationLevel)),
+          _buildOptionTile(
+              'No Debt',
+              'no',
+              state.hasDebt ? 'yes' : 'no',
+              (v) => notifier.setDebt(
+                  false, state.debtNotes, state.obligationLevel)),
+          _buildOptionTile(
+              'Has Debt',
+              'yes',
+              state.hasDebt ? 'yes' : 'no',
+              (v) => notifier.setDebt(
+                  true, state.debtNotes, state.obligationLevel)),
           const SizedBox(height: 24),
-          const Align(alignment: Alignment.centerLeft, child: Text('Obligation Level', style: TextStyle(color: Colors.white, fontSize: 16))),
+          const Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Obligation Level',
+                  style: TextStyle(color: Colors.white, fontSize: 16))),
           const SizedBox(height: 8),
-          _buildOptionTile('Low', 'low', state.obligationLevel, (v) => notifier.setDebt(state.hasDebt, state.debtNotes, v)),
-          _buildOptionTile('Medium', 'medium', state.obligationLevel, (v) => notifier.setDebt(state.hasDebt, state.debtNotes, v)),
-          _buildOptionTile('High', 'high', state.obligationLevel, (v) => notifier.setDebt(state.hasDebt, state.debtNotes, v)),
+          _buildOptionTile('Low', 'low', state.obligationLevel,
+              (v) => notifier.setDebt(state.hasDebt, state.debtNotes, v)),
+          _buildOptionTile('Medium', 'medium', state.obligationLevel,
+              (v) => notifier.setDebt(state.hasDebt, state.debtNotes, v)),
+          _buildOptionTile('High', 'high', state.obligationLevel,
+              (v) => notifier.setDebt(state.hasDebt, state.debtNotes, v)),
         ],
       ),
     );
   }
 
   // ── Step 4: Risk Profile ────────────────────────────────────────────────
-  Widget _buildStep4Risk(FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
+  Widget _buildStep4Risk(
+      FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
     return _WizardPage(
       title: 'Risk Profile',
       subtitle: 'How comfortable are you with investment risk?',
       onNext: _nextPage,
       child: Column(
         children: [
-          _buildOptionTile('Conservative', 'conservative', state.riskProfile, (v) => notifier.setRisk(v, state.investmentHorizon)),
-          _buildOptionTile('Balanced', 'balanced', state.riskProfile, (v) => notifier.setRisk(v, state.investmentHorizon)),
-          _buildOptionTile('Aggressive', 'aggressive', state.riskProfile, (v) => notifier.setRisk(v, state.investmentHorizon)),
+          _buildOptionTile('Conservative', 'conservative', state.riskProfile,
+              (v) => notifier.setRisk(v, state.investmentHorizon)),
+          _buildOptionTile('Balanced', 'balanced', state.riskProfile,
+              (v) => notifier.setRisk(v, state.investmentHorizon)),
+          _buildOptionTile('Aggressive', 'aggressive', state.riskProfile,
+              (v) => notifier.setRisk(v, state.investmentHorizon)),
           const SizedBox(height: 24),
-          const Align(alignment: Alignment.centerLeft, child: Text('Investment Horizon', style: TextStyle(color: Colors.white, fontSize: 16))),
+          const Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Investment Horizon',
+                  style: TextStyle(color: Colors.white, fontSize: 16))),
           const SizedBox(height: 8),
-          _buildOptionTile('Short (< 2 years)', 'short', state.investmentHorizon, (v) => notifier.setRisk(state.riskProfile, v)),
-          _buildOptionTile('Medium (2-5 years)', 'medium', state.investmentHorizon, (v) => notifier.setRisk(state.riskProfile, v)),
-          _buildOptionTile('Long (5+ years)', 'long', state.investmentHorizon, (v) => notifier.setRisk(state.riskProfile, v)),
+          _buildOptionTile(
+              'Short (< 2 years)',
+              'short',
+              state.investmentHorizon,
+              (v) => notifier.setRisk(state.riskProfile, v)),
+          _buildOptionTile(
+              'Medium (2-5 years)',
+              'medium',
+              state.investmentHorizon,
+              (v) => notifier.setRisk(state.riskProfile, v)),
+          _buildOptionTile('Long (5+ years)', 'long', state.investmentHorizon,
+              (v) => notifier.setRisk(state.riskProfile, v)),
         ],
       ),
     );
   }
 
   // ── Step 5: Portfolio Baseline ──────────────────────────────────────────
-  Widget _buildStep5Portfolio(FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
+  Widget _buildStep5Portfolio(
+      FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
     return _WizardPage(
       title: 'Portfolio',
       subtitle: 'Optionally add your current assets. You can skip this.',
@@ -231,15 +300,22 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
           ...state.assets.map((a) => Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: _surfaceColor, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(
+                    color: _surfaceColor,
+                    borderRadius: BorderRadius.circular(12)),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(a.assetName.isNotEmpty ? a.assetName : a.assetType.toUpperCase(),
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                        Text(
+                            a.assetName.isNotEmpty
+                                ? a.assetName
+                                : a.assetType.toUpperCase(),
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold)),
                         if (a.currentValue != null)
                           Text('\$${a.currentValue!.toStringAsFixed(2)}',
                               style: const TextStyle(color: Colors.grey)),
@@ -261,7 +337,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
               icon: const Icon(Icons.add, color: _accentColor),
-              label: const Text('Add Asset', style: TextStyle(color: _accentColor)),
+              label: const Text('Add Asset',
+                  style: TextStyle(color: _accentColor)),
               onPressed: () => _showAddAssetDialog(notifier),
             ),
           ),
@@ -271,7 +348,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   }
 
   // ── Step 6: Targets ─────────────────────────────────────────────────────
-  Widget _buildStep6Targets(FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
+  Widget _buildStep6Targets(
+      FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
     return _WizardPage(
       title: 'Savings Targets',
       subtitle: 'Set your financial targets.',
@@ -281,9 +359,13 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Savings Rate', style: TextStyle(color: Colors.white, fontSize: 16)),
+              const Text('Savings Rate',
+                  style: TextStyle(color: Colors.white, fontSize: 16)),
               Text('${state.targetSavingsRatePercent.toStringAsFixed(0)}%',
-                  style: const TextStyle(color: _accentColor, fontSize: 18, fontWeight: FontWeight.bold)),
+                  style: const TextStyle(
+                      color: _accentColor,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold)),
             ],
           ),
           Slider(
@@ -293,15 +375,20 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
             divisions: 12,
             activeColor: _accentColor,
             inactiveColor: _surfaceColor,
-            onChanged: (val) => notifier.setTargets(val, state.emergencyFundMonths),
+            onChanged: (val) =>
+                notifier.setTargets(val, state.emergencyFundMonths),
           ),
           const SizedBox(height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Emergency Fund', style: TextStyle(color: Colors.white, fontSize: 16)),
+              const Text('Emergency Fund',
+                  style: TextStyle(color: Colors.white, fontSize: 16)),
               Text('${state.emergencyFundMonths} months',
-                  style: const TextStyle(color: _accentColor, fontSize: 18, fontWeight: FontWeight.bold)),
+                  style: const TextStyle(
+                      color: _accentColor,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold)),
             ],
           ),
           Slider(
@@ -311,12 +398,15 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
             divisions: 11,
             activeColor: _accentColor,
             inactiveColor: _surfaceColor,
-            onChanged: (val) => notifier.setTargets(state.targetSavingsRatePercent, val.toInt()),
+            onChanged: (val) => notifier.setTargets(
+                state.targetSavingsRatePercent, val.toInt()),
           ),
           const SizedBox(height: 24),
           if (state.monthlyIncome > 0) ...[
-            _buildSummaryRow('Monthly Savings', '\$${state.monthlySavings.toStringAsFixed(2)}'),
-            _buildSummaryRow('Emergency Fund Target', '\$${state.emergencyFundTarget.toStringAsFixed(0)}'),
+            _buildSummaryRow('Monthly Savings',
+                '\$${state.monthlySavings.toStringAsFixed(2)}'),
+            _buildSummaryRow('Emergency Fund Target',
+                '\$${state.emergencyFundTarget.toStringAsFixed(0)}'),
           ],
         ],
       ),
@@ -324,7 +414,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   }
 
   // ── Step 7: Review ──────────────────────────────────────────────────────
-  Widget _buildStep7Review(FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
+  Widget _buildStep7Review(
+      FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
     return _WizardPage(
       title: 'Review & Build',
       subtitle: 'Your finance environment is ready.',
@@ -352,18 +443,24 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
           if (state.error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 16.0),
-              child: Text(state.error!, style: const TextStyle(color: Colors.redAccent)),
+              child: Text(state.error!,
+                  style: const TextStyle(color: Colors.redAccent)),
             ),
           _buildSummaryRow('Income Type', state.incomeType.toUpperCase()),
           _buildSummaryRow('Pay Frequency', state.payFrequency),
-          _buildSummaryRow('Monthly Income', '\$${state.monthlyIncome.toStringAsFixed(0)}'),
-          _buildSummaryRow('Fixed Expenses', '\$${state.monthlyFixedExpense.toStringAsFixed(0)}'),
-          _buildSummaryRow('Savings Rate', '${state.savingsRate.toStringAsFixed(1)}%'),
+          _buildSummaryRow(
+              'Monthly Income', '\$${state.monthlyIncome.toStringAsFixed(0)}'),
+          _buildSummaryRow('Fixed Expenses',
+              '\$${state.monthlyFixedExpense.toStringAsFixed(0)}'),
+          _buildSummaryRow(
+              'Savings Rate', '${state.savingsRate.toStringAsFixed(1)}%'),
           _buildSummaryRow('Risk Profile', state.riskProfile.toUpperCase()),
           _buildSummaryRow('Horizon', state.investmentHorizon),
           _buildSummaryRow('Assets', '${state.assets.length} items'),
-          _buildSummaryRow('Target Savings', '${state.targetSavingsRatePercent.toStringAsFixed(0)}%'),
-          _buildSummaryRow('Emergency Fund', '${state.emergencyFundMonths} months'),
+          _buildSummaryRow('Target Savings',
+              '${state.targetSavingsRatePercent.toStringAsFixed(0)}%'),
+          _buildSummaryRow(
+              'Emergency Fund', '${state.emergencyFundMonths} months'),
         ],
       ),
     );
@@ -371,7 +468,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
 
   // ── Helpers ─────────────────────────────────────────────────────────────
 
-  Widget _buildOptionTile(String label, String value, String currentValue, Function(String) onTap) {
+  Widget _buildOptionTile(
+      String label, String value, String currentValue, Function(String) onTap) {
     final isSelected = value == currentValue;
     return GestureDetector(
       onTap: () => onTap(value),
@@ -396,7 +494,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
     );
   }
 
-  Widget _buildTextField(TextEditingController ctrl, String label, {String? prefix}) {
+  Widget _buildTextField(TextEditingController ctrl, String label,
+      {String? prefix}) {
     return TextField(
       controller: ctrl,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -408,8 +507,12 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
         prefixStyle: const TextStyle(color: _accentColor, fontSize: 20),
         filled: true,
         fillColor: _surfaceColor,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _accentColor)),
+        border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none),
+        focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: _accentColor)),
       ),
     );
   }
@@ -421,7 +524,11 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: const TextStyle(color: Colors.grey, fontSize: 15)),
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+          Text(value,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold)),
         ],
       ),
     );
@@ -449,10 +556,13 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
                 labelStyle: const TextStyle(color: Colors.grey),
                 filled: true,
                 fillColor: _bgColor,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide.none),
               ),
               items: ['cash', 'gold', 'crypto', 'stock', 'fund', 'other']
-                  .map((t) => DropdownMenuItem(value: t, child: Text(t.toUpperCase())))
+                  .map((t) =>
+                      DropdownMenuItem(value: t, child: Text(t.toUpperCase())))
                   .toList(),
               onChanged: (v) => type = v ?? 'cash',
             ),
@@ -464,27 +574,35 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
                 labelStyle: const TextStyle(color: Colors.grey),
                 filled: true,
                 fillColor: _bgColor,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide.none),
               ),
               onChanged: (v) => name = v,
             ),
             const SizedBox(height: 12),
             TextField(
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 labelText: 'Current Value (\$)',
                 labelStyle: const TextStyle(color: Colors.grey),
                 filled: true,
                 fillColor: _bgColor,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide.none),
               ),
               onChanged: (v) => valueStr = v,
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.grey))),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child:
+                  const Text('Cancel', style: TextStyle(color: Colors.grey))),
           TextButton(
             onPressed: () {
               final val = double.tryParse(valueStr);
@@ -527,9 +645,14 @@ class _WizardPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold)),
+          Text(title,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          Text(subtitle, style: const TextStyle(color: Colors.grey, fontSize: 16)),
+          Text(subtitle,
+              style: const TextStyle(color: Colors.grey, fontSize: 16)),
           const SizedBox(height: 32),
           Expanded(child: SingleChildScrollView(child: child)),
           const SizedBox(height: 16),
@@ -539,10 +662,15 @@ class _WizardPage extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF34A853),
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
               onPressed: onNext,
-              child: Text(nextLabel, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16)),
+              child: Text(nextLabel,
+                  style: const TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16)),
             ),
           ),
         ],

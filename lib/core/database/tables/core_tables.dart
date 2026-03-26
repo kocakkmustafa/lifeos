@@ -9,6 +9,8 @@ class UserProfiles extends Table {
   TextColumn get country => text().nullable()();
   TextColumn get currency => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -20,6 +22,8 @@ class Trackers extends Table {
   TextColumn get name => text()();
   TextColumn get category => text()(); // portfolio, budget, goal, debt, savings
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -30,8 +34,13 @@ class FieldDefinitions extends Table {
   TextColumn get id => text().clientDefault(() => _generateUuid())();
   TextColumn get trackerId => text().references(Trackers, #id)();
   TextColumn get fieldName => text()();
-  TextColumn get fieldType => text()(); // number, duration, rating, boolean, text, select
-  BoolColumn get isRequired => boolean().named('required').withDefault(const Constant(false))();
+  TextColumn get fieldType =>
+      text()(); // number, duration, rating, boolean, text, select
+  BoolColumn get isRequired =>
+      boolean().named('required').withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -47,6 +56,8 @@ class Entries extends Table {
   TextColumn get source => text()(); // manual, ai
   TextColumn get payloadJson => text()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

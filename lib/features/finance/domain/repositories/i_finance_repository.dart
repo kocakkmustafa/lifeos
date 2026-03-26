@@ -1,7 +1,6 @@
-import '../entities/asset.dart';
-import '../entities/financial_health.dart';
-import '../entities/fire_projection.dart';
-import '../../models/finance_models.dart'; // Using existing MarketNews for now, or should ideally move/refactor it
+import 'package:lifeos/features/finance/domain/entities/financial_health.dart';
+import 'package:lifeos/features/finance/domain/entities/fire_projection.dart';
+import 'package:lifeos/features/finance/models/finance_models.dart'; // Using existing MarketNews for now, or should ideally move/refactor it
 
 abstract class IFinanceRepository {
   Future<Portfolio> getPortfolio();

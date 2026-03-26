@@ -1,16 +1,15 @@
-import 'dart:convert';
 
 /// Data contract for the Health Score Engine.
 /// Contains all necessary daily inputs to compute the score.
 class HealthInputsDaily {
   final DateTime date;
-  
+
   // Profile
   final int ageYears;
   final int sexAtBirth; // male=1, female=0
   final double heightCm;
   final double weightKg;
-  
+
   // Activity
   final int steps;
   final int activeMinutesModerate;
@@ -132,14 +131,14 @@ class HealthScoreResult {
   final DateTime date;
   final double overallScore;
   final double confidence;
-  
+
   // Sub-scores
   final double fitnessScore;
   final double sleepScore;
   final double recoveryScore; // HRV-based
   final double nutritionScore;
   final double stressScore;
-  
+
   final List<ScoreBreakdownItem> breakdown;
 
   HealthScoreResult({

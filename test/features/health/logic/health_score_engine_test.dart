@@ -10,7 +10,6 @@ void main() {
   });
 
   group('Health Score Engine Tests', () {
-    
     test('eCRF (Fitness) Calculation - Standard Case', () {
       final inputs = HealthInputsDaily(
         date: DateTime.now(),
@@ -29,11 +28,11 @@ void main() {
       // VO2 = 57.402 + 1.396(6) - 0.372(30) - 0.683(24) + 8.596(1)
       // = 57.402 + 8.376 - 11.16 - 16.392 + 8.596
       // = 46.822
-      
+
       // Norm: (46.8 - 20) / 35 * 100 = 76.6
       // Bonus: +5 (WHO), +3 (Strength) = +8
       // Final: ~84.6
-      
+
       final result = engine.computeDailyScore(
         inputs: inputs,
         baselines: Baselines30d(),
@@ -46,7 +45,7 @@ void main() {
       final inputs = HealthInputsDaily(
         date: DateTime.now(),
         totalSleepMinutes: 480, // 8h
-        timeInBedMinutes: 505,  // 95% eff
+        timeInBedMinutes: 505, // 95% eff
       );
       // Duration Score: 8h -> 100
       // Efficiency Score: 95% -> 95
@@ -68,7 +67,7 @@ void main() {
       final baselines = Baselines30d(rmssdBaseline: 50); // Ratio 0.6
 
       // Ratio 0.6 (<=0.7) -> Score 20
-      
+
       final result = engine.computeDailyScore(
         inputs: inputs,
         baselines: baselines,
@@ -83,7 +82,7 @@ void main() {
         pss10Total: 20,
       );
       // Score = 100 - (20/40 * 100) = 50
-      
+
       final result = engine.computeDailyScore(
         inputs: inputs,
         baselines: Baselines30d(),
@@ -93,16 +92,17 @@ void main() {
     });
 
     test('Overall Score Weights', () {
-      // Create inputs that give predictable subscores if possible, 
+      // Create inputs that give predictable subscores if possible,
       // or derive strict check.
       // Let's rely on internal weights documentation:
       // 30% Fit, 20% Sleep, 20% Nut, 20% Rec, 10% Stress
-      
+
       // We will mock values by ensuring inputs trigger max scores
       final inputs = HealthInputsDaily(
         date: DateTime.now(),
         // Fitness -> High
-        ageYears: 20, sexAtBirth: 1, activeMinutesModerate: 300, weightKg: 70, heightCm: 180, strengthTrainingDone: true,
+        ageYears: 20, sexAtBirth: 1, activeMinutesModerate: 300, weightKg: 70,
+        heightCm: 180, strengthTrainingDone: true,
         // Sleep -> 8h, 90%
         totalSleepMinutes: 480, timeInBedMinutes: 500,
         // Recovery -> Higher than baseline for max score
@@ -115,11 +115,12 @@ void main() {
         carbConsumedG: 200, carbTargetG: 200,
         fatConsumedG: 60, fatTargetG: 60,
       );
-      
+
       final baselines = Baselines30d(rmssdBaseline: 50);
 
-      final result = engine.computeDailyScore(inputs: inputs, baselines: baselines);
-      
+      final result =
+          engine.computeDailyScore(inputs: inputs, baselines: baselines);
+
       // All should be near 100
       expect(result.overallScore, greaterThan(95));
       expect(result.confidence, 1.0);

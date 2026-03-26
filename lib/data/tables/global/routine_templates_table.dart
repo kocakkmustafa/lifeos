@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'sync_ready_table.dart';
+import 'package:lifeos/data/tables/global/sync_ready_table.dart';
 
 @DataClassName('RoutineTemplateRow')
 class RoutineTemplates extends SyncReadyTable {

@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import '../../core/domain/lifestyle_activity.dart';
-import '../../core/services/gemini_service.dart';
-import '../../core/services/lifestyle_repository.dart';
+import 'package:lifeos/core/domain/lifestyle_activity.dart';
+import 'package:lifeos/core/services/gemini_service.dart';
+import 'package:lifeos/core/services/lifestyle_repository.dart';
 
 /// Result object returned to the UI after processing a Z Report.
 class ZReportResult {
@@ -44,7 +44,8 @@ class ZReportResult {
 class ZReportProcessor {
   /// Sends [userText] to Gemini, parses the structured JSON,
   /// auto-saves lifestyle items, and returns a summary.
-  static Future<ZReportResult> processZReport(String userText, {File? imageFile}) async {
+  static Future<ZReportResult> processZReport(String userText,
+      {File? imageFile}) async {
     // 1. Call Gemini
     final rawJson = imageFile != null
         ? await GeminiService.analyzeImage(imageFile, userText)

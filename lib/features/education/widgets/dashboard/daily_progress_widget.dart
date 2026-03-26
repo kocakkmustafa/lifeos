@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../models/education_models.dart';
+import 'package:lifeos/features/education/models/education_models.dart';
 // import '../../screens/daily_tasks_detail_screen.dart'; // To be created
 
 class DailyProgressWidget extends StatelessWidget {
   final EducationDailySnapshot snapshot;
-  
+
   const DailyProgressWidget({
     super.key,
     required this.snapshot,
@@ -13,7 +12,9 @@ class DailyProgressWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = snapshot.tasksTotal == 0 ? 0.0 : snapshot.tasksCompleted / snapshot.tasksTotal;
+    final progress = snapshot.tasksTotal == 0
+        ? 0.0
+        : snapshot.tasksCompleted / snapshot.tasksTotal;
 
     return GestureDetector(
       onTap: () {
@@ -30,7 +31,7 @@ class DailyProgressWidget extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.indigo.withOpacity(0.3),
+              color: Colors.indigo.withValues(alpha: 0.3),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -58,7 +59,8 @@ class DailyProgressWidget extends StatelessWidget {
                     ),
                   ],
                 ),
-                _buildStatCircle('Tasks', '${snapshot.tasksCompleted}/${snapshot.tasksTotal}'),
+                _buildStatCircle('Tasks',
+                    '${snapshot.tasksCompleted}/${snapshot.tasksTotal}'),
               ],
             ),
             const SizedBox(height: 20),
@@ -68,7 +70,8 @@ class DailyProgressWidget extends StatelessWidget {
                 value: progress,
                 minHeight: 8,
                 backgroundColor: Colors.white24,
-                valueColor: const AlwaysStoppedAnimation<Color>(Colors.amberAccent),
+                valueColor:
+                    const AlwaysStoppedAnimation<Color>(Colors.amberAccent),
               ),
             ),
             const SizedBox(height: 12),
@@ -81,7 +84,10 @@ class DailyProgressWidget extends StatelessWidget {
                 ),
                 Text(
                   _getMotivationMessage(progress),
-                  style: const TextStyle(color: Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                      color: Colors.amberAccent,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold),
                 ),
               ],
             ),

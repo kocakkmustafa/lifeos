@@ -40,7 +40,7 @@ class CardiometabolicRiskModel {
     this.contributingFactors = const [],
     this.disclaimer =
         'Simplified risk stratification. Not a clinical diagnosis. '
-        'Consult a healthcare provider for formal risk assessment.',
+            'Consult a healthcare provider for formal risk assessment.',
   });
 
   Map<String, dynamic> toJson() => {

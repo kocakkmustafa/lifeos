@@ -12,6 +12,7 @@ double safeRingValue(double? value) {
 class ActivityRingWidget extends StatelessWidget {
   /// Progress per ring in [0.0, 1.0]. Length must match [colors].
   final List<double> ringValues;
+
   /// One color per ring.
   final List<Color> colors;
   static const double _fixedSize = 160;
@@ -24,7 +25,7 @@ class ActivityRingWidget extends StatelessWidget {
     required this.colors,
     this.strokeWidth = 8.0,
     this.gap = 2.5,
-  })  : assert(ringValues.length == colors.length,
+  }) : assert(ringValues.length == colors.length,
             'ringValues and colors must have same length');
 
   @override
@@ -35,12 +36,12 @@ class ActivityRingWidget extends StatelessWidget {
       height: _fixedSize,
       child: CustomPaint(
         painter: _ActivityRingPainter(
-            values: safeValues,
-            colors: colors,
-            strokeWidth: strokeWidth,
-            gap: gap,
-          ),
+          values: safeValues,
+          colors: colors,
+          strokeWidth: strokeWidth,
+          gap: gap,
         ),
+      ),
     );
   }
 }

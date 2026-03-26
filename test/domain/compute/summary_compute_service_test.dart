@@ -19,17 +19,20 @@ void main() {
     });
 
     test('computeSummaryFinanceScore caps at 100', () {
-      final score = service.computeSummaryFinanceScore(periodSavingsRate: 0.25); // 25% savings -> maxes 100
+      final score = service.computeSummaryFinanceScore(
+          periodSavingsRate: 0.25); // 25% savings -> maxes 100
       expect(score, 100.0);
     });
 
     test('computeSummaryFinanceScore scales correctly', () {
-      final score = service.computeSummaryFinanceScore(periodSavingsRate: 0.10); // 10% savings -> 50 score
+      final score = service.computeSummaryFinanceScore(
+          periodSavingsRate: 0.10); // 10% savings -> 50 score
       expect(score, 50.0);
     });
 
     test('computeSummaryFinanceScore handles negative savings', () {
-      final score = service.computeSummaryFinanceScore(periodSavingsRate: -0.10);
+      final score =
+          service.computeSummaryFinanceScore(periodSavingsRate: -0.10);
       expect(score, 0.0);
     });
 

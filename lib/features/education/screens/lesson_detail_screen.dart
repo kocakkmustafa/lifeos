@@ -6,7 +6,7 @@ class LessonDetailScreen extends StatelessWidget {
   final String courseTitle;
 
   const LessonDetailScreen({
-    super.key, 
+    super.key,
     required this.lesson,
     required this.courseTitle,
   });
@@ -31,7 +31,8 @@ class LessonDetailScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Center(
-                child: Icon(Icons.play_circle_fill, color: Colors.white.withOpacity(0.8), size: 64),
+                child: Icon(Icons.play_circle_fill,
+                    color: Colors.white.withValues(alpha: 0.8), size: 64),
               ),
             ),
             const SizedBox(height: 24),
@@ -44,14 +45,18 @@ class LessonDetailScreen extends StatelessWidget {
               children: [
                 const Icon(Icons.access_time, size: 16, color: Colors.grey),
                 const SizedBox(width: 4),
-                Text('${lesson.duration.inMinutes} min', style: const TextStyle(color: Colors.grey)),
+                Text('${lesson.duration.inMinutes} min',
+                    style: const TextStyle(color: Colors.grey)),
                 const SizedBox(width: 16),
                 if (lesson.isCompleted)
-                  const Chip(label: Text("Completed"), backgroundColor: Colors.greenAccent)
+                  const Chip(
+                      label: Text("Completed"),
+                      backgroundColor: Colors.greenAccent)
               ],
             ),
             const SizedBox(height: 24),
-            const Text("AI Summary", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            const Text("AI Summary",
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.all(16),
@@ -60,7 +65,8 @@ class LessonDetailScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                lesson.contentSummary ?? "No summary available yet. Start the lesson to generate insights.",
+                lesson.contentSummary ??
+                    "No summary available yet. Start the lesson to generate insights.",
                 style: TextStyle(color: Colors.indigo.shade900, height: 1.5),
               ),
             ),

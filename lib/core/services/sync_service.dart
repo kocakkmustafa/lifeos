@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' as foundation;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../domain/category_models.dart' as models;
-import '../storage/hive_service.dart';
-import 'device_id_service.dart';
-import '../sync/conflict_resolver.dart';
-import 'supabase_dtos.dart';
-import 'supabase_service.dart';
-import '../config/runtime_flags.dart';
+import 'package:lifeos/core/domain/category_models.dart' as models;
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/services/device_id_service.dart';
+import 'package:lifeos/core/sync/conflict_resolver.dart';
+import 'package:lifeos/core/services/supabase_dtos.dart';
+import 'package:lifeos/core/services/supabase_service.dart';
+import 'package:lifeos/core/config/runtime_flags.dart';
 
 class SyncService {
   static bool _started = false;
@@ -25,6 +25,7 @@ class SyncService {
   }
 
   static bool get isEnabled {
+    if (!HiveService.isInitialized) return false;
     final meta = HiveService.readScopedMeta();
     return (meta['syncEnabled'] as bool? ?? false) &&
         !kE2E &&
@@ -50,9 +51,7 @@ class SyncService {
     await SupabaseService.initialize();
     _authSub ??= SupabaseService.client.auth.onAuthStateChange.listen((data) {
       if (data.session != null && isEnabled) {
-        if (_timer == null) {
-          _timer = Timer.periodic(_interval, (_) => syncNow());
-        }
+        _timer ??= Timer.periodic(_interval, (_) => syncNow());
         syncNow();
       } else if (data.session == null) {
         _timer?.cancel();
@@ -78,7 +77,8 @@ class SyncService {
     }
   }
 
-  static Future<void> scheduleSync({Duration delay = const Duration(seconds: 4)}) async {
+  static Future<void> scheduleSync(
+      {Duration delay = const Duration(seconds: 4)}) async {
     if (!isEnabled) return;
     _debounce?.cancel();
     _debounce = Timer(delay, () => syncNow());
@@ -210,9 +210,8 @@ class SyncService {
     SyncConflictStats stats,
   ) async {
     final client = SupabaseService.client;
-    final trackers = HiveService.readTrackers()
-        .map(models.Tracker.fromMap)
-        .toList();
+    final trackers =
+        HiveService.readTrackers().map(models.Tracker.fromMap).toList();
     final trackerRows = trackers
         .where((t) => t.updatedAtEpochMs > lastSync)
         .map((t) => TrackerDto.toRow(
@@ -228,21 +227,24 @@ class SyncService {
     final localEntries = HiveService.readTrackerEntries()
         .map(models.TrackerEntry.fromMap)
         .toList();
-    for (final entry in localEntries.where((e) => e.updatedAtEpochMs > lastSync)) {
+    for (final entry
+        in localEntries.where((e) => e.updatedAtEpochMs > lastSync)) {
       final remoteRows = await client
           .from('tracker_entries')
           .select()
           .eq('id', entry.id)
           .limit(1);
-      final remoteRow = remoteRows is List && remoteRows.isNotEmpty
-          ? remoteRows.first
-          : null;
+      final remoteRow =
+          remoteRows.isNotEmpty ? remoteRows.first : null;
       if (remoteRow == null) {
         if (lastSync == 0 && !entry.isDeleted) {
           await client.from('tracker_entries').upsert(
-                [TrackerEntryDto.toRow(userId: userId, deviceId: deviceId, local: entry)],
-                onConflict: 'id',
-              );
+            [
+              TrackerEntryDto.toRow(
+                  userId: userId, deviceId: deviceId, local: entry)
+            ],
+            onConflict: 'id',
+          );
           continue;
         }
         if (entry.isDeleted) {
@@ -268,9 +270,12 @@ class SyncService {
           await client.from('tracker_entries').delete().eq('id', entry.id);
         } else {
           await client.from('tracker_entries').upsert(
-                [TrackerEntryDto.toRow(userId: userId, deviceId: deviceId, local: entry)],
-                onConflict: 'id',
-              );
+            [
+              TrackerEntryDto.toRow(
+                  userId: userId, deviceId: deviceId, local: entry)
+            ],
+            onConflict: 'id',
+          );
         }
         continue;
       }
@@ -286,9 +291,12 @@ class SyncService {
         await client.from('tracker_entries').delete().eq('id', entry.id);
       } else {
         await client.from('tracker_entries').upsert(
-              [TrackerEntryDto.toRow(userId: userId, deviceId: deviceId, local: result.merged)],
-              onConflict: 'id',
-            );
+          [
+            TrackerEntryDto.toRow(
+                userId: userId, deviceId: deviceId, local: result.merged)
+          ],
+          onConflict: 'id',
+        );
       }
     }
     final maxTracker = trackers.fold(
@@ -309,7 +317,8 @@ class SyncService {
     final localModel = local == null ? null : models.Tracker.fromMap(local);
     if (local != null) {
       final localUpdated = local['updatedAtEpochMs'] as int? ?? 0;
-      if (!_isRemoteNewer(updatedAt, localUpdated, dto.deviceId, localDeviceId)) {
+      if (!_isRemoteNewer(
+          updatedAt, localUpdated, dto.deviceId, localDeviceId)) {
         return;
       }
     }
@@ -344,7 +353,8 @@ class SyncService {
     if (!_shouldResolve(local, remote, lastSync)) {
       final updatedAt = _parseUpdatedAt(dto.updatedAtIso);
       final localUpdated = local.updatedAtEpochMs;
-      if (!_isRemoteNewer(updatedAt, localUpdated, dto.deviceId, localDeviceId)) {
+      if (!_isRemoteNewer(
+          updatedAt, localUpdated, dto.deviceId, localDeviceId)) {
         return;
       }
       HiveService.writeTrackerEntry(dto.id, remote.toMap());

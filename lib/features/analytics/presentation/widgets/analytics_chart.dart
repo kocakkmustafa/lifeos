@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../analytics_provider.dart';
+import 'package:lifeos/features/analytics/presentation/analytics_provider.dart';
 
 class AnalyticsSparkline extends StatelessWidget {
   final List<double> values;
@@ -140,8 +140,9 @@ class _AnalyticsStackedChartWithLabelsState
               void updateIndex(Offset position) {
                 if (widget.series.isEmpty) return;
                 final barWidth = constraints.maxWidth / widget.series.length;
-                final index =
-                    (position.dx / barWidth).floor().clamp(0, widget.series.length - 1);
+                final index = (position.dx / barWidth)
+                    .floor()
+                    .clamp(0, widget.series.length - 1);
                 setState(() => _selectedIndex = index);
               }
 
@@ -201,12 +202,13 @@ class _AnalyticsStackedChartWithLabelsState
     for (int i = 0; i < point.values.length; i++) {
       final value = point.values[i];
       if (value == 0) continue;
-      final title =
-          i < widget.categoryTitles.length ? widget.categoryTitles[i] : 'Cat ${i + 1}';
+      final title = i < widget.categoryTitles.length
+          ? widget.categoryTitles[i]
+          : 'Cat ${i + 1}';
       items.add(Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: widget.colors[i % widget.colors.length].withOpacity(0.15),
+          color: widget.colors[i % widget.colors.length].withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
@@ -230,7 +232,8 @@ class _AnalyticsStackedChartWithLabelsState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Selected: $label', style: Theme.of(context).textTheme.labelMedium),
+        Text('Selected: $label',
+            style: Theme.of(context).textTheme.labelMedium),
         const SizedBox(height: 6),
         Wrap(
           spacing: 6,
@@ -239,7 +242,7 @@ class _AnalyticsStackedChartWithLabelsState
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text('Total: ${total.toStringAsFixed(1)}'),
@@ -390,10 +393,10 @@ class _StackedAreaPainter extends CustomPainter {
       area.close();
 
       final paint = Paint()
-        ..color = colors[c % colors.length].withOpacity(0.65)
+        ..color = colors[c % colors.length].withValues(alpha: 0.65)
         ..style = PaintingStyle.fill;
       final stroke = Paint()
-        ..color = colors[c % colors.length].withOpacity(0.9)
+        ..color = colors[c % colors.length].withValues(alpha: 0.9)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1;
       canvas.drawPath(area, paint);

@@ -1,12 +1,13 @@
 import 'package:drift/drift.dart';
-import '../db/app_database.dart';
-import '../tables/portfolio_assets.dart';
-import '../tables/portfolio_transactions.dart';
+import 'package:lifeos/data/db/app_database.dart';
+import 'package:lifeos/data/tables/portfolio_assets.dart';
+import 'package:lifeos/data/tables/portfolio_transactions.dart';
 
 part 'portfolio_dao.g.dart';
 
 @DriftAccessor(tables: [PortfolioAssets, PortfolioTransactions])
-class PortfolioDao extends DatabaseAccessor<AppDatabase> with _$PortfolioDaoMixin {
+class PortfolioDao extends DatabaseAccessor<AppDatabase>
+    with _$PortfolioDaoMixin {
   PortfolioDao(super.db);
 
   Future<int> upsertAsset(PortfolioAssetsCompanion asset) =>
@@ -17,7 +18,8 @@ class PortfolioDao extends DatabaseAccessor<AppDatabase> with _$PortfolioDaoMixi
 
   Future<List<PortfolioAsset>> getAssets() => select(portfolioAssets).get();
 
-  Future<List<PortfolioTransaction>> getTransactionsForRange(int startMs, int endMs) {
+  Future<List<PortfolioTransaction>> getTransactionsForRange(
+      int startMs, int endMs) {
     return (select(portfolioTransactions)
           ..where((t) => t.date.isBetweenValues(startMs, endMs))
           ..orderBy([(t) => OrderingTerm.desc(t.date)]))
@@ -26,7 +28,9 @@ class PortfolioDao extends DatabaseAccessor<AppDatabase> with _$PortfolioDaoMixi
 
   // Derive current quantity dynamically from transactions
   Future<double> getCurrentQuantity(String assetId) async {
-    final txns = await (select(portfolioTransactions)..where((t) => t.assetId.equals(assetId))).get();
+    final txns = await (select(portfolioTransactions)
+          ..where((t) => t.assetId.equals(assetId)))
+        .get();
     double quantity = 0.0;
     for (final txn in txns) {
       if (txn.transactionType == 'buy') {
@@ -42,7 +46,7 @@ class PortfolioDao extends DatabaseAccessor<AppDatabase> with _$PortfolioDaoMixi
   Future<double> getPortfolioTotalValue() async {
     final assets = await select(portfolioAssets).get();
     double total = 0.0;
-    
+
     for (final asset in assets) {
       final currentQuantity = await getCurrentQuantity(asset.id);
       total += (currentQuantity * asset.currentPrice);
@@ -76,7 +80,7 @@ class PortfolioDao extends DatabaseAccessor<AppDatabase> with _$PortfolioDaoMixi
 
   // Future history return implementation, placeholder for Stage 3 structural dependency
   Future<double> calculatePortfolioReturn(DateTime start, DateTime end) async {
-    return 0.0; 
+    return 0.0;
   }
 
   // Derive total portfolio value up to a specific date for summary snapshots
@@ -84,10 +88,12 @@ class PortfolioDao extends DatabaseAccessor<AppDatabase> with _$PortfolioDaoMixi
     final assets = await select(portfolioAssets).get();
     double total = 0.0;
     final endMs = date.millisecondsSinceEpoch;
-    
+
     for (final asset in assets) {
       final txns = await (select(portfolioTransactions)
-            ..where((t) => t.assetId.equals(asset.id) & t.date.isSmallerOrEqualValue(endMs)))
+            ..where((t) =>
+                t.assetId.equals(asset.id) &
+                t.date.isSmallerOrEqualValue(endMs)))
           .get();
       double quantity = 0.0;
       for (final txn in txns) {
@@ -97,9 +103,9 @@ class PortfolioDao extends DatabaseAccessor<AppDatabase> with _$PortfolioDaoMixi
           quantity -= txn.quantity;
         }
       }
-      total += (quantity * asset.currentPrice); // Assumes constant price for now
+      total +=
+          (quantity * asset.currentPrice); // Assumes constant price for now
     }
     return total;
   }
 }
-

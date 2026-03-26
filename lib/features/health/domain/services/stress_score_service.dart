@@ -1,6 +1,6 @@
-import '../value_objects/computed_score.dart';
-import '../entities/health_goal_profile.dart';
-import '../entities/questionnaire.dart';
+import 'package:lifeos/features/health/domain/value_objects/computed_score.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 
 /// Evidence-based Stress scoring using PSS-10 validated scale.
 ///
@@ -39,19 +39,20 @@ class StressScoreService {
     if (latestPSS != null) {
       // PSS-10 is the gold standard for perceived stress
       // Invert: PSS 0 → 100, PSS 40 → 0
-      score = ((40 - latestPSS.totalScore) / 40.0 * 100).clamp(0, 100).toDouble();
+      score =
+          ((40 - latestPSS.totalScore) / 40.0 * 100).clamp(0, 100).toDouble();
       confidence = 0.9; // Validated instrument, high confidence
 
       final interpretation = PSS10Result.interpret(latestPSS.totalScore);
-      explain.add(
-          'PSS-10 score: ${latestPSS.totalScore}/40 ($interpretation)');
+      explain.add('PSS-10 score: ${latestPSS.totalScore}/40 ($interpretation)');
 
       // If daily quick values also exist, use them to refine
       if (dailyQuickStressValues.isNotEmpty) {
         final dailyAvg = dailyQuickStressValues.fold(0.0, (a, b) => a + b) /
             dailyQuickStressValues.length;
         // Convert 0-10 scale to 0-100 (inverted)
-        final dailyScore = ((10 - dailyAvg) / 10.0 * 100).clamp(0, 100).toDouble();
+        final dailyScore =
+            ((10 - dailyAvg) / 10.0 * 100).clamp(0, 100).toDouble();
         // Blend: 70% PSS, 30% daily for recent context
         score = score * 0.7 + dailyScore * 0.3;
         explain.add(
@@ -73,7 +74,9 @@ class StressScoreService {
         dimension: HealthDimension.stress,
         value: 50,
         confidence: 0,
-        explain: ['No stress data available. Complete PSS-10 or log daily stress.'],
+        explain: [
+          'No stress data available. Complete PSS-10 or log daily stress.'
+        ],
         guidelineRef: 'PSS-10 (Cohen, Kamarck & Mermelstein, 1983)',
       );
     }

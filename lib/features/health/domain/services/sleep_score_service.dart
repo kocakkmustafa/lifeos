@@ -1,6 +1,6 @@
-import '../value_objects/computed_score.dart';
-import '../entities/health_goal_profile.dart';
-import '../entities/questionnaire.dart';
+import 'package:lifeos/features/health/domain/value_objects/computed_score.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 
 /// Evidence-based Sleep/Recovery scoring using AASM guidelines.
 ///
@@ -131,8 +131,7 @@ class SleepScoreService {
       }
     }
 
-    final confidence =
-        (recentDurations.length / 7.0).clamp(0.0, 1.0);
+    final confidence = (recentDurations.length / 7.0).clamp(0.0, 1.0);
 
     return SubScore(
       dimension: HealthDimension.sleep,

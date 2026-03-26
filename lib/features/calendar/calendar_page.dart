@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
-import '../../features/details/calorie_tracker_service.dart'; // MetricService
+import 'package:lifeos/features/details/calorie_tracker_service.dart'; // MetricService
 
 class CalendarPage extends StatefulWidget {
   const CalendarPage({super.key});
@@ -15,7 +15,6 @@ class _CalendarPageState extends State<CalendarPage> {
   List<Map<String, dynamic>> _selectedDayLogs = [];
   Map<String, num> _selectedDayAggregates = {};
 
-
   @override
   void initState() {
     super.initState();
@@ -27,7 +26,8 @@ class _CalendarPageState extends State<CalendarPage> {
     if (_selectedDay != null) {
       setState(() {
         _selectedDayLogs = MetricService.getDayLogs(_selectedDay!);
-        _selectedDayAggregates = MetricService.getDailyAggregates(_selectedDay!);
+        _selectedDayAggregates =
+            MetricService.getDailyAggregates(_selectedDay!);
       });
     }
   }
@@ -80,7 +80,7 @@ class _CalendarPageState extends State<CalendarPage> {
         child: Text('No entries for this day.'),
       );
     }
-    
+
     return Column(
       children: [
         Padding(
@@ -105,7 +105,7 @@ class _CalendarPageState extends State<CalendarPage> {
               final value = log['value'];
               final unit = log['unit'] ?? '';
               final calories = log['calories'] as int? ?? 0;
-              
+
               return ListTile(
                 leading: CircleAvatar(
                   child: Text(label.substring(0, 1).toUpperCase()),
@@ -117,7 +117,10 @@ class _CalendarPageState extends State<CalendarPage> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     if (value != null) Text('$value $unit'),
-                    if (calories != 0) Text('$calories kcal', style: const TextStyle(fontSize: 10, color: Colors.grey)),
+                    if (calories != 0)
+                      Text('$calories kcal',
+                          style: const TextStyle(
+                              fontSize: 10, color: Colors.grey)),
                   ],
                 ),
               );

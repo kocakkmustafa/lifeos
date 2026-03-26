@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'weekly_aggregator.dart';
+import 'package:lifeos/features/home/domain/aggregators/weekly_aggregator.dart';
 
 class MonthlyData {
   final double netWorthTrend; // % Change
   final double healthStability; // Variance
   final double learningMomentum; // Slope of hours
   final double lifeBalanceDelta; // Change in alignment
-  
+
   // Aggregated scores for Radar (smoothed over 30 days)
   final double radarFreedom;
   final double radarDiscipline;
@@ -34,21 +34,21 @@ final monthlyAggregatorProvider = FutureProvider<MonthlyData>((ref) async {
 
   // 1. Calculate Trends based on Weekly snapshots
   // In real db, compare Week 4 vs Week 1
-  
+
   // Mock Logic for trends:
-  final nwTrend = 0.05; // +5%
-  
+  const nwTrend = 0.05; // +5%
+
   // Stability: 1.0 - Variance
-  final healthStability = 0.9; 
-  
+  const healthStability = 0.9;
+
   return MonthlyData(
     netWorthTrend: nwTrend,
     healthStability: healthStability,
     learningMomentum: 1.2, // Positive slope
     lifeBalanceDelta: 0.1,
-    
+
     // Smooth Radar Data
-    // We map weekly avg directly to radar axes for now, but 
+    // We map weekly avg directly to radar axes for now, but
     // ideally this is a 30-day moving average.
     radarFreedom: (weekly.avgNetWorth / 100000 * 10).clamp(0.0, 10.0),
     radarDiscipline: (weekly.avgStudyConsistency * 10).clamp(0.0, 10.0),

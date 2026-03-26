@@ -1,12 +1,26 @@
-import '../../domain/repositories/write/health_write_repository.dart';
-import '../../domain/repositories/write/education_write_repository.dart';
-import '../../domain/repositories/write/finance_write_repository.dart';
-import '../../domain/repositories/write/life_write_repository.dart';
-import '../../domain/repositories/write/core_write_repository.dart';
-import '../../domain/repositories/write/cross_module_write_repository.dart';
-import '../../data/models/models.dart';
-
-/// The ONLY service UI should use to handle Onboarding.
+import 'package:lifeos/domain/repositories/write/health_write_repository.dart';
+import 'package:lifeos/domain/repositories/write/education_write_repository.dart';
+import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
+import 'package:lifeos/domain/repositories/write/life_write_repository.dart';
+import 'package:lifeos/domain/repositories/write/core_write_repository.dart';
+import 'package:lifeos/domain/repositories/write/cross_module_write_repository.dart';
+import 'package:lifeos/domain/models/core/user_profile.dart';
+import 'package:lifeos/domain/models/core/app_setting.dart';
+import 'package:lifeos/domain/models/health/health_profile.dart';
+import 'package:lifeos/domain/models/health/diet_target.dart';
+import 'package:lifeos/domain/models/health/hydration_target.dart';
+import 'package:lifeos/domain/models/health/sleep_target.dart';
+import 'package:lifeos/domain/models/health/workout_program.dart';
+import 'package:lifeos/domain/models/health/workout_exercise.dart';
+import 'package:lifeos/domain/models/health/supplement.dart';
+import 'package:lifeos/domain/models/education/education_profile.dart';
+import 'package:lifeos/domain/models/education/course.dart';
+import 'package:lifeos/domain/models/education/study_program.dart';
+import 'package:lifeos/domain/models/finance/finance_profile.dart';
+import 'package:lifeos/domain/models/finance/asset.dart';
+import 'package:lifeos/domain/models/life/life_profile.dart';
+import 'package:lifeos/domain/models/life/long_term_goal.dart';
+import 'package:lifeos/domain/models/cross_module/daily_entry.dart';/// The ONLY service UI should use to handle Onboarding.
 /// STRICTLY WRITE-ONLY boundary.
 class OnboardingService {
   final CoreWriteRepository _coreRepo;
@@ -27,11 +41,11 @@ class OnboardingService {
 
   /// Saves the complete onboarding profile across all modules.
   Future<void> completeOnboarding({
-    required UserProfilesCompanion coreProfile,
-    required HealthProfilesCompanion healthProfile,
-    required EducationProfilesCompanion eduProfile,
-    required FinanceProfilesCompanion financeProfile,
-    required LifeProfilesCompanion lifeProfile,
+    required UserProfile coreProfile,
+    required HealthProfile healthProfile,
+    required EducationProfile eduProfile,
+    required FinanceProfile financeProfile,
+    required LifeProfile lifeProfile,
   }) async {
     await _coreRepo.insertUserProfile(coreProfile);
     await _healthRepo.insertHealthProfile(healthProfile);
@@ -43,16 +57,16 @@ class OnboardingService {
   /// Specialized method for Health Onboarding Engine.
   /// Saves the complete health identity and configures the environment.
   Future<void> completeHealthOnboarding({
-    required UserProfilesCompanion coreProfile,
-    required AppSettingsCompanion settingsProfile,
-    required HealthProfilesCompanion healthProfile,
-    required DietTargetsCompanion dietTarget,
-    required HydrationTargetsCompanion hydrationTarget,
-    required SleepTargetsCompanion sleepTarget,
-    required WorkoutProgramsCompanion workoutProgram,
-    required List<WorkoutExercisesCompanion> workoutExercises,
-    required List<SupplementListsCompanion> supplements,
-    required DailyEntriesCompanion initialDailyEntry,
+    required UserProfile coreProfile,
+    required AppSetting settingsProfile,
+    required HealthProfile healthProfile,
+    required DietTarget dietTarget,
+    required HydrationTarget hydrationTarget,
+    required SleepTarget sleepTarget,
+    required WorkoutProgram workoutProgram,
+    required List<WorkoutExercise> workoutExercises,
+    required List<Supplement> supplements,
+    required DailyEntry initialDailyEntry,
   }) async {
     // 1. Core Profile & Settings
     await _coreRepo.insertUserProfile(coreProfile);
@@ -84,11 +98,11 @@ class OnboardingService {
   /// Specialized method for Education Onboarding Engine.
   /// Saves the active education focuses, scheduled study programs, and prepares Today.
   Future<void> completeEducationOnboarding({
-    required EducationProfilesCompanion eduProfile,
-    required AppSettingsCompanion settingsProfile,
-    required List<CoursesCompanion> courses,
-    required List<StudyProgramsCompanion> studyPrograms,
-    required DailyEntriesCompanion initialDailyEntry,
+    required EducationProfile eduProfile,
+    required AppSetting settingsProfile,
+    required List<Course> courses,
+    required List<StudyProgram> studyPrograms,
+    required DailyEntry initialDailyEntry,
   }) async {
     // 1. Settings (Mark completed)
     await _coreRepo.updateAppSettings(settingsProfile);
@@ -113,10 +127,10 @@ class OnboardingService {
   /// Specialized method for Finance Onboarding Engine.
   /// Saves the finance identity, profile, optional assets, and prepares Today.
   Future<void> completeFinanceOnboarding({
-    required FinanceProfilesCompanion financeProfile,
-    required AppSettingsCompanion settingsProfile,
-    required List<AssetsCompanion> assets,
-    required DailyEntriesCompanion initialDailyEntry,
+    required FinanceProfile financeProfile,
+    required AppSetting settingsProfile,
+    required List<Asset> assets,
+    required DailyEntry initialDailyEntry,
   }) async {
     // 1. Settings (Mark completed)
     await _coreRepo.updateAppSettings(settingsProfile);
@@ -136,10 +150,10 @@ class OnboardingService {
   /// Specialized method for Life Onboarding Engine.
   /// Saves the life identity, vision goals, and prepares Today.
   Future<void> completeLifeOnboarding({
-    required LifeProfilesCompanion lifeProfile,
-    required AppSettingsCompanion settingsProfile,
-    required List<LongTermGoalsCompanion> goals,
-    required DailyEntriesCompanion initialDailyEntry,
+    required LifeProfile lifeProfile,
+    required AppSetting settingsProfile,
+    required List<LongTermGoal> goals,
+    required DailyEntry initialDailyEntry,
   }) async {
     // 1. Settings
     await _coreRepo.updateAppSettings(settingsProfile);
@@ -156,4 +170,3 @@ class OnboardingService {
     await _crossModuleRepo.insertDailyEntry(initialDailyEntry);
   }
 }
-

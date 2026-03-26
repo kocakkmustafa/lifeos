@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../config/supabase_config.dart';
-import '../core/services/sync_service.dart';
-import '../core/services/theme_mode_provider.dart';
-import '../features/auth/auth_screen.dart';
-import 'app.dart';
+import 'package:lifeos/config/supabase_config.dart';
+import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/services/theme_mode_provider.dart';
+import 'package:lifeos/features/auth/auth_screen.dart';
+import 'package:lifeos/app/app.dart';
 
 class AppRoot extends ConsumerStatefulWidget {
   const AppRoot({super.key, required this.supabaseReady});
@@ -28,7 +28,8 @@ class _AppRootState extends ConsumerState<AppRoot> {
   void initState() {
     super.initState();
     _session = Supabase.instance.client.auth.currentSession;
-    _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((data) async {
+    _authSub =
+        Supabase.instance.client.auth.onAuthStateChange.listen((data) async {
       if (mounted) {
         setState(() => _session = data.session);
       }

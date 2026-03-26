@@ -1,7 +1,6 @@
 import 'package:hive/hive.dart';
-import '../../domain/entities/skill_metric.dart';
-import '../models/skill_metric_model.dart';
-import 'package:flutter/foundation.dart';
+import 'package:lifeos/features/education/domain/entities/skill_metric.dart';
+import 'package:lifeos/features/education/data/models/skill_metric_model.dart';
 
 class SkillRepository {
   static const String boxName = 'education_skills';

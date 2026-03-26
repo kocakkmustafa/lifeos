@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/education_tracker.dart';
-import '../../domain/entities/education_task_entity.dart';
-import '../../domain/services/education_analytics_service.dart';
-import '../screens/task_detail_screen.dart';
+import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
+import 'package:lifeos/features/education/domain/entities/education_task_entity.dart';
+import 'package:lifeos/features/education/domain/services/education_analytics_service.dart';
+import 'package:lifeos/features/education/presentation/screens/task_detail_screen.dart';
 
 /// Mini header showing next 3 deadlines with days left, risk color, and optional risk % (Pro).
 class DeadlineRadarHeader extends StatelessWidget {
@@ -28,7 +28,8 @@ class DeadlineRadarHeader extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.schedule, size: 14, color: Colors.orangeAccent.withValues(alpha: 0.9)),
+            Icon(Icons.schedule,
+                size: 14, color: Colors.orangeAccent.withValues(alpha: 0.9)),
             const SizedBox(width: 6),
             Text(
               'Deadline Radar',
@@ -44,15 +45,17 @@ class DeadlineRadarHeader extends StatelessWidget {
         ...nextDeadlines.take(3).map((t) {
           final due = t.dueDateTime!;
           final now = DateTime.now();
-          final days = due.difference(DateTime(now.year, now.month, now.day)).inDays;
+          final days =
+              due.difference(DateTime(now.year, now.month, now.day)).inDays;
           final color = t.riskLevelComputed == TaskRiskLevel.red
               ? Colors.redAccent
               : t.riskLevelComputed == TaskRiskLevel.yellow
                   ? Colors.amberAccent
                   : Colors.greenAccent;
-          
+
           final riskPct = showRiskPercent && trackers.isNotEmpty
-              ? EducationAnalyticsService.taskRiskPercent(t, trackers, avgDailyMinutes)
+              ? EducationAnalyticsService.taskRiskPercent(
+                  t, trackers, avgDailyMinutes)
               : null;
 
           return Padding(
@@ -60,7 +63,8 @@ class DeadlineRadarHeader extends StatelessWidget {
             child: InkWell(
               onTap: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => TaskDetailScreen(taskId: t.id)),
+                  MaterialPageRoute(
+                      builder: (_) => TaskDetailScreen(taskId: t.id)),
                 );
               },
               borderRadius: BorderRadius.circular(4),

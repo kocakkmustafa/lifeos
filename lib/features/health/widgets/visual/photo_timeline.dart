@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import '../../models/visual_progress_models.dart';
+import 'package:lifeos/features/health/models/visual_progress_models.dart';
 import 'package:intl/intl.dart';
 
 class PhotoTimelineWidget extends StatelessWidget {
@@ -18,7 +18,8 @@ class PhotoTimelineWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Sort logs by date descending
-    final sortedLogs = List<BodyPhotoLog>.from(logs)..sort((a, b) => b.date.compareTo(a.date));
+    final sortedLogs = List<BodyPhotoLog>.from(logs)
+      ..sort((a, b) => b.date.compareTo(a.date));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,7 +27,8 @@ class PhotoTimelineWidget extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Visual Progress', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text('Visual Progress',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             TextButton(onPressed: onAddPressed, child: const Text('Add Photo')),
           ],
         ),
@@ -58,7 +60,8 @@ class PhotoTimelineWidget extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.grey.shade100,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.shade300, style: BorderStyle.solid),
+          border:
+              Border.all(color: Colors.grey.shade300, style: BorderStyle.solid),
         ),
         child: const Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -98,13 +101,17 @@ class PhotoTimelineWidget extends StatelessWidget {
               ),
             ),
             Positioned(
-              bottom: 8, left: 8,
+              bottom: 8,
+              left: 8,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     DateFormat('MMM d').format(log.date),
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12),
                   ),
                   Text(
                     log.angle.name.toUpperCase(),
@@ -115,7 +122,8 @@ class PhotoTimelineWidget extends StatelessWidget {
             ),
             if (hasAnalysis)
               const Positioned(
-                top: 4, right: 4,
+                top: 4,
+                right: 4,
                 child: Icon(Icons.auto_awesome, color: Colors.amber, size: 16),
               ),
           ],

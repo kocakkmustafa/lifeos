@@ -1,17 +1,13 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
-import '../../../../application/services/onboarding_service.dart';
-import '../../../../data/models/models.dart';
-import '../../../../core/database/database_provider.dart';
-import '../../../../data/repositories/write/core_write_repository_impl.dart';
-import '../../../../data/repositories/write/health_write_repository_impl.dart';
-import '../../../../data/repositories/write/education_write_repository_impl.dart';
-import '../../../../data/repositories/write/finance_write_repository_impl.dart';
-import '../../../../data/repositories/write/life_write_repository_impl.dart';
-import '../../../../data/repositories/write/cross_module_write_repository_impl.dart';
+import 'package:lifeos/application/services/onboarding_service.dart';
+import 'package:lifeos/application/providers/onboarding_providers.dart';
+import 'package:lifeos/domain/models/core/app_setting.dart';
+import 'package:lifeos/domain/models/life/life_profile.dart';
+import 'package:lifeos/domain/models/life/long_term_goal.dart';
+import 'package:lifeos/domain/models/cross_module/daily_entry.dart';
 
 const _uuid = Uuid();
 
@@ -164,48 +160,61 @@ class LifeOnboardingNotifier extends StateNotifier<LifeOnboardingState> {
       const userId = 'local_user';
       final now = DateTime.now();
 
-      final lifeProfile = LifeProfilesCompanion.insert(
+      final lifeProfile = LifeProfile(
         userId: userId,
         lifeScore: 0.0,
-        identityStatement: drift.Value(state.identityStatement),
-        identityTags: drift.Value(jsonEncode(state.identityTags)),
-        primaryFocusThisYear: drift.Value(state.primaryFocusThisYear),
-        whatMustChange: drift.Value(state.whatMustChange),
-        alignmentRule: drift.Value(state.alignmentRule),
-        domainWeights: drift.Value(jsonEncode(state.domainWeights)),
+        identityStatement: state.identityStatement,
+        identityTags: jsonEncode(state.identityTags),
+        primaryFocusThisYear: state.primaryFocusThisYear,
+        whatMustChange: state.whatMustChange,
+        alignmentRule: state.alignmentRule,
+        domainWeights: jsonEncode(state.domainWeights),
+        createdAt: now,
+        updatedAt: now,
       );
 
       // No per-module flag — presence of profile data is sufficient
-      final settingsProfile = AppSettingsCompanion.insert(
-        themeMode: const drift.Value('system'),
-        onboardingCompleted: const drift.Value(true),
+      const settingsProfile = AppSetting(
+        id: 1,
+        themeMode: 'system',
+        reduceMotion: false,
+        onboardingCompleted: true,
       );
 
       final driftGoals = state.goals
-          .map((g) => LongTermGoalsCompanion.insert(
+          .map((g) => LongTermGoal(
                 id: g.id,
                 horizon: g.horizon,
-                title: drift.Value(g.title),
+                title: g.title,
                 description: g.description,
                 targetDate: g.horizon == '1Y'
                     ? now.add(const Duration(days: 365)).toIso8601String()
                     : g.horizon == '3Y'
                         ? now.add(const Duration(days: 1095)).toIso8601String()
                         : g.horizon == '5Y'
-                            ? now.add(const Duration(days: 1825)).toIso8601String()
-                            : now.add(const Duration(days: 3650)).toIso8601String(),
-                linkedModule: drift.Value(g.linkedModule),
-                measurableTarget: drift.Value(g.measurableTarget),
+                            ? now
+                                .add(const Duration(days: 1825))
+                                .toIso8601String()
+                            : now
+                                .add(const Duration(days: 3650))
+                                .toIso8601String(),
+                linkedModule: g.linkedModule,
+                measurableTarget: g.measurableTarget,
+                createdAt: now,
+                updatedAt: now,
               ))
           .toList();
 
       final todayDate = now.toIso8601String().split('T')[0];
-      final initialDailyEntry = DailyEntriesCompanion.insert(
+      final initialDailyEntry = DailyEntry(
+        id: _uuid.v4(),
         date: todayDate,
         hasHealthEntry: false,
         hasFinanceEntry: false,
         hasEducationEntry: false,
         hasLifeEntry: false,
+        createdAt: now,
+        updatedAt: now,
       );
 
       await _onboardingService.completeLifeOnboarding(
@@ -224,20 +233,8 @@ class LifeOnboardingNotifier extends StateNotifier<LifeOnboardingState> {
 
 // ── Dependency Providers ──────────────────────────────────────────────
 
-final lifeOnboardingServiceProvider = Provider<OnboardingService>((ref) {
-  final db = ref.watch(appDatabaseV2Provider);
-  return OnboardingService(
-    CoreWriteRepositoryImpl(db),
-    HealthWriteRepositoryImpl(db),
-    EducationWriteRepositoryImpl(db),
-    FinanceWriteRepositoryImpl(db),
-    LifeWriteRepositoryImpl(db),
-    CrossModuleWriteRepositoryImpl(db),
-  );
-});
-
 final lifeOnboardingProvider =
     StateNotifierProvider<LifeOnboardingNotifier, LifeOnboardingState>((ref) {
-  final service = ref.watch(lifeOnboardingServiceProvider);
+  final service = ref.watch(onboardingServiceProvider);
   return LifeOnboardingNotifier(service);
 });

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/paywall/paywall_sheet.dart';
-
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
 
@@ -29,8 +27,7 @@ class AppDrawer extends StatelessWidget {
                     context,
                     title: 'Health',
                     icon: Icons.favorite_outline,
-                    locked: false,
-                    items: [
+                    items: const [
                       _DomainItem('Dashboard', '/health'),
                       _DomainItem('Workout', '/health/workout'),
                       _DomainItem('Nutrition', '/health/nutrition'),
@@ -41,8 +38,7 @@ class AppDrawer extends StatelessWidget {
                     context,
                     title: 'Finance',
                     icon: Icons.account_balance_wallet_outlined,
-                    locked: false,
-                    items: [
+                    items: const [
                       _DomainItem('Portfolio', '/finance/portfolio'),
                       _DomainItem('Income/Expense', '/finance/income'),
                       _DomainItem('Assets', '/finance/assets'),
@@ -53,8 +49,7 @@ class AppDrawer extends StatelessWidget {
                     context,
                     title: 'Education',
                     icon: Icons.school_outlined,
-                    locked: false,
-                    items: [
+                    items: const [
                       _DomainItem('Dashboard', '/education'),
                       _DomainItem('Courses', '/education/courses'),
                       _DomainItem('Books', '/education/books'),
@@ -66,8 +61,7 @@ class AppDrawer extends StatelessWidget {
                     context,
                     title: 'Life',
                     icon: Icons.self_improvement_outlined,
-                    locked: false,
-                    items: [
+                    items: const [
                       _DomainItem('Dashboard', '/life'),
                       _DomainItem('Journal/Notes', '/life/journal'),
                       _DomainItem('Daily Summary', '/life/daily-summary'),
@@ -113,30 +107,16 @@ class AppDrawer extends StatelessWidget {
     BuildContext context, {
     required String title,
     required IconData icon,
-    required bool locked,
     required List<_DomainItem> items,
   }) {
     return ExpansionTile(
       leading: Icon(icon),
-      title: Row(
-        children: [
-          Text(title),
-          if (locked) ...[
-            const SizedBox(width: 6),
-            _lockBadge(),
-          ],
-        ],
-      ),
+      title: Text(title),
       children: items.map((item) {
         return ListTile(
           title: Text(item.title),
-          trailing: item.locked ? const Icon(Icons.lock_outline, size: 18) : null,
           onTap: () {
             Navigator.pop(context);
-            if (locked || item.locked) {
-              showPaywallSheet(context, domain: title);
-              return;
-            }
             context.go(item.route);
           },
         );
@@ -161,19 +141,6 @@ class AppDrawer extends StatelessWidget {
     );
   }
 
-  Widget _lockBadge() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade200,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: const Text(
-        'Premium',
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
 }
 
 class _DrawerHeader extends StatelessWidget {
@@ -202,7 +169,6 @@ class _DrawerHeader extends StatelessWidget {
 class _DomainItem {
   final String title;
   final String route;
-  final bool locked;
 
-  const _DomainItem(this.title, this.route, {this.locked = false});
+  const _DomainItem(this.title, this.route);
 }

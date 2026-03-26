@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../domain/models/strategic_models.dart';
+import 'package:lifeos/features/home/domain/models/strategic_models.dart';
 
 class GlobalLifeScoreWidget extends StatelessWidget {
   final GlobalLifeScore score;
@@ -22,7 +22,8 @@ class GlobalLifeScoreWidget extends StatelessWidget {
                 '${score.currentScore}',
                 style: const TextStyle(
                   fontSize: 72,
-                  fontWeight: FontWeight.w200, // Minimalist thin font like Apple Stocks
+                  fontWeight:
+                      FontWeight.w200, // Minimalist thin font like Apple Stocks
                   height: 1,
                   letterSpacing: -2,
                   color: Colors.white,
@@ -33,14 +34,14 @@ class GlobalLifeScoreWidget extends StatelessWidget {
                 '/ 100',
                 style: TextStyle(
                   fontSize: 18,
-                  color: Colors.white.withOpacity(0.5),
+                  color: Colors.white.withValues(alpha: 0.5),
                   fontWeight: FontWeight.w500,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          
+
           // Trends
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -57,25 +58,33 @@ class GlobalLifeScoreWidget extends StatelessWidget {
 
   Widget _buildTrendPill(String label, double value) {
     final isPositive = value >= 0;
-    final color = isPositive ? const Color(0xFF4AF2A1) : const Color(0xFFFF5252); // Apple Health Green/Red
-    final icon = isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded;
+    final color = isPositive
+        ? const Color(0xFF4AF2A1)
+        : const Color(0xFFFF5252); // Apple Health Green/Red
+    final icon =
+        isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: TextStyle(color: color.withOpacity(0.8), fontSize: 11, fontWeight: FontWeight.w600)),
+          Text(label,
+              style: TextStyle(
+                  color: color.withValues(alpha: 0.8),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600)),
           const SizedBox(width: 4),
           Icon(icon, size: 12, color: color),
           const SizedBox(width: 2),
           Text(
             '${value.abs().toStringAsFixed(1)}%',
-            style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold),
+            style: TextStyle(
+                color: color, fontSize: 12, fontWeight: FontWeight.bold),
           ),
         ],
       ),

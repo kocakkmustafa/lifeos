@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/domain/category_models.dart';
-import '../common/state_view.dart';
-import 'presentation/archive_center_provider.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/features/common/state_view.dart';
+import 'package:lifeos/features/archive_center/presentation/archive_center_provider.dart';
 
 class ArchiveCenterScreen extends ConsumerStatefulWidget {
   const ArchiveCenterScreen({super.key});
 
   @override
-  ConsumerState<ArchiveCenterScreen> createState() => _ArchiveCenterScreenState();
+  ConsumerState<ArchiveCenterScreen> createState() =>
+      _ArchiveCenterScreenState();
 }
 
 class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
@@ -71,7 +72,7 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
                   category.updatedAtEpochMs,
                 );
                 final dateStr = _formatArchiveDate(archiveDate);
-                
+
                 return Card(
                   child: ListTile(
                     leading: selectionState.selecting
@@ -108,9 +109,11 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
                                 value: _ArchiveAction.delete,
                                 child: Row(
                                   children: [
-                                    Icon(Icons.delete_forever, size: 20, color: Colors.red),
+                                    Icon(Icons.delete_forever,
+                                        size: 20, color: Colors.red),
                                     SizedBox(width: 8),
-                                    Text('Delete Permanently', style: TextStyle(color: Colors.red)),
+                                    Text('Delete Permanently',
+                                        style: TextStyle(color: Colors.red)),
                                   ],
                                 ),
                               ),
@@ -147,7 +150,8 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
             Text('Selected: ${selected.length}'),
             const Spacer(),
             OutlinedButton.icon(
-              onPressed: selected.isEmpty ? null : () => _confirmDeleteMany(selected),
+              onPressed:
+                  selected.isEmpty ? null : () => _confirmDeleteMany(selected),
               icon: const Icon(Icons.delete_forever, size: 18),
               label: const Text('Delete'),
               style: OutlinedButton.styleFrom(
@@ -156,7 +160,9 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
             ),
             const SizedBox(width: 8),
             FilledButton.icon(
-              onPressed: selected.isEmpty ? null : () => _confirmUnarchiveMany(selected),
+              onPressed: selected.isEmpty
+                  ? null
+                  : () => _confirmUnarchiveMany(selected),
               icon: const Icon(Icons.unarchive, size: 18),
               label: Text('Unarchive (${selected.length})'),
             ),
@@ -254,9 +260,7 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
       ),
     );
     if (ok != true) return;
-    await ref
-        .read(archiveCenterControllerProvider.notifier)
-        .deleteOne(tracker);
+    await ref.read(archiveCenterControllerProvider.notifier).deleteOne(tracker);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Deleted permanently')),
@@ -292,7 +296,8 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
         .deleteMany(trackers);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${trackers.length} categories deleted permanently')),
+      SnackBar(
+          content: Text('${trackers.length} categories deleted permanently')),
     );
   }
 
@@ -307,7 +312,20 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
     } else if (difference.inDays < 7) {
       return '${difference.inDays} days ago';
     } else {
-      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec'
+      ];
       return 'on ${months[date.month - 1]} ${date.day}, ${date.year}';
     }
   }

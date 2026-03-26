@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
 import 'package:lifeos/features/education/domain/entities/education_log.dart';
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
@@ -14,7 +13,7 @@ import 'package:lifeos/features/education/presentation/providers/education_provi
 class MockEducationRangeNotifier extends EducationRangeNotifier {
   final PlatformDateRange fixedRange;
   MockEducationRangeNotifier(this.fixedRange) : super();
-  
+
   @override
   PlatformDateRange get state => fixedRange;
 }
@@ -32,8 +31,10 @@ void main() {
 
       final trackers = [
         EducationTracker(
-          id: 't1', title: 'Math', type: EducationTrackerType.university_course, 
-          priority: EducationPriority.high, 
+          id: 't1',
+          title: 'Math',
+          type: EducationTrackerType.university_course,
+          priority: EducationPriority.high,
           goal: const TrackerGoal(weeklyTargetMinutes: 100),
           isActive: true,
           metadata: TrackerMetadata(startDate: DateTime(2023)),
@@ -41,31 +42,36 @@ void main() {
       ];
 
       final logs = [
-        EducationLog(id: 'l1', date: DateTime.now(), trackerId: 't1', minutesStudied: 50, tasksCompletedCount: 0),
+        EducationLog(
+            id: 'l1',
+            date: DateTime.now(),
+            trackerId: 't1',
+            minutesStudied: 50,
+            tasksCompletedCount: 0),
       ];
 
       final container = ProviderContainer(
         overrides: [
           // Override the Range Provider
           educationRangeProvider.overrideWith((ref) {
-             return EducationRangeNotifier()..setAnchor(fixedRange.anchor);
+            return EducationRangeNotifier()..setAnchor(fixedRange.anchor);
           }),
-          
+
           // Override logs
           educationLogsInRangeProvider.overrideWith((ref) => logs),
-          
+
           // Override active trackers
           activeTrackersProvider.overrideWith((ref) => trackers),
-          
+
           // Override tasks
           educationTasksProvider.overrideWith((ref) => Stream.value([])),
         ],
       );
 
       // Force the range state if needed (or just assume initial is okayish, but we want exact range)
-      // Actually, standard EducationRangeNotifier initializes to current week. 
+      // Actually, standard EducationRangeNotifier initializes to current week.
       // The service reads `ref.read(educationRangeProvider)`.
-      
+
       final service = container.read(educationAnalyticsServiceProvider);
 
       final metrics = await service.computeMetrics();
@@ -73,31 +79,31 @@ void main() {
       expect(metrics.totalMinutes, 50);
       expect(metrics.totalHoursFormatted, "0h 50m"); // 50/60
       // 50 / 100 = 0.5
-      expect(metrics.goalCompletionRate, 0.5); 
+      expect(metrics.goalCompletionRate, 0.5);
       // check enriched
       final t = metrics.trackersWithStats.first;
       // In service we map to 'progressWeeklyMinutes' for Week range
       expect(t.progressWeeklyMinutes, 50);
       expect(t.healthScore, 50);
-      
+
       container.dispose();
     });
 
     test('computeMetrics empty', () async {
-       final container = ProviderContainer(
+      final container = ProviderContainer(
         overrides: [
           educationLogsInRangeProvider.overrideWith((ref) => []),
           activeTrackersProvider.overrideWith((ref) => []),
           educationTasksProvider.overrideWith((ref) => Stream.value([])),
         ],
       );
-      
+
       final service = container.read(educationAnalyticsServiceProvider);
       final metrics = await service.computeMetrics();
 
       expect(metrics.totalMinutes, 0);
       expect(metrics.goalCompletionRate, 0.0);
-      
+
       container.dispose();
     });
   });

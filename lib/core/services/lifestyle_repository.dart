@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../domain/lifestyle_activity.dart';
-import '../storage/hive_service.dart';
-import 'app_refresh.dart';
+import 'package:lifeos/core/domain/lifestyle_activity.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
 
 /// Reactive read-only provider for lifestyle activities.
-final lifestyleActivitiesProvider =
-    Provider<List<LifestyleActivity>>((ref) {
+final lifestyleActivitiesProvider = Provider<List<LifestyleActivity>>((ref) {
   ref.watch(appRefreshProvider);
   final raw = HiveService.readLifestyleActivities();
   final items = raw.map(LifestyleActivity.fromMap).toList();

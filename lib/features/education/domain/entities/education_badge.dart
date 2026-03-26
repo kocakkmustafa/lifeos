@@ -1,10 +1,18 @@
+// ignore_for_file: constant_identifier_names
 import 'package:flutter/material.dart';
 
 enum BadgeType {
-  streak_3, streak_7, streak_30,
-  scholar_10h, scholar_50h, scholar_100h,
-  focus_master, weekend_warrior, early_bird,
-  night_owl, polymath
+  streak_3,
+  streak_7,
+  streak_30,
+  scholar_10h,
+  scholar_50h,
+  scholar_100h,
+  focus_master,
+  weekend_warrior,
+  early_bird,
+  night_owl,
+  polymath
 }
 
 class EducationBadge {

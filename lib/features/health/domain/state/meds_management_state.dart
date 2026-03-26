@@ -1,4 +1,4 @@
-import '../../data/models/med_management_model.dart';
+import 'package:lifeos/features/health/data/models/med_management_model.dart';
 
 class MedsManagementState {
   final List<MedManagementModel> items;

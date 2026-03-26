@@ -41,7 +41,7 @@ void main() {
     });
 
     test('isValidForEstimator requires |r| >= 0.25 and >= 20 points', () {
-      final weak = CorrelationResult(
+      const weak = CorrelationResult(
         behaviorMetric: 'a',
         componentMetric: 'b',
         pearsonR: 0.2,
@@ -49,7 +49,7 @@ void main() {
       );
       expect(CorrelationEngine.isValidForEstimator(weak), isFalse);
 
-      final strong = CorrelationResult(
+      const strong = CorrelationResult(
         behaviorMetric: 'a',
         componentMetric: 'b',
         pearsonR: 0.5,
@@ -57,7 +57,7 @@ void main() {
       );
       expect(CorrelationEngine.isValidForEstimator(strong), isTrue);
 
-      final fewPoints = CorrelationResult(
+      const fewPoints = CorrelationResult(
         behaviorMetric: 'a',
         componentMetric: 'b',
         pearsonR: 0.5,
@@ -94,8 +94,8 @@ void main() {
 
     test('combineDeltas sums weighted component deltas', () {
       final deltas = [
-        ComponentDelta(componentName: 'sleep', deltaScore: 5, weight: 0.2),
-        ComponentDelta(componentName: 'stress', deltaScore: 2, weight: 0.15),
+        const ComponentDelta(componentName: 'sleep', deltaScore: 5, weight: 0.2),
+        const ComponentDelta(componentName: 'stress', deltaScore: 2, weight: 0.15),
       ];
       final total = IndexDeltaSimulator.combineDeltas(deltas);
       expect(total, closeTo(1.3, 0.01));
@@ -131,33 +131,33 @@ void main() {
   // 4. ImpactEstimatorService — Weight interaction & Output
   // ═══════════════════════════════════════════════════════════════════════════
   group('ImpactEstimatorService', () {
-    UHIv2Result _mockUhiResult() {
+    UHIv2Result mockUhiResult() {
       final subScores = [
-        SubScore(
+        const SubScore(
           dimension: HealthDimension.fitness,
           value: 70,
           confidence: 0.8,
           sourcesUsed: ['workouts'],
         ),
-        SubScore(
+        const SubScore(
           dimension: HealthDimension.sleep,
           value: 65,
           confidence: 0.7,
           sourcesUsed: ['biometrics'],
         ),
-        SubScore(
+        const SubScore(
           dimension: HealthDimension.stress,
           value: 60,
           confidence: 0.6,
           sourcesUsed: ['daily_stress'],
         ),
-        SubScore(
+        const SubScore(
           dimension: HealthDimension.nutrition,
           value: 75,
           confidence: 0.8,
           sourcesUsed: ['nutrition_log'],
         ),
-        SubScore(
+        const SubScore(
           dimension: HealthDimension.strength,
           value: 70,
           confidence: 0.7,
@@ -173,11 +173,11 @@ void main() {
     }
 
     test('filters levers below correlation threshold', () {
-      final uhi = _mockUhiResult();
+      final uhi = mockUhiResult();
       final input = ImpactEstimatorInput(
         uhiResult: uhi,
         leverAnalyses: [
-          LeverAnalysis(
+          const LeverAnalysis(
             lever: ActionableLever.increaseSleepDuration,
             correlation: 0.1,
             dataPointCount: 25,
@@ -192,11 +192,11 @@ void main() {
     });
 
     test('filters levers with insufficient data points', () {
-      final uhi = _mockUhiResult();
+      final uhi = mockUhiResult();
       final input = ImpactEstimatorInput(
         uhiResult: uhi,
         leverAnalyses: [
-          LeverAnalysis(
+          const LeverAnalysis(
             lever: ActionableLever.increaseSleepDuration,
             correlation: 0.48,
             dataPointCount: 15,
@@ -211,11 +211,11 @@ void main() {
     });
 
     test('returns estimations for valid levers with correct structure', () {
-      final uhi = _mockUhiResult();
+      final uhi = mockUhiResult();
       final input = ImpactEstimatorInput(
         uhiResult: uhi,
         leverAnalyses: [
-          LeverAnalysis(
+          const LeverAnalysis(
             lever: ActionableLever.increaseSleepDuration,
             correlation: 0.48,
             dataPointCount: 28,
@@ -235,11 +235,11 @@ void main() {
     });
 
     test('7-day estimates clamped to ±3', () {
-      final uhi = _mockUhiResult();
+      final uhi = mockUhiResult();
       final input = ImpactEstimatorInput(
         uhiResult: uhi,
         leverAnalyses: [
-          LeverAnalysis(
+          const LeverAnalysis(
             lever: ActionableLever.increaseSleepDuration,
             correlation: 0.8,
             dataPointCount: 60,
@@ -262,7 +262,9 @@ void main() {
     test('returns synthetic analyses when no real data provided', () {
       final analyses = ImpactEstimatorDataAdapter.buildLeverAnalyses();
       expect(analyses, isNotEmpty);
-      expect(analyses.any((a) => a.lever == ActionableLever.increaseSleepDuration), isTrue);
+      expect(
+          analyses.any((a) => a.lever == ActionableLever.increaseSleepDuration),
+          isTrue);
       expect(analyses.every((a) => a.correlation.abs() >= 0.25), isTrue);
       expect(analyses.every((a) => a.dataPointCount >= 20), isTrue);
     });
@@ -284,7 +286,7 @@ void main() {
     });
 
     test('confidenceTier categorizes correctly', () {
-      final low = ImpactEstimation(
+      const low = ImpactEstimation(
         actionType: ActionableLever.increaseSleepDuration,
         actionTitle: 'Test',
         targetChangeDescription: 'Test',
@@ -295,7 +297,7 @@ void main() {
       );
       expect(low.confidenceTier, 'Low');
 
-      final mod = ImpactEstimation(
+      const mod = ImpactEstimation(
         actionType: ActionableLever.increaseSleepDuration,
         actionTitle: 'Test',
         targetChangeDescription: 'Test',
@@ -306,7 +308,7 @@ void main() {
       );
       expect(mod.confidenceTier, 'Moderate');
 
-      final high = ImpactEstimation(
+      const high = ImpactEstimation(
         actionType: ActionableLever.increaseSleepDuration,
         actionTitle: 'Test',
         targetChangeDescription: 'Test',

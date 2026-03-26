@@ -1,7 +1,7 @@
-import '../../entities/impact_estimation.dart';
-import 'behavior_sensitivity_analyzer.dart';
-import 'correlation_engine.dart';
-import 'impact_estimator_service.dart';
+import 'package:lifeos/features/health/domain/entities/impact_estimation.dart';
+import 'package:lifeos/features/health/domain/services/impact_estimator/behavior_sensitivity_analyzer.dart';
+import 'package:lifeos/features/health/domain/services/impact_estimator/correlation_engine.dart';
+import 'package:lifeos/features/health/domain/services/impact_estimator/impact_estimator_service.dart';
 
 /// Builds ImpactEstimatorInput from health repository data.
 ///
@@ -157,39 +157,39 @@ class ImpactEstimatorDataAdapter {
   /// Synthetic lever analyses for demo/testing when insufficient real data.
   static List<LeverAnalysis> _syntheticLeverAnalyses() {
     return [
-      LeverAnalysis(
+      const LeverAnalysis(
         lever: ActionableLever.increaseSleepDuration,
         correlation: 0.48,
         dataPointCount: 28,
-        componentSensitivities: const {'sleep': 5.2, 'stress': 1.5},
+        componentSensitivities: {'sleep': 5.2, 'stress': 1.5},
         targetChangeMagnitude: 0.75,
       ),
-      LeverAnalysis(
+      const LeverAnalysis(
         lever: ActionableLever.reduceSleepDebt,
         correlation: -0.42,
         dataPointCount: 25,
-        componentSensitivities: const {'sleep': 3.0, 'stress': 1.2},
+        componentSensitivities: {'sleep': 3.0, 'stress': 1.2},
         targetChangeMagnitude: 2.0,
       ),
-      LeverAnalysis(
+      const LeverAnalysis(
         lever: ActionableLever.reduceStressScore,
         correlation: -0.55,
         dataPointCount: 30,
-        componentSensitivities: const {'stress': 6.0},
+        componentSensitivities: {'stress': 6.0},
         targetChangeMagnitude: 1.5,
       ),
-      LeverAnalysis(
+      const LeverAnalysis(
         lever: ActionableLever.increaseWeeklyActivityMinutes,
         correlation: 0.38,
         dataPointCount: 22,
-        componentSensitivities: const {'fitness': 0.08},
+        componentSensitivities: {'fitness': 0.08},
         targetChangeMagnitude: 60,
       ),
-      LeverAnalysis(
+      const LeverAnalysis(
         lever: ActionableLever.increaseProteinIntake,
         correlation: 0.32,
         dataPointCount: 24,
-        componentSensitivities: const {'nutrition': 0.15},
+        componentSensitivities: {'nutrition': 0.15},
         targetChangeMagnitude: 20,
       ),
     ];

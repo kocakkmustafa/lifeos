@@ -79,9 +79,7 @@ class LiquidityStressWidget extends StatelessWidget {
                 Text(
                   '${liquidityMonths.toStringAsFixed(1)} months of expenses covered',
                   style: TextStyle(
-                      color: color,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold),
+                      color: color, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 // Progress bar
@@ -99,8 +97,9 @@ class LiquidityStressWidget extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('0',
-                        style:
-                            TextStyle(color: Colors.white.withValues(alpha: 0.16), fontSize: 7)),
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            fontSize: 7)),
                     Text('<3 mo',
                         style: TextStyle(
                             color: Colors.redAccent.withValues(alpha: 0.5),
@@ -114,8 +113,9 @@ class LiquidityStressWidget extends StatelessWidget {
                             color: Colors.greenAccent.withValues(alpha: 0.5),
                             fontSize: 7)),
                     Text('12',
-                        style:
-                            TextStyle(color: Colors.white.withValues(alpha: 0.16), fontSize: 7)),
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            fontSize: 7)),
                   ],
                 ),
               ],

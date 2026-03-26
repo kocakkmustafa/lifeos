@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../providers/finance_advanced_providers.dart';
+import 'package:lifeos/features/finance/providers/finance_advanced_providers.dart';
 
 /// Dismissible portfolio drift banner.
 class DriftNotificationBanner extends ConsumerStatefulWidget {

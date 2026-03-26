@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/education_tracker.dart';
-import '../../domain/providers/education_dashboard_providers.dart';
-import '../../data/models/education_task_entity_model.dart';
+import 'package:lifeos/features/education/data/models/education_task_entity_model.dart';
+import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
+import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
+
 
 /// Add task/assignment: title, due (optional), priority, tracker (optional), estimated minutes.
 class AddTaskSheet extends ConsumerStatefulWidget {
@@ -30,7 +31,8 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Title is required'), backgroundColor: Colors.orange),
+        const SnackBar(
+            content: Text('Title is required'), backgroundColor: Colors.orange),
       );
       return;
     }
@@ -63,46 +65,63 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Add Task', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+            const Text('Add Task',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             TextFormField(
               controller: _titleController,
               decoration: InputDecoration(
                 labelText: 'Title',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 fillColor: Colors.white.withValues(alpha: 0.06),
                 filled: true,
-                labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                labelStyle:
+                    TextStyle(color: Colors.white.withValues(alpha: 0.7)),
               ),
               style: const TextStyle(color: Colors.white),
             ),
             const SizedBox(height: 12),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text('Due date', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+              title: Text('Due date',
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 12)),
               subtitle: Text(
-                _due != null ? '${_due!.day}/${_due!.month}/${_due!.year}' : 'Optional',
+                _due != null
+                    ? '${_due!.day}/${_due!.month}/${_due!.year}'
+                    : 'Optional',
                 style: const TextStyle(color: Colors.white),
               ),
               trailing: TextButton(
                 onPressed: () async {
                   final d = await showDatePicker(
                     context: context,
-                    initialDate: _due ?? DateTime.now().add(const Duration(days: 1)),
+                    initialDate:
+                        _due ?? DateTime.now().add(const Duration(days: 1)),
                     firstDate: DateTime.now(),
                     lastDate: DateTime.now().add(const Duration(days: 365)),
                     builder: (c, child) => Theme(
-                      data: ThemeData.dark().copyWith(colorScheme: const ColorScheme.dark(primary: Colors.cyanAccent)),
+                      data: ThemeData.dark().copyWith(
+                          colorScheme: const ColorScheme.dark(
+                              primary: Colors.cyanAccent)),
                       child: child!,
                     ),
                   );
                   if (d != null) setState(() => _due = d);
                 },
-                child: const Text('Pick', style: TextStyle(color: Colors.cyanAccent)),
+                child: const Text('Pick',
+                    style: TextStyle(color: Colors.cyanAccent)),
               ),
             ),
             const SizedBox(height: 8),
-            Text('Priority', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+            Text('Priority',
+                style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
             Row(
               children: EducationPriority.values.map((p) {
                 final selected = _priority == p;
@@ -123,10 +142,12 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
               controller: _estimatedController,
               decoration: InputDecoration(
                 labelText: 'Estimated minutes (optional)',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 fillColor: Colors.white.withValues(alpha: 0.06),
                 filled: true,
-                labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                labelStyle:
+                    TextStyle(color: Colors.white.withValues(alpha: 0.7)),
               ),
               style: const TextStyle(color: Colors.white),
               keyboardType: TextInputType.number,
@@ -138,19 +159,29 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Tracker (optional)', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+                    Text('Tracker (optional)',
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.7),
+                            fontSize: 12)),
                     const SizedBox(height: 4),
                     DropdownButtonFormField<String>(
-                      value: _trackerId,
+                      initialValue: _trackerId,
                       decoration: InputDecoration(
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12)),
                         fillColor: Colors.white.withValues(alpha: 0.06),
                         filled: true,
                       ),
                       dropdownColor: const Color(0xFF2A2A30),
                       items: [
-                        const DropdownMenuItem(value: null, child: Text('None', style: TextStyle(color: Colors.white))),
-                        ...trackers.map((t) => DropdownMenuItem(value: t.id, child: Text(t.title, style: const TextStyle(color: Colors.white)))),
+                        const DropdownMenuItem(
+                            value: null,
+                            child: Text('None',
+                                style: TextStyle(color: Colors.white))),
+                        ...trackers.map((t) => DropdownMenuItem(
+                            value: t.id,
+                            child: Text(t.title,
+                                style: const TextStyle(color: Colors.white)))),
                       ],
                       onChanged: (v) => setState(() => _trackerId = v),
                     ),
@@ -169,7 +200,8 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                   backgroundColor: Colors.orangeAccent,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
                 child: const Text('Add Task'),
               ),

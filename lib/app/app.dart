@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
 
-import '../core/services/auth_service.dart';
-import '../core/services/app_refresh.dart';
-import '../core/services/sync_service.dart';
-import '../core/storage/hive_service.dart';
-import '../core/services/theme_mode_provider.dart';
-import '../core/services/scope_service.dart';
-import '../features/debug/boot_screen.dart';
-import 'router.dart';
+import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/features/system/recovery/boot_screen.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/app/router.dart';
+
+import 'package:lifeos/core/error/global_error_notifier.dart';
+import 'package:lifeos/features/system/presentation/safe_recovery_screen.dart';
 
 class LifeOSApp extends ConsumerStatefulWidget {
   const LifeOSApp({super.key});
@@ -58,22 +61,24 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = ref.watch(themeModeProvider);
-    return MaterialApp.router(
-      title: 'LifeOS',
-      debugShowCheckedModeBanner: false,
-      routerConfig: router,
-      themeMode: themeMode,
-      theme: ThemeData(
-        colorSchemeSeed: Colors.deepPurple,
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorSchemeSeed: Colors.deepPurple,
-        brightness: Brightness.dark,
-        useMaterial3: true,
-      ),
-      builder: (context, child) => BootScreen(child: child ?? const SizedBox.shrink()),
+    return ValueListenableBuilder<bool>(
+      valueListenable: GlobalErrorNotifier.isFatalError,
+      builder: (context, isFatal, child) {
+        if (isFatal) {
+          return const SafeRecoveryScreen();
+        }
+
+        return MaterialApp.router(
+          title: 'LifeOS',
+          debugShowCheckedModeBanner: false,
+          routerConfig: router,
+          themeMode: ThemeMode.dark,
+          theme: GlassTheme.darkTheme,
+          darkTheme: GlassTheme.darkTheme,
+          builder: (context, child) =>
+              BootScreen(child: child ?? const SizedBox.shrink()),
+        );
+      },
     );
   }
 }

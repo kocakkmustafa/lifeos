@@ -1,10 +1,9 @@
-
-
-
-
 enum VisionTimeframe { year1, year3, year5, year10 }
+
 enum LifeArea { health, wealth, relationships, growth, contribution, lifestyle }
+
 enum ProjectCategory { financial, body, career, skill, relationship, other }
+
 enum TraitLevel { novice, developing, proficient, advanced, mastery }
 
 class LifeVision {

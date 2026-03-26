@@ -11,11 +11,13 @@ class EncryptedBackupService {
   static Future<File?> prepareExportFile() async {
     try {
       final dbFolder = await getApplicationDocumentsDirectory();
-      final encryptedFile = File(p.join(dbFolder.path, 'lifeos_encrypted.sqlite'));
-      
+      final encryptedFile =
+          File(p.join(dbFolder.path, 'lifeos_encrypted.sqlite'));
+
       if (await encryptedFile.exists()) {
         if (kDebugMode) {
-          debugPrint('[Backup] Prepared encrypted DB for export: ${encryptedFile.path}');
+          debugPrint(
+              '[Backup] Prepared encrypted DB for export: ${encryptedFile.path}');
         }
         return encryptedFile;
       }

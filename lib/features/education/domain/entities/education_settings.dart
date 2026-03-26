@@ -24,7 +24,8 @@ class EducationSettings {
   });
 
   bool get isPro =>
-      paywallTier == EducationPaywallTier.pro || paywallTier == EducationPaywallTier.elite;
+      paywallTier == EducationPaywallTier.pro ||
+      paywallTier == EducationPaywallTier.elite;
   bool get isElite => paywallTier == EducationPaywallTier.elite;
 
   EducationSettings copyWith({
@@ -39,7 +40,8 @@ class EducationSettings {
       minimumDailyMinutesForStreak:
           minimumDailyMinutesForStreak ?? this.minimumDailyMinutesForStreak,
       preferredStudyDays: preferredStudyDays ?? this.preferredStudyDays,
-      typicalSessionMinutes: typicalSessionMinutes ?? this.typicalSessionMinutes,
+      typicalSessionMinutes:
+          typicalSessionMinutes ?? this.typicalSessionMinutes,
       paywallTier: paywallTier ?? this.paywallTier,
       cloudSyncEnabled: cloudSyncEnabled ?? this.cloudSyncEnabled,
       lastSyncAt: lastSyncAt ?? this.lastSyncAt,

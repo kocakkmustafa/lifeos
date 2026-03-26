@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import '../../../../core/services/supabase_service.dart';
-import '../../domain/models/daily_models.dart';
+import 'package:lifeos/core/services/supabase_service.dart';
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
 
 class DailySupabaseService {
   static const String _snapshotsTable = 'daily_snapshots';
-  
+
   /// Applies an event using the V3 RPC 'apply_event'.
   /// This ensures atomic updates to the log and the daily snapshot.
   Future<void> applyEvent({
@@ -34,7 +34,8 @@ class DailySupabaseService {
       };
 
       await SupabaseService.client.rpc('apply_event', params: params);
-      debugPrint('DailySupabaseService: Applied event ${module.name}.${entity.name}.${action.name}');
+      debugPrint(
+          'DailySupabaseService: Applied event ${module.name}.${entity.name}.${action.name}');
     } catch (e) {
       debugPrint('DailySupabaseService Error (ApplyEvent): $e');
       rethrow;
@@ -51,18 +52,14 @@ class DailySupabaseService {
       final dateKey = _dateKey(date);
 
       // Join days to find the correct snapshot
-      final response = await SupabaseService.client
-          .from(_snapshotsTable)
-          .select('''
+      final response =
+          await SupabaseService.client.from(_snapshotsTable).select('''
             health_snapshot,
             education_snapshot,
             finance_snapshot,
             life_snapshot,
             days!inner(date)
-          ''')
-          .eq('user_id', user.id)
-          .eq('days.date', dateKey)
-          .maybeSingle();
+          ''').eq('user_id', user.id).eq('days.date', dateKey).maybeSingle();
 
       if (response == null) return null;
 
@@ -97,15 +94,19 @@ class DailySupabaseService {
       if (metric == null) return null;
       // TrackedValue structure: { manual: {value:...}, effective: {value:...} }
       // We assume payload is wrapped in 'value' if it was primitive, or just the object.
-      final eff = metric['effective'] ?? metric['manual'] ?? metric['auto'] ?? metric['ai'];
+      final eff = metric['effective'] ??
+          metric['manual'] ??
+          metric['auto'] ??
+          metric['ai'];
       if (eff == null) return null;
       // Unwrap 'value' if present (for primitives)
       if (eff is Map && eff.containsKey('value')) return eff['value'];
       return eff;
     }
-    
+
     // Helper for TrackedValue structure (pass-through)
-    Map<String, dynamic> getTracked(String key) => Map<String, dynamic>.from(v3[key] ?? {});
+    Map<String, dynamic> getTracked(String key) =>
+        Map<String, dynamic>.from(v3[key] ?? {});
 
     return {
       // Fitness / Workout
@@ -115,51 +116,55 @@ class DailySupabaseService {
       'workoutDurationMinutes': getEff('workout')?['duration'] ?? 0,
       'caloriesBurned': getEff('workout')?['calories'] ?? 0,
       'exercises': getEff('workout')?['exercises'] ?? [],
-      
+
       // Cardio
       'cardioProgramName': getEff('cardio')?['programName'] ?? '',
       'cardioDurationMinutes': getEff('cardio')?['duration'] ?? 0,
       'cardioTargetMinutes': getEff('cardio')?['target'] ?? 0,
       'isCardioCompleted': getEff('cardio')?['completed'] ?? false,
-      
+
       // Diet
       'caloriesConsumed': getTracked('caloriesConsumed'),
       'waterIntakeMl': getTracked('water'),
-      'meals': getEff('diet')?['meals'] ?? [], // Diet entity might store meals list
-      // Wait, schema says: meal entity stores per-mealKey. 
-      // upsert_metric for 'diet' was generic. 
+      'meals':
+          getEff('diet')?['meals'] ?? [], // Diet entity might store meals list
+      // Wait, schema says: meal entity stores per-mealKey.
+      // upsert_metric for 'diet' was generic.
       // If we used p_entity='meal', we updated v_health->'diet'.
-      // But upsert_metric merges keys. 
+      // But upsert_metric merges keys.
       // If 'diet' metric accumulates meals... e.g. diet: { manual: { meals: [...] } }
       // This depends on how Aggregator sends it.
-      
+
       // Sleep
       'sleepDuration': getTracked('sleepDuration'),
       'sleepEfficiency': getTracked('sleepEfficiency'),
       'sleepQualityScore': getEff('sleepQualityScore') ?? 0, // Int
-      'sleepTargetMet': ((getEff('sleepDuration') ?? 0) >= 7.0), // Derived or stored?
-      
+      'sleepTargetMet':
+          ((getEff('sleepDuration') ?? 0) >= 7.0), // Derived or stored?
+
       // Stress & Meds
-      'stress': getEff('stress') ?? {'score':0, 'label':'Unknown', 'breakdown':[]},
+      'stress':
+          getEff('stress') ?? {'score': 0, 'label': 'Unknown', 'breakdown': []},
       'meds': getEff('meds') ?? [],
-      
+
       // Defaults for others
-      'caloriesGoal': 2000, // Should be in profile/settings, using default for now
+      'caloriesGoal':
+          2000, // Should be in profile/settings, using default for now
       'waterGoalMl': 2500,
     };
   }
 
   Map<String, dynamic> _mapEducation(Map<String, dynamic> v3) {
-      // TODO: Implement education mapping similarly
-      return {}; 
+    // TODO: Implement education mapping similarly
+    return {};
   }
-  
+
   Map<String, dynamic> _mapFinance(Map<String, dynamic> v3) {
-      return {};
+    return {};
   }
-  
+
   Map<String, dynamic> _mapLife(Map<String, dynamic> v3) {
-      return {};
+    return {};
   }
 
   String _dateKey(DateTime date) {

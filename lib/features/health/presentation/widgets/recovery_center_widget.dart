@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/recovery_analytics_service.dart';
-import '../../domain/services/system_strain_service.dart';
-import '../../domain/services/autonomic_balance_service.dart';
-import '../../providers/health_providers_v2.dart';
-import 'shared/glass_health_card.dart';
+import 'package:lifeos/features/health/domain/services/recovery_analytics_service.dart';
+import 'package:lifeos/features/health/domain/services/system_strain_service.dart';
+import 'package:lifeos/features/health/domain/services/autonomic_balance_service.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Recovery Center dashboard widget with sleep stages, HRV, readiness,
 /// System Strain indicator, and Autonomic Balance gauge.
@@ -27,7 +27,8 @@ class RecoveryCenterWidget extends ConsumerWidget {
             title: 'Recovery Center',
             icon: Icons.nightlight_round,
             accentColor: Colors.indigoAccent,
-            trailing: Icon(Icons.chevron_right, color: Colors.white24, size: 20),
+            trailing:
+                Icon(Icons.chevron_right, color: Colors.white24, size: 20),
           ),
           const SizedBox(height: 12),
 
@@ -88,8 +89,7 @@ class _RecoveryContent extends StatelessWidget {
               ],
             ),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-                color: readinessColor.withValues(alpha: 0.15)),
+            border: Border.all(color: readinessColor.withValues(alpha: 0.15)),
           ),
           child: Row(
             children: [
@@ -130,8 +130,7 @@ class _RecoveryContent extends StatelessWidget {
             Expanded(
               child: _RecoveryMetric(
                 label: 'Sleep Quality',
-                value:
-                    '${result.sleepQualityScore.toStringAsFixed(0)}%',
+                value: '${result.sleepQualityScore.toStringAsFixed(0)}%',
                 color: result.sleepQualityScore >= 70
                     ? Colors.greenAccent
                     : Colors.amberAccent,
@@ -153,8 +152,7 @@ class _RecoveryContent extends StatelessWidget {
             Expanded(
               child: _RecoveryMetric(
                 label: 'Fatigue',
-                value:
-                    '${result.fatigueScore.toStringAsFixed(0)}%',
+                value: '${result.fatigueScore.toStringAsFixed(0)}%',
                 color: result.fatigueScore > 60
                     ? Colors.redAccent
                     : Colors.cyanAccent,
@@ -197,14 +195,11 @@ class _SystemStrainBadge extends StatelessWidget {
               Text(
                 '${strain.finalScore.toStringAsFixed(0)}/100',
                 style: TextStyle(
-                    color: color,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold),
+                    color: color, fontSize: 14, fontWeight: FontWeight.bold),
               ),
               const SizedBox(width: 6),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(6),
@@ -212,9 +207,7 @@ class _SystemStrainBadge extends StatelessWidget {
                 child: Text(
                   strain.category.name.toUpperCase(),
                   style: TextStyle(
-                      color: color,
-                      fontSize: 8,
-                      fontWeight: FontWeight.bold),
+                      color: color, fontSize: 8, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -292,9 +285,7 @@ class _AutonomicBalanceGauge extends StatelessWidget {
               const Spacer(),
               Text(balance.stateLabel,
                   style: TextStyle(
-                      color: color,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600)),
+                      color: color, fontSize: 11, fontWeight: FontWeight.w600)),
             ],
           ),
           const SizedBox(height: 8),
@@ -317,8 +308,7 @@ class _AutonomicBalanceGauge extends StatelessWidget {
                   ),
                 ),
                 Positioned(
-                  left: (MediaQuery.of(context).size.width - 100) *
-                      position,
+                  left: (MediaQuery.of(context).size.width - 100) * position,
                   child: Container(
                     width: 12,
                     height: 8,
@@ -393,14 +383,11 @@ class _RecoveryMetric extends StatelessWidget {
         children: [
           Text(value,
               style: TextStyle(
-                  color: color,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold)),
+                  color: color, fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 2),
           Text(label,
               style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9)),
+                  color: Colors.white.withValues(alpha: 0.4), fontSize: 9)),
         ],
       ),
     );

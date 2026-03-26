@@ -44,13 +44,19 @@ class ConsistencyHeatmapWidget extends StatelessWidget {
           children: List.generate(days, (i) {
             final d = today.subtract(Duration(days: days - 1 - i));
             final mins = dayTotals[d] ?? 0;
-            final intensity = maxMin > 0 ? (mins / maxMin).clamp(0.0, 1.0) : 0.0;
+            final intensity =
+                maxMin > 0 ? (mins / maxMin).clamp(0.0, 1.0) : 0.0;
             Color color;
             if (mins >= minMinutesForActive) {
-              if (intensity >= 0.75) color = Colors.greenAccent;
-              else if (intensity >= 0.5) color = Colors.greenAccent.withValues(alpha: 0.7);
-              else if (intensity >= 0.25) color = Colors.greenAccent.withValues(alpha: 0.4);
-              else color = Colors.greenAccent.withValues(alpha: 0.2);
+              if (intensity >= 0.75) {
+                color = Colors.greenAccent;
+              } else if (intensity >= 0.5) {
+                color = Colors.greenAccent.withValues(alpha: 0.7);
+              } else if (intensity >= 0.25) {
+                color = Colors.greenAccent.withValues(alpha: 0.4);
+              } else {
+                color = Colors.greenAccent.withValues(alpha: 0.2);
+              }
             } else {
               color = Colors.white.withValues(alpha: 0.08);
             }

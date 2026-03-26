@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
-import '../../domain/entities/education_tracker.dart';
-import '../models/education_tracker_model.dart';
+import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
+import 'package:lifeos/features/education/data/models/education_tracker_model.dart';
 
 /// CRUD for education trackers. Uses Hive box education_trackers.
 class EducationTrackerRepository {

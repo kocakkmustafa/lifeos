@@ -1,5 +1,5 @@
 import 'package:hive/hive.dart';
-import '../../domain/entities/growth_profile.dart';
+import 'package:lifeos/features/education/domain/entities/growth_profile.dart';
 
 part 'growth_profile_model.g.dart';
 

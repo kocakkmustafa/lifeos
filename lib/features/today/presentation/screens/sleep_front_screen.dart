@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/daily_entry.dart';
-import '../../domain/logic/sleep_metrics_calculator.dart';
-import '../../domain/providers/health_entry_providers.dart';
-import '../widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/app/di/exports/today_models.dart';
+import 'package:lifeos/features/today/domain/logic/sleep_metrics_calculator.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 
 class SleepFrontScreen extends ConsumerStatefulWidget {
   const SleepFrontScreen({super.key});
@@ -30,8 +30,10 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
 
   void _recompute() {
     final now = DateTime.now();
-    final bed = DateTime(now.year, now.month, now.day - 1, _bedtime.hour, _bedtime.minute);
-    final wake = DateTime(now.year, now.month, now.day, _waketime.hour, _waketime.minute);
+    final bed = DateTime(
+        now.year, now.month, now.day - 1, _bedtime.hour, _bedtime.minute);
+    final wake = DateTime(
+        now.year, now.month, now.day, _waketime.hour, _waketime.minute);
     setState(() {
       _metrics = SleepMetricsCalculator.computeFromManual(
         bedtime: bed,
@@ -73,8 +75,8 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                       'SE%',
                       '${m.sleepEfficiencyPct.toStringAsFixed(1)}%',
                       _seColor(m.sleepEfficiencyPct)),
-                  _metricColumn('WASO', '${m.wasoMinutes.toInt()}m',
-                      Colors.amberAccent),
+                  _metricColumn(
+                      'WASO', '${m.wasoMinutes.toInt()}m', Colors.amberAccent),
                 ],
               ),
             ),
@@ -170,7 +172,8 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
               onPressed: hasSaved ? null : _saveSleep,
               child: Text(
                 hasSaved ? 'Saved' : 'Save Sleep Data',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
             ),
           ),
@@ -273,8 +276,8 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
     final repo = ref.read(dailyEntryRepositoryProvider);
     final end = date;
     final start = date.subtract(const Duration(days: 6));
-    final trendEntries = repo.listEntriesByDateRange(
-        start, end, TrackerTypes.sleepTstMin);
+    final trendEntries =
+        repo.listEntriesByDateRange(start, end, TrackerTypes.sleepTstMin);
 
     // Group by day
     final dayValues = <int, double>{};
@@ -307,8 +310,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-                  [d.weekday - 1],
+              ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d.weekday - 1],
               style: TextStyle(
                 color: isToday ? Colors.white : Colors.white38,
                 fontSize: 9,
@@ -334,7 +336,10 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
       value: m.tstMinutes,
       unit: 'min',
       source: EntrySources.manual,
-      meta: {'bedtime': m.bedtime.toIso8601String(), 'waketime': m.waketime.toIso8601String()},
+      meta: {
+        'bedtime': m.bedtime.toIso8601String(),
+        'waketime': m.waketime.toIso8601String()
+      },
     ));
     await notifier.addEntry(DailyEntry(
       date: date,

@@ -1,5 +1,5 @@
-import '../value_objects/computed_score.dart';
-import '../entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/value_objects/computed_score.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
 
 /// Evidence-based Fitness (Activity) scoring using WHO guidelines.
 ///
@@ -47,12 +47,11 @@ class FitnessScoreService {
           'Exceeds WHO guideline: ${eqMin.round()} eq.min/week (target: 150+)');
     } else if (eqMin >= 150) {
       score = 80 + (eqMin - 150) / 150 * 19; // 80..99
-      explain.add(
-          'Meets WHO guideline: ${eqMin.round()} eq.min/week');
+      explain.add('Meets WHO guideline: ${eqMin.round()} eq.min/week');
     } else if (eqMin >= 75) {
       score = 50 + (eqMin - 75) / 75 * 29; // 50..79
-      explain.add(
-          'Below WHO minimum: ${eqMin.round()} eq.min/week (need 150+)');
+      explain
+          .add('Below WHO minimum: ${eqMin.round()} eq.min/week (need 150+)');
     } else {
       score = eqMin / 75 * 49; // 0..49
       explain.add(

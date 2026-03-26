@@ -1,5 +1,5 @@
-import '../../entities/health_goal_profile.dart';
-import 'weight_redistributor.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/services/uhi_v2/weight_redistributor.dart';
 
 /// Professional explanation tree for UHIv2 "Why?" feature.
 ///
@@ -28,10 +28,10 @@ class ExplanationBuilder {
     // Sort components by contribution (weight * adjusted score)
     final sorted = componentResults.entries.toList()
       ..sort((a, b) {
-        final contribA = (redistribution.activeWeights[a.key] ?? 0) *
-            a.value.adjustedScore;
-        final contribB = (redistribution.activeWeights[b.key] ?? 0) *
-            b.value.adjustedScore;
+        final contribA =
+            (redistribution.activeWeights[a.key] ?? 0) * a.value.adjustedScore;
+        final contribB =
+            (redistribution.activeWeights[b.key] ?? 0) * b.value.adjustedScore;
         return contribB.compareTo(contribA);
       });
 
@@ -70,8 +70,7 @@ class ExplanationBuilder {
     final totalCount = HealthDimension.values.length;
     final avgConfidence = componentResults.values.isEmpty
         ? 0.0
-        : componentResults.values
-                .fold(0.0, (sum, cr) => sum + cr.confidence) /
+        : componentResults.values.fold(0.0, (sum, cr) => sum + cr.confidence) /
             componentResults.values.length;
 
     final dataQuality = DataQualitySummary(
@@ -148,8 +147,7 @@ class ExplanationBuilder {
     }
 
     if (quality.missingComponents.isNotEmpty) {
-      actions.add(
-          '${quality.missingComponents.length} dimension(s) excluded — '
+      actions.add('${quality.missingComponents.length} dimension(s) excluded — '
           'add data to unlock full Health Index');
     }
 
@@ -183,8 +181,7 @@ class UHIv2Explanation {
   List<String> toFlatExplain() {
     final lines = <String>[];
     lines.add('Profile: ${profile.label}');
-    lines.add(
-        'Overall: ${totalScore.toStringAsFixed(0)}/100 '
+    lines.add('Overall: ${totalScore.toStringAsFixed(0)}/100 '
         '(confidence: ${(totalConfidence * 100).toStringAsFixed(0)}%)');
 
     if (positiveContributors.isNotEmpty) {

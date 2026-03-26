@@ -1,6 +1,6 @@
 import 'package:hive/hive.dart';
-import '../../domain/entities/education_plan.dart';
-import '../models/education_plan_model.dart';
+import 'package:lifeos/features/education/domain/entities/education_plan.dart';
+import 'package:lifeos/features/education/data/models/education_plan_model.dart';
 
 /// CRUD for daily plans (e.g. tomorrow's plan).
 /// Uses Hive box education_plans. Key = date string yyyy-mm-dd.

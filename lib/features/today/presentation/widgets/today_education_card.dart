@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../education/domain/providers/education_today_providers.dart';
-import '../../../home/presentation/widgets/glass_container.dart';
+import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
+import 'package:lifeos/domain/compute/education/education_compute_service.dart';
+import 'package:lifeos/features/home/presentation/widgets/glass_container.dart';
 
 /// Today > Education card — dynamic daily task engine.
 ///
@@ -53,7 +54,8 @@ class TodayEducationCard extends ConsumerWidget {
                     color: Colors.white38, fontStyle: FontStyle.italic),
               ),
             )
-          else if (summary.activeTasks.isEmpty && summary.completedTasksList.isNotEmpty)
+          else if (summary.activeTasks.isEmpty &&
+              summary.completedTasksList.isNotEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 4),
               child: Text(
@@ -98,11 +100,11 @@ class TodayEducationCard extends ConsumerWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
+        const Row(
           children: [
-            const Icon(Icons.school, color: Colors.blueAccent, size: 20),
-            const SizedBox(width: 8),
-            const Text(
+            Icon(Icons.school, color: Colors.blueAccent, size: 20),
+            SizedBox(width: 8),
+            Text(
               'EDUCATION',
               style: TextStyle(
                 color: Colors.white70,
@@ -207,8 +209,7 @@ class TodayEducationCard extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: GestureDetector(
-        onTap: () =>
-            context.push('/today/education/task/${task.id}'),
+        onTap: () => context.push('/today/education/task/${task.id}'),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           padding: const EdgeInsets.all(12),
@@ -230,9 +231,7 @@ class TodayEducationCard extends ConsumerWidget {
                 width: 4,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: isCompleted
-                      ? Colors.greenAccent
-                      : Colors.blueAccent,
+                  color: isCompleted ? Colors.greenAccent : Colors.blueAccent,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -248,9 +247,8 @@ class TodayEducationCard extends ConsumerWidget {
                         color: Colors.white,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        decoration: isCompleted
-                            ? TextDecoration.lineThrough
-                            : null,
+                        decoration:
+                            isCompleted ? TextDecoration.lineThrough : null,
                         decorationColor: Colors.white54,
                       ),
                       maxLines: 1,
@@ -266,10 +264,8 @@ class TodayEducationCard extends ConsumerWidget {
                               value: (progress / 100).clamp(0.0, 1.0),
                               backgroundColor: Colors.white10,
                               color: isCompleted
-                                  ? Colors.greenAccent
-                                      .withValues(alpha: 0.7)
-                                  : Colors.blueAccent
-                                      .withValues(alpha: 0.7),
+                                  ? Colors.greenAccent.withValues(alpha: 0.7)
+                                  : Colors.blueAccent.withValues(alpha: 0.7),
                               minHeight: 3,
                             ),
                           ),
@@ -297,13 +293,13 @@ class TodayEducationCard extends ConsumerWidget {
                     border: Border.all(
                         color: Colors.blueAccent.withValues(alpha: 0.2)),
                   ),
-                  child: Row(
+                  child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.play_arrow,
+                      Icon(Icons.play_arrow,
                           color: Colors.blueAccent, size: 14),
-                      const SizedBox(width: 4),
-                      const Text(
+                      SizedBox(width: 4),
+                      Text(
                         'Log',
                         style: TextStyle(
                           color: Colors.blueAccent,
@@ -340,8 +336,7 @@ class TodayEducationCard extends ConsumerWidget {
           ],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: Colors.greenAccent.withValues(alpha: 0.25)),
+        border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.25)),
         boxShadow: [
           BoxShadow(
             color: Colors.greenAccent.withValues(alpha: 0.08),
@@ -402,8 +397,7 @@ class TodayEducationCard extends ConsumerWidget {
               borderRadius: BorderRadius.circular(3),
               boxShadow: [
                 BoxShadow(
-                    color: glowColor.withValues(alpha: 0.4),
-                    blurRadius: 8),
+                    color: glowColor.withValues(alpha: 0.4), blurRadius: 8),
               ],
             ),
           ),
@@ -487,15 +481,14 @@ class _CompletedSectionState extends State<_CompletedSection>
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: GestureDetector(
-        onTap: () =>
-            context.push('/today/education/task/${twp.task.id}'),
+        onTap: () => context.push('/today/education/task/${twp.task.id}'),
         child: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: Colors.greenAccent.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-                color: Colors.greenAccent.withValues(alpha: 0.1)),
+            border:
+                Border.all(color: Colors.greenAccent.withValues(alpha: 0.1)),
           ),
           child: Row(
             children: [

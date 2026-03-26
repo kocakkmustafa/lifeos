@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
-import '../models/daily_entry.dart';
+import 'package:lifeos/features/today/data/models/daily_entry.dart';
 
 /// Offline-first repository for DailyEntry records.
 /// Stores entries as JSON maps in a dedicated Hive box.
@@ -80,8 +80,7 @@ class DailyEntryRepository {
   }
 
   /// All entries for a date + specific trackerType.
-  List<DailyEntry> listEntriesByDateAndType(
-      DateTime date, String trackerType) {
+  List<DailyEntry> listEntriesByDateAndType(DateTime date, String trackerType) {
     if (!isReady) return [];
     final box = _box;
     final bucket = DateTime(date.year, date.month, date.day);

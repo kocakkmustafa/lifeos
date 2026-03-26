@@ -1,13 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
-import '../models/education_task_model.dart';
+import 'package:lifeos/domain/core/clock.dart';
+import 'package:lifeos/domain/models/education/education_task_item.dart';
 
 /// Offline-first repository for EducationTaskItem records.
 /// Stores tasks as JSON maps in a dedicated Hive box.
 class EducationTaskRepository {
   static const String boxName = 'education_tasks';
+  final Clock _clock;
 
   Box<Map>? _boxCache;
+
+  EducationTaskRepository(this._clock);
 
   Box<Map> get _box {
     if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
@@ -52,8 +56,7 @@ class EducationTaskRepository {
       final raw = _box.get(key);
       if (raw == null) continue;
       try {
-        results.add(
-            EducationTaskItem.fromJson(Map<String, dynamic>.from(raw)));
+        results.add(EducationTaskItem.fromJson(Map<String, dynamic>.from(raw)));
       } catch (e) {
         debugPrint('EducationTaskRepo: corrupt task $key: $e');
       }
@@ -97,7 +100,7 @@ class EducationTaskRepository {
     final box = await ensureBoxOpen();
     if (box.isNotEmpty) return;
 
-    final now = DateTime.now();
+    final now = _clock.now();
     final today = DateTime(now.year, now.month, now.day, 23, 59);
 
     final tasks = [
@@ -108,6 +111,7 @@ class EducationTaskRepository {
         estimatedDurationMin: 90,
         targetProgress: 100,
         dueDate: today,
+        createdAt: now,
       ),
       EducationTaskItem(
         title: 'Read Chapter 4: Sharding & Partitioning',
@@ -116,6 +120,7 @@ class EducationTaskRepository {
         estimatedDurationMin: 60,
         targetProgress: 100,
         dueDate: today,
+        createdAt: now,
       ),
       EducationTaskItem(
         title: 'Spanish Vocabulary: 50 New Words',
@@ -123,22 +128,23 @@ class EducationTaskRepository {
         estimatedDurationMin: 30,
         targetProgress: 100,
         dueDate: today,
+        createdAt: now,
       ),
       EducationTaskItem(
         title: 'Flutter Widget Testing Lab',
-        description:
-            'Write widget tests for the authentication flow screens.',
+        description: 'Write widget tests for the authentication flow screens.',
         estimatedDurationMin: 45,
         targetProgress: 100,
         dueDate: today,
+        createdAt: now,
       ),
       EducationTaskItem(
         title: 'Review Pull Requests',
-        description:
-            'Code review for 3 open PRs on the main project repo.',
+        description: 'Code review for 3 open PRs on the main project repo.',
         estimatedDurationMin: 40,
         targetProgress: 100,
         dueDate: today,
+        createdAt: now,
       ),
     ];
 

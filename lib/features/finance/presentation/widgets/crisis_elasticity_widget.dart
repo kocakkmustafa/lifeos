@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/finance_projection_service.dart';
-import '../../providers/finance_advanced_providers.dart';
+import 'package:lifeos/features/finance/domain/services/finance_projection_service.dart';
+import 'package:lifeos/features/finance/providers/finance_advanced_providers.dart';
 
 /// Crisis Elasticity — time to recover from drops.
 class CrisisElasticityWidget extends ConsumerWidget {
@@ -24,7 +24,8 @@ class CrisisElasticityWidget extends ConsumerWidget {
         loading: () => const SizedBox(
           height: 80,
           child: Center(
-            child: CircularProgressIndicator(color: Colors.white12, strokeWidth: 2),
+            child: CircularProgressIndicator(
+                color: Colors.white12, strokeWidth: 2),
           ),
         ),
         error: (e, _) => Text('Error: $e',
@@ -80,8 +81,7 @@ class CrisisElasticityWidget extends ConsumerWidget {
               Expanded(
                 child: Text(
                   _elasticityInterpretation(result),
-                  style:
-                      const TextStyle(color: Colors.white54, fontSize: 10),
+                  style: const TextStyle(color: Colors.white54, fontSize: 10),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),

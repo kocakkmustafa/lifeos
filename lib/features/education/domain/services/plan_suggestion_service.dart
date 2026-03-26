@@ -1,9 +1,9 @@
 import 'package:uuid/uuid.dart';
 
-import '../entities/education_tracker.dart';
-import '../entities/education_task_entity.dart';
-import '../entities/education_plan.dart';
-import '../entities/routine_template.dart';
+import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
+import 'package:lifeos/features/education/domain/entities/education_task_entity.dart';
+import 'package:lifeos/features/education/domain/entities/education_plan.dart';
+import 'package:lifeos/features/education/domain/entities/routine_template.dart';
 
 const _uuid = Uuid();
 
@@ -27,7 +27,8 @@ class PlanSuggestionService {
     bool includeRoutineBlocks = true,
   }) {
     final reasons = <String>[];
-    final routineBlocks = includeRoutineBlocks ? (routineBlocksTomorrow ?? []) : [];
+    final routineBlocks =
+        includeRoutineBlocks ? (routineBlocksTomorrow ?? []) : [];
     final behindTrackers = trackersWithProgress
         .where((t) => t.behindByMinutes > 0 && t.isActive)
         .toList();
@@ -39,7 +40,8 @@ class PlanSuggestionService {
       ..sort((a, b) => (a.dueDateTime!).compareTo(b.dueDateTime!));
 
     if (dueSoonTasks.isNotEmpty) {
-      reasons.add('${dueSoonTasks.first.title} due in ${dueSoonTasks.first.dueDateTime!.difference(DateTime.now()).inDays} days');
+      reasons.add(
+          '${dueSoonTasks.first.title} due in ${dueSoonTasks.first.dueDateTime!.difference(DateTime.now()).inDays} days');
     }
     for (final t in behindTrackers.take(2)) {
       reasons.add('${t.title} is ${t.behindByMinutes}m behind this week');
@@ -73,7 +75,8 @@ class PlanSuggestionService {
     final items = <PlanItem>[];
     int remaining = timeBudgetMinutes;
 
-    final routineBlocks = includeRoutineBlocks ? (routineBlocksTomorrow ?? []) : [];
+    final routineBlocks =
+        includeRoutineBlocks ? (routineBlocksTomorrow ?? []) : [];
     final behindTrackers = trackersWithProgress
         .where((t) => t.behindByMinutes > 0 && t.isActive)
         .toList();
@@ -99,7 +102,8 @@ class PlanSuggestionService {
       }
       for (final t in behindTrackers) {
         if (remaining <= 0) break;
-        final suggest = (t.behindByMinutes / 7).ceil().clamp(15, remaining).clamp(0, 90);
+        final suggest =
+            (t.behindByMinutes / 7).ceil().clamp(15, remaining).clamp(0, 90);
         if (suggest > 0) {
           items.add(PlanItem(
             id: _uuid.v4(),
@@ -113,7 +117,8 @@ class PlanSuggestionService {
     } else if (focusMode == PlanFocusMode.goalFirst) {
       for (final t in behindTrackers) {
         if (remaining <= 0) break;
-        final suggest = (t.behindByMinutes / 7).ceil().clamp(15, remaining).clamp(0, 90);
+        final suggest =
+            (t.behindByMinutes / 7).ceil().clamp(15, remaining).clamp(0, 90);
         if (suggest > 0) {
           items.add(PlanItem(
             id: _uuid.v4(),
@@ -142,7 +147,8 @@ class PlanSuggestionService {
         if (remaining <= 0) break;
         final start = _parseTime(b.startTime);
         final end = _parseTime(b.endTime);
-        final min = end.difference(start).inMinutes.clamp(0, remaining).clamp(15, 120);
+        final min =
+            end.difference(start).inMinutes.clamp(0, remaining).clamp(15, 120);
         if (min > 0) {
           items.add(PlanItem(
             id: _uuid.v4(),
@@ -167,7 +173,8 @@ class PlanSuggestionService {
       }
       for (final t in behindTrackers) {
         if (remaining <= 0) break;
-        final suggest = (t.behindByMinutes / 7).ceil().clamp(15, remaining).clamp(0, 90);
+        final suggest =
+            (t.behindByMinutes / 7).ceil().clamp(15, remaining).clamp(0, 90);
         if (suggest > 0) {
           items.add(PlanItem(
             id: _uuid.v4(),
@@ -180,13 +187,18 @@ class PlanSuggestionService {
       }
     }
 
-    if (includeRoutineBlocks && routineBlocks.isNotEmpty && focusMode != PlanFocusMode.balanced) {
+    if (includeRoutineBlocks &&
+        routineBlocks.isNotEmpty &&
+        focusMode != PlanFocusMode.balanced) {
       for (final b in routineBlocks.take(2)) {
         if (remaining <= 0) break;
         final start = _parseTime(b.startTime);
         final end = _parseTime(b.endTime);
-        final min = end.difference(start).inMinutes.clamp(0, remaining).clamp(15, 120);
-        if (min > 0 && !items.any((i) => i.title == b.title && i.trackerId == b.trackerId)) {
+        final min =
+            end.difference(start).inMinutes.clamp(0, remaining).clamp(15, 120);
+        if (min > 0 &&
+            !items
+                .any((i) => i.title == b.title && i.trackerId == b.trackerId)) {
           items.add(PlanItem(
             id: _uuid.v4(),
             trackerId: b.trackerId,

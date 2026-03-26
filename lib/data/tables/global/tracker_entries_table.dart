@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'sync_ready_table.dart';
+import 'package:lifeos/data/tables/global/sync_ready_table.dart';
 
 @DataClassName('TrackerEntryRow')
 class TrackerEntries extends SyncReadyTable {
@@ -10,6 +10,7 @@ class TrackerEntries extends SyncReadyTable {
   IntColumn get valueInt => integer().nullable()();
   BoolColumn get valueBool => boolean().nullable()();
   TextColumn get valueText => text().nullable()();
-  TextColumn get source => text().withDefault(const Constant('manual'))(); // manual/api
+  TextColumn get source =>
+      text().withDefault(const Constant('manual'))(); // manual/api
   TextColumn get note => text().nullable()();
 }

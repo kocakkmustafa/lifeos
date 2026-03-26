@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/health_models.dart';
-import '../providers/health_provider.dart';
+import 'package:lifeos/features/health/models/health_models.dart';
+import 'package:lifeos/features/health/providers/health_provider.dart';
 
 class MedicationDetailScreen extends ConsumerWidget {
   const MedicationDetailScreen({super.key});
@@ -22,14 +22,17 @@ class MedicationDetailScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Today\'s Schedule', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text('Today\'s Schedule',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             medsAsync.when(
               data: (meds) {
-                 if (meds.isEmpty) return const Text('No medications scheduled for today.');
-                 return Column(
-                   children: meds.map((med) => _buildMedCard(med)).toList(),
-                 );
+                if (meds.isEmpty) {
+                  return const Text('No medications scheduled for today.');
+                }
+                return Column(
+                  children: meds.map((med) => _buildMedCard(med)).toList(),
+                );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Center(child: Text('Error: $e')),
@@ -55,12 +58,15 @@ class MedicationDetailScreen extends ConsumerWidget {
                       children: [
                         Text(
                           'Interaction Warning',
-                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red.shade900),
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.red.shade900),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'Potential interaction detected between Magnesium and Antibiotics if taken within 2 hours.',
-                          style: TextStyle(color: Colors.red.shade800, fontSize: 13),
+                          style: TextStyle(
+                              color: Colors.red.shade800, fontSize: 13),
                         ),
                       ],
                     ),
@@ -68,8 +74,9 @@ class MedicationDetailScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            
-            const Text('Supplement Stack', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+
+            const Text('Supplement Stack',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const Card(
               child: ListTile(
                 title: Text('Morning Stack'),

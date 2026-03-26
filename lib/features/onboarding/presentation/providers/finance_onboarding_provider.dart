@@ -1,17 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import 'package:drift/drift.dart' as drift;
 
-import '../../../../domain/compute/finance_compute_service.dart';
-import '../../../../application/services/onboarding_service.dart';
-import '../../../../data/models/models.dart';
-import '../../../../core/database/database_provider.dart';
-import '../../../../data/repositories/write/core_write_repository_impl.dart';
-import '../../../../data/repositories/write/health_write_repository_impl.dart';
-import '../../../../data/repositories/write/education_write_repository_impl.dart';
-import '../../../../data/repositories/write/finance_write_repository_impl.dart';
-import '../../../../data/repositories/write/life_write_repository_impl.dart';
-import '../../../../data/repositories/write/cross_module_write_repository_impl.dart';
+import 'package:lifeos/domain/compute/finance_compute_service.dart';
+import 'package:lifeos/application/services/onboarding_service.dart';
+import 'package:lifeos/application/providers/onboarding_providers.dart';
+import 'package:lifeos/domain/models/core/app_setting.dart';
+import 'package:lifeos/domain/models/finance/finance_profile.dart';
+import 'package:lifeos/domain/models/finance/asset.dart';
+import 'package:lifeos/domain/models/cross_module/daily_entry.dart';
 
 // ── Draft Models ──────────────────────────────────────────────────────────
 
@@ -108,7 +104,8 @@ class FinanceOnboardingState {
       riskProfile: riskProfile ?? this.riskProfile,
       investmentHorizon: investmentHorizon ?? this.investmentHorizon,
       assets: assets ?? this.assets,
-      targetSavingsRatePercent: targetSavingsRatePercent ?? this.targetSavingsRatePercent,
+      targetSavingsRatePercent:
+          targetSavingsRatePercent ?? this.targetSavingsRatePercent,
       emergencyFundMonths: emergencyFundMonths ?? this.emergencyFundMonths,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       error: error,
@@ -217,41 +214,54 @@ class FinanceOnboardingNotifier extends StateNotifier<FinanceOnboardingState> {
       const userId = 'local_user';
 
       // 1. AppSettings
-      final settingsProfile = AppSettingsCompanion.insert(
-        themeMode: const drift.Value('system'),
-        onboardingCompleted: const drift.Value(true),
+      const settingsProfile = AppSetting(
+        id: 1,
+        themeMode: 'system',
+        reduceMotion: false,
+        onboardingCompleted: true,
       );
 
       // 2. Finance Profile
-      final financeProfile = FinanceProfilesCompanion.insert(
+      final financeProfile = FinanceProfile(
         userId: userId,
         monthlyIncome: state.monthlyIncome,
         monthlyFixedExpense: state.monthlyFixedExpense,
         riskProfile: state.riskProfile,
-        incomeType: drift.Value(state.incomeType),
-        payFrequency: drift.Value(state.payFrequency),
-        currency: drift.Value(state.currency),
-        investmentHorizon: drift.Value(state.investmentHorizon),
-        targetSavingsRatePercent: drift.Value(state.targetSavingsRatePercent),
-        emergencyFundMonths: drift.Value(state.emergencyFundMonths),
+        incomeType: state.incomeType,
+        payFrequency: state.payFrequency,
+        currency: state.currency,
+        investmentHorizon: state.investmentHorizon,
+        targetSavingsRatePercent: state.targetSavingsRatePercent,
+        emergencyFundMonths: state.emergencyFundMonths,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
       );
 
       // 3. Assets
-      final driftAssets = state.assets.map((a) => AssetsCompanion.insert(
-            id: a.id,
-            assetName: a.assetName,
-            assetType: a.assetType,
-            currentValueOverride: drift.Value(a.currentValue),
-          )).toList();
+      final driftAssets = state.assets
+          .map((a) => Asset(
+                id: a.id,
+                assetName: a.assetName,
+                assetType: a.assetType,
+                avgPrice: 0.0,
+                quantity: 1.0,
+                currentValueOverride: a.currentValue,
+                createdAt: DateTime.now(),
+                updatedAt: DateTime.now(),
+              ))
+          .toList();
 
       // 4. Initial Today Entry
       final todayDate = DateTime.now().toIso8601String().split('T')[0];
-      final initialDailyEntry = DailyEntriesCompanion.insert(
+      final initialDailyEntry = DailyEntry(
+        id: _uuid.v4(),
         date: todayDate,
         hasHealthEntry: false,
         hasFinanceEntry: false,
         hasEducationEntry: false,
         hasLifeEntry: false,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
       );
 
       await _onboardingService.completeFinanceOnboarding(
@@ -270,19 +280,9 @@ class FinanceOnboardingNotifier extends StateNotifier<FinanceOnboardingState> {
 
 // ── Dependency Providers ──────────────────────────────────────────────────
 
-final financeOnboardingServiceProvider = Provider<OnboardingService>((ref) {
-  final db = ref.watch(appDatabaseV2Provider);
-  return OnboardingService(
-    CoreWriteRepositoryImpl(db),
-    HealthWriteRepositoryImpl(db),
-    EducationWriteRepositoryImpl(db),
-    FinanceWriteRepositoryImpl(db),
-    LifeWriteRepositoryImpl(db),
-    CrossModuleWriteRepositoryImpl(db),
-  );
-});
-
-final financeOnboardingProvider = StateNotifierProvider<FinanceOnboardingNotifier, FinanceOnboardingState>((ref) {
-  final service = ref.watch(financeOnboardingServiceProvider);
+final financeOnboardingProvider =
+    StateNotifierProvider<FinanceOnboardingNotifier, FinanceOnboardingState>(
+        (ref) {
+  final service = ref.watch(onboardingServiceProvider);
   return FinanceOnboardingNotifier(service);
 });

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../today/presentation/widgets/glass_screen_scaffold.dart';
-import '../../data/models/daily_task_progress.dart';
-import '../../domain/providers/education_today_providers.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/domain/models/education/daily_task_progress.dart';
+import 'package:lifeos/application/providers/clock_provider.dart';
+import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
 
 /// Front screen for an individual education task.
 /// Shows task info, progress slider, minutes input, history, mark completed.
@@ -30,8 +31,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   Widget build(BuildContext context) {
     final date = ref.watch(educationTodayDateProvider);
     final tasks = ref.watch(educationTasksProvider(date));
-    final progressEntries =
-        ref.watch(educationDailyProgressProvider(date));
+    final progressEntries = ref.watch(educationDailyProgressProvider(date));
     // Watch summary to trigger rebuild when progress changes
     ref.watch(educationSummaryProvider(date));
 
@@ -42,16 +42,16 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
         title: 'Task',
         child: Center(
           child: Text('Task not found.',
-              style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.5))),
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.5))),
         ),
       );
     }
 
     // Aggregate progress for this task today
-    final taskEntries =
-        progressEntries.where((e) => e.taskId == widget.taskId).toList()
-          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final taskEntries = progressEntries
+        .where((e) => e.taskId == widget.taskId)
+        .toList()
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     double maxProgress = 0;
     int totalMinutes = 0;
     bool isCompleted = false;
@@ -104,9 +104,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       _infoChip(
                         Icons.check_circle_outline,
                         isCompleted ? 'Completed' : 'In Progress',
-                        isCompleted
-                            ? Colors.greenAccent
-                            : Colors.orangeAccent,
+                        isCompleted ? Colors.greenAccent : Colors.orangeAccent,
                       ),
                     ],
                   ),
@@ -265,8 +263,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   label: const Text('Mark Completed',
                       style: TextStyle(fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        Colors.greenAccent.withValues(alpha: 0.15),
+                    backgroundColor: Colors.greenAccent.withValues(alpha: 0.15),
                     foregroundColor: Colors.greenAccent,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -342,8 +339,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 6),
           Text(label,
-              style:
-                  TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w500)),
+              style: TextStyle(
+                  color: color, fontSize: 11, fontWeight: FontWeight.w500)),
         ],
       ),
     );
@@ -393,12 +390,11 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     entry.completed
                         ? 'Marked complete'
                         : '${entry.progressPercent.toInt()}% · ${entry.minutesWorked} min worked',
-                    style: const TextStyle(
-                        color: Colors.white, fontSize: 12),
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
                   ),
                   Text(time,
-                      style: const TextStyle(
-                          color: Colors.white38, fontSize: 10)),
+                      style:
+                          const TextStyle(color: Colors.white38, fontSize: 10)),
                 ],
               ),
             ),
@@ -426,6 +422,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       minutesWorked: minutes,
       completed: _sliderValue >= 100,
       source: 'manual',
+      updatedAt: ref.read(clockProvider).now(),
     );
 
     ref.read(educationDailyProgressProvider(date).notifier).addProgress(entry);
@@ -440,8 +437,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
         ),
         backgroundColor: Colors.blueAccent.withValues(alpha: 0.8),
         behavior: SnackBarBehavior.floating,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -458,6 +454,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       minutesWorked: minutes,
       completed: true,
       source: 'manual',
+      updatedAt: ref.read(clockProvider).now(),
     );
 
     ref.read(educationDailyProgressProvider(date).notifier).addProgress(entry);
@@ -473,8 +470,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
             style: TextStyle(color: Colors.white)),
         backgroundColor: Colors.greenAccent.withValues(alpha: 0.8),
         behavior: SnackBarBehavior.floating,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         duration: const Duration(seconds: 2),
       ),
     );

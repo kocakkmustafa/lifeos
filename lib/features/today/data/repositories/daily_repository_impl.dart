@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../../core/storage/hive_service.dart';
-import '../../domain/models/daily_models.dart';
-import '../../domain/repositories/daily_repository.dart';
-import '../supabase/daily_supabase_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
+import 'package:lifeos/features/today/domain/repositories/daily_repository.dart';
+import 'package:lifeos/features/today/data/supabase/daily_supabase_service.dart';
 
 class DailyRepositoryImpl implements DailyRepository {
   final DailySupabaseService _supabaseService;
@@ -53,22 +53,22 @@ class DailyRepositoryImpl implements DailyRepository {
     DateTime? clientTs,
     String? sourceRef,
   }) async {
-     try {
-       await _supabaseService.applyEvent(
-         date: date,
-         module: module,
-         entity: entity,
-         action: action,
-         payload: payload,
-         source: source,
-         clientTs: clientTs,
-         sourceRef: sourceRef,
-       );
-       debugPrint('DailyRepository: Logged event ${module.name}.${entity.name}');
-     } catch (e) {
-       debugPrint('DailyRepository: Failed to log event: $e');
-       // TODO: Queue for offline sync
-     }
+    try {
+      await _supabaseService.applyEvent(
+        date: date,
+        module: module,
+        entity: entity,
+        action: action,
+        payload: payload,
+        source: source,
+        clientTs: clientTs,
+        sourceRef: sourceRef,
+      );
+      debugPrint('DailyRepository: Logged event ${module.name}.${entity.name}');
+    } catch (e) {
+      debugPrint('DailyRepository: Failed to log event: $e');
+      // TODO: Queue for offline sync
+    }
   }
 
   @override
@@ -80,8 +80,9 @@ class DailyRepositoryImpl implements DailyRepository {
     debugPrint('DailyRepository: Saved to Hive ($dateKey)');
 
     // 2. Remote Save is DEPRECATED in favor of Event Sourcing.
-    // We do not push full snapshots anymore. 
-    debugPrint('DailyRepository: saveDailySummary is deprecated. Remote sync skipped.');
+    // We do not push full snapshots anymore.
+    debugPrint(
+        'DailyRepository: saveDailySummary is deprecated. Remote sync skipped.');
   }
 
   @override
@@ -93,18 +94,17 @@ class DailyRepositoryImpl implements DailyRepository {
     try {
       final remoteData = await _supabaseService.getDailySummary(date);
       if (remoteData != null) {
-        final dateKey = _dateKey(date);
         // Simple conflict resolution: Remote wins for now, or merge?
         // For V2, let's assume last write wins.
-        // But if I have local unrelated changes... 
-        // ideally merge using updated_at. 
+        // But if I have local unrelated changes...
+        // ideally merge using updated_at.
         // For now, simpler: Upsert local to valid cache.
         // Actually, if remote is newer, we should update local.
         // But if user is actively editing, we don't want to overwrite.
         // Let's stick to "Load" logic.
         // If we found local data, we returned it. syncing might imply pulling updates.
-        // We will SKIP overwriting local if we just read it, 
-        // unless we implement robust merging. 
+        // We will SKIP overwriting local if we just read it,
+        // unless we implement robust merging.
         // For MVP: Log that we could sync.
       }
     } catch (_) {}
@@ -113,19 +113,19 @@ class DailyRepositoryImpl implements DailyRepository {
   DailySummary _createDefaultSummary(DateTime date) {
     return DailySummary(
       date: date,
-      health: DailyHealthData(
+      health: const DailyHealthData(
         fitnessProgramName: 'Rest Day',
         fitnessProgress: 0.0,
         isFitnessCompleted: false,
-        caloriesConsumed: const TrackedValue(manual: 0),
+        caloriesConsumed: TrackedValue(manual: 0),
         caloriesGoal: 2000,
-        waterIntakeMl: const TrackedValue(manual: 0),
+        waterIntakeMl: TrackedValue(manual: 0),
         nextMeal: 'Breakfast',
         dietProgress: 0.0,
-        sleepDuration: const TrackedValue(manual: 0.0),
-        sleepEfficiency: const TrackedValue(manual: 0.0),
+        sleepDuration: TrackedValue(manual: 0.0),
+        sleepEfficiency: TrackedValue(manual: 0.0),
         sleepTargetMet: false,
-        stress: const ComputedStress(score: 0, label: 'Unknown', breakdown: []),
+        stress: ComputedStress(score: 0, label: 'Unknown', breakdown: []),
         meds: [], // Initialize empty
       ),
       education: const DailyEducationData(

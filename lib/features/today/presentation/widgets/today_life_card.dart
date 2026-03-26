@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../home/presentation/widgets/glass_container.dart';
-import '../../../lifecenter/domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/features/home/presentation/widgets/glass_container.dart';
+import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
 
 class TodayLifeCard extends ConsumerWidget {
   const TodayLifeCard({super.key});

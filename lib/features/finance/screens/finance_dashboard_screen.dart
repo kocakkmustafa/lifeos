@@ -1,19 +1,21 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../domain/entities/asset.dart';
-import '../providers/finance_provider.dart';
-import '../../subscription/providers/subscription_provider.dart';
-import '../presentation/widgets/wealth_command_card.dart';
-import '../presentation/widgets/quick_action_buttons.dart';
-import '../presentation/widgets/basic_financial_metrics_widget.dart';
-import '../presentation/widgets/financial_health_widget.dart';
-import '../presentation/widgets/fire_projection_widget.dart';
-import '../presentation/widgets/rebalance_suggestion_widget.dart';
-import '../presentation/widgets/risk_meter_widget.dart';
-import '../presentation/widgets/news_feed_widget.dart';
-import '../../../shared/widgets/premium_lock_widget.dart';
+import 'package:lifeos/features/finance/domain/entities/asset.dart';
+import 'package:lifeos/features/finance/providers/finance_provider.dart';
+import 'package:lifeos/features/finance/providers/finance_dashboard_provider.dart';
+import 'package:lifeos/features/finance/presentation/widgets/wealth_command_card.dart';
+import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
+import 'package:lifeos/features/finance/presentation/widgets/quick_action_buttons.dart';
+import 'package:lifeos/features/finance/presentation/widgets/basic_financial_metrics_widget.dart';
+import 'package:lifeos/features/finance/presentation/widgets/financial_health_widget.dart';
+import 'package:lifeos/features/finance/presentation/widgets/fire_projection_widget.dart';
+import 'package:lifeos/features/finance/presentation/widgets/rebalance_suggestion_widget.dart';
+import 'package:lifeos/features/finance/presentation/widgets/risk_meter_widget.dart';
+import 'package:lifeos/features/finance/presentation/widgets/news_feed_widget.dart';
+import 'package:lifeos/shared/widgets/premium_lock_widget.dart';
 
 class FinanceDashboardScreen extends ConsumerWidget {
   const FinanceDashboardScreen({super.key});
@@ -21,18 +23,20 @@ class FinanceDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Watch providers
-    final portfolioAsync = ref.watch(portfolioProvider);
+    final portfolioAsync = ref.watch(financeDashboardVMProvider);
     final healthAsync = ref.watch(financialHealthProvider);
     final fireAsync = ref.watch(fireProjectionProvider);
     final marketNewsAsync = ref.watch(marketNewsProvider);
-    final subscriptionState = ref.watch(subscriptionProvider);
 
-    final isPremium = subscriptionState.isPremium;
+    // Premium gating is handled by PremiumGate at the route level.
+    const isPremium = true;
 
     return Scaffold(
-      backgroundColor: Colors.black, // Premium Dark Theme
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent, // Premium Dark Theme
       appBar: AppBar(
-        title: const Text('Wealth Command', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: const Text('Wealth Command',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
@@ -41,193 +45,220 @@ class FinanceDashboardScreen extends ConsumerWidget {
             icon: const Icon(Icons.tune, color: Colors.white54),
             tooltip: 'Update Finance Setup',
           ),
-          Switch(
-            value: isPremium,
-            onChanged: (val) {
-              if (val) {
-                ref.read(subscriptionProvider.notifier).upgradeToPremium();
-              } else {
-                ref.read(subscriptionProvider.notifier).downgradeToFree();
-              }
-            },
-            activeColor: Colors.amber,
-          ),
-          IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_outlined, color: Colors.white)),
+          IconButton(
+              onPressed: () {},
+              icon: const Icon(Icons.notifications_outlined,
+                  color: Colors.white)),
         ],
       ),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1. Wealth Command Card
-                  portfolioAsync.when(
-                    data: (portfolio) => WealthCommandCard(
-                      netWorth: portfolio.netWorth,
-                      totalAssets: portfolio.totalAssets,
-                      totalLiabilities: portfolio.totalLiabilities,
-                      dailyChangePercent: portfolio.dailyGrowthPercent,
-                      monthlyChangePercent: portfolio.monthlyGrowthPercent,
-                      ytdChangePercent: portfolio.ytdGrowthPercent,
-                      allocation: portfolio.allocation,
-                      historySpots: portfolio.history,
-                    ),
-                    loading: () => const _LoadingCard(height: 220),
-                    error: (err, stack) => _ErrorCard(message: err.toString()),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // 2. Quick Action Buttons
-                  const QuickActionButtons(),
-                  const SizedBox(height: 24),
-
-                  // 3. Basic Financial Metrics (FREE)
-                  healthAsync.when(
-                    data: (health) => BasicFinancialMetricsWidget(
-                      savingsRate: health.savingsRate,
-                      liquidityMonths: health.emergencyFundCoverage,
-                      debtAssetRatio: health.debtToAssetRatio,
-                      riskScore: health.riskScore,
-                    ),
-                    loading: () => const _LoadingCard(height: 120),
-                    error: (err, stack) => const SizedBox.shrink(),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // 4. Financial Health (PREMIUM)
-                  PremiumLockWidget(
-                    isLocked: !isPremium,
-                    onUnlockTap: () => _showUpgradeDialog(context, ref),
-                    child: healthAsync.when(
-                      data: (health) => FinancialHealthWidget(healthScore: health),
-                      loading: () => const _LoadingCard(height: 150),
-                      error: (err, stack) => _ErrorCard(message: err.toString()),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // 5. FIRE Projection (PREMIUM)
-                  PremiumLockWidget(
-                    isLocked: !isPremium,
-                    onUnlockTap: () => _showUpgradeDialog(context, ref),
-                    child: fireAsync.when(
-                      data: (projection) => FireProjectionWidget(projection: projection),
-                      loading: () => const _LoadingCard(height: 150),
-                      error: (err, stack) => _ErrorCard(message: err.toString()),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // 6. Rebalance Suggestions
-                  PremiumLockWidget(
-                    isLocked: !isPremium,
-                    onUnlockTap: () => _showUpgradeDialog(context, ref),
-                    child: portfolioAsync.when(
-                      data: (portfolio) => RebalanceSuggestionWidget(
-                          currentAllocation: portfolio.allocation,
-                          targetAllocation: const {
-                            AssetType.stock: 60,
-                            AssetType.etf: 20,
-                            AssetType.crypto: 10,
-                            AssetType.cash: 10,
-                          }, // Mock target
-                      ),
-                      loading: () => const SizedBox.shrink(),
-                      error: (e, s) => const SizedBox.shrink(),
-                    ),
-                  ),
-
-                   const SizedBox(height: 24),
-
-                  // 6. Risk Meter
-                   Row(
-                    children: [
-                      Expanded(
-                        flex: 6,
-                        child: Container(), // Spacer or other widget
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        flex: 4,
-                         child: healthAsync.when(
-                          data: (health) => RiskMeterWidget(
-                            riskScore: health.riskScore,
-                            isAdvanced: isPremium,
-                          ),
+      body: MarbleBackground(
+        child: SafeArea(
+          child: Stack(
+            children: [
+              ListView.builder(
+                padding: const EdgeInsets.all(16.0),
+                itemCount: 13,
+                itemBuilder: (context, index) {
+                  switch (index) {
+                    case 0:
+                      return portfolioAsync.when(
+                        data: (vm) => WealthCommandCard(
+                          netWorth: vm.netWorth,
+                          formattedNetWorth: vm.formattedNetWorth,
+                          formattedAssets: vm.formattedAssets,
+                          formattedLiabilities: vm.formattedLiabilities,
+                          formattedDailyChange: vm.formattedDailyChange,
+                          formattedMonthlyChange: vm.formattedMonthlyChange,
+                          formattedYtdChange: vm.formattedYtdChange,
+                          totalAssets: vm.totalAssets,
+                          totalLiabilities: vm.totalLiabilities,
+                          dailyChangePercent: vm.dailyChangePercent,
+                          monthlyChangePercent: vm.monthlyChangePercent,
+                          ytdChangePercent: vm.ytdChangePercent,
+                          allocation: vm.allocation,
+                          historySpots: vm.history,
+                        ),
+                        loading: () => const _LoadingCard(height: 220),
+                        error: (err, stack) =>
+                            _ErrorCard(message: err.toString()),
+                      );
+                    case 1:
+                      return const SizedBox(height: 24);
+                    case 2:
+                      return const QuickActionButtons();
+                    case 3:
+                      return const SizedBox(height: 24);
+                    case 4:
+                      return healthAsync.when(
+                        data: (health) => BasicFinancialMetricsWidget(
+                          savingsRate: health.savingsRate,
+                          liquidityMonths: health.emergencyFundCoverage,
+                          debtAssetRatio: health.debtToAssetRatio,
+                          riskScore: health.riskScore,
+                        ),
+                        loading: () => const _LoadingCard(height: 120),
+                        error: (err, stack) => const SizedBox.shrink(),
+                      );
+                    case 5:
+                      return const SizedBox(height: 24);
+                    case 6:
+                      return PremiumLockWidget(
+                        isLocked: !isPremium,
+                        onUnlockTap: () => _showUpgradeDialog(context, ref),
+                        child: healthAsync.when(
+                          data: (health) =>
+                              FinancialHealthWidget(healthScore: health),
                           loading: () => const _LoadingCard(height: 150),
-                          error: (err, stack) => const SizedBox.shrink(),
+                          error: (err, stack) =>
+                              _ErrorCard(message: err.toString()),
+                        ),
+                      );
+                    case 7:
+                      return const SizedBox(height: 24);
+                    case 8:
+                      return PremiumLockWidget(
+                        isLocked: !isPremium,
+                        onUnlockTap: () => _showUpgradeDialog(context, ref),
+                        child: fireAsync.when(
+                          data: (projection) =>
+                              FireProjectionWidget(projection: projection),
+                          loading: () => const _LoadingCard(height: 150),
+                          error: (err, stack) =>
+                              _ErrorCard(message: err.toString()),
+                        ),
+                      );
+                    case 9:
+                      return const SizedBox(height: 24);
+                    case 10:
+                      return PremiumLockWidget(
+                        isLocked: !isPremium,
+                        onUnlockTap: () => _showUpgradeDialog(context, ref),
+                        child: portfolioAsync.when(
+                          data: (vm) => RebalanceSuggestionWidget(
+                            currentAllocation: vm.allocation,
+                            targetAllocation: const {
+                              AssetType.stock: 60,
+                              AssetType.etf: 20,
+                              AssetType.crypto: 10,
+                              AssetType.cash: 10,
+                            }, // Mock target
+                          ),
+                          loading: () => const SizedBox.shrink(),
+                          error: (e, s) => const SizedBox.shrink(),
+                        ),
+                      );
+                    case 11:
+                      return const SizedBox(height: 24);
+                    case 12:
+                      return Row(
+                        children: [
+                          Expanded(
+                            flex: 6,
+                            child: Container(), // Spacer or other widget
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            flex: 4,
+                            child: healthAsync.when(
+                              data: (health) => RiskMeterWidget(
+                                riskScore: health.riskScore,
+                                isAdvanced: isPremium,
+                              ),
+                              loading: () => const _LoadingCard(height: 150),
+                              error: (err, stack) => const SizedBox.shrink(),
+                            ),
+                          ),
+                        ],
+                      );
+                    default:
+                      return const SizedBox.shrink();
+                  }
+                },
+              ),
+
+              // 7. News Feed Sheet (Apple Stocks Style)
+              NotificationListener<DraggableScrollableNotification>(
+                onNotification: (notification) {
+                  // Optional: Adjust opacity of background based on extent
+                  return true;
+                },
+                child: DraggableScrollableSheet(
+                  initialChildSize: 0.12,
+                  minChildSize: 0.12,
+                  maxChildSize: 0.9,
+                  builder: (context, scrollController) {
+                    return marketNewsAsync.when(
+                      data: (news) => ClipRRect(
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(24)),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1E1E1E)
+                                  .withValues(alpha: 0.6),
+                              border: Border(
+                                  top: BorderSide(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.1))),
+                            ),
+                            child: Column(
+                              children: [
+                                const SizedBox(height: 12),
+                                Container(
+                                    width: 40,
+                                    height: 4,
+                                    decoration: BoxDecoration(
+                                        color: Colors.grey[800],
+                                        borderRadius:
+                                            BorderRadius.circular(2))),
+                                const SizedBox(height: 12),
+                                const Padding(
+                                  padding:
+                                      EdgeInsets.symmetric(horizontal: 16.0),
+                                  child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Text('Market Intelligence',
+                                          style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.bold))),
+                                ),
+                                const SizedBox(height: 12),
+                                Expanded(
+                                  child: NewsFeedWidget(
+                                    news: news,
+                                    scrollController: scrollController,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                ],
+                      loading: () => ClipRRect(
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(24)),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1E1E1E)
+                                  .withValues(alpha: 0.6),
+                            ),
+                            child: const Center(
+                                child: CircularProgressIndicator()),
+                          ),
+                        ),
+                      ),
+                      error: (err, stack) => const SizedBox.shrink(),
+                    );
+                  },
+                ),
               ),
-            ),
+            ],
           ),
-          
-          // 7. News Feed Sheet (Apple Stocks Style)
-          NotificationListener<DraggableScrollableNotification>(
-            onNotification: (notification) {
-               // Optional: Adjust opacity of background based on extent
-               return true;
-            },
-            child: DraggableScrollableSheet(
-              initialChildSize: 0.12,
-              minChildSize: 0.12,
-              maxChildSize: 0.9,
-              builder: (context, scrollController) {
-                return marketNewsAsync.when(
-                  data: (news) => Container(
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF1E1E1E),
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                      boxShadow: [
-                         BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, -5))
-                      ]
-                    ),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 12),
-                        Container(
-                          width: 40, 
-                          height: 4, 
-                          decoration: BoxDecoration(color: Colors.grey[800], borderRadius: BorderRadius.circular(2))
-                        ),
-                        const SizedBox(height: 12),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.0),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text('Market Intelligence', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold))
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Expanded(
-                          child: NewsFeedWidget(
-                            news: news,
-                            scrollController: scrollController,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  loading: () => Container(
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF1E1E1E),
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                    ),
-                    child: const Center(child: CircularProgressIndicator()),
-                  ),
-                  error: (err, stack) => const SizedBox.shrink(),
-                );
-              },
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -237,7 +268,8 @@ class FinanceDashboardScreen extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('Upgrade to Premium', style: TextStyle(color: Colors.white)),
+        title: const Text('Upgrade to Premium',
+            style: TextStyle(color: Colors.white)),
         content: const Text(
           'Unlock advanced analytics, FIRE projections, and personalized financial health insights.',
           style: TextStyle(color: Colors.white70),
@@ -249,11 +281,12 @@ class FinanceDashboardScreen extends ConsumerWidget {
           ),
           ElevatedButton(
             onPressed: () {
-              ref.read(subscriptionProvider.notifier).upgradeToPremium();
               Navigator.pop(context);
+              // TODO: navigate to subscription/paywall screen
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
-            child: const Text('Upgrade Now', style: TextStyle(color: Colors.black)),
+            child: const Text('Upgrade Now',
+                style: TextStyle(color: Colors.black)),
           ),
         ],
       ),
@@ -271,10 +304,11 @@ class _LoadingCard extends StatelessWidget {
       height: height,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
+        color: Colors.white.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(24),
       ),
-      child: const Center(child: CircularProgressIndicator(color: Colors.white24)),
+      child:
+          const Center(child: CircularProgressIndicator(color: Colors.white24)),
     );
   }
 }
@@ -291,7 +325,8 @@ class _ErrorCard extends StatelessWidget {
         color: Colors.red.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text('Error: $message', style: const TextStyle(color: Colors.redAccent)),
+      child: Text('Error: $message',
+          style: const TextStyle(color: Colors.redAccent)),
     );
   }
 }

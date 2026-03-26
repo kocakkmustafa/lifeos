@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/services/app_refresh.dart';
-import '../../../core/utils/date_keys.dart';
-import '../../../core/domain/category_models.dart';
-import '../../../core/services/category_providers.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/utils/date_keys.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/category_providers.dart';
 
 class MonthDay {
   final DateTime date;

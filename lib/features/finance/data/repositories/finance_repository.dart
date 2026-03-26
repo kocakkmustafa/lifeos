@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
-import '../models/finance_models.dart';
+import 'package:lifeos/features/finance/data/models/finance_models.dart';
 
 /// Offline-first repository for Finance data.
 /// Three Hive boxes: entries, portfolio assets, portfolio snapshots.
@@ -53,7 +53,9 @@ class FinanceRepository {
       try {
         final map = Map<String, dynamic>.from(raw);
         final d = DateTime.parse(map['date'] as String);
-        if (d.year == bucket.year && d.month == bucket.month && d.day == bucket.day) {
+        if (d.year == bucket.year &&
+            d.month == bucket.month &&
+            d.day == bucket.day) {
           results.add(DailyFinanceEntry.fromJson(map));
         }
       } catch (e) {
@@ -101,7 +103,8 @@ class FinanceRepository {
       lastUpdated: DateTime.now(),
     );
     await _assets.put(assetId, updated.toJson());
-    debugPrint('FinanceRepo: Asset "${asset.name}" +₺$amount = ₺${updated.currentValue}');
+    debugPrint(
+        'FinanceRepo: Asset "${asset.name}" +₺$amount = ₺${updated.currentValue}');
   }
 
   double totalPortfolioValue() {
@@ -117,10 +120,14 @@ class FinanceRepository {
     await ensureBoxOpen();
     if (_assets.isNotEmpty) return;
     final assets = [
-      PortfolioAsset(name: 'BIST 100 ETF', type: AssetType.stock, currentValue: 12500),
-      PortfolioAsset(name: 'Bitcoin', type: AssetType.crypto, currentValue: 8200),
-      PortfolioAsset(name: 'Gold (gram)', type: AssetType.gold, currentValue: 15000),
-      PortfolioAsset(name: 'Emergency Fund', type: AssetType.cash, currentValue: 25000),
+      PortfolioAsset(
+          name: 'BIST 100 ETF', type: AssetType.stock, currentValue: 12500),
+      PortfolioAsset(
+          name: 'Bitcoin', type: AssetType.crypto, currentValue: 8200),
+      PortfolioAsset(
+          name: 'Gold (gram)', type: AssetType.gold, currentValue: 15000),
+      PortfolioAsset(
+          name: 'Emergency Fund', type: AssetType.cash, currentValue: 25000),
     ];
     for (final a in assets) {
       await _assets.put(a.id, a.toJson());

@@ -1,12 +1,13 @@
+// ignore_for_file: unreachable_switch_default
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/domain/category_models.dart';
-import '../../core/services/app_refresh.dart';
-import '../../core/services/category_providers.dart';
-import '../../core/utils/icon_resolver.dart';
-import '../../core/storage/hive_service.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/utils/icon_resolver.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 class TrackersScreen extends ConsumerStatefulWidget {
   const TrackersScreen({super.key});
@@ -46,7 +47,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
           SegmentedButton<_TrackerView>(
             segments: const [
               ButtonSegment(value: _TrackerView.active, label: Text('Active')),
-              ButtonSegment(value: _TrackerView.archived, label: Text('Archived')),
+              ButtonSegment(
+                  value: _TrackerView.archived, label: Text('Archived')),
             ],
             selected: {_view},
             onSelectionChanged: (value) => setState(() => _view = value.first),
@@ -54,8 +56,11 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
           const SizedBox(height: 8),
           if (trackers.isEmpty)
             Text(
-              _view == _TrackerView.archived ? 'No archived trackers.' : 'No trackers yet.',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              _view == _TrackerView.archived
+                  ? 'No archived trackers.'
+                  : 'No trackers yet.',
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             )
           else
             ReorderableListView.builder(
@@ -97,7 +102,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                     subtitle: Text(_typeLabel(tracker.valueType, tracker.unit)),
                     trailing: PopupMenuButton<_TrackerAction>(
                       key: ValueKey('tracker_menu_${tracker.id}'),
-                      onSelected: (action) => _handleAction(context, tracker, action),
+                      onSelected: (action) =>
+                          _handleAction(context, tracker, action),
                       itemBuilder: (context) => [
                         const PopupMenuItem(
                           value: _TrackerAction.edit,
@@ -107,7 +113,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                           value: tracker.pinnedRank == null
                               ? _TrackerAction.pin
                               : _TrackerAction.unpin,
-                          child: Text(tracker.pinnedRank == null ? 'Pin' : 'Unpin'),
+                          child: Text(
+                              tracker.pinnedRank == null ? 'Pin' : 'Unpin'),
                         ),
                         if (tracker.pinnedRank != null) ...[
                           const PopupMenuItem(
@@ -121,7 +128,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                         ],
                         PopupMenuItem(
                           value: _TrackerAction.archive,
-                          child: Text(tracker.isArchived ? 'Unarchive' : 'Archive'),
+                          child: Text(
+                              tracker.isArchived ? 'Unarchive' : 'Archive'),
                         ),
                       ],
                     ),
@@ -165,7 +173,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
   }
 
   List<Tracker> _pinned(List<Tracker> all) {
-    final items = all.where((t) => t.pinnedRank != null && !t.isArchived).toList();
+    final items =
+        all.where((t) => t.pinnedRank != null && !t.isArchived).toList();
     items.sort((a, b) => a.pinnedRank!.compareTo(b.pinnedRank!));
     return items;
   }
@@ -199,7 +208,9 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
       setPinnedRank: true,
     );
     final all = ref.read(allTrackersProvider);
-    final pinned = all.where((t) => t.pinnedRank != null && t.id != tracker.id).toList()
+    final pinned = all
+        .where((t) => t.pinnedRank != null && t.id != tracker.id)
+        .toList()
       ..sort((a, b) => a.pinnedRank!.compareTo(b.pinnedRank!));
     await _reindexPinned(pinned);
     ref.read(appRefreshProvider.notifier).bump();
@@ -259,7 +270,9 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
       orElse: () => _colorOptions.first,
     );
     _IconOption selectedIcon = _iconOptions.firstWhere(
-      (i) => i.icon.codePoint == (tracker?.iconCodePoint ?? _iconOptions.first.icon.codePoint),
+      (i) =>
+          i.icon.codePoint ==
+          (tracker?.iconCodePoint ?? _iconOptions.first.icon.codePoint),
       orElse: () => _iconOptions.first,
     );
 
@@ -291,7 +304,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<TrackerValueType>(
-                    value: valueType,
+                    initialValue: valueType,
                     items: TrackerValueType.values
                         .map(
                           (t) => DropdownMenuItem(
@@ -309,7 +322,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                   TextField(
                     key: const Key('tracker_unit_input'),
                     controller: unitController,
-                    decoration: const InputDecoration(labelText: 'Unit (optional)'),
+                    decoration:
+                        const InputDecoration(labelText: 'Unit (optional)'),
                   ),
                   const SizedBox(height: 10),
                   SwitchListTile(
@@ -326,11 +340,12 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                         signed: true,
                         decimal: true,
                       ),
-                      decoration: const InputDecoration(labelText: 'Target value'),
+                      decoration:
+                          const InputDecoration(labelText: 'Target value'),
                     ),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<TargetDirection>(
-                      value: targetDirection,
+                      initialValue: targetDirection,
                       items: const [
                         DropdownMenuItem(
                           value: TargetDirection.atLeast,
@@ -346,14 +361,16 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                         ),
                       ],
                       onChanged: (value) {
-                        if (value != null) setState(() => targetDirection = value);
+                        if (value != null) {
+                          setState(() => targetDirection = value);
+                        }
                       },
                       decoration:
                           const InputDecoration(labelText: 'Target direction'),
                     ),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<TargetAggregation>(
-                      value: aggregation,
+                      initialValue: aggregation,
                       items: const [
                         DropdownMenuItem(
                           value: TargetAggregation.sum,
@@ -384,7 +401,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                             key: const Key('tracker_scale_min_input'),
                             controller: scaleMinController,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: 'Scale min'),
+                            decoration:
+                                const InputDecoration(labelText: 'Scale min'),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -393,7 +411,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                             key: const Key('tracker_scale_max_input'),
                             controller: scaleMaxController,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: 'Scale max'),
+                            decoration:
+                                const InputDecoration(labelText: 'Scale max'),
                           ),
                         ),
                       ],
@@ -401,7 +420,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                   ],
                   const SizedBox(height: 10),
                   DropdownButtonFormField<_IconOption>(
-                    value: selectedIcon,
+                    initialValue: selectedIcon,
                     items: _iconOptions
                         .map(
                           (i) => DropdownMenuItem(
@@ -423,7 +442,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<_ColorOption>(
-                    value: selectedColor,
+                    initialValue: selectedColor,
                     items: _colorOptions
                         .map(
                           (c) => DropdownMenuItem(

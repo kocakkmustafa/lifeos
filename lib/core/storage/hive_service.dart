@@ -1,3 +1,4 @@
+// ignore_for_file: unused_element
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,14 +6,15 @@ import 'package:flutter/widgets.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../health/logging_policy.dart';
-import '../services/device_id_service.dart';
-import '../services/scope_service.dart';
-import '../../features/today/domain/models/daily_models.dart';
-import 'backup_models.dart';
+import 'package:lifeos/core/health/logging_policy.dart';
+import 'package:lifeos/core/services/device_id_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
+import 'package:lifeos/core/storage/backup_models.dart';
 
 class HiveService {
   static bool _initialized = false;
+  static bool get isInitialized => _initialized;
   static void Function()? _onDataChanged;
   static const String _legacyBoxName = 'lifeos_daily';
   static const String _categoriesBoxName = 'lifeos_categories';
@@ -39,13 +41,18 @@ class HiveService {
   static const String _dailySummariesBoxName = 'daily_summaries';
   static const String _healthDailyEntriesBoxName = 'health_daily_entries';
   static const String _educationTasksBoxName = 'education_tasks';
-  static const String _educationDailyProgressBoxName = 'education_daily_progress';
-  static const String _educationDailyCompletionBoxName = 'education_daily_completion';
+  static const String _educationDailyProgressBoxName =
+      'education_daily_progress';
+  static const String _educationDailyCompletionBoxName =
+      'education_daily_completion';
   static const String _financeDailyEntriesBoxName = 'finance_daily_entries';
-  static const String _financePortfolioAssetsBoxName = 'finance_portfolio_assets';
-  static const String _financePortfolioSnapshotsBoxName = 'finance_portfolio_snapshots';
+  static const String _financePortfolioAssetsBoxName =
+      'finance_portfolio_assets';
+  static const String _financePortfolioSnapshotsBoxName =
+      'finance_portfolio_snapshots';
   static const String _lifeCenterEntriesBoxName = 'lifecenter_entries';
-  static const String _lifeCenterAlignmentSnapshotsBoxName = 'lifecenter_alignment_snapshots';
+  static const String _lifeCenterAlignmentSnapshotsBoxName =
+      'lifecenter_alignment_snapshots';
 
   static Box<dynamic>? _appHealthLogsBox;
   static Box<dynamic>? _conflictAuditsBox;
@@ -67,7 +74,7 @@ class HiveService {
       Hive.registerAdapter(DailyFinanceDataAdapter());
       Hive.registerAdapter(DailyLifeDataAdapter());
       Hive.registerAdapter(DailySummaryAdapter());
-      
+
       // V3 Event Sourcing Adapters (Legacy/Intermediate)
       Hive.registerAdapter(TrackedValueAdapter());
       Hive.registerAdapter(ComputedStressAdapter());
@@ -76,7 +83,7 @@ class HiveService {
       // V2 Offline-First Adapters (New Architecture)
       // JSON Storage used for V2, no adapters needed for these models.
       // Hive.registerAdapter(LifeOSSourceAdapter());
-      
+
       await _openV2Boxes();
       await _openAllBoxes();
     } catch (e) {
@@ -97,7 +104,7 @@ class HiveService {
       await Hive.close();
       final appSupportDir = await getApplicationSupportDirectory();
       if (!appSupportDir.existsSync()) return;
-      
+
       final files = appSupportDir.listSync();
       for (final file in files) {
         if (file.path.endsWith('.lock')) {
@@ -127,36 +134,38 @@ class HiveService {
 
   static Future<void> _openAllBoxes() async {
     // Compaction strategy: compact if > 50 entries and 20% deleted
-    final strategy = (int entries, int deletedEntries) {
+    bool strategy(int entries, int deletedEntries) {
       return deletedEntries > 50 && deletedEntries / entries > 0.2;
-    };
+    }
 
-    await Hive.openBox<Map>(_categoriesBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_entriesBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_plansBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_dailyNotesBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_tombstonesBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_metaBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_lifestyleBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_aiContextBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_weeklyInsightsBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_dailyLogEntriesBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_healthInventoryBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_userIdentityBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_onboardingBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_healthV2CacheBoxName, compactionStrategy: strategy);
-    await Hive.openBox<DailySummary>(_dailySummariesBoxName);
-    await Hive.openBox<Map>(_healthDailyEntriesBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_educationTasksBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_educationDailyProgressBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_educationDailyCompletionBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_financeDailyEntriesBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_financePortfolioAssetsBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_financePortfolioSnapshotsBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_lifeCenterEntriesBoxName, compactionStrategy: strategy);
-    await Hive.openBox<Map>(_lifeCenterAlignmentSnapshotsBoxName, compactionStrategy: strategy);
-    await _openAppHealthLogsBox();
-    await _openConflictAuditsBox();
+    await Future.wait([
+      Hive.openBox<Map>(_categoriesBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_entriesBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_plansBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_dailyNotesBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_tombstonesBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_metaBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_lifestyleBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_aiContextBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_weeklyInsightsBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_dailyLogEntriesBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_healthInventoryBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_userIdentityBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_onboardingBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_healthV2CacheBoxName, compactionStrategy: strategy),
+      Hive.openBox<DailySummary>(_dailySummariesBoxName),
+      Hive.openBox<Map>(_healthDailyEntriesBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_educationTasksBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_educationDailyProgressBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_educationDailyCompletionBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_financeDailyEntriesBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_financePortfolioAssetsBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_financePortfolioSnapshotsBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_lifeCenterEntriesBoxName, compactionStrategy: strategy),
+      Hive.openBox<Map>(_lifeCenterAlignmentSnapshotsBoxName, compactionStrategy: strategy),
+      _openAppHealthLogsBox(),
+      _openConflictAuditsBox(),
+    ]);
   }
 
   static Future<void> _openAppHealthLogsBox() async {
@@ -227,14 +236,19 @@ class HiveService {
   static Box<Map> get _metaBox => Hive.box<Map>(_metaBoxName);
   static Box<Map> get _lifestyleBox => Hive.box<Map>(_lifestyleBoxName);
   static Box<Map> get _aiContextBox => Hive.box<Map>(_aiContextBoxName);
-  static Box<Map> get _weeklyInsightsBox => Hive.box<Map>(_weeklyInsightsBoxName);
-  static Box<Map> get _dailyLogEntriesBox => Hive.box<Map>(_dailyLogEntriesBoxName);
-  static Box<Map> get _healthInventoryBox => Hive.box<Map>(_healthInventoryBoxName);
+  static Box<Map> get _weeklyInsightsBox =>
+      Hive.box<Map>(_weeklyInsightsBoxName);
+  static Box<Map> get _dailyLogEntriesBox =>
+      Hive.box<Map>(_dailyLogEntriesBoxName);
+  static Box<Map> get _healthInventoryBox =>
+      Hive.box<Map>(_healthInventoryBoxName);
   static Box<Map> get _userIdentityBox => Hive.box<Map>(_userIdentityBoxName);
 
   static Map<String, dynamic>? readUserIdentity() {
     final scope = _scope();
-    return _userIdentityBox.get(_scopedKey(scope, 'current'))?.cast<String, dynamic>();
+    return _userIdentityBox
+        .get(_scopedKey(scope, 'current'))
+        ?.cast<String, dynamic>();
   }
 
   static Future<void> saveUserIdentity(Map<String, dynamic> data) async {
@@ -247,7 +261,8 @@ class HiveService {
 
   static Box<Map> get _onboardingBox => Hive.box<Map>(_onboardingBoxName);
   static Box<Map> get healthV2CacheBox => Hive.box<Map>(_healthV2CacheBoxName);
-  static Box<DailySummary> get dailySummariesBox => Hive.box<DailySummary>(_dailySummariesBoxName);
+  static Box<DailySummary> get dailySummariesBox =>
+      Hive.box<DailySummary>(_dailySummariesBoxName);
 
   // ── Health Inventory ──────────────────────────────────────────────
 
@@ -279,7 +294,7 @@ class HiveService {
   static bool _isScopedKey(Object? key, String scope) =>
       key.toString().startsWith('$scope::');
   static String _stripScope(String key) => key.split('::').last;
-  
+
   // ... (existing helper methods)
 
   // ── Daily Log Entries ──────────────────────────────────────────────
@@ -288,18 +303,19 @@ class HiveService {
     final scope = _scope();
     final startOfDay = DateTime(date.year, date.month, date.day);
     final endOfDay = startOfDay.add(const Duration(days: 1));
-    
+
     final allLogs = _scopedValues(_dailyLogEntriesBox, scope);
     return allLogs.where((log) {
       final timestamp = DateTime.tryParse(log['timestamp'] as String? ?? '');
-      return timestamp != null && 
-             timestamp.isAfter(startOfDay) && 
-             timestamp.isBefore(endOfDay);
+      return timestamp != null &&
+          timestamp.isAfter(startOfDay) &&
+          timestamp.isBefore(endOfDay);
     }).toList();
   }
-  
+
   static Future<void> addDailyLog(Map<String, dynamic> entry) async {
-    final id = entry['id'] as String? ?? DateTime.now().millisecondsSinceEpoch.toString();
+    final id = entry['id'] as String? ??
+        DateTime.now().millisecondsSinceEpoch.toString();
     // Ensure timestamp is string for storage
     if (entry['timestamp'] is DateTime) {
       entry['timestamp'] = (entry['timestamp'] as DateTime).toIso8601String();
@@ -323,7 +339,6 @@ class HiveService {
     }
     _notifyDataChanged();
   }
-
 
   static Iterable<dynamic> _scopedKeys(Box<Map> box, String scope) {
     return box.keys.where((k) => _isScopedKey(k, scope));
@@ -409,7 +424,8 @@ class HiveService {
     return _scopedValues(_entriesBox, _scope());
   }
 
-  static Future<void> writeTrackerEntry(String id, Map<String, dynamic> data) async {
+  static Future<void> writeTrackerEntry(
+      String id, Map<String, dynamic> data) async {
     await _entriesBox.put(_scopedKey(_scope(), id), data);
     _notifyDataChanged();
   }
@@ -436,8 +452,10 @@ class HiveService {
     }
   }
 
-  static List<Map<String, dynamic>> readCategoryEntries() => readTrackerEntries();
-  static Future<void> writeCategoryEntry(String id, Map<String, dynamic> data) =>
+  static List<Map<String, dynamic>> readCategoryEntries() =>
+      readTrackerEntries();
+  static Future<void> writeCategoryEntry(
+          String id, Map<String, dynamic> data) =>
       writeTrackerEntry(id, data);
   static Future<void> deleteCategoryEntry(String id) => deleteTrackerEntry(id);
   static Future<void> deleteEntriesByCategoryId(String categoryId) =>
@@ -449,8 +467,8 @@ class HiveService {
   }) async {
     final scope = _scope();
     final keysToDelete = <dynamic>[];
-    final entryDateMs =
-        DateTime(entryDate.year, entryDate.month, entryDate.day).millisecondsSinceEpoch;
+    final entryDateMs = DateTime(entryDate.year, entryDate.month, entryDate.day)
+        .millisecondsSinceEpoch;
     for (final key in _scopedKeys(_entriesBox, scope)) {
       final raw = _entriesBox.get(key);
       if (raw is Map &&
@@ -471,7 +489,8 @@ class HiveService {
     return _scopedValues(_plansBox, _scope());
   }
 
-  static Future<void> writeTrackerPlan(String id, Map<String, dynamic> data) async {
+  static Future<void> writeTrackerPlan(
+      String id, Map<String, dynamic> data) async {
     await _plansBox.put(_scopedKey(_scope(), id), data);
     _notifyDataChanged();
   }
@@ -557,7 +576,10 @@ class HiveService {
     for (final key in _scopedKeys(_categoriesBox, scope)) {
       final raw = _categoriesBox.get(key);
       if (raw is Map) {
-        out.add((storageKey: key.toString(), value: Map<String, dynamic>.from(raw)));
+        out.add((
+          storageKey: key.toString(),
+          value: Map<String, dynamic>.from(raw)
+        ));
       }
     }
     return out;
@@ -570,7 +592,10 @@ class HiveService {
     for (final key in _scopedKeys(_entriesBox, scope)) {
       final raw = _entriesBox.get(key);
       if (raw is Map) {
-        out.add((storageKey: key.toString(), value: Map<String, dynamic>.from(raw)));
+        out.add((
+          storageKey: key.toString(),
+          value: Map<String, dynamic>.from(raw)
+        ));
       }
     }
     return out;
@@ -583,7 +608,10 @@ class HiveService {
     for (final key in _scopedKeys(_plansBox, scope)) {
       final raw = _plansBox.get(key);
       if (raw is Map) {
-        out.add((storageKey: key.toString(), value: Map<String, dynamic>.from(raw)));
+        out.add((
+          storageKey: key.toString(),
+          value: Map<String, dynamic>.from(raw)
+        ));
       }
     }
     return out;
@@ -598,7 +626,8 @@ class HiveService {
       final raw = _dailyNotesBox.get(key);
       if (raw is Map) {
         final keyStr = key.toString();
-        final dateKey = keyStr.contains('::') ? keyStr.split('::').last : keyStr;
+        final dateKey =
+            keyStr.contains('::') ? keyStr.split('::').last : keyStr;
         out.add((
           storageKey: keyStr,
           dateKey: dateKey,
@@ -698,6 +727,22 @@ class HiveService {
     });
   }
 
+  /// Read the onboarding exit mode from the fast Hive cache.
+  /// Returns 'none', 'completed', or 'finish_later'.
+  static String readOnboardingExitMode() {
+    final meta = readAppMeta();
+    return (meta?['onboardingExitMode'] as String?) ?? 'none';
+  }
+
+  /// Write the onboarding exit mode to the Hive cache.
+  static Future<void> writeOnboardingExitMode(String mode) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({
+      ...meta,
+      'onboardingExitMode': mode,
+    });
+  }
+
   static LogVerbosity readDiagnosticsVerbosity() {
     final meta = readAppMeta();
     final raw = meta?['diagnosticsVerbosity']?.toString();
@@ -739,6 +784,19 @@ class HiveService {
     });
   }
 
+  static bool readDebugPremiumOverride() {
+    final meta = readAppMeta();
+    return meta?['debugPremiumOverride'] == true;
+  }
+
+  static Future<void> writeDebugPremiumOverride(bool value) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({
+      ...meta,
+      'debugPremiumOverride': value,
+    });
+  }
+
   // ── AI Context (Smart Memory) ─────────────────────────────────────
 
   static List<Map<String, dynamic>> readAiContextSummaries() {
@@ -756,7 +814,7 @@ class HiveService {
   }
 
   static Future<void> writeWeeklyInsight(Map<String, dynamic> data) async {
-    // storage key can be the 'week_start_date' or just auto-increment logic. 
+    // storage key can be the 'week_start_date' or just auto-increment logic.
     // For now, let's use the startDate present in data as key, or a timestamp.
     final key = data['startDate'] ?? DateTime.now().toIso8601String();
     await _weeklyInsightsBox.put(_scopedKey(_scope(), key), data);
@@ -945,15 +1003,18 @@ class HiveService {
         throw const FormatException('Backup is not a JSON object');
       }
       final map = Map<String, dynamic>.from(decoded);
-      final meta = map['meta'] is Map ? Map<String, dynamic>.from(map['meta']) : {};
-      final data = map['data'] is Map ? Map<String, dynamic>.from(map['data']) : {};
+      final meta =
+          map['meta'] is Map ? Map<String, dynamic>.from(map['meta']) : {};
+      final data =
+          map['data'] is Map ? Map<String, dynamic>.from(map['data']) : {};
       final schemaVersion = _parseInt(meta['schemaVersion']) ?? 0;
       final exportedAt = meta['exportedAt']?.toString() ?? '-';
       final categories = _readList(data['categories']);
       final entries = _readList(data['entries']);
       final plans = _readList(data['plans']);
       final notes = _readList(data['notes']);
-      final invalidCount = _countInvalidRecords(categories, entries, plans, notes);
+      final invalidCount =
+          _countInvalidRecords(categories, entries, plans, notes);
       return BackupPreview(
         schemaVersion: schemaVersion,
         exportedAt: exportedAt,
@@ -990,8 +1051,10 @@ class HiveService {
       throw UnsupportedError('Merge restore not supported');
     }
     final map = Map<String, dynamic>.from(decoded);
-    final meta = map['meta'] is Map ? Map<String, dynamic>.from(map['meta']) : {};
-    final data = map['data'] is Map ? Map<String, dynamic>.from(map['data']) : {};
+    final meta =
+        map['meta'] is Map ? Map<String, dynamic>.from(map['meta']) : {};
+    final data =
+        map['data'] is Map ? Map<String, dynamic>.from(map['data']) : {};
     final categories = _readList(data['categories']);
     final entries = _readList(data['entries']);
     final plans = _readList(data['plans']);
@@ -1013,7 +1076,8 @@ class HiveService {
 
     for (final item in categories) {
       if (item is Map && item['id'] is String) {
-        await writeTracker(item['id'] as String, Map<String, dynamic>.from(item));
+        await writeTracker(
+            item['id'] as String, Map<String, dynamic>.from(item));
         restoredCategories++;
       } else {
         skipped++;
@@ -1056,9 +1120,8 @@ class HiveService {
         final dateKey = mapItem['dateKey']?.toString();
         final note = mapItem['note']?.toString();
         if (dateKey != null && note != null) {
-          final updatedAt =
-              _parseInt(mapItem['updatedAtEpochMs']) ??
-                  DateTime.now().millisecondsSinceEpoch;
+          final updatedAt = _parseInt(mapItem['updatedAtEpochMs']) ??
+              DateTime.now().millisecondsSinceEpoch;
           await writeDailyNoteRaw(
             dateKey: dateKey,
             note: note,
@@ -1118,10 +1181,8 @@ class HiveService {
     final entryCount = readTrackerEntries().length;
     final planCount = readTrackerPlans().length;
     final noteCount = readDailyNotes().length;
-    final trackerIds = readTrackers()
-        .map((e) => e['id'])
-        .whereType<String>()
-        .toSet();
+    final trackerIds =
+        readTrackers().map((e) => e['id']).whereType<String>().toSet();
     final entries = readTrackerEntries();
     int missingTracker = 0;
     for (final entry in entries) {

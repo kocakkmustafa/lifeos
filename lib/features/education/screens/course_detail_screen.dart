@@ -34,20 +34,24 @@ class CourseDetailScreen extends ConsumerWidget {
                     color: Colors.indigo.shade50,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Text(course.iconEmoji ?? '🎓', style: const TextStyle(fontSize: 32)),
+                  child: Text(course.iconEmoji ?? '🎓',
+                      style: const TextStyle(fontSize: 32)),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(course.description, style: const TextStyle(color: Colors.grey)),
+                      Text(course.description,
+                          style: const TextStyle(color: Colors.grey)),
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          _buildTag(course.priority.name.toUpperCase(), Colors.orange),
+                          _buildTag(course.priority.name.toUpperCase(),
+                              Colors.orange),
                           const SizedBox(width: 8),
-                          _buildTag('${course.weeklyHoursTarget} hrs/week', Colors.blue),
+                          _buildTag('${course.weeklyHoursTarget} hrs/week',
+                              Colors.blue),
                         ],
                       ),
                     ],
@@ -58,7 +62,8 @@ class CourseDetailScreen extends ConsumerWidget {
             const SizedBox(height: 24),
 
             // Progress
-            const Text("Course Progress", style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text("Course Progress",
+                style: TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             LinearProgressIndicator(
               value: course.totalProgress,
@@ -68,7 +73,8 @@ class CourseDetailScreen extends ConsumerWidget {
               color: Colors.indigo,
             ),
             const SizedBox(height: 4),
-            Text('${(course.totalProgress * 100).toInt()}% Complete', style: const TextStyle(color: Colors.grey, fontSize: 12)),
+            Text('${(course.totalProgress * 100).toInt()}% Complete',
+                style: const TextStyle(color: Colors.grey, fontSize: 12)),
             const SizedBox(height: 32),
 
             // Skill Tree
@@ -76,7 +82,8 @@ class CourseDetailScreen extends ConsumerWidget {
             const SizedBox(height: 32),
 
             // Modules list
-            const Text("Modules", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text("Modules",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             ListView.separated(
               shrinkWrap: true,
@@ -92,7 +99,10 @@ class CourseDetailScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => FocusSessionScreen(course: course)));
+          Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => FocusSessionScreen(course: course)));
         },
         label: const Text('Study Now'),
         icon: const Icon(Icons.play_arrow),
@@ -105,10 +115,12 @@ class CourseDetailScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(label, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold)),
+      child: Text(label,
+          style: TextStyle(
+              color: color, fontSize: 10, fontWeight: FontWeight.bold)),
     );
   }
 
@@ -134,8 +146,11 @@ class CourseDetailScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(module.title, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    Text('${module.lessons.length} lessons', style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                    Text(module.title,
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text('${module.lessons.length} lessons',
+                        style:
+                            const TextStyle(color: Colors.grey, fontSize: 12)),
                   ],
                 ),
               ),
@@ -145,15 +160,26 @@ class CourseDetailScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             const Divider(),
             ...module.lessons.map((lesson) => ListTile(
-              title: Text(lesson.title, style: const TextStyle(fontSize: 14)),
-              leading: Icon(lesson.isCompleted ? Icons.check_circle : Icons.play_circle_outline, color: lesson.isCompleted ? Colors.green : Colors.grey, size: 20),
-              trailing: const Icon(Icons.chevron_right, size: 16, color: Colors.grey),
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => LessonDetailScreen(lesson: lesson, courseTitle: course.title)));
-              },
-            )),
+                  title:
+                      Text(lesson.title, style: const TextStyle(fontSize: 14)),
+                  leading: Icon(
+                      lesson.isCompleted
+                          ? Icons.check_circle
+                          : Icons.play_circle_outline,
+                      color: lesson.isCompleted ? Colors.green : Colors.grey,
+                      size: 20),
+                  trailing: const Icon(Icons.chevron_right,
+                      size: 16, color: Colors.grey),
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => LessonDetailScreen(
+                                lesson: lesson, courseTitle: course.title)));
+                  },
+                )),
           ]
         ],
       ),

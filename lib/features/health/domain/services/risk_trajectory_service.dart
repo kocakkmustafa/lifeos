@@ -25,8 +25,7 @@ class RiskTrendProjection {
     required this.currentValue,
     required this.confidence,
     required this.dataPointCount,
-    this.disclaimer =
-        'Projection based on trend. Not medical advice.',
+    this.disclaimer = 'Projection based on trend. Not medical advice.',
   });
 
   /// Human-readable summary.
@@ -177,7 +176,8 @@ class RiskTrajectoryService {
   }
 
   /// Helper to create data points from a list of (DateTime, double) pairs.
-  static List<RiskDataPoint> toDataPoints(List<MapEntry<DateTime, double>> raw) {
+  static List<RiskDataPoint> toDataPoints(
+      List<MapEntry<DateTime, double>> raw) {
     if (raw.isEmpty) return [];
     raw.sort((a, b) => a.key.compareTo(b.key));
     final origin = raw.first.key;

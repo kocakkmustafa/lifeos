@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/training_analytics_service.dart';
-import '../../providers/health_providers_v2.dart';
-import 'shared/glass_health_card.dart';
+import 'package:lifeos/features/health/domain/services/training_analytics_service.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Training & Performance Center dashboard widget.
 class TrainingCenterWidget extends ConsumerWidget {
@@ -23,15 +23,18 @@ class TrainingCenterWidget extends ConsumerWidget {
             title: 'Training & Performance',
             icon: Icons.fitness_center_rounded,
             accentColor: Colors.redAccent,
-            trailing: Icon(Icons.chevron_right, color: Colors.white24, size: 20),
+            trailing:
+                Icon(Icons.chevron_right, color: Colors.white24, size: 20),
           ),
           const SizedBox(height: 12),
 
           // Weekly Volume
           volumeAsync.when(
             data: (vol) => _VolumeSection(volume: vol),
-            loading: () => const LinearProgressIndicator(color: Colors.redAccent),
-            error: (_, __) => const Text('Error loading volume', style: TextStyle(color: Colors.redAccent)),
+            loading: () =>
+                const LinearProgressIndicator(color: Colors.redAccent),
+            error: (_, __) => const Text('Error loading volume',
+                style: TextStyle(color: Colors.redAccent)),
           ),
           const SizedBox(height: 12),
 
@@ -51,33 +54,44 @@ class TrainingCenterWidget extends ConsumerWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Personal Records', style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11, fontWeight: FontWeight.w600)),
+                  Text('Personal Records',
+                      style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   ...recentPRs.map((pr) => Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.emoji_events, color: Colors.amberAccent, size: 14),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            pr.exerciseName,
-                            style: const TextStyle(color: Colors.white70, fontSize: 12),
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.emoji_events,
+                                color: Colors.amberAccent, size: 14),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                pr.exerciseName,
+                                style: const TextStyle(
+                                    color: Colors.white70, fontSize: 12),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Text(
+                              '${pr.weight.toStringAsFixed(1)} kg x ${pr.reps}',
+                              style: const TextStyle(
+                                  color: Colors.amberAccent,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'e1RM: ${pr.estimatedOneRM.toStringAsFixed(1)}',
+                              style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.4),
+                                  fontSize: 10),
+                            ),
+                          ],
                         ),
-                        Text(
-                          '${pr.weight.toStringAsFixed(1)} kg x ${pr.reps}',
-                          style: const TextStyle(color: Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'e1RM: ${pr.estimatedOneRM.toStringAsFixed(1)}',
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 10),
-                        ),
-                      ],
-                    ),
-                  )),
+                      )),
                 ],
               );
             },
@@ -98,13 +112,23 @@ class _VolumeSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: _VolTile('Volume', '${(volume.totalVolume / 1000).toStringAsFixed(1)}k kg', Colors.redAccent)),
+        Expanded(
+            child: _VolTile(
+                'Volume',
+                '${(volume.totalVolume / 1000).toStringAsFixed(1)}k kg',
+                Colors.redAccent)),
         const SizedBox(width: 8),
-        Expanded(child: _VolTile('Sets', '${volume.totalSets}', Colors.orangeAccent)),
+        Expanded(
+            child:
+                _VolTile('Sets', '${volume.totalSets}', Colors.orangeAccent)),
         const SizedBox(width: 8),
-        Expanded(child: _VolTile('Sessions', '${volume.sessionCount}', Colors.blueAccent)),
+        Expanded(
+            child: _VolTile(
+                'Sessions', '${volume.sessionCount}', Colors.blueAccent)),
         const SizedBox(width: 8),
-        Expanded(child: _VolTile('Cardio', '${volume.totalCardioMinutes} min', Colors.greenAccent)),
+        Expanded(
+            child: _VolTile('Cardio', '${volume.totalCardioMinutes} min',
+                Colors.greenAccent)),
       ],
     );
   }
@@ -126,9 +150,13 @@ class _VolTile extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(value, style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.bold)),
+          Text(value,
+              style: TextStyle(
+                  color: color, fontSize: 14, fontWeight: FontWeight.bold)),
           const SizedBox(height: 2),
-          Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 9)),
+          Text(label,
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.4), fontSize: 9)),
         ],
       ),
     );
@@ -168,12 +196,15 @@ class _OvertrainingBanner extends StatelessWidget {
               children: [
                 Text(
                   'Overtraining: ${risk.level} (${risk.riskScore.toStringAsFixed(0)}%)',
-                  style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                      color: color, fontSize: 12, fontWeight: FontWeight.w600),
                 ),
                 if (risk.signals.isNotEmpty)
                   Text(
                     risk.signals.first,
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 10),
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        fontSize: 10),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../domain/models/strategic_models.dart';
-import '../strategic_grid_card.dart';
+import 'package:lifeos/features/home/domain/models/strategic_models.dart';
+import 'package:lifeos/features/home/presentation/widgets/strategic_grid_card.dart';
 
 class EducationGlassCard extends StatelessWidget {
   final EducationModuleData data;
@@ -47,7 +47,8 @@ class EducationGlassCard extends StatelessWidget {
             const SizedBox(width: 4),
             const Padding(
               padding: EdgeInsets.only(bottom: 2),
-              child: Text('hrs this week', style: TextStyle(color: Colors.white38, fontSize: 11)),
+              child: Text('hrs this week',
+                  style: TextStyle(color: Colors.white38, fontSize: 11)),
             ),
           ],
         ),
@@ -74,7 +75,9 @@ class EducationGlassCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 1),
             child: Icon(
-              task.isCompleted ? Icons.check_circle : Icons.radio_button_unchecked,
+              task.isCompleted
+                  ? Icons.check_circle
+                  : Icons.radio_button_unchecked,
               color: task.isCompleted ? Colors.greenAccent : Colors.white24,
               size: 16,
             ),
@@ -91,7 +94,8 @@ class EducationGlassCard extends StatelessWidget {
                     color: task.isCompleted ? Colors.white38 : Colors.white,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+                    decoration:
+                        task.isCompleted ? TextDecoration.lineThrough : null,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -113,11 +117,15 @@ class EducationGlassCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: progressColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: progressColor.withValues(alpha: 0.3), width: 0.5),
+              border: Border.all(
+                  color: progressColor.withValues(alpha: 0.3), width: 0.5),
             ),
             child: Text(
               '${(task.progress * 100).toStringAsFixed(0)}%',
-              style: TextStyle(color: progressColor, fontSize: 10, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  color: progressColor,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -132,20 +140,28 @@ class EducationGlassCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 1. Monthly Task Completion Overview
-        const Text('Monthly Completion', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+        const Text('Monthly Completion',
+            style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 13)),
         const SizedBox(height: 8),
         Row(
           children: [
             Text(
               '${data.monthlyCompleted}',
-              style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w300),
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w300),
             ),
             Text(
               ' / ${data.monthlyTotal}',
               style: const TextStyle(color: Colors.white30, fontSize: 14),
             ),
             const SizedBox(width: 4),
-            const Text('tasks completed', style: TextStyle(color: Colors.white30, fontSize: 11)),
+            const Text('tasks completed',
+                style: TextStyle(color: Colors.white30, fontSize: 11)),
           ],
         ),
         const SizedBox(height: 8),
@@ -153,7 +169,9 @@ class EducationGlassCard extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
-            value: data.monthlyTotal > 0 ? data.monthlyCompleted / data.monthlyTotal : 0,
+            value: data.monthlyTotal > 0
+                ? data.monthlyCompleted / data.monthlyTotal
+                : 0,
             backgroundColor: Colors.white.withValues(alpha: 0.05),
             valueColor: const AlwaysStoppedAnimation(Colors.orangeAccent),
             minHeight: 6,
@@ -163,7 +181,11 @@ class EducationGlassCard extends StatelessWidget {
         const SizedBox(height: 20),
 
         // 2. Weekly Schedule
-        const Text('This Week\u2019s Schedule', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+        const Text('This Week\u2019s Schedule',
+            style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 13)),
         const SizedBox(height: 8),
         ...data.weeklySchedule.map((entry) => _buildScheduleRow(entry)),
       ],
@@ -179,7 +201,10 @@ class EducationGlassCard extends StatelessWidget {
             width: 32,
             child: Text(
               entry.day,
-              style: const TextStyle(color: Colors.orangeAccent, fontSize: 11, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                  color: Colors.orangeAccent,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold),
             ),
           ),
           SizedBox(

@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/analytics/insight_engine.dart';
-import '../../../core/analytics/streak_engine.dart';
-import '../../../core/domain/category_models.dart';
-import '../../../core/services/app_refresh.dart';
-import '../../../core/services/category_providers.dart';
-import '../../../core/storage/hive_service.dart';
-import 'analytics_provider.dart';
+import 'package:lifeos/core/analytics/insight_engine.dart';
+import 'package:lifeos/core/analytics/streak_engine.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/analytics/presentation/analytics_provider.dart';
 
 final analyticsInsightsProvider = Provider<List<CategoryInsights>>((ref) {
   ref.watch(appRefreshProvider);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import '../providers/life_provider.dart';
+import 'package:lifeos/features/life/providers/life_provider.dart';
 
 class MetaScorePanel extends StatelessWidget {
   final LifeState state;
@@ -29,40 +29,52 @@ class MetaScorePanel extends StatelessWidget {
               ticksTextStyle: const TextStyle(color: Colors.transparent),
               gridBorderData: BorderSide(color: Colors.grey.shade200, width: 2),
               titlePositionPercentageOffset: 0.2,
-              titleTextStyle: const TextStyle(color: Colors.black87, fontSize: 10, fontWeight: FontWeight.bold),
+              titleTextStyle: const TextStyle(
+                  color: Colors.black87,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold),
               tickCount: 1,
               radarBorderData: const BorderSide(color: Colors.transparent),
               radarBackgroundColor: Colors.transparent,
-              
+
               // Define Titles
               getTitle: (index, angle) {
                 switch (index) {
-                  case 0: return RadarChartTitle(text: 'Satisfaction');
-                  case 1: return RadarChartTitle(text: 'Discipline');
-                  case 2: return RadarChartTitle(text: 'Growth');
-                  case 3: return RadarChartTitle(text: 'Freedom');
-                  case 4: return RadarChartTitle(text: 'Energy');
-                  case 5: return RadarChartTitle(text: 'Alignment');
-                  default: return RadarChartTitle(text: '');
+                  case 0:
+                    return const RadarChartTitle(text: 'Satisfaction');
+                  case 1:
+                    return const RadarChartTitle(text: 'Discipline');
+                  case 2:
+                    return const RadarChartTitle(text: 'Growth');
+                  case 3:
+                    return const RadarChartTitle(text: 'Freedom');
+                  case 4:
+                    return const RadarChartTitle(text: 'Energy');
+                  case 5:
+                    return const RadarChartTitle(text: 'Alignment');
+                  default:
+                    return const RadarChartTitle(text: '');
                 }
               },
-              
+
               // Define Data Sets
               dataSets: [
                 RadarDataSet(
                   fillColor: Colors.purple.withValues(alpha: 0.2),
                   borderColor: Colors.purple,
                   entryRadius: 2,
-                  dataEntries: metrics.map((m) => RadarEntry(value: m.value)).toList(),
+                  dataEntries:
+                      metrics.map((m) => RadarEntry(value: m.value)).toList(),
                   borderWidth: 2,
                 ),
                 // Ideal / Baseline (optional)
                 RadarDataSet(
-                   fillColor: Colors.transparent,
-                   borderColor: Colors.grey.shade300,
-                   entryRadius: 0,
-                   dataEntries: List.generate(6, (_) => const RadarEntry(value: 8.0)), // Benchmark
-                   borderWidth: 1,
+                  fillColor: Colors.transparent,
+                  borderColor: Colors.grey.shade300,
+                  entryRadius: 0,
+                  dataEntries: List.generate(
+                      6, (_) => const RadarEntry(value: 8.0)), // Benchmark
+                  borderWidth: 1,
                 )
               ],
             ),
@@ -74,7 +86,8 @@ class MetaScorePanel extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             _buildScoreItem('Freedom', state.freedomScore.value, Colors.blue),
-            _buildScoreItem('Discipline', state.disciplineIndex.value, Colors.red),
+            _buildScoreItem(
+                'Discipline', state.disciplineIndex.value, Colors.red),
             _buildScoreItem('Growth', state.growthIndex.value, Colors.green),
           ],
         )
@@ -85,7 +98,9 @@ class MetaScorePanel extends StatelessWidget {
   Widget _buildScoreItem(String label, double value, Color color) {
     return Column(
       children: [
-        Text(value.toStringAsFixed(1), style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+        Text(value.toStringAsFixed(1),
+            style: TextStyle(
+                fontSize: 20, fontWeight: FontWeight.bold, color: color)),
         Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
       ],
     );

@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/domain/category_models.dart';
-import '../../../core/services/app_refresh.dart';
-import '../../../core/services/category_providers.dart';
-import '../../../core/storage/hive_service.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 enum ExportFormat { csv, json }
 
@@ -292,9 +292,8 @@ ExportFilterResult _buildExportRows(
   final categoryMap = <String, Tracker>{
     for (final c in categories) c.id: c,
   };
-  final selectedCategory = filters.categoryId == null
-      ? null
-      : categoryMap[filters.categoryId!];
+  final selectedCategory =
+      filters.categoryId == null ? null : categoryMap[filters.categoryId!];
   final categoryLabel =
       selectedCategory == null ? 'All categories' : selectedCategory.title;
 
@@ -319,9 +318,7 @@ ExportFilterResult _buildExportRows(
       continue;
     }
     final value = entry.valueNum ??
-        (entry.valueBool != null
-            ? entry.valueBool
-            : (entry.valueText?.trim().isEmpty ?? true
+        (entry.valueBool ?? (entry.valueText?.trim().isEmpty ?? true
                 ? null
                 : entry.valueText));
     final createdAtIso = entry.createdAtEpochMs == 0
@@ -366,8 +363,8 @@ ExportFilterResult _buildExportRows(
 
 String _buildCsv(List<ExportRow> rows) {
   final buffer = StringBuffer();
-  buffer.writeln(
-      'date,categoryId,categoryTitle,value,note,createdAt,updatedAt');
+  buffer
+      .writeln('date,categoryId,categoryTitle,value,note,createdAt,updatedAt');
   for (final row in rows) {
     buffer.writeln(_csvRow([
       row.dateKey,

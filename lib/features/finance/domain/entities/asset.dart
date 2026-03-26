@@ -26,10 +26,21 @@ class Asset extends Equatable {
 
   double get totalValue => quantity * currentPrice;
   double get unrealizedProfit => (currentPrice - averagePrice) * quantity;
-  double get profitPercent => averagePrice == 0 ? 0 : ((currentPrice - averagePrice) / averagePrice) * 100;
+  double get profitPercent => averagePrice == 0
+      ? 0
+      : ((currentPrice - averagePrice) / averagePrice) * 100;
 
   @override
-  List<Object?> get props => [id, type, name, ticker, quantity, currentPrice, averagePrice, allocationPercent];
+  List<Object?> get props => [
+        id,
+        type,
+        name,
+        ticker,
+        quantity,
+        currentPrice,
+        averagePrice,
+        allocationPercent
+      ];
 }
 
 class Liability extends Equatable {
@@ -48,7 +59,8 @@ class Liability extends Equatable {
   });
 
   @override
-  List<Object?> get props => [id, name, totalAmount, monthlyPayment, interestRate];
+  List<Object?> get props =>
+      [id, name, totalAmount, monthlyPayment, interestRate];
 }
 
 class Portfolio extends Equatable {
@@ -68,8 +80,10 @@ class Portfolio extends Equatable {
     this.history = const [],
   });
 
-  double get totalAssets => assets.fold(0, (sum, asset) => sum + asset.totalValue);
-  double get totalLiabilities => liabilities.fold(0, (sum, liability) => sum + liability.totalAmount);
+  double get totalAssets =>
+      assets.fold(0, (sum, asset) => sum + asset.totalValue);
+  double get totalLiabilities =>
+      liabilities.fold(0, (sum, liability) => sum + liability.totalAmount);
   double get netWorth => totalAssets - totalLiabilities;
 
   Map<AssetType, double> get allocation {
@@ -84,5 +98,12 @@ class Portfolio extends Equatable {
   }
 
   @override
-  List<Object?> get props => [assets, liabilities, dailyGrowthPercent, monthlyGrowthPercent, ytdGrowthPercent, history];
+  List<Object?> get props => [
+        assets,
+        liabilities,
+        dailyGrowthPercent,
+        monthlyGrowthPercent,
+        ytdGrowthPercent,
+        history
+      ];
 }

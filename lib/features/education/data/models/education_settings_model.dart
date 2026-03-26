@@ -1,4 +1,4 @@
-import '../../domain/entities/education_settings.dart';
+import 'package:lifeos/features/education/domain/entities/education_settings.dart';
 
 String _tierStr(EducationPaywallTier t) => t.name;
 EducationPaywallTier _tierFrom(String? v) {
@@ -17,8 +17,7 @@ EducationSettings settingsFromJson(Map<String, dynamic> json) {
   return EducationSettings(
     minimumDailyMinutesForStreak:
         json['minimumDailyMinutesForStreak'] as int? ?? 30,
-    preferredStudyDays:
-        days?.map((e) => e as int).toList() ?? [],
+    preferredStudyDays: days?.map((e) => e as int).toList() ?? [],
     typicalSessionMinutes: json['typicalSessionMinutes'] as int?,
     paywallTier: _tierFrom(json['paywallTier'] as String?),
     cloudSyncEnabled: json['cloudSyncEnabled'] as bool? ?? false,

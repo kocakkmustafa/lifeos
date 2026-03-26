@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
-import '../common/state_view.dart';
-import '../common/back_fab.dart';
-import 'presentation/diagnostics_provider.dart';
+import 'package:lifeos/features/common/state_view.dart';
+import 'package:lifeos/features/common/back_fab.dart';
+import 'package:lifeos/features/diagnostics/presentation/diagnostics_provider.dart';
 
 class DiagnosticsScreen extends ConsumerWidget {
   const DiagnosticsScreen({super.key});
@@ -44,8 +44,7 @@ class DiagnosticsScreen extends ConsumerWidget {
                       const SnackBar(content: Text('Diagnostics exported')),
                     );
                   },
-            child:
-                Text(state.isBusy ? 'Generating...' : 'Generate & Export'),
+            child: Text(state.isBusy ? 'Generating...' : 'Generate & Export'),
           ),
           if (state.lastPath != null) ...[
             const SizedBox(height: 12),

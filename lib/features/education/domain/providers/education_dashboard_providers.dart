@@ -1,35 +1,37 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/repositories/education_tracker_repository.dart';
-import '../../data/repositories/education_log_repository.dart';
-import '../../data/repositories/education_task_entity_repository.dart';
-import '../../data/repositories/education_plan_repository.dart';
-import '../../data/repositories/routine_template_repository.dart';
-import '../../data/repositories/education_settings_repository.dart';
-import '../../data/repositories/growth_profile_repository.dart';
-import '../../data/repositories/skill_repository.dart';
-import '../../data/repositories/growth_recommendation_repository.dart';
-import '../services/education_analytics_service.dart';
-import '../entities/education_tracker.dart';
-import '../services/growth_feed_service.dart';
-import '../services/learning_roi_service.dart';
-import '../services/deep_work_service.dart';
-import '../services/gamification_service.dart';
-import '../entities/education_badge.dart';
-import '../entities/education_tracker.dart';
-import '../entities/education_log.dart';
-import '../entities/education_task_entity.dart';
-import '../entities/education_plan.dart';
-import '../entities/routine_template.dart';
-import '../entities/education_settings.dart';
-import '../entities/growth_profile.dart';
-import '../entities/skill_metric.dart';
-import '../entities/growth_recommendation.dart';
-import '../services/education_paywall_service.dart';
-import '../services/education_sync_service.dart';
+import 'package:lifeos/app/di/summary_providers.dart';
+import 'package:lifeos/domain/summary/entities/weekly_summary.dart' as domain;
+import 'package:lifeos/features/education/data/repositories/education_tracker_repository.dart';
+import 'package:lifeos/features/education/data/repositories/education_log_repository.dart';
+import 'package:lifeos/features/education/data/repositories/education_task_entity_repository.dart';
+import 'package:lifeos/features/education/data/repositories/education_plan_repository.dart';
+import 'package:lifeos/features/education/data/repositories/routine_template_repository.dart';
+import 'package:lifeos/features/education/data/repositories/education_settings_repository.dart';
+import 'package:lifeos/features/education/data/repositories/growth_profile_repository.dart';
+import 'package:lifeos/features/education/data/repositories/skill_repository.dart';
+import 'package:lifeos/features/education/data/repositories/growth_recommendation_repository.dart';
+import 'package:lifeos/features/education/domain/services/education_analytics_service.dart';
+import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
+import 'package:lifeos/features/education/domain/services/growth_feed_service.dart';
+import 'package:lifeos/features/education/domain/services/learning_roi_service.dart';
+import 'package:lifeos/features/education/domain/services/deep_work_service.dart';
+import 'package:lifeos/features/education/domain/services/gamification_service.dart';
+import 'package:lifeos/features/education/domain/entities/education_badge.dart';
+import 'package:lifeos/features/education/domain/entities/education_log.dart';
+import 'package:lifeos/features/education/domain/entities/education_task_entity.dart';
+import 'package:lifeos/features/education/domain/entities/education_plan.dart';
+import 'package:lifeos/features/education/domain/entities/routine_template.dart';
+import 'package:lifeos/features/education/domain/entities/education_settings.dart';
+import 'package:lifeos/features/education/domain/entities/growth_profile.dart';
+import 'package:lifeos/features/education/domain/entities/skill_metric.dart';
+import 'package:lifeos/features/education/domain/entities/growth_recommendation.dart';
+import 'package:lifeos/features/education/domain/services/education_paywall_service.dart';
+import 'package:lifeos/features/education/domain/services/education_sync_service.dart';
 
 // ─── Repositories ───────────────────────────────────────────────────────────
 
-final educationTrackerRepoProvider = Provider<EducationTrackerRepository>((ref) {
+final educationTrackerRepoProvider =
+    Provider<EducationTrackerRepository>((ref) {
   return EducationTrackerRepository();
 });
 
@@ -37,7 +39,8 @@ final educationLogRepoProvider = Provider<EducationLogRepository>((ref) {
   return EducationLogRepository();
 });
 
-final educationTaskEntityRepoProvider = Provider<EducationTaskEntityRepository>((ref) {
+final educationTaskEntityRepoProvider =
+    Provider<EducationTaskEntityRepository>((ref) {
   return EducationTaskEntityRepository();
 });
 
@@ -49,18 +52,22 @@ final routineTemplateRepoProvider = Provider<RoutineTemplateRepository>((ref) {
   return RoutineTemplateRepository();
 });
 
-final educationSettingsRepoProvider = Provider<EducationSettingsRepository>((ref) {
+final educationSettingsRepoProvider =
+    Provider<EducationSettingsRepository>((ref) {
   return EducationSettingsRepository();
 });
 
-final educationSettingsProvider = FutureProvider<EducationSettings>((ref) async {
+final educationSettingsProvider =
+    FutureProvider<EducationSettings>((ref) async {
   final repo = ref.watch(educationSettingsRepoProvider);
   await repo.ensureBoxOpen();
   return repo.get();
 });
 
-final educationPaywallServiceProvider = Provider<EducationPaywallService>((ref) {
-  return EducationPaywallService(() => ref.read(educationSettingsProvider.future));
+final educationPaywallServiceProvider =
+    Provider<EducationPaywallService>((ref) {
+  return EducationPaywallService(
+      () => ref.read(educationSettingsProvider.future));
 });
 
 final educationSyncServiceProvider = Provider<EducationSyncService>((ref) {
@@ -91,28 +98,31 @@ final skillMetricsProvider = FutureProvider<List<SkillMetric>>((ref) async {
 
 // ─── Growth Feed (Phase 12) ────────────────────────────────────────────────
 
-final growthRecommendationRepoProvider = Provider<GrowthRecommendationRepository>((ref) {
+final growthRecommendationRepoProvider =
+    Provider<GrowthRecommendationRepository>((ref) {
   return GrowthRecommendationRepository();
 });
 
-final growthFeedProvider = FutureProvider<List<GrowthRecommendation>>((ref) async {
+final growthFeedProvider =
+    FutureProvider<List<GrowthRecommendation>>((ref) async {
   final repo = ref.watch(growthRecommendationRepoProvider);
   await repo.ensureBoxOpen();
-  
+
   // Check if we need to generate fresh feed
   // For now, simple logic: if empty, generate.
   var feed = await repo.getActiveFeed();
   if (feed.isEmpty) {
     final profile = await ref.watch(growthProfileProvider.future);
     final skills = await ref.watch(skillMetricsProvider.future);
-    
+
     if (profile != null) {
-      final newItems = GrowthFeedService.generateFeed(profile: profile, skills: skills);
+      final newItems =
+          GrowthFeedService.generateFeed(profile: profile, skills: skills);
       await repo.addBatch(newItems);
       feed = newItems;
     }
   }
-  
+
   return feed;
 });
 
@@ -130,14 +140,14 @@ final learningROIProvider = FutureProvider<List<LearningROI>>((ref) async {
   final service = ref.watch(learningROIServiceProvider);
   final logs = await ref.watch(educationLogsInRangeProvider.future);
   final trackers = await ref.watch(educationTrackersProvider.future);
-  
+
   return service.calculateROI(trackers, logs);
 });
 
 final deepWorkMetricsProvider = FutureProvider<DeepWorkMetrics>((ref) async {
   final service = ref.watch(deepWorkServiceProvider);
   final logs = await ref.watch(educationLogsInRangeProvider.future);
-  
+
   return service.analyze(logs);
 });
 
@@ -147,7 +157,8 @@ final gamificationServiceProvider = Provider<GamificationService>((ref) {
   return GamificationService();
 });
 
-final educationBadgesProvider = FutureProvider<List<EducationBadge>>((ref) async {
+final educationBadgesProvider =
+    FutureProvider<List<EducationBadge>>((ref) async {
   final service = ref.watch(gamificationServiceProvider);
   // We need ALL history for badges, not just range
   final allLogs = await ref.watch(educationLogsHistoryProvider.future);
@@ -164,7 +175,8 @@ final educationDashboardAnchorDateProvider =
 
 // ─── Trackers (async: ensure box open then list) ──────────────────────────────
 
-final educationTrackersProvider = FutureProvider<List<EducationTracker>>((ref) async {
+final educationTrackersProvider =
+    FutureProvider<List<EducationTracker>>((ref) async {
   final repo = ref.watch(educationTrackerRepoProvider);
   await repo.ensureBoxOpen();
   return repo.listActive();
@@ -173,20 +185,23 @@ final educationTrackersProvider = FutureProvider<List<EducationTracker>>((ref) a
 // ─── Logs for current range ──────────────────────────────────────────────────
 
 final educationLogsForRangeProvider =
-    FutureProvider.family<List<EducationLog>, ({DateTime start, DateTime end})>((ref, range) async {
+    FutureProvider.family<List<EducationLog>, ({DateTime start, DateTime end})>(
+        (ref, range) async {
   final repo = ref.watch(educationLogRepoProvider);
   await repo.ensureBoxOpen();
   return repo.listByDateRange(range.start, range.end);
 });
 
-final educationLogsInRangeProvider = FutureProvider<List<EducationLog>>((ref) async {
+final educationLogsInRangeProvider =
+    FutureProvider<List<EducationLog>>((ref) async {
   final bounds = ref.watch(educationRangeBoundsProvider);
   return ref.watch(educationLogsForRangeProvider(bounds).future);
 });
 
 // ─── Tasks (assignments) ───────────────────────────────────────────────────
 
-final educationTaskEntitiesProvider = FutureProvider<List<EducationTaskEntity>>((ref) async {
+final educationTaskEntitiesProvider =
+    FutureProvider<List<EducationTaskEntity>>((ref) async {
   final repo = ref.watch(educationTaskEntityRepoProvider);
   await repo.ensureBoxOpen();
   return repo.listAll();
@@ -207,12 +222,15 @@ final educationPlanForDateWithAutoDoneProvider =
   final plan = await ref.watch(educationPlanForDateProvider(date).future);
   if (plan == null) return null;
   final planDate = DateTime(date.year, date.month, date.day);
-  final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+  final today =
+      DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
   if (planDate.isAfter(today)) return plan;
-  final logs = await ref.read(educationLogsForRangeProvider((start: planDate, end: planDate)).future);
+  final logs = await ref.read(
+      educationLogsForRangeProvider((start: planDate, end: planDate)).future);
   final trackerMinutes = <String, int>{};
   for (final l in logs) {
-    trackerMinutes[l.trackerId] = (trackerMinutes[l.trackerId] ?? 0) + l.minutesStudied;
+    trackerMinutes[l.trackerId] =
+        (trackerMinutes[l.trackerId] ?? 0) + l.minutesStudied;
   }
   final items = plan.items.map((i) {
     final mins = trackerMinutes[i.trackerId] ?? 0;
@@ -233,7 +251,8 @@ final activeRoutineTemplateProvider =
 
 // ─── Range bounds from dashboard state ───────────────────────────────────────
 
-final educationRangeBoundsProvider = Provider<({DateTime start, DateTime end})>((ref) {
+final educationRangeBoundsProvider =
+    Provider<({DateTime start, DateTime end})>((ref) {
   final range = ref.watch(educationDashboardRangeProvider);
   final anchor = ref.watch(educationDashboardAnchorDateProvider);
   final bounds = EducationAnalyticsService.rangeBounds(range, anchor);
@@ -284,7 +303,21 @@ final educationTrackersWithProgressProvider =
 // ─── Consistency metrics ────────────────────────────────────────────────────
 
 /// Logs for last 12 months (history screen).
-final educationLogsHistoryProvider = FutureProvider<List<EducationLog>>((ref) async {
+final educationWeeklyHistoryProvider = FutureProvider<List<domain.WeeklySummary>>((ref) async {
+  final now = DateTime.now();
+  final currentMonthStr = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+  final prevMonth = DateTime(now.year, now.month - 1);
+  final prevMonthStr = '${prevMonth.year}-${prevMonth.month.toString().padLeft(2, '0')}';
+  
+  final repo = ref.read(summaryRepositoryProvider);
+  final currentMonthWeeks = await repo.getWeeklySummariesForMonth(currentMonthStr);
+  final prevMonthWeeks = await repo.getWeeklySummariesForMonth(prevMonthStr);
+  
+  return [...prevMonthWeeks, ...currentMonthWeeks];
+});
+
+final educationLogsHistoryProvider =
+    FutureProvider<List<EducationLog>>((ref) async {
   final repo = ref.read(educationLogRepoProvider);
   await repo.ensureBoxOpen();
   final end = DateTime.now();

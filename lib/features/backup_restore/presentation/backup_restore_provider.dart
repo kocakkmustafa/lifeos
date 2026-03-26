@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/migrations/migration_runner.dart';
-import '../../../core/storage/backup_models.dart';
-import '../../../core/storage/hive_service.dart';
+import 'package:lifeos/core/migrations/migration_runner.dart';
+import 'package:lifeos/core/storage/backup_models.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 class BackupRestoreState {
   final bool isBusy;

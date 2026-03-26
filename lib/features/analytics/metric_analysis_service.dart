@@ -1,8 +1,6 @@
-import '../../core/storage/hive_service.dart';
-import '../../features/details/calorie_tracker_service.dart';
+import 'package:lifeos/features/details/calorie_tracker_service.dart';
 
 class MetricAnalysisService {
-  
   /// Returns a map of metric labels to their daily values for the last [days] days.
   /// Structure: { "Coffee": { DateTime(2023,10,27): 2, DateTime(2023,10,26): 1 } }
   static Map<String, Map<DateTime, num>> getMetricHistory(int days) {
@@ -11,15 +9,15 @@ class MetricAnalysisService {
 
     for (int i = 0; i < days; i++) {
       final date = now.subtract(Duration(days: i));
-      // Reset time to ensure we match day keys if needed, 
-      // but getDailyAggregates uses the date object to lookup. 
+      // Reset time to ensure we match day keys if needed,
+      // but getDailyAggregates uses the date object to lookup.
       // Let's assume getDailyAggregates handles the day lookup correctly.
       final aggregates = MetricService.getDailyAggregates(date);
-      
+
       for (final entry in aggregates.entries) {
         final label = entry.key;
         final value = entry.value;
-        
+
         if (!history.containsKey(label)) {
           history[label] = {};
         }
@@ -41,7 +39,8 @@ class MetricAnalysisService {
       final date = now.subtract(Duration(days: i));
       final aggs = MetricService.getDailyAggregates(date);
       for (final e in aggs.entries) {
-        currentWeekMetrics.update(e.key, (v) => v + e.value, ifAbsent: () => e.value);
+        currentWeekMetrics.update(e.key, (v) => v + e.value,
+            ifAbsent: () => e.value);
       }
     }
 
@@ -51,7 +50,8 @@ class MetricAnalysisService {
       final date = now.subtract(Duration(days: i));
       final aggs = MetricService.getDailyAggregates(date);
       for (final e in aggs.entries) {
-        previousWeekMetrics.update(e.key, (v) => v + e.value, ifAbsent: () => e.value);
+        previousWeekMetrics.update(e.key, (v) => v + e.value,
+            ifAbsent: () => e.value);
       }
     }
 
@@ -60,7 +60,7 @@ class MetricAnalysisService {
     for (final key in allKeys) {
       final current = currentWeekMetrics[key] ?? 0;
       final previous = previousWeekMetrics[key] ?? 0;
-      
+
       double pct = 0.0;
       if (previous > 0) {
         pct = ((current - previous) / previous) * 100;

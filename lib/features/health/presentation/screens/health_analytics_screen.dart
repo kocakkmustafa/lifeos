@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/health_insights_service.dart';
-import '../../providers/health_providers_v2.dart';
-import '../widgets/shared/glass_health_card.dart';
+import 'package:lifeos/features/health/domain/services/health_insights_service.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Full Health Analytics screen with correlations, trends, and evidence-based analysis.
 class HealthAnalyticsScreen extends ConsumerWidget {
@@ -18,9 +18,7 @@ class HealthAnalyticsScreen extends ConsumerWidget {
         title: const Text(
           'Health Analytics',
           style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 18),
+              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -203,8 +201,7 @@ class _CorrelationGrid extends StatelessWidget {
                         width: 55,
                         child: Text(metrics[i],
                             style: TextStyle(
-                                color:
-                                    Colors.white.withValues(alpha: 0.5),
+                                color: Colors.white.withValues(alpha: 0.5),
                                 fontSize: 8)),
                       ),
                       ...List.generate(
@@ -214,15 +211,12 @@ class _CorrelationGrid extends StatelessWidget {
                                   height: 28,
                                   margin: const EdgeInsets.all(1),
                                   decoration: BoxDecoration(
-                                    color:
-                                        _corrColor(correlations[i][j]),
-                                    borderRadius:
-                                        BorderRadius.circular(3),
+                                    color: _corrColor(correlations[i][j]),
+                                    borderRadius: BorderRadius.circular(3),
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
-                                    correlations[i][j]
-                                        .toStringAsFixed(2),
+                                    correlations[i][j].toStringAsFixed(2),
                                     style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 8,
@@ -270,14 +264,11 @@ class _AnalysisRow extends StatelessWidget {
           children: [
             Text(title,
                 style: TextStyle(
-                    color: color,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600)),
+                    color: color, fontSize: 12, fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
             Text(body,
                 style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    fontSize: 10)),
+                    color: Colors.white.withValues(alpha: 0.5), fontSize: 10)),
           ],
         ),
       ),
@@ -323,8 +314,7 @@ class _InjuryPredictionPanel extends StatelessWidget {
                 Text(
                   'Training load progressive, recovery adequate. No acute risk detected.',
                   style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5),
-                      fontSize: 10),
+                      color: Colors.white.withValues(alpha: 0.5), fontSize: 10),
                 ),
               ],
             ),

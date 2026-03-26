@@ -1,4 +1,4 @@
-import '../../data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 
 /// Nutrient deficiency alert.
 class NutrientAlert {
@@ -159,12 +159,18 @@ class NutritionAnalyticsService {
     double score = 50; // baseline
 
     // Protein adequacy (>= 1.6g/kg for active, using 120g as proxy)
-    if (proteinG >= 120) score += 10;
-    else if (proteinG >= 80) score += 5;
+    if (proteinG >= 120) {
+      score += 10;
+    } else if (proteinG >= 80) {
+      score += 5;
+    }
 
     // Fiber adequacy (>= 25g)
-    if (fiberG >= 25) score += 10;
-    else if (fiberG >= 15) score += 5;
+    if (fiberG >= 25) {
+      score += 10;
+    } else if (fiberG >= 15) {
+      score += 5;
+    }
 
     // Meal regularity (3-5 meals is optimal)
     if (meals.length >= 3 && meals.length <= 5) score += 5;
@@ -180,13 +186,18 @@ class NutritionAnalyticsService {
     score += (microCount / 4.0 * 10).clamp(0, 10);
 
     // Calorie reasonableness (1500-3000)
-    if (calories >= 1500 && calories <= 3000) score += 5;
-    else if (calories < 1200 || calories > 4000) score -= 10;
+    if (calories >= 1500 && calories <= 3000) {
+      score += 5;
+    } else if (calories < 1200 || calories > 4000) {
+      score -= 10;
+    }
 
     // Processing penalty heuristic: if lots of meals have no micronutrients logged
-    final noMicros = meals.where(
-      (m) => m.fiberG == null && m.omega3G == null && m.vitDIu == null,
-    ).length;
+    final noMicros = meals
+        .where(
+          (m) => m.fiberG == null && m.omega3G == null && m.vitDIu == null,
+        )
+        .length;
     if (noMicros > meals.length * 0.7) score -= 5;
 
     return score.clamp(0, 100).toDouble();
@@ -266,15 +277,15 @@ class NutritionAnalyticsService {
     }
 
     final numerator = n * sumXY - sumX * sumY;
-    final denominator =
-        (n * sumX2 - sumX * sumX) * (n * sumY2 - sumY * sumY);
+    final denominator = (n * sumX2 - sumX * sumX) * (n * sumY2 - sumY * sumY);
     if (denominator <= 0) return null;
 
     final r = numerator / _sqrt(denominator);
 
     String interpretation;
     if (r > 0.5) {
-      interpretation = 'Strong positive: higher calories correlate with weight gain';
+      interpretation =
+          'Strong positive: higher calories correlate with weight gain';
     } else if (r > 0.2) {
       interpretation = 'Moderate positive correlation';
     } else if (r < -0.5) {
@@ -291,5 +302,6 @@ class NutritionAnalyticsService {
     );
   }
 
-  static double _sqrt(double x) => x > 0 ? x * 0.5 + x / (2 * (x * 0.5 > 0 ? x * 0.5 : 1)) : 0;
+  static double _sqrt(double x) =>
+      x > 0 ? x * 0.5 + x / (2 * (x * 0.5 > 0 ? x * 0.5 : 1)) : 0;
 }

@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../config/runtime_flags.dart';
-import '../domain/category_models.dart';
-import 'tracker_entries_repository.dart';
-import 'trackers_repository.dart';
+import 'package:lifeos/core/config/runtime_flags.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/tracker_entries_repository.dart';
+import 'package:lifeos/core/services/trackers_repository.dart';
 
 final trackersRepositoryProvider = Provider<TrackersRepository>((ref) {
   return kE2E ? FakeTrackersRepository() : TrackersRepository();

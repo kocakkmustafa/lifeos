@@ -1,15 +1,17 @@
+// ignore_for_file: use_build_context_synchronously
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/storage/backup_models.dart';
-import '../common/state_view.dart';
-import 'presentation/backup_restore_provider.dart';
+import 'package:lifeos/core/storage/backup_models.dart';
+import 'package:lifeos/features/common/state_view.dart';
+import 'package:lifeos/features/backup_restore/presentation/backup_restore_provider.dart';
 
 class BackupRestoreScreen extends ConsumerStatefulWidget {
   const BackupRestoreScreen({super.key});
 
   @override
-  ConsumerState<BackupRestoreScreen> createState() => _BackupRestoreScreenState();
+  ConsumerState<BackupRestoreScreen> createState() =>
+      _BackupRestoreScreenState();
 }
 
 class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
@@ -60,7 +62,8 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
             Text(
               error.toString(),
               textAlign: TextAlign.center,
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -94,8 +97,8 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                           if (updated?.lastExportPath != null) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content:
-                                    Text('Exported to ${updated!.lastExportPath}'),
+                                content: Text(
+                                    'Exported to ${updated!.lastExportPath}'),
                               ),
                             );
                           }
@@ -112,12 +115,14 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                 if (state.lastExportPath != null)
                   Text(
                     'Last export: ${state.lastExportPath}',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 if (state.lastExportAtEpochMs != null)
                   Text(
                     'Exported at: ${_formatDateTime(state.lastExportAtEpochMs!)}',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
               ],
             ),
@@ -136,8 +141,10 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                 const SizedBox(height: 8),
                 SegmentedButton<RestoreMode>(
                   segments: const [
-                    ButtonSegment(value: RestoreMode.replace, label: Text('Replace')),
-                    ButtonSegment(value: RestoreMode.merge, label: Text('Merge')),
+                    ButtonSegment(
+                        value: RestoreMode.replace, label: Text('Replace')),
+                    ButtonSegment(
+                        value: RestoreMode.merge, label: Text('Merge')),
                   ],
                   selected: {state.mode},
                   onSelectionChanged: (values) => ref
@@ -148,15 +155,16 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                   const SizedBox(height: 6),
                   Text(
                     'Merge is coming soon.',
-                    style:
-                        TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('File picker not supported yet')),
+                      const SnackBar(
+                          content: Text('File picker not supported yet')),
                     );
                   },
                   icon: const Icon(Icons.folder_open),
@@ -196,7 +204,8 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Replace will overwrite local data.',
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.error),
                   ),
                   const SizedBox(height: 8),
                   FilledButton(
@@ -224,13 +233,14 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
 
   Widget _previewCard(BackupPreview preview) {
     return Card(
-      color: Colors.blueGrey.withOpacity(0.06),
+      color: Colors.blueGrey.withValues(alpha: 0.06),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Preview', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text('Preview',
+                style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Text('Schema: ${preview.schemaVersion}'),
             Text('Exported at: ${preview.exportedAt}'),
@@ -250,7 +260,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.orange.withOpacity(0.15),
+        color: Colors.orange.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(

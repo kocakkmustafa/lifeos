@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/asset.dart';
-import '../../domain/services/finance_projection_service.dart';
+import 'package:lifeos/features/finance/domain/entities/asset.dart';
+import 'package:lifeos/features/finance/domain/services/finance_projection_service.dart';
 
 /// Portfolio Entropy — academic diversification measure.
 class PortfolioEntropyWidget extends StatelessWidget {
@@ -51,8 +51,7 @@ class PortfolioEntropyWidget extends StatelessWidget {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
@@ -93,7 +92,9 @@ class PortfolioEntropyWidget extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text('H = −Σ(wi·ln(wi))',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.16), fontSize: 8)),
+                      style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.16),
+                          fontSize: 8)),
                 ],
               ),
               const Spacer(),
@@ -107,8 +108,7 @@ class PortfolioEntropyWidget extends StatelessWidget {
                     CircularProgressIndicator(
                       value: (efficiency / 100).clamp(0, 1),
                       strokeWidth: 4,
-                      backgroundColor:
-                          Colors.white.withValues(alpha: 0.06),
+                      backgroundColor: Colors.white.withValues(alpha: 0.06),
                       valueColor: AlwaysStoppedAnimation(color),
                     ),
                     Text(

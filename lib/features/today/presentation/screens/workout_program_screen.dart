@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/daily_entry.dart';
-import '../../data/models/plan_models.dart';
-import '../../domain/providers/health_entry_providers.dart';
-import '../../domain/providers/plan_providers.dart';
-import '../widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/app/di/exports/today_models.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/domain/providers/plan_providers.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 
 class WorkoutProgramScreen extends ConsumerWidget {
   const WorkoutProgramScreen({super.key});
@@ -122,8 +121,9 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
   @override
   Widget build(BuildContext context) {
     final ex = widget.exercise;
-    final allDone = List.generate(ex.targetSets, (i) =>
-        widget.completedKeys.contains('${ex.id}:$i')).every((v) => v);
+    final allDone = List.generate(
+            ex.targetSets, (i) => widget.completedKeys.contains('${ex.id}:$i'))
+        .every((v) => v);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -150,9 +150,8 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
                               color: allDone ? Colors.white54 : Colors.white,
                               fontWeight: FontWeight.w600,
                               fontSize: 15,
-                              decoration: allDone
-                                  ? TextDecoration.lineThrough
-                                  : null,
+                              decoration:
+                                  allDone ? TextDecoration.lineThrough : null,
                             )),
                         Text(
                           '${ex.targetSets}×${ex.targetReps}${ex.targetWeight != null ? ' @ ${ex.targetWeight}kg' : ''}',
@@ -189,8 +188,7 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
     );
   }
 
-  Future<void> _toggleSet(
-      PlanExercise ex, int setIndex, bool isDone) async {
+  Future<void> _toggleSet(PlanExercise ex, int setIndex, bool isDone) async {
     if (isDone) {
       // Find and delete the entry
       final entries = ref.read(healthEntriesProvider(widget.date));

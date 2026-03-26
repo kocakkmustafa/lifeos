@@ -36,7 +36,8 @@ void main() {
       expect(result.confidence, lessThan(0.4));
     });
 
-    test('detects worsening trend for increasing BP (higherIsBetter=false)', () {
+    test('detects worsening trend for increasing BP (higherIsBetter=false)',
+        () {
       final points = RiskTrajectoryService.toDataPoints([
         MapEntry(DateTime(2025, 8, 1), 115),
         MapEntry(DateTime(2025, 9, 1), 118),
@@ -55,7 +56,8 @@ void main() {
       expect(result.projection6Months, greaterThan(134));
     });
 
-    test('detects improving trend for increasing fitness (higherIsBetter=true)', () {
+    test('detects improving trend for increasing fitness (higherIsBetter=true)',
+        () {
       final points = RiskTrajectoryService.toDataPoints([
         MapEntry(DateTime(2025, 8, 1), 50),
         MapEntry(DateTime(2025, 9, 1), 55),
@@ -242,8 +244,7 @@ void main() {
         CRPReading(date: DateTime(2025, 12, 1), valueMgL: 1.0),
         CRPReading(date: DateTime(2026, 1, 1), valueMgL: 5.0),
       ];
-      final result =
-          InflammationWatchService.analyze(crpReadings: readings);
+      final result = InflammationWatchService.analyze(crpReadings: readings);
       expect(result.spikeDetected, true);
       expect(result.interpretation, contains('spike'));
     });
@@ -255,8 +256,7 @@ void main() {
         CRPReading(date: DateTime(2025, 12, 1), valueMgL: 0.7),
         CRPReading(date: DateTime(2026, 1, 1), valueMgL: 0.8),
       ];
-      final result =
-          InflammationWatchService.analyze(crpReadings: readings);
+      final result = InflammationWatchService.analyze(crpReadings: readings);
       expect(result.spikeDetected, false);
     });
 
@@ -272,8 +272,8 @@ void main() {
         recentTrainingLoadSpike: true,
       );
       expect(result.possibleCorrelations, isNotEmpty);
-      expect(result.possibleCorrelations.first,
-          contains('Training load spike'));
+      expect(
+          result.possibleCorrelations.first, contains('Training load spike'));
     });
   });
 
@@ -284,7 +284,20 @@ void main() {
     test('detects sympathetic elevated state', () {
       final result = AutonomicBalanceService.detect(
         hrvValues: [
-          65, 63, 60, 58, 55, 52, 48, 45, 42, 40, 38, 36, 34, 32,
+          65,
+          63,
+          60,
+          58,
+          55,
+          52,
+          48,
+          45,
+          42,
+          40,
+          38,
+          36,
+          34,
+          32,
         ],
         stressScore: 25,
         sleepAvgHours: 5.5,
@@ -295,7 +308,20 @@ void main() {
     test('detects recovery dominant state', () {
       final result = AutonomicBalanceService.detect(
         hrvValues: [
-          40, 42, 44, 46, 48, 50, 52, 55, 58, 60, 62, 65, 68, 70,
+          40,
+          42,
+          44,
+          46,
+          48,
+          50,
+          52,
+          55,
+          58,
+          60,
+          62,
+          65,
+          68,
+          70,
         ],
         stressScore: 80,
         sleepAvgHours: 8.0,
@@ -338,16 +364,13 @@ void main() {
     test('generates base reminders for young adult', () {
       final reminders = PreventiveScreeningService.generateReminders(age: 25);
       expect(reminders.length, greaterThan(4));
-      expect(
-          reminders.any((r) => r.type == ScreeningType.annualCheckup), true);
+      expect(reminders.any((r) => r.type == ScreeningType.annualCheckup), true);
       expect(reminders.any((r) => r.type == ScreeningType.dental), true);
     });
 
     test('adds colon screening for adults 45+', () {
-      final under45 =
-          PreventiveScreeningService.generateReminders(age: 40);
-      final over45 =
-          PreventiveScreeningService.generateReminders(age: 50);
+      final under45 = PreventiveScreeningService.generateReminders(age: 40);
+      final over45 = PreventiveScreeningService.generateReminders(age: 50);
       final colonUnder =
           under45.any((r) => r.type == ScreeningType.colonScreening);
       final colonOver =
@@ -367,7 +390,8 @@ void main() {
       final reminders = PreventiveScreeningService.generateReminders(
         age: 30,
         completedScreenings: {
-          ScreeningType.dental: DateTime.now().subtract(const Duration(days: 30)),
+          ScreeningType.dental:
+              DateTime.now().subtract(const Duration(days: 30)),
         },
       );
       final dental =
@@ -406,8 +430,7 @@ void main() {
       final insights = HealthInsightsService.generateAdvanced(
         autonomicBalance: balance,
       );
-      expect(
-          insights.any((i) => i.id == 'autonomic_sympathetic'), true);
+      expect(insights.any((i) => i.id == 'autonomic_sympathetic'), true);
     });
 
     test('generates cardiometabolic insight for elevated risk', () {
@@ -423,8 +446,8 @@ void main() {
       final insights = HealthInsightsService.generateAdvanced(
         cardioRisk: risk,
       );
-      expect(insights.any((i) => i.id == 'cardiometabolic_risk_elevated'),
-          true);
+      expect(
+          insights.any((i) => i.id == 'cardiometabolic_risk_elevated'), true);
     });
 
     test('generates CRP spike insight', () {
@@ -443,8 +466,7 @@ void main() {
     });
 
     test('generates screening reminder insight when overdue', () {
-      final reminders =
-          PreventiveScreeningService.generateReminders(age: 30);
+      final reminders = PreventiveScreeningService.generateReminders(age: 30);
       final insights = HealthInsightsService.generateAdvanced(
         screeningReminders: reminders,
       );

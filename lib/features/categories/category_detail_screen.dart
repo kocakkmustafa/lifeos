@@ -1,9 +1,10 @@
+// ignore_for_file: use_build_context_synchronously
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/domain/category_models.dart';
-import '../../core/services/app_refresh.dart';
-import '../../core/services/category_providers.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/category_providers.dart';
 
 class CategoryDetailScreen extends ConsumerStatefulWidget {
   const CategoryDetailScreen({super.key, required this.categoryId});
@@ -11,7 +12,8 @@ class CategoryDetailScreen extends ConsumerStatefulWidget {
   final String categoryId;
 
   @override
-  ConsumerState<CategoryDetailScreen> createState() => _CategoryDetailScreenState();
+  ConsumerState<CategoryDetailScreen> createState() =>
+      _CategoryDetailScreenState();
 }
 
 class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
@@ -83,8 +85,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     final filteredEntries = _filterDays <= 0
         ? entries
         : entries.where((e) {
-            final cutoff =
-                DateTime.now().subtract(Duration(days: _filterDays));
+            final cutoff = DateTime.now().subtract(Duration(days: _filterDays));
             return e.dateEpochMs >=
                 DateTime(cutoff.year, cutoff.month, cutoff.day)
                     .millisecondsSinceEpoch;
@@ -92,8 +93,10 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
 
     double totalValue = 0.0;
     if (category.valueType == CategoryValueType.boolean) {
-      totalValue =
-          filteredEntries.where((e) => e.valueBool == true || e.value > 0).length.toDouble();
+      totalValue = filteredEntries
+          .where((e) => e.valueBool == true || e.value > 0)
+          .length
+          .toDouble();
     } else if (category.valueType == CategoryValueType.text) {
       totalValue = filteredEntries
           .where((e) => (e.valueText ?? '').isNotEmpty)
@@ -149,7 +152,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<CategoryValueType>(
-                    value: _selectedType,
+                    initialValue: _selectedType,
                     decoration: const InputDecoration(labelText: 'Type'),
                     items: const [
                       DropdownMenuItem(
@@ -175,7 +178,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
-                    value: _selectedColorHex,
+                    initialValue: _selectedColorHex,
                     decoration: const InputDecoration(labelText: 'Color'),
                     items: _colorOptions
                         .map((c) => DropdownMenuItem(
@@ -199,7 +202,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<_IconOption>(
-                    value: _selectedIcon,
+                    initialValue: _selectedIcon,
                     decoration: const InputDecoration(labelText: 'Icon'),
                     items: _iconOptions
                         .map((i) => DropdownMenuItem(
@@ -254,7 +257,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
           if (filteredEntries.isEmpty)
             const Text('No entries yet.')
           else
-            ...filteredEntries.map((entry) => _entryTile(context, category, entry)),
+            ...filteredEntries
+                .map((entry) => _entryTile(context, category, entry)),
           const SizedBox(height: 20),
           _sectionTitle('Plans'),
           const SizedBox(height: 8),
@@ -272,17 +276,20 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
           if (_filteredPlans(plans).isEmpty)
             const Text('No plans yet.')
           else
-            ..._filteredPlans(plans).map((plan) => _planTile(context, category, plan)),
+            ..._filteredPlans(plans)
+                .map((plan) => _planTile(context, category, plan)),
         ],
       ),
     );
   }
 
   Widget _sectionTitle(String text) {
-    return Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800));
+    return Text(text,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800));
   }
 
-  Widget _entryTile(BuildContext context, Category category, CategoryEntry entry) {
+  Widget _entryTile(
+      BuildContext context, Category category, CategoryEntry entry) {
     String valueLabel;
     switch (category.valueType) {
       case CategoryValueType.boolean:
@@ -298,7 +305,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
         break;
     }
     final subtitle = [
-      if (entry.note != null && entry.note!.trim().isNotEmpty) entry.note!.trim(),
+      if (entry.note != null && entry.note!.trim().isNotEmpty)
+        entry.note!.trim(),
       if (entry.source != null && entry.source!.trim().isNotEmpty)
         'Source: ${entry.source!.trim()}',
     ].join(' • ');
@@ -329,7 +337,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return Wrap(
       spacing: 8,
       children: [
-        _chip('All', _planFilter == null, () => setState(() => _planFilter = null)),
+        _chip('All', _planFilter == null,
+            () => setState(() => _planFilter = null)),
         _chip('Daily', _planFilter == PlanCadence.daily,
             () => setState(() => _planFilter = PlanCadence.daily)),
         _chip('Weekly', _planFilter == PlanCadence.weekly,
@@ -352,12 +361,13 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
       filtered = filtered.where((p) => p.cadence == _planFilter).toList();
     }
     if (_filterHasNotes) {
-      filtered = filtered.where((p) => (p.body ?? '').trim().isNotEmpty).toList();
+      filtered =
+          filtered.where((p) => (p.body ?? '').trim().isNotEmpty).toList();
     }
     if (_filterRecent) {
       final cutoff = DateTime.now().subtract(const Duration(days: 7));
-      final cutoffMs =
-          DateTime(cutoff.year, cutoff.month, cutoff.day).millisecondsSinceEpoch;
+      final cutoffMs = DateTime(cutoff.year, cutoff.month, cutoff.day)
+          .millisecondsSinceEpoch;
       filtered = filtered.where((p) => p.updatedAtEpochMs >= cutoffMs).toList();
     }
     return filtered;
@@ -391,7 +401,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: _summaryCard('Total', '${_formatValue(total)} ${category.unit}'),
+          child:
+              _summaryCard('Total', '${_formatValue(total)} ${category.unit}'),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -405,7 +416,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.grey.withOpacity(0.08),
+        color: Colors.grey.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -459,7 +470,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                             context: context,
                             initialDate: selectedDate,
                             firstDate: DateTime(2000),
-                            lastDate: DateTime.now().add(const Duration(days: 1)),
+                            lastDate:
+                                DateTime.now().add(const Duration(days: 1)),
                           );
                           if (picked != null) {
                             setState(() => selectedDate = picked);
@@ -533,14 +545,14 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     if (saved != true) return;
     final valueNum = isBoolean
         ? null
-        : (isScale
-            ? scaleValue
-            : _parseNumber(valueController.text));
+        : (isScale ? scaleValue : _parseNumber(valueController.text));
     final valueBool = isBoolean ? boolValue : null;
     final valueText = isText ? valueController.text.trim() : null;
-    final note = noteController.text.trim().isEmpty ? null : noteController.text.trim();
-    final source =
-        sourceController.text.trim().isEmpty ? null : sourceController.text.trim();
+    final note =
+        noteController.text.trim().isEmpty ? null : noteController.text.trim();
+    final source = sourceController.text.trim().isEmpty
+        ? null
+        : sourceController.text.trim();
     if (entry == null) {
       await TrackerEntryWriter.addEntry(
         trackerId: category.id,
@@ -579,8 +591,12 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
         title: const Text('Delete category?'),
         content: const Text('All entries under this category will be removed.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Delete')),
         ],
       ),
     );
@@ -609,7 +625,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<PlanCadence>(
-                  value: cadence,
+                  initialValue: cadence,
                   decoration: const InputDecoration(labelText: 'Cadence'),
                   items: PlanCadence.values
                       .map((c) => DropdownMenuItem(
@@ -629,7 +645,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                 TextField(
                   controller: bodyController,
                   maxLines: 3,
-                  decoration: const InputDecoration(labelText: 'Details (optional)'),
+                  decoration:
+                      const InputDecoration(labelText: 'Details (optional)'),
                 ),
               ],
             ),
@@ -660,15 +677,20 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     ref.read(appRefreshProvider.notifier).bump();
   }
 
-  Future<void> _confirmDeletePlan(BuildContext context, CategoryPlan plan) async {
+  Future<void> _confirmDeletePlan(
+      BuildContext context, CategoryPlan plan) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete plan?'),
         content: const Text('This will remove the plan permanently.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Delete')),
         ],
       ),
     );

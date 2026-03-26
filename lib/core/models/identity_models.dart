@@ -1,9 +1,17 @@
-import 'dart:convert';
 
 enum GoalType { lose, gain, maintain }
+
 enum DietType { standard, keto, vegan, intermittentFasting }
+
 enum ExperienceLevel { beginner, intermediate, advanced }
-enum ActivityLevel { sedentary, lightlyActive, moderatelyActive, veryActive, superActive }
+
+enum ActivityLevel {
+  sedentary,
+  lightlyActive,
+  moderatelyActive,
+  veryActive,
+  superActive
+}
 
 class Biometrics {
   final int age;
@@ -25,24 +33,24 @@ class Biometrics {
   });
 
   Map<String, dynamic> toMap() => {
-    'age': age,
-    'gender': gender,
-    'height': height,
-    'weight': weight,
-    'neck': neck,
-    'waist': waist,
-    'hip': hip,
-  };
+        'age': age,
+        'gender': gender,
+        'height': height,
+        'weight': weight,
+        'neck': neck,
+        'waist': waist,
+        'hip': hip,
+      };
 
   factory Biometrics.fromMap(Map<String, dynamic> map) => Biometrics(
-    age: map['age'] as int,
-    gender: map['gender'] as String,
-    height: (map['height'] as num).toDouble(),
-    weight: (map['weight'] as num).toDouble(),
-    neck: (map['neck'] as num?)?.toDouble(),
-    waist: (map['waist'] as num?)?.toDouble(),
-    hip: (map['hip'] as num?)?.toDouble(),
-  );
+        age: map['age'] as int,
+        gender: map['gender'] as String,
+        height: (map['height'] as num).toDouble(),
+        weight: (map['weight'] as num).toDouble(),
+        neck: (map['neck'] as num?)?.toDouble(),
+        waist: (map['waist'] as num?)?.toDouble(),
+        hip: (map['hip'] as num?)?.toDouble(),
+      );
 
   // Mifflin-St Jeor Equation
   double calculateBMR() {
@@ -102,18 +110,18 @@ class HealthProfile {
   }
 
   Map<String, dynamic> toMap() => {
-    'conditions': conditions,
-    'medications': medications,
-    'supplements': supplements,
-    'allergies': allergies,
-  };
+        'conditions': conditions,
+        'medications': medications,
+        'supplements': supplements,
+        'allergies': allergies,
+      };
 
   factory HealthProfile.fromMap(Map<String, dynamic> map) => HealthProfile(
-    conditions: List<String>.from(map['conditions'] ?? []),
-    medications: List<String>.from(map['medications'] ?? []),
-    supplements: List<String>.from(map['supplements'] ?? []),
-    allergies: List<String>.from(map['allergies'] ?? []),
-  );
+        conditions: List<String>.from(map['conditions'] ?? []),
+        medications: List<String>.from(map['medications'] ?? []),
+        supplements: List<String>.from(map['supplements'] ?? []),
+        allergies: List<String>.from(map['allergies'] ?? []),
+      );
 }
 
 class FitnessRoutine {
@@ -134,30 +142,38 @@ class FitnessRoutine {
   });
 
   Map<String, dynamic> toMap() => {
-    'activityLevel': activityLevel.name,
-    'workoutsPerWeek': workoutsPerWeek,
-    'workoutDays': workoutDays,
-    'cardioPreference': cardioPreference,
-    'flexibilityPreference': flexibilityPreference,
-    'goalType': goalType.name,
-  };
+        'activityLevel': activityLevel.name,
+        'workoutsPerWeek': workoutsPerWeek,
+        'workoutDays': workoutDays,
+        'cardioPreference': cardioPreference,
+        'flexibilityPreference': flexibilityPreference,
+        'goalType': goalType.name,
+      };
 
   factory FitnessRoutine.fromMap(Map<String, dynamic> map) => FitnessRoutine(
-    activityLevel: ActivityLevel.values.firstWhere((e) => e.name == map['activityLevel']),
-    workoutsPerWeek: map['workoutsPerWeek'] as int,
-    workoutDays: List<int>.from(map['workoutDays'] ?? []),
-    cardioPreference: map['cardioPreference'] as String? ?? 'None',
-    flexibilityPreference: map['flexibilityPreference'] as String? ?? 'None',
-    goalType: GoalType.values.firstWhere((e) => e.name == map['goalType'], orElse: () => GoalType.maintain),
-  );
+        activityLevel: ActivityLevel.values
+            .firstWhere((e) => e.name == map['activityLevel']),
+        workoutsPerWeek: map['workoutsPerWeek'] as int,
+        workoutDays: List<int>.from(map['workoutDays'] ?? []),
+        cardioPreference: map['cardioPreference'] as String? ?? 'None',
+        flexibilityPreference:
+            map['flexibilityPreference'] as String? ?? 'None',
+        goalType: GoalType.values.firstWhere((e) => e.name == map['goalType'],
+            orElse: () => GoalType.maintain),
+      );
 
   double get activityFactor {
     switch (activityLevel) {
-      case ActivityLevel.sedentary: return 1.2;
-      case ActivityLevel.lightlyActive: return 1.375;
-      case ActivityLevel.moderatelyActive: return 1.55;
-      case ActivityLevel.veryActive: return 1.725;
-      case ActivityLevel.superActive: return 1.9;
+      case ActivityLevel.sedentary:
+        return 1.2;
+      case ActivityLevel.lightlyActive:
+        return 1.375;
+      case ActivityLevel.moderatelyActive:
+        return 1.55;
+      case ActivityLevel.veryActive:
+        return 1.725;
+      case ActivityLevel.superActive:
+        return 1.9;
     }
   }
 
@@ -174,7 +190,8 @@ class FitnessRoutine {
       workoutsPerWeek: workoutsPerWeek ?? this.workoutsPerWeek,
       workoutDays: workoutDays ?? this.workoutDays,
       cardioPreference: cardioPreference ?? this.cardioPreference,
-      flexibilityPreference: flexibilityPreference ?? this.flexibilityPreference,
+      flexibilityPreference:
+          flexibilityPreference ?? this.flexibilityPreference,
       goalType: goalType ?? this.goalType,
     );
   }
@@ -204,16 +221,16 @@ class SleepProfile {
   }
 
   Map<String, dynamic> toMap() => {
-    'targetSleepHours': targetSleepHours,
-    'typicalBedtime': typicalBedtime,
-    'typicalWakeTime': typicalWakeTime,
-  };
+        'targetSleepHours': targetSleepHours,
+        'typicalBedtime': typicalBedtime,
+        'typicalWakeTime': typicalWakeTime,
+      };
 
   factory SleepProfile.fromMap(Map<String, dynamic> map) => SleepProfile(
-    targetSleepHours: (map['targetSleepHours'] as num).toDouble(),
-    typicalBedtime: map['typicalBedtime'] as String,
-    typicalWakeTime: map['typicalWakeTime'] as String,
-  );
+        targetSleepHours: (map['targetSleepHours'] as num).toDouble(),
+        typicalBedtime: map['typicalBedtime'] as String,
+        typicalWakeTime: map['typicalWakeTime'] as String,
+      );
 }
 
 // Derived nutrition targets based on other profiles
@@ -245,18 +262,19 @@ class NutritionTargets {
   }
 
   Map<String, dynamic> toMap() => {
-    'dailyCalories': dailyCalories,
-    'proteinGrams': proteinGrams,
-    'carbGrams': carbGrams,
-    'fatGrams': fatGrams,
-  };
+        'dailyCalories': dailyCalories,
+        'proteinGrams': proteinGrams,
+        'carbGrams': carbGrams,
+        'fatGrams': fatGrams,
+      };
 
-  factory NutritionTargets.fromMap(Map<String, dynamic> map) => NutritionTargets(
-    dailyCalories: map['dailyCalories'] as int,
-    proteinGrams: map['proteinGrams'] as int,
-    carbGrams: map['carbGrams'] as int,
-    fatGrams: map['fatGrams'] as int,
-  );
+  factory NutritionTargets.fromMap(Map<String, dynamic> map) =>
+      NutritionTargets(
+        dailyCalories: map['dailyCalories'] as int,
+        proteinGrams: map['proteinGrams'] as int,
+        carbGrams: map['carbGrams'] as int,
+        fatGrams: map['fatGrams'] as int,
+      );
 }
 
 class UserIdentity {
@@ -291,18 +309,21 @@ class UserIdentity {
   }
 
   Map<String, dynamic> toMap() => {
-    'biometrics': biometrics.toMap(),
-    'health': health.toMap(),
-    'fitness': fitness.toMap(),
-    'sleep': sleep.toMap(),
-    'calculatedTargets': calculatedTargets.toMap(),
-  };
+        'biometrics': biometrics.toMap(),
+        'health': health.toMap(),
+        'fitness': fitness.toMap(),
+        'sleep': sleep.toMap(),
+        'calculatedTargets': calculatedTargets.toMap(),
+      };
 
   factory UserIdentity.fromMap(Map<String, dynamic> map) => UserIdentity(
-    biometrics: Biometrics.fromMap(Map<String, dynamic>.from(map['biometrics'])),
-    health: HealthProfile.fromMap(Map<String, dynamic>.from(map['health'])),
-    fitness: FitnessRoutine.fromMap(Map<String, dynamic>.from(map['fitness'])),
-    sleep: SleepProfile.fromMap(Map<String, dynamic>.from(map['sleep'])),
-    calculatedTargets: NutritionTargets.fromMap(Map<String, dynamic>.from(map['calculatedTargets'])),
-  );
+        biometrics:
+            Biometrics.fromMap(Map<String, dynamic>.from(map['biometrics'])),
+        health: HealthProfile.fromMap(Map<String, dynamic>.from(map['health'])),
+        fitness:
+            FitnessRoutine.fromMap(Map<String, dynamic>.from(map['fitness'])),
+        sleep: SleepProfile.fromMap(Map<String, dynamic>.from(map['sleep'])),
+        calculatedTargets: NutritionTargets.fromMap(
+            Map<String, dynamic>.from(map['calculatedTargets'])),
+      );
 }

@@ -30,12 +30,14 @@ void main() {
     });
 
     test('calculateSharpe', () {
-      expect(service.calculateSharpe(0.10, 0.04, 0.15), 0.4); // (0.10 - 0.04) / 0.15 = 0.06 / 0.15
+      expect(service.calculateSharpe(0.10, 0.04, 0.15),
+          0.4); // (0.10 - 0.04) / 0.15 = 0.06 / 0.15
       expect(service.calculateSharpe(0.10, 0.04, 0), 0.0);
     });
 
     test('calculateSortino', () {
-      expect(service.calculateSortino(0.10, 0.04, 0.10), 0.6); // (0.10 - 0.04) / 0.10 = 0.06 / 0.10
+      expect(service.calculateSortino(0.10, 0.04, 0.10),
+          0.6); // (0.10 - 0.04) / 0.10 = 0.06 / 0.10
       expect(service.calculateSortino(0.10, 0.04, 0), 0.0);
     });
 

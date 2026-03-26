@@ -26,11 +26,13 @@ class DarkCard extends StatelessWidget {
             curve: Curves.easeInOut,
             padding: padding ?? const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF101014).withValues(alpha: 0.65), // Smoked Glass
+              color: const Color(0xFF101014)
+                  .withValues(alpha: 0.65), // Smoked Glass
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1),
+              border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.08), width: 1),
               boxShadow: [
-                 BoxShadow(
+                BoxShadow(
                   color: Colors.black.withValues(alpha: 0.2),
                   blurRadius: 20,
                   offset: const Offset(0, 10),

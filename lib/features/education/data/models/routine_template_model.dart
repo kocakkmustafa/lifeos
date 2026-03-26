@@ -1,5 +1,5 @@
 import 'package:uuid/uuid.dart';
-import '../../domain/entities/routine_template.dart';
+import 'package:lifeos/features/education/domain/entities/routine_template.dart';
 
 const _uuid = Uuid();
 
@@ -41,8 +41,10 @@ WeeklyRoutineTemplate templateFromJson(Map<String, dynamic> json) {
     final weekday = int.tryParse(e.key);
     if (weekday == null || weekday < 1 || weekday > 7) continue;
     final list = (e.value as List<dynamic>?)
-        ?.map((x) => routineBlockFromJson(Map<String, dynamic>.from(x as Map)))
-        .toList() ?? [];
+            ?.map((x) =>
+                routineBlockFromJson(Map<String, dynamic>.from(x as Map)))
+            .toList() ??
+        [];
     days[weekday] = list;
   }
   return WeeklyRoutineTemplate(
@@ -64,7 +66,8 @@ Map<String, dynamic> templateToJson(WeeklyRoutineTemplate t) {
   };
 }
 
-WeeklyRoutineTemplate createTemplate({String? id, required String name, Map<int, List<RoutineBlock>>? days}) {
+WeeklyRoutineTemplate createTemplate(
+    {String? id, required String name, Map<int, List<RoutineBlock>>? days}) {
   return WeeklyRoutineTemplate(
     id: id ?? _uuid.v4(),
     name: name,

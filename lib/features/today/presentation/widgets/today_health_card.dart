@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../domain/providers/health_entry_providers.dart';
-import '../../../common/presentation/widgets/dark_card.dart';
-import 'program_mini_tile.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/common/presentation/widgets/dark_card.dart';
+import 'package:lifeos/features/today/presentation/widgets/program_mini_tile.dart';
 
 /// Today > Health card — interactive daily hub.
 ///
@@ -141,11 +141,12 @@ class TodayHealthCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
+              const Row(
                 children: [
-                  const Icon(Icons.restaurant, size: 14, color: Colors.greenAccent),
-                  const SizedBox(width: 6),
-                  const Text('Diet',
+                  Icon(Icons.restaurant,
+                      size: 14, color: Colors.greenAccent),
+                  SizedBox(width: 6),
+                  Text('Diet',
                       style: TextStyle(
                           color: Colors.white70,
                           fontSize: 13,
@@ -195,11 +196,12 @@ class TodayHealthCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
+              const Row(
                 children: [
-                  const Icon(Icons.water_drop, size: 14, color: Colors.blueAccent),
-                  const SizedBox(width: 6),
-                  const Text('Hydration',
+                  Icon(Icons.water_drop,
+                      size: 14, color: Colors.blueAccent),
+                  SizedBox(width: 6),
+                  Text('Hydration',
                       style: TextStyle(
                           color: Colors.white70,
                           fontSize: 13,
@@ -217,8 +219,7 @@ class TodayHealthCard extends ConsumerWidget {
             Colors.blueAccent,
           ),
           const SizedBox(height: 4),
-          Text(
-              '${agg.hydrationMl} / ${agg.hydrationTargetMl} ml',
+          Text('${agg.hydrationMl} / ${agg.hydrationTargetMl} ml',
               style: const TextStyle(
                   color: Colors.white,
                   fontSize: 12,
@@ -253,7 +254,8 @@ class TodayHealthCard extends ConsumerWidget {
           Text(
             agg.sleepTargetMet ? 'Target Met' : 'Below Target',
             style: TextStyle(
-              color: agg.sleepTargetMet ? Colors.blueAccent : Colors.amberAccent,
+              color:
+                  agg.sleepTargetMet ? Colors.blueAccent : Colors.amberAccent,
               fontSize: 11,
             ),
           ),

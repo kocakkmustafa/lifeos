@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/services/app_refresh.dart';
-import '../../core/services/category_providers.dart';
-import '../../core/utils/date_keys.dart';
-import '../../core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/utils/date_keys.dart';
+import 'package:lifeos/core/domain/category_models.dart';
 
 class LogEditScreen extends ConsumerWidget {
   const LogEditScreen({super.key, required this.dateKey});
@@ -69,7 +69,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
     super.initState();
     _values = {
       for (final category in widget.categories)
-        category.id: (widget.entriesByCategory[category.id]?.isNotEmpty ?? false),
+        category.id:
+            (widget.entriesByCategory[category.id]?.isNotEmpty ?? false),
     };
   }
 
@@ -86,7 +87,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
         oldWidget.entriesByCategory != widget.entriesByCategory) {
       _values = {
         for (final category in widget.categories)
-          category.id: (widget.entriesByCategory[category.id]?.isNotEmpty ?? false),
+          category.id:
+              (widget.entriesByCategory[category.id]?.isNotEmpty ?? false),
       };
     }
   }
@@ -94,8 +96,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
   @override
   Widget build(BuildContext context) {
     final date = dateFromKey(widget.dateKey);
-    final title =
-        '${_two(date.year)}-${_two(date.month)}-${_two(date.day)}';
+    final title = '${_two(date.year)}-${_two(date.month)}-${_two(date.day)}';
     final query = _searchController.text.trim().toLowerCase();
     final filtered = query.isEmpty
         ? widget.categories
@@ -209,9 +210,10 @@ class _EditFormState extends ConsumerState<_EditForm> {
     );
   }
 
-  Future<void> _openNumericDialog(Category category, double currentValue) async {
-    final controller =
-        TextEditingController(text: currentValue == 0 ? '' : currentValue.toString());
+  Future<void> _openNumericDialog(
+      Category category, double currentValue) async {
+    final controller = TextEditingController(
+        text: currentValue == 0 ? '' : currentValue.toString());
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -248,7 +250,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
   }
 
   Future<void> _openScaleDialog(Category category, double currentValue) async {
-    double scaleValue = currentValue == 0 ? (category.scaleMin ?? 0) : currentValue;
+    double scaleValue =
+        currentValue == 0 ? (category.scaleMin ?? 0) : currentValue;
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(

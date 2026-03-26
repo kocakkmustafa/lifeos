@@ -8,7 +8,17 @@ enum CardioZone { zone1, zone2, zone3, zone4, zone5 }
 
 enum MovementPattern { push, pull, squat, hinge, carry, core, other }
 
-enum BloodTestCategory { cbc, lipid, metabolic, thyroid, vitamin, liver, kidney, hormone, inflammatory }
+enum BloodTestCategory {
+  cbc,
+  lipid,
+  metabolic,
+  thyroid,
+  vitamin,
+  liver,
+  kidney,
+  hormone,
+  inflammatory
+}
 
 enum MealType { breakfast, lunch, dinner, snack, preworkout, postworkout }
 
@@ -174,8 +184,9 @@ class WorkoutRecord {
     this.source = MetricDataSource.manual,
   }) : id = id ?? const Uuid().v4();
 
-  double get totalVolume =>
-      sets.where((s) => !s.isWarmup).fold(0.0, (sum, s) => sum + s.reps * s.weight);
+  double get totalVolume => sets
+      .where((s) => !s.isWarmup)
+      .fold(0.0, (sum, s) => sum + s.reps * s.weight);
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -187,7 +198,8 @@ class WorkoutRecord {
         'sets': sets.map((s) => s.toJson()).toList(),
         'avgHeartRate': avgHeartRate,
         'maxHeartRate': maxHeartRate,
-        'hrZoneMinutes': hrZoneMinutes?.map((k, v) => MapEntry(k.index.toString(), v)),
+        'hrZoneMinutes':
+            hrZoneMinutes?.map((k, v) => MapEntry(k.index.toString(), v)),
         'caloriesBurned': caloriesBurned,
         'notes': notes,
         'hasInjuryFlag': hasInjuryFlag,
@@ -203,13 +215,15 @@ class WorkoutRecord {
         sessionName: json['sessionName'] as String?,
         durationMinutes: (json['durationMinutes'] as num).toInt(),
         sets: (json['sets'] as List?)
-                ?.map((s) => ExerciseSet.fromJson(Map<String, dynamic>.from(s as Map)))
+                ?.map((s) =>
+                    ExerciseSet.fromJson(Map<String, dynamic>.from(s as Map)))
                 .toList() ??
             [],
         avgHeartRate: (json['avgHeartRate'] as num?)?.toInt(),
         maxHeartRate: (json['maxHeartRate'] as num?)?.toInt(),
         hrZoneMinutes: (json['hrZoneMinutes'] as Map?)?.map(
-          (k, v) => MapEntry(CardioZone.values[int.parse(k as String)], (v as num).toInt()),
+          (k, v) => MapEntry(
+              CardioZone.values[int.parse(k as String)], (v as num).toInt()),
         ),
         caloriesBurned: (json['caloriesBurned'] as num?)?.toInt() ?? 0,
         notes: json['notes'] as String?,
@@ -256,7 +270,8 @@ class CardioRecord {
         'distanceKm': distanceKm,
         'avgHeartRate': avgHeartRate,
         'maxHeartRate': maxHeartRate,
-        'zoneMinutes': zoneMinutes.map((k, v) => MapEntry(k.index.toString(), v)),
+        'zoneMinutes':
+            zoneMinutes.map((k, v) => MapEntry(k.index.toString(), v)),
         'caloriesBurned': caloriesBurned,
         'source': source.index,
       };
@@ -270,7 +285,8 @@ class CardioRecord {
         avgHeartRate: (json['avgHeartRate'] as num?)?.toInt(),
         maxHeartRate: (json['maxHeartRate'] as num?)?.toInt(),
         zoneMinutes: (json['zoneMinutes'] as Map?)?.map(
-              (k, v) => MapEntry(CardioZone.values[int.parse(k as String)], (v as num).toInt()),
+              (k, v) => MapEntry(CardioZone.values[int.parse(k as String)],
+                  (v as num).toInt()),
             ) ??
             {},
         caloriesBurned: (json['caloriesBurned'] as num?)?.toInt() ?? 0,
@@ -354,7 +370,8 @@ class NutritionRecord {
         'source': source.index,
       };
 
-  factory NutritionRecord.fromJson(Map<String, dynamic> json) => NutritionRecord(
+  factory NutritionRecord.fromJson(Map<String, dynamic> json) =>
+      NutritionRecord(
         id: json['id'] as String?,
         date: DateTime.parse(json['date'] as String),
         mealType: MealType.values[json['mealType'] as int? ?? 0],
@@ -374,7 +391,9 @@ class NutritionRecord {
         zincMg: (json['zincMg'] as num?)?.toDouble(),
         glycemicLoad: (json['glycemicLoad'] as num?)?.toDouble(),
         waterMl: (json['waterMl'] as num?)?.toInt(),
-        mealTime: json['mealTime'] != null ? DateTime.parse(json['mealTime'] as String) : null,
+        mealTime: json['mealTime'] != null
+            ? DateTime.parse(json['mealTime'] as String)
+            : null,
         barcode: json['barcode'] as String?,
         source: MetricDataSource.values[json['source'] as int? ?? 0],
       );
@@ -398,7 +417,8 @@ class BloodTestMarker {
   });
 
   bool get isNormal =>
-      (refLow == null || value >= refLow!) && (refHigh == null || value <= refHigh!);
+      (refLow == null || value >= refLow!) &&
+      (refHigh == null || value <= refHigh!);
 
   bool get isLow => refLow != null && value < refLow!;
   bool get isHigh => refHigh != null && value > refHigh!;
@@ -411,7 +431,8 @@ class BloodTestMarker {
         'refHigh': refHigh,
       };
 
-  factory BloodTestMarker.fromJson(Map<String, dynamic> json) => BloodTestMarker(
+  factory BloodTestMarker.fromJson(Map<String, dynamic> json) =>
+      BloodTestMarker(
         name: json['name'] as String,
         value: (json['value'] as num).toDouble(),
         unit: json['unit'] as String,
@@ -448,13 +469,15 @@ class BloodTestRecord {
         'notes': notes,
       };
 
-  factory BloodTestRecord.fromJson(Map<String, dynamic> json) => BloodTestRecord(
+  factory BloodTestRecord.fromJson(Map<String, dynamic> json) =>
+      BloodTestRecord(
         id: json['id'] as String?,
         date: DateTime.parse(json['date'] as String),
         category: BloodTestCategory.values[json['category'] as int? ?? 0],
         labName: json['labName'] as String?,
         markers: (json['markers'] as List?)
-                ?.map((m) => BloodTestMarker.fromJson(Map<String, dynamic>.from(m as Map)))
+                ?.map((m) => BloodTestMarker.fromJson(
+                    Map<String, dynamic>.from(m as Map)))
                 .toList() ??
             [],
         notes: json['notes'] as String?,
@@ -495,7 +518,8 @@ class MedicalDocument {
         'fileSizeBytes': fileSizeBytes,
       };
 
-  factory MedicalDocument.fromJson(Map<String, dynamic> json) => MedicalDocument(
+  factory MedicalDocument.fromJson(Map<String, dynamic> json) =>
+      MedicalDocument(
         id: json['id'] as String?,
         date: DateTime.parse(json['date'] as String),
         type: DocumentType.values[json['type'] as int? ?? 5],
@@ -554,20 +578,24 @@ class MedicationRecord {
         'isCyclic': isCyclic,
         'cycleDaysOn': cycleDaysOn,
         'cycleDaysOff': cycleDaysOff,
-        'scheduledTimes': scheduledTimes.map((t) => t.toIso8601String()).toList(),
+        'scheduledTimes':
+            scheduledTimes.map((t) => t.toIso8601String()).toList(),
         'sideEffects': sideEffects,
         'effectivenessRating': effectivenessRating,
         'monthlyCost': monthlyCost,
         'notes': notes,
       };
 
-  factory MedicationRecord.fromJson(Map<String, dynamic> json) => MedicationRecord(
+  factory MedicationRecord.fromJson(Map<String, dynamic> json) =>
+      MedicationRecord(
         id: json['id'] as String?,
         name: json['name'] as String,
         dosage: json['dosage'] as String,
         category: json['category'] as String?,
         startDate: DateTime.parse(json['startDate'] as String),
-        endDate: json['endDate'] != null ? DateTime.parse(json['endDate'] as String) : null,
+        endDate: json['endDate'] != null
+            ? DateTime.parse(json['endDate'] as String)
+            : null,
         isCyclic: json['isCyclic'] as bool? ?? false,
         cycleDaysOn: (json['cycleDaysOn'] as num?)?.toInt(),
         cycleDaysOff: (json['cycleDaysOff'] as num?)?.toInt(),
@@ -603,7 +631,9 @@ class RoutineItem {
     this.bestStreak = 0,
   });
 
-  RoutineItem copyWith({bool? isCompleted, int? currentStreak, int? bestStreak}) => RoutineItem(
+  RoutineItem copyWith(
+          {bool? isCompleted, int? currentStreak, int? bestStreak}) =>
+      RoutineItem(
         id: id,
         name: name,
         icon: icon,
@@ -647,12 +677,16 @@ class RoutineCompletionRecord {
 
   double get dailyCompliancePercent {
     if (dailyItems.isEmpty) return 0;
-    return dailyItems.where((i) => i.isCompleted).length / dailyItems.length * 100;
+    return dailyItems.where((i) => i.isCompleted).length /
+        dailyItems.length *
+        100;
   }
 
   double get weeklyCompliancePercent {
     if (weeklyItems.isEmpty) return 0;
-    return weeklyItems.where((i) => i.isCompleted).length / weeklyItems.length * 100;
+    return weeklyItems.where((i) => i.isCompleted).length /
+        weeklyItems.length *
+        100;
   }
 
   Map<String, dynamic> toJson() => {
@@ -665,11 +699,13 @@ class RoutineCompletionRecord {
       RoutineCompletionRecord(
         date: DateTime.parse(json['date'] as String),
         dailyItems: (json['dailyItems'] as List?)
-                ?.map((i) => RoutineItem.fromJson(Map<String, dynamic>.from(i as Map)))
+                ?.map((i) =>
+                    RoutineItem.fromJson(Map<String, dynamic>.from(i as Map)))
                 .toList() ??
             [],
         weeklyItems: (json['weeklyItems'] as List?)
-                ?.map((i) => RoutineItem.fromJson(Map<String, dynamic>.from(i as Map)))
+                ?.map((i) =>
+                    RoutineItem.fromJson(Map<String, dynamic>.from(i as Map)))
                 .toList() ??
             [],
       );
@@ -724,7 +760,8 @@ class BodyMeasurementRecord {
         'shouldersCm': shouldersCm,
       };
 
-  factory BodyMeasurementRecord.fromJson(Map<String, dynamic> json) => BodyMeasurementRecord(
+  factory BodyMeasurementRecord.fromJson(Map<String, dynamic> json) =>
+      BodyMeasurementRecord(
         id: json['id'] as String?,
         date: DateTime.parse(json['date'] as String),
         chestCm: (json['chestCm'] as num?)?.toDouble(),
@@ -823,7 +860,8 @@ class BiometricReading {
         'source': source.index,
       };
 
-  factory BiometricReading.fromJson(Map<String, dynamic> json) => BiometricReading(
+  factory BiometricReading.fromJson(Map<String, dynamic> json) =>
+      BiometricReading(
         id: json['id'] as String?,
         timestamp: DateTime.parse(json['timestamp'] as String),
         metricKey: json['metricKey'] as String,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/education_providers.dart';
 
 class EducationHistoryScreen extends ConsumerWidget {
   const EducationHistoryScreen({super.key});
@@ -9,7 +8,7 @@ class EducationHistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // For MVP, we don't have a full history provider.
     // We'll simulate fetching past data chunks or use EducationLogRepository directly.
-    
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("Study History"),
@@ -22,7 +21,8 @@ class EducationHistoryScreen extends ConsumerWidget {
         children: [
           _buildHeatmapSection(),
           const SizedBox(height: 24),
-          const Text("Recent Weeks", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const Text("Recent Weeks",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           // Mock list of past weeks
           _buildWeeklySummaryItem("This Week", "12h 30m", true),
@@ -46,8 +46,10 @@ class EducationHistoryScreen extends ConsumerWidget {
             const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                 Text("Consistency Heatmap", style: TextStyle(fontWeight: FontWeight.bold)),
-                 Text("Last 90 Days", style: TextStyle(fontSize: 12, color: Colors.grey)),
+                Text("Consistency Heatmap",
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                Text("Last 90 Days",
+                    style: TextStyle(fontSize: 12, color: Colors.grey)),
               ],
             ),
             const SizedBox(height: 16),
@@ -56,12 +58,13 @@ class EducationHistoryScreen extends ConsumerWidget {
               runSpacing: 4,
               children: List.generate(90, (index) {
                 // Mock intensity
-                final intensity = (index % 7) / 6.0; 
+                final intensity = (index % 7) / 6.0;
                 return Container(
                   width: 12,
                   height: 12,
                   decoration: BoxDecoration(
-                    color: Colors.green.withValues(alpha: 0.1 + (intensity * 0.9)),
+                    color:
+                        Colors.green.withValues(alpha: 0.1 + (intensity * 0.9)),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 );
@@ -78,9 +81,9 @@ class EducationHistoryScreen extends ConsumerWidget {
       contentPadding: EdgeInsets.zero,
       title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(duration),
-      trailing: metGoal 
-        ? const Icon(Icons.check_circle, color: Colors.green)
-        : const Icon(Icons.warning, color: Colors.amber),
+      trailing: metGoal
+          ? const Icon(Icons.check_circle, color: Colors.green)
+          : const Icon(Icons.warning, color: Colors.amber),
     );
   }
 }

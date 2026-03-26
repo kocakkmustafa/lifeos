@@ -1,3 +1,4 @@
+// ignore_for_file: constant_identifier_names
 /// Education tracker type (context).
 enum EducationTrackerType {
   university_course,
@@ -163,12 +164,10 @@ class EducationTracker {
           progressMonthlyMinutes ?? this.progressMonthlyMinutes,
       progressYearlyMinutes:
           progressYearlyMinutes ?? this.progressYearlyMinutes,
-      completionRateWeekly:
-          completionRateWeekly ?? this.completionRateWeekly,
+      completionRateWeekly: completionRateWeekly ?? this.completionRateWeekly,
       completionRateMonthly:
           completionRateMonthly ?? this.completionRateMonthly,
-      completionRateYearly:
-          completionRateYearly ?? this.completionRateYearly,
+      completionRateYearly: completionRateYearly ?? this.completionRateYearly,
       behindByMinutes: behindByMinutes ?? this.behindByMinutes,
       healthScore: healthScore ?? this.healthScore,
     );

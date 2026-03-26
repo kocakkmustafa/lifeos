@@ -1,12 +1,11 @@
-import '../../domain/repositories/write/health_write_repository.dart';
-import '../../domain/repositories/write/education_write_repository.dart';
-import '../../domain/repositories/write/finance_write_repository.dart';
-import '../../domain/repositories/write/life_write_repository.dart';
-import '../../domain/repositories/write/cross_module_write_repository.dart';
-import '../../domain/compute/summaries/summary_compute_service.dart';
-import '../../domain/compute/utils/date_range_utils.dart';
-import '../../data/models/models.dart';
-import 'package:drift/drift.dart';
+import 'package:lifeos/domain/repositories/write/health_write_repository.dart';
+import 'package:lifeos/domain/repositories/write/education_write_repository.dart';
+import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
+import 'package:lifeos/domain/repositories/write/life_write_repository.dart';
+import 'package:lifeos/domain/repositories/write/cross_module_write_repository.dart';
+import 'package:lifeos/domain/compute/summaries/summary_compute_service.dart';
+import 'package:lifeos/domain/compute/utils/date_range_utils.dart';
+import 'package:lifeos/domain/models/models.dart';
 
 class LogEntryService {
   final HealthWriteRepository _healthRepo;
@@ -31,7 +30,8 @@ class LogEntryService {
   }
 
   /// Logs a health entry and triggers summary recomputation.
-  Future<void> upsertHealthDailyLog(DateTime date, HealthDailyLogsCompanion logPayload) async {
+  Future<void> upsertHealthDailyLog(
+      DateTime date, HealthDailyLog logPayload) async {
     // 1. Insert the log into the DB
     await _healthRepo.insertHealthDailyLog(logPayload);
     // 2. Recompute for the week and month
@@ -39,19 +39,22 @@ class LogEntryService {
   }
 
   /// Logs an education entry and triggers summary recomputation.
-  Future<void> upsertEducationDailyLog(DateTime date, StudyDailyLogsCompanion logPayload) async {
+  Future<void> upsertEducationDailyLog(
+      DateTime date, StudyDailyLog logPayload) async {
     await _eduRepo.insertStudyDailyLog(logPayload);
     await _recomputeSummaries(date);
   }
 
   /// Logs a finance transaction and triggers summary recomputation.
-  Future<void> addFinanceTransaction(DateTime date, FinanceTransactionsCompanion txPayload) async {
+  Future<void> addFinanceTransaction(
+      DateTime date, FinanceTransaction txPayload) async {
     await _financeRepo.insertTransaction(txPayload);
     await _recomputeSummaries(date);
   }
 
   /// Logs a life alignment entry and triggers summary recomputation.
-  Future<void> upsertLifeAlignment(DateTime date, DailyAlignmentLogsCompanion logPayload) async {
+  Future<void> upsertLifeAlignment(
+      DateTime date, DailyAlignmentLog logPayload) async {
     await _lifeRepo.insertDailyAlignmentLog(logPayload);
     await _recomputeSummaries(date);
   }
@@ -61,38 +64,40 @@ class LogEntryService {
   Future<void> _recomputeSummaries(DateTime date) async {
     final weekStart = DateRangeUtils.getWeekStart(date);
     final monthStart = DateRangeUtils.getMonthStart(date);
-    
+
     // For a real production app we would fetch the 7 days of logs and compute average
     // Here we provide the orchestration structure as requested.
 
     // Mock retrieving 7 days of scores (in real implementation this queries the DB for the date range)
-    List<double> weekHealthScores = [80.0, 90.0]; 
+    List<double> weekHealthScores = [80.0, 90.0];
     List<double> weekEduScores = [100.0];
     double weekSavingsRate = 0.20;
     List<double> weekLifeScores = [85.0];
 
     // Compute aggregations using SummaryComputeService
-    double avgHealth = _summaryCompute.computeAverageHealthScore(weekHealthScores);
+    double avgHealth =
+        _summaryCompute.computeAverageHealthScore(weekHealthScores);
     double avgEdu = _summaryCompute.computeAverageEducationScore(weekEduScores);
-    double summaryFinance = _summaryCompute.computeSummaryFinanceScore(periodSavingsRate: weekSavingsRate);
+    double summaryFinance = _summaryCompute.computeSummaryFinanceScore(
+        periodSavingsRate: weekSavingsRate);
     double avgLife = _summaryCompute.computeAverageLifeScore(weekLifeScores);
 
     // Persist Weekly Summary
-    await _crossModuleRepo.insertWeeklySummary(WeeklySummariesCompanion(
-      weekStart: Value(_formatDate(weekStart)),
-      healthScore: Value(avgHealth),
-      educationScore: Value(avgEdu),
-      financeScore: Value(summaryFinance),
-      lifeScore: Value(avgLife),
+    await _crossModuleRepo.insertWeeklySummary(LegacyWeeklySummary(
+      weekStart: _formatDate(weekStart),
+      healthScore: avgHealth,
+      educationScore: avgEdu,
+      financeScore: summaryFinance,
+      lifeScore: avgLife,
     ));
 
     // Persist Monthly Summary (similar logic with month range)
-    await _crossModuleRepo.insertMonthlySummary(MonthlySummariesCompanion(
-      monthStart: Value(_formatDate(monthStart)),
-      healthScore: Value(avgHealth),
-      educationScore: Value(avgEdu),
-      financeScore: Value(summaryFinance),
-      lifeScore: Value(avgLife),
+    await _crossModuleRepo.insertMonthlySummary(LegacyMonthlySummary(
+      monthStart: _formatDate(monthStart),
+      healthScore: avgHealth,
+      educationScore: avgEdu,
+      financeScore: summaryFinance,
+      lifeScore: avgLife,
     ));
   }
 }

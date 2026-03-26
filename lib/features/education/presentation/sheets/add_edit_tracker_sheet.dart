@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/education_tracker.dart';
-import '../../domain/providers/education_dashboard_providers.dart';
-import '../../data/models/education_tracker_model.dart';
+import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
+import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
+import 'package:lifeos/features/education/data/models/education_tracker_model.dart';
+
 
 /// Full Add/Edit Tracker bottom sheet: type, title, weekly/monthly/yearly targets,
 /// optional deadline, priority, link, notes.
@@ -12,7 +13,8 @@ class AddEditTrackerSheet extends ConsumerStatefulWidget {
   const AddEditTrackerSheet({super.key, this.existing});
 
   @override
-  ConsumerState<AddEditTrackerSheet> createState() => _AddEditTrackerSheetState();
+  ConsumerState<AddEditTrackerSheet> createState() =>
+      _AddEditTrackerSheetState();
 }
 
 class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
@@ -40,9 +42,12 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
     _weeklyMin = e?.goal.weeklyTargetMinutes ?? 0;
     _monthlyMin = e?.goal.monthlyTargetMinutes ?? 0;
     _yearlyMin = e?.goal.yearlyTargetMinutes ?? 0;
-    _weeklyHours = TextEditingController(text: _weeklyMin > 0 ? '${_weeklyMin ~/ 60}' : '');
-    _monthlyHours = TextEditingController(text: _monthlyMin > 0 ? '${_monthlyMin ~/ 60}' : '');
-    _yearlyHours = TextEditingController(text: _yearlyMin > 0 ? '${_yearlyMin ~/ 60}' : '');
+    _weeklyHours = TextEditingController(
+        text: _weeklyMin > 0 ? '${_weeklyMin ~/ 60}' : '');
+    _monthlyHours = TextEditingController(
+        text: _monthlyMin > 0 ? '${_monthlyMin ~/ 60}' : '');
+    _yearlyHours = TextEditingController(
+        text: _yearlyMin > 0 ? '${_yearlyMin ~/ 60}' : '');
     _deadline = e?.goal.deadlineDate;
     _type = e?.type ?? EducationTrackerType.online_course;
     _priority = e?.priority ?? EducationPriority.medium;
@@ -69,7 +74,8 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
     final title = _title.text.trim();
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Title is required'), backgroundColor: Colors.orange),
+        const SnackBar(
+            content: Text('Title is required'), backgroundColor: Colors.orange),
       );
       return;
     }
@@ -87,7 +93,8 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
           monthlyTargetMinutes: _monthlyMin,
           yearlyTargetMinutes: _yearlyMin,
           deadlineDate: _deadline,
-          minimumDailyMinutesForStreak: widget.existing!.goal.minimumDailyMinutesForStreak,
+          minimumDailyMinutesForStreak:
+              widget.existing!.goal.minimumDailyMinutesForStreak,
         ),
         metadata: widget.existing!.metadata.copyWith(
           link: _link.text.trim().isEmpty ? null : _link.text.trim(),
@@ -137,21 +144,30 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
           children: [
             Text(
               isEdit ? 'Edit Tracker' : 'Add Tracker',
-              style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
-            Text('Type', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+            Text('Type',
+                style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
             const SizedBox(height: 4),
             DropdownButtonFormField<EducationTrackerType>(
-              value: _type,
+              initialValue: _type,
               dropdownColor: const Color(0xFF2A2A30),
               decoration: InputDecoration(
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 filled: true,
                 fillColor: Colors.white.withValues(alpha: 0.06),
               ),
               items: EducationTrackerType.values.map((e) {
-                return DropdownMenuItem(value: e, child: Text(_typeLabel(e), style: const TextStyle(color: Colors.white)));
+                return DropdownMenuItem(
+                    value: e,
+                    child: Text(_typeLabel(e),
+                        style: const TextStyle(color: Colors.white)));
               }).toList(),
               onChanged: (v) => setState(() => _type = v ?? _type),
             ),
@@ -160,10 +176,12 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
               controller: _title,
               decoration: InputDecoration(
                 labelText: 'Title',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 fillColor: Colors.white.withValues(alpha: 0.06),
                 filled: true,
-                labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                labelStyle:
+                    TextStyle(color: Colors.white.withValues(alpha: 0.7)),
               ),
               style: const TextStyle(color: Colors.white),
             ),
@@ -175,14 +193,17 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                     controller: _weeklyHours,
                     decoration: InputDecoration(
                       labelText: 'Weekly (hours)',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)),
                       fillColor: Colors.white.withValues(alpha: 0.06),
                       filled: true,
-                      labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                      labelStyle:
+                          TextStyle(color: Colors.white.withValues(alpha: 0.7)),
                     ),
                     style: const TextStyle(color: Colors.white),
                     keyboardType: TextInputType.number,
-                    onChanged: (v) => setState(() => _weeklyMin = _parseHours(v) * 60),
+                    onChanged: (v) =>
+                        setState(() => _weeklyMin = _parseHours(v) * 60),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -191,14 +212,17 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                     controller: _monthlyHours,
                     decoration: InputDecoration(
                       labelText: 'Monthly (hours)',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)),
                       fillColor: Colors.white.withValues(alpha: 0.06),
                       filled: true,
-                      labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                      labelStyle:
+                          TextStyle(color: Colors.white.withValues(alpha: 0.7)),
                     ),
                     style: const TextStyle(color: Colors.white),
                     keyboardType: TextInputType.number,
-                    onChanged: (v) => setState(() => _monthlyMin = _parseHours(v) * 60),
+                    onChanged: (v) =>
+                        setState(() => _monthlyMin = _parseHours(v) * 60),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -207,14 +231,17 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                     controller: _yearlyHours,
                     decoration: InputDecoration(
                       labelText: 'Yearly (hours)',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)),
                       fillColor: Colors.white.withValues(alpha: 0.06),
                       filled: true,
-                      labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                      labelStyle:
+                          TextStyle(color: Colors.white.withValues(alpha: 0.7)),
                     ),
                     style: const TextStyle(color: Colors.white),
                     keyboardType: TextInputType.number,
-                    onChanged: (v) => setState(() => _yearlyMin = _parseHours(v) * 60),
+                    onChanged: (v) =>
+                        setState(() => _yearlyMin = _parseHours(v) * 60),
                   ),
                 ),
               ],
@@ -222,9 +249,14 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
             const SizedBox(height: 12),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text('Deadline (optional)', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+              title: Text('Deadline (optional)',
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 12)),
               subtitle: Text(
-                _deadline != null ? '${_deadline!.day}/${_deadline!.month}/${_deadline!.year}' : 'None',
+                _deadline != null
+                    ? '${_deadline!.day}/${_deadline!.month}/${_deadline!.year}'
+                    : 'None',
                 style: const TextStyle(color: Colors.white),
               ),
               trailing: Row(
@@ -233,29 +265,37 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                   if (_deadline != null)
                     TextButton(
                       onPressed: () => setState(() => _deadline = null),
-                      child: const Text('Clear', style: TextStyle(color: Colors.redAccent)),
+                      child: const Text('Clear',
+                          style: TextStyle(color: Colors.redAccent)),
                     ),
                   TextButton(
                     onPressed: () async {
                       final d = await showDatePicker(
                         context: context,
-                        initialDate: _deadline ?? DateTime.now().add(const Duration(days: 30)),
+                        initialDate: _deadline ??
+                            DateTime.now().add(const Duration(days: 30)),
                         firstDate: DateTime.now(),
-                        lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+                        lastDate:
+                            DateTime.now().add(const Duration(days: 365 * 2)),
                         builder: (c, child) => Theme(
-                          data: ThemeData.dark().copyWith(colorScheme: const ColorScheme.dark(primary: Colors.cyanAccent)),
+                          data: ThemeData.dark().copyWith(
+                              colorScheme: const ColorScheme.dark(
+                                  primary: Colors.cyanAccent)),
                           child: child!,
                         ),
                       );
                       if (d != null) setState(() => _deadline = d);
                     },
-                    child: const Text('Pick', style: TextStyle(color: Colors.cyanAccent)),
+                    child: const Text('Pick',
+                        style: TextStyle(color: Colors.cyanAccent)),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 8),
-            Text('Priority', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+            Text('Priority',
+                style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
             Row(
               children: EducationPriority.values.map((p) {
                 final selected = _priority == p;
@@ -276,10 +316,12 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
               controller: _link,
               decoration: InputDecoration(
                 labelText: 'Link (optional)',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 fillColor: Colors.white.withValues(alpha: 0.06),
                 filled: true,
-                labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                labelStyle:
+                    TextStyle(color: Colors.white.withValues(alpha: 0.7)),
               ),
               style: const TextStyle(color: Colors.white),
               keyboardType: TextInputType.url,
@@ -290,10 +332,12 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
               maxLines: 2,
               decoration: InputDecoration(
                 labelText: 'Notes (optional)',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 fillColor: Colors.white.withValues(alpha: 0.06),
                 filled: true,
-                labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                labelStyle:
+                    TextStyle(color: Colors.white.withValues(alpha: 0.7)),
               ),
               style: const TextStyle(color: Colors.white),
             ),
@@ -306,7 +350,8 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                   backgroundColor: Colors.indigoAccent,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
                 child: Text(isEdit ? 'Save' : 'Add Tracker'),
               ),
@@ -319,11 +364,16 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
 
   String _typeLabel(EducationTrackerType e) {
     switch (e) {
-      case EducationTrackerType.university_course: return 'University course';
-      case EducationTrackerType.online_course: return 'Online course';
-      case EducationTrackerType.exam_prep: return 'Exam prep';
-      case EducationTrackerType.reading: return 'Reading';
-      case EducationTrackerType.project_learning: return 'Project learning';
+      case EducationTrackerType.university_course:
+        return 'University course';
+      case EducationTrackerType.online_course:
+        return 'Online course';
+      case EducationTrackerType.exam_prep:
+        return 'Exam prep';
+      case EducationTrackerType.reading:
+        return 'Reading';
+      case EducationTrackerType.project_learning:
+        return 'Project learning';
     }
   }
 }

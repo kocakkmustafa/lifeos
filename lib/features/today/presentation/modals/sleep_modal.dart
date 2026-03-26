@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/aggregators/daily_aggregator.dart';
-import '../widgets/glass_bottom_sheet.dart';
+import 'package:lifeos/features/today/domain/aggregators/daily_aggregator.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_bottom_sheet.dart';
 
 class SleepModal extends ConsumerWidget {
   const SleepModal({super.key});
@@ -13,7 +13,8 @@ class SleepModal extends ConsumerWidget {
     return GlassBottomSheet(
       child: summaryAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Text("Error: $err", style: const TextStyle(color: Colors.red)),
+        error: (err, _) =>
+            Text("Error: $err", style: const TextStyle(color: Colors.red)),
         data: (summary) {
           final health = summary.health;
           return Column(
@@ -21,28 +22,49 @@ class SleepModal extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
-              const Text("Sleep Analysis", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+              const Text("Sleep Analysis",
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               Text(
-                health.sleepTargetMet ? "Target Met (${health.sleepDuration.effective(0.0)}h)" : "Below Target (${health.sleepDuration.effective(0.0)}h)",
-                style: TextStyle(color: health.sleepTargetMet ? Colors.blueAccent : Colors.orangeAccent, fontSize: 13),
+                health.sleepTargetMet
+                    ? "Target Met (${health.sleepDuration.effective(0.0)}h)"
+                    : "Below Target (${health.sleepDuration.effective(0.0)}h)",
+                style: TextStyle(
+                    color: health.sleepTargetMet
+                        ? Colors.blueAccent
+                        : Colors.orangeAccent,
+                    fontSize: 13),
               ),
               const SizedBox(height: 24),
 
               // Duration Input
-              const Text("Duration (Hours)", style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold)),
+              const Text("Duration (Hours)",
+                  style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold)),
               Row(
                 children: [
-                  Text("${health.sleepDuration.effective(0.0)}", style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                  Text("${health.sleepDuration.effective(0.0)}",
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold)),
                   Expanded(
                     child: Slider(
-                      value: health.sleepDuration.effective(0.0).clamp(0.0, 12.0),
+                      value:
+                          health.sleepDuration.effective(0.0).clamp(0.0, 12.0),
                       min: 0,
                       max: 12,
                       divisions: 24, // 30 min increments
                       activeColor: Colors.blueAccent,
                       onChanged: (val) {
-                        ref.read(dailySummaryProvider.notifier).updateSleep(val, health.sleepQualityScore);
+                        ref
+                            .read(dailySummaryProvider.notifier)
+                            .updateSleep(val, health.sleepQualityScore);
                       },
                     ),
                   ),
@@ -51,10 +73,18 @@ class SleepModal extends ConsumerWidget {
               const SizedBox(height: 16),
 
               // Quality Input
-              const Text("Quality Score", style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold)),
+              const Text("Quality Score",
+                  style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold)),
               Row(
                 children: [
-                  Text("${health.sleepQualityScore}", style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                  Text("${health.sleepQualityScore}",
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold)),
                   Expanded(
                     child: Slider(
                       value: health.sleepQualityScore.toDouble(),
@@ -62,7 +92,8 @@ class SleepModal extends ConsumerWidget {
                       max: 100,
                       activeColor: Colors.purpleAccent,
                       onChanged: (val) {
-                        ref.read(dailySummaryProvider.notifier).updateSleep(health.sleepDuration.effective(0.0), val.toInt());
+                        ref.read(dailySummaryProvider.notifier).updateSleep(
+                            health.sleepDuration.effective(0.0), val.toInt());
                       },
                     ),
                   ),
@@ -71,7 +102,11 @@ class SleepModal extends ConsumerWidget {
               const SizedBox(height: 24),
 
               // Sleep Stages (Mock Visualization)
-              const Text("Sleep Stages", style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold)),
+              const Text("Sleep Stages",
+                  style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               Container(
                 height: 20,
@@ -81,9 +116,21 @@ class SleepModal extends ConsumerWidget {
                 ),
                 child: Row(
                   children: [
-                    Expanded(flex: 20, child: Container(color: Colors.indigoAccent.withValues(alpha: 0.5))), // Deep
-                    Expanded(flex: 25, child: Container(color: Colors.purpleAccent.withValues(alpha: 0.5))), // REM
-                    Expanded(flex: 55, child: Container(color: Colors.blueAccent.withValues(alpha: 0.2))),   // Light
+                    Expanded(
+                        flex: 20,
+                        child: Container(
+                            color: Colors.indigoAccent
+                                .withValues(alpha: 0.5))), // Deep
+                    Expanded(
+                        flex: 25,
+                        child: Container(
+                            color: Colors.purpleAccent
+                                .withValues(alpha: 0.5))), // REM
+                    Expanded(
+                        flex: 55,
+                        child: Container(
+                            color: Colors.blueAccent
+                                .withValues(alpha: 0.2))), // Light
                   ],
                 ),
               ),
@@ -91,12 +138,17 @@ class SleepModal extends ConsumerWidget {
               const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("Deep (20%)", style: TextStyle(color: Colors.indigoAccent, fontSize: 11)),
-                  Text("REM (25%)", style: TextStyle(color: Colors.purpleAccent, fontSize: 11)),
-                  Text("Light (55%)", style: TextStyle(color: Colors.blueAccent, fontSize: 11)),
+                  Text("Deep (20%)",
+                      style:
+                          TextStyle(color: Colors.indigoAccent, fontSize: 11)),
+                  Text("REM (25%)",
+                      style:
+                          TextStyle(color: Colors.purpleAccent, fontSize: 11)),
+                  Text("Light (55%)",
+                      style: TextStyle(color: Colors.blueAccent, fontSize: 11)),
                 ],
               ),
-              
+
               const SizedBox(height: 24),
               // AI Insight
               Container(
@@ -104,16 +156,21 @@ class SleepModal extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: Colors.blueAccent.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.3)),
+                  border: Border.all(
+                      color: Colors.blueAccent.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.auto_awesome, color: Colors.blueAccent, size: 20),
+                    const Icon(Icons.auto_awesome,
+                        color: Colors.blueAccent, size: 20),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        health.sleepDuration.effective(0.0) < 7 ? "Increase deep sleep by avoiding screens 60min before bed." : "Optimal sleep duration achieved. Maintain consistency.",
-                        style: const TextStyle(color: Colors.blueAccent, fontSize: 12),
+                        health.sleepDuration.effective(0.0) < 7
+                            ? "Increase deep sleep by avoiding screens 60min before bed."
+                            : "Optimal sleep duration achieved. Maintain consistency.",
+                        style: const TextStyle(
+                            color: Colors.blueAccent, fontSize: 12),
                       ),
                     ),
                   ],
@@ -128,10 +185,12 @@ class SleepModal extends ConsumerWidget {
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.black,
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () => Navigator.pop(context),
-                  child: const Text("Done", style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text("Done",
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
               const SizedBox(height: 20),

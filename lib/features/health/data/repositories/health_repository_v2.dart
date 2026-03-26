@@ -1,6 +1,6 @@
 import 'dart:math';
-import '../models/health_timeseries_models.dart';
-import '../../../../core/storage/hive_service.dart' as hive;
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
+import 'package:lifeos/core/storage/hive_service.dart' as hive;
 
 /// Extended health repository with CRUD + range queries for all new data types.
 /// Offline-first: Hive primary, Supabase sync later.
@@ -30,19 +30,23 @@ abstract class HealthRepositoryV2 {
   Future<void> deleteMedication(String id);
 
   Future<RoutineCompletionRecord?> getRoutineCompletion(DateTime date);
-  Future<List<RoutineCompletionRecord>> getRoutineRange(DateTime from, DateTime to);
+  Future<List<RoutineCompletionRecord>> getRoutineRange(
+      DateTime from, DateTime to);
   Future<void> saveRoutineCompletion(RoutineCompletionRecord record);
 
-  Future<List<BodyMeasurementRecord>> getBodyMeasurements(DateTime from, DateTime to);
+  Future<List<BodyMeasurementRecord>> getBodyMeasurements(
+      DateTime from, DateTime to);
   Future<void> saveBodyMeasurement(BodyMeasurementRecord record);
 
   Future<List<MoodRecord>> getMoodRecords(DateTime from, DateTime to);
   Future<void> saveMoodRecord(MoodRecord record);
 
-  Future<List<BiometricReading>> getBiometrics(String metricKey, DateTime from, DateTime to);
+  Future<List<BiometricReading>> getBiometrics(
+      String metricKey, DateTime from, DateTime to);
   Future<void> saveBiometric(BiometricReading reading);
 
-  Future<List<DailyHealthSnapshot>> getHealthSnapshots(DateTime from, DateTime to);
+  Future<List<DailyHealthSnapshot>> getHealthSnapshots(
+      DateTime from, DateTime to);
   Future<void> saveHealthSnapshot(DailyHealthSnapshot snapshot);
 }
 
@@ -58,11 +62,15 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
   @override
   Future<List<WorkoutRecord>> getWorkouts(DateTime from, DateTime to) async {
     try {
-      final cached = hive.HiveService.healthV2CacheBox.get(_rangeKey('workouts'));
+      final cached =
+          hive.HiveService.healthV2CacheBox.get(_rangeKey('workouts'));
       if (cached != null) {
         final list = (cached['list'] as List)
-            .map((e) => WorkoutRecord.fromJson(Map<String, dynamic>.from(e as Map)))
-            .where((w) => !w.date.isBefore(from) && w.date.isBefore(to.add(const Duration(days: 1))))
+            .map((e) =>
+                WorkoutRecord.fromJson(Map<String, dynamic>.from(e as Map)))
+            .where((w) =>
+                !w.date.isBefore(from) &&
+                w.date.isBefore(to.add(const Duration(days: 1))))
             .toList();
         return list;
       }
@@ -100,13 +108,17 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
   // ─── Cardio ────────────────────────────────────────────────────────────────
 
   @override
-  Future<List<CardioRecord>> getCardioSessions(DateTime from, DateTime to) async {
+  Future<List<CardioRecord>> getCardioSessions(
+      DateTime from, DateTime to) async {
     try {
       final cached = hive.HiveService.healthV2CacheBox.get(_rangeKey('cardio'));
       if (cached != null) {
         return (cached['list'] as List)
-            .map((e) => CardioRecord.fromJson(Map<String, dynamic>.from(e as Map)))
-            .where((c) => !c.date.isBefore(from) && c.date.isBefore(to.add(const Duration(days: 1))))
+            .map((e) =>
+                CardioRecord.fromJson(Map<String, dynamic>.from(e as Map)))
+            .where((c) =>
+                !c.date.isBefore(from) &&
+                c.date.isBefore(to.add(const Duration(days: 1))))
             .toList();
       }
     } catch (_) {}
@@ -115,7 +127,8 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
 
   @override
   Future<void> saveCardioSession(CardioRecord record) async {
-    final existing = await getCardioSessions(DateTime(2020), DateTime.now().add(const Duration(days: 1)));
+    final existing = await getCardioSessions(
+        DateTime(2020), DateTime.now().add(const Duration(days: 1)));
     existing.removeWhere((c) => c.id == record.id);
     existing.add(record);
     await hive.HiveService.healthV2CacheBox.put(
@@ -132,13 +145,18 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
   }
 
   @override
-  Future<List<NutritionRecord>> getNutritionRange(DateTime from, DateTime to) async {
+  Future<List<NutritionRecord>> getNutritionRange(
+      DateTime from, DateTime to) async {
     try {
-      final cached = hive.HiveService.healthV2CacheBox.get(_rangeKey('nutrition'));
+      final cached =
+          hive.HiveService.healthV2CacheBox.get(_rangeKey('nutrition'));
       if (cached != null) {
         return (cached['list'] as List)
-            .map((e) => NutritionRecord.fromJson(Map<String, dynamic>.from(e as Map)))
-            .where((n) => !n.date.isBefore(from) && n.date.isBefore(to.add(const Duration(days: 1))))
+            .map((e) =>
+                NutritionRecord.fromJson(Map<String, dynamic>.from(e as Map)))
+            .where((n) =>
+                !n.date.isBefore(from) &&
+                n.date.isBefore(to.add(const Duration(days: 1))))
             .toList();
       }
     } catch (_) {}
@@ -147,7 +165,8 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
 
   @override
   Future<void> saveNutritionRecord(NutritionRecord record) async {
-    final existing = await getNutritionRange(DateTime(2020), DateTime.now().add(const Duration(days: 1)));
+    final existing = await getNutritionRange(
+        DateTime(2020), DateTime.now().add(const Duration(days: 1)));
     existing.removeWhere((n) => n.id == record.id);
     existing.add(record);
     await hive.HiveService.healthV2CacheBox.put(
@@ -158,7 +177,8 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
 
   @override
   Future<void> deleteNutritionRecord(String id) async {
-    final existing = await getNutritionRange(DateTime(2020), DateTime.now().add(const Duration(days: 1)));
+    final existing = await getNutritionRange(
+        DateTime(2020), DateTime.now().add(const Duration(days: 1)));
     existing.removeWhere((n) => n.id == id);
     await hive.HiveService.healthV2CacheBox.put(
       _rangeKey('nutrition'),
@@ -171,10 +191,12 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
   @override
   Future<List<BloodTestRecord>> getBloodTests() async {
     try {
-      final cached = hive.HiveService.healthV2CacheBox.get(_rangeKey('bloodTests'));
+      final cached =
+          hive.HiveService.healthV2CacheBox.get(_rangeKey('bloodTests'));
       if (cached != null) {
         return (cached['list'] as List)
-            .map((e) => BloodTestRecord.fromJson(Map<String, dynamic>.from(e as Map)))
+            .map((e) =>
+                BloodTestRecord.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
       }
     } catch (_) {}
@@ -207,10 +229,12 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
   @override
   Future<List<MedicalDocument>> getMedicalDocuments() async {
     try {
-      final cached = hive.HiveService.healthV2CacheBox.get(_rangeKey('medDocs'));
+      final cached =
+          hive.HiveService.healthV2CacheBox.get(_rangeKey('medDocs'));
       if (cached != null) {
         return (cached['list'] as List)
-            .map((e) => MedicalDocument.fromJson(Map<String, dynamic>.from(e as Map)))
+            .map((e) =>
+                MedicalDocument.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
       }
     } catch (_) {}
@@ -243,10 +267,12 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
   @override
   Future<List<MedicationRecord>> getMedications() async {
     try {
-      final cached = hive.HiveService.healthV2CacheBox.get(_rangeKey('medications'));
+      final cached =
+          hive.HiveService.healthV2CacheBox.get(_rangeKey('medications'));
       if (cached != null) {
         return (cached['list'] as List)
-            .map((e) => MedicationRecord.fromJson(Map<String, dynamic>.from(e as Map)))
+            .map((e) =>
+                MedicationRecord.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
       }
     } catch (_) {}
@@ -282,14 +308,16 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
     try {
       final cached = hive.HiveService.healthV2CacheBox.get(key);
       if (cached != null) {
-        return RoutineCompletionRecord.fromJson(Map<String, dynamic>.from(cached));
+        return RoutineCompletionRecord.fromJson(
+            Map<String, dynamic>.from(cached));
       }
     } catch (_) {}
     return _mockRoutine(date);
   }
 
   @override
-  Future<List<RoutineCompletionRecord>> getRoutineRange(DateTime from, DateTime to) async {
+  Future<List<RoutineCompletionRecord>> getRoutineRange(
+      DateTime from, DateTime to) async {
     final records = <RoutineCompletionRecord>[];
     var current = from;
     while (!current.isAfter(to)) {
@@ -309,13 +337,18 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
   // ─── Body Measurements ─────────────────────────────────────────────────────
 
   @override
-  Future<List<BodyMeasurementRecord>> getBodyMeasurements(DateTime from, DateTime to) async {
+  Future<List<BodyMeasurementRecord>> getBodyMeasurements(
+      DateTime from, DateTime to) async {
     try {
-      final cached = hive.HiveService.healthV2CacheBox.get(_rangeKey('bodyMeasure'));
+      final cached =
+          hive.HiveService.healthV2CacheBox.get(_rangeKey('bodyMeasure'));
       if (cached != null) {
         return (cached['list'] as List)
-            .map((e) => BodyMeasurementRecord.fromJson(Map<String, dynamic>.from(e as Map)))
-            .where((b) => !b.date.isBefore(from) && b.date.isBefore(to.add(const Duration(days: 1))))
+            .map((e) => BodyMeasurementRecord.fromJson(
+                Map<String, dynamic>.from(e as Map)))
+            .where((b) =>
+                !b.date.isBefore(from) &&
+                b.date.isBefore(to.add(const Duration(days: 1))))
             .toList();
       }
     } catch (_) {}
@@ -324,7 +357,8 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
 
   @override
   Future<void> saveBodyMeasurement(BodyMeasurementRecord record) async {
-    final existing = await getBodyMeasurements(DateTime(2020), DateTime.now().add(const Duration(days: 1)));
+    final existing = await getBodyMeasurements(
+        DateTime(2020), DateTime.now().add(const Duration(days: 1)));
     existing.removeWhere((b) => b.id == record.id);
     existing.add(record);
     await hive.HiveService.healthV2CacheBox.put(
@@ -341,8 +375,11 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
       final cached = hive.HiveService.healthV2CacheBox.get(_rangeKey('mood'));
       if (cached != null) {
         return (cached['list'] as List)
-            .map((e) => MoodRecord.fromJson(Map<String, dynamic>.from(e as Map)))
-            .where((m) => !m.date.isBefore(from) && m.date.isBefore(to.add(const Duration(days: 1))))
+            .map(
+                (e) => MoodRecord.fromJson(Map<String, dynamic>.from(e as Map)))
+            .where((m) =>
+                !m.date.isBefore(from) &&
+                m.date.isBefore(to.add(const Duration(days: 1))))
             .toList();
       }
     } catch (_) {}
@@ -351,7 +388,8 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
 
   @override
   Future<void> saveMoodRecord(MoodRecord record) async {
-    final existing = await getMoodRecords(DateTime(2020), DateTime.now().add(const Duration(days: 1)));
+    final existing = await getMoodRecords(
+        DateTime(2020), DateTime.now().add(const Duration(days: 1)));
     existing.removeWhere((m) => m.id == record.id);
     existing.add(record);
     await hive.HiveService.healthV2CacheBox.put(
@@ -363,14 +401,18 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
   // ─── Biometrics ────────────────────────────────────────────────────────────
 
   @override
-  Future<List<BiometricReading>> getBiometrics(String metricKey, DateTime from, DateTime to) async {
+  Future<List<BiometricReading>> getBiometrics(
+      String metricKey, DateTime from, DateTime to) async {
     final storageKey = '${_rangeKey('bio')}_$metricKey';
     try {
       final cached = hive.HiveService.healthV2CacheBox.get(storageKey);
       if (cached != null) {
         return (cached['list'] as List)
-            .map((e) => BiometricReading.fromJson(Map<String, dynamic>.from(e as Map)))
-            .where((b) => !b.timestamp.isBefore(from) && b.timestamp.isBefore(to.add(const Duration(days: 1))))
+            .map((e) =>
+                BiometricReading.fromJson(Map<String, dynamic>.from(e as Map)))
+            .where((b) =>
+                !b.timestamp.isBefore(from) &&
+                b.timestamp.isBefore(to.add(const Duration(days: 1))))
             .toList();
       }
     } catch (_) {}
@@ -380,7 +422,8 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
   @override
   Future<void> saveBiometric(BiometricReading reading) async {
     final storageKey = '${_rangeKey('bio')}_${reading.metricKey}';
-    final existing = await getBiometrics(reading.metricKey, DateTime(2020), DateTime.now().add(const Duration(days: 1)));
+    final existing = await getBiometrics(reading.metricKey, DateTime(2020),
+        DateTime.now().add(const Duration(days: 1)));
     existing.removeWhere((b) => b.id == reading.id);
     existing.add(reading);
     await hive.HiveService.healthV2CacheBox.put(
@@ -392,13 +435,18 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
   // ─── Health Snapshots ──────────────────────────────────────────────────────
 
   @override
-  Future<List<DailyHealthSnapshot>> getHealthSnapshots(DateTime from, DateTime to) async {
+  Future<List<DailyHealthSnapshot>> getHealthSnapshots(
+      DateTime from, DateTime to) async {
     try {
-      final cached = hive.HiveService.healthV2CacheBox.get(_rangeKey('snapshots'));
+      final cached =
+          hive.HiveService.healthV2CacheBox.get(_rangeKey('snapshots'));
       if (cached != null) {
         return (cached['list'] as List)
-            .map((e) => DailyHealthSnapshot.fromJson(Map<String, dynamic>.from(e as Map)))
-            .where((s) => !s.date.isBefore(from) && s.date.isBefore(to.add(const Duration(days: 1))))
+            .map((e) => DailyHealthSnapshot.fromJson(
+                Map<String, dynamic>.from(e as Map)))
+            .where((s) =>
+                !s.date.isBefore(from) &&
+                s.date.isBefore(to.add(const Duration(days: 1))))
             .toList();
       }
     } catch (_) {}
@@ -407,7 +455,8 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
 
   @override
   Future<void> saveHealthSnapshot(DailyHealthSnapshot snapshot) async {
-    final existing = await getHealthSnapshots(DateTime(2020), DateTime.now().add(const Duration(days: 1)));
+    final existing = await getHealthSnapshots(
+        DateTime(2020), DateTime.now().add(const Duration(days: 1)));
     existing.removeWhere((s) =>
         s.date.year == snapshot.date.year &&
         s.date.month == snapshot.date.month &&
@@ -434,10 +483,30 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
           sessionName: ['Push Day', 'Pull Day', 'Leg Day'][day.weekday % 3],
           durationMinutes: 55 + rng.nextInt(20),
           sets: [
-            ExerciseSet(exerciseName: 'Bench Press', pattern: MovementPattern.push, setNumber: 1, reps: 8, weight: 80 + rng.nextDouble() * 10),
-            ExerciseSet(exerciseName: 'Bench Press', pattern: MovementPattern.push, setNumber: 2, reps: 8, weight: 80 + rng.nextDouble() * 10),
-            ExerciseSet(exerciseName: 'Squat', pattern: MovementPattern.squat, setNumber: 1, reps: 6, weight: 100 + rng.nextDouble() * 15),
-            ExerciseSet(exerciseName: 'Rows', pattern: MovementPattern.pull, setNumber: 1, reps: 10, weight: 60 + rng.nextDouble() * 10),
+            ExerciseSet(
+                exerciseName: 'Bench Press',
+                pattern: MovementPattern.push,
+                setNumber: 1,
+                reps: 8,
+                weight: 80 + rng.nextDouble() * 10),
+            ExerciseSet(
+                exerciseName: 'Bench Press',
+                pattern: MovementPattern.push,
+                setNumber: 2,
+                reps: 8,
+                weight: 80 + rng.nextDouble() * 10),
+            ExerciseSet(
+                exerciseName: 'Squat',
+                pattern: MovementPattern.squat,
+                setNumber: 1,
+                reps: 6,
+                weight: 100 + rng.nextDouble() * 15),
+            ExerciseSet(
+                exerciseName: 'Rows',
+                pattern: MovementPattern.pull,
+                setNumber: 1,
+                reps: 10,
+                weight: 60 + rng.nextDouble() * 10),
           ],
           avgHeartRate: 125 + rng.nextInt(15),
           caloriesBurned: 350 + rng.nextInt(150),
@@ -521,9 +590,20 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
         category: BloodTestCategory.metabolic,
         labName: 'LabCorp',
         markers: [
-          const BloodTestMarker(name: 'HbA1c', value: 5.2, unit: '%', refLow: 4.0, refHigh: 5.6),
-          const BloodTestMarker(name: 'Fasting Glucose', value: 88, unit: 'mg/dL', refLow: 70, refHigh: 100),
-          const BloodTestMarker(name: 'Insulin', value: 6.5, unit: 'uIU/mL', refLow: 2.6, refHigh: 24.9),
+          const BloodTestMarker(
+              name: 'HbA1c', value: 5.2, unit: '%', refLow: 4.0, refHigh: 5.6),
+          const BloodTestMarker(
+              name: 'Fasting Glucose',
+              value: 88,
+              unit: 'mg/dL',
+              refLow: 70,
+              refHigh: 100),
+          const BloodTestMarker(
+              name: 'Insulin',
+              value: 6.5,
+              unit: 'uIU/mL',
+              refLow: 2.6,
+              refHigh: 24.9),
         ],
       ),
       BloodTestRecord(
@@ -531,10 +611,22 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
         category: BloodTestCategory.lipid,
         labName: 'LabCorp',
         markers: [
-          const BloodTestMarker(name: 'Total Cholesterol', value: 195, unit: 'mg/dL', refLow: 125, refHigh: 200),
-          const BloodTestMarker(name: 'HDL', value: 58, unit: 'mg/dL', refLow: 40, refHigh: 100),
-          const BloodTestMarker(name: 'LDL', value: 115, unit: 'mg/dL', refLow: 0, refHigh: 130),
-          const BloodTestMarker(name: 'Triglycerides', value: 110, unit: 'mg/dL', refLow: 0, refHigh: 150),
+          const BloodTestMarker(
+              name: 'Total Cholesterol',
+              value: 195,
+              unit: 'mg/dL',
+              refLow: 125,
+              refHigh: 200),
+          const BloodTestMarker(
+              name: 'HDL', value: 58, unit: 'mg/dL', refLow: 40, refHigh: 100),
+          const BloodTestMarker(
+              name: 'LDL', value: 115, unit: 'mg/dL', refLow: 0, refHigh: 130),
+          const BloodTestMarker(
+              name: 'Triglycerides',
+              value: 110,
+              unit: 'mg/dL',
+              refLow: 0,
+              refHigh: 150),
         ],
       ),
       BloodTestRecord(
@@ -542,10 +634,26 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
         category: BloodTestCategory.vitamin,
         labName: 'LabCorp',
         markers: [
-          const BloodTestMarker(name: 'Vitamin D', value: 42, unit: 'ng/mL', refLow: 30, refHigh: 100),
-          const BloodTestMarker(name: 'Vitamin B12', value: 520, unit: 'pg/mL', refLow: 200, refHigh: 900),
-          const BloodTestMarker(name: 'Iron', value: 95, unit: 'ug/dL', refLow: 60, refHigh: 170),
-          const BloodTestMarker(name: 'Ferritin', value: 85, unit: 'ng/mL', refLow: 20, refHigh: 200),
+          const BloodTestMarker(
+              name: 'Vitamin D',
+              value: 42,
+              unit: 'ng/mL',
+              refLow: 30,
+              refHigh: 100),
+          const BloodTestMarker(
+              name: 'Vitamin B12',
+              value: 520,
+              unit: 'pg/mL',
+              refLow: 200,
+              refHigh: 900),
+          const BloodTestMarker(
+              name: 'Iron', value: 95, unit: 'ug/dL', refLow: 60, refHigh: 170),
+          const BloodTestMarker(
+              name: 'Ferritin',
+              value: 85,
+              unit: 'ng/mL',
+              refLow: 20,
+              refHigh: 200),
         ],
       ),
     ];
@@ -596,24 +704,136 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
     return RoutineCompletionRecord(
       date: date,
       dailyItems: [
-        RoutineItem(id: 'supplements', name: 'Supplements', icon: '💊', frequency: RoutineFrequency.daily, isCompleted: rng.nextBool(), currentStreak: 12, bestStreak: 30),
-        RoutineItem(id: 'mobility', name: 'Mobility', icon: '🧘', frequency: RoutineFrequency.daily, isCompleted: rng.nextBool(), currentStreak: 5, bestStreak: 14),
-        RoutineItem(id: 'stretching', name: 'Stretching', icon: '🤸', frequency: RoutineFrequency.daily, isCompleted: rng.nextBool(), currentStreak: 8, bestStreak: 21),
-        RoutineItem(id: 'hydration', name: 'Hydration Goal', icon: '💧', frequency: RoutineFrequency.daily, isCompleted: rng.nextBool(), currentStreak: 15, bestStreak: 45),
-        RoutineItem(id: 'steps', name: '10K Steps', icon: '🚶', frequency: RoutineFrequency.daily, isCompleted: rng.nextBool(), currentStreak: 3, bestStreak: 20),
-        RoutineItem(id: 'sunlight', name: 'Sunlight', icon: '☀️', frequency: RoutineFrequency.daily, isCompleted: rng.nextBool(), currentStreak: 7, bestStreak: 18),
-        RoutineItem(id: 'meditation', name: 'Meditation', icon: '🧠', frequency: RoutineFrequency.daily, isCompleted: rng.nextBool(), currentStreak: 2, bestStreak: 10),
-        RoutineItem(id: 'breathwork', name: 'Breathwork', icon: '🌬️', frequency: RoutineFrequency.daily, isCompleted: rng.nextBool(), currentStreak: 4, bestStreak: 12),
-        RoutineItem(id: 'cold_exposure', name: 'Cold Exposure', icon: '🧊', frequency: RoutineFrequency.daily, isCompleted: rng.nextInt(3) == 0, currentStreak: 1, bestStreak: 7),
+        RoutineItem(
+            id: 'supplements',
+            name: 'Supplements',
+            icon: '💊',
+            frequency: RoutineFrequency.daily,
+            isCompleted: rng.nextBool(),
+            currentStreak: 12,
+            bestStreak: 30),
+        RoutineItem(
+            id: 'mobility',
+            name: 'Mobility',
+            icon: '🧘',
+            frequency: RoutineFrequency.daily,
+            isCompleted: rng.nextBool(),
+            currentStreak: 5,
+            bestStreak: 14),
+        RoutineItem(
+            id: 'stretching',
+            name: 'Stretching',
+            icon: '🤸',
+            frequency: RoutineFrequency.daily,
+            isCompleted: rng.nextBool(),
+            currentStreak: 8,
+            bestStreak: 21),
+        RoutineItem(
+            id: 'hydration',
+            name: 'Hydration Goal',
+            icon: '💧',
+            frequency: RoutineFrequency.daily,
+            isCompleted: rng.nextBool(),
+            currentStreak: 15,
+            bestStreak: 45),
+        RoutineItem(
+            id: 'steps',
+            name: '10K Steps',
+            icon: '🚶',
+            frequency: RoutineFrequency.daily,
+            isCompleted: rng.nextBool(),
+            currentStreak: 3,
+            bestStreak: 20),
+        RoutineItem(
+            id: 'sunlight',
+            name: 'Sunlight',
+            icon: '☀️',
+            frequency: RoutineFrequency.daily,
+            isCompleted: rng.nextBool(),
+            currentStreak: 7,
+            bestStreak: 18),
+        RoutineItem(
+            id: 'meditation',
+            name: 'Meditation',
+            icon: '🧠',
+            frequency: RoutineFrequency.daily,
+            isCompleted: rng.nextBool(),
+            currentStreak: 2,
+            bestStreak: 10),
+        RoutineItem(
+            id: 'breathwork',
+            name: 'Breathwork',
+            icon: '🌬️',
+            frequency: RoutineFrequency.daily,
+            isCompleted: rng.nextBool(),
+            currentStreak: 4,
+            bestStreak: 12),
+        RoutineItem(
+            id: 'cold_exposure',
+            name: 'Cold Exposure',
+            icon: '🧊',
+            frequency: RoutineFrequency.daily,
+            isCompleted: rng.nextInt(3) == 0,
+            currentStreak: 1,
+            bestStreak: 7),
       ],
       weeklyItems: [
-        RoutineItem(id: 'strength', name: 'Strength (3x)', icon: '🏋️', frequency: RoutineFrequency.weekly, isCompleted: date.weekday >= 5, currentStreak: 8, bestStreak: 20),
-        RoutineItem(id: 'zone2', name: 'Zone 2 Cardio (2x)', icon: '🏃', frequency: RoutineFrequency.weekly, isCompleted: date.weekday >= 4, currentStreak: 6, bestStreak: 15),
-        RoutineItem(id: 'deload', name: 'Deload Check', icon: '📉', frequency: RoutineFrequency.weekly, isCompleted: date.weekday == 7, currentStreak: 4, bestStreak: 10),
-        RoutineItem(id: 'grocery', name: 'Grocery Prep', icon: '🛒', frequency: RoutineFrequency.weekly, isCompleted: date.weekday >= 6, currentStreak: 10, bestStreak: 25),
-        RoutineItem(id: 'body_measure', name: 'Body Measurement', icon: '📏', frequency: RoutineFrequency.weekly, isCompleted: date.weekday == 1, currentStreak: 3, bestStreak: 8),
-        RoutineItem(id: 'bp_check', name: 'Blood Pressure', icon: '❤️', frequency: RoutineFrequency.weekly, isCompleted: date.weekday == 1, currentStreak: 5, bestStreak: 12),
-        RoutineItem(id: 'recovery_day', name: 'Recovery Day', icon: '😴', frequency: RoutineFrequency.weekly, isCompleted: date.weekday == 7, currentStreak: 8, bestStreak: 20),
+        RoutineItem(
+            id: 'strength',
+            name: 'Strength (3x)',
+            icon: '🏋️',
+            frequency: RoutineFrequency.weekly,
+            isCompleted: date.weekday >= 5,
+            currentStreak: 8,
+            bestStreak: 20),
+        RoutineItem(
+            id: 'zone2',
+            name: 'Zone 2 Cardio (2x)',
+            icon: '🏃',
+            frequency: RoutineFrequency.weekly,
+            isCompleted: date.weekday >= 4,
+            currentStreak: 6,
+            bestStreak: 15),
+        RoutineItem(
+            id: 'deload',
+            name: 'Deload Check',
+            icon: '📉',
+            frequency: RoutineFrequency.weekly,
+            isCompleted: date.weekday == 7,
+            currentStreak: 4,
+            bestStreak: 10),
+        RoutineItem(
+            id: 'grocery',
+            name: 'Grocery Prep',
+            icon: '🛒',
+            frequency: RoutineFrequency.weekly,
+            isCompleted: date.weekday >= 6,
+            currentStreak: 10,
+            bestStreak: 25),
+        RoutineItem(
+            id: 'body_measure',
+            name: 'Body Measurement',
+            icon: '📏',
+            frequency: RoutineFrequency.weekly,
+            isCompleted: date.weekday == 1,
+            currentStreak: 3,
+            bestStreak: 8),
+        RoutineItem(
+            id: 'bp_check',
+            name: 'Blood Pressure',
+            icon: '❤️',
+            frequency: RoutineFrequency.weekly,
+            isCompleted: date.weekday == 1,
+            currentStreak: 5,
+            bestStreak: 12),
+        RoutineItem(
+            id: 'recovery_day',
+            name: 'Recovery Day',
+            icon: '😴',
+            frequency: RoutineFrequency.weekly,
+            isCompleted: date.weekday == 7,
+            currentStreak: 8,
+            bestStreak: 20),
       ],
     );
   }

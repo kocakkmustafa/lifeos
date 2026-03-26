@@ -105,7 +105,8 @@ class TopHolding {
   final String name;
   final double price;
   final double plPercent;
-  const TopHolding({required this.name, required this.price, required this.plPercent});
+  const TopHolding(
+      {required this.name, required this.price, required this.plPercent});
 }
 
 class EducationTask {
@@ -113,14 +114,19 @@ class EducationTask {
   final double progress; // 0.0–1.0
   final String nextStep;
   final bool isCompleted;
-  const EducationTask({required this.title, required this.progress, required this.nextStep, required this.isCompleted});
+  const EducationTask(
+      {required this.title,
+      required this.progress,
+      required this.nextStep,
+      required this.isCompleted});
 }
 
 class ScheduleEntry {
   final String day;
   final String time;
   final String courseName;
-  const ScheduleEntry({required this.day, required this.time, required this.courseName});
+  const ScheduleEntry(
+      {required this.day, required this.time, required this.courseName});
 }
 
 class LongTermGoal {
@@ -128,7 +134,11 @@ class LongTermGoal {
   final String title;
   final double progress; // 0.0–1.0
   final String summary;
-  const LongTermGoal({required this.horizon, required this.title, required this.progress, required this.summary});
+  const LongTermGoal(
+      {required this.horizon,
+      required this.title,
+      required this.progress,
+      required this.summary});
 }
 
 // ─── STRATEGIC MODULES (Cards) ────────────────────────────────────────────────
@@ -205,8 +215,9 @@ class HealthModuleData extends StrategicModuleData {
   final int stressAdherence; // 0-7
   final int medAdherence; // 0-7
   final int totalAdherenceScore; // e.g. 28/35
-  final Map<String, List<bool>> dailyAdherence; // Key: Tracker Name, Value: [Mon, Tue, ..., Sun]
-  
+  final Map<String, List<bool>>
+      dailyAdherence; // Key: Tracker Name, Value: [Mon, Tue, ..., Sun]
+
   // Monthly Adherence (e.g. 18/30)
   final int fitnessMonthlyDays;
   final int dietMonthlyDays;

@@ -1,5 +1,5 @@
 import 'package:hive/hive.dart';
-import '../../domain/entities/growth_recommendation.dart';
+import 'package:lifeos/features/education/domain/entities/growth_recommendation.dart';
 
 part 'growth_recommendation_model.g.dart';
 
@@ -47,7 +47,8 @@ class GrowthRecommendationModel extends HiveObject {
   GrowthRecommendation toEntity() {
     return GrowthRecommendation(
       id: id,
-      type: RecommendationType.values.firstWhere((e) => e.name == type, orElse: () => RecommendationType.article),
+      type: RecommendationType.values.firstWhere((e) => e.name == type,
+          orElse: () => RecommendationType.article),
       title: title,
       description: description,
       sourceName: sourceName,
@@ -55,7 +56,9 @@ class GrowthRecommendationModel extends HiveObject {
       reasonTag: reasonTag,
       relatedSkill: relatedSkill,
       estimatedMinutes: estimatedMinutes,
-      difficulty: RecommendationDifficulty.values.firstWhere((e) => e.name == difficulty, orElse: () => RecommendationDifficulty.intermediate),
+      difficulty: RecommendationDifficulty.values.firstWhere(
+          (e) => e.name == difficulty,
+          orElse: () => RecommendationDifficulty.intermediate),
       createdAt: createdAt,
       isSaved: isSaved,
       isDone: isDone,

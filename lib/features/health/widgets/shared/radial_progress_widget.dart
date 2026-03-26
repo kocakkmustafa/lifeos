@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 
 class RadialProgressWidget extends StatelessWidget {
@@ -33,7 +32,7 @@ class RadialProgressWidget extends StatelessWidget {
               // Background Ring
               CircularProgressIndicator(
                 value: 1.0,
-                valueColor: AlwaysStoppedAnimation(color.withOpacity(0.1)),
+                valueColor: AlwaysStoppedAnimation(color.withValues(alpha: 0.1)),
                 strokeWidth: 8,
                 strokeCap: StrokeCap.round,
               ),

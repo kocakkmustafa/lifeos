@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'presentation/controllers/home_launchpad_viewmodel.dart';
-import 'presentation/widgets/animated_launchpad_card.dart';
+import 'package:lifeos/features/home/presentation/controllers/home_launchpad_viewmodel.dart';
+import 'package:lifeos/features/home/presentation/widgets/animated_launchpad_card.dart';
+import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -13,28 +14,19 @@ class HomeScreen extends ConsumerWidget {
     final state = ref.watch(homeLaunchpadProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F1115),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment.topLeft,
-            radius: 1.5,
-            colors: [
-              Color(0xFF1A1D24),
-              Color(0xFF0F1115),
-            ],
-          ),
-        ),
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
+      body: MarbleBackground(
         child: SafeArea(
           child: CustomScrollView(
             slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+              const SliverPadding(
+                padding: EdgeInsets.fromLTRB(24, 48, 24, 24),
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'LifeOS',
                         style: TextStyle(
                           fontSize: 32,
@@ -43,13 +35,13 @@ class HomeScreen extends ConsumerWidget {
                           letterSpacing: -1,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8),
                       Text(
                         'Choose a dashboard to begin.',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w400,
-                          color: Colors.white.withValues(alpha: 0.6),
+                          color: Colors.white70,
                         ),
                       ),
                     ],

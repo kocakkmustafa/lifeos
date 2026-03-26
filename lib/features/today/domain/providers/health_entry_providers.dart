@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/daily_entry.dart';
-import '../../data/models/plan_models.dart';
-import '../../data/repositories/daily_entry_repository.dart';
-import '../logic/stress_index_calculator.dart';
-import 'plan_providers.dart';
+import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/features/today/data/models/plan_models.dart';
+import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
+import 'package:lifeos/features/today/domain/logic/stress_index_calculator.dart';
+import 'package:lifeos/features/today/domain/services/today_compute_service.dart';
+import 'package:lifeos/features/today/domain/providers/plan_providers.dart';
 
 // ─── Repository singleton ─────────────────────────────────────────
 final dailyEntryRepositoryProvider = Provider<DailyEntryRepository>((ref) {
@@ -35,7 +36,8 @@ class HealthEntriesNotifier extends StateNotifier<List<DailyEntry>> {
     try {
       await _repo.ensureBoxOpen();
       state = _repo.listEntriesByDate(_date);
-      debugPrint('HealthEntriesNotifier: Box opened, ${state.length} entries loaded');
+      debugPrint(
+          'HealthEntriesNotifier: Box opened, ${state.length} entries loaded');
     } catch (e) {
       debugPrint('HealthEntriesNotifier: Failed to open box: $e');
     }
@@ -92,6 +94,14 @@ class HealthAggregates {
   final ProgramProgress stretchProgress;
   final String nextMeal;
 
+  // Macros
+  final int proteinG;
+  final int proteinTargetG;
+  final int carbsG;
+  final int carbsTargetG;
+  final int fatG;
+  final int fatTargetG;
+
   const HealthAggregates({
     this.dietKcal = 0,
     this.dietTargetKcal = 2200,
@@ -109,6 +119,12 @@ class HealthAggregates {
     this.cardioProgress = const ProgramProgress(completed: 0, total: 0),
     this.stretchProgress = const ProgramProgress(completed: 0, total: 0),
     this.nextMeal = '',
+    this.proteinG = 0,
+    this.proteinTargetG = 150,
+    this.carbsG = 0,
+    this.carbsTargetG = 200,
+    this.fatG = 0,
+    this.fatTargetG = 70,
   });
 
   double get dietProgress =>
@@ -120,6 +136,13 @@ class HealthAggregates {
   bool get sleepTargetMet => sleepTstMinutes >= 420; // 7h
   int get totalMedsDosesTaken => medsTaken + suppsTaken;
   int get totalMedsDosesScheduled => medsTotal + suppsTotal;
+
+  double get proteinProgress =>
+      proteinTargetG > 0 ? (proteinG / proteinTargetG).clamp(0.0, 1.5) : 0.0;
+  double get carbsProgress =>
+      carbsTargetG > 0 ? (carbsG / carbsTargetG).clamp(0.0, 1.5) : 0.0;
+  double get fatProgress =>
+      fatTargetG > 0 ? (fatG / fatTargetG).clamp(0.0, 1.5) : 0.0;
 }
 
 /// Computed aggregates — auto-invalidates when entries or plans change.
@@ -132,24 +155,28 @@ final healthAggregatesProvider =
   final dietPlan = ref.watch(dietPlanProvider);
   final medPlan = ref.watch(medPlanProvider);
 
-  // ─ Diet kcal (exclude AI estimates from progress) ──────────────
-  int dietKcal = 0;
-  for (final e in entries) {
-    if (e.trackerType == TrackerTypes.dietKcal &&
-        e.source != EntrySources.aiEstimated) {
-      dietKcal += e.value.toInt();
-    }
-  }
+  // 1. Diet
+  final diet = TodayComputeService.computeDiet(
+    plan: dietPlan,
+    entries: entries,
+  );
 
-  // ─ Hydration ───────────────────────────────────────────────────
-  int hydrationMl = 0;
-  for (final e in entries) {
-    if (e.trackerType == TrackerTypes.hydrationMl) {
-      hydrationMl += e.value.toInt();
-    }
-  }
+  // 2. Hydration
+  final hydration = TodayComputeService.computeHydration(
+    entries: entries,
+  );
 
-  // ─ Sleep (latest TST + SE) ────────────────────────────────────
+  // 3. Cardio & Stretch
+  final cardio = TodayComputeService.computeCardio(
+    plan: cardioPlan,
+    entries: entries,
+  );
+  final stretch = TodayComputeService.computeStretch(
+    plan: stretchPlan,
+    entries: entries,
+  );
+
+  // ─ Sleep (latest TST + SE) ──────────────
   double sleepTst = 0;
   double sleepSe = 0;
   final sleepEntries = entries
@@ -163,7 +190,7 @@ final healthAggregatesProvider =
     ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   if (seEntries.isNotEmpty) sleepSe = seEntries.first.value;
 
-  // ─ Stress (latest score) ──────────────────────────────────────
+  // ─ Stress (latest score) ──────────────
   int stressScore = 0;
   String stressLabel = 'Unknown';
   final stressEntries = entries
@@ -175,55 +202,34 @@ final healthAggregatesProvider =
     stressLabel = StressIndexCalculator.labelFor(stressScore);
   }
 
-  // ─ Workout progress (sets completed) ──────────────────────────
-  int workoutCompleted =
-      entries.where((e) => e.trackerType == TrackerTypes.workoutSetDone).length;
-  int workoutTotal = workoutPlan.totalSets;
-
-  // ─ Cardio (sum minutes) ───────────────────────────────────────
-  double cardioMin = 0;
-  for (final e in entries) {
-    if (e.trackerType == TrackerTypes.cardioMinutes) cardioMin += e.value;
-  }
-  int cardioTotal = cardioPlan.totalTargetMinutes;
-
-  // ─ Stretch (sum minutes) ──────────────────────────────────────
-  double stretchMin = 0;
-  for (final e in entries) {
-    if (e.trackerType == TrackerTypes.stretchMinutes) stretchMin += e.value;
-  }
-  int stretchTotal = stretchPlan.totalTargetMinutes;
-
-  // ─ Meds & Supps ───────────────────────────────────────────────
+  // ─ Meds & Supps ──────────────
   int medsTaken =
       entries.where((e) => e.trackerType == TrackerTypes.medTaken).length;
   int suppsTaken =
       entries.where((e) => e.trackerType == TrackerTypes.suppTaken).length;
-  int medsTotal =
-      medPlan.medications.fold(0, (s, m) => s + m.totalDoses);
-  int suppsTotal =
-      medPlan.supplements.fold(0, (s, m) => s + m.totalDoses);
+  int medsTotal = medPlan.medications.fold(0, (s, m) => s + m.totalDoses);
+  int suppsTotal = medPlan.supplements.fold(0, (s, m) => s + m.totalDoses);
 
-  // ─ Next meal ──────────────────────────────────────────────────
-  final eatenItemIds = entries
-      .where((e) => e.trackerType == TrackerTypes.dietKcal)
-      .map((e) => e.meta?['itemId'] as String?)
-      .whereType<String>()
-      .toSet();
+  // ─ Workout ──────────────
+  int workoutCompleted =
+      entries.where((e) => e.trackerType == TrackerTypes.workoutSetDone).length;
+  int workoutTotal = workoutPlan.totalSets;
+
+  // ─ Next meal ──────────────
   String nextMeal = '';
   for (final meal in dietPlan.mealOrder) {
     final mealItems = dietPlan.items.where((i) => i.mealName == meal);
-    if (mealItems.any((i) => !eatenItemIds.contains(i.id))) {
+    if (mealItems.any((i) => !diet.eatenIds.contains(i.id))) {
       nextMeal = meal;
       break;
     }
   }
 
   return HealthAggregates(
-    dietKcal: dietKcal,
+    dietKcal: diet.consumed,
     dietTargetKcal: dietPlan.targetKcal,
-    hydrationMl: hydrationMl,
-    hydrationTargetMl: 3000,
+    hydrationMl: hydration.totalMl,
+    hydrationTargetMl: hydration.targetMl,
     sleepTstMinutes: sleepTst,
     sleepSePct: sleepSe,
     stressScore: stressScore,
@@ -235,11 +241,15 @@ final healthAggregatesProvider =
     workoutProgress:
         ProgramProgress(completed: workoutCompleted, total: workoutTotal),
     cardioProgress: ProgramProgress(
-        completed: cardioMin.toInt().clamp(0, cardioTotal),
-        total: cardioTotal),
+        completed: cardio.totalLogged.toInt(), total: cardio.targetMinutes),
     stretchProgress: ProgramProgress(
-        completed: stretchMin.toInt().clamp(0, stretchTotal),
-        total: stretchTotal),
+        completed: stretch.totalLogged.toInt(), total: stretch.targetMinutes),
     nextMeal: nextMeal,
+    proteinG: diet.protein,
+    proteinTargetG: dietPlan.targetProtein,
+    carbsG: diet.carbs,
+    carbsTargetG: dietPlan.targetCarbs,
+    fatG: diet.fat,
+    fatTargetG: dietPlan.targetFat,
   );
 });

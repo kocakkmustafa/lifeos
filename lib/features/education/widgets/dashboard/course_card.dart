@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../models/education_models.dart';
+import 'package:lifeos/features/education/models/education_models.dart';
 // import '../../screens/course_detail_screen.dart'; // TODO: Create this screen
 
 class CourseCard extends StatelessWidget {
@@ -19,16 +19,9 @@ class CourseCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Colors.white.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.02),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          border: Border.all(color: Colors.white12),
         ),
         child: Row(
           children: [
@@ -36,7 +29,7 @@ class CourseCard extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: Colors.indigo.shade50,
+                color: Colors.indigo.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
@@ -53,7 +46,10 @@ class CourseCard extends StatelessWidget {
                 children: [
                   Text(
                     course.title,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: Colors.white),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -65,8 +61,9 @@ class CourseCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4),
                           child: LinearProgressIndicator(
                             value: progress,
-                            backgroundColor: Colors.grey.shade100,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.indigo.shade400),
+                            backgroundColor: Colors.white12,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.indigo.shade400),
                             minHeight: 6,
                           ),
                         ),
@@ -74,23 +71,23 @@ class CourseCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         '${(progress * 100).toInt()}%',
-                        style: const TextStyle(color: Colors.grey, fontSize: 12),
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 12),
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${course.completedHoursThisWeek.toStringAsFixed(1)}/${course.weeklyHoursTarget} hrs this week',
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Colors.grey),
+            const Icon(Icons.chevron_right, color: Colors.white54),
           ],
         ),
       ),
     );
   }
 }
-

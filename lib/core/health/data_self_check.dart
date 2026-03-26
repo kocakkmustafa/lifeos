@@ -1,6 +1,6 @@
 import 'package:uuid/uuid.dart';
 
-import '../storage/hive_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 class SelfCheckReport {
   final int categoriesChecked;
@@ -155,7 +155,8 @@ Future<SelfCheckReport> runSelfCheck() async {
     if (savedId != null && savedId.isNotEmpty) {
       uncategorizedId = savedId;
       if (!trackerIds.contains(savedId)) {
-        await HiveService.writeTracker(savedId, _defaultCategoryMap(savedId, deviceId, now));
+        await HiveService.writeTracker(
+            savedId, _defaultCategoryMap(savedId, deviceId, now));
         trackerIds.add(savedId);
         fixes.add('uncategorized created');
       }
@@ -173,9 +174,11 @@ Future<SelfCheckReport> runSelfCheck() async {
       continue;
     }
     bool changed = false;
-    String? trackerId =
-        map['trackerId']?.toString().trim() ?? map['categoryId']?.toString().trim();
-    if (trackerId == null || trackerId.isEmpty || !trackerIds.contains(trackerId)) {
+    String? trackerId = map['trackerId']?.toString().trim() ??
+        map['categoryId']?.toString().trim();
+    if (trackerId == null ||
+        trackerId.isEmpty ||
+        !trackerIds.contains(trackerId)) {
       uncategorizedId ??= await _ensureUncategorized(trackerIds, deviceId, now);
       trackerId = uncategorizedId;
       if (trackerId != null) {
@@ -194,8 +197,8 @@ Future<SelfCheckReport> runSelfCheck() async {
       changed = true;
     }
     final entryDate = DateTime.fromMillisecondsSinceEpoch(occurredAtMs);
-    final entryDateMs =
-        DateTime(entryDate.year, entryDate.month, entryDate.day).millisecondsSinceEpoch;
+    final entryDateMs = DateTime(entryDate.year, entryDate.month, entryDate.day)
+        .millisecondsSinceEpoch;
     if (map['entryDateEpochMs'] == null) {
       map['entryDateEpochMs'] = entryDateMs;
       changed = true;
@@ -260,9 +263,11 @@ Future<SelfCheckReport> runSelfCheck() async {
       continue;
     }
     bool changed = false;
-    String? trackerId =
-        map['trackerId']?.toString().trim() ?? map['categoryId']?.toString().trim();
-    if (trackerId == null || trackerId.isEmpty || !trackerIds.contains(trackerId)) {
+    String? trackerId = map['trackerId']?.toString().trim() ??
+        map['categoryId']?.toString().trim();
+    if (trackerId == null ||
+        trackerId.isEmpty ||
+        !trackerIds.contains(trackerId)) {
       issues.add('plan:$id orphaned tracker');
     } else {
       map['trackerId'] = trackerId;
@@ -356,7 +361,8 @@ Future<String?> _ensureUncategorized(
   final savedId = scopedMeta['uncategorizedCategoryId']?.toString();
   if (savedId != null && savedId.isNotEmpty) {
     if (!trackerIds.contains(savedId)) {
-      await HiveService.writeTracker(savedId, _defaultCategoryMap(savedId, deviceId, now));
+      await HiveService.writeTracker(
+          savedId, _defaultCategoryMap(savedId, deviceId, now));
       trackerIds.add(savedId);
     }
     return savedId;

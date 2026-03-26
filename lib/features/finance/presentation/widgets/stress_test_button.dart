@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/finance_projection_service.dart';
-import '../../providers/finance_advanced_providers.dart';
+import 'package:lifeos/features/finance/domain/services/finance_projection_service.dart';
+import 'package:lifeos/features/finance/providers/finance_advanced_providers.dart';
 
 /// Portfolio Stress Test — "Simulate Crisis" button + results modal.
 class StressTestButton extends ConsumerWidget {
@@ -138,8 +138,8 @@ class StressTestButton extends ConsumerWidget {
                           ),
                           error: (err, _) => Center(
                             child: Text('Error: $err',
-                                style: const TextStyle(
-                                    color: Colors.redAccent)),
+                                style:
+                                    const TextStyle(color: Colors.redAccent)),
                           ),
                         );
                       },
@@ -187,8 +187,7 @@ class _ScenarioCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: Colors.redAccent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
@@ -208,20 +207,14 @@ class _ScenarioCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                  child: _ResultMetric(
-                      'Portfolio After',
-                      '\$${_fmt(result.portfolioAfter)}',
-                      Colors.white70)),
+                  child: _ResultMetric('Portfolio After',
+                      '\$${_fmt(result.portfolioAfter)}', Colors.white70)),
               Expanded(
-                  child: _ResultMetric(
-                      'Loss',
-                      '-\$${_fmt(result.portfolioLoss)}',
-                      Colors.redAccent)),
+                  child: _ResultMetric('Loss',
+                      '-\$${_fmt(result.portfolioLoss)}', Colors.redAccent)),
               Expanded(
-                  child: _ResultMetric(
-                      'FIRE Shift',
-                      '+${result.fireDateShiftYears}y',
-                      Colors.orangeAccent)),
+                  child: _ResultMetric('FIRE Shift',
+                      '+${result.fireDateShiftYears}y', Colors.orangeAccent)),
               Expanded(
                   child: _ResultMetric(
                       'Risk After',

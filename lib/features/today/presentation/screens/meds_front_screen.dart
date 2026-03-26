@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/daily_entry.dart';
-import '../../data/models/plan_models.dart';
-import '../../domain/providers/health_entry_providers.dart';
-import '../../domain/providers/plan_providers.dart';
-import '../widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/app/di/exports/today_models.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/domain/providers/plan_providers.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 
 class MedsFrontScreen extends ConsumerWidget {
   const MedsFrontScreen({super.key});
@@ -60,8 +59,7 @@ class MedsFrontScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                          '$totalTaken / ${plan.totalScheduledDoses} Taken',
+                      Text('$totalTaken / ${plan.totalScheduledDoses} Taken',
                           style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,
@@ -233,9 +231,7 @@ class _MedItemCard extends ConsumerWidget {
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    item.category == 'med'
-                        ? Icons.local_pharmacy
-                        : Icons.eco,
+                    item.category == 'med' ? Icons.local_pharmacy : Icons.eco,
                     color: item.category == 'med'
                         ? Colors.redAccent
                         : Colors.tealAccent,
@@ -267,9 +263,7 @@ class _MedItemCard extends ConsumerWidget {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: GestureDetector(
-                  onTap: isTaken
-                      ? null
-                      : () => _markTaken(ref, schedTime),
+                  onTap: isTaken ? null : () => _markTaken(ref, schedTime),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 10),
@@ -288,9 +282,7 @@ class _MedItemCard extends ConsumerWidget {
                       children: [
                         Icon(
                           isTaken ? Icons.check_circle : Icons.access_time,
-                          color: isTaken
-                              ? Colors.tealAccent
-                              : Colors.white38,
+                          color: isTaken ? Colors.tealAccent : Colors.white38,
                           size: 18,
                         ),
                         const SizedBox(width: 10),
@@ -301,9 +293,7 @@ class _MedItemCard extends ConsumerWidget {
                         Text(
                           isTaken ? 'Taken' : 'Tap to take',
                           style: TextStyle(
-                            color: isTaken
-                                ? Colors.tealAccent
-                                : Colors.white24,
+                            color: isTaken ? Colors.tealAccent : Colors.white24,
                             fontSize: 12,
                             fontWeight:
                                 isTaken ? FontWeight.bold : FontWeight.normal,
@@ -322,9 +312,8 @@ class _MedItemCard extends ConsumerWidget {
   }
 
   Future<void> _markTaken(WidgetRef ref, String scheduleTime) async {
-    final trackerType = item.category == 'med'
-        ? TrackerTypes.medTaken
-        : TrackerTypes.suppTaken;
+    final trackerType =
+        item.category == 'med' ? TrackerTypes.medTaken : TrackerTypes.suppTaken;
     await ref.read(healthEntriesProvider(date).notifier).addEntry(
           DailyEntry(
             date: date,

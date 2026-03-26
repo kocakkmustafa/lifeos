@@ -1,7 +1,6 @@
 import 'package:hive/hive.dart';
-import '../../domain/entities/growth_profile.dart';
-import '../models/growth_profile_model.dart';
-import 'package:flutter/foundation.dart';
+import 'package:lifeos/features/education/domain/entities/growth_profile.dart';
+import 'package:lifeos/features/education/data/models/growth_profile_model.dart';
 
 class GrowthProfileRepository {
   static const String boxName = 'education_growth_profile';

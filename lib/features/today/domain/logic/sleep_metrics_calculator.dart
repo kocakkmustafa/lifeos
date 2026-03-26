@@ -65,8 +65,7 @@ class SleepMetricsCalculator {
     buf.writeln('');
     buf.writeln('1) Time In Bed (TIB)');
     buf.writeln('   = Wake Time − Bed Time');
-    buf.writeln(
-        '   = ${_fmt(m.waketime)} − ${_fmt(m.bedtime)}');
+    buf.writeln('   = ${_fmt(m.waketime)} − ${_fmt(m.bedtime)}');
     buf.writeln(
         '   = ${m.tibMinutes.toStringAsFixed(0)} min  (${_h(m.tibMinutes)})');
     buf.writeln('');
@@ -94,8 +93,7 @@ class SleepMetricsCalculator {
   static String _fmt(DateTime dt) =>
       '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
 
-  static String _h(double minutes) =>
-      '${(minutes / 60).toStringAsFixed(1)}h';
+  static String _h(double minutes) => '${(minutes / 60).toStringAsFixed(1)}h';
 }
 
 /// Immutable container for one night's metrics.

@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
-import '../../core/config/ai_config.dart';
-import '../../core/storage/hive_service.dart';
+import 'package:lifeos/core/config/ai_config.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 class SmartMemoryService {
   static const int _summaryThreshold = 7;
@@ -11,23 +11,25 @@ class SmartMemoryService {
   /// Should be called periodically (e.g. on app start or after a new entry).
   static Future<void> checkForWeeklySummary() async {
     debugPrint('Checking for Smart Memory summary...');
-    
+
     // 1. Get all daily notes
     final allNotes = HiveService.readDailyNotes();
     if (allNotes.isEmpty) return;
 
     // Sort by date (Assuming dateKey is comparable, e.g. YYYY-MM-DD or simple string sort works for ISO-like)
     // Actually dateKey is usually YYYYMMDD or similar. Let's strict sort.
-    allNotes.sort((a, b) => (b['dateKey'] as String).compareTo(a['dateKey'] as String)); // Newest first
+    allNotes.sort((a, b) => (b['dateKey'] as String)
+        .compareTo(a['dateKey'] as String)); // Newest first
 
     // 2. Get existing summaries
     final summaries = HiveService.readAiContextSummaries();
-    
+
     // Find the date of the last summary
     String? lastSummaryDate;
     if (summaries.isNotEmpty) {
       // Sort summaries by 'endDate' desc
-      summaries.sort((a, b) => (b['endDate'] as String).compareTo(a['endDate'] as String));
+      summaries.sort(
+          (a, b) => (b['endDate'] as String).compareTo(a['endDate'] as String));
       lastSummaryDate = summaries.first['endDate'] as String?;
     }
 
@@ -42,12 +44,14 @@ class SmartMemoryService {
 
     // 4. If we have enough new notes, generate summary
     if (newNotes.length >= _summaryThreshold) {
-      debugPrint('Found ${newNotes.length} unsummarized notes. Generating summary...');
-      
+      debugPrint(
+          'Found ${newNotes.length} unsummarized notes. Generating summary...');
+
       // Take the oldest 7 of these "new" notes to form a contiguous block
       // (Actually, we should probably summarize chunks of 7. Let's take the *oldest* 7 from the new batch to keep chronological order)
-      newNotes.sort((a, b) => (a['dateKey'] as String).compareTo(b['dateKey'] as String)); // Oldest first
-      
+      newNotes.sort((a, b) => (a['dateKey'] as String)
+          .compareTo(b['dateKey'] as String)); // Oldest first
+
       final chunkToSummarize = newNotes.take(_summaryThreshold).toList();
       final startDate = chunkToSummarize.first['dateKey'] as String;
       final endDate = chunkToSummarize.last['dateKey'] as String;
@@ -63,13 +67,16 @@ class SmartMemoryService {
       if (summaryJsonStr != null) {
         try {
           // Clean potential code fences
-          final cleanedJson = summaryJsonStr.replaceAll('```json', '').replaceAll('```', '').trim();
+          final cleanedJson = summaryJsonStr
+              .replaceAll('```json', '')
+              .replaceAll('```', '')
+              .trim();
           final Map<String, dynamic> insight = jsonDecode(cleanedJson);
-          
+
           insight['startDate'] = startDate;
           insight['endDate'] = endDate;
-          insight['weekNumber'] = (chunkToSummarize.length / 7).ceil(); 
-          
+          insight['weekNumber'] = (chunkToSummarize.length / 7).ceil();
+
           // Save valid JSON to new box
           await HiveService.writeWeeklyInsight(insight);
           debugPrint('✅ Weekly Insight saved: ${insight['top_activity']}');
@@ -83,22 +90,22 @@ class SmartMemoryService {
             'summary': insight['weekly_summary'] ?? '',
             'generatedAt': DateTime.now().toIso8601String(),
           });
-
         } catch (e) {
           debugPrint('❌ Failed to parse/save Weekly Insight JSON: $e');
           // Fallback: save raw text if JSON fails
           final summaryId = 'summary_${startDate}_$endDate';
-           await HiveService.writeAiContextSummary(summaryId, {
+          await HiveService.writeAiContextSummary(summaryId, {
             'id': summaryId,
             'startDate': startDate,
             'endDate': endDate,
-            'summary': summaryJsonStr, 
+            'summary': summaryJsonStr,
             'generatedAt': DateTime.now().toIso8601String(),
           });
         }
       }
     } else {
-      debugPrint('Not enough new notes for summary. (${newNotes.length}/$_summaryThreshold)');
+      debugPrint(
+          'Not enough new notes for summary. (${newNotes.length}/$_summaryThreshold)');
     }
   }
 
@@ -140,12 +147,14 @@ Do NOT output Markdown formatting (like ```json ... ```). Output ONLY the raw JS
       );
 
       if (response.statusCode != 200) {
-        debugPrint('Smart Memory API Error: ${response.statusCode} ${response.body}');
+        debugPrint(
+            'Smart Memory API Error: ${response.statusCode} ${response.body}');
         return null;
       }
 
       final json = jsonDecode(response.body);
-      final text = json['candidates'][0]['content']['parts'][0]['text'] as String;
+      final text =
+          json['candidates'][0]['content']['parts'][0]['text'] as String;
       return text;
     } catch (e) {
       debugPrint('Smart Memory Exception: $e');

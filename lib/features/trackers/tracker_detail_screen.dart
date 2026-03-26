@@ -1,10 +1,11 @@
+// ignore_for_file: unreachable_switch_default
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/domain/category_models.dart';
-import '../../core/services/app_refresh.dart';
-import '../../core/services/category_providers.dart';
-import '../../core/utils/icon_resolver.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/utils/icon_resolver.dart';
 
 class TrackerDetailScreen extends ConsumerWidget {
   const TrackerDetailScreen({super.key, required this.trackerId});
@@ -55,7 +56,8 @@ class TrackerDetailScreen extends ConsumerWidget {
           if (entries.isEmpty)
             Text(
               'No entries yet.',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             )
           else
             ...entries.map((entry) => _entryTile(context, ref, tracker, entry)),
@@ -93,7 +95,8 @@ class TrackerDetailScreen extends ConsumerWidget {
         title: Text(valueLabel),
         subtitle: Text(_formatDateTime(entry.occurredAt)),
         trailing: PopupMenuButton<_EntryAction>(
-          onSelected: (action) => _handleEntryAction(context, ref, tracker, entry, action),
+          onSelected: (action) =>
+              _handleEntryAction(context, ref, tracker, entry, action),
           itemBuilder: (context) => const [
             PopupMenuItem(
               value: _EntryAction.edit,
@@ -124,7 +127,8 @@ class TrackerDetailScreen extends ConsumerWidget {
           context: context,
           builder: (context) => AlertDialog(
             title: const Text('Delete entry?'),
-            content: const Text('This will remove the entry from your tracker.'),
+            content:
+                const Text('This will remove the entry from your tracker.'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
@@ -156,7 +160,9 @@ class TrackerDetailScreen extends ConsumerWidget {
     final valueController = TextEditingController(
       text: entry == null
           ? ''
-          : (isText ? (entry.valueText ?? '') : (entry.valueNum ?? entry.value).toString()),
+          : (isText
+              ? (entry.valueText ?? '')
+              : (entry.valueNum ?? entry.value).toString()),
     );
     final noteController = TextEditingController(text: entry?.note ?? '');
     DateTime selectedDate = entry == null ? DateTime.now() : entry.occurredAt;
@@ -193,7 +199,8 @@ class TrackerDetailScreen extends ConsumerWidget {
                             context: context,
                             initialDate: selectedDate,
                             firstDate: DateTime(2000),
-                            lastDate: DateTime.now().add(const Duration(days: 1)),
+                            lastDate:
+                                DateTime.now().add(const Duration(days: 1)),
                           );
                           if (picked != null) {
                             setState(() => selectedDate = picked);
@@ -265,7 +272,8 @@ class TrackerDetailScreen extends ConsumerWidget {
                   TextField(
                     key: const Key('entry_note_input'),
                     controller: noteController,
-                    decoration: const InputDecoration(labelText: 'Note (optional)'),
+                    decoration:
+                        const InputDecoration(labelText: 'Note (optional)'),
                   ),
                   const SizedBox(height: 16),
                   Row(

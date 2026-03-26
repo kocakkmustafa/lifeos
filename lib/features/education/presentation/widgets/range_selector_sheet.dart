@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../providers/education_providers.dart';
+import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
 
 class RangeSelectorSheet extends ConsumerWidget {
   const RangeSelectorSheet({super.key});
@@ -61,8 +61,7 @@ class RangeSelectorSheet extends ConsumerWidget {
     PlatformDateRange state,
     EducationRangeNotifier notifier,
   ) {
-    final dateFormat = DateFormat.yMMMMd();
-    
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -112,14 +111,14 @@ class RangeSelectorSheet extends ConsumerWidget {
     final start = state.start;
     final end = state.end;
     if (state.type == TimeRangeType.week) {
-        // "Feb 10 - Feb 16"
-        return "${DateFormat('MMM d').format(start)} - ${DateFormat('MMM d').format(end)}";
+      // "Feb 10 - Feb 16"
+      return "${DateFormat('MMM d').format(start)} - ${DateFormat('MMM d').format(end)}";
     } else if (state.type == TimeRangeType.month) {
-        // "February 2025"
-        return DateFormat('MMMM yyyy').format(start);
+      // "February 2025"
+      return DateFormat('MMMM yyyy').format(start);
     } else {
-        // "2025"
-        return DateFormat('yyyy').format(start);
+      // "2025"
+      return DateFormat('yyyy').format(start);
     }
   }
 }

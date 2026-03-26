@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/providers/education_dashboard_providers.dart';
-import '../../domain/entities/education_badge.dart';
+import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
+import 'package:lifeos/features/education/domain/entities/education_badge.dart';
 
 class EducationBadgesCard extends ConsumerWidget {
   const EducationBadgesCard({super.key});
@@ -25,7 +25,7 @@ class EducationBadgesCard extends ConsumerWidget {
                 Text(
                   "Achievements",
                   style: TextStyle(
-                    fontSize: 18, 
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
                   ),
@@ -35,7 +35,8 @@ class EducationBadgesCard extends ConsumerWidget {
             const SizedBox(height: 16),
             badgesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, s) => Text("Error: $e", style: const TextStyle(color: Colors.red)),
+              error: (e, s) =>
+                  Text("Error: $e", style: const TextStyle(color: Colors.red)),
               data: (badges) {
                 return GridView.builder(
                   shrinkWrap: true,
@@ -77,7 +78,9 @@ class _BadgeItem extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: badge.isUnlocked ? badge.color.withOpacity(0.1) : Colors.grey.shade100,
+              color: badge.isUnlocked
+                  ? badge.color.withValues(alpha: 0.1)
+                  : Colors.grey.shade100,
               border: Border.all(
                 color: badge.isUnlocked ? badge.color : Colors.grey.shade300,
                 width: 2,

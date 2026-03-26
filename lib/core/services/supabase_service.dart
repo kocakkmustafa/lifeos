@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../config/supabase_config.dart';
+import 'package:lifeos/config/supabase_config.dart';
 
 class SupabaseService {
   static bool _initialized = false;

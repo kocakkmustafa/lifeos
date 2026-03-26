@@ -1,10 +1,10 @@
-import '../entities/health_goal_profile.dart';
-import '../value_objects/computed_score.dart';
-import 'system_strain_service.dart';
-import 'autonomic_balance_service.dart';
-import 'cardiometabolic_risk_service.dart';
-import 'inflammation_watch_service.dart';
-import 'preventive_screening_service.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/value_objects/computed_score.dart';
+import 'package:lifeos/features/health/domain/services/system_strain_service.dart';
+import 'package:lifeos/features/health/domain/services/autonomic_balance_service.dart';
+import 'package:lifeos/features/health/domain/services/cardiometabolic_risk_service.dart';
+import 'package:lifeos/features/health/domain/services/inflammation_watch_service.dart';
+import 'package:lifeos/features/health/domain/services/preventive_screening_service.dart';
 
 /// Severity levels for health insights.
 enum InsightSeverity { info, nudge, warning, alert }
@@ -142,9 +142,8 @@ class HealthInsightsService {
           'Take a short walk outdoors if possible',
           'Consider logging what is causing stress for awareness',
         ],
-        severity: stress.value < 30
-            ? InsightSeverity.alert
-            : InsightSeverity.nudge,
+        severity:
+            stress.value < 30 ? InsightSeverity.alert : InsightSeverity.nudge,
         generatedAt: now,
       ));
     }
@@ -212,10 +211,18 @@ class HealthInsightsService {
             systemStrain.category == StrainCategory.high)) {
       insights.add(HealthInsight(
         id: 'system_strain_elevated',
-        title: 'System Strain ${systemStrain.category == StrainCategory.high ? "High" : "Elevated"}',
-        reason: 'Composite strain score: ${systemStrain.finalScore.toStringAsFixed(0)}/100. '
+        title:
+            'System Strain ${systemStrain.category == StrainCategory.high ? "High" : "Elevated"}',
+        reason:
+            'Composite strain score: ${systemStrain.finalScore.toStringAsFixed(0)}/100. '
             '${systemStrain.contributingFactors.isNotEmpty ? systemStrain.contributingFactors.first : "Multiple stress signals detected."}',
-        dataUsed: ['resting_hr', 'hrv', 'sleep_debt', 'stress', 'training_load'],
+        dataUsed: [
+          'resting_hr',
+          'hrv',
+          'sleep_debt',
+          'stress',
+          'training_load'
+        ],
         confidence: 0.7,
         actionableSteps: [
           'Prioritize 8+ hours of sleep tonight',
@@ -290,8 +297,7 @@ class HealthInsightsService {
 
     // Screening reminders
     if (screeningReminders != null) {
-      final overdueCount =
-          screeningReminders.where((r) => r.isOverdue).length;
+      final overdueCount = screeningReminders.where((r) => r.isOverdue).length;
       if (overdueCount > 0) {
         insights.add(HealthInsight(
           id: 'screening_overdue',
@@ -319,7 +325,8 @@ class HealthInsightsService {
       HealthDimension dim, SubScore sub, DateTime now) {
     return HealthInsight(
       id: '${dim.name}_low',
-      title: '${dim.name[0].toUpperCase()}${dim.name.substring(1)} Needs Attention',
+      title:
+          '${dim.name[0].toUpperCase()}${dim.name.substring(1)} Needs Attention',
       reason: 'Score: ${sub.value.toStringAsFixed(0)}/100. '
           '${sub.explain.isNotEmpty ? sub.explain.first : ""}',
       dataUsed: sub.sourcesUsed,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/finance_projection_service.dart';
-import '../../providers/finance_advanced_providers.dart';
+import 'package:lifeos/features/finance/providers/finance_viewmodels_provider.dart';
+import 'package:lifeos/features/finance/providers/finance_advanced_providers.dart';
 
 /// Inflation Impact Visualizer — shows real value erosion over time.
 class InflationImpactWidget extends ConsumerWidget {
@@ -9,12 +9,9 @@ class InflationImpactWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final vm = ref.watch(inflationImpactVMProvider);
     final years = ref.watch(inflationYearsSliderProvider);
     final inflationRate = ref.watch(fireInflationRateProvider);
-    const nominalValue = 100000.0;
-    final realValue = FinanceProjectionService.inflationErodedValue(
-        nominalValue, inflationRate, years);
-    final lossPercent = (1 - realValue / nominalValue) * 100;
 
     return Container(
       width: double.infinity,
@@ -49,7 +46,7 @@ class InflationImpactWidget extends ConsumerWidget {
                         style: TextStyle(color: Colors.white38, fontSize: 10)),
                     const SizedBox(height: 3),
                     Text(
-                      '\$${_formatNumber(nominalValue)}',
+                      '\$${vm.nominalValueStr}',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
@@ -70,9 +67,9 @@ class InflationImpactWidget extends ConsumerWidget {
                             color: Colors.white38, fontSize: 10)),
                     const SizedBox(height: 3),
                     Text(
-                      '\$${_formatNumber(realValue)}',
+                      '\$${vm.realValueStr}',
                       style: TextStyle(
-                        color: lossPercent > 30
+                        color: vm.isHighLoss
                             ? Colors.redAccent
                             : Colors.orangeAccent,
                         fontSize: 20,
@@ -90,7 +87,7 @@ class InflationImpactWidget extends ConsumerWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(3),
             child: LinearProgressIndicator(
-              value: (realValue / nominalValue).clamp(0.0, 1.0),
+              value: vm.progress,
               backgroundColor: Colors.redAccent.withValues(alpha: 0.2),
               valueColor: AlwaysStoppedAnimation<Color>(
                   Colors.greenAccent.withValues(alpha: 0.6)),
@@ -99,7 +96,7 @@ class InflationImpactWidget extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Purchasing power loss: ${lossPercent.toStringAsFixed(1)}%',
+            'Purchasing power loss: ${vm.lossPercentStr}%',
             style: TextStyle(
               color: Colors.redAccent.withValues(alpha: 0.6),
               fontSize: 9,
@@ -150,14 +147,5 @@ class InflationImpactWidget extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  String _formatNumber(double v) {
-    if (v >= 1000000) return '${(v / 1000000).toStringAsFixed(1)}M';
-    if (v >= 1000) {
-      return v.toStringAsFixed(0).replaceAllMapped(
-          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
-    }
-    return v.toStringAsFixed(0);
   }
 }

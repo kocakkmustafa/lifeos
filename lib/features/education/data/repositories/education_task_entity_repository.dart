@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
-import '../../domain/entities/education_task_entity.dart';
-import '../models/education_task_entity_model.dart';
+import 'package:lifeos/features/education/domain/entities/education_task_entity.dart';
+import 'package:lifeos/features/education/data/models/education_task_entity_model.dart';
 
 /// CRUD for dashboard assignments/tasks (EducationTaskEntity).
 /// Uses Hive box education_task_entities.
@@ -60,9 +60,8 @@ class EducationTaskEntityRepository {
     return list;
   }
 
-  List<EducationTaskEntity> listIncomplete() => listAll()
-      .where((t) => t.status != EducationTaskStatus.done)
-      .toList();
+  List<EducationTaskEntity> listIncomplete() =>
+      listAll().where((t) => t.status != EducationTaskStatus.done).toList();
 
   EducationTaskEntity? get(String id) {
     if (!isReady) return null;

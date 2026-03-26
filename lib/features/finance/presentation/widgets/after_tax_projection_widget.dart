@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/asset.dart';
-import '../../domain/services/finance_projection_service.dart';
+import 'package:lifeos/features/finance/domain/entities/asset.dart';
+import 'package:lifeos/features/finance/domain/services/finance_projection_service.dart';
 
 /// After-Tax Projection — asset-level tax impact.
 class AfterTaxProjectionWidget extends StatelessWidget {
@@ -46,19 +46,22 @@ class AfterTaxProjectionWidget extends StatelessWidget {
             children: [
               Expanded(
                 child: _SummaryTile(
-                    'Gross Return', '${(grossReturn * 100).toStringAsFixed(1)}%',
+                    'Gross Return',
+                    '${(grossReturn * 100).toStringAsFixed(1)}%',
                     Colors.blueAccent),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _SummaryTile(
-                    'Net Return', '${(netReturn * 100).toStringAsFixed(1)}%',
+                    'Net Return',
+                    '${(netReturn * 100).toStringAsFixed(1)}%',
                     Colors.greenAccent),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _SummaryTile(
-                    'Tax Drag', '-${(taxDrag * 100).toStringAsFixed(1)}%',
+                    'Tax Drag',
+                    '-${(taxDrag * 100).toStringAsFixed(1)}%',
                     Colors.redAccent),
               ),
             ],
@@ -107,8 +110,8 @@ class AfterTaxProjectionWidget extends StatelessWidget {
                     width: 36,
                     child: Text(
                       '${(tax * 100).toStringAsFixed(0)}%',
-                      style: const TextStyle(
-                          color: Colors.white38, fontSize: 9),
+                      style:
+                          const TextStyle(color: Colors.white38, fontSize: 9),
                       textAlign: TextAlign.right,
                     ),
                   ),

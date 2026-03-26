@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/services/finance_projection_service.dart';
-import '../../providers/finance_provider.dart';
+import 'package:lifeos/features/finance/domain/services/finance_projection_service.dart';
+import 'package:lifeos/features/finance/providers/finance_provider.dart';
 
 /// Behavioral Finance Insights — data-driven, no static messages.
 class BehavioralInsightsWidget extends ConsumerWidget {
@@ -36,12 +36,10 @@ class BehavioralInsightsWidget extends ConsumerWidget {
               ),
               const Spacer(),
               Icon(Icons.psychology_outlined,
-                  color: Colors.purpleAccent.withValues(alpha: 0.5),
-                  size: 16),
+                  color: Colors.purpleAccent.withValues(alpha: 0.5), size: 16),
             ],
           ),
           const SizedBox(height: 12),
-
           healthAsync.when(
             data: (health) {
               final portfolio = portfolioAsync.valueOrNull;

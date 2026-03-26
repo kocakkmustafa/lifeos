@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'glass_container.dart';
+import 'package:lifeos/features/home/presentation/widgets/glass_container.dart';
 
 class StrategicGridCard extends StatelessWidget {
   final String title;

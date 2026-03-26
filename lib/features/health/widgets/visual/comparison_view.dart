@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import '../../models/visual_progress_models.dart';
-import '../../models/health_types.dart';
+import 'package:lifeos/features/health/models/visual_progress_models.dart';
 
 class ComparisonView extends StatelessWidget {
   final BodyPhotoLog log;
@@ -17,7 +16,8 @@ class ComparisonView extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: Text(log.angle.name.toUpperCase(), style: const TextStyle(color: Colors.white)),
+        title: Text(log.angle.name.toUpperCase(),
+            style: const TextStyle(color: Colors.white)),
       ),
       body: Column(
         children: [
@@ -31,58 +31,78 @@ class ComparisonView extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.only(topLeft: Radius.circular(24), topRight: Radius.circular(24)),
+                borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(24),
+                    topRight: Radius.circular(24)),
               ),
               child: analysis == null
-                ? const Center(child: Text('Analyzing photo...', style: TextStyle(color: Colors.grey)))
-                : SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.auto_awesome, color: Colors.amber),
-                            const SizedBox(width: 8),
-                            const Text('AI Analysis', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                            const Spacer(),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(8)),
-                              child: Text('Est. Body Fat: ${analysis.bodyFatEstimate.toStringAsFixed(1)}%', style: const TextStyle(color: Colors.blue, fontWeight: FontWeight.bold)),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        _buildScoreRow('Muscle Definition', analysis.muscleDefinitionScore),
-                        _buildScoreRow('Symmetry', analysis.symmetryScore),
-                        const Divider(height: 32),
-                        const Text('Detected Changes:', style: TextStyle(fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 8),
-                        ...analysis.detectedChanges.map((c) => Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Row(
+                  ? const Center(
+                      child: Text('Analyzing photo...',
+                          style: TextStyle(color: Colors.grey)))
+                  : SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              const Icon(Icons.check_circle, size: 16, color: Colors.green),
+                              const Icon(Icons.auto_awesome,
+                                  color: Colors.amber),
                               const SizedBox(width: 8),
-                              Text(c),
+                              const Text('AI Analysis',
+                                  style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold)),
+                              const Spacer(),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                    color: Colors.blue.shade50,
+                                    borderRadius: BorderRadius.circular(8)),
+                                child: Text(
+                                    'Est. Body Fat: ${analysis.bodyFatEstimate.toStringAsFixed(1)}%',
+                                    style: const TextStyle(
+                                        color: Colors.blue,
+                                        fontWeight: FontWeight.bold)),
+                              ),
                             ],
                           ),
-                        )),
-                        const SizedBox(height: 16),
-                        const Text('Regional Scores:', style: TextStyle(fontWeight: FontWeight.bold)),
-                         Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: analysis.regionScores.entries.map((e) {
-                            return Chip(
-                              label: Text('${e.key.name}: ${e.value.toStringAsFixed(1)}'),
-                              backgroundColor: Colors.grey.shade100,
-                            );
-                          }).toList(),
-                        ),
-                      ],
+                          const SizedBox(height: 16),
+                          _buildScoreRow('Muscle Definition',
+                              analysis.muscleDefinitionScore),
+                          _buildScoreRow('Symmetry', analysis.symmetryScore),
+                          const Divider(height: 32),
+                          const Text('Detected Changes:',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 8),
+                          ...analysis.detectedChanges.map((c) => Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.check_circle,
+                                        size: 16, color: Colors.green),
+                                    const SizedBox(width: 8),
+                                    Text(c),
+                                  ],
+                                ),
+                              )),
+                          const SizedBox(height: 16),
+                          const Text('Regional Scores:',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: analysis.regionScores.entries.map((e) {
+                              return Chip(
+                                label: Text(
+                                    '${e.key.name}: ${e.value.toStringAsFixed(1)}'),
+                                backgroundColor: Colors.grey.shade100,
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
             ),
           ),
         ],
@@ -109,7 +129,8 @@ class ComparisonView extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(score.toStringAsFixed(1), style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(score.toStringAsFixed(1),
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
             ],
           ),
         ],

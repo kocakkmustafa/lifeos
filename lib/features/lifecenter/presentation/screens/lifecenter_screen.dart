@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../today/presentation/widgets/glass_screen_scaffold.dart';
-import '../../data/models/lifecenter_models.dart';
-import '../../domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/app/di/exports/lifecenter_models.dart';
+import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
 
 class LifeCenterScreen extends ConsumerStatefulWidget {
   const LifeCenterScreen({super.key});
@@ -51,11 +51,16 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                   _AlignmentRing(score: alignment.score),
                   const SizedBox(height: 16),
                   // Score breakdown
-                  _buildScoreRow('Education', alignment.educationScore, Colors.orangeAccent),
-                  _buildScoreRow('Health', alignment.healthScore, Colors.greenAccent),
-                  _buildScoreRow('Finance', alignment.financeScore, Colors.blueAccent),
-                  _buildScoreRow('Life Center', alignment.lifeCenterScore, Colors.purpleAccent),
-                  _buildScoreRow('Sleep', alignment.sleepScore, Colors.cyanAccent),
+                  _buildScoreRow('Education', alignment.educationScore,
+                      Colors.orangeAccent),
+                  _buildScoreRow(
+                      'Health', alignment.healthScore, Colors.greenAccent),
+                  _buildScoreRow(
+                      'Finance', alignment.financeScore, Colors.blueAccent),
+                  _buildScoreRow('Life Center', alignment.lifeCenterScore,
+                      Colors.purpleAccent),
+                  _buildScoreRow(
+                      'Sleep', alignment.sleepScore, Colors.cyanAccent),
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.all(10),
@@ -105,7 +110,8 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                     maxLines: 4,
                     style: const TextStyle(color: Colors.white, fontSize: 14),
                     decoration: InputDecoration(
-                      hintText: 'e.g. Studied 2 hours for exam, sent 3 job applications...',
+                      hintText:
+                          'e.g. Studied 2 hours for exam, sent 3 job applications...',
                       hintStyle: TextStyle(
                           color: Colors.white.withValues(alpha: 0.2),
                           fontSize: 13),
@@ -177,8 +183,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                             borderRadius: BorderRadius.circular(14)),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         side: BorderSide(
-                            color:
-                                Colors.purpleAccent.withValues(alpha: 0.3)),
+                            color: Colors.purpleAccent.withValues(alpha: 0.3)),
                       ),
                     ),
                   ),
@@ -235,8 +240,8 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
               child: LinearProgressIndicator(
                 value: value.clamp(0.0, 1.0),
                 backgroundColor: Colors.white.withValues(alpha: 0.06),
-                valueColor: AlwaysStoppedAnimation<Color>(
-                    color.withValues(alpha: 0.7)),
+                valueColor:
+                    AlwaysStoppedAnimation<Color>(color.withValues(alpha: 0.7)),
                 minHeight: 6,
               ),
             ),
@@ -303,7 +308,8 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
           content: const Text('Write something about your progress'),
           backgroundColor: Colors.redAccent.withValues(alpha: 0.8),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
       return;

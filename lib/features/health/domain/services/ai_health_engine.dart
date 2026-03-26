@@ -1,10 +1,11 @@
 import 'dart:math';
-import '../../data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 
 /// An AI-generated health insight.
 class HealthInsight {
   final String id;
-  final String category; // training / nutrition / sleep / stress / medical / general
+  final String
+      category; // training / nutrition / sleep / stress / medical / general
   final String severity; // info / warning / critical
   final String title;
   final String body;
@@ -114,7 +115,8 @@ class AIHealthEngine {
         category: 'stress',
         severity: anxietyScore >= 9 ? 'critical' : 'warning',
         title: 'Elevated Anxiety',
-        body: 'Anxiety score at $anxietyScore/10. Consider breathwork or meditation.',
+        body:
+            'Anxiety score at $anxietyScore/10. Consider breathwork or meditation.',
         actionLabel: 'Start breathwork',
         generatedAt: now,
       ));
@@ -125,13 +127,15 @@ class AIHealthEngine {
         category: 'stress',
         severity: 'warning',
         title: 'Burnout Risk Detected',
-        body: 'Burnout score at $burnoutScore/10. Schedule recovery activities.',
+        body:
+            'Burnout score at $burnoutScore/10. Schedule recovery activities.',
         generatedAt: now,
       ));
     }
 
     // 6. Blood test anomalies
-    _bloodTestInsights(insights: insights, now: now, markers: recentBloodMarkers);
+    _bloodTestInsights(
+        insights: insights, now: now, markers: recentBloodMarkers);
 
     // 7. General health index
     if (healthIndex != null && healthIndex < 50) {
@@ -230,7 +234,8 @@ class AIHealthEngine {
         category: 'sleep',
         severity: 'info',
         title: 'Moderate Sleep Debt',
-        body: '${sleepDebt.toStringAsFixed(1)} hours of accumulated debt. Prioritize sleep.',
+        body:
+            '${sleepDebt.toStringAsFixed(1)} hours of accumulated debt. Prioritize sleep.',
         generatedAt: now,
       ));
     }
@@ -253,7 +258,8 @@ class AIHealthEngine {
         id: 'calorie_deviation',
         category: 'nutrition',
         severity: 'info',
-        title: 'Calorie ${direction == "over" ? "Surplus" : "Deficit"} Detected',
+        title:
+            'Calorie ${direction == "over" ? "Surplus" : "Deficit"} Detected',
         body:
             'Averaging ${avgCalories.toStringAsFixed(0)} kcal vs ${target.toStringAsFixed(0)} target (${diff.abs().toStringAsFixed(0)} $direction).',
         actionLabel: 'Adjust target',

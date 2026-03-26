@@ -1,6 +1,6 @@
-import '../domain/category_models.dart';
-import '../storage/hive_service.dart';
-import '../utils/date_keys.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/utils/date_keys.dart';
 
 class StreakService {
   // Category entry streak based on value > 0.0

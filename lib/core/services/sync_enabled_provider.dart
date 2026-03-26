@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../storage/hive_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 final syncEnabledProvider =
     NotifierProvider<SyncEnabledNotifier, bool>(SyncEnabledNotifier.new);

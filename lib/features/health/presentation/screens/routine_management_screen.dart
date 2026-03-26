@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/models/routine_model.dart';
-import '../../providers/health_management_providers.dart';
-import '../widgets/shared/glass_health_card.dart';
+import 'package:lifeos/app/di/exports/health_models.dart';
+import 'package:lifeos/features/health/providers/health_management_providers.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Dashboard management screen: create/edit daily & weekly routines.
 /// Progress/completion stays on Today screen only.
@@ -54,7 +54,8 @@ class RoutineManagementScreen extends ConsumerWidget {
                     const Center(
                         child: Padding(
                       padding: EdgeInsets.all(24),
-                      child: CircularProgressIndicator(color: Colors.tealAccent),
+                      child:
+                          CircularProgressIndicator(color: Colors.tealAccent),
                     ))
                   else
                     ...state.routines.map((r) => _RoutineTile(
@@ -145,8 +146,10 @@ class RoutineManagementScreen extends ConsumerWidget {
                   items: const [
                     DropdownMenuItem(value: 'health', child: Text('Health')),
                     DropdownMenuItem(value: 'mindset', child: Text('Mindset')),
-                    DropdownMenuItem(value: 'mobility', child: Text('Mobility')),
-                    DropdownMenuItem(value: 'recovery', child: Text('Recovery')),
+                    DropdownMenuItem(
+                        value: 'mobility', child: Text('Mobility')),
+                    DropdownMenuItem(
+                        value: 'recovery', child: Text('Recovery')),
                   ],
                   onChanged: (v) => setState(() => category = v ?? category),
                 ),
@@ -168,7 +171,8 @@ class RoutineManagementScreen extends ConsumerWidget {
                       onChanged: (v) => setState(() => reminder = v ?? false),
                       activeColor: Colors.tealAccent,
                     ),
-                    const Text('Reminder', style: TextStyle(color: Colors.white70)),
+                    const Text('Reminder',
+                        style: TextStyle(color: Colors.white70)),
                   ],
                 ),
                 Row(
@@ -178,7 +182,8 @@ class RoutineManagementScreen extends ConsumerWidget {
                       onChanged: (v) => setState(() => active = v ?? true),
                       activeColor: Colors.tealAccent,
                     ),
-                    const Text('Active', style: TextStyle(color: Colors.white70)),
+                    const Text('Active',
+                        style: TextStyle(color: Colors.white70)),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -194,7 +199,9 @@ class RoutineManagementScreen extends ConsumerWidget {
                         final now = DateTime.now();
                         final model = RoutineModel(
                           id: existing?.id ?? '',
-                          name: nameC.text.trim().isEmpty ? 'Unnamed' : nameC.text.trim(),
+                          name: nameC.text.trim().isEmpty
+                              ? 'Unnamed'
+                              : nameC.text.trim(),
                           type: type,
                           category: category,
                           notes: notesC.text.trim(),
@@ -204,9 +211,13 @@ class RoutineManagementScreen extends ConsumerWidget {
                           updatedAt: now,
                         );
                         if (existing != null) {
-                          ref.read(routineManagementProvider.notifier).update(model.copyWith(id: existing.id));
+                          ref
+                              .read(routineManagementProvider.notifier)
+                              .update(model.copyWith(id: existing.id));
                         } else {
-                          ref.read(routineManagementProvider.notifier).add(model);
+                          ref
+                              .read(routineManagementProvider.notifier)
+                              .add(model);
                         }
                         Navigator.pop(ctx);
                       },
@@ -258,7 +269,8 @@ class _RoutineTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                icon: const Icon(Icons.delete_outline,
+                    color: Colors.redAccent, size: 20),
                 onPressed: onDelete,
               ),
             ],
@@ -266,12 +278,14 @@ class _RoutineTile extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '${routine.type} · ${routine.category}',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
+            style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
           ),
           if (routine.notes.isNotEmpty)
             Text(
               routine.notes,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 11),
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.4), fontSize: 11),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/finance_models.dart';
-import '../../data/repositories/finance_repository.dart';
+import 'package:lifeos/features/finance/data/models/finance_models.dart';
+import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
+import 'package:lifeos/features/finance/domain/services/finance_compute_service.dart';
 
 // ─── Repository singleton ────────────────────────────────────────
 
@@ -121,41 +122,12 @@ final financeSummaryProvider =
   final assets = ref.watch(portfolioProvider);
   final repo = ref.read(financeRepoProvider);
 
-  double income = 0, expense = 0, savings = 0;
-  for (final e in entries) {
-    switch (e.type) {
-      case FinanceEntryType.income:
-        income += e.amount;
-        break;
-      case FinanceEntryType.expense:
-        expense += e.amount;
-        break;
-      case FinanceEntryType.savings:
-        savings += e.amount;
-        break;
-    }
-  }
-
-  final dailyNet = income - expense;
-  double totalPortfolio = 0;
-  for (final a in assets) {
-    totalPortfolio += a.currentValue;
-  }
-
   final yesterday = date.subtract(const Duration(days: 1));
   final yesterdaySnap = repo.getSnapshot(yesterday);
-  final yesterdayValue = yesterdaySnap?.totalValue ?? totalPortfolio;
-  final dailyGain = totalPortfolio - yesterdayValue;
-  final dailyChangePct =
-      yesterdayValue > 0 ? (dailyGain / yesterdayValue) * 100 : 0.0;
 
-  return FinanceSummary(
-    totalPortfolio: totalPortfolio,
-    dailyIncome: income,
-    dailyExpense: expense,
-    dailySavings: savings,
-    dailyNet: dailyNet,
-    dailyGain: dailyGain,
-    dailyChangePercent: dailyChangePct,
+  return FinanceComputeService.computeFinanceSummary(
+    entries: entries,
+    assets: assets,
+    yesterdaySnap: yesterdaySnap,
   );
 });

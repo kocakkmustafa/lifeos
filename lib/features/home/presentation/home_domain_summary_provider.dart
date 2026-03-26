@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/domain/category_models.dart';
-import '../../../core/services/category_providers.dart';
-import '../../../core/storage/hive_service.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 class HomeDomainSummary {
   final double financeValue;
@@ -57,11 +57,9 @@ final homeDomainSummaryProvider = Provider<HomeDomainSummary>((ref) {
     return null;
   }
 
-  final dietTracker =
-      findTrackerByUnit('kcal') ?? findTrackerByTitle('diet');
+  final dietTracker = findTrackerByUnit('kcal') ?? findTrackerByTitle('diet');
   final workoutTracker = findTrackerByTitle('workout');
-  final healthIn =
-      dietTracker == null ? 0.0 : sumTodayForTracker(dietTracker);
+  final healthIn = dietTracker == null ? 0.0 : sumTodayForTracker(dietTracker);
   final healthOut =
       workoutTracker == null ? 0.0 : sumTodayForTracker(workoutTracker);
   final healthTarget = dietTracker?.targetValue ?? 2500.0;
@@ -71,8 +69,8 @@ final homeDomainSummaryProvider = Provider<HomeDomainSummary>((ref) {
   final financeChangePct =
       (financeSeries.last - financeSeries.first) / financeSeries.first;
 
-  final educationGoal = 'Read 20 pages';
-  final educationProgress = 0.4;
+  const educationGoal = 'Read 20 pages';
+  const educationProgress = 0.4;
 
   final notes = HiveService.readDailyNotes();
   notes.sort((a, b) {

@@ -1,5 +1,5 @@
-import '../domain/category_models.dart';
-import 'date_keys.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/utils/date_keys.dart';
 
 String buildAnalyticsCsv({
   required DateTime start,
@@ -75,12 +75,16 @@ Map<String, double> _aggregateByCategory(
             nums.isEmpty ? 0.0 : nums.reduce((a, b) => a + b) / nums.length;
         break;
       case CategoryValueType.boolean:
-        out[item.key] =
-            values.where((e) => e.valueBool == true || e.value > 0).length.toDouble();
+        out[item.key] = values
+            .where((e) => e.valueBool == true || e.value > 0)
+            .length
+            .toDouble();
         break;
       case CategoryValueType.text:
-        out[item.key] =
-            values.where((e) => (e.valueText ?? '').isNotEmpty).length.toDouble();
+        out[item.key] = values
+            .where((e) => (e.valueText ?? '').isNotEmpty)
+            .length
+            .toDouble();
         break;
     }
   }

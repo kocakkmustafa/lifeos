@@ -60,15 +60,16 @@ class MonteCarloService {
         double randStdNormal = sqrt(-2.0 * log(u1)) * cos(2.0 * pi * u2);
 
         // Calculate simulated return for the year
-        double simulatedReturn = params.annualReturn + (params.volatility * randStdNormal);
-        
+        double simulatedReturn =
+            params.annualReturn + (params.volatility * randStdNormal);
+
         // Apply market variations
         currentBalance = currentBalance * (1 + simulatedReturn);
         // Withdraw living expenses
         currentBalance -= annualWithdrawal;
 
         // Inflation adjustment (3% fixed for simulation consistency)
-        annualWithdrawal *= 1.03; 
+        annualWithdrawal *= 1.03;
 
         if (currentBalance <= 0) {
           earlyRuins++;
@@ -76,7 +77,7 @@ class MonteCarloService {
           break;
         }
       }
-      
+
       endingBalances.add(currentBalance);
       if (currentBalance > 0) {
         successes++;
@@ -87,7 +88,7 @@ class MonteCarloService {
     endingBalances.sort();
     double medianOutcome = 0.0;
     double p90Outcome = 0.0;
-    
+
     if (endingBalances.isNotEmpty) {
       medianOutcome = endingBalances[(params.simulations * 0.50).floor()];
       p90Outcome = endingBalances[(params.simulations * 0.90).floor()];

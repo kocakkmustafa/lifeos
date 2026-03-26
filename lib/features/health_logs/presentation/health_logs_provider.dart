@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 enum HealthLogLevel { info, warn, error }
 

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/health_timeseries_models.dart';
-import '../../domain/entities/questionnaire.dart';
-import '../../providers/health_providers_v2.dart';
-import 'shared/glass_health_card.dart';
+import 'package:lifeos/app/di/exports/health_models.dart';
+import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Stress & Cognitive Center dashboard widget.
 /// Shows PSS-10 summary, daily stress, breathwork, and mood data.
@@ -27,8 +27,8 @@ class StressCognitiveWidget extends ConsumerWidget {
             title: 'Stress & Mind',
             icon: Icons.psychology_rounded,
             accentColor: Colors.deepPurpleAccent,
-            trailing: Icon(Icons.chevron_right,
-                color: Colors.white24, size: 18),
+            trailing:
+                Icon(Icons.chevron_right, color: Colors.white24, size: 18),
           ),
           const SizedBox(height: 12),
 
@@ -195,9 +195,7 @@ class _PSS10SummaryRow extends StatelessWidget {
                 Text(
                   PSS10Result.interpret(result.totalScore),
                   style: TextStyle(
-                      color: color,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600),
+                      color: color, fontSize: 11, fontWeight: FontWeight.w600),
                 ),
                 Text(
                   'PSS-10 (Cohen et al., 1983)',
@@ -238,14 +236,11 @@ class _QuickMetric extends StatelessWidget {
         children: [
           Text(value,
               style: TextStyle(
-                  color: color,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold)),
+                  color: color, fontSize: 14, fontWeight: FontWeight.bold)),
           const SizedBox(height: 2),
           Text(label,
               style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9)),
+                  color: Colors.white.withValues(alpha: 0.4), fontSize: 9)),
         ],
       ),
     );

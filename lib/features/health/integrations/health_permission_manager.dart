@@ -1,4 +1,4 @@
-import 'health_platform_service.dart';
+import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 
 /// Manages health data permissions across platforms.
 class HealthPermissionManager {

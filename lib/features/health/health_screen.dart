@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'providers/health_provider.dart';
-import 'widgets/health_overview_ring_widget.dart';
-import 'widgets/fitness_widget.dart';
-import 'widgets/diet_widget.dart';
-import 'widgets/biology_widget.dart';
-import 'widgets/medication_widget.dart';
-import 'widgets/smart_reminders_widget.dart';
-import 'widgets/health_timeline_widget.dart';
-import '../../core/widgets/fade_in_entry.dart';
+import 'package:lifeos/features/health/providers/health_provider.dart';
+import 'package:lifeos/features/health/widgets/health_overview_ring_widget.dart';
+import 'package:lifeos/features/health/widgets/fitness_widget.dart';
+import 'package:lifeos/features/health/widgets/diet_widget.dart';
+import 'package:lifeos/features/health/widgets/biology_widget.dart';
+import 'package:lifeos/features/health/widgets/medication_widget.dart';
+import 'package:lifeos/features/health/widgets/smart_reminders_widget.dart';
+import 'package:lifeos/features/health/widgets/health_timeline_widget.dart';
+import 'package:lifeos/core/widgets/fade_in_entry.dart';
+import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
 
 class HealthScreen extends ConsumerWidget {
   const HealthScreen({super.key});
@@ -20,15 +21,17 @@ class HealthScreen extends ConsumerWidget {
     final selectedDate = ref.watch(selectedDateProvider);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text(
           'Health & Vitality',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
         ),
         centerTitle: true,
         elevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
         actions: [
           IconButton(
             icon: const Icon(Icons.tune),
@@ -51,24 +54,36 @@ class HealthScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: Container(
-        color: Colors.grey.shade50,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 32),
-          child: Column(
-            children: const [
-              SizedBox(height: 16),
-              FadeInEntry(delay: Duration(milliseconds: 100), child: HealthOverviewRingWidget()),
-              SizedBox(height: 12),
-              FadeInEntry(delay: Duration(milliseconds: 200), child: SmartRemindersWidget()),
-              SizedBox(height: 24),
-              FadeInEntry(delay: Duration(milliseconds: 300), child: HealthTimelineWidget()),
-              SizedBox(height: 12),
-              FadeInEntry(delay: Duration(milliseconds: 400), child: FitnessWidget()),
-              FadeInEntry(delay: Duration(milliseconds: 500), child: DietWidget()),
-              FadeInEntry(delay: Duration(milliseconds: 600), child: BiologyWidget()),
-              FadeInEntry(delay: Duration(milliseconds: 700), child: MedicationWidget()),
-            ],
+      body: const MarbleBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.only(bottom: 32),
+            child: Column(
+              children: [
+                SizedBox(height: 16),
+                FadeInEntry(
+                    delay: Duration(milliseconds: 100),
+                    child: HealthOverviewRingWidget()),
+                SizedBox(height: 12),
+                FadeInEntry(
+                    delay: Duration(milliseconds: 200),
+                    child: SmartRemindersWidget()),
+                SizedBox(height: 24),
+                FadeInEntry(
+                    delay: Duration(milliseconds: 300),
+                    child: HealthTimelineWidget()),
+                SizedBox(height: 12),
+                FadeInEntry(
+                    delay: Duration(milliseconds: 400), child: FitnessWidget()),
+                FadeInEntry(
+                    delay: Duration(milliseconds: 500), child: DietWidget()),
+                FadeInEntry(
+                    delay: Duration(milliseconds: 600), child: BiologyWidget()),
+                FadeInEntry(
+                    delay: Duration(milliseconds: 700),
+                    child: MedicationWidget()),
+              ],
+            ),
           ),
         ),
       ),

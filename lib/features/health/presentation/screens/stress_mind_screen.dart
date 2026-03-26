@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/questionnaire.dart';
-import '../../providers/health_providers_v2.dart';
-import '../widgets/shared/glass_health_card.dart';
+import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/providers/health_viewmodels_provider.dart';
+import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Stress & Mind Center detail screen.
 /// Shows PSS-10 questionnaire, daily stress log, breathwork tracking,
@@ -12,9 +13,7 @@ class StressMindScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pss10 = ref.watch(latestPSS10Provider);
-    final dailyStress = ref.watch(dailyStressValuesProvider);
-    final breathwork = ref.watch(breathworkSessionsWeekProvider);
+    final vm = ref.watch(stressAnalyticsVMProvider);
     final moodAsync = ref.watch(moodRecordsProvider);
 
     return Scaffold(
@@ -27,8 +26,10 @@ class StressMindScreen extends ConsumerWidget {
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_circle_outline, color: Colors.purpleAccent),
-            onPressed: () => Navigator.of(context).pushNamed('/today/health/stress'),
+            icon: const Icon(Icons.add_circle_outline,
+                color: Colors.purpleAccent),
+            onPressed: () =>
+                Navigator.of(context).pushNamed('/today/health/stress'),
             tooltip: 'Log Stress Data',
           ),
         ],
@@ -49,9 +50,9 @@ class StressMindScreen extends ConsumerWidget {
                     accentColor: Colors.purpleAccent,
                   ),
                   const SizedBox(height: 12),
-                  if (pss10 != null) ...[
+                  if (vm.pss10 != null) ...[
                     Text(
-                      'Latest Score: ${pss10.totalScore}/40',
+                      'Latest Score: ${vm.pss10!.totalScore}/40',
                       style: const TextStyle(
                           color: Colors.white,
                           fontSize: 18,
@@ -59,11 +60,11 @@ class StressMindScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      PSS10Result.interpret(pss10.totalScore),
+                      PSS10Result.interpret(vm.pss10!.totalScore),
                       style: TextStyle(
-                        color: pss10.totalScore <= 13
+                        color: vm.pss10!.totalScore <= 13
                             ? Colors.greenAccent
-                            : pss10.totalScore <= 26
+                            : vm.pss10!.totalScore <= 26
                                 ? Colors.amberAccent
                                 : Colors.redAccent,
                         fontSize: 13,
@@ -72,7 +73,7 @@ class StressMindScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Completed: ${pss10.date.day}/${pss10.date.month}/${pss10.date.year}',
+                      'Completed: ${vm.pss10!.date.day}/${vm.pss10!.date.month}/${vm.pss10!.date.year}',
                       style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.4),
                           fontSize: 10),
@@ -90,8 +91,8 @@ class StressMindScreen extends ConsumerWidget {
                     child: ElevatedButton.icon(
                       onPressed: () => _navigateToPSS10(context),
                       icon: const Icon(Icons.edit_note, size: 18),
-                      label: Text(
-                          pss10 != null ? 'Retake PSS-10' : 'Take PSS-10'),
+                      label:
+                          Text(vm.pss10 != null ? 'Retake PSS-10' : 'Take PSS-10'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor:
                             Colors.purpleAccent.withValues(alpha: 0.2),
@@ -126,19 +127,18 @@ class StressMindScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   _DailyStressSlider(
-                    currentValues: dailyStress,
+                    currentValues: vm.dailyStressHistory,
                     onAdd: (v) {
                       ref.read(dailyStressValuesProvider.notifier).state = [
-                        ...dailyStress,
+                        ...vm.dailyStressHistory,
                         v,
                       ];
                     },
                   ),
-                  if (dailyStress.isNotEmpty) ...[
+                  if (vm.dailyStressHistory.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text(
-                      'This week: ${dailyStress.length} entries, '
-                      'avg: ${(dailyStress.fold(0.0, (a, b) => a + b) / dailyStress.length).toStringAsFixed(1)}/10',
+                      'This week: ${vm.dailyStressHistory.length} entries, ${vm.averageStressText}',
                       style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.5),
                           fontSize: 11),
@@ -172,7 +172,7 @@ class StressMindScreen extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '$breathwork sessions this week',
+                        '${vm.breathworkSessions} sessions this week',
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 16,
@@ -183,20 +183,19 @@ class StressMindScreen extends ConsumerWidget {
                           IconButton(
                             icon: const Icon(Icons.remove_circle_outline,
                                 color: Colors.white38, size: 20),
-                            onPressed: breathwork > 0
+                            onPressed: vm.breathworkSessions > 0
                                 ? () => ref
-                                    .read(breathworkSessionsWeekProvider
-                                        .notifier)
-                                    .state = breathwork - 1
+                                    .read(
+                                        breathworkSessionsWeekProvider.notifier)
+                                    .state = vm.breathworkSessions - 1
                                 : null,
                           ),
                           IconButton(
                             icon: const Icon(Icons.add_circle_outline,
                                 color: Colors.tealAccent, size: 20),
                             onPressed: () => ref
-                                .read(
-                                    breathworkSessionsWeekProvider.notifier)
-                                .state = breathwork + 1,
+                                .read(breathworkSessionsWeekProvider.notifier)
+                                .state = vm.breathworkSessions + 1,
                           ),
                         ],
                       ),
@@ -306,7 +305,9 @@ class _DailyStressSliderState extends State<_DailyStressSlider> {
       children: [
         Row(
           children: [
-            Text('0', style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 11)),
+            Text('0',
+                style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.4), fontSize: 11)),
             Expanded(
               child: Slider(
                 value: _value,
@@ -319,7 +320,9 @@ class _DailyStressSliderState extends State<_DailyStressSlider> {
                 onChanged: (v) => setState(() => _value = v),
               ),
             ),
-            Text('10', style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 11)),
+            Text('10',
+                style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.4), fontSize: 11)),
           ],
         ),
         ElevatedButton(
@@ -327,8 +330,8 @@ class _DailyStressSliderState extends State<_DailyStressSlider> {
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.orangeAccent.withValues(alpha: 0.2),
             foregroundColor: Colors.orangeAccent,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
           child: const Text('Log Today\'s Stress'),
         ),

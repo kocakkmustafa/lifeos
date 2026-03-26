@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../entities/health_goal_profile.dart';
-import '../models/health_dashboard_state.dart';
-import '../services/uhi_v2/unified_health_index_engine.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/domain/models/health_dashboard_state.dart';
+import 'package:lifeos/features/health/domain/services/uhi_v2/unified_health_index_engine.dart';
 
 /// Clamp and normalize a nullable score 0–100 to progress 0.0–1.0.
 double safePercent(double? value) {
@@ -17,10 +17,14 @@ class HealthDashboardNotifier extends StateNotifier<HealthDashboardState> {
 
   void setFromUhi(UHIv2Result result) {
     state = HealthDashboardState(
-      activityProgress: safePercent(result.adjustedSubScores[HealthDimension.fitness]),
-      dietProgress: safePercent(result.adjustedSubScores[HealthDimension.nutrition]),
-      recoveryProgress: safePercent(result.adjustedSubScores[HealthDimension.strength]),
-      sleepProgress: safePercent(result.adjustedSubScores[HealthDimension.sleep]),
+      activityProgress:
+          safePercent(result.adjustedSubScores[HealthDimension.fitness]),
+      dietProgress:
+          safePercent(result.adjustedSubScores[HealthDimension.nutrition]),
+      recoveryProgress:
+          safePercent(result.adjustedSubScores[HealthDimension.strength]),
+      sleepProgress:
+          safePercent(result.adjustedSubScores[HealthDimension.sleep]),
       isLoading: false,
       errorMessage: null,
     );

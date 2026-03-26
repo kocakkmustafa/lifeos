@@ -1,4 +1,4 @@
-import '../../data/models/nutrition_plan_model.dart';
+import 'package:lifeos/features/health/data/models/nutrition_plan_model.dart';
 
 class NutritionManagementState {
   final List<NutritionPlanModel> plans;

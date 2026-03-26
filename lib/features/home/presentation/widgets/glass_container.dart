@@ -23,7 +23,7 @@ class GlassContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     // Glass aesthetic constants
     const borderRadius = BorderRadius.all(Radius.circular(24));
-    final border = Border.all(color: Colors.white.withOpacity(0.1), width: 1);
+    final border = Border.all(color: Colors.white.withValues(alpha: 0.1), width: 1);
     final gradient = LinearGradient(
       colors: [
         Colors.white.withValues(alpha: 0.12),
@@ -39,18 +39,12 @@ class GlassContainer extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: borderRadius,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.15), width: 1.0),
-        gradient: LinearGradient(
-          colors: [
-            Colors.white.withValues(alpha: 0.08), // Slightly more opaque
-            Colors.white.withValues(alpha: 0.03), // Subtle fade
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        border: border,
+        gradient: gradient,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3), // Stronger shadow for depth
+            color: Colors.black
+                .withValues(alpha: 0.3), // Stronger shadow for depth
             blurRadius: 24,
             spreadRadius: -4,
             offset: const Offset(0, 12),
@@ -64,8 +58,8 @@ class GlassContainer extends StatelessWidget {
       content = InkWell(
         onTap: onTap,
         borderRadius: borderRadius,
-        splashColor: Colors.white.withOpacity(0.1),
-        highlightColor: Colors.white.withOpacity(0.05),
+        splashColor: Colors.white.withValues(alpha: 0.1),
+        highlightColor: Colors.white.withValues(alpha: 0.05),
         child: content,
       );
     }

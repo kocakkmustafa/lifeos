@@ -3,20 +3,25 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:lifeos/app/app.dart';
+import 'package:lifeos/core/config/runtime_flags.dart';
+import 'package:lifeos/core/services/app_health_logger.dart';
+import 'package:lifeos/core/services/supabase_service.dart';
+import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/services/performance_logger.dart';
+import 'package:lifeos/core/error/error_handler.dart';
+import 'package:lifeos/core/utils/startup_tracker.dart';
 
-import 'app/app.dart';
-import 'core/config/runtime_flags.dart';
-import 'core/migrations/migration_runner.dart';
-import 'core/services/app_health_logger.dart';
-import 'core/storage/hive_service.dart';
-import 'core/services/sync_service.dart';
+final kAppLaunchTime = DateTime.now();
 
 Future<void> main() async {
+  StartupTracker.start(); // T0
+
   AppHealthLogger? logger;
   var isLogging = false;
 
-  void safeLog(String tag, String message, Object error, StackTrace? stackTrace) {
+  void safeLog(
+      String tag, String message, Object error, StackTrace? stackTrace) {
     if (isLogging) return;
     isLogging = true;
     try {
@@ -31,51 +36,59 @@ Future<void> main() async {
     }
   }
 
+  // ── Global Error Listeners ──
+  FlutterError.onError = (FlutterErrorDetails details) {
+    if (kDebugMode) {
+      FlutterError.presentError(details);
+    }
+    ErrorHandler.handle(details.exception, details.stack);
+    safeLog('flutter', 'unhandled flutter error', details.exception, details.stack);
+  };
+
+  PlatformDispatcher.instance.onError = (error, stack) {
+    ErrorHandler.handle(error, stack);
+    safeLog('platform', 'unhandled platform error', error, stack);
+    return true;
+  };
+
   await runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+    StartupTracker.mark('T1: Binding initialized');
 
-    // ── Init local storage ──
-    await HiveService.init();
-    await MigrationRunner.run();
-
-    // ── Init Supabase (non-blocking, fails gracefully offline) ──
-    if (!kE2E) {
-      try {
-        await Supabase.initialize(
-          url: 'https://hidivnqmuhqjehmozbks.supabase.co',
-          anonKey: 'sb_publishable_0nhUeVpOHIuNWjFVK3q23w_3nQxIEXR',
-        );
+    // ── Init local storage (Deferred to BootScreen) ──
+    // ── Init Supabase (deferred to prevent blocking cold start) ──
+    unawaited(Future(() async {
+      if (!kE2E) {
         try {
-          await SyncService.startBackground();
-        } catch (_) {
-          // Offline — sync will retry later
-        }
-      } catch (_) {
-        // Supabase init failed — app works fully offline
+          final initialized = await SupabaseService.initialize();
+          if (initialized) {
+            try {
+              await SyncService.startBackground();
+            } catch (_) {}
+          }
+        } catch (_) {}
       }
-    }
+    }));
 
     // ── Build provider tree and run app ──
     final container = ProviderContainer();
+    StartupTracker.mark('T2: Composition root ready');
+    
     logger = container.read(appHealthLoggerProvider);
 
-    FlutterError.onError = (details) {
-      if (kDebugMode) {
-        FlutterError.presentError(details);
-      }
-      final error = details.exception;
-      safeLog('flutter', 'unhandled flutter error', error, details.stack);
-    };
+    final initDuration =
+        DateTime.now().difference(kAppLaunchTime).inMilliseconds;
+    container
+        .read(performanceLoggerProvider.notifier)
+        .logDuration('Cold Start (runApp)', initDuration);
 
+    StartupTracker.mark('T4: runApp called');
     runApp(UncontrolledProviderScope(
       container: container,
       child: const LifeOSApp(),
     ));
   }, (error, stackTrace) {
-    if (kDebugMode) {
-      debugPrint('[MAIN] ZONE ERROR: $error');
-      debugPrint(stackTrace.toString());
-    }
+    ErrorHandler.handle(error, stackTrace);
     safeLog('zone', 'unhandled async error', error, stackTrace);
   });
 }

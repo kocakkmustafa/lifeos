@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../domain/repositories/i_finance_repository.dart';
-import '../data/datasources/finance_mock_datasource.dart';
-import '../data/repositories/finance_repository_impl.dart';
-import '../domain/entities/asset.dart';
-import '../domain/entities/financial_health.dart';
-import '../domain/entities/fire_projection.dart';
-import '../models/finance_models.dart';
+import 'package:lifeos/features/finance/domain/repositories/i_finance_repository.dart';
+import 'package:lifeos/features/finance/data/datasources/finance_mock_datasource.dart';
+import 'package:lifeos/features/finance/data/repositories/finance_repository_impl.dart';
+import 'package:lifeos/features/finance/domain/entities/financial_health.dart';
+import 'package:lifeos/features/finance/domain/entities/fire_projection.dart';
+import 'package:lifeos/features/finance/models/finance_models.dart';
 
 // 1. Repository Provider
 final financeRepositoryProvider = Provider<IFinanceRepository>((ref) {
@@ -20,7 +19,8 @@ final portfolioProvider = FutureProvider<Portfolio>((ref) async {
 });
 
 // 3. Financial Health Provider
-final financialHealthProvider = FutureProvider<FinancialHealthScore>((ref) async {
+final financialHealthProvider =
+    FutureProvider<FinancialHealthScore>((ref) async {
   final repository = ref.watch(financeRepositoryProvider);
   return repository.getFinancialHealthScore();
 });
@@ -38,7 +38,8 @@ final marketNewsProvider = FutureProvider<List<MarketNews>>((ref) async {
 });
 
 // 6. Target Allocation Provider
-final targetAllocationProvider = FutureProvider<Map<AssetType, double>>((ref) async {
+final targetAllocationProvider =
+    FutureProvider<Map<AssetType, double>>((ref) async {
   final repository = ref.watch(financeRepositoryProvider);
   return repository.getTargetAllocation();
 });

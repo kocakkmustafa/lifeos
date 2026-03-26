@@ -1,17 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import 'package:drift/drift.dart' as drift;
 
-import '../../../../domain/compute/education/education_compute_service.dart';
-import '../../../../application/services/onboarding_service.dart';
-import '../../../../data/models/models.dart';
-import '../../../../core/database/database_provider.dart';
-import '../../../../data/repositories/write/core_write_repository_impl.dart';
-import '../../../../data/repositories/write/health_write_repository_impl.dart';
-import '../../../../data/repositories/write/education_write_repository_impl.dart';
-import '../../../../data/repositories/write/finance_write_repository_impl.dart';
-import '../../../../data/repositories/write/life_write_repository_impl.dart';
-import '../../../../data/repositories/write/cross_module_write_repository_impl.dart';
+import 'package:lifeos/domain/compute/education/education_compute_service.dart';
+import 'package:lifeos/application/services/onboarding_service.dart';
+import 'package:lifeos/application/providers/onboarding_providers.dart';
+import 'package:lifeos/domain/models/core/app_setting.dart';
+import 'package:lifeos/domain/models/education/education_profile.dart';
+import 'package:lifeos/domain/models/education/course.dart';
+import 'package:lifeos/domain/models/education/study_program.dart';
+import 'package:lifeos/domain/models/cross_module/daily_entry.dart';
 
 class CourseDraft {
   final String id;
@@ -20,7 +17,7 @@ class CourseDraft {
   final String startDate;
   final String? endDate;
   final int? targetWeeklyMinutes;
-  
+
   CourseDraft({
     required this.id,
     required this.name,
@@ -55,7 +52,13 @@ class EducationOnboardingState {
     this.interestTags = const [],
     this.weeklyTargetHours = 5.0,
     this.courses = const [],
-    this.availableDays = const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    this.availableDays = const [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday'
+    ],
     this.studyProgram = const {},
     this.isSubmitting = false,
     this.error,
@@ -84,7 +87,8 @@ class EducationOnboardingState {
   }
 }
 
-class EducationOnboardingNotifier extends StateNotifier<EducationOnboardingState> {
+class EducationOnboardingNotifier
+    extends StateNotifier<EducationOnboardingState> {
   final OnboardingService _onboardingService;
   final EducationComputeService _compute;
   final _uuid = const Uuid();
@@ -142,7 +146,7 @@ class EducationOnboardingNotifier extends StateNotifier<EducationOnboardingState
 
     current[courseId] ??= {};
     current[courseId]![day] = minutes;
-    
+
     // Cleanup 0 minutes
     if (minutes <= 0) {
       current[courseId]!.remove(day);
@@ -152,15 +156,19 @@ class EducationOnboardingNotifier extends StateNotifier<EducationOnboardingState
   }
 
   void _recalculateSchedule() {
-    if (state.availableDays.isEmpty || state.courses.isEmpty || state.weeklyTargetHours <= 0) {
+    if (state.availableDays.isEmpty ||
+        state.courses.isEmpty ||
+        state.weeklyTargetHours <= 0) {
       state = state.copyWith(studyProgram: {});
       return;
     }
 
-    final mappedCourses = state.courses.map((c) => {
-      'id': c.id,
-      'targetWeeklyMinutes': c.targetWeeklyMinutes,
-    }).toList();
+    final mappedCourses = state.courses
+        .map((c) => {
+              'id': c.id,
+              'targetWeeklyMinutes': c.targetWeeklyMinutes,
+            })
+        .toList();
 
     final newSchedule = _compute.distributeStudyMinutes(
       targetWeeklyHours: state.weeklyTargetHours,
@@ -180,55 +188,69 @@ class EducationOnboardingNotifier extends StateNotifier<EducationOnboardingState
     state = state.copyWith(isSubmitting: true, error: null);
 
     try {
-      final userId = 'local_user';
+      const userId = 'local_user';
 
       // 1. AppSettings
-      final settingsProfile = AppSettingsCompanion.insert(
-        themeMode: const drift.Value('system'),
-        onboardingCompleted: const drift.Value(true),
+      const settingsProfile = AppSetting(
+        id: 1,
+        themeMode: 'system',
+        reduceMotion: false,
+        onboardingCompleted: true,
       );
 
       // 2. Education Profile
-      final mTags = state.interestTags.isNotEmpty ? state.interestTags.join(',') : null;
-      final eduProfile = EducationProfilesCompanion.insert(
+      final mTags =
+          state.interestTags.isNotEmpty ? state.interestTags.join(',') : null;
+      final eduProfile = EducationProfile(
         userId: userId,
         primaryFocus: state.primaryFocus!,
-        interestTags: drift.Value(mTags),
+        interestTags: mTags,
         weeklyTargetHours: state.weeklyTargetHours,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
       );
 
       // 3. Courses
-      final driftCourses = state.courses.map((c) => CoursesCompanion.insert(
-        id: c.id,
-        name: c.name,
-        type: c.type,
-        startDate: c.startDate,
-        endDate: c.endDate != null ? drift.Value(c.endDate) : const drift.Value.absent(),
-      )).toList();
+      final driftCourses = state.courses
+          .map((c) => Course(
+                id: c.id,
+                name: c.name,
+                type: c.type,
+                startDate: c.startDate,
+                endDate: c.endDate,
+                createdAt: DateTime.now(),
+                updatedAt: DateTime.now(),
+              ))
+          .toList();
 
       // 4. Study Programs
-      final driftPrograms = <StudyProgramsCompanion>[];
+      final driftPrograms = <StudyProgram>[];
       state.studyProgram.forEach((courseId, days) {
         days.forEach((day, minutes) {
           if (minutes > 0) {
-             driftPrograms.add(StudyProgramsCompanion.insert(
-               id: _uuid.v4(),
-               courseId: courseId,
-               scheduledDay: day,
-               plannedMinutes: minutes,
-             ));
+            driftPrograms.add(StudyProgram(
+              id: _uuid.v4(),
+              courseId: courseId,
+              scheduledDay: day,
+              plannedMinutes: minutes,
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+            ));
           }
         });
       });
 
       // 5. Initial Today Entry
       final todayDate = DateTime.now().toIso8601String().split('T')[0];
-      final initialDailyEntry = DailyEntriesCompanion.insert(
+      final initialDailyEntry = DailyEntry(
+        id: _uuid.v4(),
         date: todayDate,
-        hasHealthEntry: false, 
+        hasHealthEntry: false,
         hasFinanceEntry: false,
         hasEducationEntry: false,
         hasLifeEntry: false,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
       );
 
       await _onboardingService.completeEducationOnboarding(
@@ -252,20 +274,9 @@ final educationComputeProvider = Provider<EducationComputeService>((ref) {
   return EducationComputeService();
 });
 
-final educationOnboardingServiceProvider = Provider<OnboardingService>((ref) {
-  final db = ref.watch(appDatabaseV2Provider);
-  return OnboardingService(
-    CoreWriteRepositoryImpl(db),
-    HealthWriteRepositoryImpl(db),
-    EducationWriteRepositoryImpl(db),
-    FinanceWriteRepositoryImpl(db),
-    LifeWriteRepositoryImpl(db),
-    CrossModuleWriteRepositoryImpl(db),
-  );
-});
-
-final educationOnboardingProvider = StateNotifierProvider<EducationOnboardingNotifier, EducationOnboardingState>((ref) {
-  final service = ref.watch(educationOnboardingServiceProvider);
+final educationOnboardingProvider = StateNotifierProvider<
+    EducationOnboardingNotifier, EducationOnboardingState>((ref) {
+  final service = ref.watch(onboardingServiceProvider);
   final compute = ref.watch(educationComputeProvider);
   return EducationOnboardingNotifier(service, compute);
 });

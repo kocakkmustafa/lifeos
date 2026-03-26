@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/services/app_refresh.dart';
-import '../../../core/services/category_providers.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/category_providers.dart';
 
 class HomeTodaySummary {
   final int entriesCount;

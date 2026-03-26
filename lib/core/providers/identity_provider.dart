@@ -1,13 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/identity_models.dart';
-import '../storage/hive_service.dart';
+import 'package:lifeos/core/models/identity_models.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 final identityProvider = NotifierProvider<IdentityProvider, UserIdentity>(() {
   return IdentityProvider();
 });
 
 class IdentityProvider extends Notifier<UserIdentity> {
-  
   @override
   UserIdentity build() {
     // Try to load from Hive first, otherwise return default
@@ -47,7 +46,8 @@ class IdentityProvider extends Notifier<UserIdentity> {
     );
   }
 
-  void setBiometrics({int? age, String? gender, double? height, double? weight}) {
+  void setBiometrics(
+      {int? age, String? gender, double? height, double? weight}) {
     final newBio = state.biometrics.copyWith(
       age: age,
       gender: gender,
@@ -58,7 +58,11 @@ class IdentityProvider extends Notifier<UserIdentity> {
     _recalculateTargets();
   }
 
-  void updateHealth({List<String>? conds, List<String>? meds, List<String>? supps, List<String>? alls}) {
+  void updateHealth(
+      {List<String>? conds,
+      List<String>? meds,
+      List<String>? supps,
+      List<String>? alls}) {
     final newHealth = state.health.copyWith(
       conditions: conds,
       medications: meds,
@@ -68,7 +72,8 @@ class IdentityProvider extends Notifier<UserIdentity> {
     state = state.copyWith(health: newHealth);
   }
 
-  void setFitness({ActivityLevel? level, int? workouts, List<int>? days, GoalType? goal}) {
+  void setFitness(
+      {ActivityLevel? level, int? workouts, List<int>? days, GoalType? goal}) {
     final newFitness = state.fitness.copyWith(
       activityLevel: level,
       workoutsPerWeek: workouts,
@@ -92,12 +97,17 @@ class IdentityProvider extends Notifier<UserIdentity> {
   void _recalculateTargets() {
     final bmr = state.biometrics.calculateBMR();
     final tdee = bmr * state.fitness.activityFactor;
-    
+
     int dailyCalories;
     switch (state.fitness.goalType) {
-      case GoalType.lose: dailyCalories = (tdee - 500).round(); break;
-      case GoalType.gain: dailyCalories = (tdee + 300).round(); break;
-      default: dailyCalories = tdee.round();
+      case GoalType.lose:
+        dailyCalories = (tdee - 500).round();
+        break;
+      case GoalType.gain:
+        dailyCalories = (tdee + 300).round();
+        break;
+      default:
+        dailyCalories = tdee.round();
     }
 
     int proteinRatio = state.fitness.goalType == GoalType.gain ? 30 : 40;
@@ -106,9 +116,9 @@ class IdentityProvider extends Notifier<UserIdentity> {
 
     final newTargets = NutritionTargets(
       dailyCalories: dailyCalories,
-      proteinGrams: (dailyCalories * (proteinRatio/100) / 4).round(),
-      carbGrams: (dailyCalories * (carbRatio/100) / 4).round(),
-      fatGrams: (dailyCalories * (fatRatio/100) / 9).round(),
+      proteinGrams: (dailyCalories * (proteinRatio / 100) / 4).round(),
+      carbGrams: (dailyCalories * (carbRatio / 100) / 4).round(),
+      fatGrams: (dailyCalories * (fatRatio / 100) / 9).round(),
     );
 
     state = state.copyWith(calculatedTargets: newTargets);
@@ -123,9 +133,11 @@ class IdentityProvider extends Notifier<UserIdentity> {
   // AI Update
   void updateFromAI(Map<String, dynamic> data) {
     int? age = data.containsKey('age') ? (data['age'] as int) : null;
-    double? weight = data.containsKey('weight') ? (data['weight'] as num).toDouble() : null;
-    double? height = data.containsKey('height') ? (data['height'] as num).toDouble() : null;
-    
+    double? weight =
+        data.containsKey('weight') ? (data['weight'] as num).toDouble() : null;
+    double? height =
+        data.containsKey('height') ? (data['height'] as num).toDouble() : null;
+
     if (age != null || weight != null || height != null) {
       setBiometrics(age: age, weight: weight, height: height);
     }

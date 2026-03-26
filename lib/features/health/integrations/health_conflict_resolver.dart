@@ -1,4 +1,4 @@
-import '../data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 
 /// Resolves conflicts between manual and automatic health data entries.
 ///

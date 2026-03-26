@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-
-class PremiumAccess {
-  static const bool isEnabled = true;
-}
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/entitlement/feature_gate.dart';
+import 'package:lifeos/core/entitlement/feature.dart';
 Future<void> showPaywallSheet(
   BuildContext context, {
   required String domain,
@@ -51,27 +49,38 @@ Future<void> showPaywallSheet(
   );
 }
 
-class PremiumGate extends StatefulWidget {
+
+class PremiumGate extends ConsumerStatefulWidget {
   const PremiumGate({
     super.key,
     required this.domain,
     required this.child,
+    this.requiredFeature,
   });
 
   final String domain;
   final Widget child;
+  final Feature? requiredFeature; // Specific feature to check, defaults to a general gateway check
 
   @override
-  State<PremiumGate> createState() => _PremiumGateState();
+  ConsumerState<PremiumGate> createState() => _PremiumGateState();
 }
 
-class _PremiumGateState extends State<PremiumGate> {
+class _PremiumGateState extends ConsumerState<PremiumGate> {
   var _shown = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (PremiumAccess.isEnabled || _shown) return;
+    
+    final gate = ref.watch(featureGateProvider);
+    // For general domain gates like Finance or Education, we check a macro feature.
+    // If it's a specific widget constraint, we check widget.requiredFeature.
+    final hasAccess = widget.requiredFeature != null 
+        ? gate.isFeatureEnabled(widget.requiredFeature!)
+        : gate.isFeatureEnabled(Feature.advancedFinanceDashboard); // using this as the proxy for the entire domain for now
+        
+    if (hasAccess || _shown) return;
     _shown = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -81,7 +90,12 @@ class _PremiumGateState extends State<PremiumGate> {
 
   @override
   Widget build(BuildContext context) {
-    if (PremiumAccess.isEnabled) return widget.child;
+    final gate = ref.watch(featureGateProvider);
+    final hasAccess = widget.requiredFeature != null 
+        ? gate.isFeatureEnabled(widget.requiredFeature!)
+        : gate.isFeatureEnabled(Feature.advancedFinanceDashboard);
+
+    if (hasAccess) return widget.child;
     return _LockedScreen(domain: widget.domain);
   }
 }
@@ -107,7 +121,8 @@ class _LockedScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 '$domain is a Premium domain',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
               const Text(
