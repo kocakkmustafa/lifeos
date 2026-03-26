@@ -1350,6 +1350,72 @@ class HiveService {
     });
   }
 
+  // ── Module-specific entry accessors (for cross-domain analytics) ──
+
+  static List<Map<String, dynamic>> readRecentHealthEntries(int days) {
+    try {
+      final box = Hive.box<Map>(_healthDailyEntriesBoxName);
+      final cutoff = DateTime.now().subtract(Duration(days: days));
+      final cutoffStr = cutoff.toIso8601String().split('T')[0];
+      return box.values
+          .map((v) => Map<String, dynamic>.from(v))
+          .where((e) =>
+              (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static List<Map<String, dynamic>> readRecentFinanceEntries(int days) {
+    try {
+      final box = Hive.box<Map>(_financeDailyEntriesBoxName);
+      final cutoff = DateTime.now().subtract(Duration(days: days));
+      final cutoffStr = cutoff.toIso8601String().split('T')[0];
+      return box.values
+          .map((v) => Map<String, dynamic>.from(v))
+          .where((e) =>
+              (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static List<Map<String, dynamic>> readRecentEducationEntries(int days) {
+    try {
+      final box = Hive.box<Map>(_educationDailyProgressBoxName);
+      final cutoff = DateTime.now().subtract(Duration(days: days));
+      final cutoffStr = cutoff.toIso8601String().split('T')[0];
+      return box.values
+          .map((v) => Map<String, dynamic>.from(v))
+          .where((e) =>
+              (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static Map<String, dynamic>? readHealthEntry(String dateKey) {
+    try {
+      final box = Hive.box<Map>(_healthDailyEntriesBoxName);
+      final value = box.get(dateKey);
+      return value == null ? null : Map<String, dynamic>.from(value);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> writeHealthEntry(
+      String dateKey, Map<String, dynamic> data) async {
+    try {
+      final box = Hive.box<Map>(_healthDailyEntriesBoxName);
+      await box.put(dateKey, data);
+      _notifyDataChanged();
+    } catch (_) {}
+  }
+
   static Map<String, Map<String, dynamic>> exportAll() {
     final out = <String, Map<String, dynamic>>{};
     out['trackers'] = {

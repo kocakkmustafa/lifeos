@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/core/models/identity_models.dart';
+import 'package:lifeos/core/services/offline_parse_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 class GeminiService {
@@ -68,6 +70,12 @@ Rules:
 
   static Future<List<Map<String, dynamic>>> analyzeInputForMetrics(
       String userText) async {
+    // Offline fallback if API key is not configured
+    if (!AiConfig.isConfigured) {
+      debugPrint('[Gemini] API key not configured, using offline parser');
+      return const OfflineParseService().parse(userText);
+    }
+
     final body = jsonEncode({
       'contents': [
         {

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/services/theme_mode_provider.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
@@ -68,12 +69,14 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
           return const SafeRecoveryScreen();
         }
 
+        final themeMode = ref.watch(themeModeProvider);
+
         return MaterialApp.router(
           title: 'LifeOS',
           debugShowCheckedModeBanner: false,
           routerConfig: router,
-          themeMode: ThemeMode.dark,
-          theme: GlassTheme.darkTheme,
+          themeMode: themeMode,
+          theme: GlassTheme.lightTheme,
           darkTheme: GlassTheme.darkTheme,
           builder: (context, child) =>
               BootScreen(child: child ?? const SizedBox.shrink()),
