@@ -27,18 +27,20 @@ class _AppRootState extends ConsumerState<AppRoot> {
   @override
   void initState() {
     super.initState();
-    _session = Supabase.instance.client.auth.currentSession;
-    _authSub =
-        Supabase.instance.client.auth.onAuthStateChange.listen((data) async {
-      if (mounted) {
-        setState(() => _session = data.session);
-      }
-      if (data.session != null) {
-        await SyncService.setEnabled(true);
-        await SyncService.startBackground();
-        await SyncService.syncNow();
-      }
-    });
+    if (widget.supabaseReady) {
+      _session = Supabase.instance.client.auth.currentSession;
+      _authSub =
+          Supabase.instance.client.auth.onAuthStateChange.listen((data) async {
+        if (mounted) {
+          setState(() => _session = data.session);
+        }
+        if (data.session != null) {
+          await SyncService.setEnabled(true);
+          await SyncService.startBackground();
+          await SyncService.syncNow();
+        }
+      });
+    }
   }
 
   @override

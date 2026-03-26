@@ -43,20 +43,33 @@ final authUserProvider = StreamProvider<AuthUser?>((ref) {
 class SupabaseAuthService implements AuthService {
   SupabaseAuthService();
 
+  bool get _isReady {
+    try {
+      Supabase.instance.client;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   AuthUser? _fromUser(User? user) {
     if (user == null) return null;
     return AuthUser(id: user.id, email: user.email ?? '');
   }
 
   @override
-  AuthUser? get currentUser =>
-      _fromUser(Supabase.instance.client.auth.currentUser);
+  AuthUser? get currentUser {
+    if (!_isReady) return null;
+    return _fromUser(Supabase.instance.client.auth.currentUser);
+  }
 
   @override
-  Stream<AuthUser?> get onAuthStateChange =>
-      Supabase.instance.client.auth.onAuthStateChange.map(
-        (event) => _fromUser(event.session?.user),
-      );
+  Stream<AuthUser?> get onAuthStateChange {
+    if (!_isReady) return const Stream.empty();
+    return Supabase.instance.client.auth.onAuthStateChange.map(
+      (event) => _fromUser(event.session?.user),
+    );
+  }
 
   @override
   Future<AuthUser?> signInWithPassword({

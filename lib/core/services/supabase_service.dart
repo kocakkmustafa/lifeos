@@ -23,5 +23,16 @@ class SupabaseService {
     return true;
   }
 
+  static bool get isReady => _initialized;
+
+  static SupabaseClient? get clientOrNull {
+    if (!_initialized) return null;
+    try {
+      return Supabase.instance.client;
+    } catch (_) {
+      return null;
+    }
+  }
+
   static SupabaseClient get client => Supabase.instance.client;
 }
