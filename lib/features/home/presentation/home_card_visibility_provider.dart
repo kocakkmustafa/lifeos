@@ -54,11 +54,16 @@ final homeCardVisibilityProvider =
 class HomeCardVisibilityNotifier extends Notifier<HomeCardVisibility> {
   @override
   HomeCardVisibility build() {
-    final meta = HiveService.readAppMeta() ?? {};
-    final map = meta['homeCardVisibility'];
-    return HomeCardVisibility.fromMap(
-      map is Map ? Map<String, dynamic>.from(map) : null,
-    );
+    try {
+      final meta = HiveService.readAppMeta() ?? {};
+      final map = meta['homeCardVisibility'];
+      return HomeCardVisibility.fromMap(
+        map is Map ? Map<String, dynamic>.from(map) : null,
+      );
+    } catch (_) {
+      return const HomeCardVisibility(
+          finance: true, health: true, education: true, life: true);
+    }
   }
 
   Future<void> update(HomeCardVisibility next) async {

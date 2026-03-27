@@ -11,7 +11,11 @@ final diagnosticsVerbosityProvider =
 class DiagnosticsVerbosityNotifier extends Notifier<LogVerbosity> {
   @override
   LogVerbosity build() {
-    return HiveService.readDiagnosticsVerbosity();
+    try {
+      return HiveService.readDiagnosticsVerbosity();
+    } catch (_) {
+      return LogVerbosity.normal;
+    }
   }
 
   Future<void> setVerbosity(LogVerbosity value) async {

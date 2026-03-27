@@ -9,10 +9,13 @@ final identityProvider = NotifierProvider<IdentityProvider, UserIdentity>(() {
 class IdentityProvider extends Notifier<UserIdentity> {
   @override
   UserIdentity build() {
-    // Try to load from Hive first, otherwise return default
-    final data = HiveService.readUserIdentity();
-    if (data != null) {
-      return UserIdentity.fromMap(data);
+    try {
+      final data = HiveService.readUserIdentity();
+      if (data != null) {
+        return UserIdentity.fromMap(data);
+      }
+    } catch (_) {
+      // Hive not yet initialized
     }
     return _defaultIdentity();
   }

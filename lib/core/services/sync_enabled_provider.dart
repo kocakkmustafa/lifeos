@@ -8,8 +8,12 @@ final syncEnabledProvider =
 class SyncEnabledNotifier extends Notifier<bool> {
   @override
   bool build() {
-    final meta = HiveService.readScopedMeta();
-    return meta['syncEnabled'] as bool? ?? false;
+    try {
+      final meta = HiveService.readScopedMeta();
+      return meta['syncEnabled'] as bool? ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> setEnabled(bool enabled) async {

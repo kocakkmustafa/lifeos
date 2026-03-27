@@ -11,24 +11,36 @@ import 'package:lifeos/core/services/app_refresh.dart';
 
 final trackersProvider = Provider<List<Tracker>>((ref) {
   ref.watch(appRefreshProvider);
-  final raw = HiveService.readTrackers();
-  final items = raw.map(Tracker.fromMap).where((t) => !t.isArchived).toList();
-  items.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-  return items;
+  try {
+    final raw = HiveService.readTrackers();
+    final items = raw.map(Tracker.fromMap).where((t) => !t.isArchived).toList();
+    items.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    return items;
+  } catch (_) {
+    return [];
+  }
 });
 
 final allTrackersProvider = Provider<List<Tracker>>((ref) {
   ref.watch(appRefreshProvider);
-  final raw = HiveService.readTrackers();
-  final items = raw.map(Tracker.fromMap).toList();
-  items.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-  return items;
+  try {
+    final raw = HiveService.readTrackers();
+    final items = raw.map(Tracker.fromMap).toList();
+    items.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    return items;
+  } catch (_) {
+    return [];
+  }
 });
 
 final trackerByIdProvider = Provider.family<Tracker?, String>((ref, id) {
   ref.watch(appRefreshProvider);
-  final raw = HiveService.readTracker(id);
-  return raw == null ? null : Tracker.fromMap(raw);
+  try {
+    final raw = HiveService.readTracker(id);
+    return raw == null ? null : Tracker.fromMap(raw);
+  } catch (_) {
+    return null;
+  }
 });
 
 final builtInCategoryMapProvider = Provider<Map<String, String>>((ref) {
@@ -38,14 +50,22 @@ final builtInCategoryMapProvider = Provider<Map<String, String>>((ref) {
 
 final trackerEntriesProvider = Provider<List<TrackerEntry>>((ref) {
   ref.watch(appRefreshProvider);
-  final raw = HiveService.readTrackerEntries();
-  return raw.map(TrackerEntry.fromMap).where((e) => !e.isDeleted).toList();
+  try {
+    final raw = HiveService.readTrackerEntries();
+    return raw.map(TrackerEntry.fromMap).where((e) => !e.isDeleted).toList();
+  } catch (_) {
+    return [];
+  }
 });
 
 final trackerPlansProvider = Provider<List<TrackerPlan>>((ref) {
   ref.watch(appRefreshProvider);
-  final raw = HiveService.readTrackerPlans();
-  return raw.map(TrackerPlan.fromMap).toList();
+  try {
+    final raw = HiveService.readTrackerPlans();
+    return raw.map(TrackerPlan.fromMap).toList();
+  } catch (_) {
+    return [];
+  }
 });
 
 final trackerEntriesByDateProvider =
