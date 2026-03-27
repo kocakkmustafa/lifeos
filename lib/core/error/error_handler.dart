@@ -19,20 +19,24 @@ class ErrorHandler {
   }
 
   static bool _isFatal(Object error) {
-    // Determine if the error is fatal (e.g., DB corruption, failed initialization).
-    // For now, treat most initialization-time or persistent errors as fatal.
-    // We can refine this logic as needed.
     final errorStr = error.toString().toLowerCase();
-    
-    // Explicit fatal markers or critical failures
-    if (errorStr.contains('database') || 
-        errorStr.contains('sqlite') || 
-        errorStr.contains('hive') ||
+
+    // These are transient startup errors, NOT fatal:
+    if (errorStr.contains('box not found') ||
+        errorStr.contains('hive.openbox') ||
+        errorStr.contains('_isinitialized') ||
+        errorStr.contains('supabase')) {
+      return false;
+    }
+
+    // Truly fatal: DB corruption, SQLite errors
+    if (errorStr.contains('database is locked') ||
+        errorStr.contains('sqlite') && errorStr.contains('corrupt') ||
         errorStr.contains('fatal')) {
       return true;
     }
 
-    // If it's a simulated crash for Gate 3, it's fatal.
+    // Simulated crash for testing
     if (errorStr.contains('test crash')) {
       return true;
     }
