@@ -4,43 +4,59 @@ A comprehensive personal life operating system built with Flutter. Track, analyz
 
 ## Features
 
-### Health Module (~85%)
+### Health Module (~90%)
 - Fitness tracking (workouts, cardio, stretching)
 - Nutrition & diet management with calorie tracking
 - Sleep analysis & hydration monitoring
 - Medication management & supplement tracking
 - Unified Health Index (UHI v2) — weighted 0-100 health score
 - Smart reminders & recovery analytics
+- **Energy Score** — Composite 0-100 gauge (sleep, activity, stress, HRV) with gradient arc
+- **Readiness-to-Train Score** — Weighted composite (sleep 30%, HRV 25%, strain 20%, RHR 15%, stress 10%)
+- **Enhanced Sleep Score** — 0-100 with duration, efficiency, and consistency components
+- **Health Connect / HealthKit Integration** — Permission management and sync controls
 
-### Finance Module (~80%)
+### Finance Module (~85%)
 - Portfolio management (stocks, ETFs, crypto, real estate)
 - Budget tracking (income/expense/savings)
 - Debt management with payoff projections
 - FIRE projections & Monte Carlo simulations
 - Risk scoring (volatility, concentration, liquidity, drawdown)
 - Net worth waterfall & performance analytics
+- **Budget Rules Engine** — 50/30/20, envelope, and zero-based budgeting with health score
+- **Budget Overview Widget** — Progress bars + pie chart breakdown per category
 
-### Education Module (~70%)
+### Education Module (~80%)
 - Course & study tracking with daily progress
 - Focus session timer & deep work analytics
 - Skill scoring & gamification badges
 - Weekly planning & routine templates
 - Growth feed & learning ROI analysis
+- **Pomodoro Timer** — Work/short break/long break modes with animated ring and session counter
 
-### Life Module (~65%)
+### Life Module (~80%)
 - Long-term goal tracking & alignment scoring
 - Daily alignment logs with cross-domain insights
 - Character evolution & identity framework
 - Vision architecture & strategic planning
 - Freedom simulator with life score computation
+- **Habit Tracker** — Daily/weekly habits with streaks, completion tracking, swipe-to-delete
+- **Quarterly Life Planner** — 12-week plans with goals, weekly milestones, and timeline view
 
 ### Cross-Domain Features
 - **Today Screen** — Dynamic daily dashboard with DB-driven cards
 - **Journal** — Free-text entries with AI-powered data extraction (Gemini)
 - **Analytics** — Cross-module insights, trends, and streak tracking
-- **Home Dashboard** — Launchpad with domain summary cards
+- **Home Dashboard** — Launchpad with domain summary cards and Daily Focus AI widget
 - **Backup & Restore** — Encrypted database export/import
 - **Cloud Sync** — Optional Supabase sync with LWW conflict resolution
+- **Correlation Engine** — Pearson cross-metric analysis with Turkish insights and 6-hour cache
+- **Gamification System** — XP/level/badge progression with 15 Turkish achievements
+- **Recovery-Aware Streaks** — Rest/sick/injured days don't break streaks
+- **Lifestyle Journal** — Track caffeine, alcohol, screen time, social hours, and stress
+- **Weekly Digest** — AI-generated Turkish summaries with highlights and trends
+- **Personal Baselines** — 30-day rolling averages with deviation tracking
+- **Daily Focus AI** — Analyzes all modules and recommends today's priority
 
 ## Architecture
 
@@ -58,8 +74,8 @@ lib/
 **Key technologies:**
 - **State Management**: Flutter Riverpod
 - **Database**: Drift ORM with SQLCipher encryption
-- **Cache**: Hive (offline-first source of truth)
-- **Cloud**: Supabase (optional auth & sync)
+- **Cache**: Hive with AES-256 encryption (offline-first source of truth)
+- **Cloud**: Supabase V3 event-sourcing (23 tables, RLS, apply_event RPC)
 - **AI**: Google Gemini (journal analysis, metric extraction)
 - **Navigation**: GoRouter with shell routes
 
@@ -147,11 +163,13 @@ Configure Supabase via `--dart-define` flags (see Environment Configuration abov
 
 ## Security
 
-- Database encrypted with SQLCipher
-- Encryption keys stored via Flutter Secure Storage
+- Database encrypted with SQLCipher (Drift ORM)
+- **Hive boxes encrypted with AES-256** — keys stored via Flutter Secure Storage, automatic migration from unencrypted boxes
+- **Password policy enforcement** — minimum 8 chars, uppercase, lowercase, digit, special char with real-time strength meter
 - HTTPS-only network configuration (iOS & Android)
 - All API keys loaded from environment variables (never hardcoded)
-- Row Level Security (RLS) enforced on Supabase tables
+- Row Level Security (RLS) enforced on all 23 Supabase tables
+- V3 event-sourcing schema with `apply_event` RPC for atomic updates
 
 ## License
 
