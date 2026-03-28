@@ -50,10 +50,28 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
       6 *
       10;
 
+  // Calculate real trend deltas from weekly/monthly averages
+  final weeklyAvgScore = (weeklyData.avgVitality / 10 +
+          weeklyData.avgStudyConsistency * 10 +
+          weeklyData.avgAlignment +
+          (weeklyData.avgNetWorth / 100000 * 10).clamp(0.0, 10.0)) /
+      4 *
+      10;
+  final weeklyTrend = avgScore - weeklyAvgScore;
+  final monthlyAvgScore = (monthlyData.radarFreedom +
+          monthlyData.radarDiscipline +
+          monthlyData.radarGrowth +
+          monthlyData.radarEnergy +
+          monthlyData.radarAlignment +
+          monthlyData.radarSatisfaction) /
+      6 *
+      10;
+  final monthlyTrend = avgScore - monthlyAvgScore;
+
   final globalLifeScore = GlobalLifeScore(
     currentScore: avgScore.round(),
-    weeklyTrend: 2.4, // TODO: Calc delta(current, weekly.avg)
-    monthlyTrend: 5.1, // TODO: Calc delta(current, monthly.avg)
+    weeklyTrend: double.parse(weeklyTrend.toStringAsFixed(1)),
+    monthlyTrend: double.parse(monthlyTrend.toStringAsFixed(1)),
     stabilityIndex: monthlyData.healthStability,
     volatility: lowVolatility,
   );
@@ -188,6 +206,12 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
     monthlyMomentum:
         _getMonthlyMomentum((6 + 12 + 4 + 9 + 21) / 5), // avgStreak
 
+    aiSuggestions: const [
+      'Uyku kalitenizi artirmak icin yatmadan 1 saat once ekran sureni azalt.',
+      'Haftalik 5/7 antrenman uyumu mukemmel — hedefi koru.',
+      'Stres yonetimi serin guclu, meditasyon rutinine devam et.',
+    ],
+
     status: ModuleStatus.strong,
     trendValue: 0.1,
     insight: 'Strong adherence to medication and stress protocols.',
@@ -227,6 +251,11 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
       ScheduleEntry(day: 'Thu', time: '14:00', courseName: 'Flutter Advanced'),
       ScheduleEntry(day: 'Fri', time: '10:00', courseName: 'Data Structures'),
     ],
+    aiSuggestions: const [
+      'Flutter Advanced dersinde geride kaliyorsun — bu hafta 2 saat ayir.',
+      'Spaced repetition ile ogrenme kaliciligi %40 artar.',
+      'Haftalik 15+ saat calisma hedefine yakinsin, son hamleyi yap.',
+    ],
     status: weeklyData.avgStudyConsistency > 0.7
         ? ModuleStatus.strong
         : ModuleStatus.stable,
@@ -265,6 +294,11 @@ final strategicSummaryProvider = FutureProvider<StrategicSummary>((ref) async {
     ],
     coachingSentence:
         'Your consistency this month proves discipline scales — keep building.',
+    aiSuggestions: const [
+      'Q1 fitness hedefinin %62\'sine ulastin — temponu koru.',
+      'Haftalik refleksiyon yapmak hizalama skorunu %15 artirabilir.',
+      'Deep Work modunda 3 gundur devamliligin var — harika gidiyorsun.',
+    ],
     status:
         weeklyData.avgAlignment > 8 ? ModuleStatus.strong : ModuleStatus.stable,
     trendValue: monthlyData.lifeBalanceDelta,

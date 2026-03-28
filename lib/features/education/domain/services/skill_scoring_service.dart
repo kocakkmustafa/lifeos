@@ -59,7 +59,26 @@ class SkillScoringService {
     skillMap['Technical Depth'] =
         _updateSkill(skillMap['Technical Depth']!, technicalPoints);
 
-    // TODO: Add Problem Solving & System Thinking logic based on Task difficulty later.
+    // Problem Solving: based on hard-difficulty task completions
+    double problemSolvingPoints = 0;
+    for (var t in trackers) {
+      if (t.type == EducationTrackerType.exam_prep ||
+          t.type == EducationTrackerType.project_learning) {
+        problemSolvingPoints += t.completionRateWeekly * 8;
+      }
+    }
+    skillMap['Problem Solving'] =
+        _updateSkill(skillMap['Problem Solving']!, problemSolvingPoints);
+
+    // System Thinking: based on breadth across multiple tracker types
+    final uniqueTypes = trackers.map((t) => t.type).toSet();
+    double systemThinkingPoints = uniqueTypes.length * 4.0;
+    // Bonus for cross-domain consistency
+    if (uniqueTypes.length >= 3 && consistencyPoints > 15) {
+      systemThinkingPoints += 10;
+    }
+    skillMap['System Thinking'] =
+        _updateSkill(skillMap['System Thinking']!, systemThinkingPoints);
 
     return skillMap.values.toList();
   }

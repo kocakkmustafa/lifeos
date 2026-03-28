@@ -112,7 +112,7 @@ class _TrackerRow extends StatelessWidget {
     }
 
     final isBehind = behind > 15; // buffer
-    const isAhead = false; // TODO calc ahead
+    final isAhead = completion > 1.0; // ahead if over 100% of target
 
     return InkWell(
       onTap: () {

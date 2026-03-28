@@ -1,82 +1,70 @@
 import 'dart:math';
 
-/// Computes a daily readiness score (0-100) combining sleep, HRV, RHR, stress, and recovery.
-class ReadinessScoreService {
-  const ReadinessScoreService();
+/// Daily readiness-to-train level.
+enum ReadinessLevel { high, moderate, low }
 
-  ReadinessResult compute(ReadinessInput input) {
-    final sleepComponent = input.sleepScore * 0.30;
-    final hrvComponent = _computeHrvScore(input) * 0.20;
-    final rhrComponent = _computeRhrScore(input) * 0.15;
-    final loadComponent = (100 - input.previousDayLoadScore) * 0.15;
-    final stressComponent = (100 - input.stressScore) * 0.10;
-    final debtComponent = _computeSleepDebtScore(input) * 0.10;
+/// Final readiness score with label, recommendation, and per-component breakdown.
+///
+/// Inspired by Oura Readiness Score and Fitbit Daily Readiness.
+/// Weights:
+///   - Sleep score       30 %
+///   - HRV trend         25 %
+///   - Resting HR trend  15 %
+///   - Previous day strain 20 %
+///   - Stress level      10 %
+class ReadinessScore {
+  /// Overall readiness score 0-100.
+  final int score;
 
-    final score = (sleepComponent +
-            hrvComponent +
-            rhrComponent +
-            loadComponent +
-            stressComponent +
-            debtComponent)
-        .clamp(0.0, 100.0);
+  /// Turkish label: 'Hazir', 'Dikkatli Ol', 'Dinlen'.
+  final String label;
 
-    return ReadinessResult(
-      score: score,
-      level: _level(score),
-      recommendation: _recommendation(score),
-      breakdown: ReadinessBreakdown(
-        sleepScore: input.sleepScore,
-        hrvScore: _computeHrvScore(input),
-        rhrScore: _computeRhrScore(input),
-        loadScore: 100 - input.previousDayLoadScore,
-        stressScore: 100 - input.stressScore,
-        sleepDebtScore: _computeSleepDebtScore(input),
-      ),
-    );
-  }
+  /// Actionable Turkish recommendation.
+  final String recommendation;
 
-  double _computeHrvScore(ReadinessInput input) {
-    if (input.currentHrv == null || input.baselineHrv == null) return 50.0;
-    final deviation =
-        (input.currentHrv! - input.baselineHrv!) / input.baselineHrv!;
-    return (50 + deviation * 200).clamp(0, 100);
-  }
+  /// Categorical level.
+  final ReadinessLevel level;
 
-  double _computeRhrScore(ReadinessInput input) {
-    if (input.currentRhr == null || input.baselineRhr == null) return 50.0;
-    final deviation =
-        (input.baselineRhr! - input.currentRhr!) / input.baselineRhr!;
-    return (50 + deviation * 200).clamp(0, 100);
-  }
+  /// Per-component normalised scores (0-100 each).
+  final Map<String, double> breakdown;
 
-  double _computeSleepDebtScore(ReadinessInput input) {
-    final penalty = min(input.sleepDebtHours * 5, 50.0);
-    return 100 - penalty;
-  }
+  const ReadinessScore({
+    required this.score,
+    required this.label,
+    required this.recommendation,
+    required this.level,
+    required this.breakdown,
+  });
 
-  ReadinessLevel _level(double score) {
-    if (score >= 75) return ReadinessLevel.readyToPush;
-    if (score >= 50) return ReadinessLevel.normalDay;
-    return ReadinessLevel.recoveryDay;
-  }
-
-  String _recommendation(double score) {
-    if (score >= 80) return 'Great recovery! Push hard today.';
-    if (score >= 65) return 'Good shape. Normal training is fine.';
-    if (score >= 50) return 'Average readiness. Listen to your body.';
-    if (score >= 35) return 'Below average. Consider lighter activity.';
-    return 'Recovery day recommended. Focus on rest and nutrition.';
-  }
+  @override
+  String toString() =>
+      'ReadinessScore(score=$score, level=$level, label=$label)';
 }
 
+/// Input data for readiness computation.
 class ReadinessInput {
+  /// Sleep sub-score 0-100 (from SleepScoreService or equivalent).
   final double sleepScore;
+
+  /// Today's HRV RMSSD (ms). Null when unavailable.
   final double? currentHrv;
+
+  /// 30-day baseline HRV RMSSD (ms). Null when unavailable.
   final double? baselineHrv;
+
+  /// Today's resting heart rate (bpm). Null when unavailable.
   final double? currentRhr;
+
+  /// 30-day baseline resting heart rate (bpm). Null when unavailable.
   final double? baselineRhr;
+
+  /// Previous day training load score 0-100 (higher = more strain).
   final double previousDayLoadScore;
+
+  /// Stress score 0-100 where 100 = maximum stress.
   final double stressScore;
+
+  /// Accumulated sleep debt in hours.
   final double sleepDebtHours;
 
   const ReadinessInput({
@@ -91,36 +79,108 @@ class ReadinessInput {
   });
 }
 
-class ReadinessResult {
-  final double score;
-  final ReadinessLevel level;
-  final String recommendation;
-  final ReadinessBreakdown breakdown;
+/// Computes a daily readiness-to-train score (0-100) combining sleep, HRV,
+/// resting heart rate, strain, and stress.
+///
+/// Component weights:
+///   sleep         30 %
+///   HRV trend     25 %
+///   RHR trend     15 %
+///   strain        20 %
+///   stress        10 %
+class ReadinessScoreService {
+  const ReadinessScoreService();
 
-  const ReadinessResult({
-    required this.score,
-    required this.level,
-    required this.recommendation,
-    required this.breakdown,
-  });
+  ReadinessScore compute(ReadinessInput input) {
+    final sleepComponent = input.sleepScore;
+    final hrvComponent = _computeHrvScore(input);
+    final rhrComponent = _computeRhrScore(input);
+    // Invert load so 100 = fully recovered, 0 = maxed out.
+    final strainComponent = (100 - input.previousDayLoadScore).clamp(0, 100);
+    // Invert stress so 100 = no stress.
+    final stressComponent = (100 - input.stressScore).clamp(0, 100);
+
+    // Apply sleep-debt penalty to the sleep component (up to -25 pts).
+    final sleepDebtPenalty = min(input.sleepDebtHours * 5, 25.0);
+    final adjustedSleep = (sleepComponent - sleepDebtPenalty).clamp(0.0, 100.0);
+
+    final raw = adjustedSleep * 0.30 +
+        hrvComponent * 0.25 +
+        rhrComponent * 0.15 +
+        strainComponent * 0.20 +
+        stressComponent * 0.10;
+
+    final score = raw.round().clamp(0, 100);
+    final level = _level(score);
+
+    return ReadinessScore(
+      score: score,
+      label: _label(level),
+      recommendation: _recommendation(score),
+      level: level,
+      breakdown: {
+        'sleep': adjustedSleep,
+        'hrv': hrvComponent,
+        'rhr': rhrComponent,
+        'strain': strainComponent.toDouble(),
+        'stress': stressComponent.toDouble(),
+      },
+    );
+  }
+
+  // ─── Component helpers ──────────────────────────────────────────────────
+
+  double _computeHrvScore(ReadinessInput input) {
+    if (input.currentHrv == null || input.baselineHrv == null) return 50.0;
+    if (input.baselineHrv! <= 0) return 50.0;
+    // Positive deviation = good (HRV above baseline).
+    final deviation =
+        (input.currentHrv! - input.baselineHrv!) / input.baselineHrv!;
+    // Map deviation [-0.5..+0.5] -> [0..100] centered at 50.
+    return (50 + deviation * 100).clamp(0, 100);
+  }
+
+  double _computeRhrScore(ReadinessInput input) {
+    if (input.currentRhr == null || input.baselineRhr == null) return 50.0;
+    if (input.baselineRhr! <= 0) return 50.0;
+    // Negative deviation = good (RHR below baseline).
+    final deviation =
+        (input.baselineRhr! - input.currentRhr!) / input.baselineRhr!;
+    return (50 + deviation * 100).clamp(0, 100);
+  }
+
+  // ─── Classification ─────────────────────────────────────────────────────
+
+  ReadinessLevel _level(int score) {
+    if (score >= 70) return ReadinessLevel.high;
+    if (score >= 40) return ReadinessLevel.moderate;
+    return ReadinessLevel.low;
+  }
+
+  String _label(ReadinessLevel level) {
+    switch (level) {
+      case ReadinessLevel.high:
+        return 'Hazir';
+      case ReadinessLevel.moderate:
+        return 'Dikkatli Ol';
+      case ReadinessLevel.low:
+        return 'Dinlen';
+    }
+  }
+
+  String _recommendation(int score) {
+    if (score >= 85) {
+      return 'Harika toparlanma! Bugun agir antrenman yapabilirsin.';
+    }
+    if (score >= 70) {
+      return 'Iyi durumdasin. Normal antrenman programina devam et.';
+    }
+    if (score >= 55) {
+      return 'Ortalama hazirlik. Bedenini dinle, gerekirse yogunlugu dusur.';
+    }
+    if (score >= 40) {
+      return 'Ortalamanin altinda. Hafif aktivite veya esneme tercih et.';
+    }
+    return 'Dinlenme gunu oneriliyor. Beslenme ve uyku oncelikli olsun.';
+  }
 }
-
-class ReadinessBreakdown {
-  final double sleepScore;
-  final double hrvScore;
-  final double rhrScore;
-  final double loadScore;
-  final double stressScore;
-  final double sleepDebtScore;
-
-  const ReadinessBreakdown({
-    required this.sleepScore,
-    required this.hrvScore,
-    required this.rhrScore,
-    required this.loadScore,
-    required this.stressScore,
-    required this.sleepDebtScore,
-  });
-}
-
-enum ReadinessLevel { readyToPush, normalDay, recoveryDay }

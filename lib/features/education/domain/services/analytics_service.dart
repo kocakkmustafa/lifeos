@@ -181,7 +181,27 @@ class EducationAnalyticsService {
     // This requires iterating backwards from today.
     // EducationLogRepository adapter isn't efficient for single-day queries in loop?
     // Let's disable deep streak calc for now or mock it to 0.
-    const streak = 5; // TODO: Implement real streak
+    // Calculate real streak: count consecutive days with study activity
+    // Pre-group logs by date key for O(365 + N) instead of O(365 * N)
+    final logsByDate = <String, int>{};
+    for (final l in logs) {
+      final key = '${l.date.year}-${l.date.month}-${l.date.day}';
+      logsByDate[key] = (logsByDate[key] ?? 0) + l.minutesStudied;
+    }
+
+    int streak = 0;
+    final today = DateTime.now();
+    for (int i = 0; i < 365; i++) {
+      final checkDate = today.subtract(Duration(days: i));
+      final key = '${checkDate.year}-${checkDate.month}-${checkDate.day}';
+      final minutes = logsByDate[key] ?? 0;
+      if (minutes > 0) {
+        streak++;
+      } else if (i > 0) {
+        // Skip today if no logs yet (day isn't over)
+        break;
+      }
+    }
 
     final momentumLabel = globalRate > 0.8
         ? "On Track"

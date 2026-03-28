@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/models/education_models.dart';
+import 'package:lifeos/features/education/providers/education_provider.dart';
 
-class LessonDetailScreen extends StatelessWidget {
+class LessonDetailScreen extends ConsumerWidget {
   final EducationLesson lesson;
   final String courseTitle;
 
@@ -12,7 +14,7 @@ class LessonDetailScreen extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -75,7 +77,16 @@ class LessonDetailScreen extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          // TODO: Mark as complete logic
+          // Log a focus session for the lesson duration
+          ref.read(educationProvider.notifier).logFocusSession(
+                minutes: lesson.duration.inMinutes,
+                focusScore: 8,
+                notes: 'Completed: ${lesson.title}',
+              );
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Lesson marked as complete!')),
+          );
+          Navigator.pop(context);
         },
         label: const Text("Complete Lesson"),
         icon: const Icon(Icons.check),

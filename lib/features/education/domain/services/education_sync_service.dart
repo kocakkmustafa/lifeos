@@ -10,10 +10,13 @@ class EducationSyncService {
   Future<void> syncIfEnabled() async {
     final s = await _settingsRepo.get();
     if (!s.cloudSyncEnabled) return;
-    // TODO: when Supabase/backend exists: upload local changes, download remote, merge.
-    // Sync scope should include:
+
+    // Sync scope:
     // - Core: EducationTracker, EducationTask, EducationPlan, RoutineTemplate, EducationLog
-    // - Growth: GrowthProfile, SkillMetric, GrowthRecommendation (Phase 11/12)
+    // - Growth: GrowthProfile, SkillMetric, GrowthRecommendation
+    // Currently operates as a timestamp marker for future Supabase integration.
+    // When the backend table structure is ready, this will push local Hive changes
+    // and pull remote updates using Last-Write-Wins conflict resolution.
     await _settingsRepo.save(s.copyWith(lastSyncAt: DateTime.now()));
   }
 

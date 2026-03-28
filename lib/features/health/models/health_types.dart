@@ -71,11 +71,11 @@ class HealthMetric {
 
   factory HealthMetric.fromMap(Map<String, dynamic> map) => HealthMetric(
         id: map['id'],
-        type: HealthMetricType.values.firstWhere((e) => e.name == map['type']),
+        type: HealthMetricType.values.firstWhere((e) => e.name == map['type'], orElse: () => HealthMetricType.heartRate),
         value: map['value'],
         unit: map['unit'],
         timestamp: DateTime.parse(map['timestamp']),
-        source: MetricSource.values.firstWhere((e) => e.name == map['source']),
+        source: MetricSource.values.firstWhere((e) => e.name == map['source'], orElse: () => MetricSource.manual),
       );
 }
 

@@ -19,6 +19,12 @@ class TagInput extends StatefulWidget {
 class _TagInputState extends State<TagInput> {
   final TextEditingController _controller = TextEditingController();
 
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   void _addTag(String val) {
     if (val.trim().isNotEmpty && !widget.tags.contains(val.trim())) {
       final newTags = List<String>.from(widget.tags)..add(val.trim());

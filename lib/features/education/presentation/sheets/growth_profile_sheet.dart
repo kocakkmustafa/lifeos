@@ -20,10 +20,18 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
   int _timeHorizon = 12;
 
   @override
+  void dispose() {
+    _goalController.dispose();
+    _interestsController.dispose();
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
     // Load existing profile if any
     ref.read(growthProfileProvider.future).then((profile) {
+      if (!mounted) return;
       if (profile != null) {
         setState(() {
           _goalController.text = profile.careerGoal;

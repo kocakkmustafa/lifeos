@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/security/password_policy.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
@@ -22,11 +23,30 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   String? _error;
   AuthMode _mode = AuthMode.signIn;
 
+  /// Cached validation failures, updated on every password keystroke.
+  List<PasswordRule> _passwordFailures = [];
+  PasswordStrength _passwordStrength = PasswordStrength.none;
+
+  @override
+  void initState() {
+    super.initState();
+    _passwordController.addListener(_onPasswordChanged);
+  }
+
   @override
   void dispose() {
+    _passwordController.removeListener(_onPasswordChanged);
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  void _onPasswordChanged() {
+    final password = _passwordController.text;
+    setState(() {
+      _passwordFailures = PasswordPolicy.validate(password);
+      _passwordStrength = PasswordPolicy.strength(password);
+    });
   }
 
   Future<void> _handleAuth() async {
@@ -36,6 +56,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _showError('Email and password are required.');
       return;
     }
+
+    // Only enforce password policy on sign-up.
+    if (_mode == AuthMode.signUp && !PasswordPolicy.isValid(password)) {
+      _showError('Password does not meet the security requirements.');
+      return;
+    }
+
     setState(() => _loading = true);
     try {
       final authService = ref.read(authServiceProvider);
@@ -82,8 +109,31 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     setState(() => _error = text);
   }
 
+  // -- Theme helpers (dark theme: 0xFF0A0A0E background, white/cyan accents) --
+
+  static const _cyanAccent = Color(0xFF00E5FF);
+
+  Color _strengthColor(PasswordStrength strength) {
+    switch (strength) {
+      case PasswordStrength.none:
+        return Colors.transparent;
+      case PasswordStrength.weak:
+        return Colors.redAccent;
+      case PasswordStrength.medium:
+        return Colors.orangeAccent;
+      case PasswordStrength.strong:
+        return _cyanAccent;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final showValidation =
+        _mode == AuthMode.signUp && _passwordController.text.isNotEmpty;
+
+    final signUpBlocked =
+        _mode == AuthMode.signUp && !PasswordPolicy.isValid(_passwordController.text);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Welcome'),
@@ -123,6 +173,42 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 border: OutlineInputBorder(),
               ),
             ),
+
+            // -- Password strength & validation (sign-up only) --
+            if (showValidation) ...[
+              const SizedBox(height: 8),
+              _PasswordStrengthBar(
+                strength: _passwordStrength,
+                color: _strengthColor(_passwordStrength),
+              ),
+              const SizedBox(height: 8),
+              ...PasswordPolicy.rules.map((rule) {
+                final passed = !_passwordFailures.any((f) => f.id == rule.id);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Row(
+                    children: [
+                      Icon(
+                        passed ? Icons.check_circle : Icons.cancel,
+                        size: 16,
+                        color: passed ? _cyanAccent : Colors.redAccent,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        rule.description,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: passed
+                              ? Colors.white70
+                              : Colors.redAccent.withValues(alpha: 0.85),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ],
+
             const SizedBox(height: 12),
             if (_error != null)
               Text(
@@ -132,7 +218,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             if (_error != null) const SizedBox(height: 8),
             FilledButton(
               key: const Key('auth_submit'),
-              onPressed: _loading ? null : _handleAuth,
+              onPressed: _loading || signUpBlocked ? null : _handleAuth,
               child: Text(_loading
                   ? 'Working...'
                   : (_mode == AuthMode.signUp ? 'Create account' : 'Sign in')),
@@ -140,6 +226,54 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Strength bar widget
+// ---------------------------------------------------------------------------
+
+class _PasswordStrengthBar extends StatelessWidget {
+  const _PasswordStrengthBar({
+    required this.strength,
+    required this.color,
+  });
+
+  final PasswordStrength strength;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final fraction = switch (strength) {
+      PasswordStrength.none => 0.0,
+      PasswordStrength.weak => 0.33,
+      PasswordStrength.medium => 0.66,
+      PasswordStrength.strong => 1.0,
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+            height: 4,
+            child: LinearProgressIndicator(
+              value: fraction,
+              backgroundColor: Colors.white12,
+              valueColor: AlwaysStoppedAnimation<Color>(color),
+            ),
+          ),
+        ),
+        if (strength != PasswordStrength.none) ...[
+          const SizedBox(height: 4),
+          Text(
+            strength.label,
+            style: TextStyle(fontSize: 12, color: color),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -1,0 +1,200 @@
+import 'package:flutter/foundation.dart';
+import 'package:hive/hive.dart';
+import 'package:lifeos/features/life/domain/models/habit_models.dart';
+
+/// Offline-first repository for habits and habit logs using Hive.
+class HabitRepository {
+  static const String habitsBoxName = 'life_habits';
+  static const String logsBoxName = 'life_habit_logs';
+
+  Box<Map>? _habitsBox;
+  Box<Map>? _logsBox;
+
+  Future<void> ensureBoxOpen() async {
+    _habitsBox ??= Hive.isBoxOpen(habitsBoxName)
+        ? Hive.box<Map>(habitsBoxName)
+        : await Hive.openBox<Map>(habitsBoxName);
+    _logsBox ??= Hive.isBoxOpen(logsBoxName)
+        ? Hive.box<Map>(logsBoxName)
+        : await Hive.openBox<Map>(logsBoxName);
+  }
+
+  bool get isReady =>
+      (_habitsBox?.isOpen ?? false) && (_logsBox?.isOpen ?? false);
+
+  Box<Map> get _habits {
+    if (_habitsBox == null) {
+      throw StateError(
+        'HabitRepository: _habitsBox is null. '
+        'Call ensureBoxOpen() before accessing habits.',
+      );
+    }
+    return _habitsBox!;
+  }
+
+  Box<Map> get _logs {
+    if (_logsBox == null) {
+      throw StateError(
+        'HabitRepository: _logsBox is null. '
+        'Call ensureBoxOpen() before accessing logs.',
+      );
+    }
+    return _logsBox!;
+  }
+
+  // ── HABITS CRUD ──────────────────────────────────────────────
+
+  Future<List<Habit>> getHabits() async {
+    await ensureBoxOpen();
+    final results = <Habit>[];
+    for (final key in _habits.keys) {
+      final raw = _habits.get(key);
+      if (raw == null) continue;
+      try {
+        results.add(Habit.fromJson(Map<String, dynamic>.from(raw)));
+      } catch (e) {
+        debugPrint('HabitRepo: corrupt habit $key: $e');
+      }
+    }
+    results.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    return results;
+  }
+
+  Future<Habit> addHabit(Habit habit) async {
+    await ensureBoxOpen();
+    await _habits.put(habit.id, habit.toJson());
+    debugPrint('HabitRepo: Added habit "${habit.name}"');
+    return habit;
+  }
+
+  Future<void> updateHabit(Habit habit) async {
+    await ensureBoxOpen();
+    await _habits.put(habit.id, habit.toJson());
+  }
+
+  Future<void> deleteHabit(String id) async {
+    await ensureBoxOpen();
+    await _habits.delete(id);
+    // Also remove all logs for this habit
+    final keysToDelete = _logs.keys
+        .where((k) => k.toString().startsWith('${id}_'))
+        .toList();
+    for (final key in keysToDelete) {
+      await _logs.delete(key);
+    }
+    debugPrint('HabitRepo: Deleted habit $id and ${keysToDelete.length} logs');
+  }
+
+  // ── HABIT LOGS ───────────────────────────────────────────────
+
+  Future<void> toggleHabit(String habitId, DateTime date) async {
+    await ensureBoxOpen();
+    final log = HabitLog(habitId: habitId, date: date);
+    final existing = _logs.get(log.storageKey);
+    if (existing != null) {
+      // Already logged today -> remove (un-toggle)
+      await _logs.delete(log.storageKey);
+      debugPrint('HabitRepo: Untoggled habit $habitId for $date');
+    } else {
+      // Not logged -> add
+      await _logs.put(log.storageKey, log.toJson());
+      debugPrint('HabitRepo: Toggled habit $habitId for $date');
+    }
+  }
+
+  bool isHabitDone(String habitId, DateTime date) {
+    if (!isReady) return false;
+    final key =
+        '${habitId}_${DateTime(date.year, date.month, date.day).toIso8601String().split('T').first}';
+    return _logs.containsKey(key);
+  }
+
+  List<HabitLog> getLogsForHabit(String habitId) {
+    if (!isReady) return [];
+    final results = <HabitLog>[];
+    for (final key in _logs.keys) {
+      if (!key.toString().startsWith('${habitId}_')) continue;
+      final raw = _logs.get(key);
+      if (raw == null) continue;
+      try {
+        results.add(HabitLog.fromJson(Map<String, dynamic>.from(raw)));
+      } catch (e) {
+        debugPrint('HabitRepo: corrupt log $key: $e');
+      }
+    }
+    results.sort((a, b) => a.date.compareTo(b.date));
+    return results;
+  }
+
+  List<HabitLog> getLogsForDate(DateTime date) {
+    if (!isReady) return [];
+    final bucket = DateTime(date.year, date.month, date.day);
+    final dateSuffix = bucket.toIso8601String().split('T').first;
+    final results = <HabitLog>[];
+    for (final key in _logs.keys) {
+      if (!key.toString().endsWith(dateSuffix)) continue;
+      final raw = _logs.get(key);
+      if (raw == null) continue;
+      try {
+        results.add(HabitLog.fromJson(Map<String, dynamic>.from(raw)));
+      } catch (e) {
+        debugPrint('HabitRepo: corrupt log $key: $e');
+      }
+    }
+    return results;
+  }
+
+  // ── STATS ────────────────────────────────────────────────────
+
+  HabitStats getStats(Habit habit) {
+    final logs = getLogsForHabit(habit.id);
+    if (logs.isEmpty) return HabitStats(habit: habit);
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    // Current streak
+    int currentStreak = 0;
+    DateTime checkDate = today;
+    while (true) {
+      final key =
+          '${habit.id}_${checkDate.toIso8601String().split('T').first}';
+      if (_logs.containsKey(key)) {
+        currentStreak++;
+        checkDate = checkDate.subtract(const Duration(days: 1));
+      } else {
+        break;
+      }
+    }
+
+    // Longest streak
+    int longestStreak = 0;
+    int tempStreak = 0;
+    DateTime? prevDate;
+    for (final log in logs) {
+      final logDay = DateTime(log.date.year, log.date.month, log.date.day);
+      if (prevDate != null &&
+          logDay.difference(prevDate).inDays == 1) {
+        tempStreak++;
+      } else {
+        tempStreak = 1;
+      }
+      if (tempStreak > longestStreak) longestStreak = tempStreak;
+      prevDate = logDay;
+    }
+
+    // Completion rate (last 30 days)
+    final thirtyDaysAgo = today.subtract(const Duration(days: 30));
+    final recentLogs =
+        logs.where((l) => l.date.isAfter(thirtyDaysAgo)).length;
+    final completionRate = (recentLogs / 30.0).clamp(0.0, 1.0);
+
+    return HabitStats(
+      habit: habit,
+      currentStreak: currentStreak,
+      longestStreak: longestStreak,
+      completionRate: completionRate,
+      totalCompletions: logs.length,
+    );
+  }
+}

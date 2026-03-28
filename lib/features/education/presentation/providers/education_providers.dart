@@ -219,7 +219,7 @@ final tomorrowPlanProvider = FutureProvider<EducationPlan?>((ref) async {
 final trackerByIdProvider =
     Provider.family<EducationTracker?, String>((ref, id) {
   final trackers = ref.watch(educationTrackersProvider).asData?.value ?? [];
-  return trackers.firstWhere((t) => t.id == id);
+  return trackers.where((t) => t.id == id).firstOrNull;
 });
 
 /// Active Template Placeholder/Provider

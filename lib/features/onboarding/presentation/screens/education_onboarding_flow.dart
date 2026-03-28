@@ -25,6 +25,12 @@ class _EducationOnboardingFlowState
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
   void _nextPage() {
     if (_currentPage < 4) {
       _pageController.nextPage(
@@ -194,20 +200,24 @@ class _EducationOnboardingFlowState
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(c.name,
-                            style: const TextStyle(
-                                color: CupertinoColors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16)),
-                        const SizedBox(height: 4),
-                        Text(c.type,
-                            style: const TextStyle(
-                                color: CupertinoColors.systemGrey,
-                                fontSize: 14)),
-                      ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(c.name,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                  color: CupertinoColors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16)),
+                          const SizedBox(height: 4),
+                          Text(c.type,
+                              style: const TextStyle(
+                                  color: CupertinoColors.systemGrey,
+                                  fontSize: 14)),
+                        ],
+                      ),
                     ),
                     CupertinoButton(
                       padding: EdgeInsets.zero,
@@ -301,7 +311,9 @@ class _EducationOnboardingFlowState
               child: Text('No schedule generated.',
                   style: TextStyle(color: CupertinoColors.systemGrey)))
           : Column(
-              children: state.studyProgram.entries.map((entry) {
+              children: state.studyProgram.entries
+                  .where((entry) => state.courses.any((c) => c.id == entry.key))
+                  .map((entry) {
                 final course =
                     state.courses.firstWhere((c) => c.id == entry.key);
                 return Container(

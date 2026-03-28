@@ -76,7 +76,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
             if (_textBeforeListening.isEmpty) {
               _controller.text = newWords;
             } else {
-              _controller.text = '\$_textBeforeListening \$newWords';
+              _controller.text = '$_textBeforeListening $newWords';
             }
             _controller.selection = TextSelection.fromPosition(
               TextPosition(offset: _controller.text.length),
@@ -96,7 +96,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
       setState(() => _isListening = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Listening failed: \$e')),
+          SnackBar(content: Text('Listening failed: $e')),
         );
       }
     }
@@ -121,7 +121,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
         setState(() => _selectedImage = File(picked.path));
       }
     } catch (e) {
-      debugPrint('Image picker error: \$e');
+      debugPrint('Image picker error: $e');
       if (source == ImageSource.camera &&
           e.toString().contains('cameraDelegate')) {
         if (!mounted) return;
@@ -136,7 +136,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
       } else {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to pick image: \$e')),
+          SnackBar(content: Text('Failed to pick image: $e')),
         );
       }
     }
@@ -167,7 +167,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Analysis failed: \$e'),
+          content: Text('Analysis failed: $e'),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );

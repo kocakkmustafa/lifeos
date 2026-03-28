@@ -23,14 +23,32 @@ class HealthRepositoryImpl implements HealthRepository {
 
     try {
       if (supabase.SupabaseService.isConfigured) {
-        // TODO: Real Supabase fetch
-        // final response = await supabase.SupabaseService.client.from('health_scores').select().eq('date', date.toIso8601String()).single();
-        // return models.HealthScoreModel.fromMap(response);
+        try {
+          final dateStr = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+          final response = await supabase.SupabaseService.client
+              .from('health_scores')
+              .select()
+              .eq('date', dateStr)
+              .maybeSingle();
+          if (response != null) {
+            final data = models.HealthScoreModel.fromMap(
+                Map<String, dynamic>.from(response));
+            await hive.HiveService.healthV2CacheBox.put(key, data.toMap());
+            return data;
+          }
+        } catch (e) {
+          // Fall through to local/default data
+        }
       }
 
-      // Simulate network/calculation delay
-      await Future.delayed(const Duration(milliseconds: 500));
+      // Check local cache first
+      final cached = hive.HiveService.healthV2CacheBox.get(key);
+      if (cached != null) {
+        return models.HealthScoreModel.fromMap(
+            Map<String, dynamic>.from(cached));
+      }
 
+      // Default data when no remote or cache available
       final data = models.HealthScoreModel(
         date: date,
         fitnessScore: 78,
@@ -60,7 +78,6 @@ class HealthRepositoryImpl implements HealthRepository {
   Future<models.FitnessProgressModel> getFitnessProgress(DateTime date) async {
     final key = _key('fitness', date);
     try {
-      await Future.delayed(const Duration(milliseconds: 300));
       final data = models.FitnessProgressModel(
         date: date,
         steps: 8432,
@@ -93,7 +110,6 @@ class HealthRepositoryImpl implements HealthRepository {
       DateTime date) async {
     final key = _key('nutrition', date);
     try {
-      await Future.delayed(const Duration(milliseconds: 300));
       final data = models.NutritionProgressModel(
         date: date,
         caloriesConsumed: 1850,
@@ -132,7 +148,6 @@ class HealthRepositoryImpl implements HealthRepository {
   Future<List<models.VitalMeasurementModel>> getVitals(DateTime date) async {
     final key = _key('vitals', date);
     try {
-      await Future.delayed(const Duration(milliseconds: 300));
       final data = [
         models.VitalMeasurementModel(
           type: models.HealthMetricType.heartRate,
@@ -170,7 +185,6 @@ class HealthRepositoryImpl implements HealthRepository {
   Future<models.BodyCompositionModel?> getBodyComposition(DateTime date) async {
     final key = _key('bodyComp', date);
     try {
-      await Future.delayed(const Duration(milliseconds: 200));
       final data = models.BodyCompositionModel(
         date: date,
         weight: 75.5,
@@ -194,7 +208,6 @@ class HealthRepositoryImpl implements HealthRepository {
       DateTime date) async {
     final key = _key('meds', date);
     try {
-      await Future.delayed(const Duration(milliseconds: 200));
       final data = [
         models.MedicationScheduleModel(
           id: '1',

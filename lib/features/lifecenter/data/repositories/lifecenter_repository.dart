@@ -22,8 +22,25 @@ class LifeCenterRepository {
   bool get isReady =>
       (_entriesBox?.isOpen ?? false) && (_snapshotsBox?.isOpen ?? false);
 
-  Box<Map> get _entries => _entriesBox ?? Hive.box<Map>(entriesBoxName);
-  Box<Map> get _snapshots => _snapshotsBox ?? Hive.box<Map>(snapshotsBoxName);
+  Box<Map> get _entries {
+    if (_entriesBox == null) {
+      throw StateError(
+        'LifeCenterRepository: _entriesBox is null. '
+        'Call ensureBoxOpen() before accessing entries.',
+      );
+    }
+    return _entriesBox!;
+  }
+
+  Box<Map> get _snapshots {
+    if (_snapshotsBox == null) {
+      throw StateError(
+        'LifeCenterRepository: _snapshotsBox is null. '
+        'Call ensureBoxOpen() before accessing snapshots.',
+      );
+    }
+    return _snapshotsBox!;
+  }
 
   // ── ENTRIES ────────────────────────────────────────────────────
 

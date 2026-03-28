@@ -73,7 +73,7 @@ class MedicationWidget extends ConsumerWidget {
               const Icon(Icons.schedule, size: 14, color: Colors.white54),
               const SizedBox(width: 4),
               Text(
-                'Next: ${meds.firstWhere((m) => !m.isTaken).name}',
+                'Next: ${meds.where((m) => !m.isTaken).firstOrNull?.name ?? 'Unknown'}',
                 style: const TextStyle(fontSize: 14, color: Colors.white),
               ),
             ],

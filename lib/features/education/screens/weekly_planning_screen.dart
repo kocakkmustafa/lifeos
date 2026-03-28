@@ -23,6 +23,12 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
   }
 
   @override
+  void dispose() {
+    _targetHoursController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final state = ref.watch(educationProvider);
     final courses = state.courses;
@@ -103,10 +109,9 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  // TODO: Save allocations to provider
-                  // ref.read(educationProvider.notifier).updateWeeklyPlan(_courseAllocations);
+                  ref.read(educationProvider.notifier).updateWeeklyPlan(_courseAllocations);
                   ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Plan Saved! 🚀")));
+                      const SnackBar(content: Text("Plan Saved!")));
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(

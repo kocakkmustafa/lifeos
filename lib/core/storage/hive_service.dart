@@ -7,6 +7,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:lifeos/core/health/logging_policy.dart';
+import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
@@ -53,9 +54,37 @@ class HiveService {
   static const String _lifeCenterEntriesBoxName = 'lifecenter_entries';
   static const String _lifeCenterAlignmentSnapshotsBoxName =
       'lifecenter_alignment_snapshots';
+  static const String _streakDayStatusesBoxName = 'streak_day_statuses';
+  static const String _streakUserStatusBoxName = 'streak_user_status';
 
   static Box<dynamic>? _appHealthLogsBox;
   static Box<dynamic>? _conflictAuditsBox;
+
+  /// AES cipher for encrypting sensitive Hive boxes.
+  /// Initialised during [init] and passed to [_openAllBoxes].
+  static HiveAesCipher? _cipher;
+
+  /// Box names that contain sensitive user data and must be encrypted.
+  static const Set<String> _sensitiveBoxNames = {
+    _dailySummariesBoxName,
+    _healthV2CacheBoxName,
+    _healthDailyEntriesBoxName,
+    _financeDailyEntriesBoxName,
+    _financePortfolioAssetsBoxName,
+    _financePortfolioSnapshotsBoxName,
+    _educationTasksBoxName,
+    _educationDailyProgressBoxName,
+    _educationDailyCompletionBoxName,
+    _entriesBoxName,
+    _dailyNotesBoxName,
+    _tombstonesBoxName,
+    _lifeCenterEntriesBoxName,
+    _lifeCenterAlignmentSnapshotsBoxName,
+    _userIdentityBoxName,
+    _aiContextBoxName,
+    _dailyLogEntriesBoxName,
+    _healthInventoryBoxName,
+  };
 
   static Future<void> init() async {
     if (_initialized) return;
@@ -84,7 +113,17 @@ class HiveService {
       // JSON Storage used for V2, no adapters needed for these models.
       // Hive.registerAdapter(LifeOSSourceAdapter());
 
+      // Obtain the AES cipher for encrypting sensitive boxes.
+      try {
+        _cipher = await HiveEncryptionService.getEncryptionCipher();
+      } catch (e) {
+        debugPrint('HiveService: failed to obtain encryption cipher, '
+            'sensitive boxes will be opened unencrypted: $e');
+        _cipher = null;
+      }
+
       await _openV2Boxes();
+      await _migrateUnencryptedBoxes(dir.path);
       await _openAllBoxes();
     } catch (e) {
       if (e is FileSystemException && e.message.contains('lock failed')) {
@@ -132,6 +171,20 @@ class HiveService {
     _initialized = true;
   }
 
+  /// Opens a [Box<Map>] with optional encryption if the box is in the
+  /// sensitive set and a cipher is available.
+  static Future<Box<Map>> _openMapBox(
+    String name, {
+    required bool Function(int, int) compactionStrategy,
+  }) {
+    final cipher = _sensitiveBoxNames.contains(name) ? _cipher : null;
+    return Hive.openBox<Map>(
+      name,
+      compactionStrategy: compactionStrategy,
+      encryptionCipher: cipher,
+    );
+  }
+
   static Future<void> _openAllBoxes() async {
     // Compaction strategy: compact if > 50 entries and 20% deleted
     bool strategy(int entries, int deletedEntries) {
@@ -139,30 +192,36 @@ class HiveService {
     }
 
     await Future.wait([
-      Hive.openBox<Map>(_categoriesBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_entriesBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_plansBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_dailyNotesBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_tombstonesBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_metaBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_lifestyleBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_aiContextBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_weeklyInsightsBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_dailyLogEntriesBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_healthInventoryBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_userIdentityBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_onboardingBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_healthV2CacheBoxName, compactionStrategy: strategy),
-      Hive.openBox<DailySummary>(_dailySummariesBoxName),
-      Hive.openBox<Map>(_healthDailyEntriesBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_educationTasksBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_educationDailyProgressBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_educationDailyCompletionBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_financeDailyEntriesBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_financePortfolioAssetsBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_financePortfolioSnapshotsBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_lifeCenterEntriesBoxName, compactionStrategy: strategy),
-      Hive.openBox<Map>(_lifeCenterAlignmentSnapshotsBoxName, compactionStrategy: strategy),
+      _openMapBox(_categoriesBoxName, compactionStrategy: strategy),
+      _openMapBox(_entriesBoxName, compactionStrategy: strategy),
+      _openMapBox(_plansBoxName, compactionStrategy: strategy),
+      _openMapBox(_dailyNotesBoxName, compactionStrategy: strategy),
+      _openMapBox(_tombstonesBoxName, compactionStrategy: strategy),
+      _openMapBox(_metaBoxName, compactionStrategy: strategy),
+      _openMapBox(_lifestyleBoxName, compactionStrategy: strategy),
+      _openMapBox(_aiContextBoxName, compactionStrategy: strategy),
+      _openMapBox(_weeklyInsightsBoxName, compactionStrategy: strategy),
+      _openMapBox(_dailyLogEntriesBoxName, compactionStrategy: strategy),
+      _openMapBox(_healthInventoryBoxName, compactionStrategy: strategy),
+      _openMapBox(_userIdentityBoxName, compactionStrategy: strategy),
+      _openMapBox(_onboardingBoxName, compactionStrategy: strategy),
+      _openMapBox(_healthV2CacheBoxName, compactionStrategy: strategy),
+      Hive.openBox<DailySummary>(
+        _dailySummariesBoxName,
+        encryptionCipher:
+            _sensitiveBoxNames.contains(_dailySummariesBoxName) ? _cipher : null,
+      ),
+      _openMapBox(_healthDailyEntriesBoxName, compactionStrategy: strategy),
+      _openMapBox(_educationTasksBoxName, compactionStrategy: strategy),
+      _openMapBox(_educationDailyProgressBoxName, compactionStrategy: strategy),
+      _openMapBox(_educationDailyCompletionBoxName, compactionStrategy: strategy),
+      _openMapBox(_financeDailyEntriesBoxName, compactionStrategy: strategy),
+      _openMapBox(_financePortfolioAssetsBoxName, compactionStrategy: strategy),
+      _openMapBox(_financePortfolioSnapshotsBoxName, compactionStrategy: strategy),
+      _openMapBox(_lifeCenterEntriesBoxName, compactionStrategy: strategy),
+      _openMapBox(_lifeCenterAlignmentSnapshotsBoxName, compactionStrategy: strategy),
+      _openMapBox(_streakDayStatusesBoxName, compactionStrategy: strategy),
+      _openMapBox(_streakUserStatusBoxName, compactionStrategy: strategy),
       _openAppHealthLogsBox(),
       _openConflictAuditsBox(),
     ]);
@@ -192,6 +251,92 @@ class HiveService {
     // V2 Boxes are storing JSON strings
     await Hive.openBox<String>('lifeos_events');
     await Hive.openBox<String>('lifeos_snapshots');
+  }
+
+  /// Migrates existing unencrypted sensitive boxes to encrypted ones.
+  ///
+  /// For each sensitive box that already exists on disk without encryption,
+  /// this method opens it unencrypted, copies all data, deletes the
+  /// unencrypted box, and then the box will be re-opened with encryption
+  /// in [_openAllBoxes].
+  static Future<void> _migrateUnencryptedBoxes(String hivePath) async {
+    if (_cipher == null) return; // No cipher, nothing to migrate to.
+
+    // Check for a migration marker so we only run this once.
+    const migrationMarkerBox = 'hive_encryption_migration';
+    final markerBox = await Hive.openBox<String>(migrationMarkerBox);
+    if (markerBox.get('migrated') == 'v1') {
+      await markerBox.close();
+      return;
+    }
+
+    debugPrint('HiveService: starting encryption migration for sensitive boxes');
+
+    for (final boxName in _sensitiveBoxNames) {
+      try {
+        // Check if the box file exists on disk — skip if it does not.
+        final boxFile = File('$hivePath/$boxName.hive');
+        if (!boxFile.existsSync()) continue;
+
+        // Attempt to open the box WITHOUT encryption (legacy format).
+        // If the box was never created, this creates a new empty one that
+        // we can safely delete.
+        Box<dynamic> unencrypted;
+        try {
+          if (boxName == _dailySummariesBoxName) {
+            unencrypted = await Hive.openBox<DailySummary>(boxName);
+          } else {
+            unencrypted = await Hive.openBox<Map>(boxName);
+          }
+        } catch (e) {
+          // Box may already be encrypted from a partial migration — skip.
+          debugPrint('HiveService: skipping migration for $boxName (already encrypted or corrupt): $e');
+          continue;
+        }
+
+        if (unencrypted.isEmpty) {
+          await unencrypted.close();
+          continue;
+        }
+
+        // Read all key-value pairs.
+        final entries = <dynamic, dynamic>{};
+        for (final key in unencrypted.keys) {
+          entries[key] = unencrypted.get(key);
+        }
+
+        // Close and delete the unencrypted box.
+        await unencrypted.close();
+        await Hive.deleteBoxFromDisk(boxName);
+
+        // Re-open with encryption and write the data back.
+        Box<dynamic> encrypted;
+        if (boxName == _dailySummariesBoxName) {
+          encrypted = await Hive.openBox<DailySummary>(
+            boxName,
+            encryptionCipher: _cipher,
+          );
+        } else {
+          encrypted = await Hive.openBox<Map>(
+            boxName,
+            encryptionCipher: _cipher,
+          );
+        }
+        for (final entry in entries.entries) {
+          await encrypted.put(entry.key, entry.value);
+        }
+        await encrypted.close();
+
+        debugPrint('HiveService: migrated $boxName (${entries.length} entries)');
+      } catch (e) {
+        debugPrint('HiveService: failed to migrate $boxName: $e');
+        // Non-fatal — the box will be opened unencrypted as fallback.
+      }
+    }
+
+    await markerBox.put('migrated', 'v1');
+    await markerBox.close();
+    debugPrint('HiveService: encryption migration complete');
   }
 
   static Future<void> _migrateUnscopedToGuest() async {
@@ -1412,6 +1557,68 @@ class HiveService {
     try {
       final box = Hive.box<Map>(_healthDailyEntriesBoxName);
       await box.put(dateKey, data);
+      _notifyDataChanged();
+    } catch (_) {}
+  }
+
+  // ── Recovery-Aware Streak Status ──
+
+  /// Read all day statuses (dateKey -> status string).
+  /// Returns a map of dateKey -> UserStatus for days with declared statuses.
+  static Map<String, dynamic> readStreakDayStatuses() {
+    try {
+      final box = Hive.box<Map>(_streakDayStatusesBoxName);
+      final result = <String, dynamic>{};
+      for (final key in box.keys) {
+        final value = box.get(key);
+        if (value != null) {
+          result[key.toString()] = value['status'] as String? ?? 'active';
+        }
+      }
+      return result;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Write a streak day status for a specific date.
+  static Future<void> writeStreakDayStatus(
+      String dateKey, dynamic status) async {
+    try {
+      final box = Hive.box<Map>(_streakDayStatusesBoxName);
+      await box.put(dateKey, {'status': status.toString().split('.').last});
+      _notifyDataChanged();
+    } catch (_) {}
+  }
+
+  /// Remove a streak day status for a specific date.
+  static Future<void> removeStreakDayStatus(String dateKey) async {
+    try {
+      final box = Hive.box<Map>(_streakDayStatusesBoxName);
+      await box.delete(dateKey);
+      _notifyDataChanged();
+    } catch (_) {}
+  }
+
+  /// Read the current user status (active, resting, sick, injured).
+  static dynamic readCurrentUserStatus() {
+    try {
+      final box = Hive.box<Map>(_streakUserStatusBoxName);
+      final value = box.get('current');
+      if (value == null) return null;
+      final statusStr = value['status'] as String? ?? 'active';
+      return statusStr;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Write the current user status.
+  static Future<void> writeCurrentUserStatus(dynamic status) async {
+    try {
+      final box = Hive.box<Map>(_streakUserStatusBoxName);
+      await box.put(
+          'current', {'status': status.toString().split('.').last});
       _notifyDataChanged();
     } catch (_) {}
   }

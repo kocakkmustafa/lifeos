@@ -16,6 +16,7 @@ import 'package:lifeos/features/finance/presentation/widgets/rebalance_suggestio
 import 'package:lifeos/features/finance/presentation/widgets/risk_meter_widget.dart';
 import 'package:lifeos/features/finance/presentation/widgets/news_feed_widget.dart';
 import 'package:lifeos/shared/widgets/premium_lock_widget.dart';
+import 'package:lifeos/features/paywall/paywall_sheet.dart';
 
 class FinanceDashboardScreen extends ConsumerWidget {
   const FinanceDashboardScreen({super.key});
@@ -282,7 +283,7 @@ class FinanceDashboardScreen extends ConsumerWidget {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              // TODO: navigate to subscription/paywall screen
+              showPaywallSheet(context, domain: 'Finance');
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
             child: const Text('Upgrade Now',

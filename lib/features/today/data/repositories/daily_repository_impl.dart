@@ -67,7 +67,25 @@ class DailyRepositoryImpl implements DailyRepository {
       debugPrint('DailyRepository: Logged event ${module.name}.${entity.name}');
     } catch (e) {
       debugPrint('DailyRepository: Failed to log event: $e');
-      // TODO: Queue for offline sync
+      // Queue for offline sync — persist to Hive and retry on next connectivity
+      final queueBox = HiveService.healthV2CacheBox;
+      final raw = queueBox.get('offline_event_queue');
+      final pending = raw != null
+          ? List<Map<String, dynamic>>.from(
+              (raw['items'] as List).map((e) => Map<String, dynamic>.from(e)))
+          : <Map<String, dynamic>>[];
+      pending.add({
+        'date': date.toIso8601String(),
+        'module': module.name,
+        'entity': entity.name,
+        'action': action.name,
+        'payload': payload,
+        'source': source.name,
+        'clientTs': (clientTs ?? DateTime.now()).toIso8601String(),
+        'sourceRef': sourceRef,
+      });
+      await queueBox.put('offline_event_queue', {'items': pending});
+      debugPrint('DailyRepository: Queued event for offline sync (${pending.length} pending)');
     }
   }
 
@@ -94,20 +112,15 @@ class DailyRepositoryImpl implements DailyRepository {
     try {
       final remoteData = await _supabaseService.getDailySummary(date);
       if (remoteData != null) {
-        // Simple conflict resolution: Remote wins for now, or merge?
-        // For V2, let's assume last write wins.
-        // But if I have local unrelated changes...
-        // ideally merge using updated_at.
-        // For now, simpler: Upsert local to valid cache.
-        // Actually, if remote is newer, we should update local.
-        // But if user is actively editing, we don't want to overwrite.
-        // Let's stick to "Load" logic.
-        // If we found local data, we returned it. syncing might imply pulling updates.
-        // We will SKIP overwriting local if we just read it,
-        // unless we implement robust merging.
-        // For MVP: Log that we could sync.
+        final dateKey = _dateKey(date);
+        // Last-write-wins: update local cache with remote data so
+        // that events applied on other devices are reflected locally.
+        await HiveService.dailySummariesBox.put(dateKey, remoteData);
+        debugPrint('DailyRepository: Background sync updated Hive ($dateKey)');
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('DailyRepository: Background sync failed: $e');
+    }
   }
 
   DailySummary _createDefaultSummary(DateTime date) {

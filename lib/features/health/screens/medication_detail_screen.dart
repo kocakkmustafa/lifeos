@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/health/models/health_models.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
 
-class MedicationDetailScreen extends ConsumerWidget {
+class MedicationDetailScreen extends ConsumerStatefulWidget {
   const MedicationDetailScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MedicationDetailScreen> createState() => _MedicationDetailScreenState();
+}
+
+class _MedicationDetailScreenState extends ConsumerState<MedicationDetailScreen> {
+  // Local toggle state keyed by medication id
+  final Map<String, bool> _toggleOverrides = {};
+  bool _saving = false;
+
+  @override
+  Widget build(BuildContext context) {
     final date = ref.watch(selectedDateProvider);
     final medsAsync = ref.watch(medicationProvider(date));
 
@@ -91,26 +101,76 @@ class MedicationDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildMedCard(MedicationScheduleModel med) {
+    final isTaken = _toggleOverrides[med.id] ?? med.isTaken;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         leading: Icon(
           med.type == 'supplement' ? Icons.spa : Icons.medication,
-          color: med.isTaken ? Colors.green : Colors.grey,
+          color: isTaken ? Colors.green : Colors.grey,
         ),
         title: Text(
           med.name,
           style: TextStyle(
-            decoration: med.isTaken ? TextDecoration.lineThrough : null,
-            color: med.isTaken ? Colors.grey : Colors.black,
+            decoration: isTaken ? TextDecoration.lineThrough : null,
+            color: isTaken ? Colors.grey : Colors.black,
           ),
         ),
         subtitle: Text(med.dosage),
         trailing: Checkbox(
-          value: med.isTaken,
-          onChanged: (val) {
-            // TODO: Toggle logic via provider/repository
-          },
+          value: isTaken,
+          onChanged: _saving
+              ? null
+              : (val) async {
+                  if (val == null) return;
+                  setState(() {
+                    _saving = true;
+                    _toggleOverrides[med.id] = val;
+                  });
+                  try {
+                    final date = ref.read(selectedDateProvider);
+                    final key =
+                        'meds_${date.year}_${date.month}_${date.day}';
+                    final repo = ref.read(healthRepositoryProvider);
+                    final meds = await repo.getMedications(date);
+                    final updated = meds.map((m) {
+                      if (m.id == med.id) {
+                        return MedicationScheduleModel(
+                          id: m.id,
+                          name: m.name,
+                          dosage: m.dosage,
+                          scheduledTime: m.scheduledTime,
+                          isTaken: val,
+                          type: m.type,
+                        );
+                      }
+                      return m;
+                    }).toList();
+                    await HiveService.healthV2CacheBox.put(
+                      key,
+                      {'list': updated.map((e) => e.toMap()).toList()},
+                    );
+                  } catch (e) {
+                    // Revert optimistic toggle on failure
+                    if (mounted) {
+                      setState(() {
+                        _toggleOverrides.remove(med.id);
+                      });
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                            content: Text(
+                                'Failed to save medication status: $e')),
+                      );
+                    }
+                  } finally {
+                    if (mounted) {
+                      setState(() {
+                        _saving = false;
+                      });
+                    }
+                  }
+                },
           activeColor: Colors.green,
         ),
       ),

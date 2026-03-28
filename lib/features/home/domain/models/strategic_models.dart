@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lifeos/core/services/streak_service.dart';
 
 // ─── STRATEGIC RADAR ──────────────────────────────────────────────────────────
 
@@ -208,6 +209,22 @@ class FinanceModuleData extends StrategicModuleData {
   }) : super(title: 'Finance');
 }
 
+class DailyFocus {
+  final String module; // 'health', 'education', 'finance', 'life'
+  final String message;
+  final String actionLabel;
+  final String route; // navigation route
+  final IconData icon;
+
+  const DailyFocus({
+    required this.module,
+    required this.message,
+    required this.actionLabel,
+    required this.route,
+    required this.icon,
+  });
+}
+
 class HealthModuleData extends StrategicModuleData {
   final int fitnessAdherence; // 0-7
   final int dietAdherence; // 0-7
@@ -236,6 +253,12 @@ class HealthModuleData extends StrategicModuleData {
   final String weeklyMomentum;
   final String monthlyMomentum;
 
+  // AI Suggestions
+  final List<String> aiSuggestions;
+
+  // Recovery-Aware Streak (rest/sick/injured days don't break the streak)
+  final StreakResult? recoveryAwareStreak;
+
   const HealthModuleData({
     required this.fitnessAdherence,
     required this.dietAdherence,
@@ -256,6 +279,8 @@ class HealthModuleData extends StrategicModuleData {
     required this.medStreak,
     required this.weeklyMomentum,
     required this.monthlyMomentum,
+    this.aiSuggestions = const [],
+    this.recoveryAwareStreak,
     required super.status,
     required super.trendValue,
     required super.insight,
@@ -281,6 +306,12 @@ class EducationModuleData extends StrategicModuleData {
   // New: Weekly schedule
   final List<ScheduleEntry> weeklySchedule;
 
+  // AI Suggestions
+  final List<String> aiSuggestions;
+
+  // Recovery-Aware Streak (rest/sick/injured days don't break the streak)
+  final StreakResult? recoveryAwareStreak;
+
   const EducationModuleData({
     required this.weeklyHours,
     required this.skillDepthIndex,
@@ -293,6 +324,8 @@ class EducationModuleData extends StrategicModuleData {
     this.monthlyCompleted = 0,
     this.monthlyTotal = 0,
     this.weeklySchedule = const [],
+    this.aiSuggestions = const [],
+    this.recoveryAwareStreak,
     required super.status,
     required super.trendValue,
     required super.insight,
@@ -320,6 +353,9 @@ class LifeModuleData extends StrategicModuleData {
   // New: Coaching
   final String coachingSentence;
 
+  // AI Suggestions
+  final List<String> aiSuggestions;
+
   const LifeModuleData({
     required this.alignmentScore,
     required this.visionProgress,
@@ -332,6 +368,7 @@ class LifeModuleData extends StrategicModuleData {
     this.shortTermGoalProgress = 0.0,
     this.longTermGoals = const [],
     this.coachingSentence = '',
+    this.aiSuggestions = const [],
     required super.status,
     required super.trendValue,
     required super.insight,
@@ -349,6 +386,9 @@ class StrategicSummary {
   final EducationModuleData education;
   final LifeModuleData life;
 
+  /// Recovery-aware overall streak (rest/sick/injured days preserved).
+  final StreakResult? overallRecoveryAwareStreak;
+
   const StrategicSummary({
     required this.radarData,
     required this.lifeScore,
@@ -357,5 +397,6 @@ class StrategicSummary {
     required this.health,
     required this.education,
     required this.life,
+    this.overallRecoveryAwareStreak,
   });
 }

@@ -36,7 +36,26 @@ class SkillMapCard extends ConsumerWidget {
                 ),
                 IconButton(
                     onPressed: () {
-                      // TODO: Show historical details (Phase 12)
+                      showDialog(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          backgroundColor: const Color(0xFF1E1E24),
+                          title: const Text('Competency Radar',
+                              style: TextStyle(color: Colors.white)),
+                          content: const Text(
+                            'Scores are based on your activity difficulty, consistency, '
+                            'and focus discipline across all tracked subjects. '
+                            'Historical trends will be available in a future update.',
+                            style: TextStyle(color: Colors.white70),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx),
+                              child: const Text('OK'),
+                            ),
+                          ],
+                        ),
+                      );
                     },
                     icon: const Icon(Icons.info_outline,
                         color: Colors.grey, size: 20)),

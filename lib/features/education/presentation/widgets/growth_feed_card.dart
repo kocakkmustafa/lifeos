@@ -39,7 +39,9 @@ class GrowthFeedCard extends ConsumerWidget {
                 ),
                 IconButton(
                     onPressed: () {
-                      // TODO: Premium archive view
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Growth Feed archive available with Premium.')),
+                      );
                     },
                     icon: const Icon(Icons.arrow_forward,
                         color: Colors.grey, size: 20)),

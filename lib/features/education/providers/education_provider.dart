@@ -203,6 +203,30 @@ class EducationNotifier extends StateNotifier<EducationState> {
     );
   }
 
+  void updateWeeklyPlan(Map<String, double> allocations) {
+    final updatedCourses = state.courses.map((c) {
+      final newTarget = allocations[c.id];
+      if (newTarget != null && newTarget != c.weeklyHoursTarget) {
+        return EducationCourse(
+          id: c.id,
+          title: c.title,
+          description: c.description,
+          weeklyHoursTarget: newTarget,
+          completedHoursThisWeek: c.completedHoursThisWeek,
+          estimatedCompletionDate: c.estimatedCompletionDate,
+          modules: c.modules,
+          skillTree: c.skillTree,
+          priority: c.priority,
+          iconEmoji: c.iconEmoji,
+          isArchived: c.isArchived,
+          manualProgress: c.manualProgress,
+        );
+      }
+      return c;
+    }).toList();
+    state = state.copyWith(courses: updatedCourses);
+  }
+
   void startNewDay() {
     // Archive yesterday's snapshot logic would go here (saving state.dailySnapshot to history)
 
@@ -301,18 +325,23 @@ final educationAnalyticsVMProvider = Provider<EducationAnalyticsVM>((ref) {
   final state = ref.watch(educationProvider);
   final todayHours = state.dailySnapshot.totalStudyTimeHours;
 
-  // Mock Weekly Data (TODO: Replace with real history)
-  final weeklyStudyHours = [
-    3.5,
-    4.0,
-    2.0,
-    5.5,
-    3.0,
-    1.5,
-    todayHours
-  ]; // Last val is today
-  final maxHours =
-      (weeklyStudyHours.reduce((curr, next) => curr > next ? curr : next) + 2)
+  // Build weekly study hours from recent focus sessions
+  final now = DateTime.now();
+  final weeklyStudyHours = List.generate(7, (i) {
+    final day = now.subtract(Duration(days: 6 - i));
+    if (i == 6) return todayHours; // Today's live value
+    // Sum sessions for each past day
+    final dayStart = DateTime(day.year, day.month, day.day);
+    final dayEnd = dayStart.add(const Duration(days: 1));
+    final dayMinutes = state.recentSessions
+        .where((s) => !s.startTime.isBefore(dayStart) && s.startTime.isBefore(dayEnd))
+        .fold<double>(0, (sum, s) => sum + s.duration.inMinutes / 60.0);
+    return dayMinutes;
+  });
+
+  final maxHours = weeklyStudyHours.isEmpty
+      ? 2.0
+      : (weeklyStudyHours.reduce((curr, next) => curr > next ? curr : next) + 2)
           .toDouble();
 
   return EducationAnalyticsVM(

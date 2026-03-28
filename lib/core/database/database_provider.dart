@@ -21,7 +21,7 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
 
 /// Provides the legacy global database (data/db) for backward compatibility.
 /// This opens 'lifeos_finance.db' — a SEPARATE file from the canonical DB.
-/// TODO: Consolidate these tables into the canonical schema.
+/// NOTE: Scheduled for consolidation into the canonical schema in a future release.
 final legacyGlobalDatabaseProvider = Provider<legacy_db.AppDatabase>((ref) {
   final db = legacy_db.AppDatabase();
   ref.onDispose(db.close);

@@ -23,7 +23,7 @@ class DailySupabaseService {
 
       final params = {
         'p_date': _dateKey(date),
-        'p_timezone': 'Europe/Istanbul', // TODO: Dynamic timezone
+        'p_timezone': DateTime.now().timeZoneName,
         'p_module': module.name,
         'p_entity': entity.name,
         'p_action': action.name,
@@ -92,6 +92,7 @@ class DailySupabaseService {
     dynamic getEff(String key) {
       final metric = v3[key];
       if (metric == null) return null;
+      if (metric is! Map) return null;
       // TrackedValue structure: { manual: {value:...}, effective: {value:...} }
       // We assume payload is wrapped in 'value' if it was primitive, or just the object.
       final eff = metric['effective'] ??
@@ -155,16 +156,59 @@ class DailySupabaseService {
   }
 
   Map<String, dynamic> _mapEducation(Map<String, dynamic> v3) {
-    // TODO: Implement education mapping similarly
-    return {};
+    dynamic getEff(String key) {
+      final metric = v3[key];
+      if (metric == null) return null;
+      if (metric is! Map) return null;
+      final eff = metric['effective'] ?? metric['manual'] ?? metric['auto'];
+      if (eff == null) return null;
+      if (eff is Map && eff.containsKey('value')) return eff['value'];
+      return eff;
+    }
+
+    return {
+      'focusedMinutes': getEff('focusedMinutes') ?? 0,
+      'goalMinutes': getEff('goalMinutes') ?? 60,
+      'activeTasks': getEff('activeTasks') ?? [],
+      'completedTasks': getEff('completedTasks') ?? [],
+    };
   }
 
   Map<String, dynamic> _mapFinance(Map<String, dynamic> v3) {
-    return {};
+    dynamic getEff(String key) {
+      final metric = v3[key];
+      if (metric == null) return null;
+      if (metric is! Map) return null;
+      final eff = metric['effective'] ?? metric['manual'] ?? metric['auto'];
+      if (eff == null) return null;
+      if (eff is Map && eff.containsKey('value')) return eff['value'];
+      return eff;
+    }
+
+    return {
+      'todayNetChange': getEff('netChange') ?? 0,
+      'todayIncome': getEff('income') ?? 0,
+      'todayExpense': getEff('expense') ?? 0,
+      'todaySavings': getEff('savings') ?? 0,
+      'intradayTrend': getEff('intradayTrend') ?? [],
+    };
   }
 
   Map<String, dynamic> _mapLife(Map<String, dynamic> v3) {
-    return {};
+    dynamic getEff(String key) {
+      final metric = v3[key];
+      if (metric == null) return null;
+      if (metric is! Map) return null;
+      final eff = metric['effective'] ?? metric['manual'] ?? metric['auto'];
+      if (eff == null) return null;
+      if (eff is Map && eff.containsKey('value')) return eff['value'];
+      return eff;
+    }
+
+    return {
+      'alignmentScore': getEff('alignmentScore') ?? 0,
+      'aiComment': getEff('aiComment') ?? 'No data.',
+    };
   }
 
   String _dateKey(DateTime date) {

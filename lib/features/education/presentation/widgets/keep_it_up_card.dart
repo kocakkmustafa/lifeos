@@ -32,8 +32,9 @@ class KeepItUpCard extends ConsumerWidget {
                 ),
                 TextButton(
                   onPressed: () {
-                    // Navigate to history (assuming screen exists or TODO)
-                    // Navigator.push(context, MaterialPageRoute(builder: (_) => const EducationHistoryScreen()));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Study history coming in a future update.')),
+                    );
                   },
                   child: const Text("History"),
                 ),

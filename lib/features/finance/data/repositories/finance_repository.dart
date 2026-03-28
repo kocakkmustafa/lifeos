@@ -30,9 +30,35 @@ class FinanceRepository {
       (_assetsBox?.isOpen ?? false) &&
       (_snapshotsBox?.isOpen ?? false);
 
-  Box<Map> get _entries => _entriesBox ?? Hive.box<Map>(entriesBoxName);
-  Box<Map> get _assets => _assetsBox ?? Hive.box<Map>(assetsBoxName);
-  Box<Map> get _snapshots => _snapshotsBox ?? Hive.box<Map>(snapshotsBoxName);
+  Box<Map> get _entries {
+    if (_entriesBox == null) {
+      throw StateError(
+        'FinanceRepository: _entriesBox is null. '
+        'Call ensureBoxOpen() before accessing entries.',
+      );
+    }
+    return _entriesBox!;
+  }
+
+  Box<Map> get _assets {
+    if (_assetsBox == null) {
+      throw StateError(
+        'FinanceRepository: _assetsBox is null. '
+        'Call ensureBoxOpen() before accessing assets.',
+      );
+    }
+    return _assetsBox!;
+  }
+
+  Box<Map> get _snapshots {
+    if (_snapshotsBox == null) {
+      throw StateError(
+        'FinanceRepository: _snapshotsBox is null. '
+        'Call ensureBoxOpen() before accessing snapshots.',
+      );
+    }
+    return _snapshotsBox!;
+  }
 
   // ── ENTRIES ────────────────────────────────────────────────────
 

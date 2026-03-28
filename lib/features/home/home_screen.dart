@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/home/presentation/controllers/home_launchpad_viewmodel.dart';
 import 'package:lifeos/features/home/presentation/widgets/animated_launchpad_card.dart';
+import 'package:lifeos/features/home/presentation/widgets/daily_focus_widget.dart';
 import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -48,6 +49,15 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              // Daily Focus — "One Big Thing" card
+              if (!state.isLoading)
+                const SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  sliver: SliverToBoxAdapter(
+                    child: DailyFocusWidget(),
+                  ),
+                ),
+
               if (state.isLoading)
                 const SliverFillRemaining(
                   child: Center(

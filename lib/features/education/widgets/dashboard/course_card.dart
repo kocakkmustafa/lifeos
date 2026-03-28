@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lifeos/features/education/models/education_models.dart';
-// import '../../screens/course_detail_screen.dart'; // TODO: Create this screen
+import 'package:lifeos/features/education/screens/course_detail_screen.dart';
 
 class CourseCard extends StatelessWidget {
   final EducationCourse course;
@@ -13,7 +13,7 @@ class CourseCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
-        // Navigator.push(context, MaterialPageRoute(builder: (_) => CourseDetailScreen(course: course)));
+        Navigator.push(context, MaterialPageRoute(builder: (_) => CourseDetailScreen(course: course)));
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
