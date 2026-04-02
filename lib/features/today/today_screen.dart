@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/domain/today/entities/card_completion_status.dart';
 import 'package:lifeos/domain/today/entities/today_view_model.dart';
@@ -18,6 +19,7 @@ import 'package:lifeos/features/today/presentation/widgets/daily_focus_card.dart
 import 'package:lifeos/features/today/presentation/widgets/today_tasks_card.dart';
 import 'package:lifeos/features/today/presentation/widgets/cross_domain_insight_card.dart';
 import 'package:lifeos/features/today/presentation/widgets/z_raporu_card.dart';
+import 'package:lifeos/shared/widgets/ai_micro_tip.dart';
 
 /// Today screen — daily command center.
 ///
@@ -65,7 +67,9 @@ class TodayScreen extends ConsumerWidget {
                     ),
                   ),
                   data: (vm) {
-                    if (vm.cards.isEmpty) return _buildEmptyState();
+                    if (vm.cards.isEmpty && vm.routineCards.isEmpty) {
+                      return _buildEmptyState(context);
+                    }
                     return _buildCardList(vm);
                   },
                 ),
@@ -79,6 +83,21 @@ class TodayScreen extends ConsumerWidget {
 
   Widget _buildCardList(TodayViewModel vm) {
     final widgets = <Widget>[];
+
+    // 0. AI Micro Tip — contextual daily insight derived from vm
+    final totalTasks = vm.cards.length + vm.routineCards.length;
+    final doneTasks = vm.completedCount;
+    final remaining = totalTasks - doneTasks;
+    final tipMessage = remaining > 0
+        ? 'You have $remaining task${remaining > 1 ? 's' : ''} remaining today. Keep going!'
+        : totalTasks > 0
+            ? 'All $totalTasks tasks completed! Great discipline today.'
+            : 'Add routines to build your daily flow.';
+    widgets.add(AiMicroTip(
+      message: tipMessage,
+      module: vm.hasAnyHealth ? 'health' : 'life',
+    ));
+    widgets.add(const SizedBox(height: 12));
 
     // 1. Quick Stats Row — always shown
     widgets.add(const QuickStatsRow());
@@ -155,7 +174,7 @@ class TodayScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40),
@@ -173,10 +192,41 @@ class TodayScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Focus on alignment.',
+              'Create routines and trackers to populate your day.',
               style: GlassTheme.bodyMedium.copyWith(
                 fontStyle: FontStyle.italic,
                 color: GlassTheme.textTertiary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            GestureDetector(
+              onTap: () => context.push('/trackers'),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                decoration: BoxDecoration(
+                  color: GlassTheme.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: GlassTheme.primary.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.add_rounded,
+                        color: GlassTheme.primary, size: 18),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Create your first routine',
+                      style: GlassTheme.bodyMedium.copyWith(
+                        color: GlassTheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

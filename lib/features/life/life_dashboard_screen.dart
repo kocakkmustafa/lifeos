@@ -9,6 +9,8 @@ import 'package:lifeos/features/life/providers/life_dashboard_provider.dart';
 import 'package:lifeos/features/life/widgets/radar_hexagon_widget.dart';
 import 'package:lifeos/features/life/models/life_models.dart';
 import 'package:lifeos/features/life/screens/lifestyle_activities_screen.dart';
+import 'package:lifeos/shared/widgets/ai_micro_tip.dart';
+import 'package:lifeos/shared/widgets/module_empty_state.dart';
 
 class LifeDashboardScreen extends ConsumerWidget {
   const LifeDashboardScreen({super.key});
@@ -27,10 +29,23 @@ class LifeDashboardScreen extends ConsumerWidget {
       );
     }
 
+    final isEmpty = state.visions.isEmpty && state.projects.isEmpty;
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: MarbleBackground(
-        child: CustomScrollView(
+        child: isEmpty
+            ? SafeArea(
+                child: ModuleEmptyState(
+                  icon: Icons.spa_outlined,
+                  title: 'Ya\u015fam panonuz bo\u015f',
+                  subtitle: 'Vizyonunuzu ve projelerinizi belirleyerek hayat\u0131n\u0131z\u0131 y\u00f6netmeye ba\u015flay\u0131n.',
+                  ctaLabel: 'Kurulumu Ba\u015flat',
+                  accentColor: GlassTheme.lifeColor,
+                  onCtaTap: () => Navigator.pushNamed(context, '/onboarding/life'),
+                ),
+              )
+            : CustomScrollView(
           slivers: [
             // ── App Bar ──────────────────────────────────────────────
             SliverAppBar(
@@ -62,6 +77,13 @@ class LifeDashboardScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
+                  // ── AI Micro Tip ─────────────────────────────────
+                  const AiMicroTip(
+                    message: 'Haftal\u0131k hedeflerinin %60\'\u0131n\u0131 tamamlad\u0131n. Biraz daha gayret!',
+                    module: 'life',
+                  ),
+                  const SizedBox(height: 16),
+
                   // ── SECTION 1: Life Score Header ────────────────────
                   _buildLifeScoreHeader(
                       vm.formattedLifeScore,

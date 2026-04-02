@@ -18,6 +18,8 @@ import 'package:lifeos/features/finance/presentation/widgets/news_feed_widget.da
 import 'package:lifeos/shared/widgets/premium_lock_widget.dart';
 import 'package:lifeos/features/paywall/paywall_sheet.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/widgets/ai_micro_tip.dart';
+import 'package:lifeos/shared/widgets/module_empty_state.dart';
 
 class FinanceDashboardScreen extends ConsumerWidget {
   const FinanceDashboardScreen({super.key});
@@ -59,38 +61,58 @@ class FinanceDashboardScreen extends ConsumerWidget {
             children: [
               ListView.builder(
                 padding: const EdgeInsets.all(16.0),
-                itemCount: 13,
+                itemCount: 14,
                 itemBuilder: (context, index) {
                   switch (index) {
                     case 0:
                       return portfolioAsync.when(
-                        data: (vm) => WealthCommandCard(
-                          netWorth: vm.netWorth,
-                          formattedNetWorth: vm.formattedNetWorth,
-                          formattedAssets: vm.formattedAssets,
-                          formattedLiabilities: vm.formattedLiabilities,
-                          formattedDailyChange: vm.formattedDailyChange,
-                          formattedMonthlyChange: vm.formattedMonthlyChange,
-                          formattedYtdChange: vm.formattedYtdChange,
-                          totalAssets: vm.totalAssets,
-                          totalLiabilities: vm.totalLiabilities,
-                          dailyChangePercent: vm.dailyChangePercent,
-                          monthlyChangePercent: vm.monthlyChangePercent,
-                          ytdChangePercent: vm.ytdChangePercent,
-                          allocation: vm.allocation,
-                          historySpots: vm.history,
-                        ),
+                        data: (vm) {
+                          if (vm.netWorth == 0 && vm.totalAssets == 0) {
+                            return ModuleEmptyState(
+                              icon: Icons.account_balance_wallet_outlined,
+                              title: 'Hen\u00fcz finansal veri yok',
+                              subtitle: 'Varl\u0131klar\u0131n\u0131 ve bor\u00e7lar\u0131n\u0131 ekleyerek finansal durumunu takip etmeye ba\u015fla.',
+                              ctaLabel: 'Varl\u0131k Ekle',
+                              accentColor: GlassTheme.financeColor,
+                              onCtaTap: () => context.push('/onboarding/finance'),
+                            );
+                          }
+                          return WealthCommandCard(
+                            netWorth: vm.netWorth,
+                            formattedNetWorth: vm.formattedNetWorth,
+                            formattedAssets: vm.formattedAssets,
+                            formattedLiabilities: vm.formattedLiabilities,
+                            formattedDailyChange: vm.formattedDailyChange,
+                            formattedMonthlyChange: vm.formattedMonthlyChange,
+                            formattedYtdChange: vm.formattedYtdChange,
+                            totalAssets: vm.totalAssets,
+                            totalLiabilities: vm.totalLiabilities,
+                            dailyChangePercent: vm.dailyChangePercent,
+                            monthlyChangePercent: vm.monthlyChangePercent,
+                            ytdChangePercent: vm.ytdChangePercent,
+                            allocation: vm.allocation,
+                            historySpots: vm.history,
+                          );
+                        },
                         loading: () => const _LoadingCard(height: 220),
                         error: (err, stack) =>
                             _ErrorCard(message: err.toString()),
                       );
                     case 1:
-                      return const SizedBox(height: 24);
+                      return const Padding(
+                        padding: EdgeInsets.only(top: 12, bottom: 4),
+                        child: AiMicroTip(
+                          message: 'Bu hafta harcamalar\u0131nda %15 art\u0131\u015f var. B\u00fct\u00e7eni g\u00f6zden ge\u00e7irmek ister misin?',
+                          module: 'finance',
+                        ),
+                      );
                     case 2:
-                      return const QuickActionButtons();
-                    case 3:
                       return const SizedBox(height: 24);
+                    case 3:
+                      return const QuickActionButtons();
                     case 4:
+                      return const SizedBox(height: 24);
+                    case 5:
                       return healthAsync.when(
                         data: (health) => BasicFinancialMetricsWidget(
                           savingsRate: health.savingsRate,
@@ -101,9 +123,9 @@ class FinanceDashboardScreen extends ConsumerWidget {
                         loading: () => const _LoadingCard(height: 120),
                         error: (err, stack) => const SizedBox.shrink(),
                       );
-                    case 5:
-                      return const SizedBox(height: 24);
                     case 6:
+                      return const SizedBox(height: 24);
+                    case 7:
                       return PremiumLockWidget(
                         isLocked: !isPremium,
                         onUnlockTap: () => _showUpgradeDialog(context, ref),
@@ -115,9 +137,9 @@ class FinanceDashboardScreen extends ConsumerWidget {
                               _ErrorCard(message: err.toString()),
                         ),
                       );
-                    case 7:
-                      return const SizedBox(height: 24);
                     case 8:
+                      return const SizedBox(height: 24);
+                    case 9:
                       return PremiumLockWidget(
                         isLocked: !isPremium,
                         onUnlockTap: () => _showUpgradeDialog(context, ref),
@@ -129,9 +151,9 @@ class FinanceDashboardScreen extends ConsumerWidget {
                               _ErrorCard(message: err.toString()),
                         ),
                       );
-                    case 9:
-                      return const SizedBox(height: 24);
                     case 10:
+                      return const SizedBox(height: 24);
+                    case 11:
                       return PremiumLockWidget(
                         isLocked: !isPremium,
                         onUnlockTap: () => _showUpgradeDialog(context, ref),
@@ -149,9 +171,9 @@ class FinanceDashboardScreen extends ConsumerWidget {
                           error: (e, s) => const SizedBox.shrink(),
                         ),
                       );
-                    case 11:
-                      return const SizedBox(height: 24);
                     case 12:
+                      return const SizedBox(height: 24);
+                    case 13:
                       return Row(
                         children: [
                           Expanded(

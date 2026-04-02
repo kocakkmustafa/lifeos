@@ -7,6 +7,7 @@ import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
 import 'package:lifeos/features/memory/smart_memory_service.dart';
 import 'package:lifeos/shared/widgets/glass_bottom_nav.dart';
+import 'package:lifeos/shared/widgets/ai_floating_button.dart';
 
 /// Persistent app shell with a dark glassmorphism bottom navigation bar.
 /// Visible on ALL screens via GoRouter ShellRoute.
@@ -78,7 +79,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     final currentIndex = _currentIndex(location);
 
     return Scaffold(
-      body: widget.child,
+      body: Stack(
+        children: [
+          widget.child,
+          const AiFloatingButton(),
+        ],
+      ),
       extendBody: true,
       bottomNavigationBar: SafeArea(
         child: Padding(

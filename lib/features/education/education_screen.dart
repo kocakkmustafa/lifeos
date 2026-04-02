@@ -14,6 +14,8 @@ import 'package:lifeos/features/education/screens/focus_session_screen.dart';
 import 'package:lifeos/features/education/screens/education_analytics_screen.dart';
 import 'package:lifeos/features/education/screens/weekly_planning_screen.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/widgets/ai_micro_tip.dart';
+import 'package:lifeos/shared/widgets/module_empty_state.dart';
 
 class EducationScreen extends ConsumerWidget {
   const EducationScreen({super.key});
@@ -66,6 +68,18 @@ class EducationScreen extends ConsumerWidget {
               ? const Center(
                   child: CircularProgressIndicator(
                       color: GlassTheme.educationColor))
+              : (state.courses.isEmpty && state.tasks.isEmpty && state.recentSessions.isEmpty)
+              ? ModuleEmptyState(
+                  icon: Icons.school_outlined,
+                  title: 'Hen\u00fcz e\u011fitim verisi yok',
+                  subtitle: 'Kurs ekleyerek veya odaklanma oturumu ba\u015flatarak \u00f6\u011frenme yolculu\u011funa ba\u015fla.',
+                  ctaLabel: 'Odaklanma Ba\u015flat',
+                  accentColor: GlassTheme.educationColor,
+                  onCtaTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const FocusSessionScreen()),
+                  ),
+                )
               : RefreshIndicator(
                   onRefresh: () async {
                     ref.read(educationProvider.notifier).refresh();
@@ -73,6 +87,13 @@ class EducationScreen extends ConsumerWidget {
                   child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
+                      // AI Micro Tip
+                      const AiMicroTip(
+                        message: 'Son 3 g\u00fcnde ortalama 45dk \u00e7al\u0131\u015ft\u0131n. Bug\u00fcn 1 saat hedefle!',
+                        module: 'education',
+                      ),
+                      const SizedBox(height: 16),
+
                       // 1. Daily Progress Widget (FIXED)
                       DailyProgressWidget(snapshot: state.dailySnapshot),
                       const SizedBox(height: 24),

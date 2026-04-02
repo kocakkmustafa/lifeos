@@ -13,6 +13,7 @@ import 'package:lifeos/features/health/widgets/health_timeline_widget.dart';
 import 'package:lifeos/core/widgets/fade_in_entry.dart';
 import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/widgets/ai_micro_tip.dart';
 
 class HealthScreen extends ConsumerWidget {
   const HealthScreen({super.key});
@@ -55,32 +56,40 @@ class HealthScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: const MarbleBackground(
+      body: MarbleBackground(
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: EdgeInsets.only(bottom: 32),
+            padding: const EdgeInsets.only(bottom: 32),
             child: Column(
               children: [
-                SizedBox(height: 16),
-                FadeInEntry(
+                const SizedBox(height: 16),
+                const FadeInEntry(
                     delay: Duration(milliseconds: 100),
                     child: HealthOverviewRingWidget()),
-                SizedBox(height: 12),
-                FadeInEntry(
+                const SizedBox(height: 12),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: AiMicroTip(
+                    message: 'Bug\u00fcn enerji seviyen y\u00fcksek, antrenman i\u00e7in ideal bir g\u00fcn!',
+                    module: 'health',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const FadeInEntry(
                     delay: Duration(milliseconds: 200),
                     child: SmartRemindersWidget()),
-                SizedBox(height: 24),
-                FadeInEntry(
+                const SizedBox(height: 24),
+                const FadeInEntry(
                     delay: Duration(milliseconds: 300),
                     child: HealthTimelineWidget()),
-                SizedBox(height: 12),
-                FadeInEntry(
+                const SizedBox(height: 12),
+                const FadeInEntry(
                     delay: Duration(milliseconds: 400), child: FitnessWidget()),
-                FadeInEntry(
+                const FadeInEntry(
                     delay: Duration(milliseconds: 500), child: DietWidget()),
-                FadeInEntry(
+                const FadeInEntry(
                     delay: Duration(milliseconds: 600), child: BiologyWidget()),
-                FadeInEntry(
+                const FadeInEntry(
                     delay: Duration(milliseconds: 700),
                     child: MedicationWidget()),
               ],

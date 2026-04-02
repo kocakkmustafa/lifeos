@@ -60,7 +60,6 @@ import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/lifecenter/presentation/screens/lifecenter_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
 import 'package:lifeos/features/vehicle/vehicle_screen.dart';
-import 'package:lifeos/features/ai_companion/ai_companion_screen.dart';
 import 'package:lifeos/features/z_raporu/z_raporu_screen.dart';
 import 'package:lifeos/features/insights/cross_domain_insights_screen.dart';
 
@@ -363,10 +362,10 @@ final router = GoRouter(
             path: '/vehicle',
             builder: (_, __) => const VehicleScreen()),
 
-        // ── AI Companion ────────────────────────────────────
+        // ── AI Companion — redirects to home; floating button is primary entry ──
         GoRoute(
             path: '/ai-companion',
-            builder: (_, __) => const AiCompanionScreen()),
+            redirect: (_, __) => '/home'),
 
         // ── Z-Raporu (Daily Debrief) ────────────────────────
         GoRoute(

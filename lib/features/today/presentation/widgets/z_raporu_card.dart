@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 
 /// Z-Raporu (daily debrief) entry point card.
 /// Allows the user to log a daily reflection via voice or text.
+/// Buttons navigate to /z-raporu route.
 class ZRaporuCard extends StatelessWidget {
   const ZRaporuCard({super.key});
 
@@ -42,7 +44,7 @@ class ZRaporuCard extends StatelessWidget {
                   style: GlassTheme.headingSmall.copyWith(fontSize: 15),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                const Text(
                   'Log your daily debrief',
                   style: GlassTheme.bodySmall,
                 ),
@@ -52,9 +54,17 @@ class ZRaporuCard extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _actionButton(Icons.mic_rounded, GlassTheme.secondary, () {}),
+              _actionButton(
+                Icons.mic_rounded,
+                GlassTheme.secondary,
+                () => context.push('/z-raporu'),
+              ),
               const SizedBox(width: 8),
-              _actionButton(Icons.keyboard_rounded, GlassTheme.primary, () {}),
+              _actionButton(
+                Icons.keyboard_rounded,
+                GlassTheme.primary,
+                () => context.push('/z-raporu'),
+              ),
             ],
           ),
         ],

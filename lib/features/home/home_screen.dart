@@ -11,6 +11,8 @@ import 'package:lifeos/features/home/presentation/widgets/recent_activity_widget
 import 'package:lifeos/features/home/presentation/widgets/weekly_overview_widget.dart';
 import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/widgets/ai_micro_tip.dart';
+import 'package:lifeos/shared/widgets/module_empty_state.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -31,11 +33,13 @@ class HomeScreen extends ConsumerWidget {
                 strokeWidth: 2,
               ),
             ),
-            error: (_, __) => const Center(
-              child: Text(
-                'Unable to load dashboard',
-                style: TextStyle(color: GlassTheme.textSecondary),
-              ),
+            error: (_, __) => ModuleEmptyState(
+              icon: Icons.dashboard_outlined,
+              title: 'Panel y\u00fcklenemedi',
+              subtitle: 'Veriler y\u00fcklenirken bir sorun olu\u015ftu. L\u00fctfen tekrar deneyin.',
+              ctaLabel: 'Tekrar Dene',
+              accentColor: GlassTheme.primary,
+              onCtaTap: () => ref.invalidate(strategicSummaryProvider),
             ),
             data: (summary) => CustomScrollView(
               slivers: [
@@ -76,6 +80,17 @@ class HomeScreen extends ConsumerWidget {
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                ),
+
+                // 1b. AI Micro Tip
+                const SliverPadding(
+                  padding: EdgeInsets.fromLTRB(24, 16, 24, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: AiMicroTip(
+                      message: 'G\u00fcnayd\u0131n! Bug\u00fcn 5 g\u00f6rev bekliyor. \u00d6ncelikli olarak sa\u011fl\u0131k rutinini tamamla.',
+                      module: 'life',
                     ),
                   ),
                 ),
