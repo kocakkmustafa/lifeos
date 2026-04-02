@@ -4,6 +4,7 @@ import 'package:lifeos/features/health/models/health_models.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
 import 'package:lifeos/features/health/widgets/base_health_widget.dart';
 import 'package:lifeos/features/health/screens/biology_detail_screen.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class BiologyWidget extends ConsumerWidget {
   const BiologyWidget({super.key});
@@ -16,12 +17,12 @@ class BiologyWidget extends ConsumerWidget {
     return BaseHealthWidget(
       title: 'Biology',
       icon: Icons.fingerprint,
-      color: Colors.purple,
+      color: GlassTheme.lifeColor,
       collapsedContent: vitalsAsync.when(
         data: (vitals) => _buildCollapsed(context, vitals),
         loading: () => const LinearProgressIndicator(),
         error: (e, _) => const Text('Error loading vitals',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: GlassTheme.textPrimary)),
       ),
       onTap: () {
         Navigator.of(context).push(
@@ -35,7 +36,7 @@ class BiologyWidget extends ConsumerWidget {
       BuildContext context, List<VitalMeasurementModel> vitals) {
     if (vitals.isEmpty) {
       return const Text('No recent vitals recorded',
-          style: TextStyle(color: Colors.white70));
+          style: GlassTheme.bodyMedium);
     }
 
     // Horizontal scrollable list of mini-cards
@@ -50,27 +51,23 @@ class BiologyWidget extends ConsumerWidget {
           return Container(
             width: 100,
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white12),
-            ),
+            decoration: GlassTheme.cardDecoration(radius: 12),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(_getIconForType(vital.type),
-                    size: 20, color: Colors.purple.withValues(alpha: 0.7)),
+                    size: 20, color: GlassTheme.lifeColor.withValues(alpha: 0.7)),
                 const SizedBox(height: 4),
                 Text(
                   '${vital.value} ${vital.unit}',
-                  style: const TextStyle(
+                  style: GlassTheme.bodySmall.copyWith(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
-                      color: Colors.white),
+                      color: GlassTheme.textPrimary),
                 ),
                 Text(
                   _getShortName(vital.type),
-                  style: const TextStyle(fontSize: 10, color: Colors.white70),
+                  style: GlassTheme.bodySmall.copyWith(fontSize: 10),
                   overflow: TextOverflow.ellipsis,
                 ),
               ],

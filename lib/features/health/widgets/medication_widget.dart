@@ -4,6 +4,7 @@ import 'package:lifeos/features/health/models/health_models.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
 import 'package:lifeos/features/health/widgets/base_health_widget.dart';
 import 'package:lifeos/features/health/screens/medication_detail_screen.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class MedicationWidget extends ConsumerWidget {
   const MedicationWidget({super.key});
@@ -16,12 +17,12 @@ class MedicationWidget extends ConsumerWidget {
     return BaseHealthWidget(
       title: 'Medications',
       icon: Icons.medication_liquid,
-      color: Colors.orange,
+      color: GlassTheme.warning,
       collapsedContent: medsAsync.when(
         data: (meds) => _buildCollapsed(context, meds),
         loading: () => const LinearProgressIndicator(),
         error: (e, _) => const Text('Error loading medications',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: GlassTheme.textPrimary)),
       ),
       onTap: () {
         Navigator.of(context).push(
@@ -38,7 +39,7 @@ class MedicationWidget extends ConsumerWidget {
 
     if (total == 0) {
       return const Text('No medications scheduled',
-          style: TextStyle(color: Colors.white70));
+          style: GlassTheme.bodyMedium);
     }
 
     return Column(
@@ -49,20 +50,20 @@ class MedicationWidget extends ConsumerWidget {
           children: [
             Text(
               '$taken/$total taken',
-              style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: Colors.white),
+              style: GlassTheme.bodyLarge.copyWith(
+                  fontWeight: FontWeight.bold),
             ),
             Text(
               '${((taken / total) * 100).toInt()}%',
-              style: const TextStyle(color: Colors.white70),
+              style: GlassTheme.bodyMedium,
             ),
           ],
         ),
         const SizedBox(height: 8),
         LinearProgressIndicator(
           value: taken / total,
-          backgroundColor: Colors.orange.withValues(alpha: 0.1),
-          valueColor: const AlwaysStoppedAnimation(Colors.orange),
+          backgroundColor: GlassTheme.warning.withValues(alpha: 0.1),
+          valueColor: const AlwaysStoppedAnimation(GlassTheme.warning),
           borderRadius: BorderRadius.circular(4),
         ),
         const SizedBox(height: 12),
@@ -70,11 +71,11 @@ class MedicationWidget extends ConsumerWidget {
         if (taken < total)
           Row(
             children: [
-              const Icon(Icons.schedule, size: 14, color: Colors.white54),
+              const Icon(Icons.schedule, size: 14, color: GlassTheme.textTertiary),
               const SizedBox(width: 4),
               Text(
                 'Next: ${meds.where((m) => !m.isTaken).firstOrNull?.name ?? 'Unknown'}',
-                style: const TextStyle(fontSize: 14, color: Colors.white),
+                style: GlassTheme.bodyMedium.copyWith(color: GlassTheme.textPrimary),
               ),
             ],
           ),

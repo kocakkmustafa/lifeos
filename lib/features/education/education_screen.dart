@@ -13,6 +13,7 @@ import 'package:lifeos/features/education/widgets/dashboard/completed_progress_w
 import 'package:lifeos/features/education/screens/focus_session_screen.dart';
 import 'package:lifeos/features/education/screens/education_analytics_screen.dart';
 import 'package:lifeos/features/education/screens/weekly_planning_screen.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class EducationScreen extends ConsumerWidget {
   const EducationScreen({super.key});
@@ -26,10 +27,11 @@ class EducationScreen extends ConsumerWidget {
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Education',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            style: TextStyle(
+                color: GlassTheme.textPrimary, fontWeight: FontWeight.bold)),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: Colors.white,
+        foregroundColor: GlassTheme.textPrimary,
         actions: [
           IconButton(
             onPressed: () => context.push('/onboarding/education'),
@@ -61,7 +63,9 @@ class EducationScreen extends ConsumerWidget {
       body: MarbleBackground(
         child: SafeArea(
           child: state.isLoading
-              ? const Center(child: CircularProgressIndicator())
+              ? const Center(
+                  child: CircularProgressIndicator(
+                      color: GlassTheme.educationColor))
               : RefreshIndicator(
                   onRefresh: () async {
                     ref.read(educationProvider.notifier).refresh();
@@ -104,8 +108,8 @@ class EducationScreen extends ConsumerWidget {
         },
         label: const Text('Start Focus'),
         icon: const Icon(Icons.timer),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
+        backgroundColor: GlassTheme.educationColor,
+        foregroundColor: GlassTheme.bgPrimary,
       ),
     );
   }

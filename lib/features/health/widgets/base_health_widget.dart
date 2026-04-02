@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class BaseHealthWidget extends ConsumerWidget {
   final String title;
@@ -51,18 +52,16 @@ class BaseHealthWidget extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: GlassTheme.headingSmall.copyWith(
                           fontSize: 18,
-                          fontWeight: FontWeight.w600,
                           letterSpacing: -0.5,
-                          color: Colors.white,
                         ),
                       ),
                     ],
                   ),
                   if (trailing != null) trailing!,
                   if (trailing == null)
-                    const Icon(Icons.chevron_right, color: Colors.white54),
+                    const Icon(Icons.chevron_right, color: GlassTheme.textTertiary),
                 ],
               ),
               const SizedBox(height: 16),

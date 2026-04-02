@@ -4,6 +4,7 @@ import 'package:lifeos/features/health/models/health_models.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
 import 'package:lifeos/features/health/widgets/base_health_widget.dart';
 import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class DietWidget extends ConsumerWidget {
   const DietWidget({super.key});
@@ -16,12 +17,12 @@ class DietWidget extends ConsumerWidget {
     return BaseHealthWidget(
       title: 'Diet',
       icon: Icons.restaurant,
-      color: Colors.green,
+      color: GlassTheme.success,
       collapsedContent: nutritionAsync.when(
         data: (data) => _buildCollapsed(context, data),
         loading: () => const LinearProgressIndicator(),
         error: (e, _) => const Text('Error loading diet data',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: GlassTheme.textPrimary)),
       ),
       onTap: () {
         Navigator.of(context).push(
@@ -42,14 +43,12 @@ class DietWidget extends ConsumerWidget {
               children: [
                 Text(
                   '${data.caloriesConsumed} / ${data.calorieTarget} kcal',
-                  style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white),
+                  style: GlassTheme.bodyLarge.copyWith(
+                      fontWeight: FontWeight.bold),
                 ),
                 Text(
                   '${data.caloriesConsumed < data.calorieTarget ? data.calorieTarget - data.caloriesConsumed : 0} remaining',
-                  style: const TextStyle(fontSize: 12, color: Colors.white70),
+                  style: GlassTheme.bodySmall,
                 ),
               ],
             ),
@@ -63,10 +62,10 @@ class DietWidget extends ConsumerWidget {
                   CircularProgressIndicator(
                     value: (data.caloriesConsumed / data.calorieTarget)
                         .clamp(0.0, 1.0),
-                    color: Colors.green,
-                    backgroundColor: Colors.green.withValues(alpha: 0.2),
+                    color: GlassTheme.success,
+                    backgroundColor: GlassTheme.success.withValues(alpha: 0.2),
                   ),
-                  const Icon(Icons.local_dining, size: 16, color: Colors.green),
+                  const Icon(Icons.local_dining, size: 16, color: GlassTheme.success),
                 ],
               ),
             ),
@@ -77,9 +76,9 @@ class DietWidget extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             _buildMacroPill(
-                'Protein', '${data.proteinConsumed}g', Colors.redAccent),
-            _buildMacroPill('Carbs', '${data.carbsConsumed}g', Colors.amber),
-            _buildMacroPill('Fats', '${data.fatConsumed}g', Colors.blue),
+                'Protein', '${data.proteinConsumed}g', GlassTheme.healthColor),
+            _buildMacroPill('Carbs', '${data.carbsConsumed}g', GlassTheme.warning),
+            _buildMacroPill('Fats', '${data.fatConsumed}g', GlassTheme.info),
           ],
         )
       ],

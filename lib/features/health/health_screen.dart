@@ -12,6 +12,7 @@ import 'package:lifeos/features/health/widgets/smart_reminders_widget.dart';
 import 'package:lifeos/features/health/widgets/health_timeline_widget.dart';
 import 'package:lifeos/core/widgets/fade_in_entry.dart';
 import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class HealthScreen extends ConsumerWidget {
   const HealthScreen({super.key});
@@ -24,14 +25,14 @@ class HealthScreen extends ConsumerWidget {
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Health & Vitality',
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+          style: GlassTheme.headingSmall.copyWith(color: GlassTheme.textPrimary),
         ),
         centerTitle: true,
         elevation: 0,
         backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
+        foregroundColor: GlassTheme.textPrimary,
         actions: [
           IconButton(
             icon: const Icon(Icons.tune),

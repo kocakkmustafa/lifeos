@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class ExpandableDashboardWidget extends StatefulWidget {
   final String title;
@@ -39,20 +40,16 @@ class _ExpandableDashboardWidgetState extends State<ExpandableDashboardWidget>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = widget.color ?? theme.primaryColor;
+    final color = widget.color ?? GlassTheme.primary;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
-      decoration: BoxDecoration(
-        color: const Color(0xFF1A1D24).withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: _isExpanded
-              ? color.withValues(alpha: 0.5)
-              : Colors.white.withValues(alpha: 0.1),
-          width: 1.5,
-        ),
+      decoration: GlassTheme.cardDecoration(
+        radius: 16,
+        border: _isExpanded
+            ? color.withValues(alpha: 0.5)
+            : GlassTheme.cardBorder,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
@@ -89,13 +86,14 @@ class _ExpandableDashboardWidgetState extends State<ExpandableDashboardWidget>
                           widget.title,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: GlassTheme.textPrimary,
                           ),
                         ),
                       ),
                       if (widget.onAddPressed != null && _isExpanded)
                         IconButton(
-                          icon: const Icon(Icons.add, size: 20),
+                          icon: const Icon(Icons.add,
+                              size: 20, color: GlassTheme.textPrimary),
                           onPressed: widget.onAddPressed,
                           tooltip: 'Add new',
                         ),
@@ -103,14 +101,14 @@ class _ExpandableDashboardWidgetState extends State<ExpandableDashboardWidget>
                         _isExpanded
                             ? Icons.keyboard_arrow_up
                             : Icons.keyboard_arrow_down,
-                        color: Colors.white54,
+                        color: GlassTheme.textTertiary,
                       ),
                     ],
                   ),
                 ),
               ),
 
-              const Divider(height: 1, color: Colors.white12),
+              const Divider(height: 1, color: GlassTheme.cardBorder),
 
               // Content
               AnimatedCrossFade(

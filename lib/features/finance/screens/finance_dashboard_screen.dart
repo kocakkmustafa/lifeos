@@ -17,6 +17,7 @@ import 'package:lifeos/features/finance/presentation/widgets/risk_meter_widget.d
 import 'package:lifeos/features/finance/presentation/widgets/news_feed_widget.dart';
 import 'package:lifeos/shared/widgets/premium_lock_widget.dart';
 import 'package:lifeos/features/paywall/paywall_sheet.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class FinanceDashboardScreen extends ConsumerWidget {
   const FinanceDashboardScreen({super.key});
@@ -37,19 +38,19 @@ class FinanceDashboardScreen extends ConsumerWidget {
       backgroundColor: Colors.transparent, // Premium Dark Theme
       appBar: AppBar(
         title: const Text('Wealth Command',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            style: TextStyle(color: GlassTheme.textPrimary, fontWeight: FontWeight.bold)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
           IconButton(
             onPressed: () => context.push('/onboarding/finance'),
-            icon: const Icon(Icons.tune, color: Colors.white54),
+            icon: const Icon(Icons.tune, color: GlassTheme.textTertiary),
             tooltip: 'Update Finance Setup',
           ),
           IconButton(
               onPressed: () {},
               icon: const Icon(Icons.notifications_outlined,
-                  color: Colors.white)),
+                  color: GlassTheme.textPrimary)),
         ],
       ),
       body: MarbleBackground(
@@ -196,12 +197,11 @@ class FinanceDashboardScreen extends ConsumerWidget {
                           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E1E1E)
+                              color: GlassTheme.bgSecondary
                                   .withValues(alpha: 0.6),
                               border: Border(
                                   top: BorderSide(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.1))),
+                                      color: GlassTheme.cardBorder)),
                             ),
                             child: Column(
                               children: [
@@ -210,7 +210,7 @@ class FinanceDashboardScreen extends ConsumerWidget {
                                     width: 40,
                                     height: 4,
                                     decoration: BoxDecoration(
-                                        color: Colors.grey[800],
+                                        color: GlassTheme.textTertiary,
                                         borderRadius:
                                             BorderRadius.circular(2))),
                                 const SizedBox(height: 12),
@@ -221,7 +221,7 @@ class FinanceDashboardScreen extends ConsumerWidget {
                                       alignment: Alignment.centerLeft,
                                       child: Text('Market Intelligence',
                                           style: TextStyle(
-                                              color: Colors.white,
+                                              color: GlassTheme.textPrimary,
                                               fontSize: 18,
                                               fontWeight: FontWeight.bold))),
                                 ),
@@ -244,7 +244,7 @@ class FinanceDashboardScreen extends ConsumerWidget {
                           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E1E1E)
+                              color: GlassTheme.bgSecondary
                                   .withValues(alpha: 0.6),
                             ),
                             child: const Center(
@@ -268,26 +268,26 @@ class FinanceDashboardScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: GlassTheme.bgElevated,
         title: const Text('Upgrade to Premium',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: GlassTheme.textPrimary)),
         content: const Text(
           'Unlock advanced analytics, FIRE projections, and personalized financial health insights.',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: GlassTheme.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            child: const Text('Cancel', style: TextStyle(color: GlassTheme.textTertiary)),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
               showPaywallSheet(context, domain: 'Finance');
             },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
+            style: ElevatedButton.styleFrom(backgroundColor: GlassTheme.financeColor),
             child: const Text('Upgrade Now',
-                style: TextStyle(color: Colors.black)),
+                style: TextStyle(color: GlassTheme.bgPrimary)),
           ),
         ],
       ),
@@ -304,12 +304,9 @@ class _LoadingCard extends StatelessWidget {
     return Container(
       height: height,
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(24),
-      ),
+      decoration: GlassTheme.cardDecoration(radius: 24),
       child:
-          const Center(child: CircularProgressIndicator(color: Colors.white24)),
+          const Center(child: CircularProgressIndicator(color: GlassTheme.textTertiary)),
     );
   }
 }
@@ -322,12 +319,13 @@ class _ErrorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.red.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
+      decoration: GlassTheme.cardDecoration(
+        radius: 16,
+        color: GlassTheme.error.withValues(alpha: 0.1),
+        border: GlassTheme.error.withValues(alpha: 0.3),
       ),
       child: Text('Error: $message',
-          style: const TextStyle(color: Colors.redAccent)),
+          style: const TextStyle(color: GlassTheme.error)),
     );
   }
 }

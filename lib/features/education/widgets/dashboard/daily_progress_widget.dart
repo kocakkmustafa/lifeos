@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lifeos/features/education/models/education_models.dart';
-// import '../../screens/daily_tasks_detail_screen.dart'; // To be created
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class DailyProgressWidget extends StatelessWidget {
   final EducationDailySnapshot snapshot;
@@ -24,18 +24,15 @@ class DailyProgressWidget extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Colors.indigo.shade600, Colors.indigo.shade900],
+            colors: [
+              GlassTheme.educationColor.withValues(alpha: 0.3),
+              GlassTheme.bgSecondary,
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.indigo.withValues(alpha: 0.3),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          border: Border.all(color: GlassTheme.cardBorder),
         ),
         child: Column(
           children: [
@@ -48,14 +45,15 @@ class DailyProgressWidget extends StatelessWidget {
                     Text(
                       '${snapshot.totalStudyTimeHours.toStringAsFixed(1)}h',
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: GlassTheme.textPrimary,
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const Text(
                       'Study Time Today',
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                      style: TextStyle(
+                          color: GlassTheme.textSecondary, fontSize: 12),
                     ),
                   ],
                 ),
@@ -69,9 +67,9 @@ class DailyProgressWidget extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 8,
-                backgroundColor: Colors.white24,
-                valueColor:
-                    const AlwaysStoppedAnimation<Color>(Colors.amberAccent),
+                backgroundColor: GlassTheme.cardGlass,
+                valueColor: const AlwaysStoppedAnimation<Color>(
+                    GlassTheme.educationColor),
               ),
             ),
             const SizedBox(height: 12),
@@ -80,12 +78,13 @@ class DailyProgressWidget extends StatelessWidget {
               children: [
                 const Text(
                   'Daily Momentum',
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                  style: TextStyle(
+                      color: GlassTheme.textSecondary, fontSize: 12),
                 ),
                 Text(
                   _getMotivationMessage(progress),
                   style: const TextStyle(
-                      color: Colors.amberAccent,
+                      color: GlassTheme.educationColor,
                       fontSize: 12,
                       fontWeight: FontWeight.bold),
                 ),
@@ -101,7 +100,7 @@ class DailyProgressWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white12,
+        color: GlassTheme.cardGlass,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -109,14 +108,15 @@ class DailyProgressWidget extends StatelessWidget {
           Text(
             value,
             style: const TextStyle(
-              color: Colors.white,
+              color: GlassTheme.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
           ),
           Text(
             label,
-            style: const TextStyle(color: Colors.white70, fontSize: 10),
+            style: const TextStyle(
+                color: GlassTheme.textSecondary, fontSize: 10),
           ),
         ],
       ),
@@ -124,9 +124,9 @@ class DailyProgressWidget extends StatelessWidget {
   }
 
   String _getMotivationMessage(double progress) {
-    if (progress == 0) return 'Let\'s start! 🚀';
-    if (progress < 0.5) return 'Keep going! 🔥';
-    if (progress < 1.0) return 'Almost there! 💪';
-    return 'Crushed it! 🏆';
+    if (progress == 0) return 'Let\'s start!';
+    if (progress < 0.5) return 'Keep going!';
+    if (progress < 1.0) return 'Almost there!';
+    return 'Crushed it!';
   }
 }

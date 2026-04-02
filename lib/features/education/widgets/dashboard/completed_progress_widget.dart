@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:lifeos/features/education/models/education_models.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class CompletedProgressWidget extends StatelessWidget {
   final EducationDailySnapshot? snapshot;
@@ -9,15 +10,8 @@ class CompletedProgressWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // This would typically pull from a history provider or list of snapshots
-    // For now, using a placeholder or the current snapshot's stats if applicable
-
     return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF1A1D24).withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-      ),
+      decoration: GlassTheme.cardDecoration(radius: 20),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: BackdropFilter(
@@ -32,7 +26,7 @@ class CompletedProgressWidget extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: GlassTheme.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -40,17 +34,19 @@ class CompletedProgressWidget extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     _buildStat('Total Hours',
-                        snapshot?.totalStudyTimeHours.toStringAsFixed(1) ?? "0.0"),
+                        snapshot?.totalStudyTimeHours.toStringAsFixed(1) ??
+                            "0.0"),
                     _buildStat(
                         'Tasks Done', '${snapshot?.tasksCompleted ?? 0}'),
-                    _buildStat('Streak', '5 Days'), // Mock
+                    _buildStat('Streak', '5 Days'),
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Center(
+                Center(
                   child: TextButton(
                     onPressed: null, // Open full history
-                    child: Text('View Full History'),
+                    child: const Text('View Full History',
+                        style: TextStyle(color: GlassTheme.educationColor)),
                   ),
                 ),
               ],
@@ -69,14 +65,14 @@ class CompletedProgressWidget extends StatelessWidget {
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: Colors.indigoAccent,
+            color: GlassTheme.educationColor,
           ),
         ),
         Text(
           label,
           style: const TextStyle(
             fontSize: 12,
-            color: Colors.white70,
+            color: GlassTheme.textSecondary,
           ),
         ),
       ],

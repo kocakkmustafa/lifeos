@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifeos/features/home/presentation/widgets/glass_container.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 
 class TodayFinanceCard extends ConsumerWidget {
@@ -13,29 +13,39 @@ class TodayFinanceCard extends ConsumerWidget {
     final summary = ref.watch(financeSummaryProvider(date));
 
     final isProfit = summary.dailyGain >= 0;
-    final gainColor = isProfit ? Colors.greenAccent : Colors.redAccent;
+    final gainColor = isProfit ? GlassTheme.success : GlassTheme.secondary;
 
-    return GlassContainer(
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: GlassTheme.cardDecoration(radius: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Header ─────────────────────────────────────────
+          // Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'FINANCE',
-                style: TextStyle(
-                  color: Colors.white54,
-                  fontSize: 10,
-                  letterSpacing: 2,
-                  fontWeight: FontWeight.w600,
-                ),
+              Row(
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(
+                      color: GlassTheme.financeColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'FINANCE',
+                    style: GlassTheme.label.copyWith(letterSpacing: 1.5),
+                  ),
+                ],
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: gainColor.withValues(alpha: 0.12),
+                  color: gainColor.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -49,29 +59,27 @@ class TodayFinanceCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
-          // ── Portfolio Value ─────────────────────────────────
+          // Portfolio Value
           Text(
-            '₺${_formatNumber(summary.totalPortfolio)}',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
+            '\u20BA${_formatNumber(summary.totalPortfolio)}',
+            style: GlassTheme.headingLarge.copyWith(
+              fontSize: 26,
               letterSpacing: -0.5,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           Row(
             children: [
               Icon(
-                isProfit ? Icons.trending_up : Icons.trending_down,
+                isProfit ? Icons.trending_up_rounded : Icons.trending_down_rounded,
                 color: gainColor,
                 size: 14,
               ),
               const SizedBox(width: 4),
               Text(
-                '${isProfit ? "+" : ""}₺${summary.dailyGain.toStringAsFixed(0)}',
+                '${isProfit ? "+" : ""}\u20BA${summary.dailyGain.toStringAsFixed(0)}',
                 style: TextStyle(
                   color: gainColor,
                   fontSize: 13,
@@ -79,22 +87,19 @@ class TodayFinanceCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              const Text(
-                'Daily Change',
-                style: TextStyle(color: Colors.white38, fontSize: 11),
-              ),
+              Text('Daily Change', style: GlassTheme.bodySmall),
             ],
           ),
           const SizedBox(height: 16),
 
-          // ── Action blocks (income / expense / savings) ─────
+          // Action blocks
           Row(
             children: [
               Expanded(
                 child: _ActionBlock(
                   label: 'Income',
                   value: summary.dailyIncome,
-                  color: Colors.greenAccent,
+                  color: GlassTheme.success,
                   icon: Icons.arrow_downward_rounded,
                   onTap: () => context.push('/today/finance/income'),
                 ),
@@ -104,7 +109,7 @@ class TodayFinanceCard extends ConsumerWidget {
                 child: _ActionBlock(
                   label: 'Expense',
                   value: summary.dailyExpense,
-                  color: Colors.redAccent,
+                  color: GlassTheme.secondary,
                   icon: Icons.arrow_upward_rounded,
                   onTap: () => context.push('/today/finance/expense'),
                 ),
@@ -114,7 +119,7 @@ class TodayFinanceCard extends ConsumerWidget {
                 child: _ActionBlock(
                   label: 'Savings',
                   value: summary.dailySavings,
-                  color: Colors.blueAccent,
+                  color: GlassTheme.educationColor,
                   icon: Icons.savings_outlined,
                   onTap: () => context.push('/today/finance/savings'),
                 ),
@@ -122,26 +127,23 @@ class TodayFinanceCard extends ConsumerWidget {
             ],
           ),
 
-          // ── Net change ─────────────────────────────────────
+          // Net change
           const SizedBox(height: 12),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: GlassTheme.cardGlass,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('Daily Net  ',
-                    style: TextStyle(color: Colors.white38, fontSize: 11)),
+                Text('Daily Net  ', style: GlassTheme.bodySmall),
                 Text(
-                  '${summary.dailyNet >= 0 ? "+" : ""}₺${summary.dailyNet.toStringAsFixed(0)}',
+                  '${summary.dailyNet >= 0 ? "+" : ""}\u20BA${summary.dailyNet.toStringAsFixed(0)}',
                   style: TextStyle(
-                    color: summary.dailyNet >= 0
-                        ? Colors.greenAccent
-                        : Colors.redAccent,
+                    color: summary.dailyNet >= 0 ? GlassTheme.success : GlassTheme.secondary,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -186,9 +188,9 @@ class _ActionBlock extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.15)),
+          color: color.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: color.withValues(alpha: 0.12)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,15 +200,15 @@ class _ActionBlock extends StatelessWidget {
                 Icon(icon, color: color.withValues(alpha: 0.6), size: 14),
                 const SizedBox(width: 4),
                 Text(label,
-                    style: TextStyle(
-                        color: color.withValues(alpha: 0.6),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600)),
+                    style: GlassTheme.label.copyWith(
+                      color: color.withValues(alpha: 0.7),
+                      fontSize: 10,
+                    )),
               ],
             ),
             const SizedBox(height: 4),
             Text(
-              '₺${value.toStringAsFixed(0)}',
+              '\u20BA${value.toStringAsFixed(0)}',
               style: TextStyle(
                 color: color,
                 fontSize: 15,

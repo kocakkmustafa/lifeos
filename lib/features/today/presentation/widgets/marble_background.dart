@@ -21,7 +21,7 @@ class _MarbleBackgroundState extends State<MarbleBackground>
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(seconds: 20),
+      duration: const Duration(seconds: 25),
       vsync: this,
     )..repeat(reverse: true);
   }
@@ -36,19 +36,39 @@ class _MarbleBackgroundState extends State<MarbleBackground>
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // Base Deep Black
-        Container(color: GlassTheme.black),
+        // Base navy/charcoal
+        Container(color: GlassTheme.bgPrimary),
 
-        // Animated Orbs (Soft light transitions in Dark Green)
+        // Animated Orbs — soft, warm tones
         AnimatedBuilder(
           animation: _controller,
           builder: (context, child) {
             return Stack(
               children: [
-                // Top Right - Dark Green Glow
+                // Top Right — Teal glow
                 Positioned(
-                  top: -100 + (sin(_controller.value * 2 * pi) * 50),
-                  right: -100 + (cos(_controller.value * 2 * pi) * 30),
+                  top: -120 + (sin(_controller.value * 2 * pi) * 40),
+                  right: -80 + (cos(_controller.value * 2 * pi) * 25),
+                  width: 450,
+                  height: 450,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          GlassTheme.primary.withValues(alpha: 0.12),
+                          Colors.transparent,
+                        ],
+                        stops: const [0.0, 0.7],
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Bottom Left — Coral glow
+                Positioned(
+                  bottom: -140 + (cos(_controller.value * 2 * pi) * 50),
+                  left: -60 + (sin(_controller.value * 2 * pi) * 30),
                   width: 500,
                   height: 500,
                   child: Container(
@@ -56,7 +76,7 @@ class _MarbleBackgroundState extends State<MarbleBackground>
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          GlassTheme.darkGreen.withValues(alpha: 0.5),
+                          GlassTheme.secondary.withValues(alpha: 0.08),
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.7],
@@ -65,40 +85,20 @@ class _MarbleBackgroundState extends State<MarbleBackground>
                   ),
                 ),
 
-                // Bottom Left - Accent Green Glow
+                // Center Moving — Purple hint
                 Positioned(
-                  bottom: -150 + (cos(_controller.value * 2 * pi) * 60),
-                  left: -50 + (sin(_controller.value * 2 * pi) * 40),
-                  width: 600,
-                  height: 600,
+                  top: MediaQuery.of(context).size.height * 0.35 +
+                      (sin(_controller.value * pi) * 80),
+                  left: MediaQuery.of(context).size.width * 0.25 +
+                      (cos(_controller.value * pi) * 40),
+                  width: 350,
+                  height: 350,
                   child: Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          GlassTheme.accentGreen.withValues(alpha: 0.15),
-                          Colors.transparent,
-                        ],
-                        stops: const [0.0, 0.7],
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Center Moving - Subtle Dark Green
-                Positioned(
-                  top: MediaQuery.of(context).size.height * 0.3 +
-                      (sin(_controller.value * pi) * 100),
-                  left: MediaQuery.of(context).size.width * 0.2 +
-                      (cos(_controller.value * pi) * 50),
-                  width: 400,
-                  height: 400,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          GlassTheme.darkGreen.withValues(alpha: 0.4),
+                          GlassTheme.lifeColor.withValues(alpha: 0.06),
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.8],
@@ -111,10 +111,10 @@ class _MarbleBackgroundState extends State<MarbleBackground>
           },
         ),
 
-        // Blur Mesh to fuse them
+        // Blur mesh to fuse the orbs
         Positioned.fill(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
+            filter: ImageFilter.blur(sigmaX: 70, sigmaY: 70),
             child: Container(color: Colors.transparent),
           ),
         ),

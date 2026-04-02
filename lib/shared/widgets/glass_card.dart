@@ -1,6 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/shared/theme/glass_theme.dart';
+
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -16,10 +18,10 @@ class GlassCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.margin = EdgeInsets.zero,
-    this.borderRadius = 24.0,
-    this.blur = 15.0,
-    this.baseColor = const Color(0x1AFFFFFF), // 10% white
-    this.borderColor = const Color(0x33FFFFFF), // 20% white
+    this.borderRadius = 20.0,
+    this.blur = 8.0,
+    this.baseColor = GlassTheme.cardGlass,
+    this.borderColor = GlassTheme.cardBorder,
     this.onTap,
   });
 
@@ -36,9 +38,9 @@ class GlassCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 10,
-            spreadRadius: 2,
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
         ],
       ),

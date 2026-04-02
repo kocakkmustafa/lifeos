@@ -9,6 +9,15 @@ import 'package:lifeos/features/today/domain/providers/health_entry_providers.da
 class TodayGlassHeader extends ConsumerWidget {
   const TodayGlassHeader({super.key});
 
+  String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 6) return 'Good night';
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    if (hour < 21) return 'Good evening';
+    return 'Good night';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
@@ -34,10 +43,31 @@ class TodayGlassHeader extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
       child: Row(
         children: [
-          const CircleAvatar(
-            radius: 20,
-            backgroundColor: GlassTheme.glassBorder,
-            child: Icon(Icons.person, color: GlassTheme.white),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                colors: GlassTheme.primaryGradient,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              border: Border.all(
+                color: GlassTheme.primary.withValues(alpha: 0.3),
+                width: 1,
+              ),
+            ),
+            child: Center(
+              child: Text(
+                capitalizedName.isNotEmpty ? capitalizedName[0] : 'G',
+                style: const TextStyle(
+                  color: GlassTheme.bgPrimary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -45,31 +75,33 @@ class TodayGlassHeader extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Good morning,',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
+                Text(
+                  _greeting(),
+                  style: GlassTheme.bodySmall.copyWith(
+                    color: GlassTheme.textTertiary,
                   ),
                 ),
                 Text(
                   capitalizedName,
-                  style: const TextStyle(
-                    color: GlassTheme.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: GlassTheme.headingSmall,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
-          IconButton(
-            icon: const Icon(Icons.notifications_outlined,
-                color: GlassTheme.white),
-            onPressed: () {},
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: GlassTheme.cardGlass,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: GlassTheme.cardBorder),
+            ),
+            child: const Icon(
+              Icons.notifications_none_rounded,
+              color: GlassTheme.textSecondary,
+              size: 20,
+            ),
           ),
         ],
       ),
@@ -79,14 +111,13 @@ class TodayGlassHeader extends ConsumerWidget {
   Widget _buildDateSelector(BuildContext context, WidgetRef ref) {
     final selectedDate = ref.watch(todayDateProvider);
     final now = DateTime.now();
-    // Generate an array of 7 days around the selected date
     final List<DateTime> dates = List.generate(
       7,
       (index) => selectedDate.add(Duration(days: index - 3)),
     );
 
     return SizedBox(
-      height: 70,
+      height: 68,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -106,19 +137,19 @@ class TodayGlassHeader extends ConsumerWidget {
               ref.read(todayDateProvider.notifier).state = date;
             },
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              margin: const EdgeInsets.symmetric(horizontal: 8.0),
-              width: 52,
+              duration: const Duration(milliseconds: 250),
+              margin: const EdgeInsets.symmetric(horizontal: 6.0),
+              width: 48,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? GlassTheme.accentGreen.withValues(alpha: 0.2)
-                    : GlassTheme.glassWhite.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(20),
+                    ? GlassTheme.primary.withValues(alpha: 0.12)
+                    : GlassTheme.cardGlass,
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: isSelected
-                      ? GlassTheme.accentGreen
-                      : GlassTheme.glassBorder.withValues(alpha: 0.5),
-                  width: isSelected ? 1.5 : 1,
+                      ? GlassTheme.primary.withValues(alpha: 0.5)
+                      : GlassTheme.cardBorder,
+                  width: 1,
                 ),
               ),
               child: Column(
@@ -126,30 +157,32 @@ class TodayGlassHeader extends ConsumerWidget {
                 children: [
                   Text(
                     DateFormat('E').format(date).substring(0, 3).toUpperCase(),
-                    style: TextStyle(
-                      color: isSelected ? GlassTheme.white : Colors.white54,
+                    style: GlassTheme.label.copyWith(
+                      color: isSelected
+                          ? GlassTheme.primary
+                          : GlassTheme.textTertiary,
                       fontSize: 10,
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.normal,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${date.day}',
                     style: TextStyle(
-                      color: isSelected ? GlassTheme.white : Colors.white70,
-                      fontSize: 18,
+                      color: isSelected
+                          ? GlassTheme.textPrimary
+                          : GlassTheme.textSecondary,
+                      fontSize: 17,
                       fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.w500,
+                          isSelected ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
                   if (isToday)
                     Container(
-                      margin: const EdgeInsets.only(top: 2),
+                      margin: const EdgeInsets.only(top: 3),
                       width: 4,
                       height: 4,
                       decoration: const BoxDecoration(
-                        color: GlassTheme.accentOrange,
+                        color: GlassTheme.primary,
                         shape: BoxShape.circle,
                       ),
                     ),

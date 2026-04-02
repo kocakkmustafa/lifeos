@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/finance/providers/finance_provider.dart';
 import 'package:lifeos/features/finance/domain/entities/asset.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class PortfolioScreen extends ConsumerWidget {
   const PortfolioScreen({super.key});
@@ -11,8 +12,14 @@ class PortfolioScreen extends ConsumerWidget {
     final portfolioAsync = ref.watch(portfolioProvider);
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
-      appBar: AppBar(title: const Text("Portfolio Holdings")),
+      backgroundColor: GlassTheme.bgPrimary,
+      appBar: AppBar(
+        title: const Text("Portfolio Holdings",
+            style: TextStyle(color: GlassTheme.textPrimary)),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        foregroundColor: GlassTheme.textPrimary,
+      ),
       body: portfolioAsync.when(
         data: (portfolio) {
           final assets = portfolio.assets;
@@ -21,7 +28,9 @@ class PortfolioScreen extends ConsumerWidget {
             ..sort((a, b) => b.totalValue.compareTo(a.totalValue));
 
           if (sortedAssets.isEmpty) {
-            return const Center(child: Text("No assets found"));
+            return const Center(
+                child: Text("No assets found",
+                    style: TextStyle(color: GlassTheme.textSecondary)));
           }
 
           return ListView.separated(
@@ -34,8 +43,11 @@ class PortfolioScreen extends ConsumerWidget {
             },
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('Error: $err')),
+        loading: () =>
+            const Center(child: CircularProgressIndicator(color: GlassTheme.financeColor)),
+        error: (err, stack) => Center(
+            child: Text('Error: $err',
+                style: const TextStyle(color: GlassTheme.error))),
       ),
     );
   }
@@ -52,30 +64,22 @@ class _AssetCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 2)),
-        ],
-      ),
+      decoration: GlassTheme.cardDecoration(radius: 12),
       child: Row(
         children: [
           Container(
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: Colors.blue.shade50,
+              color: GlassTheme.financeColor.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Center(
               child: Text(
                 asset.name.substring(0, 1),
-                style: TextStyle(
-                    color: Colors.blue.shade800, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                    color: GlassTheme.financeColor,
+                    fontWeight: FontWeight.bold),
               ),
             ),
           ),
@@ -86,11 +90,14 @@ class _AssetCard extends StatelessWidget {
               children: [
                 Text(asset.name,
                     style: const TextStyle(
-                        fontWeight: FontWeight.w600, fontSize: 16)),
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                        color: GlassTheme.textPrimary)),
                 const SizedBox(height: 2),
                 Text(
                   "${asset.quantity} ${asset.ticker.isNotEmpty ? asset.ticker : 'Units'} @ \$${asset.currentPrice}",
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                  style: const TextStyle(
+                      color: GlassTheme.textSecondary, fontSize: 13),
                 ),
               ],
             ),
@@ -100,14 +107,16 @@ class _AssetCard extends StatelessWidget {
             children: [
               Text(
                 "\$${asset.totalValue.toStringAsFixed(0)}",
-                style:
-                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: GlassTheme.textPrimary),
               ),
               const SizedBox(height: 2),
               Text(
                 "${isProfit ? '+' : ''}${asset.profitPercent.toStringAsFixed(1)}%",
                 style: TextStyle(
-                  color: isProfit ? Colors.green : Colors.red,
+                  color: isProfit ? GlassTheme.success : GlassTheme.error,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),

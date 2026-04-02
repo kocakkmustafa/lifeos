@@ -5,6 +5,7 @@ import 'package:lifeos/features/health/models/health_models.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
 import 'package:lifeos/features/health/widgets/base_health_widget.dart';
 import 'package:lifeos/features/health/screens/health_score_detail_screen.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class HealthOverviewRingWidget extends ConsumerWidget {
   const HealthOverviewRingWidget({super.key});
@@ -18,13 +19,13 @@ class HealthOverviewRingWidget extends ConsumerWidget {
       title: 'Activity Rings',
       icon: Icons
           .pie_chart_outline, // Changed to a simpler icon if donut_large is not what we want, but donut_large is standard.
-      color: Colors.blueGrey,
+      color: GlassTheme.healthColor,
       collapsedContent: scoreAsync.when(
         data: (score) => _buildCollapsedContent(context, score),
         loading: () => const SizedBox(
             height: 200, child: Center(child: CircularProgressIndicator())),
         error: (err, stack) =>
-            Text('Error: $err', style: const TextStyle(color: Colors.white)),
+            Text('Error: $err', style: const TextStyle(color: GlassTheme.textPrimary)),
       ),
       onTap: () {
         Navigator.of(context).push(
@@ -50,16 +51,16 @@ class HealthOverviewRingWidget extends ConsumerWidget {
                   painter: _RingsPainter(
                     rings: [
                       _RingData(
-                          color: Colors.redAccent,
+                          color: GlassTheme.healthColor,
                           percentage: score.fitnessScore / 100),
                       _RingData(
-                          color: Colors.green,
+                          color: GlassTheme.success,
                           percentage: score.dietScore / 100),
                       _RingData(
-                          color: Colors.blue,
+                          color: GlassTheme.info,
                           percentage: score.recoveryScore / 100),
                       _RingData(
-                          color: Colors.purple,
+                          color: GlassTheme.lifeColor,
                           percentage: score.sleepScore / 100),
                     ],
                     strokeWidth: 10,
@@ -78,24 +79,24 @@ class HealthOverviewRingWidget extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _LegendItem(
-                    color: Colors.redAccent,
+                    color: GlassTheme.healthColor,
                     label: 'Fitness',
                     value: '${score.fitnessScore.toInt()}%'),
                 _LegendItem(
-                    color: Colors.green,
+                    color: GlassTheme.success,
                     label: 'Diet',
                     value: '${score.dietScore.toInt()}%'),
                 _LegendItem(
-                    color: Colors.blue,
+                    color: GlassTheme.info,
                     label: 'Recovery',
                     value: '${score.recoveryScore.toInt()}%'),
                 _LegendItem(
-                    color: Colors.purple,
+                    color: GlassTheme.lifeColor,
                     label: 'Sleep',
                     value: '${score.sleepScore.toInt()}%'),
-                const Divider(),
+                const Divider(color: GlassTheme.textTertiary),
                 _LegendItem(
-                    color: Colors.orange,
+                    color: GlassTheme.warning,
                     label: 'Stress',
                     value: '${score.stressLevel.toInt()}/10'),
               ],
@@ -134,13 +135,12 @@ class _LegendItem extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(label,
-              style: const TextStyle(fontSize: 14, color: Colors.white70)),
+              style: GlassTheme.bodyMedium),
           const Spacer(),
           Text(value,
-              style: const TextStyle(
-                  fontSize: 14,
+              style: GlassTheme.bodyMedium.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Colors.white)),
+                  color: GlassTheme.textPrimary)),
         ],
       ),
     );

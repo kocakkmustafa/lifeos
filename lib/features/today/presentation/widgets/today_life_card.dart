@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifeos/features/home/presentation/widgets/glass_container.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
 
 class TodayLifeCard extends ConsumerWidget {
@@ -17,45 +17,51 @@ class TodayLifeCard extends ConsumerWidget {
 
     return GestureDetector(
       onTap: () => context.push('/today/lifecenter'),
-      child: GlassContainer(
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: GlassTheme.cardDecoration(radius: 16),
         child: Column(
           children: [
-            // ── Header ─────────────────────────────────────
+            // Header
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'DAILY ALIGNMENT SCORE',
-                  style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 10,
-                    letterSpacing: 2,
-                    fontWeight: FontWeight.w600,
-                  ),
+                Row(
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: GlassTheme.lifeColor,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'ALIGNMENT SCORE',
+                      style: GlassTheme.label.copyWith(letterSpacing: 1.5),
+                    ),
+                  ],
                 ),
-                Icon(Icons.chevron_right,
-                    color: Colors.white.withValues(alpha: 0.3), size: 18),
+                Icon(Icons.chevron_right_rounded,
+                    color: GlassTheme.textTertiary, size: 18),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
 
-            // ── Score with ring ────────────────────────────
+            // Score ring
             SizedBox(
-              width: 100,
-              height: 100,
+              width: 90,
+              height: 90,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  SizedBox(
-                    width: 100,
-                    height: 100,
-                    child: CircularProgressIndicator(
-                      value: fraction,
-                      strokeWidth: 5,
-                      backgroundColor: Colors.white.withValues(alpha: 0.06),
-                      valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
-                      strokeCap: StrokeCap.round,
-                    ),
+                  CircularProgressIndicator(
+                    value: fraction,
+                    strokeWidth: 5,
+                    backgroundColor: GlassTheme.cardGlass,
+                    valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
+                    strokeCap: StrokeCap.round,
                   ),
                   Column(
                     mainAxisSize: MainAxisSize.min,
@@ -64,15 +70,12 @@ class TodayLifeCard extends ConsumerWidget {
                         '${alignment.score}',
                         style: TextStyle(
                           color: scoreColor,
-                          fontSize: 32,
-                          fontWeight: FontWeight.w200,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w300,
                           height: 1.0,
                         ),
                       ),
-                      const Text(
-                        '/ 100',
-                        style: TextStyle(color: Colors.white30, fontSize: 11),
-                      ),
+                      Text('/ 100', style: GlassTheme.bodySmall.copyWith(fontSize: 10)),
                     ],
                   ),
                 ],
@@ -81,38 +84,38 @@ class TodayLifeCard extends ConsumerWidget {
 
             const SizedBox(height: 14),
 
-            // ── Horizontal fill bar ────────────────────────
+            // Progress bar
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(3),
               child: LinearProgressIndicator(
                 value: fraction,
-                backgroundColor: Colors.white.withValues(alpha: 0.06),
+                backgroundColor: GlassTheme.cardGlass,
                 valueColor: AlwaysStoppedAnimation<Color>(
                     scoreColor.withValues(alpha: 0.7)),
-                minHeight: 5,
+                minHeight: 4,
               ),
             ),
 
             const SizedBox(height: 14),
 
-            // ── AI suggestion preview ──────────────────────
+            // AI suggestion
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(12),
+                color: GlassTheme.lifeColor.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: GlassTheme.lifeColor.withValues(alpha: 0.10)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.auto_awesome,
-                      color: Colors.purpleAccent, size: 16),
+                  Icon(Icons.auto_awesome_rounded,
+                      color: GlassTheme.lifeColor, size: 16),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       alignment.suggestion,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
+                      style: GlassTheme.bodySmall.copyWith(
+                        color: GlassTheme.textSecondary,
                         fontStyle: FontStyle.italic,
                       ),
                     ),
@@ -127,9 +130,9 @@ class TodayLifeCard extends ConsumerWidget {
   }
 
   Color _scoreColor(int s) {
-    if (s >= 80) return Colors.greenAccent;
-    if (s >= 60) return Colors.blueAccent;
-    if (s >= 40) return Colors.orangeAccent;
-    return Colors.redAccent;
+    if (s >= 80) return GlassTheme.success;
+    if (s >= 60) return GlassTheme.educationColor;
+    if (s >= 40) return GlassTheme.warning;
+    return GlassTheme.secondary;
   }
 }

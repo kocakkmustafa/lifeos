@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/finance/models/finance_models.dart';
 import 'package:lifeos/features/finance/providers/finance_viewmodels_provider.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class AssetAllocationChart extends ConsumerWidget {
   final List<Asset> assets;
@@ -16,22 +17,13 @@ class AssetAllocationChart extends ConsumerWidget {
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4)),
-        ],
-      ),
+      decoration: GlassTheme.cardDecoration(radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text("ALLOCATION",
               style: TextStyle(
-                  color: Colors.grey,
+                  color: GlassTheme.textTertiary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.2)),
@@ -53,7 +45,7 @@ class AssetAllocationChart extends ConsumerWidget {
                         titleStyle: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white),
+                            color: GlassTheme.textPrimary),
                       );
                     }).toList(),
                   ),
@@ -65,7 +57,7 @@ class AssetAllocationChart extends ConsumerWidget {
                     style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Colors.grey),
+                        color: GlassTheme.textSecondary),
                   ),
                 ),
               ],
@@ -81,14 +73,18 @@ class AssetAllocationChart extends ConsumerWidget {
                         width: 12,
                         height: 12,
                         decoration: BoxDecoration(
-                            color: _getColor(item.type), shape: BoxShape.circle)),
+                            color: _getColor(item.type),
+                            shape: BoxShape.circle)),
                     const SizedBox(width: 8),
                     Expanded(
                         child: Text(item.label,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w500))),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                                color: GlassTheme.textPrimary))),
                     Text(item.amountStr,
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: GlassTheme.textPrimary)),
                   ],
                 ),
               )),
@@ -100,19 +96,19 @@ class AssetAllocationChart extends ConsumerWidget {
   Color _getColor(AssetType type) {
     switch (type) {
       case AssetType.stock:
-        return Colors.blueAccent;
+        return GlassTheme.info;
       case AssetType.crypto:
-        return Colors.orangeAccent;
+        return GlassTheme.warning;
       case AssetType.realEstate:
-        return Colors.green;
+        return GlassTheme.success;
       case AssetType.cash:
-        return Colors.teal;
+        return GlassTheme.financeColor;
       case AssetType.etf:
-        return Colors.indigo;
+        return GlassTheme.educationColor;
       case AssetType.gold:
-        return Colors.amber;
+        return const Color(0xFFFFD43B);
       case AssetType.other:
-        return Colors.purple;
+        return GlassTheme.lifeColor;
     }
   }
 

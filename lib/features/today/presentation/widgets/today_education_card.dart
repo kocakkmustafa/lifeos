@@ -3,15 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
 import 'package:lifeos/domain/compute/education/education_compute_service.dart';
-import 'package:lifeos/features/home/presentation/widgets/glass_container.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 /// Today > Education card — dynamic daily task engine.
-///
-/// Layout:
-///   Header + Summary (focused hours, tasks count, progress bar)
-///   Active Tasks List (all, no limit)
-///   Completed Tasks (collapsible)
-///   Daily Goals Completed badge
 class TodayEducationCard extends ConsumerWidget {
   const TodayEducationCard({super.key});
 
@@ -20,236 +14,175 @@ class TodayEducationCard extends ConsumerWidget {
     final date = ref.watch(educationTodayDateProvider);
     final summary = ref.watch(educationSummaryProvider(date));
 
-    return GlassContainer(
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: GlassTheme.cardDecoration(radius: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Header ──────────────────────────────────────────
+          // Header
           _buildHeader(summary),
+          const SizedBox(height: 14),
+
+          // Summary
+          _buildSummary(summary),
           const SizedBox(height: 16),
 
-          // ── Summary Section ─────────────────────────────────
-          _buildSummary(summary),
-          const SizedBox(height: 20),
-
-          // ── Active Tasks Label ──────────────────────────────
-          const Text(
-            'TODAY\'S TASKS',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 11,
-              letterSpacing: 1.2,
-              fontWeight: FontWeight.bold,
-            ),
+          // Active Tasks
+          Text(
+            "TODAY'S TASKS",
+            style: GlassTheme.label.copyWith(letterSpacing: 1.2),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
-          // ── Active Tasks List ──────────────────────────────
           if (summary.activeTasks.isEmpty && summary.completedTasksList.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 'No tasks scheduled for today.',
-                style: TextStyle(
-                    color: Colors.white38, fontStyle: FontStyle.italic),
+                style: GlassTheme.bodySmall.copyWith(fontStyle: FontStyle.italic),
               ),
             )
           else if (summary.activeTasks.isEmpty &&
               summary.completedTasksList.isNotEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 4),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
                 'All tasks moved to completed!',
-                style: TextStyle(
-                    color: Colors.white38,
-                    fontStyle: FontStyle.italic,
-                    fontSize: 12),
+                style: GlassTheme.bodySmall.copyWith(fontStyle: FontStyle.italic),
               ),
             )
           else
-            ...summary.activeTasks.map((twp) => _buildTaskRow(
-                  context,
-                  twp,
-                  isCompleted: false,
-                )),
+            ...summary.activeTasks.map((twp) => _buildTaskRow(context, twp, isCompleted: false)),
 
-          // ── All Completed Badge ─────────────────────────────
+          // All Completed Badge
           if (summary.allCompleted && summary.totalTasks > 0) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             _buildAllCompletedBadge(),
           ],
 
-          // ── Completed Section (Collapsible) ─────────────────
+          // Completed Section
           if (summary.completedTasksList.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            const Divider(color: Colors.white10),
-            _CompletedSection(
-              completedTasks: summary.completedTasksList,
-            ),
+            const SizedBox(height: 10),
+            Divider(color: GlassTheme.cardBorder),
+            _CompletedSection(completedTasks: summary.completedTasksList),
           ],
         ],
       ),
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  //  Header
-  // ═══════════════════════════════════════════════════════════════════
-
   Widget _buildHeader(EducationSummary summary) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Row(
+        Row(
           children: [
-            Icon(Icons.school, color: Colors.blueAccent, size: 20),
-            SizedBox(width: 8),
+            Container(
+              width: 6,
+              height: 6,
+              decoration: const BoxDecoration(
+                color: GlassTheme.educationColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 8),
             Text(
               'EDUCATION',
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 12,
-                letterSpacing: 1.5,
-                fontWeight: FontWeight.bold,
-              ),
+              style: GlassTheme.label.copyWith(letterSpacing: 1.5),
             ),
           ],
         ),
-        Text(
-          'Today',
-          style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
-        ),
+        Text('Today', style: GlassTheme.bodySmall),
       ],
     );
   }
-
-  // ═══════════════════════════════════════════════════════════════════
-  //  Summary Section
-  // ═══════════════════════════════════════════════════════════════════
 
   Widget _buildSummary(EducationSummary summary) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${summary.focusedHours.toStringAsFixed(1)}h Focused Today',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${summary.completedTasks} / ${summary.totalTasks} Tasks Completed',
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
-                ),
-              ],
+            Text(
+              '${summary.focusedHours.toStringAsFixed(1)}h Focused',
+              style: GlassTheme.headingSmall,
             ),
-            // Circular progress indicator
-            SizedBox(
-              width: 44,
-              height: 44,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    value: summary.overallProgress,
-                    backgroundColor: Colors.white10,
-                    color: summary.allCompleted
-                        ? Colors.greenAccent
-                        : Colors.blueAccent,
-                    strokeWidth: 4,
-                  ),
-                  Text(
-                    '${(summary.overallProgress * 100).toInt()}%',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
+            const SizedBox(height: 4),
+            Text(
+              '${summary.completedTasks}/${summary.totalTasks} tasks done',
+              style: GlassTheme.bodySmall,
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        // Overall progress bar
-        _progressBar(
-          summary.overallProgress,
-          summary.allCompleted
-              ? const [Colors.greenAccent, Colors.tealAccent]
-              : const [Colors.blueAccent, Colors.cyanAccent],
-          summary.allCompleted ? Colors.greenAccent : Colors.blueAccent,
+        SizedBox(
+          width: 42,
+          height: 42,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              CircularProgressIndicator(
+                value: summary.overallProgress,
+                backgroundColor: GlassTheme.cardGlass,
+                color: summary.allCompleted
+                    ? GlassTheme.success
+                    : GlassTheme.educationColor,
+                strokeWidth: 3.5,
+                strokeCap: StrokeCap.round,
+              ),
+              Text(
+                '${(summary.overallProgress * 100).toInt()}%',
+                style: GlassTheme.label.copyWith(
+                  color: GlassTheme.textPrimary,
+                  fontSize: 10,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  //  Active Task Row
-  // ═══════════════════════════════════════════════════════════════════
-
-  Widget _buildTaskRow(
-    BuildContext context,
-    TaskWithProgress twp, {
-    required bool isCompleted,
-  }) {
+  Widget _buildTaskRow(BuildContext context, TaskWithProgress twp, {required bool isCompleted}) {
     final task = twp.task;
     final progress = twp.progressPercent;
+    final color = isCompleted ? GlassTheme.success : GlassTheme.educationColor;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 8),
       child: GestureDetector(
         onTap: () => context.push('/today/education/task/${task.id}'),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
+        child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: isCompleted
-                ? Colors.greenAccent.withValues(alpha: 0.04)
-                : Colors.white.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isCompleted
-                  ? Colors.greenAccent.withValues(alpha: 0.15)
-                  : Colors.white.withValues(alpha: 0.06),
-            ),
+            color: color.withValues(alpha: isCompleted ? 0.04 : 0.03),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: color.withValues(alpha: 0.10)),
           ),
           child: Row(
             children: [
-              // Color indicator
               Container(
-                width: 4,
-                height: 40,
+                width: 3,
+                height: 36,
                 decoration: BoxDecoration(
-                  color: isCompleted ? Colors.greenAccent : Colors.blueAccent,
+                  color: color,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(width: 12),
-              // Task info
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       task.title,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
+                      style: GlassTheme.bodyMedium.copyWith(
+                        color: GlassTheme.textPrimary,
                         fontWeight: FontWeight.w500,
-                        decoration:
-                            isCompleted ? TextDecoration.lineThrough : null,
-                        decorationColor: Colors.white54,
+                        decoration: isCompleted ? TextDecoration.lineThrough : null,
+                        decorationColor: GlassTheme.textTertiary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -262,10 +195,8 @@ class TodayEducationCard extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(2),
                             child: LinearProgressIndicator(
                               value: (progress / 100).clamp(0.0, 1.0),
-                              backgroundColor: Colors.white10,
-                              color: isCompleted
-                                  ? Colors.greenAccent.withValues(alpha: 0.7)
-                                  : Colors.blueAccent.withValues(alpha: 0.7),
+                              backgroundColor: GlassTheme.cardGlass,
+                              color: color.withValues(alpha: 0.7),
                               minHeight: 3,
                             ),
                           ),
@@ -273,8 +204,7 @@ class TodayEducationCard extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Text(
                           '${progress.toInt()}%',
-                          style: const TextStyle(
-                              color: Colors.white38, fontSize: 10),
+                          style: GlassTheme.bodySmall.copyWith(fontSize: 10),
                         ),
                       ],
                     ),
@@ -282,27 +212,23 @@ class TodayEducationCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              // Log Progress button
               if (!isCompleted)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.blueAccent.withValues(alpha: 0.1),
+                    color: GlassTheme.educationColor.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                        color: Colors.blueAccent.withValues(alpha: 0.2)),
+                    border: Border.all(color: GlassTheme.educationColor.withValues(alpha: 0.20)),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.play_arrow,
-                          color: Colors.blueAccent, size: 14),
-                      SizedBox(width: 4),
+                      Icon(Icons.play_arrow_rounded, color: GlassTheme.educationColor, size: 14),
+                      const SizedBox(width: 4),
                       Text(
                         'Log',
                         style: TextStyle(
-                          color: Colors.blueAccent,
+                          color: GlassTheme.educationColor,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -311,8 +237,7 @@ class TodayEducationCard extends ConsumerWidget {
                   ),
                 )
               else
-                const Icon(Icons.check_circle,
-                    color: Colors.greenAccent, size: 20),
+                Icon(Icons.check_circle_rounded, color: GlassTheme.success, size: 20),
             ],
           ),
         ),
@@ -320,108 +245,42 @@ class TodayEducationCard extends ConsumerWidget {
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  //  All Completed Badge
-  // ═══════════════════════════════════════════════════════════════════
-
   Widget _buildAllCompletedBadge() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.greenAccent.withValues(alpha: 0.12),
-            Colors.tealAccent.withValues(alpha: 0.06),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.25)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.greenAccent.withValues(alpha: 0.08),
-            blurRadius: 16,
-            spreadRadius: -4,
-          ),
-        ],
+        color: GlassTheme.success.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: GlassTheme.success.withValues(alpha: 0.20)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: Colors.greenAccent.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.emoji_events,
-                color: Colors.greenAccent, size: 18),
-          ),
-          const SizedBox(width: 10),
-          const Text(
+          Icon(Icons.emoji_events_rounded, color: GlassTheme.success, size: 18),
+          const SizedBox(width: 8),
+          Text(
             'All Daily Tasks Completed!',
-            style: TextStyle(
-              color: Colors.greenAccent,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
+            style: GlassTheme.bodyMedium.copyWith(
+              color: GlassTheme.success,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
       ),
     );
   }
-
-  // ── Shared progress bar ────────────────────────────────────────
-
-  Widget _progressBar(
-      double progress, List<Color> gradientColors, Color glowColor) {
-    return Stack(
-      children: [
-        Container(
-          height: 6,
-          decoration: BoxDecoration(
-            color: Colors.white10,
-            borderRadius: BorderRadius.circular(3),
-          ),
-        ),
-        FractionallySizedBox(
-          widthFactor: progress.clamp(0.0, 1.0),
-          child: Container(
-            height: 6,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: gradientColors,
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
-              borderRadius: BorderRadius.circular(3),
-              boxShadow: [
-                BoxShadow(
-                    color: glowColor.withValues(alpha: 0.4), blurRadius: 8),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
-
-// ═══════════════════════════════════════════════════════════════════
-//  Completed Section (StatefulWidget for expand/collapse animation)
-// ═══════════════════════════════════════════════════════════════════
 
 class _CompletedSection extends StatefulWidget {
   final List<TaskWithProgress> completedTasks;
-
   const _CompletedSection({required this.completedTasks});
 
   @override
   State<_CompletedSection> createState() => _CompletedSectionState();
 }
 
-class _CompletedSectionState extends State<_CompletedSection>
-    with SingleTickerProviderStateMixin {
+class _CompletedSectionState extends State<_CompletedSection> {
   bool _expanded = false;
 
   @override
@@ -434,29 +293,17 @@ class _CompletedSectionState extends State<_CompletedSection>
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
               children: [
-                Icon(
-                  Icons.check_circle,
-                  color: Colors.greenAccent.withValues(alpha: 0.7),
-                  size: 16,
-                ),
+                Icon(Icons.check_circle_rounded, color: GlassTheme.success.withValues(alpha: 0.7), size: 16),
                 const SizedBox(width: 8),
                 Text(
                   'Completed (${widget.completedTasks.length})',
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: GlassTheme.bodyMedium.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const Spacer(),
                 AnimatedRotation(
                   turns: _expanded ? 0.5 : 0,
                   duration: const Duration(milliseconds: 200),
-                  child: const Icon(
-                    Icons.expand_more,
-                    color: Colors.white54,
-                    size: 20,
-                  ),
+                  child: Icon(Icons.expand_more_rounded, color: GlassTheme.textTertiary, size: 20),
                 ),
               ],
             ),
@@ -465,12 +312,9 @@ class _CompletedSectionState extends State<_CompletedSection>
         AnimatedCrossFade(
           firstChild: const SizedBox.shrink(),
           secondChild: Column(
-            children: widget.completedTasks
-                .map((twp) => _buildCompletedRow(context, twp))
-                .toList(),
+            children: widget.completedTasks.map((twp) => _buildCompletedRow(context, twp)).toList(),
           ),
-          crossFadeState:
-              _expanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+          crossFadeState: _expanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
           duration: const Duration(milliseconds: 250),
         ),
       ],
@@ -479,39 +323,32 @@ class _CompletedSectionState extends State<_CompletedSection>
 
   Widget _buildCompletedRow(BuildContext context, TaskWithProgress twp) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 6),
       child: GestureDetector(
         onTap: () => context.push('/today/education/task/${twp.task.id}'),
         child: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: Colors.greenAccent.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(12),
-            border:
-                Border.all(color: Colors.greenAccent.withValues(alpha: 0.1)),
+            color: GlassTheme.success.withValues(alpha: 0.04),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: GlassTheme.success.withValues(alpha: 0.08)),
           ),
           child: Row(
             children: [
-              const Icon(Icons.check_circle,
-                  color: Colors.greenAccent, size: 18),
+              Icon(Icons.check_circle_rounded, color: GlassTheme.success, size: 16),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   twp.task.title,
-                  style: const TextStyle(
-                    color: Colors.white54,
-                    fontSize: 13,
+                  style: GlassTheme.bodySmall.copyWith(
                     decoration: TextDecoration.lineThrough,
-                    decorationColor: Colors.white38,
+                    decorationColor: GlassTheme.textTertiary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Text(
-                '${twp.minutesWorked}m',
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
-              ),
+              Text('${twp.minutesWorked}m', style: GlassTheme.bodySmall.copyWith(fontSize: 11)),
             ],
           ),
         ),

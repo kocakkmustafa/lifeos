@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/features/education/providers/education_provider.dart';
 import 'package:lifeos/features/education/models/education_models.dart';
 import 'package:lifeos/features/education/widgets/common/expandable_dashboard_widget.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class WeeklyScheduleWidget extends ConsumerWidget {
   const WeeklyScheduleWidget({super.key});
@@ -23,15 +24,16 @@ class WeeklyScheduleWidget extends ConsumerWidget {
     return ExpandableDashboardWidget(
       title: 'Weekly Schedule',
       icon: Icons.calendar_month,
-      color: Colors.purpleAccent,
+      color: GlassTheme.lifeColor,
       collapsedChild: todaysClasses.isEmpty
           ? const Text("No classes scheduled for today.",
-              style: TextStyle(color: Colors.white70))
+              style: TextStyle(color: GlassTheme.textSecondary))
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text("Today's Classes",
-                    style: TextStyle(color: Colors.white54, fontSize: 12)),
+                    style: TextStyle(
+                        color: GlassTheme.textTertiary, fontSize: 12)),
                 const SizedBox(height: 8),
                 ...todaysClasses
                     .map((item) => _ScheduleItem(item: item, isCompact: true)),
@@ -42,23 +44,20 @@ class WeeklyScheduleWidget extends ConsumerWidget {
           // Weekly Calendar View (Mock)
           Container(
             height: 200,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white12),
-            ),
+            decoration: GlassTheme.cardDecoration(radius: 12),
             child: const Center(
                 child: Text("Full Weekly Timetable Grid Placeholder",
-                    style: TextStyle(color: Colors.white54))),
+                    style: TextStyle(color: GlassTheme.textTertiary))),
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: () {},
-            icon: const Icon(Icons.edit_calendar, color: Colors.white),
+            icon: const Icon(Icons.edit_calendar,
+                color: GlassTheme.textPrimary),
             label: const Text('Manage Schedule',
-                style: TextStyle(color: Colors.white)),
+                style: TextStyle(color: GlassTheme.textPrimary)),
             style: OutlinedButton.styleFrom(
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+              side: const BorderSide(color: GlassTheme.cardBorder),
             ),
           ),
         ],
@@ -75,17 +74,16 @@ class _ScheduleItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Need to resolve course title from ID ideally, but for now using ID or mock
-    // In a real app, we'd look up the course in the provider using courseId
     final timeFormat = DateFormat('HH:mm');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.purple.withValues(alpha: 0.1),
+        color: GlassTheme.educationColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.purple.withValues(alpha: 0.3)),
+        border: Border.all(
+            color: GlassTheme.educationColor.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -93,15 +91,16 @@ class _ScheduleItem extends StatelessWidget {
             '${timeFormat.format(item.startTime)} - ${timeFormat.format(item.endTime)}',
             style: const TextStyle(
               fontWeight: FontWeight.bold,
-              color: Colors.purpleAccent,
+              color: GlassTheme.educationColor,
             ),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Text(
-              'Course ID: ${item.courseId.substring(0, 4)}...', // Placeholder
+              'Course ID: ${item.courseId.substring(0, 4)}...',
               style: const TextStyle(
-                  fontWeight: FontWeight.w500, color: Colors.white),
+                  fontWeight: FontWeight.w500,
+                  color: GlassTheme.textPrimary),
             ),
           ),
         ],

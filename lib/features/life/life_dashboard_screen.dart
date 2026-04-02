@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 import 'package:lifeos/features/life/providers/life_provider.dart';
 import 'package:lifeos/features/life/providers/life_dashboard_provider.dart';
@@ -12,9 +13,7 @@ import 'package:lifeos/features/life/screens/lifestyle_activities_screen.dart';
 class LifeDashboardScreen extends ConsumerWidget {
   const LifeDashboardScreen({super.key});
 
-  static const _bgColor = Color(0xFF0F1115);
-  static const _surfaceColor = Color(0xFF1A1D24);
-  static const _accent = Color(0xFFA159D7);
+  static const _accent = GlassTheme.lifeColor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,7 +22,7 @@ class LifeDashboardScreen extends ConsumerWidget {
 
     if (state.isLoading) {
       return const Scaffold(
-        backgroundColor: _bgColor,
+        backgroundColor: GlassTheme.bgPrimary,
         body: Center(child: CircularProgressIndicator(color: _accent)),
       );
     }
@@ -39,17 +38,17 @@ class LifeDashboardScreen extends ConsumerWidget {
               floating: true,
               title: const Text('Life Command Center',
                   style: TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold)),
+                      color: GlassTheme.textPrimary, fontWeight: FontWeight.bold)),
               actions: [
                 IconButton(
-                  icon: const Icon(Icons.tune, color: Colors.white54),
+                  icon: const Icon(Icons.tune, color: GlassTheme.textSecondary),
                   tooltip: 'Update Life Setup',
                   onPressed: () =>
                       Navigator.pushNamed(context, '/onboarding/life'),
                 ),
                 IconButton(
                   icon: const Icon(Icons.movie_filter_outlined,
-                      color: Colors.white54),
+                      color: GlassTheme.textSecondary),
                   tooltip: 'Lifestyle Hub',
                   onPressed: () => Navigator.push(
                       context,
@@ -117,7 +116,7 @@ class LifeDashboardScreen extends ConsumerWidget {
         gradient: LinearGradient(
           colors: [
             _accent.withValues(alpha: 0.25),
-            const Color(0xFF1A1D24).withValues(alpha: 0.6)
+            GlassTheme.bgSecondary.withValues(alpha: 0.6)
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -135,7 +134,7 @@ class LifeDashboardScreen extends ConsumerWidget {
               children: [
                 Text(formattedScore,
                     style: const TextStyle(
-                        color: Colors.white,
+                        color: GlassTheme.textPrimary,
                         fontSize: 56,
                         fontWeight: FontWeight.w800,
                         height: 1)),
@@ -144,7 +143,7 @@ class LifeDashboardScreen extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text('Life Score',
-                        style: TextStyle(color: Colors.white54, fontSize: 14)),
+                        style: TextStyle(color: GlassTheme.textSecondary, fontSize: 14)),
                     const SizedBox(width: 12),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -159,8 +158,8 @@ class LifeDashboardScreen extends ConsumerWidget {
                         '$deltaSign$formattedDelta',
                         style: TextStyle(
                           color: weeklyDelta >= 0
-                              ? Colors.greenAccent
-                              : Colors.redAccent,
+                              ? GlassTheme.success
+                              : GlassTheme.error,
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                         ),
@@ -171,8 +170,8 @@ class LifeDashboardScreen extends ConsumerWidget {
                 const SizedBox(height: 8),
                 Text(
                   subtitle,
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5), fontSize: 13),
+                  style: const TextStyle(
+                      color: GlassTheme.textTertiary, fontSize: 13),
                 ),
               ],
             ),
@@ -192,7 +191,7 @@ class LifeDashboardScreen extends ConsumerWidget {
         children: [
           const Text('Life Balance',
               style: TextStyle(
-                  color: Colors.white,
+                  color: GlassTheme.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.w600)),
           const SizedBox(height: 16),
@@ -215,7 +214,7 @@ class LifeDashboardScreen extends ConsumerWidget {
               SizedBox(width: 8),
               Text('This Year Focus',
                   style: TextStyle(
-                      color: Colors.white,
+                      color: GlassTheme.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w600)),
             ],
@@ -224,14 +223,14 @@ class LifeDashboardScreen extends ConsumerWidget {
           Text(
             vision?.desiredLifestyle ??
                 'Complete your Life onboarding to set your vision.',
-            style: const TextStyle(color: Colors.white70, fontSize: 14),
+            style: const TextStyle(color: GlassTheme.textSecondary, fontSize: 14),
           ),
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: const LinearProgressIndicator(
               value: 0.35,
-              backgroundColor: _surfaceColor,
+              backgroundColor: GlassTheme.bgTertiary,
               color: _accent,
               minHeight: 6,
             ),
@@ -240,7 +239,7 @@ class LifeDashboardScreen extends ConsumerWidget {
           const Align(
             alignment: Alignment.centerRight,
             child: Text('35% aligned',
-                style: TextStyle(color: Colors.white38, fontSize: 11)),
+                style: TextStyle(color: GlassTheme.textTertiary, fontSize: 11)),
           ),
         ],
       ),
@@ -257,12 +256,12 @@ class LifeDashboardScreen extends ConsumerWidget {
           children: [
             const Text('Active Projects',
                 style: TextStyle(
-                    color: Colors.white,
+                    color: GlassTheme.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w600)),
             const SizedBox(height: 12),
-            Text('No projects yet. Add goals during onboarding.',
-                style: TextStyle(color: Colors.grey.shade600)),
+            const Text('No projects yet. Add goals during onboarding.',
+                style: TextStyle(color: GlassTheme.textTertiary)),
           ],
         ),
       );
@@ -287,7 +286,7 @@ class LifeDashboardScreen extends ConsumerWidget {
                       height: 36,
                       child: CircularProgressIndicator(
                         value: p.progress,
-                        backgroundColor: _surfaceColor,
+                        backgroundColor: GlassTheme.bgTertiary,
                         color: _accent,
                         strokeWidth: 3,
                       ),
@@ -299,17 +298,17 @@ class LifeDashboardScreen extends ConsumerWidget {
                         children: [
                           Text(p.title,
                               style: const TextStyle(
-                                  color: Colors.white,
+                                  color: GlassTheme.textPrimary,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 14)),
                           Text('${(p.progress * 100).toInt()}% complete',
                               style: const TextStyle(
-                                  color: Colors.white38, fontSize: 12)),
+                                  color: GlassTheme.textTertiary, fontSize: 12)),
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right,
-                        color: Colors.white24, size: 18),
+                    Icon(Icons.chevron_right,
+                        color: GlassTheme.textTertiary.withValues(alpha: 0.5), size: 18),
                   ],
                 ),
               )),
@@ -327,7 +326,7 @@ class LifeDashboardScreen extends ConsumerWidget {
         children: [
           Icon(
             isUp ? Icons.trending_up : Icons.trending_down,
-            color: isUp ? Colors.greenAccent : Colors.redAccent,
+            color: isUp ? GlassTheme.success : GlassTheme.error,
             size: 32,
           ),
           const SizedBox(width: 16),
@@ -337,7 +336,7 @@ class LifeDashboardScreen extends ConsumerWidget {
               children: [
                 const Text('Momentum',
                     style: TextStyle(
-                        color: Colors.white,
+                        color: GlassTheme.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
@@ -347,8 +346,8 @@ class LifeDashboardScreen extends ConsumerWidget {
                       : 'Stability slipping. Refocus.',
                   style: TextStyle(
                       color: isUp
-                          ? Colors.greenAccent.withValues(alpha: 0.7)
-                          : Colors.redAccent.withValues(alpha: 0.7),
+                          ? GlassTheme.success.withValues(alpha: 0.7)
+                          : GlassTheme.error.withValues(alpha: 0.7),
                       fontSize: 13),
                 ),
               ],
@@ -357,7 +356,7 @@ class LifeDashboardScreen extends ConsumerWidget {
           Text(
             '${alignment.trend >= 0 ? "+" : ""}${alignment.trend.toStringAsFixed(1)}',
             style: TextStyle(
-              color: isUp ? Colors.greenAccent : Colors.redAccent,
+              color: isUp ? GlassTheme.success : GlassTheme.error,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
@@ -372,13 +371,13 @@ class LifeDashboardScreen extends ConsumerWidget {
   Widget _buildCrossModuleInsights(LifeState state) {
     final insights = [
       _InsightData('Health', Icons.favorite, state.energyBalance.value,
-          Colors.redAccent),
+          GlassTheme.healthColor),
       _InsightData('Finance', Icons.account_balance_wallet,
-          state.freedomScore.value, Colors.greenAccent),
+          state.freedomScore.value, GlassTheme.financeColor),
       _InsightData('Education', Icons.school, state.growthIndex.value,
-          Colors.blueAccent),
+          GlassTheme.educationColor),
       _InsightData('Discipline', Icons.bolt, state.disciplineIndex.value,
-          Colors.orangeAccent),
+          GlassTheme.warning),
     ];
 
     return _GlassCard(
@@ -387,7 +386,7 @@ class LifeDashboardScreen extends ConsumerWidget {
         children: [
           const Text('Module Pulse',
               style: TextStyle(
-                  color: Colors.white,
+                  color: GlassTheme.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
@@ -414,11 +413,11 @@ class LifeDashboardScreen extends ConsumerWidget {
         const SizedBox(height: 6),
         Text(data.value.toStringAsFixed(1),
             style: const TextStyle(
-                color: Colors.white,
+                color: GlassTheme.textPrimary,
                 fontWeight: FontWeight.bold,
                 fontSize: 14)),
         Text(data.label,
-            style: const TextStyle(color: Colors.white38, fontSize: 10)),
+            style: const TextStyle(color: GlassTheme.textTertiary, fontSize: 10)),
       ],
     );
   }
@@ -434,7 +433,7 @@ class LifeDashboardScreen extends ConsumerWidget {
         children: [
           const Text('14-Day Alignment',
               style: TextStyle(
-                  color: Colors.white,
+                  color: GlassTheme.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
@@ -446,7 +445,7 @@ class LifeDashboardScreen extends ConsumerWidget {
                   margin: const EdgeInsets.symmetric(horizontal: 1),
                   height: 8,
                   decoration: BoxDecoration(
-                    color: aligned ? _accent : const Color(0xFF2A2D35),
+                    color: aligned ? _accent : GlassTheme.bgElevated,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -454,13 +453,13 @@ class LifeDashboardScreen extends ConsumerWidget {
             }).toList(),
           ),
           const SizedBox(height: 6),
-          Row(
+          const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('14d ago',
-                  style: TextStyle(color: Colors.grey.shade700, fontSize: 10)),
+                  style: TextStyle(color: GlassTheme.textTertiary, fontSize: 10)),
               Text('Today',
-                  style: TextStyle(color: Colors.grey.shade700, fontSize: 10)),
+                  style: TextStyle(color: GlassTheme.textTertiary, fontSize: 10)),
             ],
           ),
         ],
@@ -495,8 +494,8 @@ class LifeDashboardScreen extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(message,
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.6),
+                      style: const TextStyle(
+                          color: GlassTheme.textSecondary,
                           fontSize: 13)),
                 ),
               ],
@@ -517,11 +516,7 @@ class _GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF1A1D24).withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-      ),
+      decoration: GlassTheme.cardDecoration(radius: 16),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: BackdropFilter(

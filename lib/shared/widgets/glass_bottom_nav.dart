@@ -1,6 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/shared/theme/glass_theme.dart';
+
 class GlassBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -17,14 +19,14 @@ class GlassBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
-          padding: const EdgeInsets.only(top: 12, bottom: 32),
-          decoration: const BoxDecoration(
-            color: Color(0x33000000), // Very slight dark tint
-            border: Border(
+          padding: const EdgeInsets.only(top: 10, bottom: 28, left: 8, right: 8),
+          decoration: BoxDecoration(
+            color: GlassTheme.bgPrimary.withValues(alpha: 0.85),
+            border: const Border(
               top: BorderSide(
-                color: Color(0x33FFFFFF),
+                color: GlassTheme.cardBorder,
                 width: 0.5,
               ),
             ),
@@ -35,33 +37,43 @@ class GlassBottomNav extends StatelessWidget {
               final item = items[index];
               final isSelected = currentIndex == index;
               final color = isSelected
-                  ? Theme.of(context).colorScheme.primary
-                  : Colors.white54;
+                  ? GlassTheme.primary
+                  : GlassTheme.textTertiary;
 
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => onTap(index),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      item.icon,
-                      color: color,
-                      shadows: isSelected
-                          ? [Shadow(color: color, blurRadius: 10)]
-                          : null,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.label,
-                      style: TextStyle(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  decoration: isSelected
+                      ? BoxDecoration(
+                          color: GlassTheme.primaryMuted,
+                          borderRadius: BorderRadius.circular(16),
+                        )
+                      : null,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        item.icon,
                         color: color,
-                        fontSize: 10,
-                        fontWeight:
-                            isSelected ? FontWeight.bold : FontWeight.normal,
+                        size: 22,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 3),
+                      Text(
+                        item.label,
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 10,
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.w400,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             }),

@@ -4,6 +4,7 @@ import 'package:lifeos/features/health/models/health_models.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
 import 'package:lifeos/features/health/widgets/base_health_widget.dart';
 import 'package:lifeos/features/health/screens/fitness_detail_screen.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class FitnessWidget extends ConsumerWidget {
   const FitnessWidget({super.key});
@@ -16,12 +17,12 @@ class FitnessWidget extends ConsumerWidget {
     return BaseHealthWidget(
       title: 'Fitness',
       icon: Icons.fitness_center,
-      color: Colors.redAccent,
+      color: GlassTheme.healthColor,
       collapsedContent: fitnessAsync.when(
         data: (data) => _buildCollapsed(context, data),
         loading: () => const LinearProgressIndicator(),
         error: (e, _) => const Text('Error loading fitness data',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: GlassTheme.textPrimary)),
       ),
       onTap: () {
         Navigator.of(context).push(
@@ -37,14 +38,13 @@ class FitnessWidget extends ConsumerWidget {
       children: [
         Text(
           data.workoutPlanName ?? 'Rest Day',
-          style: const TextStyle(
-              fontSize: 16, fontWeight: FontWeight.w500, color: Colors.white),
+          style: GlassTheme.bodyLarge.copyWith(fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: 8),
         LinearProgressIndicator(
           value: data.completionPercentage,
-          backgroundColor: Colors.redAccent.withValues(alpha: 0.1),
-          valueColor: const AlwaysStoppedAnimation(Colors.redAccent),
+          backgroundColor: GlassTheme.healthColor.withValues(alpha: 0.1),
+          valueColor: const AlwaysStoppedAnimation(GlassTheme.healthColor),
           borderRadius: BorderRadius.circular(4),
         ),
         const SizedBox(height: 12),
@@ -64,10 +64,10 @@ class FitnessWidget extends ConsumerWidget {
   Widget _buildStat(IconData icon, String label) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: Colors.white54),
+        Icon(icon, size: 16, color: GlassTheme.textTertiary),
         const SizedBox(width: 4),
         Text(label,
-            style: const TextStyle(fontSize: 14, color: Colors.white70)),
+            style: GlassTheme.bodyMedium),
       ],
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:lifeos/features/life/providers/life_provider.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class MetaScorePanel extends StatelessWidget {
   final LifeState state;
@@ -27,10 +28,10 @@ class MetaScorePanel extends StatelessWidget {
             RadarChartData(
               radarShape: RadarShape.polygon,
               ticksTextStyle: const TextStyle(color: Colors.transparent),
-              gridBorderData: BorderSide(color: Colors.grey.shade200, width: 2),
+              gridBorderData: const BorderSide(color: GlassTheme.textTertiary, width: 2),
               titlePositionPercentageOffset: 0.2,
               titleTextStyle: const TextStyle(
-                  color: Colors.black87,
+                  color: GlassTheme.textSecondary,
                   fontSize: 10,
                   fontWeight: FontWeight.bold),
               tickCount: 1,
@@ -60,8 +61,8 @@ class MetaScorePanel extends StatelessWidget {
               // Define Data Sets
               dataSets: [
                 RadarDataSet(
-                  fillColor: Colors.purple.withValues(alpha: 0.2),
-                  borderColor: Colors.purple,
+                  fillColor: GlassTheme.lifeColor.withValues(alpha: 0.2),
+                  borderColor: GlassTheme.lifeColor,
                   entryRadius: 2,
                   dataEntries:
                       metrics.map((m) => RadarEntry(value: m.value)).toList(),
@@ -70,7 +71,7 @@ class MetaScorePanel extends StatelessWidget {
                 // Ideal / Baseline (optional)
                 RadarDataSet(
                   fillColor: Colors.transparent,
-                  borderColor: Colors.grey.shade300,
+                  borderColor: GlassTheme.textTertiary,
                   entryRadius: 0,
                   dataEntries: List.generate(
                       6, (_) => const RadarEntry(value: 8.0)), // Benchmark
@@ -85,10 +86,10 @@ class MetaScorePanel extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _buildScoreItem('Freedom', state.freedomScore.value, Colors.blue),
+            _buildScoreItem('Freedom', state.freedomScore.value, GlassTheme.educationColor),
             _buildScoreItem(
-                'Discipline', state.disciplineIndex.value, Colors.red),
-            _buildScoreItem('Growth', state.growthIndex.value, Colors.green),
+                'Discipline', state.disciplineIndex.value, GlassTheme.healthColor),
+            _buildScoreItem('Growth', state.growthIndex.value, GlassTheme.financeColor),
           ],
         )
       ],
@@ -101,7 +102,7 @@ class MetaScorePanel extends StatelessWidget {
         Text(value.toStringAsFixed(1),
             style: TextStyle(
                 fontSize: 20, fontWeight: FontWeight.bold, color: color)),
-        Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
+        Text(label, style: const TextStyle(fontSize: 10, color: GlassTheme.textTertiary)),
       ],
     );
   }

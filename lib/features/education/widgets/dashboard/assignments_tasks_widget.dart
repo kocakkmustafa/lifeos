@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/providers/education_provider.dart';
 import 'package:lifeos/features/education/models/education_models.dart';
 import 'package:lifeos/features/education/widgets/common/expandable_dashboard_widget.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:intl/intl.dart';
 
 class AssignmentsTasksWidget extends ConsumerWidget {
@@ -23,18 +24,18 @@ class AssignmentsTasksWidget extends ConsumerWidget {
     return ExpandableDashboardWidget(
       title: 'Assignments & Tasks ($pendingCount)',
       icon: Icons.assignment,
-      color: Colors.orangeAccent,
+      color: GlassTheme.warning,
       collapsedChild: Column(
         children: upcoming.isEmpty
             ? [
                 const Text("No upcoming deadlines.",
-                    style: TextStyle(color: Colors.white70))
+                    style: TextStyle(color: GlassTheme.textSecondary))
               ]
             : upcoming.map((task) => _TaskItem(task: task)).toList(),
       ),
       expandedChild: Column(
         children: [
-          // Filter Row (Mock UI)
+          // Filter Row
           const SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -54,8 +55,8 @@ class AssignmentsTasksWidget extends ConsumerWidget {
           if (tasks.isEmpty)
             const Padding(
               padding: EdgeInsets.all(16.0),
-              child: Text("All caught up! 🎉",
-                  style: TextStyle(color: Colors.white70)),
+              child: Text("All caught up!",
+                  style: TextStyle(color: GlassTheme.textSecondary)),
             ),
 
           const SizedBox(height: 16),
@@ -63,12 +64,12 @@ class AssignmentsTasksWidget extends ConsumerWidget {
             onPressed: () {
               // Add Task
             },
-            icon: const Icon(Icons.add, color: Colors.white),
+            icon: const Icon(Icons.add, color: GlassTheme.textPrimary),
             label: const Text('Add Task / Assignment',
-                style: TextStyle(color: Colors.white)),
+                style: TextStyle(color: GlassTheme.textPrimary)),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(double.infinity, 48),
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+              side: const BorderSide(color: GlassTheme.cardBorder),
             ),
           ),
         ],
@@ -92,11 +93,7 @@ class _TaskItem extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white12),
-      ),
+      decoration: GlassTheme.cardDecoration(radius: 12),
       child: Row(
         children: [
           // Priority Indicator
@@ -116,14 +113,17 @@ class _TaskItem extends StatelessWidget {
                 Text(
                   task.title,
                   style: const TextStyle(
-                      fontWeight: FontWeight.w600, color: Colors.white),
+                      fontWeight: FontWeight.w600,
+                      color: GlassTheme.textPrimary),
                 ),
                 if (task.dueDate != null)
                   Text(
                     'Due ${DateFormat('MMM d, h:mm a').format(task.dueDate!)}',
                     style: TextStyle(
                       fontSize: 12,
-                      color: isOverdue ? Colors.redAccent : Colors.white54,
+                      color: isOverdue
+                          ? GlassTheme.error
+                          : GlassTheme.textTertiary,
                       fontWeight:
                           isOverdue ? FontWeight.bold : FontWeight.normal,
                     ),
@@ -135,24 +135,23 @@ class _TaskItem extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: Colors.white12,
+                color: GlassTheme.cardGlass,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 task.difficultyTag!,
-                style: const TextStyle(fontSize: 10, color: Colors.white70),
+                style: const TextStyle(
+                    fontSize: 10, color: GlassTheme.textSecondary),
               ),
             ),
           Checkbox(
             value: task.status == TaskStatus.completed,
             onChanged: (val) {
               // ref.read(educationProvider.notifier).completeTask(task.id);
-              // Note: Cannot assume ref here easily without Consumer wrapper on item,
-              // but for now keeping it stateless for simplicity.
             },
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-            activeColor: Colors.green,
+            activeColor: GlassTheme.success,
           ),
         ],
       ),
@@ -162,11 +161,11 @@ class _TaskItem extends StatelessWidget {
   Color _getPriorityColor(CoursePriority priority) {
     switch (priority) {
       case CoursePriority.high:
-        return Colors.red;
+        return GlassTheme.error;
       case CoursePriority.medium:
-        return Colors.orange;
+        return GlassTheme.warning;
       case CoursePriority.low:
-        return Colors.blue;
+        return GlassTheme.educationColor;
     }
   }
 }
@@ -184,10 +183,12 @@ class _FilterChip extends StatelessWidget {
       child: Chip(
         label: Text(label),
         backgroundColor: isSelected
-            ? Colors.orangeAccent.withValues(alpha: 0.2)
-            : Colors.white12,
+            ? GlassTheme.educationColor.withValues(alpha: 0.2)
+            : GlassTheme.cardGlass,
         labelStyle: TextStyle(
-          color: isSelected ? Colors.orangeAccent : Colors.white70,
+          color: isSelected
+              ? GlassTheme.educationColor
+              : GlassTheme.textSecondary,
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         ),
         side: BorderSide.none,

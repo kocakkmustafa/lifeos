@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/home/domain/aggregators/strategic_aggregator.dart';
 import 'package:lifeos/features/home/domain/models/strategic_models.dart';
 import 'package:lifeos/features/home/domain/services/daily_focus_service.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 /// Provider that derives the daily focus from the strategic summary.
 final dailyFocusProvider = Provider<AsyncValue<DailyFocus>>((ref) {
@@ -27,10 +28,10 @@ class DailyFocusWidget extends ConsumerWidget {
   const DailyFocusWidget({super.key});
 
   static const _moduleColors = {
-    'health': Color(0xFFE94E4E),
-    'education': Color(0xFF457AED),
-    'finance': Color(0xFF34A853),
-    'life': Color(0xFFA159D7),
+    'health': GlassTheme.healthColor,
+    'education': GlassTheme.educationColor,
+    'finance': GlassTheme.financeColor,
+    'life': GlassTheme.lifeColor,
   };
 
   @override

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/finance/models/finance_models.dart';
 import 'package:lifeos/features/finance/providers/finance_viewmodels_provider.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class NetWorthCard extends ConsumerWidget {
   final NetWorth netWorth;
@@ -15,15 +16,8 @@ class NetWorthCard extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.black, // Professional Dark Theme for Main Card
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
-              blurRadius: 20,
-              offset: const Offset(0, 10)),
-        ],
+      decoration: GlassTheme.cardDecoration(radius: 24).copyWith(
+        color: GlassTheme.bgSecondary,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,7 +25,7 @@ class NetWorthCard extends ConsumerWidget {
           const Text(
             "NET WORTH",
             style: TextStyle(
-                color: Colors.grey,
+                color: GlassTheme.textTertiary,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.2),
@@ -44,7 +38,7 @@ class NetWorthCard extends ConsumerWidget {
               Text(
                 vm.valueStr,
                 style: const TextStyle(
-                    color: Colors.white,
+                    color: GlassTheme.textPrimary,
                     fontSize: 36,
                     fontWeight: FontWeight.bold),
               ),
@@ -53,8 +47,8 @@ class NetWorthCard extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: vm.isMonthlyGrowthPositive
-                      ? Colors.green.withValues(alpha: 0.2)
-                      : Colors.red.withValues(alpha: 0.2),
+                      ? GlassTheme.success.withValues(alpha: 0.2)
+                      : GlassTheme.error.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
@@ -65,8 +59,8 @@ class NetWorthCard extends ConsumerWidget {
                           ? Icons.arrow_upward
                           : Icons.arrow_downward,
                       color: vm.isMonthlyGrowthPositive
-                          ? Colors.greenAccent
-                          : Colors.redAccent,
+                          ? GlassTheme.success
+                          : GlassTheme.error,
                       size: 14,
                     ),
                     const SizedBox(width: 4),
@@ -74,8 +68,8 @@ class NetWorthCard extends ConsumerWidget {
                       vm.monthlyGrowthStr,
                       style: TextStyle(
                         color: vm.isMonthlyGrowthPositive
-                            ? Colors.greenAccent
-                            : Colors.redAccent,
+                            ? GlassTheme.success
+                            : GlassTheme.error,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -89,16 +83,9 @@ class NetWorthCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _StatItem(
-                  "Assets",
-                  vm.assetsStr,
-                  Colors.blue.shade200),
-              _StatItem(
-                  "Liabilities",
-                  vm.liabilitiesStr,
-                  Colors.red.shade200),
-              _StatItem("YTD Growth", vm.ytdGrowthStr,
-                  Colors.green.shade200),
+              _StatItem("Assets", vm.assetsStr, GlassTheme.info),
+              _StatItem("Liabilities", vm.liabilitiesStr, GlassTheme.error),
+              _StatItem("YTD Growth", vm.ytdGrowthStr, GlassTheme.success),
             ],
           )
         ],
@@ -120,7 +107,7 @@ class _StatItem extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+            style: const TextStyle(color: GlassTheme.textTertiary, fontSize: 12)),
         const SizedBox(height: 4),
         Text(value,
             style: TextStyle(

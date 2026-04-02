@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 /// A 6-axis radar (hexagon) chart built with CustomPainter.
 /// Each axis value should be 0–10.
@@ -13,9 +14,9 @@ class RadarHexagonWidget extends StatelessWidget {
   const RadarHexagonWidget({
     super.key,
     required this.axes,
-    this.lineColor = const Color(0xFFA159D7),
-    this.fillColor = const Color(0x33A159D7),
-    this.gridColor = const Color(0xFF2A2D35),
+    this.lineColor = GlassTheme.lifeColor,
+    this.fillColor = const Color(0x33DA77F2),
+    this.gridColor = GlassTheme.bgElevated,
     this.size = 200,
   });
 
@@ -141,7 +142,7 @@ class _RadarPainter extends CustomPainter {
         text: TextSpan(
           text: labels[i],
           style: const TextStyle(
-              color: Colors.white54, fontSize: 11, fontWeight: FontWeight.w500),
+              color: GlassTheme.textSecondary, fontSize: 11, fontWeight: FontWeight.w500),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

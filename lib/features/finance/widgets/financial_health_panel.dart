@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lifeos/features/finance/models/finance_models.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class FinancialHealthPanel extends StatelessWidget {
   final NetWorth netWorth;
@@ -12,22 +13,13 @@ class FinancialHealthPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4)),
-        ],
-      ),
+      decoration: GlassTheme.cardDecoration(radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text("HEALTH CHECK",
               style: TextStyle(
-                  color: Colors.grey,
+                  color: GlassTheme.textTertiary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.2)),
@@ -39,22 +31,22 @@ class FinancialHealthPanel extends StatelessWidget {
                 ? MetricStatus.good
                 : MetricStatus.warning,
           ),
-          const Divider(height: 24),
+          const Divider(height: 24, color: GlassTheme.cardBorder),
           const _HealthMetric(
             label: "Liquidity",
-            value: "4.2 Mo", // Mock calculation
+            value: "4.2 Mo",
             status: MetricStatus.good,
           ),
-          const Divider(height: 24),
+          const Divider(height: 24, color: GlassTheme.cardBorder),
           const _HealthMetric(
             label: "Debt/Asset",
-            value: "12%", // Mock calculation
+            value: "12%",
             status: MetricStatus.excellent,
           ),
-          const Divider(height: 24),
+          const Divider(height: 24, color: GlassTheme.cardBorder),
           const _HealthMetric(
             label: "Div. Yield",
-            value: "1.8%", // Mock
+            value: "1.8%",
             status: MetricStatus.neutral,
           ),
         ],
@@ -76,15 +68,15 @@ class _HealthMetric extends StatelessWidget {
   Color _getColor(MetricStatus s) {
     switch (s) {
       case MetricStatus.excellent:
-        return Colors.green.shade700;
+        return GlassTheme.success;
       case MetricStatus.good:
-        return Colors.green;
+        return GlassTheme.financeColor;
       case MetricStatus.neutral:
-        return Colors.grey.shade700;
+        return GlassTheme.textSecondary;
       case MetricStatus.warning:
-        return Colors.orange;
+        return GlassTheme.warning;
       case MetricStatus.danger:
-        return Colors.red;
+        return GlassTheme.error;
     }
   }
 
@@ -95,7 +87,7 @@ class _HealthMetric extends StatelessWidget {
       children: [
         Text(label,
             style: const TextStyle(
-                fontWeight: FontWeight.w500, color: Colors.black87)),
+                fontWeight: FontWeight.w500, color: GlassTheme.textPrimary)),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(

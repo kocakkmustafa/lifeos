@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:lifeos/shared/theme/glass_theme.dart';
 
 class AnimatedLaunchpadCard extends StatefulWidget {
   final String title;
@@ -78,8 +79,8 @@ class _AnimatedLaunchpadCardState extends State<AnimatedLaunchpadCard>
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              color: const Color(0xFF1A1D24).withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(20),
+              color: GlassTheme.bgSecondary.withValues(alpha: 0.7),
               border: Border.all(
                 color:
                     widget.baseColor.withValues(alpha: _isHovered ? 0.5 : 0.2),
@@ -96,53 +97,45 @@ class _AnimatedLaunchpadCardState extends State<AnimatedLaunchpadCard>
                   : null,
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(20),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: widget.baseColor.withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(widget.icon,
-                              color: widget.baseColor, size: 28),
-                        ),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          color: widget.baseColor.withValues(alpha: 0.5),
-                          size: 24,
-                        ),
-                      ],
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: widget.baseColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(widget.icon,
+                          color: widget.baseColor, size: 22),
                     ),
-                    const SizedBox(height: 16),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           widget.title,
                           style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                            letterSpacing: -0.5,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: GlassTheme.textPrimary,
+                            letterSpacing: -0.3,
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 4),
                         Text(
                           widget.microStatus,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.white.withValues(alpha: 0.7),
-                            fontWeight: FontWeight.w500,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: GlassTheme.textSecondary,
+                            fontWeight: FontWeight.w400,
+                            height: 1.3,
                           ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),

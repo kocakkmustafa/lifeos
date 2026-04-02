@@ -1,10 +1,10 @@
 # LifeOS
 
-A comprehensive personal life operating system built with Flutter. Track, analyze, and optimize four key life domains — **Health**, **Finance**, **Education**, and **Life** — all from a single offline-first mobile app.
+A comprehensive personal life operating system built with Flutter. Track, analyze, and optimize five key life domains — **Health**, **Finance**, **Education**, **Life**, and **Vehicle** — all from a single offline-first mobile app with AI companion guidance.
 
 ## Features
 
-### Health Module (~90%)
+### Health Module (~95%)
 - Fitness tracking (workouts, cardio, stretching)
 - Nutrition & diet management with calorie tracking
 - Sleep analysis & hydration monitoring
@@ -12,11 +12,12 @@ A comprehensive personal life operating system built with Flutter. Track, analyz
 - Unified Health Index (UHI v2) — weighted 0-100 health score
 - Smart reminders & recovery analytics
 - **Energy Score** — Composite 0-100 gauge (sleep, activity, stress, HRV) with gradient arc
+- **Energy Bank Widget** — Custom-painted circular gauge with glow effect, weighted components (Sleep 30%, Activity 25%, Stress 20%, Recovery 15%, Nutrition 10%)
 - **Readiness-to-Train Score** — Weighted composite (sleep 30%, HRV 25%, strain 20%, RHR 15%, stress 10%)
 - **Enhanced Sleep Score** — 0-100 with duration, efficiency, and consistency components
 - **Health Connect / HealthKit Integration** — Permission management and sync controls
 
-### Finance Module (~85%)
+### Finance Module (~90%)
 - Portfolio management (stocks, ETFs, crypto, real estate)
 - Budget tracking (income/expense/savings)
 - Debt management with payoff projections
@@ -25,16 +26,20 @@ A comprehensive personal life operating system built with Flutter. Track, analyz
 - Net worth waterfall & performance analytics
 - **Budget Rules Engine** — 50/30/20, envelope, and zero-based budgeting with health score
 - **Budget Overview Widget** — Progress bars + pie chart breakdown per category
+- **Financial Health Panel** — Comprehensive scoring with GlassTheme integration
+- **Asset Allocation Chart** — Module-colored pie chart with interactive legend
 
-### Education Module (~80%)
+### Education Module (~85%)
 - Course & study tracking with daily progress
 - Focus session timer & deep work analytics
 - Skill scoring & gamification badges
 - Weekly planning & routine templates
 - Growth feed & learning ROI analysis
 - **Pomodoro Timer** — Work/short break/long break modes with animated ring and session counter
+- **Tomorrow Plan Widget** — Next-day task planning with priority indicators
+- **Weekly Schedule Widget** — Visual schedule with module-colored time blocks
 
-### Life Module (~80%)
+### Life Module (~85%)
 - Long-term goal tracking & alignment scoring
 - Daily alignment logs with cross-domain insights
 - Character evolution & identity framework
@@ -42,12 +47,31 @@ A comprehensive personal life operating system built with Flutter. Track, analyz
 - Freedom simulator with life score computation
 - **Habit Tracker** — Daily/weekly habits with streaks, completion tracking, swipe-to-delete
 - **Quarterly Life Planner** — 12-week plans with goals, weekly milestones, and timeline view
+- **Radar/Hexagon Chart** — Visual life domain balance with animated transitions
+- **Meta Score Panel** — Comprehensive life scoring with module-colored indicators
+
+### Vehicle Module (NEW)
+- Multi-vehicle management (name, make, model, year, mileage, fuel type)
+- Service reminder tracking with date-based alerts
+- Insurance expiry monitoring
+- Monthly cost breakdown with category analysis
+- Expense tracking (fuel, service, insurance, tax, other)
+- Vehicle-specific expense cards with type-based color coding
+- Tab-based multi-vehicle dashboard
+
+### AI Companion
+- **AI Chat Interface** — Conversational life guidance with voice capability
+- **Z-Raporu (Daily Debrief)** — 5-minute voice/text daily summary with auto data distribution
+- **Cross-Domain Insights** — AI-generated correlation analysis (sleep→stress→spending chains)
+- **Daily Focus AI** — Analyzes all modules and recommends today's priority
+- **Quick Action Chips** — "Günlük özet", "Sağlık analizi", "Bütçe durumu", "Hedef takibi"
+- Module-aware extraction: Speech/text → AI parsing → automatic tracker routing
 
 ### Cross-Domain Features
-- **Today Screen** — Dynamic daily dashboard with DB-driven cards
+- **Today Screen** — Full daily command center with quick stats, tasks, habits, mood, insights
 - **Journal** — Free-text entries with AI-powered data extraction (Gemini)
 - **Analytics** — Cross-module insights, trends, and streak tracking
-- **Home Dashboard** — Launchpad with domain summary cards and Daily Focus AI widget
+- **Home Dashboard** — Life score gauge, domain summary grid, quick actions, weekly overview, recent activity
 - **Backup & Restore** — Encrypted database export/import
 - **Cloud Sync** — Optional Supabase sync with LWW conflict resolution
 - **Correlation Engine** — Pearson cross-metric analysis with Turkish insights and 6-hour cache
@@ -56,7 +80,8 @@ A comprehensive personal life operating system built with Flutter. Track, analyz
 - **Lifestyle Journal** — Track caffeine, alcohol, screen time, social hours, and stress
 - **Weekly Digest** — AI-generated Turkish summaries with highlights and trends
 - **Personal Baselines** — 30-day rolling averages with deviation tracking
-- **Daily Focus AI** — Analyzes all modules and recommends today's priority
+- **Quick Stats Row** — Energy, streak, tasks, mood at a glance
+- **Cross-Domain Insight Cards** — AI-powered correlation visualizations
 
 ## Architecture
 
@@ -156,7 +181,7 @@ Configure Supabase via `--dart-define` flags (see Environment Configuration abov
 | `lib/core/` | Database, services, config, error handling |
 | `lib/domain/` | Domain models, repository interfaces, compute |
 | `lib/data/` | Repository implementations, Drift tables, DAOs |
-| `lib/features/` | Feature modules (health, finance, education, life, today, etc.) |
+| `lib/features/` | Feature modules (health, finance, education, life, vehicle, today, ai_companion, z_raporu, etc.) |
 | `test/` | Unit & widget tests |
 | `integration_test/` | E2E integration tests |
 | `supabase/` | Supabase configuration |
