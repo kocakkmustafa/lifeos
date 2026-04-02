@@ -62,6 +62,14 @@ import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_scre
 import 'package:lifeos/features/vehicle/vehicle_screen.dart';
 import 'package:lifeos/features/z_raporu/z_raporu_screen.dart';
 import 'package:lifeos/features/insights/cross_domain_insights_screen.dart';
+import 'package:lifeos/features/settings/user_profile_screen.dart';
+import 'package:lifeos/features/life/screens/goal_setting_screen.dart';
+import 'package:lifeos/features/health/screens/body_measurements_screen.dart';
+import 'package:lifeos/features/health/screens/vitals_entry_screen.dart';
+import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.dart';
+import 'package:lifeos/features/routines/routine_templates_screen.dart';
+import 'package:lifeos/features/finance/screens/finance_quick_entry_screen.dart';
+import 'package:lifeos/features/finance/screens/subscriptions_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/home',
@@ -284,6 +292,10 @@ final router = GoRouter(
         GoRoute(path: '/life', redirect: (_, __) => '/life-dashboard'),
         GoRoute(path: '/life-center', redirect: (_, __) => '/life-dashboard'),
         GoRoute(
+          path: '/life/goals/new',
+          builder: (_, __) => const GoalSettingScreen(),
+        ),
+        GoRoute(
           path: '/life/journal',
           builder: (_, __) => const JournalScreen(),
         ),
@@ -301,6 +313,9 @@ final router = GoRouter(
         GoRoute(path: '/monthly', builder: (_, __) => const MonthlyScreen()),
 
         // ── Settings sub-routes ────────────────────────────────
+        GoRoute(
+            path: '/settings/profile',
+            builder: (_, __) => const UserProfileScreen()),
         GoRoute(
             path: '/settings/identity',
             builder: (_, __) => const OnboardingScreen()),
@@ -376,6 +391,32 @@ final router = GoRouter(
         GoRoute(
             path: '/insights/cross-domain',
             builder: (_, __) => const CrossDomainInsightsScreen()),
+
+        // ── Health data entry ───────────────────────────────
+        GoRoute(
+            path: '/health/body-measurements',
+            builder: (_, __) => const BodyMeasurementsScreen()),
+        GoRoute(
+            path: '/health/vitals',
+            builder: (_, __) => const VitalsEntryScreen()),
+
+        // ── Mood tracker ────────────────────────────────────
+        GoRoute(
+            path: '/today/mood',
+            builder: (_, __) => const MoodTrackerScreen()),
+
+        // ── Routine Templates ──────────────────────────────
+        GoRoute(
+            path: '/routines/templates',
+            builder: (_, __) => const RoutineTemplatesScreen()),
+
+        // ── Finance Quick Entry & Subscriptions ────────────
+        GoRoute(
+            path: '/finance/quick-entry',
+            builder: (_, __) => const FinanceQuickEntryScreen()),
+        GoRoute(
+            path: '/finance/subscriptions',
+            builder: (_, __) => const SubscriptionsScreen()),
 
       ],
     ),

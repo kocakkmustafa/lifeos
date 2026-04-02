@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/widgets/quick_add_sheet.dart';
 
 /// Horizontal row of quick action buttons.
 class QuickActionsRow extends StatelessWidget {
@@ -10,7 +11,7 @@ class QuickActionsRow extends StatelessWidget {
     _QuickAction(
       icon: Icons.add_rounded,
       label: 'Quick Add',
-      route: '/today',
+      route: '_quick_add_sheet',
       color: GlassTheme.primary,
     ),
     _QuickAction(
@@ -66,7 +67,13 @@ class _QuickActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => context.push(action.route),
+      onTap: () {
+        if (action.route == '_quick_add_sheet') {
+          QuickAddSheet.show(context);
+        } else {
+          context.push(action.route);
+        }
+      },
       child: Column(
         children: [
           Container(

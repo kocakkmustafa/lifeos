@@ -95,16 +95,32 @@ class SettingsScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               GlassCard(
                 padding: EdgeInsets.zero,
-                child: ListTile(
-                  leading: const Icon(Icons.person_outline,
-                      color: GlassTheme.accentOrange),
-                  title: const Text('User Identity',
-                      style: TextStyle(color: Colors.white)),
-                  subtitle: const Text('Edit your personal information',
-                      style: TextStyle(color: Colors.white54)),
-                  trailing:
-                      const Icon(Icons.chevron_right, color: Colors.white54),
-                  onTap: () => context.push('/settings/identity'),
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.person_rounded,
+                          color: GlassTheme.primary),
+                      title: const Text('Profil',
+                          style: TextStyle(color: Colors.white)),
+                      subtitle: const Text('Kisisel bilgiler, hedefler ve tercihler',
+                          style: TextStyle(color: Colors.white54)),
+                      trailing:
+                          const Icon(Icons.chevron_right, color: Colors.white54),
+                      onTap: () => context.push('/settings/profile'),
+                    ),
+                    const Divider(height: 1, color: Colors.white12),
+                    ListTile(
+                      leading: const Icon(Icons.person_outline,
+                          color: GlassTheme.accentOrange),
+                      title: const Text('User Identity',
+                          style: TextStyle(color: Colors.white)),
+                      subtitle: const Text('Edit your personal information',
+                          style: TextStyle(color: Colors.white54)),
+                      trailing:
+                          const Icon(Icons.chevron_right, color: Colors.white54),
+                      onTap: () => context.push('/settings/identity'),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 24),
