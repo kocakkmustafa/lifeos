@@ -1,12 +1,19 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/health/integrations/health_platform_service.dart';
+import 'package:lifeos/features/health/integrations/health_platform_service_impl.dart';
 
 /// Health Connect (Android) / HealthKit (iOS) integration service.
 /// Provides automatic import of steps, heart rate, sleep, and activity data.
 class HealthConnectService {
+  late final HealthPlatformServiceImpl _healthService;
   bool _isAvailable = false;
   bool _hasPermissions = false;
+
+  HealthConnectService() {
+    _healthService = HealthPlatformServiceImpl();
+  }
 
   bool get isAvailable => _isAvailable;
   bool get hasPermissions => _hasPermissions;
@@ -18,8 +25,9 @@ class HealthConnectService {
       return false;
     }
 
-    // Health Connect is Android 14+, HealthKit is iOS only
-    _isAvailable = Platform.isAndroid || Platform.isIOS;
+    // Check via health package
+    _isAvailable = await _healthService.isAvailable();
+    debugPrint('[HealthConnect] Availability: $_isAvailable');
     return _isAvailable;
   }
 
@@ -27,11 +35,31 @@ class HealthConnectService {
   Future<bool> requestPermissions() async {
     if (!_isAvailable) return false;
 
-    // Permission request would go through platform channel
-    // For now, check stored permission state
-    final meta = HiveService.readAppMeta() ?? {};
-    _hasPermissions = meta['healthConnectPermitted'] as bool? ?? false;
-    return _hasPermissions;
+    try {
+      final permissions = await _healthService.requestPermissions([
+        HealthDataType.steps,
+        HealthDataType.heartRate,
+        HealthDataType.sleepAnalysis,
+        HealthDataType.activeEnergyBurned,
+        HealthDataType.weight,
+      ]);
+
+      _hasPermissions = permissions.values.isNotEmpty;
+
+      if (_hasPermissions) {
+        final meta = HiveService.readAppMeta() ?? {};
+        await HiveService.writeAppMeta({
+          ...meta,
+          'healthConnectPermitted': true,
+        });
+      }
+
+      debugPrint('[HealthConnect] Permissions granted: $_hasPermissions');
+      return _hasPermissions;
+    } catch (e) {
+      debugPrint('[HealthConnect] Permission request error: $e');
+      return false;
+    }
   }
 
   /// Sync health data from the platform for a given date range.
@@ -42,12 +70,45 @@ class HealthConnectService {
     if (!_isAvailable || !_hasPermissions) return null;
 
     try {
-      // Platform-specific data fetching would happen here
-      // Using method channels or health package
       debugPrint('[HealthConnect] Syncing ${start.toIso8601String()} to ${end.toIso8601String()}');
 
-      // Return null until real platform integration is wired
-      return null;
+      // Fetch aggregated data from health platform
+      final startOfDay = DateTime(start.year, start.month, start.day);
+      final endOfDay = DateTime(end.year, end.month, end.day).add(const Duration(days: 1));
+
+      final steps = await _healthService.fetchSteps(startOfDay, endOfDay);
+      final weights = await _healthService.fetchWeight(startOfDay, endOfDay);
+      final heartRates = await _healthService.fetchHeartRate(startOfDay, endOfDay);
+      final sleepData = await _healthService.fetchSleepData(startOfDay, endOfDay);
+      final workouts = await _healthService.fetchWorkoutsSessions(startOfDay, endOfDay);
+
+      // Aggregate heart rate (average)
+      double? avgHeartRate;
+      if (heartRates.isNotEmpty) {
+        final sum = heartRates.fold<double>(0, (a, b) => a + b.bpm);
+        avgHeartRate = sum / heartRates.length;
+      }
+
+      // Get latest weight
+      double? weight;
+      if (weights.isNotEmpty) {
+        weight = weights.last.kg;
+      }
+
+      // Calculate active calories
+      int activeCalories = 0;
+      for (final workout in workouts) {
+        activeCalories += workout.calories.toInt();
+      }
+
+      return HealthPlatformData(
+        date: DateTime.now(),
+        steps: steps,
+        heartRateAvg: avgHeartRate,
+        sleepHours: sleepData?.totalHours,
+        activeCalories: activeCalories,
+        weight: weight,
+      );
     } catch (e) {
       debugPrint('[HealthConnect] Sync error: $e');
       return null;
@@ -97,22 +158,12 @@ class HealthConnectService {
 
   /// Supported data types for each platform.
   List<HealthDataType> get supportedTypes {
-    if (Platform.isAndroid) {
+    if (Platform.isAndroid || Platform.isIOS) {
       return [
         HealthDataType.steps,
         HealthDataType.heartRate,
-        HealthDataType.sleep,
-        HealthDataType.activeCalories,
-        HealthDataType.distance,
-        HealthDataType.weight,
-      ];
-    } else if (Platform.isIOS) {
-      return [
-        HealthDataType.steps,
-        HealthDataType.heartRate,
-        HealthDataType.sleep,
-        HealthDataType.activeCalories,
-        HealthDataType.distance,
+        HealthDataType.sleepAnalysis,
+        HealthDataType.activeEnergyBurned,
         HealthDataType.weight,
       ];
     }
@@ -140,11 +191,4 @@ class HealthPlatformData {
   });
 }
 
-enum HealthDataType {
-  steps,
-  heartRate,
-  sleep,
-  activeCalories,
-  distance,
-  weight,
-}
+// Uses HealthDataType from health_platform_service.dart

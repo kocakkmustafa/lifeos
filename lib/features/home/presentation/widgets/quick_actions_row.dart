@@ -37,9 +37,11 @@ class QuickActionsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: _actions
-          .map((action) => _QuickActionButton(action: action))
+          .map((action) => Flexible(
+            child: _QuickActionButton(action: action),
+          ))
           .toList(),
     );
   }
@@ -75,6 +77,7 @@ class _QuickActionButton extends StatelessWidget {
         }
       },
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             width: 52,
@@ -94,12 +97,18 @@ class _QuickActionButton extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            action.label,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: GlassTheme.textTertiary,
+          SizedBox(
+            width: 60,
+            child: Text(
+              action.label,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: GlassTheme.textTertiary,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

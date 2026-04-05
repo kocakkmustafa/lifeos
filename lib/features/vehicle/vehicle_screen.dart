@@ -8,6 +8,8 @@ import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
 import 'package:lifeos/features/vehicle/widgets/vehicle_card.dart';
 import 'package:lifeos/features/vehicle/widgets/vehicle_expense_card.dart';
 import 'package:lifeos/features/vehicle/models/vehicle_model.dart';
+import 'package:lifeos/features/vehicle/presentation/add_vehicle_dialog.dart';
+import 'package:lifeos/features/vehicle/presentation/add_expense_dialog.dart';
 
 class VehicleScreen extends ConsumerStatefulWidget {
   const VehicleScreen({super.key});
@@ -96,7 +98,12 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen>
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: ElevatedButton.icon(
-                        onPressed: () {},
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (context) => const AddVehicleDialog(),
+                          );
+                        },
                         icon: const Icon(Icons.add_rounded,
                             color: Colors.white, size: 20),
                         label: Text(
@@ -131,7 +138,14 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen>
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () {
+          showDialog(
+            context: context,
+            builder: (context) => AddExpenseDialog(
+              vehicleId: selected.id,
+            ),
+          );
+        },
         backgroundColor: _accent,
         child: const Icon(Icons.add_rounded, color: Colors.white),
       ),

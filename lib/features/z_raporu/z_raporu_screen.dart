@@ -1,24 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/shared/widgets/ai_micro_tip.dart';
+import 'package:lifeos/features/z_raporu/domain/providers/z_raporu_provider.dart';
+import 'package:lifeos/features/z_raporu/domain/models/z_report_entry.dart';
 
 /// Daily 5-minute debrief screen (Z-Raporu).
 ///
 /// Users can record a voice memo or type a short daily summary.
 /// The system extracts relevant data into Health, Finance, Education, and Life
 /// modules automatically.
-class ZRaporuScreen extends StatefulWidget {
+class ZRaporuScreen extends ConsumerStatefulWidget {
   const ZRaporuScreen({super.key});
 
   @override
-  State<ZRaporuScreen> createState() => _ZRaporuScreenState();
+  ConsumerState<ZRaporuScreen> createState() => _ZRaporuScreenState();
 }
 
-class _ZRaporuScreenState extends State<ZRaporuScreen>
+class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
     with TickerProviderStateMixin {
   final _textController = TextEditingController();
-  bool _isRecording = false;
-  bool _showExtraction = false;
   late AnimationController _pulseController;
   late AnimationController _fadeController;
   late AnimationController _waveController;
@@ -35,55 +36,6 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
         GlassTheme.lifeColor),
   ];
 
-  // Mock previous reports with richer data
-  static final _previousReports = [
-    _Report(
-      '1 Nisan 2026',
-      'Sabah kosusunu tamamladim, 5km. Oglen toplanti vardi. Aksam kitap okudum.',
-      ['Saglik', 'Yasam'],
-      duration: '4:32',
-      extractedCount: 6,
-      mood: 0.8,
-    ),
-    _Report(
-      '31 Mart 2026',
-      'Butce kontrolu yaptim, bu ay %12 tasarruf ettim. Kitap okumaya devam ettim, 45 sayfa.',
-      ['Finans', 'Egitim'],
-      duration: '3:15',
-      extractedCount: 4,
-      mood: 0.7,
-    ),
-    _Report(
-      '30 Mart 2026',
-      'Yoga ve meditasyon yaptim. Yeni proje planlama toplantisi. Stres seviyesi dusuk.',
-      ['Saglik', 'Yasam'],
-      duration: '5:01',
-      extractedCount: 5,
-      mood: 0.9,
-    ),
-    _Report(
-      '29 Mart 2026',
-      'Online kurs tamamladim. Aksam arkadaslarla bulusmak guzeldi.',
-      ['Egitim', 'Yasam'],
-      duration: '2:48',
-      extractedCount: 3,
-      mood: 0.85,
-    ),
-  ];
-
-  // Mock extracted data categories
-  static const _extractedCategories = <_ExtractedItem>[
-    _ExtractedItem('Saglik', 'Sabah kosusu - 5km',
-        Icons.directions_run_rounded, GlassTheme.healthColor),
-    _ExtractedItem('Saglik', 'Uyku: 7.5 saat', Icons.bedtime_rounded,
-        GlassTheme.healthColor),
-    _ExtractedItem('Finans', 'Market harcamasi: 450 TL',
-        Icons.shopping_cart_rounded, GlassTheme.financeColor),
-    _ExtractedItem('Egitim', 'Kitap: 30 sayfa', Icons.menu_book_rounded,
-        GlassTheme.educationColor),
-    _ExtractedItem('Yasam', 'Ruh hali: Pozitif',
-        Icons.sentiment_satisfied_rounded, GlassTheme.lifeColor),
-  ];
 
   @override
   void initState() {
@@ -117,22 +69,36 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
   }
 
   void _toggleRecording() {
-    setState(() {
-      _isRecording = !_isRecording;
-      if (_isRecording) {
-        _pulseController.repeat(reverse: true);
-        _waveController.repeat();
-      } else {
-        _pulseController.stop();
-        _pulseController.reset();
-        _waveController.stop();
-        _waveController.reset();
-      }
-    });
+    final state = ref.read(zRaporuProvider);
+    if (state.recordingState == ZRaporuRecordingState.recording) {
+      ref.read(zRaporuProvider.notifier).stopRecording();
+      _pulseController.stop();
+      _pulseController.reset();
+      _waveController.stop();
+      _waveController.reset();
+    } else {
+      ref.read(zRaporuProvider.notifier).startRecording();
+      _pulseController.repeat(reverse: true);
+      _waveController.repeat();
+    }
   }
 
   void _submit() {
-    setState(() => _showExtraction = true);
+    final text = _textController.text.trim();
+    if (text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Lutfen metin girin veya kayit yapin'),
+          backgroundColor: GlassTheme.error.withValues(alpha: 0.9),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
+      return;
+    }
+
+    ref.read(zRaporuProvider.notifier).submitReport(text);
+    _textController.clear();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text('Rapor isleniyor...'),
@@ -145,6 +111,8 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
 
   @override
   Widget build(BuildContext context) {
+    final zReportuState = ref.watch(zRaporuProvider);
+
     return Container(
       decoration: GlassTheme.backgroundGradient,
       child: Scaffold(
@@ -168,7 +136,7 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
                       size: 14, color: GlassTheme.warning),
                   const SizedBox(width: 4),
                   Text(
-                    '4 gun seri',
+                    '${zReportuState.previousReports.length} rapor',
                     style: GlassTheme.bodySmall.copyWith(
                       color: GlassTheme.warning,
                       fontWeight: FontWeight.w600,
@@ -203,24 +171,31 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
                 const SizedBox(height: 28),
 
                 // -- Voice recording button --
-                _buildRecordButton(),
+                _buildRecordButton(zReportuState.recordingState),
                 const SizedBox(height: 10),
                 AnimatedDefaultTextStyle(
                   duration: const Duration(milliseconds: 300),
-                  style: _isRecording
+                  style: zReportuState.recordingState ==
+                          ZRaporuRecordingState.recording
                       ? GlassTheme.bodySmall.copyWith(
                           color: GlassTheme.secondary,
                           fontWeight: FontWeight.w600,
                         )
                       : GlassTheme.bodySmall,
-                  child: Text(
-                      _isRecording ? 'Kayit yapiliyor...' : 'Konusmak icin basin'),
+                  child: Text(zReportuState.recordingState ==
+                          ZRaporuRecordingState.recording
+                      ? 'Kayit yapiliyor...'
+                      : 'Konusmak icin basin'),
                 ),
                 const SizedBox(height: 24),
 
                 // -- Waveform --
-                if (_isRecording) _buildWaveformAnimated(),
-                if (_isRecording) const SizedBox(height: 24),
+                if (zReportuState.recordingState ==
+                    ZRaporuRecordingState.recording)
+                  _buildWaveformAnimated(),
+                if (zReportuState.recordingState ==
+                    ZRaporuRecordingState.recording)
+                  const SizedBox(height: 24),
 
                 // -- Or type --
                 Container(
@@ -292,31 +267,33 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
                 const SizedBox(height: 32),
 
                 // -- Extraction preview --
-                if (_showExtraction) ...[
-                  _buildExtractionPreview(),
+                if (zReportuState.lastResult != null) ...[
+                  _buildExtractionPreview(zReportuState.lastResult!),
                   const SizedBox(height: 32),
                 ],
 
                 // -- Previous reports --
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Onceki Raporlar',
-                          style: GlassTheme.headingSmall),
-                      Text(
-                        '${_previousReports.length} rapor',
-                        style: GlassTheme.bodySmall,
-                      ),
-                    ],
+                if (zReportuState.previousReports.isNotEmpty) ...[
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Onceki Raporlar',
+                            style: GlassTheme.headingSmall),
+                        Text(
+                          '${zReportuState.previousReports.length} rapor',
+                          style: GlassTheme.bodySmall,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                ..._previousReports
-                    .asMap()
-                    .entries
-                    .map((e) => _buildReportCard(e.value, e.key)),
+                  const SizedBox(height: 14),
+                  ...zReportuState.previousReports
+                      .asMap()
+                      .entries
+                      .map((e) => _buildReportCard(e.value, e.key)),
+                ],
                 const SizedBox(height: 40),
               ],
             ),
@@ -326,14 +303,14 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
     );
   }
 
-  Widget _buildRecordButton() {
+  Widget _buildRecordButton(ZRaporuRecordingState recordingState) {
+    final isRecording = recordingState == ZRaporuRecordingState.recording;
     return AnimatedBuilder(
       animation: _pulseController,
       builder: (context, child) {
-        final scale =
-            _isRecording ? 1.0 + _pulseController.value * 0.12 : 1.0;
+        final scale = isRecording ? 1.0 + _pulseController.value * 0.12 : 1.0;
         final glowRadius =
-            _isRecording ? 24.0 + _pulseController.value * 12.0 : 24.0;
+            isRecording ? 24.0 + _pulseController.value * 12.0 : 24.0;
         return Transform.scale(
           scale: scale,
           child: GestureDetector(
@@ -344,13 +321,13 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
-                  colors: _isRecording
+                  colors: isRecording
                       ? GlassTheme.warmGradient
                       : GlassTheme.primaryGradient,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: (_isRecording
+                    color: (isRecording
                             ? GlassTheme.secondary
                             : GlassTheme.primary)
                         .withValues(alpha: 0.35),
@@ -360,7 +337,7 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
                 ],
               ),
               child: Icon(
-                _isRecording ? Icons.stop_rounded : Icons.mic_rounded,
+                isRecording ? Icons.stop_rounded : Icons.mic_rounded,
                 size: 40,
                 color: Colors.white,
               ),
@@ -425,7 +402,7 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
     );
   }
 
-  Widget _buildExtractionPreview() {
+  Widget _buildExtractionPreview(ZReportEntry entry) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
       duration: const Duration(milliseconds: 500),
@@ -472,28 +449,31 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
               ],
             ),
             const SizedBox(height: 14),
-            ..._extractedCategories.map((item) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: item.color.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                        child: Icon(item.icon,
-                            size: 14, color: item.color),
+            ...entry.extractedItems.map((item) {
+              final color = _domainColor(item.domain);
+              final icon = _domainIcon(item.domain);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(7),
                       ),
-                      const SizedBox(width: 10),
-                      Column(
+                      child: Icon(icon, size: 14, color: color),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            item.category,
+                            item.domain,
                             style: GlassTheme.label.copyWith(
-                              color: item.color,
+                              color: color,
                               fontSize: 10,
                             ),
                           ),
@@ -503,16 +483,33 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
                               color: GlassTheme.textPrimary,
                               fontSize: 13,
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                )),
+                    ),
+                  ],
+                ),
+              );
+            }),
           ],
         ),
       ),
     );
+  }
+
+  IconData _domainIcon(String domain) {
+    switch (domain) {
+      case 'Saglik':
+        return Icons.favorite_rounded;
+      case 'Finans':
+        return Icons.account_balance_wallet_rounded;
+      case 'Egitim':
+        return Icons.school_rounded;
+      default:
+        return Icons.self_improvement_rounded;
+    }
   }
 
   Widget _buildModuleChip(_Module m) {
@@ -528,7 +525,7 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
     );
   }
 
-  Widget _buildReportCard(_Report r, int index) {
+  Widget _buildReportCard(ZReportEntry entry, int index) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
       duration: Duration(milliseconds: 400 + index * 100),
@@ -554,7 +551,7 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
                 Icon(Icons.calendar_today_rounded,
                     size: 13, color: GlassTheme.textTertiary),
                 const SizedBox(width: 6),
-                Text(r.date,
+                Text(entry.formattedDate,
                     style: GlassTheme.bodySmall
                         .copyWith(color: GlassTheme.textSecondary)),
                 const Spacer(),
@@ -573,7 +570,7 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
                           size: 10, color: GlassTheme.primary),
                       const SizedBox(width: 3),
                       Text(
-                        r.duration,
+                        entry.formattedDuration,
                         style: GlassTheme.bodySmall.copyWith(
                           color: GlassTheme.primary,
                           fontSize: 10,
@@ -584,7 +581,7 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
                   ),
                 ),
                 const SizedBox(width: 6),
-                ...r.domains.map((d) => Padding(
+                ...entry.domains.map((d) => Padding(
                       padding: const EdgeInsets.only(left: 4),
                       child: Container(
                         width: 8,
@@ -599,7 +596,7 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
             ),
             const SizedBox(height: 10),
             Text(
-              r.summary,
+              entry.summary,
               style: GlassTheme.bodyMedium
                   .copyWith(color: GlassTheme.textPrimary),
               maxLines: 2,
@@ -613,12 +610,12 @@ class _ZRaporuScreenState extends State<ZRaporuScreen>
                     size: 12, color: GlassTheme.textTertiary),
                 const SizedBox(width: 4),
                 Text(
-                  '${r.extractedCount} veri cikarildi',
+                  '${entry.extractedItems.length} veri cikarildi',
                   style: GlassTheme.bodySmall.copyWith(fontSize: 11),
                 ),
                 const Spacer(),
                 // Mood indicator
-                _buildMoodIndicator(r.mood),
+                _buildMoodIndicator(entry.moodScore),
               ],
             ),
           ],
@@ -676,23 +673,4 @@ class _Module {
   final IconData icon;
   final Color color;
   const _Module(this.name, this.icon, this.color);
-}
-
-class _Report {
-  final String date;
-  final String summary;
-  final List<String> domains;
-  final String duration;
-  final int extractedCount;
-  final double mood;
-  const _Report(this.date, this.summary, this.domains,
-      {this.duration = '0:00', this.extractedCount = 0, this.mood = 0.5});
-}
-
-class _ExtractedItem {
-  final String category;
-  final String value;
-  final IconData icon;
-  final Color color;
-  const _ExtractedItem(this.category, this.value, this.icon, this.color);
 }

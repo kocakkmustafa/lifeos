@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 
 import 'package:lifeos/shared/theme/glass_theme.dart';
 
+enum ElevationLevel {
+  low,
+  medium,
+  high,
+}
+
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -12,21 +18,39 @@ class GlassCard extends StatelessWidget {
   final Color baseColor;
   final Color borderColor;
   final VoidCallback? onTap;
+  final String? semanticLabel;
+  final ElevationLevel elevation;
 
   const GlassCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.margin = EdgeInsets.zero,
-    this.borderRadius = 20.0,
+    this.borderRadius = GlassTheme.radiusLg,
     this.blur = 8.0,
     this.baseColor = GlassTheme.cardGlass,
     this.borderColor = GlassTheme.cardBorder,
     this.onTap,
+    this.semanticLabel,
+    this.elevation = ElevationLevel.medium,
   });
+
+  /// Get blur intensity based on elevation level
+  double _getBlurIntensity() {
+    switch (elevation) {
+      case ElevationLevel.low:
+        return 4.0;
+      case ElevationLevel.medium:
+        return 8.0;
+      case ElevationLevel.high:
+        return 12.0;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final effectiveBlur = _getBlurIntensity();
+
     Widget card = Container(
       margin: margin,
       decoration: BoxDecoration(
@@ -47,7 +71,7 @@ class GlassCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          filter: ImageFilter.blur(sigmaX: effectiveBlur, sigmaY: effectiveBlur),
           child: Padding(
             padding: padding,
             child: child,
@@ -57,8 +81,17 @@ class GlassCard extends StatelessWidget {
     );
 
     if (onTap != null) {
-      return GestureDetector(
+      card = GestureDetector(
         onTap: onTap,
+        child: card,
+      );
+    }
+
+    if (semanticLabel != null) {
+      return Semantics(
+        label: semanticLabel,
+        button: onTap != null,
+        enabled: onTap != null,
         child: card,
       );
     }

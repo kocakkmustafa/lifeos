@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
@@ -8,6 +7,7 @@ import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/migrations/migration_runner.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
+import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 
 /// Wraps the app and runs DB bootstrap. Shows loading/migration or RecoveryScreen on failure.
@@ -24,6 +24,7 @@ class _BootScreenState extends ConsumerState<BootScreen> {
   DbBootStatus _status = DbBootStatus.idle;
   Object? _error;
   String _migrationMessage = 'Preparing...';
+  bool _didRefreshRouter = false;
 
   @override
   void initState() {
@@ -71,10 +72,17 @@ class _BootScreenState extends ConsumerState<BootScreen> {
   @override
   Widget build(BuildContext context) {
     if (_status == DbBootStatus.success) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        StartupTracker.mark('T5: first frame rendered');
-        StartupTracker.report();
-      });
+      if (!_didRefreshRouter) {
+        _didRefreshRouter = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          StartupTracker.mark('T5: first frame rendered');
+          StartupTracker.report();
+          // Re-evaluate router redirect now that Hive is initialized
+          if (mounted) {
+            app_router.router.refresh();
+          }
+        });
+      }
       return widget.child;
     }
 

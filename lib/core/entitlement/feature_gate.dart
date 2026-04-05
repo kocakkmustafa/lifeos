@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/entitlement/entitlement_state.dart';
 import 'package:lifeos/core/entitlement/feature.dart';
 
@@ -38,6 +39,9 @@ class FeatureGate {
   FeatureGate(this._state);
 
   bool isFeatureEnabled(Feature feature) {
+    // In development mode, all features are unlocked
+    if (PremiumService.kDevMode) return true;
+
     if (!_state.isValid) return false;
     if (_state.currentTier == Tier.premium) return true;
 

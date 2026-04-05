@@ -4,7 +4,8 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
-import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
+import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 import 'package:lifeos/features/memory/smart_memory_service.dart';
 import 'package:lifeos/features/journal/journal_logic.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
@@ -20,6 +21,7 @@ class JournalNewEntryScreen extends ConsumerStatefulWidget {
 
 class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
   final _controller = TextEditingController();
+  final _titleController = TextEditingController();
   final _speech = stt.SpeechToText();
   bool _loading = false;
   bool _isListening = false;
@@ -27,6 +29,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
   String _textBeforeListening = '';
   File? _selectedImage;
   final _picker = ImagePicker();
+  JournalMood? _selectedMood;
 
   @override
   void initState() {
@@ -105,6 +108,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
   @override
   void dispose() {
     _controller.dispose();
+    _titleController.dispose();
     _speech.cancel();
     super.dispose();
   }
@@ -144,23 +148,35 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
 
   Future<void> _analyze() async {
     final text = _controller.text.trim();
+    final title = _titleController.text.trim();
     if (text.isEmpty && _selectedImage == null) return;
 
     setState(() => _loading = true);
     try {
-      if (text.isNotEmpty) {
-        final dateKey = DateTime.now().toIso8601String().split('T').first;
-        await HiveService.writeDailyNote(dateKey, text);
-      }
-
       final result = await ZReportProcessor.processZReport(text,
           imageFile: _selectedImage);
       await SmartMemoryService.checkForWeeklySummary();
 
       if (!mounted) return;
 
+      // Create and save journal entry
+      final entry = JournalEntry.create(
+        date: DateTime.now(),
+        title: title.isNotEmpty ? title : (text.split('\n').first),
+        content: text,
+        mood: _selectedMood,
+        sentiment: result.sentiment,
+        extractedItems: result.savedTitles,
+      );
+
+      await ref.read(journalProvider.notifier).addEntry(entry);
+
       _controller.clear();
-      setState(() => _selectedImage = null);
+      _titleController.clear();
+      setState(() {
+        _selectedImage = null;
+        _selectedMood = null;
+      });
 
       _showSuccessDialog(result);
     } catch (e) {
@@ -324,7 +340,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('New Entry', style: TextStyle(color: Colors.white)),
+        title: const Text('Yeni Kayıt', style: TextStyle(color: Colors.white)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -347,16 +363,92 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('How was your day?',
+            const Text('Günün nasıl geçti?',
                 style: TextStyle(
                     color: Colors.white,
                     fontSize: 24,
                     fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
             const Text(
-                'Mention movies, books, or games and they will be auto-logged.',
+                'Film, kitap veya oyunlardan söz etseniz otomatik olarak kaydedilecektir.',
                 style: TextStyle(color: Colors.white54, fontSize: 12)),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
+            // Mood selector
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Bugünün ruh hali:',
+                      style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      ...[
+                        JournalMood.veryBad,
+                        JournalMood.bad,
+                        JournalMood.neutral,
+                        JournalMood.good,
+                        JournalMood.veryGood,
+                      ].map((mood) {
+                        final isSelected = _selectedMood == mood;
+                        return FilterChip(
+                          label: Text(
+                            mood.name,
+                            style: TextStyle(
+                              color: isSelected
+                                  ? Colors.white
+                                  : GlassTheme.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
+                          selected: isSelected,
+                          onSelected: (_) => setState(() {
+                            _selectedMood =
+                                isSelected ? null : mood;
+                          }),
+                          backgroundColor: GlassTheme.bgTertiary,
+                          selectedColor:
+                              GlassTheme.primary.withValues(alpha: 0.7),
+                          side: BorderSide(
+                            color: isSelected
+                                ? GlassTheme.primary
+                                : GlassTheme.cardBorder,
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Title field
+            Container(
+              decoration: BoxDecoration(
+                color: GlassTheme.bgTertiary,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: GlassTheme.cardBorder),
+              ),
+              child: TextField(
+                controller: _titleController,
+                style:
+                    const TextStyle(color: Colors.white, fontSize: 16),
+                decoration: const InputDecoration(
+                  hintText: 'Başlık (isteğe bağlı)',
+                  hintStyle: TextStyle(color: Colors.white30),
+                  border: InputBorder.none,
+                  contentPadding:
+                      EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Content field
             Expanded(
               child: GlassCard(
                 padding: const EdgeInsets.all(16),
@@ -371,7 +463,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
                         style:
                             const TextStyle(color: Colors.white, fontSize: 16),
                         decoration: const InputDecoration(
-                          hintText: 'e.g. I watched Inception today...',
+                          hintText: 'e.g. Bugün Inception filmini izledim...',
                           hintStyle: TextStyle(color: Colors.white30),
                           border: InputBorder.none,
                         ),
@@ -416,12 +508,12 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
               children: [
                 IconButton(
                   icon: const Icon(Icons.photo_library, color: Colors.white54),
-                  tooltip: 'Gallery',
+                  tooltip: 'Galeriden',
                   onPressed: () => _pickImage(ImageSource.gallery),
                 ),
                 IconButton(
                   icon: const Icon(Icons.camera_alt, color: Colors.white54),
-                  tooltip: 'Camera',
+                  tooltip: 'Kameradan',
                   onPressed: () => _pickImage(ImageSource.camera),
                 ),
               ],
@@ -443,7 +535,8 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.auto_awesome),
-              label: Text(_loading ? 'Analyzing…' : 'Analyze & Auto-Log',
+              label: Text(
+                  _loading ? 'Analiz ediliyor…' : 'Analiz Et & Kaydet',
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.bold)),
             ),

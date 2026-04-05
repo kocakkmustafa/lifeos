@@ -841,7 +841,31 @@ class HiveService {
     });
   }
 
+  /// Generic Hive box read method.
+  /// Reads a value from the main 'lifeos' box by key.
+  static dynamic readBox(String key) {
+    if (!_initialized) return null;
+    try {
+      final box = Hive.box('lifeos');
+      return box.get(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Generic Hive box write method.
+  /// Writes a value to the main 'lifeos' box by key.
+  static Future<void> writeBox(String key, dynamic data) async {
+    if (!_initialized) return;
+    try {
+      final box = Hive.box('lifeos');
+      await box.put(key, data);
+      _notifyDataChanged();
+    } catch (_) {}
+  }
+
   static Map<String, dynamic>? readAppMeta() {
+    if (!_initialized) return null;
     final value = _metaBox.get('meta');
     return value == null ? null : Map<String, dynamic>.from(value);
   }

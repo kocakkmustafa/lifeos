@@ -1,0 +1,198 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/features/health/integrations/health_platform_service.dart';
+import 'package:lifeos/features/health/integrations/health_platform_service_impl.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+
+// ─── HealthSyncState ────────────────────────────────────────────────────────
+
+/// State model for health platform sync operations.
+class HealthSyncState {
+  final bool connected;
+  final DateTime? lastSyncTime;
+  final bool syncInProgress;
+  final String? error;
+  final DailyHealthSync? dailyData;
+
+  HealthSyncState({
+    required this.connected,
+    this.lastSyncTime,
+    required this.syncInProgress,
+    this.error,
+    this.dailyData,
+  });
+
+  HealthSyncState copyWith({
+    bool? connected,
+    DateTime? lastSyncTime,
+    bool? syncInProgress,
+    String? error,
+    DailyHealthSync? dailyData,
+  }) {
+    return HealthSyncState(
+      connected: connected ?? this.connected,
+      lastSyncTime: lastSyncTime ?? this.lastSyncTime,
+      syncInProgress: syncInProgress ?? this.syncInProgress,
+      error: error,
+      dailyData: dailyData ?? this.dailyData,
+    );
+  }
+}
+
+// ─── HealthSyncNotifier ────────────────────────────────────────────────────
+
+/// Notifier managing health platform sync state and operations.
+class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
+  final HealthPlatformServiceImpl _healthService;
+
+  HealthSyncNotifier(this._healthService)
+      : super(HealthSyncState(connected: false, syncInProgress: false)) {
+    _initialize();
+  }
+
+  /// Initialize and check health platform availability.
+  Future<void> _initialize() async {
+    try {
+      final available = await _healthService.isAvailable();
+      state = state.copyWith(connected: available);
+
+      if (available) {
+        // Auto-sync today's data on connect
+        await syncNow();
+      }
+    } catch (e) {
+      state = state.copyWith(error: 'Intialisierung fehlgeschlagen: $e');
+    }
+  }
+
+  /// Establish connection to health platform and request permissions.
+  Future<bool> connect() async {
+    try {
+      state = state.copyWith(error: null);
+
+      final available = await _healthService.isAvailable();
+      if (!available) {
+        state = state.copyWith(error: 'Health-Plattform nicht verfügbar');
+        return false;
+      }
+
+      // Request permissions for key data types
+      final permissions = await _healthService.requestPermissions([
+        HealthDataType.steps,
+        HealthDataType.heartRate,
+        HealthDataType.heartRateVariability,
+        HealthDataType.sleepAnalysis,
+        HealthDataType.workout,
+        HealthDataType.weight,
+        HealthDataType.bloodOxygen,
+      ]);
+
+      // Check if we got at least basic permissions
+      final authorized = permissions.values
+          .where((p) => p == HealthPermissionStatus.authorized)
+          .length;
+
+      if (authorized == 0) {
+        state = state.copyWith(error: 'Berechtigungen verweigert');
+        return false;
+      }
+
+      state = state.copyWith(connected: true);
+
+      // Auto-sync today's data
+      await syncNow();
+
+      return true;
+    } catch (e) {
+      state = state.copyWith(error: 'Verbindung fehlgeschlagen: $e');
+      return false;
+    }
+  }
+
+  /// Disconnect from health platform.
+  Future<void> disconnect() async {
+    state = state.copyWith(connected: false, error: null);
+  }
+
+  /// Trigger a manual sync of today's health data.
+  Future<void> syncNow() async {
+    if (!state.connected) {
+      state = state.copyWith(error: 'Nicht mit Health-Plattform verbunden');
+      return;
+    }
+
+    state = state.copyWith(syncInProgress: true, error: null);
+
+    try {
+      final today = DateTime.now();
+      final dailyData = await _healthService.fetchAllDailyData(today);
+
+      // Persist to Hive
+      await _healthService.syncToHive(dailyData);
+
+      state = state.copyWith(
+        syncInProgress: false,
+        lastSyncTime: DateTime.now(),
+        dailyData: dailyData,
+        error: null,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        syncInProgress: false,
+        error: 'Sync fehlgeschlagen: $e',
+      );
+    }
+  }
+
+  /// Get last synced data for a specific date.
+  Future<DailyHealthSync?> getLastSyncData(DateTime date) async {
+    try {
+      final dateKey = date.toIso8601String().split('T')[0];
+      final entry = HiveService.readHealthEntry(dateKey);
+
+      if (entry == null) return null;
+
+      return DailyHealthSync.fromJson(
+        Map<String, dynamic>.from(entry as Map),
+      );
+    } catch (e) {
+      state = state.copyWith(error: 'Lesefehler: $e');
+      return null;
+    }
+  }
+}
+
+// ─── Providers ───────────────────────────────────────────────────────────────
+
+/// Singleton instance of the health platform service.
+final healthPlatformServiceProvider =
+    Provider<HealthPlatformServiceImpl>((ref) {
+  return HealthPlatformServiceImpl();
+});
+
+/// State notifier for health sync operations.
+final healthSyncProvider =
+    StateNotifierProvider<HealthSyncNotifier, HealthSyncState>((ref) {
+  final service = ref.watch(healthPlatformServiceProvider);
+  return HealthSyncNotifier(service);
+});
+
+/// Consumer-friendly selectors for common health data
+final healthSyncConnectedProvider = Provider<bool>((ref) {
+  return ref.watch(healthSyncProvider).connected;
+});
+
+final healthSyncLastTimeProvider = Provider<DateTime?>((ref) {
+  return ref.watch(healthSyncProvider).lastSyncTime;
+});
+
+final healthSyncInProgressProvider = Provider<bool>((ref) {
+  return ref.watch(healthSyncProvider).syncInProgress;
+});
+
+final healthSyncErrorProvider = Provider<String?>((ref) {
+  return ref.watch(healthSyncProvider).error;
+});
+
+final healthSyncDailyDataProvider = Provider<DailyHealthSync?>((ref) {
+  return ref.watch(healthSyncProvider).dailyData;
+});

@@ -1,0 +1,51 @@
+import 'package:go_router/go_router.dart';
+import 'package:lifeos/features/life/life_screen.dart';
+import 'package:lifeos/features/journal/journal_screen.dart';
+import 'package:lifeos/features/insights/insights_page.dart';
+import 'package:lifeos/features/paywall/paywall_sheet.dart';
+import 'package:lifeos/features/domains/domain_module_screen.dart';
+import 'package:lifeos/features/life/screens/goal_setting_screen.dart';
+import 'package:lifeos/features/vehicle/vehicle_screen.dart';
+import 'package:lifeos/features/z_raporu/z_raporu_screen.dart';
+import 'package:lifeos/features/insights/cross_domain_insights_screen.dart';
+
+final List<RouteBase> lifeRoutes = [
+  // ── Life — canonical route ────────────────────────────
+  GoRoute(
+    path: '/life-dashboard',
+    builder: (_, __) => const LifeScreen(),
+  ),
+  GoRoute(path: '/life', redirect: (_, __) => '/life-dashboard'),
+  GoRoute(path: '/life-center', redirect: (_, __) => '/life-dashboard'),
+  GoRoute(
+    path: '/life/goals/new',
+    builder: (_, __) => const GoalSettingScreen(),
+  ),
+  GoRoute(
+    path: '/life/journal',
+    builder: (_, __) => const JournalScreen(),
+  ),
+  GoRoute(
+    path: '/life/daily-summary',
+    builder: (_, __) => const PremiumGate(
+        domain: 'Life',
+        child: DomainModuleScreen(title: 'Daily Summary')),
+  ),
+  GoRoute(
+      path: '/life/insights', builder: (_, __) => const InsightsPage()),
+
+  // ── Vehicle ──────────────────────────────────────────
+  GoRoute(
+      path: '/vehicle',
+      builder: (_, __) => const VehicleScreen()),
+
+  // ── Z-Raporu (Daily Debrief) ────────────────────────
+  GoRoute(
+      path: '/z-raporu',
+      builder: (_, __) => const ZRaporuScreen()),
+
+  // ── Cross-Domain Insights ───────────────────────────
+  GoRoute(
+      path: '/insights/cross-domain',
+      builder: (_, __) => const CrossDomainInsightsScreen()),
+];

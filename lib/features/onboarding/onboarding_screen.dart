@@ -89,7 +89,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       child: SingleChildScrollView(
         child: Column(
           children: [
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
             // Gender Segmented Control
             CupertinoSlidingSegmentedControl<String>(
               groupValue: identity.biometrics.gender,
@@ -100,13 +100,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               onValueChanged: (v) =>
                   ref.read(identityProvider.notifier).setBiometrics(gender: v),
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 28),
 
             // Height Ruler
             Text('HEIGHT',
                 style:
                     TextStyle(color: Colors.grey.shade500, letterSpacing: 1.2)),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             RulerPicker(
               value: identity.biometrics.height,
               min: 100,
@@ -116,13 +116,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ref.read(identityProvider.notifier).setBiometrics(height: v),
             ),
 
-            const SizedBox(height: 40),
+            const SizedBox(height: 28),
 
             // Weight Ruler
             Text('WEIGHT',
                 style:
                     TextStyle(color: Colors.grey.shade500, letterSpacing: 1.2)),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             RulerPicker(
               value: identity.biometrics.weight,
               min: 30,
@@ -132,7 +132,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ref.read(identityProvider.notifier).setBiometrics(weight: v),
             ),
 
-            const SizedBox(height: 40),
+            const SizedBox(height: 28),
             // Age Slider (Simple)
             Text('AGE: ${identity.biometrics.age}',
                 style: TextStyle(
@@ -443,7 +443,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           const SizedBox(height: 8),
           Text(subtitle,
               style: const TextStyle(color: Colors.grey, fontSize: 16)),
-          const SizedBox(height: 32),
+          const SizedBox(height: 20),
           Expanded(child: child),
         ],
       ),

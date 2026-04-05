@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/entitlement/feature_gate.dart';
 import 'package:lifeos/core/entitlement/feature.dart';
 Future<void> showPaywallSheet(
@@ -72,14 +73,17 @@ class _PremiumGateState extends ConsumerState<PremiumGate> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    
+
+    // In development mode, skip paywall entirely
+    if (PremiumService.kDevMode) return;
+
     final gate = ref.watch(featureGateProvider);
     // For general domain gates like Finance or Education, we check a macro feature.
     // If it's a specific widget constraint, we check widget.requiredFeature.
-    final hasAccess = widget.requiredFeature != null 
+    final hasAccess = widget.requiredFeature != null
         ? gate.isFeatureEnabled(widget.requiredFeature!)
         : gate.isFeatureEnabled(Feature.advancedFinanceDashboard); // using this as the proxy for the entire domain for now
-        
+
     if (hasAccess || _shown) return;
     _shown = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -90,8 +94,11 @@ class _PremiumGateState extends ConsumerState<PremiumGate> {
 
   @override
   Widget build(BuildContext context) {
+    // In development mode, always show content
+    if (PremiumService.kDevMode) return widget.child;
+
     final gate = ref.watch(featureGateProvider);
-    final hasAccess = widget.requiredFeature != null 
+    final hasAccess = widget.requiredFeature != null
         ? gate.isFeatureEnabled(widget.requiredFeature!)
         : gate.isFeatureEnabled(Feature.advancedFinanceDashboard);
 

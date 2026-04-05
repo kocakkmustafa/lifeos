@@ -1,23 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/features/ai_companion/domain/providers/chat_provider.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 
 /// AI Companion chat screen -- a WhatsApp/Telegram-style minimal chat UI
 /// where the user can interact with their personal life assistant.
-class AiCompanionScreen extends StatefulWidget {
+class AiCompanionScreen extends ConsumerStatefulWidget {
   const AiCompanionScreen({super.key});
 
   @override
-  State<AiCompanionScreen> createState() => _AiCompanionScreenState();
+  ConsumerState<AiCompanionScreen> createState() => _AiCompanionScreenState();
 }
 
-class _AiCompanionScreenState extends State<AiCompanionScreen> {
+class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
   final _controller = TextEditingController();
   final _scrollController = ScrollController();
-  final List<_ChatMessage> _messages = [];
-
-  static const _welcomeMessage =
-      'Merhaba! Ben senin kisisel yasam asistaninim. '
-      'Saglik, finans, egitim veya yasam hedeflerin hakkinda konusabiliriz.';
 
   static const _quickActions = [
     'Gunluk ozet',
@@ -25,13 +22,6 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
     'Butce durumu',
     'Hedef takibi',
   ];
-
-  @override
-  void initState() {
-    super.initState();
-    // Seed with welcome message from the AI.
-    _messages.add(_ChatMessage(text: _welcomeMessage, isUser: false));
-  }
 
   @override
   void dispose() {
@@ -44,24 +34,8 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
     final text = (override ?? _controller.text).trim();
     if (text.isEmpty) return;
 
-    setState(() {
-      _messages.add(_ChatMessage(text: text, isUser: true));
-      _controller.clear();
-    });
-
-    // Simulate AI response after a short delay.
-    Future.delayed(const Duration(milliseconds: 800), () {
-      if (!mounted) return;
-      setState(() {
-        _messages.add(_ChatMessage(
-          text: 'Bu ozellik yakinda aktif olacak. '
-              'Su an sadece UI onizlemesi gosteriliyor.',
-          isUser: false,
-        ));
-      });
-      _scrollToBottom();
-    });
-
+    _controller.clear();
+    ref.read(chatProvider.notifier).sendMessage(text);
     _scrollToBottom();
   }
 
@@ -77,10 +51,17 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
     });
   }
 
-  // ── Build ──────────────────────────────────────────────────────
-
   @override
   Widget build(BuildContext context) {
+    final chatState = ref.watch(chatProvider);
+    final messages = chatState.messages;
+    final isLoading = chatState.isLoading;
+
+    // Auto-scroll when new messages arrive
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollToBottom();
+    });
+
     return Container(
       decoration: GlassTheme.backgroundGradient,
       child: Scaffold(
@@ -119,27 +100,37 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
               child: ListView.builder(
                 controller: _scrollController,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                itemCount: _messages.length + (_messages.length == 1 ? 1 : 0),
+                itemCount: messages.length + (messages.length == 1 ? 1 : 0),
                 itemBuilder: (context, index) {
                   // Show quick-action chips right after the welcome message.
-                  if (_messages.length == 1 && index == 1) {
+                  if (messages.length == 1 && index == 1) {
                     return _buildQuickActions();
                   }
-                  return _buildBubble(_messages[index]);
+                  return _buildBubble(messages[index]);
                 },
               ),
             ),
 
+            // Show typing indicator while loading
+            if (isLoading)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: _buildTypingIndicator(),
+                ),
+              ),
+
             // ── Input bar ──
-            _buildInputBar(),
+            _buildInputBar(isLoading),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBubble(_ChatMessage msg) {
-    final isUser = msg.isUser;
+  Widget _buildBubble(dynamic msg) {
+    final isUser = msg.role.name == 'user';
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -160,12 +151,36 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
           ),
         ),
         child: Text(
-          msg.text,
+          msg.content,
           style: GlassTheme.bodyMedium.copyWith(
             color: GlassTheme.textPrimary,
             height: 1.45,
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildTypingIndicator() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: GlassTheme.primary.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: GlassTheme.primary.withValues(alpha: 0.25),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _AnimatedDot(delay: 0),
+          const SizedBox(width: 4),
+          _AnimatedDot(delay: 1),
+          const SizedBox(width: 4),
+          _AnimatedDot(delay: 2),
+        ],
       ),
     );
   }
@@ -189,7 +204,7 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
     );
   }
 
-  Widget _buildInputBar() {
+  Widget _buildInputBar(bool isLoading) {
     return Container(
       padding: EdgeInsets.only(
         left: 12,
@@ -222,6 +237,7 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
               ),
               child: TextField(
                 controller: _controller,
+                enabled: !isLoading,
                 style: GlassTheme.bodyMedium.copyWith(color: GlassTheme.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Mesajinizi yazin...',
@@ -230,7 +246,7 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 ),
                 textInputAction: TextInputAction.send,
-                onSubmitted: (_) => _send(),
+                onSubmitted: isLoading ? null : (_) => _send(),
               ),
             ),
           ),
@@ -242,8 +258,17 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
               gradient: const LinearGradient(colors: GlassTheme.primaryGradient),
             ),
             child: IconButton(
-              icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
-              onPressed: _send,
+              icon: isLoading
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation(Colors.white),
+                      ),
+                    )
+                  : const Icon(Icons.send_rounded, color: Colors.white, size: 20),
+              onPressed: isLoading ? null : _send,
             ),
           ),
         ],
@@ -252,8 +277,50 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
   }
 }
 
-class _ChatMessage {
-  final String text;
-  final bool isUser;
-  _ChatMessage({required this.text, required this.isUser});
+class _AnimatedDot extends StatefulWidget {
+  final int delay;
+  const _AnimatedDot({required this.delay});
+
+  @override
+  State<_AnimatedDot> createState() => _AnimatedDotState();
+}
+
+class _AnimatedDotState extends State<_AnimatedDot>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    )..repeat(reverse: true);
+    Future.delayed(Duration(milliseconds: 150 * widget.delay), () {
+      if (mounted) {
+        _controller.forward(from: 0.3);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScaleTransition(
+      scale: Tween(begin: 0.6, end: 1.0).animate(_controller),
+      child: Container(
+        width: 6,
+        height: 6,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: GlassTheme.primary.withValues(alpha: 0.6),
+        ),
+      ),
+    );
+  }
 }

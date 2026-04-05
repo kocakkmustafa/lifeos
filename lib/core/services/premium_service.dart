@@ -6,8 +6,12 @@ import 'package:lifeos/core/storage/hive_service.dart';
 class PremiumService {
   const PremiumService();
 
+  /// In development mode, all features are unlocked
+  static const bool kDevMode = true; // Set to false for production
+
   /// Check if user has premium access.
   bool get isPremium {
+    if (kDevMode) return true;
     final meta = HiveService.readAppMeta() ?? {};
     return meta['isPremium'] as bool? ?? false;
   }

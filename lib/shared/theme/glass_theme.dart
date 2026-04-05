@@ -36,11 +36,15 @@ class GlassTheme {
   static const Color educationColor = Color(0xFF4DABF7); // Blue
   static const Color lifeColor = Color(0xFFDA77F2); // Purple
 
-  // Semantic colors
+  // ── Semantic Colors ──
   static const Color success = Color(0xFF51CF66); // Green
+  static const Color successOnColor = Color(0xFF0D1117); // On success
   static const Color warning = Color(0xFFFFD43B); // Amber
+  static const Color warningOnColor = Color(0xFF0D1117); // On warning
   static const Color error = Color(0xFFFF6B6B); // Coral (same as secondary)
+  static const Color errorOnColor = Color(0xFFF0F6FC); // On error
   static const Color info = Color(0xFF4DABF7); // Blue
+  static const Color infoOnColor = Color(0xFF0D1117); // On info
 
   // Text colors
   static const Color textPrimary = Color(0xFFF0F6FC);
@@ -51,6 +55,26 @@ class GlassTheme {
   static const Color cardGlass = Color(0x14F0F6FC); // 8% white — slightly more visible
   static const Color cardBorder = Color(0x1FF0F6FC); // 12% white — soft border
   static const Color cardBorderHover = Color(0x33F0F6FC); // 20% white
+
+  // ── Spacing Constants ──
+  static const double spacingXs = 4;
+  static const double spacingSm = 8;
+  static const double spacingMd = 16;
+  static const double spacingLg = 24;
+  static const double spacingXl = 32;
+
+  // ── Border Radius Constants ──
+  static const double radiusSm = 8;
+  static const double radiusMd = 12;
+  static const double radiusLg = 20;
+  static const double radiusXl = 28;
+
+  // ── Accessibility: Minimum Contrast Ratios ──
+  static const Map<String, double> contrastRatios = {
+    'AAA': 7.0, // Enhanced contrast (AAA level)
+    'AA': 4.5, // Standard contrast (AA level)
+    'AALarge': 3.0, // Large text (AA level)
+  };
 
   // Gradients
   static const List<Color> primaryGradient = [
@@ -141,6 +165,7 @@ class GlassTheme {
       onPrimary: bgPrimary,
       onSecondary: Colors.white,
       error: error,
+      onError: errorOnColor,
     ),
     scaffoldBackgroundColor: Colors.transparent,
     fontFamily: 'Inter',
@@ -176,6 +201,8 @@ class GlassTheme {
       primary: primary,
       secondary: secondary,
       surface: lightCard,
+      error: error,
+      onError: errorOnColor,
     ),
     scaffoldBackgroundColor: lightBg,
     fontFamily: 'Inter',

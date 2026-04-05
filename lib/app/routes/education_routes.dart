@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifeos/features/education/education_screen.dart';
+import 'package:lifeos/features/paywall/paywall_sheet.dart';
+import 'package:lifeos/features/domains/domain_module_screen.dart';
+import 'package:lifeos/features/education/presentation/screens/task_detail_screen.dart';
+
+final List<RouteBase> educationRoutes = [
+  GoRoute(
+    path: '/education',
+    builder: (_, __) =>
+        const PremiumGate(domain: 'Education', child: EducationScreen()),
+  ),
+  GoRoute(
+      path: '/education-dashboard', redirect: (_, __) => '/education'),
+  GoRoute(
+    path: '/education/courses',
+    builder: (_, __) => const PremiumGate(
+        domain: 'Education', child: DomainModuleScreen(title: 'Courses')),
+  ),
+  GoRoute(
+    path: '/education/books',
+    builder: (_, __) => const PremiumGate(
+        domain: 'Education', child: DomainModuleScreen(title: 'Books')),
+  ),
+  GoRoute(
+    path: '/education/habits',
+    builder: (_, __) => const PremiumGate(
+        domain: 'Education', child: DomainModuleScreen(title: 'Habits')),
+  ),
+  GoRoute(
+    path: '/education/goals',
+    builder: (_, __) => const PremiumGate(
+        domain: 'Education', child: DomainModuleScreen(title: 'Goals')),
+  ),
+
+  // ── Today > Education front screens ────────────────────
+  GoRoute(
+    path: '/today/education/task/:id',
+    builder: (context, state) {
+      final id = state.pathParameters['id'];
+      if (id == null || id.isEmpty) {
+        return const Scaffold(
+            body: Center(child: Text('Missing task id')));
+      }
+      return TaskDetailScreen(taskId: id);
+    },
+  ),
+];
