@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
-import 'package:lifeos/features/health/integrations/health_platform_service_impl.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 // ─── HealthSyncState ────────────────────────────────────────────────────────
@@ -42,7 +41,7 @@ class HealthSyncState {
 
 /// Notifier managing health platform sync state and operations.
 class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
-  final HealthPlatformServiceImpl _healthService;
+  final HealthPlatformService _healthService;
 
   HealthSyncNotifier(this._healthService)
       : super(HealthSyncState(connected: false, syncInProgress: false)) {
@@ -164,9 +163,12 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
 // ─── Providers ───────────────────────────────────────────────────────────────
 
 /// Singleton instance of the health platform service.
+/// Override this in the composition root to inject the actual implementation.
 final healthPlatformServiceProvider =
-    Provider<HealthPlatformServiceImpl>((ref) {
-  return HealthPlatformServiceImpl();
+    Provider<HealthPlatformService>((ref) {
+  throw UnimplementedError(
+    'healthPlatformServiceProvider must be overridden with HealthPlatformServiceImpl',
+  );
 });
 
 /// State notifier for health sync operations.

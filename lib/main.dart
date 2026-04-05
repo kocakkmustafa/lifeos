@@ -11,6 +11,8 @@ import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
 import 'package:lifeos/core/error/error_handler.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
+import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
+import 'package:lifeos/features/health/integrations/health_platform_service_impl.dart';
 
 final kAppLaunchTime = DateTime.now();
 
@@ -71,7 +73,11 @@ Future<void> main() async {
     }));
 
     // ── Build provider tree and run app ──
-    final container = ProviderContainer();
+    final container = ProviderContainer(
+      overrides: [
+        healthPlatformServiceProvider.overrideWithValue(HealthPlatformServiceImpl()),
+      ],
+    );
     StartupTracker.mark('T2: Composition root ready');
     
     logger = container.read(appHealthLoggerProvider);

@@ -2,18 +2,16 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
-import 'package:lifeos/features/health/integrations/health_platform_service_impl.dart';
 
 /// Health Connect (Android) / HealthKit (iOS) integration service.
 /// Provides automatic import of steps, heart rate, sleep, and activity data.
 class HealthConnectService {
-  late final HealthPlatformServiceImpl _healthService;
+  late final HealthPlatformService _healthService;
   bool _isAvailable = false;
   bool _hasPermissions = false;
 
-  HealthConnectService() {
-    _healthService = HealthPlatformServiceImpl();
-  }
+  HealthConnectService(HealthPlatformService healthService)
+      : _healthService = healthService;
 
   bool get isAvailable => _isAvailable;
   bool get hasPermissions => _hasPermissions;
