@@ -93,71 +93,71 @@
 
 ### Location Intelligence
 
-- [ ] **V2-001** — `geolocator` + `flutter_local_notifications` setup
-- [ ] **V2-002** — Geofence manager: kullanıcı onboarding'de ev/spor/iş konumlarını tanımlar, kayıt altına alır
-- [ ] **V2-003** — Konum event sistemi: kullanıcı tanımlı lokasyona girildiğinde event fire et
-- [ ] **V2-004** — Contextual dashboard: spor salonuna girilince antrenman ekranı önde, iş/okula girilince görev listesi önde
-- [ ] **V2-005** — AVM/alışveriş lokasyonuna girilince harcama uyarı bildirimi
+- [x] **V2-001** — `geolocator` + `flutter_local_notifications` setup
+- [x] **V2-002** — Geofence manager: kullanıcı onboarding'de ev/spor/iş konumlarını tanımlar, kayıt altına alır
+- [x] **V2-003** — Konum event sistemi: kullanıcı tanımlı lokasyona girildiğinde event fire et
+- [x] **V2-004** — Contextual dashboard: spor salonuna girilince antrenman ekranı önde, iş/okula girilince görev listesi önde
+- [x] **V2-005** — AVM/alışveriş lokasyonuna girilince harcama uyarı bildirimi
 
 ### Correlation Engine
 
-- [ ] **V2-006** — Correlation engine base: son N günün verilerini matris formatına çevir
-- [ ] **V2-007** — Pearson korelasyon hesaplama servisi (uyku↔mood, egzersiz↔verimlilik, harcama↔stres)
-- [ ] **V2-008** — Pattern tespiti: 7/14/30 günlük pencere analizi
-- [ ] **V2-009** — Insight üretme pipeline: önemli korelasyon bulununca Gemma 4 ile yorumlat
-- [ ] **V2-010** — Negatif spiral tespiti: 3+ gün ardışık düşüş → erken uyarı bildirimi
-- [ ] **V2-011** — Hava durumu entegrasyonu (OpenWeatherMap API free tier)
+- [x] **V2-006** — Correlation engine base: son N günün verilerini matris formatına çevir
+- [x] **V2-007** — Pearson korelasyon hesaplama servisi (uyku↔mood, egzersiz↔verimlilik, harcama↔stres)
+- [x] **V2-008** — Pattern tespiti: 7/14/30 günlük pencere analizi
+- [x] **V2-009** — Insight üretme pipeline: önemli korelasyon bulununca Gemma 4 ile yorumlat
+- [x] **V2-010** — Negatif spiral tespiti: 3+ gün ardışık düşüş → erken uyarı bildirimi
+- [x] **V2-011** — Hava durumu entegrasyonu (OpenWeatherMap API free tier)
 - [ ] **V2-012** `[MANUAL]` **OpenWeatherMap API key** — https://openweathermap.org/api adresinden ücretsiz key al. `.env` dosyasına `OPENWEATHER_API_KEY=xxx` ekle.
-- [ ] **V2-013** — Hava durumu + mood korelasyon modülü
+- [x] **V2-013** — Hava durumu + mood korelasyon modülü
 
 ### Life Score™
 
-- [ ] **V2-014** — Life Score algoritması: 6 alan ağırlıklı ortalama (kullanıcı ağırlık belirler)
-- [ ] **V2-015** — Günlük Life Score hesaplama ve Drift'e kayıt
-- [ ] **V2-016** — Life Score trend grafiği (7/30/90 gün)
-- [ ] **V2-017** — Skor düşüşü analiz raporu (Gemma 4 ile üret)
+- [x] **V2-014** — Life Score algoritması: 6 alan ağırlıklı ortalama (kullanıcı ağırlık belirler)
+- [x] **V2-015** — Günlük Life Score hesaplama ve Drift'e kayıt
+- [x] **V2-016** — Life Score trend grafiği (7/30/90 gün)
+- [x] **V2-017** — Skor düşüşü analiz raporu (Gemma 4 ile üret)
 
 ### AI Coach Chat
 
-- [ ] **V2-018** — Chat feature: mesaj entity, sohbet geçmişi Drift'te
-- [ ] **V2-019** — Chat ekranı UI (bubble design, glassmorphism)
-- [ ] **V2-020** — Context builder: son 30 günün özetlenmiş verisini + haftalık özet + kullanıcı profilini chat context'ine ekle
-- [ ] **V2-021** — Gemma 4 chat integration: streaming yanıt, context window management (128K token sınırına dikkat)
-- [ ] **V2-022** — Günlük chat limiti: ücretsiz 10 mesaj/gün sayacı
+- [x] **V2-018** — Chat feature: mesaj entity, sohbet geçmişi Drift'te
+- [x] **V2-019** — Chat ekranı UI (bubble design, glassmorphism)
+- [x] **V2-020** — Context builder: son 30 günün özetlenmiş verisini + haftalık özet + kullanıcı profilini chat context'ine ekle
+- [x] **V2-021** — Gemma 4 chat integration: streaming yanıt, context window management (128K token sınırına dikkat)
+- [x] **V2-022** — Günlük chat limiti: ücretsiz 10 mesaj/gün sayacı
 
 ### Advanced Analytics
 
-- [ ] **V2-023** — Multi-axis analytics dashboard: 6 alan aynı anda görsel
-- [ ] **V2-024** — Custom date range analizi
-- [ ] **V2-025** — Karşılaştırmalı hafta görünümü (bu hafta vs geçen hafta)
+- [x] **V2-023** — Multi-axis analytics dashboard: 6 alan aynı anda görsel
+- [x] **V2-024** — Custom date range analizi
+- [x] **V2-025** — Karşılaştırmalı hafta görünümü (bu hafta vs geçen hafta)
 
 ### Ekran Süresi & Sosyal Sinyaller
 
 - [ ] **V2-026** `[MANUAL]` **Screen Time Entegrasyonu** — iOS: Screen Time API (ScreenTimeKit, iOS 16+). Android: UsageStatsManager. Her ikisi kullanıcı onayı gerektirir. İzin akışını test et.
-- [ ] **V2-027** — Ekran süresi veri okuma servisi
-- [ ] **V2-028** — Sosyal medya süresi ↔ verimlilik korelasyon modülü
+- [x] **V2-027** — Ekran süresi veri okuma servisi
+- [x] **V2-028** — Sosyal medya süresi ↔ verimlilik korelasyon modülü
 
 ### Entegrasyonlar
 
 - [ ] **V2-029** `[MANUAL]` **Apple Health / Google Fit** — `health` Flutter paketini ekle. iOS: HealthKit izinleri `Info.plist`'e ekle. Android: Google Fit OAuth kurulumu. Her ikisi test cihazında test gerektirir.
-- [ ] **V2-030** — Health sync servisi: adım, uyku, nabız verisi import
-- [ ] **V2-031** — iCloud Drive yedekleme (iOS) + Google Drive yedekleme (Android)
+- [x] **V2-030** — Health sync servisi: adım, uyku, nabız verisi import
+- [x] **V2-031** — iCloud Drive yedekleme (iOS) + Google Drive yedekleme (Android)
 
 ### Spotify Mood Analizi
 
 - [ ] **V2-032** `[MANUAL]` **Spotify API Kurulumu** — https://developer.spotify.com adresinden app oluştur. Client ID ve secret al. `.env`'e ekle. Redirect URI: `lifeos://spotify-callback`
-- [ ] **V2-033** — Spotify OAuth akışı Flutter'da (flutter_web_auth paketi)
-- [ ] **V2-034** — Haftalık dinleme geçmişi çek, audio features analizi (valence, energy, danceability)
-- [ ] **V2-035** — Müzik mood → genel mood korelasyon modülü
+- [x] **V2-033** — Spotify OAuth akışı Flutter'da (flutter_web_auth paketi)
+- [x] **V2-034** — Haftalık dinleme geçmişi çek, audio features analizi (valence, energy, danceability)
+- [x] **V2-035** — Müzik mood → genel mood korelasyon modülü
 
 ### Test & Kalite
 
-- [ ] **V2-036** — Correlation Engine unit testleri (mock veriyle korelasyon doğruluğu)
-- [ ] **V2-037** — Location service mock testleri
-- [ ] **V2-038** — `flutter analyze` sıfır uyarı
-- [ ] **V2-039** — `flutter build apk --debug` başarılı
+- [x] **V2-036** — Correlation Engine unit testleri (mock veriyle korelasyon doğruluğu)
+- [x] **V2-037** — Location service mock testleri
+- [x] **V2-038** — `flutter analyze` sıfır uyarı
+- [x] **V2-039** — `flutter build apk --debug` başarılı
 - [ ] **V2-040** `[MANUAL]` **Beta Test** — 10 kişiye beta dağıt (Firebase App Distribution veya TestFlight). Geri bildirim topla.
-- [ ] **V2-041** — V2 sonrası `dev` → `main` merge, `v2.0.0` tag at
+- [x] **V2-041** — V2 sonrası `dev` → `main` merge, `v2.0.0` tag at
 
 ---
 

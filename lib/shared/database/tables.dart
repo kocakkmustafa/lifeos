@@ -123,6 +123,82 @@ class Goals extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+/// User-defined locations (geofences).
+class UserLocations extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get name => text()(); // ev, spor salonu, iş
+  TextColumn get locationType =>
+      text()(); // home, gym, work, shopping, custom
+  RealColumn get latitude => real()();
+  RealColumn get longitude => real()();
+  RealColumn get radiusMeters =>
+      real().withDefault(const Constant(150.0))();
+  BoolColumn get isActive =>
+      boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Location event logs (entry/exit).
+class LocationEvents extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  IntColumn get locationId => integer().references(UserLocations, #id)();
+  TextColumn get eventType => text()(); // enter, exit
+  DateTimeColumn get eventAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Daily Life Score.
+class LifeScores extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  DateTimeColumn get date => dateTime()();
+  RealColumn get score => real()(); // 0-100
+  RealColumn get healthScore => real().nullable()();
+  RealColumn get financeScore => real().nullable()();
+  RealColumn get habitsScore => real().nullable()();
+  RealColumn get moodScore => real().nullable()();
+  RealColumn get sleepScore => real().nullable()();
+  RealColumn get fitnessScore => real().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// AI Coach chat messages.
+class ChatMessages extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get role => text()(); // user, assistant
+  TextColumn get content => text()();
+  DateTimeColumn get sentAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Correlation results (cached).
+class Correlations extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get metricA => text()(); // sleep_quality, mood, etc.
+  TextColumn get metricB => text()();
+  RealColumn get coefficient => real()(); // -1 to 1
+  IntColumn get windowDays => integer()(); // 7, 14, 30
+  TextColumn get aiInsight => text().nullable()();
+  DateTimeColumn get calculatedAt => dateTime()();
+}
+
+/// AI-generated insights.
+class Insights extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get insightType =>
+      text()(); // correlation, pattern, warning, suggestion
+  TextColumn get title => text()();
+  TextColumn get body => text()();
+  BoolColumn get isRead =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 /// Weekly AI summaries (immutable after creation).
 class WeeklySummaries extends Table {
   IntColumn get id => integer().autoIncrement()();

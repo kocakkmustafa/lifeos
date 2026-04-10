@@ -21,6 +21,12 @@ part 'app_database.g.dart';
   HabitLogs,
   Goals,
   WeeklySummaries,
+  UserLocations,
+  LocationEvents,
+  LifeScores,
+  ChatMessages,
+  Correlations,
+  Insights,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -28,12 +34,22 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (Migrator m) async {
           await m.createAll();
+        },
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            await m.createTable(userLocations);
+            await m.createTable(locationEvents);
+            await m.createTable(lifeScores);
+            await m.createTable(chatMessages);
+            await m.createTable(correlations);
+            await m.createTable(insights);
+          }
         },
       );
 }

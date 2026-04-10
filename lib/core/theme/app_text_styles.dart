@@ -58,11 +58,23 @@ abstract final class AppTextStyles {
     color: AppColors.textTertiary,
   );
 
+  // Title Small
+  static final titleSmall = GoogleFonts.syne(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
   // Label
   static final label = GoogleFonts.dmMono(
     fontSize: 11,
     fontWeight: FontWeight.w500,
     color: AppColors.textTertiary,
     letterSpacing: 1.2,
+  );
+  static final labelSmall = GoogleFonts.dmMono(
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textTertiary,
   );
 }

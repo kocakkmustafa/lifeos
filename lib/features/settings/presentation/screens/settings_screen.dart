@@ -7,6 +7,11 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../today/presentation/providers/today_providers.dart';
 import '../../../analytics/presentation/screens/weekly_review_screen.dart';
+import '../../../analytics/presentation/screens/analytics_dashboard_screen.dart';
+import '../../../ai_coach/presentation/screens/chat_screen.dart';
+import '../../../life_score/presentation/screens/life_score_screen.dart';
+import '../../../correlation/presentation/screens/insights_screen.dart';
+import '../../../location/presentation/screens/location_setup_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -87,6 +92,91 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.md),
 
+            // AI Coach
+            GlassCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading:
+                    const Icon(Icons.smart_toy, color: AppColors.primary),
+                title:
+                    Text('AI Koç', style: AppTextStyles.bodyLarge),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const ChatScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Life Score
+            GlassCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading:
+                    const Icon(Icons.speed, color: AppColors.secondary),
+                title:
+                    Text('Life Score™', style: AppTextStyles.bodyLarge),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const LifeScoreScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Analytics Dashboard
+            GlassCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading:
+                    const Icon(Icons.analytics, color: AppColors.tertiary),
+                title:
+                    Text('Analytics', style: AppTextStyles.bodyLarge),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const AnalyticsDashboardScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Insights
+            GlassCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading:
+                    const Icon(Icons.insights, color: AppColors.info),
+                title:
+                    Text('Insights', style: AppTextStyles.bodyLarge),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const InsightsScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Locations
+            GlassCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.location_on,
+                    color: AppColors.primary),
+                title:
+                    Text('Konumlar', style: AppTextStyles.bodyLarge),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const LocationSetupScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
             // Export
             GlassCard(
               child: ListTile(
@@ -102,7 +192,7 @@ class SettingsScreen extends ConsumerWidget {
 
             Center(
               child: Text(
-                'LifeOS v1.0.0',
+                'LifeOS v2.0.0',
                 style: AppTextStyles.bodySmall,
               ),
             ),
