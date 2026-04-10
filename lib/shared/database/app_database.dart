@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -93,6 +93,19 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(courses);
             await m.createTable(flashcards);
             await m.createTable(flashcardReviews);
+          }
+          if (from < 6) {
+            // Performance indices for frequently queried fields.
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_today_entries_user_date ON today_entries (user_id, date)');
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_sleep_logs_user_date ON sleep_logs (user_id, sleep_start)');
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_workout_logs_user_date ON workout_logs (user_id, performed_at)');
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_nutrition_logs_user_date ON nutrition_logs (user_id, consumed_at)');
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_finance_entries_user_date ON finance_entries (user_id, occurred_at)');
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_habit_logs_habit_date ON habit_logs (habit_id, performed_at)');
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_life_scores_user_date ON life_scores (user_id, date)');
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_routines_dashboard ON routines (dashboard_id)');
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_chat_messages_user_sent ON chat_messages (user_id, sent_at)');
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_today_checklist_routine_date ON today_checklist (routine_id, date)');
           }
         },
       );

@@ -12,6 +12,7 @@ class Users extends Table {
 }
 
 /// Today check-in entries.
+@TableIndex(name: 'idx_today_entries_user_date', columns: {#userId, #date})
 class TodayEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get userId => integer().references(Users, #id)();
@@ -29,6 +30,7 @@ class TodayEntries extends Table {
 }
 
 /// Sleep logs.
+@TableIndex(name: 'idx_sleep_logs_user_date', columns: {#userId, #sleepStart})
 class SleepLogs extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get userId => integer().references(Users, #id)();
@@ -40,6 +42,7 @@ class SleepLogs extends Table {
 }
 
 /// Workout logs.
+@TableIndex(name: 'idx_workout_logs_user_date', columns: {#userId, #performedAt})
 class WorkoutLogs extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get userId => integer().references(Users, #id)();
@@ -52,6 +55,7 @@ class WorkoutLogs extends Table {
 }
 
 /// Nutrition logs.
+@TableIndex(name: 'idx_nutrition_logs_user_date', columns: {#userId, #consumedAt})
 class NutritionLogs extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get userId => integer().references(Users, #id)();
@@ -66,6 +70,7 @@ class NutritionLogs extends Table {
 }
 
 /// Finance entries.
+@TableIndex(name: 'idx_finance_entries_user_date', columns: {#userId, #occurredAt})
 class FinanceEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get userId => integer().references(Users, #id)();
@@ -103,6 +108,7 @@ class Habits extends Table {
 }
 
 /// Habit completion logs.
+@TableIndex(name: 'idx_habit_logs_habit_date', columns: {#habitId, #performedAt})
 class HabitLogs extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get habitId => integer().references(Habits, #id)();
@@ -150,6 +156,7 @@ class LocationEvents extends Table {
 }
 
 /// Daily Life Score.
+@TableIndex(name: 'idx_life_scores_user_date', columns: {#userId, #date})
 class LifeScores extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get userId => integer().references(Users, #id)();
@@ -165,6 +172,7 @@ class LifeScores extends Table {
 }
 
 /// AI Coach chat messages.
+@TableIndex(name: 'idx_chat_messages_user_sent', columns: {#userId, #sentAt})
 class ChatMessages extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get userId => integer().references(Users, #id)();
@@ -273,6 +281,7 @@ class DashboardWidgets extends Table {
 }
 
 /// Daily routines.
+@TableIndex(name: 'idx_routines_dashboard', columns: {#dashboardId})
 class Routines extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get userId => integer().references(Users, #id)();
@@ -293,6 +302,7 @@ class Routines extends Table {
 }
 
 /// Today's checklist items (generated daily from routines).
+@TableIndex(name: 'idx_today_checklist_routine_date', columns: {#routineId, #date})
 class TodayChecklist extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get routineId => integer().references(Routines, #id)();
