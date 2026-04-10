@@ -19,14 +19,14 @@
 
 ### Altyapı & Kurulum
 
-- [ ] **V1-001** — Flutter projesi oluştur (flutter create lifeos), package name: `com.lifeos.app`
-- [ ] **V1-002** — `pubspec.yaml`'a tüm V1 dependency'lerini ekle: `drift`, `riverpod`, `flutter_riverpod`, `hooks_riverpod`, `freezed`, `json_serializable`, `flutter_gemma`, `geolocator`, `go_router`, `google_fonts`
-- [ ] **V1-003** — Clean Architecture klasör yapısını oluştur (CLAUDE.md'deki şemaya göre)
-- [ ] **V1-004** — `lib/core/theme/` — dark glassmorphism tema sistemi kur (renk paletleri, text styles, border radius constants)
-- [ ] **V1-005** — `lib/core/di/` — Riverpod provider scope kurulumu
-- [ ] **V1-006** — `lib/shared/database/` — Drift AppDatabase şemasını oluştur (users, today_entries, sleep_logs, workout_logs, nutrition_logs, finance_entries, habits, habit_logs, weekly_summaries tabloları)
-- [ ] **V1-007** — Drift migration sistemi kur (schemaVersion: 1)
-- [ ] **V1-008** — `lib/shared/ai/gemma_service.dart` — Gemma 4 E4B wrapper servisi (init, generate, dispose, error handling)
+- [x] **V1-001** — Flutter projesi oluştur (flutter create lifeos), package name: `com.lifeos.app`
+- [x] **V1-002** — `pubspec.yaml`'a tüm V1 dependency'lerini ekle: `drift`, `riverpod`, `flutter_riverpod`, `hooks_riverpod`, `freezed`, `json_serializable`, `flutter_gemma`, `geolocator`, `go_router`, `google_fonts`
+- [x] **V1-003** — Clean Architecture klasör yapısını oluştur (CLAUDE.md'deki şemaya göre)
+- [x] **V1-004** — `lib/core/theme/` — dark glassmorphism tema sistemi kur (renk paletleri, text styles, border radius constants)
+- [x] **V1-005** — `lib/core/di/` — Riverpod provider scope kurulumu
+- [x] **V1-006** — `lib/shared/database/` — Drift AppDatabase şemasını oluştur (users, today_entries, sleep_logs, workout_logs, nutrition_logs, finance_entries, habits, habit_logs, weekly_summaries tabloları)
+- [x] **V1-007** — Drift migration sistemi kur (schemaVersion: 1)
+- [x] **V1-008** — `lib/shared/ai/gemma_service.dart` — Gemma 4 E4B wrapper servisi (init, generate, dispose, error handling)
 
 ### Onboarding
 

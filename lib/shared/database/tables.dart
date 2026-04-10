@@ -1,0 +1,138 @@
+import 'package:drift/drift.dart';
+
+/// Users table.
+class Users extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 100)();
+  IntColumn get age => integer().nullable()();
+  TextColumn get focusAreas => text().withDefault(const Constant(''))();
+  BoolColumn get onboardingComplete =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Today check-in entries.
+class TodayEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  DateTimeColumn get date => dateTime()();
+  IntColumn get mood => integer().nullable()();
+  IntColumn get energy => integer().nullable()();
+  TextColumn get intention => text().nullable()();
+  IntColumn get dayRating => integer().nullable()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get achievements => text().nullable()();
+  TextColumn get tomorrowIntention => text().nullable()();
+  TextColumn get aiResponse => text().nullable()();
+  IntColumn get streakDays => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Sleep logs.
+class SleepLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  DateTimeColumn get sleepStart => dateTime()();
+  DateTimeColumn get sleepEnd => dateTime()();
+  IntColumn get quality => integer()(); // 1-5
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Workout logs.
+class WorkoutLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get activityType => text()();
+  IntColumn get durationMinutes => integer()();
+  TextColumn get intensity => text()(); // low, medium, high
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get performedAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Nutrition logs.
+class NutritionLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get mealName => text()();
+  IntColumn get calories => integer().nullable()();
+  RealColumn get protein => real().nullable()();
+  RealColumn get carbs => real().nullable()();
+  RealColumn get fat => real().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get consumedAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Finance entries.
+class FinanceEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  RealColumn get amount => real()();
+  TextColumn get category => text()();
+  TextColumn get description => text().nullable()();
+  BoolColumn get isIncome =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get occurredAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Monthly budgets.
+class Budgets extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  RealColumn get monthlyBudget => real()();
+  IntColumn get year => integer()();
+  IntColumn get month => integer()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Habits.
+class Habits extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get name => text()();
+  TextColumn get icon => text().withDefault(const Constant('✓'))();
+  TextColumn get color => text().withDefault(const Constant('#4ade80'))();
+  TextColumn get frequency => text()(); // daily, weekly
+  IntColumn get goal => integer().withDefault(const Constant(1))();
+  BoolColumn get isActive =>
+      boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Habit completion logs.
+class HabitLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get habitId => integer().references(Habits, #id)();
+  DateTimeColumn get performedAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Goals.
+class Goals extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get title => text()();
+  TextColumn get area => text()(); // health, finance, career, etc.
+  DateTimeColumn get deadline => dateTime().nullable()();
+  TextColumn get subtasks => text().withDefault(const Constant('[]'))();
+  BoolColumn get isCompleted =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Weekly AI summaries (immutable after creation).
+class WeeklySummaries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  DateTimeColumn get weekStart => dateTime()();
+  DateTimeColumn get weekEnd => dateTime()();
+  TextColumn get summaryText => text()();
+  TextColumn get strengths => text().withDefault(const Constant('[]'))();
+  TextColumn get improvements =>
+      text().withDefault(const Constant('[]'))();
+  RealColumn get overallScore => real().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
