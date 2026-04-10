@@ -4,18 +4,19 @@
 |----------|-----------|--------|---|
 | V1       | 41        | 43     | 95% |
 | V2       | 36        | 41     | 88% |
-| V3       | 0         | 42     | 0% |
+| V3       | 39        | 42     | 93% |
 | V4       | 0         | 92     | 0% |
 | V5       | 0         | 168    | 0% |
-| **Toplam** | **77**   | **386** | **20%** |
+| **Toplam** | **116**  | **386** | **30%** |
 
 ## V1 Durum
-- 41/43 görev tamamlandı
-- 2 MANUAL görev ertelendi: V1-026 (SMS izni), V1-042 (fiziksel cihaz testi)
+- 41/43 tamamlandı, 2 MANUAL ertelendi
 
 ## V2 Durum
-- 36/41 görev tamamlandı
-- 5 MANUAL görev ertelendi: V2-012, V2-026, V2-029, V2-032, V2-040
+- 36/41 tamamlandı, 5 MANUAL ertelendi
+
+## V3 Durum
+- 39/42 tamamlandı, 3 MANUAL ertelendi: V3-033, V3-040, V3-041
 
 ## Sıradaki Görev
-V3-001 — AlterEgo entity
+V4-001 — Notification scheduler servisi

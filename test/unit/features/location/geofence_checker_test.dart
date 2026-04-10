@@ -10,7 +10,7 @@ void main() {
     checker = GeofenceChecker();
   });
 
-  UserLocation _makeLocation({
+  UserLocation makeLocation({
     required double lat,
     required double lng,
     double radius = 150,
@@ -31,7 +31,7 @@ void main() {
 
   group('GeofenceChecker', () {
     test('detects position inside fence', () {
-      final fence = _makeLocation(lat: 41.0082, lng: 28.9784, radius: 500);
+      final fence = makeLocation(lat: 41.0082, lng: 28.9784, radius: 500);
       final result = checker.checkFences(
         lat: 41.0082,
         lng: 28.9784,
@@ -41,7 +41,7 @@ void main() {
     });
 
     test('rejects position outside fence', () {
-      final fence = _makeLocation(lat: 41.0082, lng: 28.9784, radius: 100);
+      final fence = makeLocation(lat: 41.0082, lng: 28.9784, radius: 100);
       final result = checker.checkFences(
         lat: 42.0, // far away
         lng: 29.0,
@@ -60,9 +60,9 @@ void main() {
     });
 
     test('detects multiple fences', () {
-      final fence1 = _makeLocation(
+      final fence1 = makeLocation(
           lat: 41.0082, lng: 28.9784, radius: 500, name: 'A');
-      final fence2 = _makeLocation(
+      final fence2 = makeLocation(
           lat: 41.0082, lng: 28.9784, radius: 1000, name: 'B');
       final result = checker.checkFences(
         lat: 41.0085,

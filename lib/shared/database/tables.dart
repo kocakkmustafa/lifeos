@@ -199,6 +199,53 @@ class Insights extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+/// Alter Ego personas.
+class AlterEgos extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get name => text()();
+  TextColumn get traits => text()(); // JSON array of traits
+  TextColumn get tone => text()(); // inspiring, strict, kind, pragmatic
+  BoolColumn get isActive =>
+      boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Commitments (Shadow Tracking).
+class Commitments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get commitment => text()();
+  DateTimeColumn get committedAt => dateTime()();
+  DateTimeColumn get reviewAt => dateTime()();
+  TextColumn get status => text().withDefault(const Constant('active'))(); // active, reviewed
+  TextColumn get reviewNotes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Decisions archive.
+class Decisions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get title => text()();
+  TextColumn get area => text()(); // finance, career, health, relationship
+  TextColumn get context => text().nullable()();
+  DateTimeColumn get decidedAt => dateTime()();
+  TextColumn get outcomeNotes => text().nullable()();
+  TextColumn get aiAnalysis => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Life Journal monthly stories.
+class JournalEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  IntColumn get year => integer()();
+  IntColumn get month => integer()();
+  TextColumn get narrative => text()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 /// Weekly AI summaries (immutable after creation).
 class WeeklySummaries extends Table {
   IntColumn get id => integer().autoIncrement()();

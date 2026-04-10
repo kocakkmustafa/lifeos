@@ -12,6 +12,14 @@ import '../../../ai_coach/presentation/screens/chat_screen.dart';
 import '../../../life_score/presentation/screens/life_score_screen.dart';
 import '../../../correlation/presentation/screens/insights_screen.dart';
 import '../../../location/presentation/screens/location_setup_screen.dart';
+import '../../../alter_ego/presentation/screens/alter_ego_screen.dart';
+import '../../../shadow/presentation/screens/shadow_screen.dart';
+import '../../../energy/presentation/screens/energy_budget_screen.dart';
+import '../../../decisions/presentation/screens/decisions_screen.dart';
+import '../../../journal/presentation/screens/journal_screen.dart';
+import '../../../persona/presentation/screens/persona_screen.dart';
+import '../../../predictive/presentation/screens/predictive_screen.dart';
+import '../../../premium/presentation/screens/paywall_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -177,6 +185,132 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.md),
 
+            // Alter Ego
+            GlassCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.face, color: AppColors.tertiary),
+                title: Text('Alter Ego', style: AppTextStyles.bodyLarge),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const AlterEgoScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Shadow Tracking
+            GlassCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.track_changes,
+                    color: AppColors.secondary),
+                title: Text('Taahhüt Takibi', style: AppTextStyles.bodyLarge),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const ShadowScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Energy Budget
+            GlassCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.battery_charging_full,
+                    color: AppColors.primary),
+                title: Text('Enerji Bütçesi', style: AppTextStyles.bodyLarge),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const EnergyBudgetScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Decisions
+            GlassCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.gavel, color: AppColors.info),
+                title: Text('Karar Arşivi', style: AppTextStyles.bodyLarge),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const DecisionsScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Journal
+            GlassCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.auto_stories,
+                    color: AppColors.tertiary),
+                title: Text('Life Journal', style: AppTextStyles.bodyLarge),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const JournalScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Persona
+            GlassCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.psychology,
+                    color: AppColors.secondary),
+                title: Text('Kişilik Analizi', style: AppTextStyles.bodyLarge),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const PersonaScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Predictive
+            GlassCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.warning_amber,
+                    color: AppColors.tertiary),
+                title: Text('Tahminler', style: AppTextStyles.bodyLarge),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const PredictiveScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Premium
+            GlassCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.workspace_premium,
+                    color: Color(0xFFFBBF24)),
+                title: Text('Premium', style: AppTextStyles.bodyLarge),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const PaywallScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
             // Export
             GlassCard(
               child: ListTile(
@@ -192,7 +326,7 @@ class SettingsScreen extends ConsumerWidget {
 
             Center(
               child: Text(
-                'LifeOS v2.0.0',
+                'LifeOS v3.0.0',
                 style: AppTextStyles.bodySmall,
               ),
             ),

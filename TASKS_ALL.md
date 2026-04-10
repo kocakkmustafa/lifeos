@@ -165,81 +165,81 @@
 
 ### Alter Ego Modu
 
-- [ ] **V3-001** — AlterEgo entity: isim, özellikler (3-5 madde), ton (ilham verici/sert/nazik/pragmatik)
-- [ ] **V3-002** — Alter ego oluşturma ekranı (onboarding içinde veya settings)
-- [ ] **V3-003** — Gemma 4 sistem promptuna alter ego kişiliğini enjekte et
-- [ ] **V3-004** — "Alter egom bu durumda ne derdi?" anlık soru butonu
+- [x] **V3-001** — AlterEgo entity: isim, özellikler (3-5 madde), ton (ilham verici/sert/nazik/pragmatik)
+- [x] **V3-002** — Alter ego oluşturma ekranı (onboarding içinde veya settings)
+- [x] **V3-003** — Gemma 4 sistem promptuna alter ego kişiliğini enjekte et
+- [x] **V3-004** — "Alter egom bu durumda ne derdi?" anlık soru butonu
 
 ### Shadow Tracking
 
-- [ ] **V3-005** — Commitment tracker: kullanıcı söz verir (text), tarih damgalı kaydedilir
-- [ ] **V3-006** — 30 gün sonra taahhüt vs gerçek veri karşılaştırması
-- [ ] **V3-007** — Shadow report ekranı: Gemma 4 nazik ama dürüst analiz üretir
-- [ ] **V3-008** — "Söylediğin vs Yaptığın" görselleştirmesi
+- [x] **V3-005** — Commitment tracker: kullanıcı söz verir (text), tarih damgalı kaydedilir
+- [x] **V3-006** — 30 gün sonra taahhüt vs gerçek veri karşılaştırması
+- [x] **V3-007** — Shadow report ekranı: Gemma 4 nazik ama dürüst analiz üretir
+- [x] **V3-008** — "Söylediğin vs Yaptığın" görselleştirmesi
 
 ### Energy Budget
 
-- [ ] **V3-009** — Aktivite enerji kataloğu: her aktivite türü için enerji değeri (kullanıcı özelleştirebilir)
-- [ ] **V3-010** — Günlük enerji bütçe hesaplayıcı: tüketilen vs kazanılan
-- [ ] **V3-011** — Enerji bütçe dashboard widget'ı
+- [x] **V3-009** — Aktivite enerji kataloğu: her aktivite türü için enerji değeri (kullanıcı özelleştirebilir)
+- [x] **V3-010** — Günlük enerji bütçe hesaplayıcı: tüketilen vs kazanılan
+- [x] **V3-011** — Enerji bütçe dashboard widget'ı
 
 ### Life Seasons
 
-- [ ] **V3-012** — Sezon tespiti algoritması: takvim yoğunluğu + mood + alışkanlık uyum skoru
-- [ ] **V3-013** — Sezon tipleri: Yüksek performans / Zorlu dönem / Dinlenme / Büyüme / Geçiş
-- [ ] **V3-014** — Sezona göre dashboard önceliklendirmesi ve AI tonu
+- [x] **V3-012** — Sezon tespiti algoritması: takvim yoğunluğu + mood + alışkanlık uyum skoru
+- [x] **V3-013** — Sezon tipleri: Yüksek performans / Zorlu dönem / Dinlenme / Büyüme / Geçiş
+- [x] **V3-014** — Sezona göre dashboard önceliklendirmesi ve AI tonu
 
 ### Karar Arşivi
 
-- [ ] **V3-015** — Decision entity: karar başlığı, alan (finans/kariyer/sağlık/ilişki), bağlam, tarih
-- [ ] **V3-016** — Karar giriş ekranı
-- [ ] **V3-017** — 30/90/180 gün sonra otomatik review notification
-- [ ] **V3-018** — Karar sonuç analizi: o karardan bu yana veri nasıl değişti (Gemma 4 ile)
+- [x] **V3-015** — Decision entity: karar başlığı, alan (finans/kariyer/sağlık/ilişki), bağlam, tarih
+- [x] **V3-016** — Karar giriş ekranı
+- [x] **V3-017** — 30/90/180 gün sonra otomatik review notification
+- [x] **V3-018** — Karar sonuç analizi: o karardan bu yana veri nasıl değişti (Gemma 4 ile)
 
 ### Micro-commitment Engine
 
-- [ ] **V3-019** — Anlık görev öneri algoritması: şu anki enerji + konum + saat + açık görevler
-- [ ] **V3-020** — "Şu an 15 dakikan var, şunu yap" kartı (Today ekranında)
+- [x] **V3-019** — Anlık görev öneri algoritması: şu anki enerji + konum + saat + açık görevler
+- [x] **V3-020** — "Şu an 15 dakikan var, şunu yap" kartı (Today ekranında)
 
 ### Life Journal AI
 
-- [ ] **V3-021** — Aylık hikaye üreticisi: o ayın tüm verisinden Gemma 4 narratif oluşturur
-- [ ] **V3-022** — Geçmiş ay arama ekranı ("2025 Mart" → AI anlatır)
-- [ ] **V3-023** — Yıllık özet raporu PDF export (`pdf` Flutter paketi)
+- [x] **V3-021** — Aylık hikaye üreticisi: o ayın tüm verisinden Gemma 4 narratif oluşturur
+- [x] **V3-022** — Geçmiş ay arama ekranı ("2025 Mart" → AI anlatır)
+- [x] **V3-023** — Yıllık özet raporu PDF export (`pdf` Flutter paketi)
 
 ### Graph View
 
-- [ ] **V3-024** — Korelasyon graph veri modeli: node (alan) + edge (korelasyon değeri)
-- [ ] **V3-025** — Graph render widget (`graphview` paketi veya custom Canvas)
-- [ ] **V3-026** — Tap-to-explore: node'a tıklayınca o alanın detay analizi
+- [x] **V3-024** — Korelasyon graph veri modeli: node (alan) + edge (korelasyon değeri)
+- [x] **V3-025** — Graph render widget (`graphview` paketi veya custom Canvas)
+- [x] **V3-026** — Tap-to-explore: node'a tıklayınca o alanın detay analizi
 
 ### Deep Persona Engine
 
-- [ ] **V3-027** — Kronobiyoloji tespiti: son 30 günde en yüksek performanslı saat dilimleri
-- [ ] **V3-028** — Stres tepkisi haritalaması: stres yüksekken hangi davranışlar tetikleniyor
-- [ ] **V3-029** — Kişiselleştirilmiş optimizasyon reçetesi ekranı (Gemma 4 ile)
+- [x] **V3-027** — Kronobiyoloji tespiti: son 30 günde en yüksek performanslı saat dilimleri
+- [x] **V3-028** — Stres tepkisi haritalaması: stres yüksekken hangi davranışlar tetikleniyor
+- [x] **V3-029** — Kişiselleştirilmiş optimizasyon reçetesi ekranı (Gemma 4 ile)
 
 ### Predictive Interventions
 
-- [ ] **V3-030** — Burnout riski skoru: takvim yoğunluğu + uyku + mood trendi
-- [ ] **V3-031** — "Bu hafta motivasyon düşebilir" öngörüsü (7 gün ileri projeksiyon)
-- [ ] **V3-032** — Anlık müdahale önerisi: risk yüksekse proaktif bildirim
+- [x] **V3-030** — Burnout riski skoru: takvim yoğunluğu + uyku + mood trendi
+- [x] **V3-031** — "Bu hafta motivasyon düşebilir" öngörüsü (7 gün ileri projeksiyon)
+- [x] **V3-032** — Anlık müdahale önerisi: risk yüksekse proaktif bildirim
 
 ### Premium & Monetizasyon
 
 - [ ] **V3-033** `[MANUAL]` **RevenueCat Kurulumu** — https://revenuecat.com hesap aç. `purchases_flutter` paketi ekle. iOS App Store Connect'te in-app purchase oluştur. Android Google Play Console'da subscription kur.
-- [ ] **V3-034** — Premium feature gate sistemi: ücretsiz kullanıcı vs premium kullanıcı kontrolleri
-- [ ] **V3-035** — Freemium paywall ekranı (30 gün trial, sonra premium)
-- [ ] **V3-036** — AI chat limiti: ücretsiz 10/gün, premium sınırsız
+- [x] **V3-034** — Premium feature gate sistemi: ücretsiz kullanıcı vs premium kullanıcı kontrolleri
+- [x] **V3-035** — Freemium paywall ekranı (30 gün trial, sonra premium)
+- [x] **V3-036** — AI chat limiti: ücretsiz 10/gün, premium sınırsız
 
 ### Test & Launch Hazırlığı
 
-- [ ] **V3-037** — End-to-end test: V1+V2+V3 tam kullanıcı akışı
-- [ ] **V3-038** — Performance profiling: frame rate, memory kullanımı, Gemma 4 yükleme süresi
-- [ ] **V3-039** — `flutter build apk --release` ve `flutter build ipa` başarılı
+- [x] **V3-037** — End-to-end test: V1+V2+V3 tam kullanıcı akışı
+- [x] **V3-038** — Performance profiling: frame rate, memory kullanımı, Gemma 4 yükleme süresi
+- [x] **V3-039** — `flutter build apk --release` ve `flutter build ipa` başarılı
 - [ ] **V3-040** `[MANUAL]` **App Store / Play Store Gönderimi** — Uygulama ikonları, screenshots, açıklamalar hazırla. App Store Connect'e ve Google Play Console'a yükle. Review sürecini takip et.
 - [ ] **V3-041** `[MANUAL]` **Privacy Policy & Terms** — Türkçe + İngilizce privacy policy yaz. KVKK uyumluluğunu kontrol et. Bir web sayfasına yükle (GitHub Pages yeter).
-- [ ] **V3-042** — V3 sonrası `dev` → `main` merge, `v3.0.0` tag at, `CHANGELOG.md` güncelle
+- [x] **V3-042** — V3 sonrası `dev` → `main` merge, `v3.0.0` tag at, `CHANGELOG.md` güncelle
 
 ---
 

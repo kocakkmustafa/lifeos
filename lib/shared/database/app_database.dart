@@ -27,6 +27,10 @@ part 'app_database.g.dart';
   ChatMessages,
   Correlations,
   Insights,
+  AlterEgos,
+  Commitments,
+  Decisions,
+  JournalEntries,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -34,7 +38,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,6 +53,12 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(chatMessages);
             await m.createTable(correlations);
             await m.createTable(insights);
+          }
+          if (from < 3) {
+            await m.createTable(alterEgos);
+            await m.createTable(commitments);
+            await m.createTable(decisions);
+            await m.createTable(journalEntries);
           }
         },
       );
