@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/navigation/app_router.dart';
+import 'core/theme/app_theme.dart';
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const ProviderScope(child: LifeOSApp()));
 }
 
-class LifeOSApp extends StatelessWidget {
+class LifeOSApp extends ConsumerWidget {
   const LifeOSApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+
+    return MaterialApp.router(
       title: 'LifeOS',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(),
-      home: const Scaffold(
-        body: Center(child: Text('LifeOS — Rebuilding UI...')),
-      ),
+      theme: AppTheme.dark,
+      routerConfig: router,
     );
   }
 }
