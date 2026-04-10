@@ -8,6 +8,9 @@ import '../../../../core/widgets/glass_card.dart';
 import '../../../today/presentation/providers/today_providers.dart';
 import '../../../analytics/presentation/screens/weekly_review_screen.dart';
 import '../../../analytics/presentation/screens/analytics_dashboard_screen.dart';
+import '../../../analytics/presentation/screens/analytics_tabs_screen.dart';
+import '../../../analytics/presentation/screens/correlation_matrix_screen.dart';
+import '../../../analytics/presentation/screens/summary_history_screen.dart';
 import '../../../ai_coach/presentation/screens/chat_screen.dart';
 import '../../../life_score/presentation/screens/life_score_screen.dart';
 import '../../../correlation/presentation/screens/insights_screen.dart';
@@ -20,6 +23,10 @@ import '../../../journal/presentation/screens/journal_screen.dart';
 import '../../../persona/presentation/screens/persona_screen.dart';
 import '../../../predictive/presentation/screens/predictive_screen.dart';
 import '../../../premium/presentation/screens/paywall_screen.dart';
+import '../../../home/presentation/screens/home_screen.dart';
+import '../../../routines/presentation/screens/routine_list_screen.dart';
+import '../../../vault/presentation/screens/vault_screen.dart';
+import '../../../custom_metrics/presentation/screens/custom_metric_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -53,284 +60,245 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.md),
 
-            // Theme
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.palette, color: AppColors.tertiary),
-                title: Text('Tema', style: AppTextStyles.bodyLarge),
-                subtitle: Text('Dark Glassmorphism (sabit)',
-                    style: AppTextStyles.bodySmall),
+            // ── Genel ──
+            _SectionHeader(title: 'Genel'),
+            _NavTile(
+              icon: Icons.palette,
+              color: AppColors.tertiary,
+              title: 'Tema',
+              subtitle: 'Dark Glassmorphism (sabit)',
+            ),
+            _NavTile(
+              icon: Icons.notifications,
+              color: AppColors.secondary,
+              title: 'Bildirimler',
+              subtitle: 'Günlük hatırlatıcılar',
+              trailing: Switch(
+                value: true,
+                onChanged: (_) {},
+                activeThumbColor: AppColors.primary,
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
 
-            // Notifications
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading:
-                    const Icon(Icons.notifications, color: AppColors.secondary),
-                title: Text('Bildirimler', style: AppTextStyles.bodyLarge),
-                subtitle: Text('Günlük hatırlatıcılar',
-                    style: AppTextStyles.bodySmall),
-                trailing: Switch(
-                  value: true,
-                  onChanged: (_) {},
-                  activeThumbColor: AppColors.primary,
-                ),
-              ),
+            // ── Günlük ──
+            _SectionHeader(title: 'Günlük'),
+            _NavTile(
+              icon: Icons.dashboard,
+              color: AppColors.primary,
+              title: 'Dashboard',
+              onTap: () => _push(context, const HomeScreen()),
             ),
-            const SizedBox(height: AppSpacing.md),
+            _NavTile(
+              icon: Icons.checklist,
+              color: AppColors.secondary,
+              title: 'Rutinler',
+              onTap: () => _push(context, const RoutineListScreen()),
+            ),
+            _NavTile(
+              icon: Icons.auto_stories,
+              color: AppColors.tertiary,
+              title: 'Life Journal',
+              onTap: () => _push(context, const JournalScreen()),
+            ),
+            _NavTile(
+              icon: Icons.lock,
+              color: AppColors.info,
+              title: 'Vault',
+              onTap: () => _push(context, const VaultScreen()),
+            ),
+            const SizedBox(height: AppSpacing.lg),
 
-            // Weekly Review
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading:
-                    const Icon(Icons.bar_chart, color: AppColors.primary),
-                title:
-                    Text('Haftalık Özet', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const WeeklyReviewScreen()),
-                ),
-              ),
+            // ── AI & Analiz ──
+            _SectionHeader(title: 'AI & Analiz'),
+            _NavTile(
+              icon: Icons.smart_toy,
+              color: AppColors.primary,
+              title: 'AI Koç',
+              onTap: () => _push(context, const ChatScreen()),
             ),
-            const SizedBox(height: AppSpacing.md),
+            _NavTile(
+              icon: Icons.speed,
+              color: AppColors.secondary,
+              title: 'Life Score\u2122',
+              onTap: () => _push(context, const LifeScoreScreen()),
+            ),
+            _NavTile(
+              icon: Icons.analytics,
+              color: AppColors.tertiary,
+              title: 'Analytics',
+              onTap: () => _push(context, const AnalyticsTabsScreen()),
+            ),
+            _NavTile(
+              icon: Icons.bar_chart,
+              color: AppColors.primary,
+              title: 'Analytics Dashboard',
+              onTap: () => _push(context, const AnalyticsDashboardScreen()),
+            ),
+            _NavTile(
+              icon: Icons.grid_on,
+              color: AppColors.secondary,
+              title: 'Korelasyon Matrisi',
+              onTap: () => _push(context, const CorrelationMatrixScreen()),
+            ),
+            _NavTile(
+              icon: Icons.insights,
+              color: AppColors.info,
+              title: 'Insights',
+              onTap: () => _push(context, const InsightsScreen()),
+            ),
+            _NavTile(
+              icon: Icons.history,
+              color: AppColors.tertiary,
+              title: 'Özet Geçmişi',
+              onTap: () => _push(context, const SummaryHistoryScreen()),
+            ),
+            _NavTile(
+              icon: Icons.bar_chart,
+              color: AppColors.primary,
+              title: 'Haftalık Özet',
+              onTap: () => _push(context, const WeeklyReviewScreen()),
+            ),
+            const SizedBox(height: AppSpacing.lg),
 
-            // AI Coach
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading:
-                    const Icon(Icons.smart_toy, color: AppColors.primary),
-                title:
-                    Text('AI Koç', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const ChatScreen()),
-                ),
-              ),
+            // ── Kişisel Gelişim ──
+            _SectionHeader(title: 'Kişisel Gelişim'),
+            _NavTile(
+              icon: Icons.face,
+              color: AppColors.tertiary,
+              title: 'Alter Ego',
+              onTap: () => _push(context, const AlterEgoScreen()),
             ),
-            const SizedBox(height: AppSpacing.md),
+            _NavTile(
+              icon: Icons.track_changes,
+              color: AppColors.secondary,
+              title: 'Taahhüt Takibi',
+              onTap: () => _push(context, const ShadowScreen()),
+            ),
+            _NavTile(
+              icon: Icons.battery_charging_full,
+              color: AppColors.primary,
+              title: 'Enerji Bütçesi',
+              onTap: () => _push(context, const EnergyBudgetScreen()),
+            ),
+            _NavTile(
+              icon: Icons.gavel,
+              color: AppColors.info,
+              title: 'Karar Arşivi',
+              onTap: () => _push(context, const DecisionsScreen()),
+            ),
+            _NavTile(
+              icon: Icons.psychology,
+              color: AppColors.secondary,
+              title: 'Kişilik Analizi',
+              onTap: () => _push(context, const PersonaScreen()),
+            ),
+            _NavTile(
+              icon: Icons.warning_amber,
+              color: AppColors.tertiary,
+              title: 'Tahminler',
+              onTap: () => _push(context, const PredictiveScreen()),
+            ),
+            const SizedBox(height: AppSpacing.lg),
 
-            // Life Score
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading:
-                    const Icon(Icons.speed, color: AppColors.secondary),
-                title:
-                    Text('Life Score™', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const LifeScoreScreen()),
-                ),
-              ),
+            // ── Veri & Metrik ──
+            _SectionHeader(title: 'Veri & Metrik'),
+            _NavTile(
+              icon: Icons.location_on,
+              color: AppColors.primary,
+              title: 'Konumlar',
+              onTap: () => _push(context, const LocationSetupScreen()),
             ),
-            const SizedBox(height: AppSpacing.md),
+            _NavTile(
+              icon: Icons.dashboard_customize,
+              color: AppColors.secondary,
+              title: 'Özel Metrikler',
+              onTap: () => _push(context, const CustomMetricScreen()),
+            ),
+            _NavTile(
+              icon: Icons.download,
+              color: AppColors.info,
+              title: 'Veri Export (JSON)',
+              subtitle: 'Yakında',
+            ),
+            const SizedBox(height: AppSpacing.lg),
 
-            // Analytics Dashboard
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading:
-                    const Icon(Icons.analytics, color: AppColors.tertiary),
-                title:
-                    Text('Analytics', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const AnalyticsDashboardScreen()),
-                ),
-              ),
+            // ── Premium ──
+            _NavTile(
+              icon: Icons.workspace_premium,
+              color: const Color(0xFFFBBF24),
+              title: 'Premium',
+              onTap: () => _push(context, const PaywallScreen()),
             ),
-            const SizedBox(height: AppSpacing.md),
 
-            // Insights
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading:
-                    const Icon(Icons.insights, color: AppColors.info),
-                title:
-                    Text('Insights', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const InsightsScreen()),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Locations
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.location_on,
-                    color: AppColors.primary),
-                title:
-                    Text('Konumlar', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const LocationSetupScreen()),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Alter Ego
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.face, color: AppColors.tertiary),
-                title: Text('Alter Ego', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const AlterEgoScreen()),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Shadow Tracking
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.track_changes,
-                    color: AppColors.secondary),
-                title: Text('Taahhüt Takibi', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const ShadowScreen()),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Energy Budget
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.battery_charging_full,
-                    color: AppColors.primary),
-                title: Text('Enerji Bütçesi', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const EnergyBudgetScreen()),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Decisions
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.gavel, color: AppColors.info),
-                title: Text('Karar Arşivi', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const DecisionsScreen()),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Journal
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.auto_stories,
-                    color: AppColors.tertiary),
-                title: Text('Life Journal', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const JournalScreen()),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Persona
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.psychology,
-                    color: AppColors.secondary),
-                title: Text('Kişilik Analizi', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const PersonaScreen()),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Predictive
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.warning_amber,
-                    color: AppColors.tertiary),
-                title: Text('Tahminler', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const PredictiveScreen()),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Premium
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.workspace_premium,
-                    color: Color(0xFFFBBF24)),
-                title: Text('Premium', style: AppTextStyles.bodyLarge),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const PaywallScreen()),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Export
-            GlassCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.download, color: AppColors.info),
-                title: Text('Veri Export (JSON)',
-                    style: AppTextStyles.bodyLarge),
-                subtitle:
-                    Text('Yakında', style: AppTextStyles.bodySmall),
-              ),
-            ),
             const SizedBox(height: AppSpacing.xl),
-
             Center(
               child: Text(
-                'LifeOS v3.0.0',
+                'LifeOS v4.0.0',
                 style: AppTextStyles.bodySmall,
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _push(BuildContext context, Widget screen) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Text(title, style: AppTextStyles.titleSmall),
+    );
+  }
+}
+
+class _NavTile extends StatelessWidget {
+  const _NavTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    this.subtitle,
+    this.onTap,
+    this.trailing,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: GlassCard(
+        child: ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(icon, color: color),
+          title: Text(title, style: AppTextStyles.bodyLarge),
+          subtitle: subtitle != null
+              ? Text(subtitle!, style: AppTextStyles.bodySmall)
+              : null,
+          trailing: trailing ??
+              (onTap != null
+                  ? Icon(Icons.chevron_right,
+                      color: AppColors.textSecondary)
+                  : null),
+          onTap: onTap,
         ),
       ),
     );

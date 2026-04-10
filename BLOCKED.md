@@ -15,3 +15,8 @@
 - **V3-033** `[MANUAL]` — RevenueCat kurulumu: hesap aç, purchases_flutter ekle, IAP kur
 - **V3-040** `[MANUAL]` — App Store / Play Store gönderimi: ikonlar, screenshots, açıklamalar
 - **V3-041** `[MANUAL]` — Privacy Policy & Terms: Türkçe + İngilizce, KVKK uyumu
+
+## V4 Manuel Görevler
+- **V4-044** `[MANUAL]` — Ses → Metin: whisper_flutter / speech_to_text paketi kurulumu, iOS/Android izinleri
+- **V4-059** `[MANUAL]` — Vault Şifreleme (Premium): flutter_secure_storage + AES, pin/biyometri kilit
+- **V4-091** `[MANUAL]` — Cihaz Testi: 7 gün fiziksel kullanım, dashboard/rutin/journal/vault test

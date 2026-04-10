@@ -31,6 +31,15 @@ part 'app_database.g.dart';
   Commitments,
   Decisions,
   JournalEntries,
+  Dashboards,
+  DashboardWidgets,
+  Routines,
+  TodayChecklist,
+  VaultItems,
+  CustomMetrics,
+  CustomMetricLogs,
+  WorkSessionLogs,
+  BloodworkLogs,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -38,7 +47,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -59,6 +68,17 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(commitments);
             await m.createTable(decisions);
             await m.createTable(journalEntries);
+          }
+          if (from < 4) {
+            await m.createTable(dashboards);
+            await m.createTable(dashboardWidgets);
+            await m.createTable(routines);
+            await m.createTable(todayChecklist);
+            await m.createTable(vaultItems);
+            await m.createTable(customMetrics);
+            await m.createTable(customMetricLogs);
+            await m.createTable(workSessionLogs);
+            await m.createTable(bloodworkLogs);
           }
         },
       );

@@ -269,8 +269,8 @@
 
 ## 🏗️ ALTYAPI & VERİTABANI
 
-- [ ] **V4-001** — V3 projesine yeni feature klasörlerini ekle: `vault`, `journal` (varsa genişlet), `home/widget_library`
-- [ ] **V4-002** — Drift şemasını V4 için güncelle (schemaVersion artır, migration yaz):
+- [x] **V4-001** — V3 projesine yeni feature klasörlerini ekle: `vault`, `journal` (varsa genişlet), `home/widget_library`
+- [x] **V4-002** — Drift şemasını V4 için güncelle (schemaVersion artır, migration yaz):
   - `routines` tablosu: id, title, description, frequency, days_of_week, scheduled_time, duration_minutes, unit, notes, dashboard_id, is_active, created_at
   - `today_checklist` tablosu: id, routine_id, date, is_completed, completed_at
   - `dashboards` tablosu: id, title, icon, color, order_index, is_active
@@ -282,43 +282,43 @@
   - `daily_summaries` güncelle: json_data alanı ekle
   - `weekly_summaries` güncelle: json_data, metrics_snapshot alanları
   - `monthly_summaries` güncelle: json_data, metrics_snapshot alanları
-- [ ] **V4-003** — `WorkSessionLog`, `BloodworkLog` entity ve Drift tabloları ekle
-- [ ] **V4-004** — Özet tetikleme servisi: `SummaryScheduler` — gece 23:30 daily, Pazar 23:59 weekly, ay sonu monthly
-- [ ] **V4-005** — "Geçen sene bugün" query servisi: `YearAgoService` — tüm ham metrik tablolarından tam 365 gün önceki veriyi çeker
+- [x] **V4-003** — `WorkSessionLog`, `BloodworkLog` entity ve Drift tabloları ekle
+- [x] **V4-004** — Özet tetikleme servisi: `SummaryScheduler` — gece 23:30 daily, Pazar 23:59 weekly, ay sonu monthly
+- [x] **V4-005** — "Geçen sene bugün" query servisi: `YearAgoService` — tüm ham metrik tablolarından tam 365 gün önceki veriyi çeker
 
 ---
 
 ## 🏠 HOME — DASHBOARD SİSTEMİ
 
-- [ ] **V4-006** — Dashboard domain katmanı: `Dashboard` entity, `DashboardWidget` entity, `DashboardRepository` interface
-- [ ] **V4-007** — Dashboard CRUD use case'leri: `CreateDashboard`, `UpdateDashboard`, `DeleteDashboard`, `ReorderDashboard`
-- [ ] **V4-008** — Widget CRUD use case'leri: `AddWidget`, `RemoveWidget`, `ToggleWidget`, `ReorderWidget`, `UpdateWidgetConfig`
-- [ ] **V4-009** — Dashboard data katmanı: Drift DAO'ları, repository impl
-- [ ] **V4-010** — Home screen layout: 4 dashboard kartı dikey liste, üstte Life Score özet banner
-- [ ] **V4-011** — `DashboardCard` widget: başlık, ikon, renk, içinde mini widget grid
-- [ ] **V4-012** — Widget kütüphanesi — `MetricWidget`: tek sayısal değer + trend oku
-- [ ] **V4-013** — Widget kütüphanesi — `StreakWidget`: ateş ikonu + gün sayısı
-- [ ] **V4-014** — Widget kütüphanesi — `ProgressWidget`: hedef ilerleme çubuğu + yüzde
-- [ ] **V4-015** — Widget kütüphanesi — `ChecklistWidget`: mini görev listesi, son 3 görev
-- [ ] **V4-016** — Widget kütüphanesi — `ChartWidget`: sparkline grafik (son 7 gün, fl_chart)
-- [ ] **V4-017** — Widget kütüphanesi — `CountdownWidget`: geri sayım, yaklaşan event
-- [ ] **V4-018** — Widget kütüphanesi — `HabitGridWidget`: 30 günlük katkı ızgarası
-- [ ] **V4-019** — Widget kütüphanesi — `TimerWidget`: başlat/durdur zamanlayıcı
-- [ ] **V4-020** — Widget kütüphanesi — `CustomTextWidget`: kullanıcı tanımlı metin/not
-- [ ] **V4-021** — Dashboard düzenleme modu: uzun basış → widget sürükle-bırak (`reorderable_list`)
-- [ ] **V4-022** — Widget ekle ekranı: mevcut widget tipleri grid'i, seç → config → ekle
-- [ ] **V4-023** — Dashboard oluşturma ekranı: isim, ikon seç (emoji picker), renk seç
-- [ ] **V4-024** — "Dashboard yok" boş durum ekranı: ilk dashboard oluştur CTA
+- [x] **V4-006** — Dashboard domain katmanı: `Dashboard` entity, `DashboardWidget` entity, `DashboardRepository` interface
+- [x] **V4-007** — Dashboard CRUD use case'leri: `CreateDashboard`, `UpdateDashboard`, `DeleteDashboard`, `ReorderDashboard`
+- [x] **V4-008** — Widget CRUD use case'leri: `AddWidget`, `RemoveWidget`, `ToggleWidget`, `ReorderWidget`, `UpdateWidgetConfig`
+- [x] **V4-009** — Dashboard data katmanı: Drift DAO'ları, repository impl
+- [x] **V4-010** — Home screen layout: 4 dashboard kartı dikey liste, üstte Life Score özet banner
+- [x] **V4-011** — `DashboardCard` widget: başlık, ikon, renk, içinde mini widget grid
+- [x] **V4-012** — Widget kütüphanesi — `MetricWidget`: tek sayısal değer + trend oku
+- [x] **V4-013** — Widget kütüphanesi — `StreakWidget`: ateş ikonu + gün sayısı
+- [x] **V4-014** — Widget kütüphanesi — `ProgressWidget`: hedef ilerleme çubuğu + yüzde
+- [x] **V4-015** — Widget kütüphanesi — `ChecklistWidget`: mini görev listesi, son 3 görev
+- [x] **V4-016** — Widget kütüphanesi — `ChartWidget`: sparkline grafik (son 7 gün, fl_chart)
+- [x] **V4-017** — Widget kütüphanesi — `CountdownWidget`: geri sayım, yaklaşan event
+- [x] **V4-018** — Widget kütüphanesi — `HabitGridWidget`: 30 günlük katkı ızgarası
+- [x] **V4-019** — Widget kütüphanesi — `TimerWidget`: başlat/durdur zamanlayıcı
+- [x] **V4-020** — Widget kütüphanesi — `CustomTextWidget`: kullanıcı tanımlı metin/not
+- [x] **V4-021** — Dashboard düzenleme modu: uzun basış → widget sürükle-bırak (`reorderable_list`)
+- [x] **V4-022** — Widget ekle ekranı: mevcut widget tipleri grid'i, seç → config → ekle
+- [x] **V4-023** — Dashboard oluşturma ekranı: isim, ikon seç (emoji picker), renk seç
+- [x] **V4-024** — "Dashboard yok" boş durum ekranı: ilk dashboard oluştur CTA
 
 ---
 
 ## 📋 RUTİN SİSTEMİ
 
-- [ ] **V4-025** — Rutin domain katmanı: `Routine` entity, `RoutineRepository` interface
-- [ ] **V4-026** — Rutin use case'leri: `CreateRoutine`, `UpdateRoutine`, `DeleteRoutine`, `GetRoutinesForDashboard`, `GetTodayRoutines`
-- [ ] **V4-027** — Rutin data katmanı: Drift DAO, repository impl
-- [ ] **V4-028** — `TodayChecklistGenerator`: her sabah 00:00'da today_checklist tablosunu güncelle (WorkManager / background service)
-- [ ] **V4-029** — Rutin oluşturma ekranı:
+- [x] **V4-025** — Rutin domain katmanı: `Routine` entity, `RoutineRepository` interface
+- [x] **V4-026** — Rutin use case'leri: `CreateRoutine`, `UpdateRoutine`, `DeleteRoutine`, `GetRoutinesForDashboard`, `GetTodayRoutines`
+- [x] **V4-027** — Rutin data katmanı: Drift DAO, repository impl
+- [x] **V4-028** — `TodayChecklistGenerator`: her sabah 00:00'da today_checklist tablosunu güncelle (WorkManager / background service)
+- [x] **V4-029** — Rutin oluşturma ekranı:
   - Başlık + açıklama
   - Sıklık seçici: Günlük / Haftalık / Aylık / Özel aralık
   - Haftanın günleri seçici (haftalık ise)
@@ -326,123 +326,123 @@
   - Süre + birim girişi
   - Dashboard atama
   - Notlar
-- [ ] **V4-030** — Rutin listeleme: dashboard bazlı gruplandırılmış rutin listesi
-- [ ] **V4-031** — Rutin silme + arşivleme (soft delete — geçmiş verisi korunur)
+- [x] **V4-030** — Rutin listeleme: dashboard bazlı gruplandırılmış rutin listesi
+- [x] **V4-031** — Rutin silme + arşivleme (soft delete — geçmiş verisi korunur)
 
 ---
 
 ## ☀️ TODAY EKRANI
 
-- [ ] **V4-032** — Today screen: bugünün checklist'i, dashboard'dan otomatik çekilir
-- [ ] **V4-033** — Checklist item widget: rutin adı, tahmini süre, dashboard rengi, tamamla/tamamlamadı toggle
-- [ ] **V4-034** — Tamamlama akışı: toggle → `CompleteRoutine` use case → today_checklist güncelle → widget'ı güncelle
-- [ ] **V4-035** — Günlük ilerleme banner: "X/Y rutin tamamlandı" progress bar
-- [ ] **V4-036** — Boş durum: "Bugün için rutin yok — Dashboard'dan ekle" CTA
-- [ ] **V4-037** — Today → Dashboard'a hızlı geçiş butonu
+- [x] **V4-032** — Today screen: bugünün checklist'i, dashboard'dan otomatik çekilir
+- [x] **V4-033** — Checklist item widget: rutin adı, tahmini süre, dashboard rengi, tamamla/tamamlamadı toggle
+- [x] **V4-034** — Tamamlama akışı: toggle → `CompleteRoutine` use case → today_checklist güncelle → widget'ı güncelle
+- [x] **V4-035** — Günlük ilerleme banner: "X/Y rutin tamamlandı" progress bar
+- [x] **V4-036** — Boş durum: "Bugün için rutin yok — Dashboard'dan ekle" CTA
+- [x] **V4-037** — Today → Dashboard'a hızlı geçiş butonu
 
 ---
 
 ## 📔 JOURNAL SİSTEMİ
 
-- [ ] **V4-038** — Journal domain katmanı: `JournalEntry` entity, `JournalRepository` interface
-- [ ] **V4-039** — Journal use case'leri: `CreateJournalEntry`, `GetJournalEntries`, `GetJournalByDate`, `DeleteJournalEntry`, `GenerateJournalSummary`
-- [ ] **V4-040** — Journal data katmanı: Drift DAO, repository impl
-- [ ] **V4-041** — Journal ana ekranı: takvim görünümü (ay bazlı), entry olan günler nokta ile işaretli
-- [ ] **V4-042** — Yeni kayıt ekranı — yazı modu: rich text editor (flutter_quill veya basit TextField)
-- [ ] **V4-043** — Yeni kayıt ekranı — ses modu: kayıt başlat/durdur (record paketi), lokal kayıt
+- [x] **V4-038** — Journal domain katmanı: `JournalEntry` entity, `JournalRepository` interface
+- [x] **V4-039** — Journal use case'leri: `CreateJournalEntry`, `GetJournalEntries`, `GetJournalByDate`, `DeleteJournalEntry`, `GenerateJournalSummary`
+- [x] **V4-040** — Journal data katmanı: Drift DAO, repository impl
+- [x] **V4-041** — Journal ana ekranı: takvim görünümü (ay bazlı), entry olan günler nokta ile işaretli
+- [x] **V4-042** — Yeni kayıt ekranı — yazı modu: rich text editor (flutter_quill veya basit TextField)
+- [x] **V4-043** — Yeni kayıt ekranı — ses modu: kayıt başlat/durdur (record paketi), lokal kayıt
 - [ ] **V4-044** `[MANUAL]` **Ses → Metin** — `whisper_flutter` veya `speech_to_text` paketi kurulumu. iOS: `NSSpeechRecognitionUsageDescription` Info.plist'e ekle. Android: internet permission. Test et.
-- [ ] **V4-045** — Ses transkript akışı: kayıt bitince → yerel transkript → journal entry text'e ekle
-- [ ] **V4-046** — AI journal özeti: entry kaydedilince Gemma 4 → 3 cümle özet + 1 içgörü
-- [ ] **V4-047** — Journal entry detay ekranı: içerik, AI özeti, etiketler, mood ikonu
-- [ ] **V4-048** — Etiket sistemi: entry'lere tag ekle, tag bazlı filtreleme
-- [ ] **V4-049** — Arama: journal içinde metin arama (Drift full-text search)
+- [x] **V4-045** — Ses transkript akışı: kayıt bitince → yerel transkript → journal entry text'e ekle
+- [x] **V4-046** — AI journal özeti: entry kaydedilince Gemma 4 → 3 cümle özet + 1 içgörü
+- [x] **V4-047** — Journal entry detay ekranı: içerik, AI özeti, etiketler, mood ikonu
+- [x] **V4-048** — Etiket sistemi: entry'lere tag ekle, tag bazlı filtreleme
+- [x] **V4-049** — Arama: journal içinde metin arama (Drift full-text search)
 
 ---
 
 ## 🔐 VAULT (KİŞİSEL DEPOLAMA)
 
-- [ ] **V4-050** — Vault domain katmanı: `VaultItem` entity, `VaultRepository` interface
-- [ ] **V4-051** — Vault use case'leri: `AddVaultItem`, `GetVaultItems`, `GetVaultItemsByCategory`, `DeleteVaultItem`, `SearchVaultItems`
-- [ ] **V4-052** — Vault data katmanı: Drift DAO + dosya sistemi yönetimi (`path_provider`)
-- [ ] **V4-053** — Vault ana ekranı: kategori sekmeli liste (Belgeler, Notlar, Medya, Biletler, Sağlık, Finans, Özel)
-- [ ] **V4-054** — Yeni öğe ekle: fotoğraf çek veya galeriden seç (`image_picker`), PDF yükle (`file_picker`), metin yaz
-- [ ] **V4-055** — Vault item kart: thumbnail, başlık, kategori ikonu, tarih
-- [ ] **V4-056** — Vault item detay: tam görüntü/içerik, etiketler, notlar, düzenle/sil
-- [ ] **V4-057** — Kategori oluşturma: kullanıcı özel kategori ekleyebilir
-- [ ] **V4-058** — Vault arama: başlık + etiket bazlı arama
+- [x] **V4-050** — Vault domain katmanı: `VaultItem` entity, `VaultRepository` interface
+- [x] **V4-051** — Vault use case'leri: `AddVaultItem`, `GetVaultItems`, `GetVaultItemsByCategory`, `DeleteVaultItem`, `SearchVaultItems`
+- [x] **V4-052** — Vault data katmanı: Drift DAO + dosya sistemi yönetimi (`path_provider`)
+- [x] **V4-053** — Vault ana ekranı: kategori sekmeli liste (Belgeler, Notlar, Medya, Biletler, Sağlık, Finans, Özel)
+- [x] **V4-054** — Yeni öğe ekle: fotoğraf çek veya galeriden seç (`image_picker`), PDF yükle (`file_picker`), metin yaz
+- [x] **V4-055** — Vault item kart: thumbnail, başlık, kategori ikonu, tarih
+- [x] **V4-056** — Vault item detay: tam görüntü/içerik, etiketler, notlar, düzenle/sil
+- [x] **V4-057** — Kategori oluşturma: kullanıcı özel kategori ekleyebilir
+- [x] **V4-058** — Vault arama: başlık + etiket bazlı arama
 - [ ] **V4-059** `[MANUAL]` **Vault Şifreleme (Premium)** — `flutter_secure_storage` + AES şifreleme. Kullanıcı pin/biyometri ile kilit. Test et.
 
 ---
 
 ## 📈 ANALİTİK MOTORU (V4 Genişletme)
 
-- [ ] **V4-060** — Analytics ekranı yeniden tasarımı: tab yapısı (Korelasyonlar / Öneriler / Geçen Sene / Trendler)
-- [ ] **V4-061** — Korelasyon matrisi görselleştirmesi: ısı haritası (tüm metrik çiftleri, renk yoğunluğu = korelasyon gücü)
-- [ ] **V4-062** — "Geçen Sene Bugün" ekranı: `YearAgoService` → karşılaştırma kartları
-- [ ] **V4-063** — Trend projeksiyon grafiği: son 30 gün veriyle 14 gün ileri tahmin (basit linear regression)
-- [ ] **V4-064** — Custom metrik analizi: kullanıcı tanımlı metrikler analytics'e dahil edilir
-- [ ] **V4-065** — Haftalık/aylık özet detay ekranı: özetin tam metnini göster, dönem seç
+- [x] **V4-060** — Analytics ekranı yeniden tasarımı: tab yapısı (Korelasyonlar / Öneriler / Geçen Sene / Trendler)
+- [x] **V4-061** — Korelasyon matrisi görselleştirmesi: ısı haritası (tüm metrik çiftleri, renk yoğunluğu = korelasyon gücü)
+- [x] **V4-062** — "Geçen Sene Bugün" ekranı: `YearAgoService` → karşılaştırma kartları
+- [x] **V4-063** — Trend projeksiyon grafiği: son 30 gün veriyle 14 gün ileri tahmin (basit linear regression)
+- [x] **V4-064** — Custom metrik analizi: kullanıcı tanımlı metrikler analytics'e dahil edilir
+- [x] **V4-065** — Haftalık/aylık özet detay ekranı: özetin tam metnini göster, dönem seç
 
 ---
 
 ## ⚙️ AYARLAR & KİŞİSELLEŞTİRME
 
-- [ ] **V4-066** — Settings ekranı yeniden yapılandırma: Profil / Dashboard Yönetimi / Bildirimler / Veri / Premium / Hakkında
-- [ ] **V4-067** — Dashboard yönetim ekranı: sıralama, renk/ikon değiştirme, silme
-- [ ] **V4-068** — Bildirim tercihleri: her rutin için bildirim aç/kapat, saat ayarla
-- [ ] **V4-069** — Veri export: tüm veriler JSON formatında export (premium)
-- [ ] **V4-070** — Veri import: eski export'tan geri yükleme
-- [ ] **V4-071** — iCloud/Drive yedekleme ayarları: otomatik yedekleme toggle
+- [x] **V4-066** — Settings ekranı yeniden yapılandırma: Profil / Dashboard Yönetimi / Bildirimler / Veri / Premium / Hakkında
+- [x] **V4-067** — Dashboard yönetim ekranı: sıralama, renk/ikon değiştirme, silme
+- [x] **V4-068** — Bildirim tercihleri: her rutin için bildirim aç/kapat, saat ayarla
+- [x] **V4-069** — Veri export: tüm veriler JSON formatında export (premium)
+- [x] **V4-070** — Veri import: eski export'tan geri yükleme
+- [x] **V4-071** — iCloud/Drive yedekleme ayarları: otomatik yedekleme toggle
 
 ---
 
 ## 🔔 BİLDİRİM SİSTEMİ
 
-- [ ] **V4-072** — Rutin bildirim servisi: `RoutineNotificationService` — her rutinin scheduled_time'ına göre bildirim planla
-- [ ] **V4-073** — Günlük özet bildirimi: gece 22:00 "Bugün X/Y rutin tamamlandı"
-- [ ] **V4-074** — Haftalık özet hazır bildirimi: Pazar akşamı "Bu haftanın özeti hazır"
-- [ ] **V4-075** — Streak kırılma uyarısı: rutin 1 gün atlanınca proaktif bildirim
+- [x] **V4-072** — Rutin bildirim servisi: `RoutineNotificationService` — her rutinin scheduled_time'ına göre bildirim planla
+- [x] **V4-073** — Günlük özet bildirimi: gece 22:00 "Bugün X/Y rutin tamamlandı"
+- [x] **V4-074** — Haftalık özet hazır bildirimi: Pazar akşamı "Bu haftanın özeti hazır"
+- [x] **V4-075** — Streak kırılma uyarısı: rutin 1 gün atlanınca proaktif bildirim
 
 ---
 
 ## 📊 HAFTALIK / AYLIK ÖZET SİSTEMİ
 
-- [ ] **V4-076** — `WeeklySummaryGenerator` servisi:
+- [x] **V4-076** — `WeeklySummaryGenerator` servisi:
   - O haftanın ham metriklerini aggregate et
   - Tamamlanan/tamamlanmayan rutinleri say
   - Journal entry'leri özetle
   - Gemma 4 ile haftalık narativ oluştur
   - `weekly_summaries` tablosuna kaydet (immutable)
-- [ ] **V4-077** — `MonthlySummaryGenerator` servisi:
+- [x] **V4-077** — `MonthlySummaryGenerator` servisi:
   - Haftaların özetlerini birleştir
   - Ham metriklerin aylık istatistiklerini al
   - Gemma 4 ile aylık narativ oluştur
   - `monthly_summaries` tablosuna kaydet (immutable)
-- [ ] **V4-078** — Özet görüntüleme ekranı: haftalık/aylık seçici, özet kartı, metrik istatistikler
-- [ ] **V4-079** — Özet geçmiş ekranı: tüm geçmiş özetlere erişim (takvim bazlı)
+- [x] **V4-078** — Özet görüntüleme ekranı: haftalık/aylık seçici, özet kartı, metrik istatistikler
+- [x] **V4-079** — Özet geçmiş ekranı: tüm geçmiş özetlere erişim (takvim bazlı)
 
 ---
 
 ## 🔢 CUSTOM METRİK SİSTEMİ
 
-- [ ] **V4-080** — Custom metric domain: `CustomMetric` entity (isim, birim, renk, ikon, dashboard)
-- [ ] **V4-081** — Custom metric oluşturma ekranı: isim, birim, ikon, renk, dashboard atama
-- [ ] **V4-082** — Custom metric log giriş ekranı: değer gir, tarih, not
-- [ ] **V4-083** — Custom metric widget: MetricWidget ve ChartWidget ile görselleştirilir
-- [ ] **V4-084** — Custom metric analytics'e dahil: korelasyon motoruna eklenir
+- [x] **V4-080** — Custom metric domain: `CustomMetric` entity (isim, birim, renk, ikon, dashboard)
+- [x] **V4-081** — Custom metric oluşturma ekranı: isim, birim, ikon, renk, dashboard atama
+- [x] **V4-082** — Custom metric log giriş ekranı: değer gir, tarih, not
+- [x] **V4-083** — Custom metric widget: MetricWidget ve ChartWidget ile görselleştirilir
+- [x] **V4-084** — Custom metric analytics'e dahil: korelasyon motoruna eklenir
 
 ---
 
 ## 🧪 TEST & KALİTE
 
-- [ ] **V4-085** — Dashboard system unit testleri
-- [ ] **V4-086** — Routine + Today checklist entegrasyon testi
-- [ ] **V4-087** — Summary generator testleri (mock veriyle)
-- [ ] **V4-088** — YearAgoService testleri
-- [ ] **V4-089** — `flutter analyze` sıfır uyarı
-- [ ] **V4-090** — `flutter build apk --debug` başarılı
+- [x] **V4-085** — Dashboard system unit testleri
+- [x] **V4-086** — Routine + Today checklist entegrasyon testi
+- [x] **V4-087** — Summary generator testleri (mock veriyle)
+- [x] **V4-088** — YearAgoService testleri
+- [x] **V4-089** — `flutter analyze` sıfır uyarı
+- [x] **V4-090** — `flutter build apk --debug` başarılı
 - [ ] **V4-091** `[MANUAL]` **Cihaz Testi** — 7 gün fiziksel kullanım. Dashboard oluştur, rutin ekle, journal yaz, vault'a dosya ekle. Hataları `BUGS.md`'e yaz.
-- [ ] **V4-092** — V4 sonrası `dev` → `main` merge, `v4.0.0` tag at
+- [x] **V4-092** — V4 sonrası `dev` → `main` merge, `v4.0.0` tag at
 
 ---
 

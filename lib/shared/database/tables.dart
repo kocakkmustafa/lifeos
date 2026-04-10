@@ -246,6 +246,124 @@ class JournalEntries extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+/// Dashboards for organizing routines and widgets.
+class Dashboards extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get title => text()();
+  TextColumn get icon => text().withDefault(const Constant('📋'))();
+  TextColumn get color => text().withDefault(const Constant('#4ade80'))();
+  IntColumn get orderIndex => integer().withDefault(const Constant(0))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Dashboard widgets configuration.
+class DashboardWidgets extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get dashboardId => integer().references(Dashboards, #id)();
+  TextColumn get widgetType =>
+      text()(); // metric, streak, progress, checklist, chart, countdown, habit_grid, timer, custom_text
+  TextColumn get configJson =>
+      text().withDefault(const Constant('{}'))();
+  IntColumn get orderIndex => integer().withDefault(const Constant(0))();
+  BoolColumn get isVisible =>
+      boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Daily routines.
+class Routines extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get title => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get frequency => text()(); // daily, weekly, monthly, custom
+  TextColumn get daysOfWeek =>
+      text().withDefault(const Constant('[]'))(); // JSON array [1,2,3,4,5]
+  TextColumn get scheduledTime => text().nullable()(); // HH:mm
+  IntColumn get durationMinutes =>
+      integer().withDefault(const Constant(15))();
+  TextColumn get unit => text().withDefault(const Constant('min'))();
+  TextColumn get notes => text().nullable()();
+  IntColumn get dashboardId =>
+      integer().nullable().references(Dashboards, #id)();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Today's checklist items (generated daily from routines).
+class TodayChecklist extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get routineId => integer().references(Routines, #id)();
+  DateTimeColumn get date => dateTime()();
+  BoolColumn get isCompleted =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+}
+
+/// Vault items (personal storage).
+class VaultItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get title => text()();
+  TextColumn get category =>
+      text()(); // documents, notes, media, tickets, health, finance, custom
+  TextColumn get filePath => text().nullable()();
+  TextColumn get thumbnailPath => text().nullable()();
+  TextColumn get tags => text().withDefault(const Constant('[]'))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Custom user-defined metrics.
+class CustomMetrics extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get name => text()();
+  TextColumn get unit => text()();
+  TextColumn get color => text().withDefault(const Constant('#4ade80'))();
+  TextColumn get icon => text().withDefault(const Constant('📊'))();
+  IntColumn get dashboardId =>
+      integer().nullable().references(Dashboards, #id)();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Custom metric log entries.
+class CustomMetricLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get metricId => integer().references(CustomMetrics, #id)();
+  RealColumn get value => real()();
+  DateTimeColumn get date => dateTime()();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Work session logs.
+class WorkSessionLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get taskTitle => text()();
+  IntColumn get durationMinutes => integer()();
+  IntColumn get focusScore => integer().nullable()(); // 1-10
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Bloodwork logs.
+class BloodworkLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get testName => text()();
+  RealColumn get value => real()();
+  TextColumn get unit => text()();
+  RealColumn get referenceMin => real().nullable()();
+  RealColumn get referenceMax => real().nullable()();
+  DateTimeColumn get testedAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 /// Weekly AI summaries (immutable after creation).
 class WeeklySummaries extends Table {
   IntColumn get id => integer().autoIncrement()();
