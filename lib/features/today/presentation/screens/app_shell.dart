@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../finance/presentation/screens/finance_dashboard_screen.dart';
+import '../../../habits/presentation/screens/habit_grid_screen.dart';
+import '../../../health/presentation/screens/health_hub_screen.dart';
+import '../../../settings/presentation/screens/settings_screen.dart';
+import 'today_screen.dart';
 
 /// Main app shell with bottom navigation.
 class AppShell extends StatefulWidget {
@@ -14,11 +19,11 @@ class _AppShellState extends State<AppShell> {
   int _currentIndex = 0;
 
   static const _tabs = <Widget>[
-    Center(child: Text('Today')),
-    Center(child: Text('Health')),
-    Center(child: Text('Finance')),
-    Center(child: Text('Habits')),
-    Center(child: Text('More')),
+    TodayScreen(),
+    HealthHubScreen(),
+    FinanceDashboardScreen(),
+    HabitGridScreen(),
+    SettingsScreen(),
   ];
 
   @override
@@ -51,9 +56,9 @@ class _AppShellState extends State<AppShell> {
             label: 'Habits',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.more_horiz),
-            activeIcon: Icon(Icons.more_horiz),
-            label: 'More',
+            icon: Icon(Icons.settings_outlined),
+            activeIcon: Icon(Icons.settings),
+            label: 'Ayarlar',
           ),
         ],
       ),

@@ -30,59 +30,59 @@
 
 ### Onboarding
 
-- [ ] **V1-009** — Onboarding feature klasörü oluştur
-- [ ] **V1-010** — 5 adımlı onboarding akışı: Hoş geldin → İsim/yaş → Hedef alanları seç (3 max) → İzin istekleri (konum, bildirim, sağlık) → Başla
-- [ ] **V1-011** — Onboarding tamamlandı flag'ini Drift'e kaydet, tekrar gösterme
+- [x] **V1-009** — Onboarding feature klasörü oluştur
+- [x] **V1-010** — 5 adımlı onboarding akışı: Hoş geldin → İsim/yaş → Hedef alanları seç (3 max) → İzin istekleri (konum, bildirim, sağlık) → Başla
+- [x] **V1-011** — Onboarding tamamlandı flag'ini Drift'e kaydet, tekrar gösterme
 
 ### Today Modülü (AI Gate)
 
-- [ ] **V1-012** — Today feature domain katmanı: `TodayEntry` entity, `TodayRepository` interface, `SaveTodayEntry` + `GetTodayEntry` + `GetTodaySummary` use case'leri
-- [ ] **V1-013** — Today feature data katmanı: `TodayEntryModel`, `TodayRepositoryImpl`, Drift DAO
-- [ ] **V1-014** — Sabah check-in ekranı: mood slider (1-10), enerji slider (1-10), bugünkü niyet text input, kaydet butonu
-- [ ] **V1-015** — Akşam reflection ekranı: günü değerlendir (1-10), notlar, başarılar, yarın için niyet
-- [ ] **V1-016** — AI yanıtı: kullanıcı check-in'i kaydettikten sonra Gemma 4 kısa bir motivasyon/insight üretir (max 100 kelime), Today ekranında göster
-- [ ] **V1-017** — Streak tracker: ardışık günlük kullanım sayacı, Drift'e kaydet
+- [x] **V1-012** — Today feature domain katmanı: `TodayEntry` entity, `TodayRepository` interface, `SaveTodayEntry` + `GetTodayEntry` + `GetTodaySummary` use case'leri
+- [x] **V1-013** — Today feature data katmanı: `TodayEntryModel`, `TodayRepositoryImpl`, Drift DAO
+- [x] **V1-014** — Sabah check-in ekranı: mood slider (1-10), enerji slider (1-10), bugünkü niyet text input, kaydet butonu
+- [x] **V1-015** — Akşam reflection ekranı: günü değerlendir (1-10), notlar, başarılar, yarın için niyet
+- [x] **V1-016** — AI yanıtı: kullanıcı check-in'i kaydettikten sonra Gemma 4 kısa bir motivasyon/insight üretir (max 100 kelime), Today ekranında göster
+- [x] **V1-017** — Streak tracker: ardışık günlük kullanım sayacı, Drift'e kaydet
 
 ### Health Tracker
 
-- [ ] **V1-018** — Sleep tracker: yatış saati, kalkış saati, kalite skoru (1-5 yıldız), notlar
-- [ ] **V1-019** — Workout logger: aktivite tipi (listeden seç), süre (dakika), yoğunluk (düşük/orta/yüksek), notlar
-- [ ] **V1-020** — Nutrition logger: öğün adı, kalori (opsiyonel), makrolar (opsiyonel), notlar
-- [ ] **V1-021** — Pasif uyku tespiti: gece 22:00-08:00 arası ekran inaktivitesi + sabah ilk unlock zamanından uyku süresi tahmini
+- [x] **V1-018** — Sleep tracker: yatış saati, kalkış saati, kalite skoru (1-5 yıldız), notlar
+- [x] **V1-019** — Workout logger: aktivite tipi (listeden seç), süre (dakika), yoğunluk (düşük/orta/yüksek), notlar
+- [x] **V1-020** — Nutrition logger: öğün adı, kalori (opsiyonel), makrolar (opsiyonel), notlar
+- [x] **V1-021** — Pasif uyku tespiti: gece 22:00-08:00 arası ekran inaktivitesi + sabah ilk unlock zamanından uyku süresi tahmini
 
 ### Finance Modülü
 
-- [ ] **V1-022** — Finance feature domain + data katmanları
-- [ ] **V1-023** — Harcama giriş ekranı: tutar, kategori (listeden), not, tarih
-- [ ] **V1-024** — Aylık bütçe belirleme ekranı (settings içinde)
-- [ ] **V1-025** — Finance dashboard: ay özeti, kategori bazlı çubuk grafik, bütçe doluluk göstergesi
+- [x] **V1-022** — Finance feature domain + data katmanları
+- [x] **V1-023** — Harcama giriş ekranı: tutar, kategori (listeden), not, tarih
+- [x] **V1-024** — Aylık bütçe belirleme ekranı (settings içinde)
+- [x] **V1-025** — Finance dashboard: ay özeti, kategori bazlı çubuk grafik, bütçe doluluk göstergesi
 - [ ] **V1-026** `[MANUAL]` **SMS İzni** — Kullanıcıdan SMS okuma izni al. Türk bankası SMS formatlarını parse eden regex'i yaz (Garanti, Yapı Kredi, İş Bankası, Akbank, Ziraat formatları). Test et.
 
 ### Alışkanlıklar & Hedefler
 
-- [ ] **V1-027** — Habits feature: habit entity (isim, ikon, renk, sıklık, hedef), Drift tablosu
-- [ ] **V1-028** — Habit grid ekranı (GitHub contribution graph benzeri, son 90 gün)
-- [ ] **V1-029** — Goals feature: büyük hedef (isim, alan, deadline, alt görevler)
-- [ ] **V1-030** — Haftalık review ekranı: tamamlanan alışkanlıklar, hedef ilerlemesi, genel skor
+- [x] **V1-027** — Habits feature: habit entity (isim, ikon, renk, sıklık, hedef), Drift tablosu
+- [x] **V1-028** — Habit grid ekranı (GitHub contribution graph benzeri, son 90 gün)
+- [x] **V1-029** — Goals feature: büyük hedef (isim, alan, deadline, alt görevler)
+- [x] **V1-030** — Haftalık review ekranı: tamamlanan alışkanlıklar, hedef ilerlemesi, genel skor
 
 ### Haftalık AI Özeti
 
-- [ ] **V1-031** — Haftalık veri toplama use case: son 7 günün tüm verilerini bir araya getir
-- [ ] **V1-032** — Gemma 4 ile haftalık özet üret (offline): 3 güçlü alan, 3 gelişim alanı, genel değerlendirme (max 300 kelime)
-- [ ] **V1-033** — Haftalık özet ekranı: özet kartı, önceki hafta karşılaştırması
-- [ ] **V1-034** — Haftalık özetleri Drift'e kaydet (read-only, AI tekrar üretemez)
+- [x] **V1-031** — Haftalık veri toplama use case: son 7 günün tüm verilerini bir araya getir
+- [x] **V1-032** — Gemma 4 ile haftalık özet üret (offline): 3 güçlü alan, 3 gelişim alanı, genel değerlendirme (max 300 kelime)
+- [x] **V1-033** — Haftalık özet ekranı: özet kartı, önceki hafta karşılaştırması
+- [x] **V1-034** — Haftalık özetleri Drift'e kaydet (read-only, AI tekrar üretemez)
 
 ### Bottom Navigation & Ana Ekran
 
-- [ ] **V1-035** — Bottom navigation: Today / Health / Finance / Habits / More
-- [ ] **V1-036** — Dashboard ana ekranı: günün özeti kartı, Life Score preview, hızlı eylemler
-- [ ] **V1-037** — Settings ekranı: profil, bildirim tercihleri, tema, bütçe, veri export (JSON)
+- [x] **V1-035** — Bottom navigation: Today / Health / Finance / Habits / More
+- [x] **V1-036** — Dashboard ana ekranı: günün özeti kartı, Life Score preview, hızlı eylemler
+- [x] **V1-037** — Settings ekranı: profil, bildirim tercihleri, tema, bütçe, veri export (JSON)
 
 ### Test & Kalite
 
-- [ ] **V1-038** — Domain katmanı unit testleri (tüm use case'ler)
-- [ ] **V1-039** — Repository mock testleri
-- [ ] **V1-040** — `flutter analyze` sıfır uyarı
+- [x] **V1-038** — Domain katmanı unit testleri (tüm use case'ler)
+- [x] **V1-039** — Repository mock testleri
+- [x] **V1-040** — `flutter analyze` sıfır uyarı
 - [ ] **V1-041** — `flutter build apk --debug` başarılı
 - [ ] **V1-042** `[MANUAL]` **Fiziksel cihaz testi** — Uygulamayı Android cihaza yükle, 3 gün boyunca günlük kullanım yap. Gözlemlenen hataları `BUGS.md`'e kaydet.
 - [ ] **V1-043** — V1 sonrası `dev` → `main` merge, `v1.0.0` tag at
