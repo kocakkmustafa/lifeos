@@ -20,3 +20,10 @@
 - **V4-044** `[MANUAL]` — Ses → Metin: whisper_flutter / speech_to_text paketi kurulumu, iOS/Android izinleri
 - **V4-059** `[MANUAL]` — Vault Şifreleme (Premium): flutter_secure_storage + AES, pin/biyometri kilit
 - **V4-091** `[MANUAL]` — Cihaz Testi: 7 gün fiziksel kullanım, dashboard/rutin/journal/vault test
+
+## V5 Manuel Görevler
+- **V5-F6-008** `[MANUAL]` — TestFlight: App Store Connect'te build yükle, internal test
+- **V5-F6-014** `[MANUAL]` — Play Console Internal Test: AAB yükle, internal test track
+- **V5-F6-015** `[MANUAL]` — Uygulama İkonları: 1024x1024 PNG, flutter_launcher_icons
+- **V5-F6-016** `[MANUAL]` — Screenshots: iPhone + Android 6.7" (5'er adet)
+- **V5-F6-017** `[MANUAL]` — Privacy Policy Yayını: GitHub Pages'ta Türkçe + İngilizce

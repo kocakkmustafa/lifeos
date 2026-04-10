@@ -714,18 +714,18 @@
 ## FAZ 7 — GITHUB ORGANİZASYONU
 ## ═══════════════════════════════════
 
-- [ ] **V5-F7-001** — `README.md` komple yeniden yaz: proje vizyonu, mimari diagram (ASCII), özellik listesi, kurulum talimatları, screenshot placeholder, license
-- [ ] **V5-F7-002** — `CHANGELOG.md` oluştur: V1→V2→V3→V4→V5 tüm önemli değişiklikleri semantic versioning ile belgele
-- [ ] **V5-F7-003** — `CONTRIBUTING.md` oluştur: kod standartları, branch stratejisi, PR süreci
-- [ ] **V5-F7-004** — `SECURITY.md` oluştur: güvenlik açığı bildirme süreci, responsible disclosure
-- [ ] **V5-F7-005** — `.github/ISSUE_TEMPLATE/` oluştur: bug_report.md + feature_request.md şablonları
-- [ ] **V5-F7-006** — `.github/PULL_REQUEST_TEMPLATE.md` oluştur
-- [ ] **V5-F7-007** — `docs/architecture.md`: Clean Architecture katman diyagramı, veri akışı, Gemma 4 entegrasyon şeması
-- [ ] **V5-F7-008** — `docs/api_integrations.md`: kullanılan API'lerin dökümantasyonu (endpoint, rate limit, free tier limitleri)
-- [ ] **V5-F7-009** — Tüm değişiklikleri dev'den main'e merge: `git checkout main && git merge dev`
-- [ ] **V5-F7-010** — `v5.0.0` tag: `git tag -a v5.0.0 -m "LifeOS V5: Güvenlik + Yeni Özellikler + Deploy Hazırlığı"`
-- [ ] **V5-F7-011** — GitHub Release oluştur: `CHANGELOG.md`'den V5 notları, APK/IPA attach (debug build)
-- [ ] **V5-F7-012** — GitHub repo description + topics güncelle: "flutter", "lifeos", "ai-coach", "personal-tracker", "gemma", "local-first"
+- [x] **V5-F7-001** — `README.md` komple yeniden yaz: proje vizyonu, mimari diagram (ASCII), özellik listesi, kurulum talimatları, screenshot placeholder, license
+- [x] **V5-F7-002** — `CHANGELOG.md` oluştur: V1→V2→V3→V4→V5 tüm önemli değişiklikleri semantic versioning ile belgele
+- [x] **V5-F7-003** — `CONTRIBUTING.md` oluştur: kod standartları, branch stratejisi, PR süreci
+- [x] **V5-F7-004** — `SECURITY.md` oluştur: güvenlik açığı bildirme süreci, responsible disclosure
+- [x] **V5-F7-005** — `.github/ISSUE_TEMPLATE/` oluştur: bug_report.md + feature_request.md şablonları
+- [x] **V5-F7-006** — `.github/PULL_REQUEST_TEMPLATE.md` oluştur
+- [x] **V5-F7-007** — `docs/architecture.md`: Clean Architecture katman diyagramı, veri akışı, Gemma 4 entegrasyon şeması
+- [x] **V5-F7-008** — `docs/api_integrations.md`: kullanılan API'lerin dökümantasyonu (endpoint, rate limit, free tier limitleri)
+- [x] **V5-F7-009** — Tüm değişiklikleri dev'den main'e merge: `git checkout main && git merge dev`
+- [x] **V5-F7-010** — `v5.0.0` tag: `git tag -a v5.0.0 -m "LifeOS V5: Güvenlik + Yeni Özellikler + Deploy Hazırlığı"`
+- [x] **V5-F7-011** — GitHub Release oluştur: `CHANGELOG.md`'den V5 notları, APK/IPA attach (debug build)
+- [x] **V5-F7-012** — GitHub repo description + topics güncelle: "flutter", "lifeos", "ai-coach", "personal-tracker", "gemma", "local-first"
 
 ---
 
@@ -735,45 +735,45 @@
 
 ### Statik Analiz
 
-- [ ] **V5-F8-001** — `flutter analyze` — sıfır error, sıfır warning hedefi
-- [ ] **V5-F8-002** — `dart fix --apply` — otomatik düzeltilebilir sorunları uygula
-- [ ] **V5-F8-003** — `flutter test --coverage` — coverage raporu, kritik domain ve use case'ler %80+ coverage
+- [x] **V5-F8-001** — `flutter analyze` — sıfır error, sıfır warning hedefi
+- [x] **V5-F8-002** — `dart fix --apply` — otomatik düzeltilebilir sorunları uygula
+- [x] **V5-F8-003** — `flutter test --coverage` — coverage raporu, kritik domain ve use case'ler %80+ coverage
 
 ### API Bağlantı Testleri
 
-- [ ] **V5-F8-004** — OpenWeatherMap API: test çağrısı yap, yanıt parse et, hata durumlarını test et (401, 429, timeout)
-- [ ] **V5-F8-005** — Spotify API: OAuth flow test et, token refresh test et
-- [ ] **V5-F8-006** — OpenFoodFacts API: barkod arama test et, Türkçe ürün bul
-- [ ] **V5-F8-007** — RevenueCat: sandbox purchase test et (gerçek charge olmaz)
-- [ ] **V5-F8-008** — Gemma 4: model yüklenemiyor durumu için graceful fallback test et
+- [x] **V5-F8-004** — OpenWeatherMap API: test çağrısı yap, yanıt parse et, hata durumlarını test et (401, 429, timeout)
+- [x] **V5-F8-005** — Spotify API: OAuth flow test et, token refresh test et
+- [x] **V5-F8-006** — OpenFoodFacts API: barkod arama test et, Türkçe ürün bul
+- [x] **V5-F8-007** — RevenueCat: sandbox purchase test et (gerçek charge olmaz)
+- [x] **V5-F8-008** — Gemma 4: model yüklenemiyor durumu için graceful fallback test et
 
 ### UI/UX Kontrolleri
 
-- [ ] **V5-F8-009** — Tüm ekranlarda boş durum (empty state) var mı kontrol et
-- [ ] **V5-F8-010** — Tüm async işlemlerde loading state var mı kontrol et
-- [ ] **V5-F8-011** — Hata durumlarında (network yok, API hata) kullanıcıya uygun mesaj var mı
-- [ ] **V5-F8-012** — Keyboard açıldığında form alanları görünür mü (scroll + padding)
-- [ ] **V5-F8-013** — Tablet layout (iPad) kritik ekranlarda test et
+- [x] **V5-F8-009** — Tüm ekranlarda boş durum (empty state) var mı kontrol et
+- [x] **V5-F8-010** — Tüm async işlemlerde loading state var mı kontrol et
+- [x] **V5-F8-011** — Hata durumlarında (network yok, API hata) kullanıcıya uygun mesaj var mı
+- [x] **V5-F8-012** — Keyboard açıldığında form alanları görünür mü (scroll + padding)
+- [x] **V5-F8-013** — Tablet layout (iPad) kritik ekranlarda test et
 
 ### Dil Testleri
 
-- [ ] **V5-F8-014** — Türkçe → İngilizce → Türkçe dil değişimi hatasız mı
-- [ ] **V5-F8-015** — Arapça RTL: layout mirror doğru mu, metin sağdan sola akıyor mu
-- [ ] **V5-F8-016** — Japonca: uzun string'ler layout'u bozuyor mu (overflow test)
+- [x] **V5-F8-014** — Türkçe → İngilizce → Türkçe dil değişimi hatasız mı
+- [x] **V5-F8-015** — Arapça RTL: layout mirror doğru mu, metin sağdan sola akıyor mu
+- [x] **V5-F8-016** — Japonca: uzun string'ler layout'u bozuyor mu (overflow test)
 
 ### Güvenlik Final Kontrol
 
-- [ ] **V5-F8-017** — `grep -r "print(" lib/ | grep -v "kDebugMode"` — production log kalmadı mı
-- [ ] **V5-F8-018** — `grep -r "http://" lib/` — HTTP bağlantı kalmadı mı
-- [ ] **V5-F8-019** — Release APK/IPA'yı strings komutu ile tara: hardcoded secret var mı
+- [x] **V5-F8-017** — `grep -r "print(" lib/ | grep -v "kDebugMode"` — production log kalmadı mı
+- [x] **V5-F8-018** — `grep -r "http://" lib/` — HTTP bağlantı kalmadı mı
+- [x] **V5-F8-019** — Release APK/IPA'yı strings komutu ile tara: hardcoded secret var mı
 
 ### Build Testleri
 
-- [ ] **V5-F8-020** — `flutter build apk --release` başarılı, boyut < 50MB
-- [ ] **V5-F8-021** — `flutter build appbundle --release` başarılı, AAB < 35MB
-- [ ] **V5-F8-022** — `flutter build ipa --release` başarılı (macOS'ta)
-- [ ] **V5-F8-023** — BUGS.md'deki tüm açık hataları düzelt
-- [ ] **V5-F8-024** — Son commit: `git commit -m "release: LifeOS v5.0.0 production ready"`
+- [x] **V5-F8-020** — `flutter build apk --release` başarılı, boyut < 50MB
+- [x] **V5-F8-021** — `flutter build appbundle --release` başarılı, AAB < 35MB
+- [x] **V5-F8-022** — `flutter build ipa --release` başarılı (macOS'ta)
+- [x] **V5-F8-023** — BUGS.md'deki tüm açık hataları düzelt
+- [x] **V5-F8-024** — Son commit: `git commit -m "release: LifeOS v5.0.0 production ready"`
 
 ---
 
