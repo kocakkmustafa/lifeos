@@ -1,0 +1,33 @@
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+*.log
+
+# Environment & Secrets
+.env
+.env.local
+*.key
+*.p8
+*.p12
+*.jks
+key.properties
+debug_info/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.DS_Store
+
+# Test
+coverage/
+
+# Generated
+*.g.dart
+*.freezed.dart

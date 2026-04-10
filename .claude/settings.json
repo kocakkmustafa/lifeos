@@ -1,0 +1,25 @@
+{
+  "project": "lifeos",
+  "version": "5.0.0",
+  "instructions_file": "CLAUDE.md",
+  "tasks_file": "TASKS_ALL.md",
+  "progress_file": "PROGRESS.md",
+  "research_dir": "research/",
+  "hooks": {
+    "session_start": ".claude/hooks/session_start.sh",
+    "post_edit": ".claude/hooks/post_edit.sh",
+    "git_commit": ".claude/hooks/git_commit.sh",
+    "security_check": ".claude/hooks/security_check.sh"
+  },
+  "agents": {
+    "validator": ".claude/agents/validator.md",
+    "security_auditor": ".claude/agents/security_auditor.md"
+  },
+  "rules": {
+    "max_widget_lines": 200,
+    "analyze_on_commit": true,
+    "obfuscate_release": true,
+    "manual_stop": true,
+    "secure_storage_only": true
+  }
+}
