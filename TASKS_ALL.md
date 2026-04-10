@@ -83,9 +83,9 @@
 - [x] **V1-038** — Domain katmanı unit testleri (tüm use case'ler)
 - [x] **V1-039** — Repository mock testleri
 - [x] **V1-040** — `flutter analyze` sıfır uyarı
-- [ ] **V1-041** — `flutter build apk --debug` başarılı
+- [x] **V1-041** — `flutter build apk --debug` başarılı
 - [ ] **V1-042** `[MANUAL]` **Fiziksel cihaz testi** — Uygulamayı Android cihaza yükle, 3 gün boyunca günlük kullanım yap. Gözlemlenen hataları `BUGS.md`'e kaydet.
-- [ ] **V1-043** — V1 sonrası `dev` → `main` merge, `v1.0.0` tag at
+- [x] **V1-043** — V1 sonrası `dev` → `main` merge, `v1.0.0` tag at
 
 ---
 
