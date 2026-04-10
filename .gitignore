@@ -12,6 +12,7 @@ build/
 # Environment & Secrets
 .env
 .env.local
+*.env
 *.key
 *.p8
 *.p12

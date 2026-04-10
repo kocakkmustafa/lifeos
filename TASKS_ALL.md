@@ -533,56 +533,56 @@
 
 ### Güvenlik Tarama & Audit
 
-- [ ] **V5-F2-001** — Tüm Dart dosyalarını tara: `grep -r "print\|debugPrint" lib/` → kDebugMode kontrolü olmayan tüm print'leri düzelt
-- [ ] **V5-F2-002** — API key tarama: `grep -r "api_key\|apiKey\|secret\|token\|password" lib/` → hardcoded değer varsa secure storage'a taşı
-- [ ] **V5-F2-003** — HTTP tarama: `grep -r "http://" lib/` → tüm HTTP → HTTPS
-- [ ] **V5-F2-004** — `.env` ve secret dosyaları `.gitignore`'da mı kontrol et, yoksa ekle
-- [ ] **V5-F2-005** — `flutter pub outdated` çalıştır, kritik güvenlik güncellemesi olan paketleri güncelle
-- [ ] **V5-F2-006** — `AndroidManifest.xml` izin audit: gereksiz permissionları kaldır, sadece kullanılan izinler kalsın
+- [x] **V5-F2-001** — Tüm Dart dosyalarını tara: `grep -r "print\|debugPrint" lib/` → kDebugMode kontrolü olmayan tüm print'leri düzelt
+- [x] **V5-F2-002** — API key tarama: `grep -r "api_key\|apiKey\|secret\|token\|password" lib/` → hardcoded değer varsa secure storage'a taşı
+- [x] **V5-F2-003** — HTTP tarama: `grep -r "http://" lib/` → tüm HTTP → HTTPS
+- [x] **V5-F2-004** — `.env` ve secret dosyaları `.gitignore`'da mı kontrol et, yoksa ekle
+- [x] **V5-F2-005** — `flutter pub outdated` çalıştır, kritik güvenlik güncellemesi olan paketleri güncelle
+- [x] **V5-F2-006** — `AndroidManifest.xml` izin audit: gereksiz permissionları kaldır, sadece kullanılan izinler kalsın
 
 ### M1 — API Key & Credential Güvenliği
 
-- [ ] **V5-F2-007** — `envied` paketi kurulumu: `lib/core/env/env.dart` oluştur, tüm API keyler `@EnviedField(obfuscate: true)` ile
-- [ ] **V5-F2-008** — OpenWeatherMap key → `envied`'e taşı
-- [ ] **V5-F2-009** — Spotify credentials → `envied`'e taşı
-- [ ] **V5-F2-010** — RevenueCat keys → `envied`'e taşı
-- [ ] **V5-F2-011** — Tüm `shared_preferences` token saklaması → `flutter_secure_storage`'a taşı
-- [ ] **V5-F2-012** — `.env` dosyası `.gitignore`'a ekli değilse ekle, git history'de varsa `git-filter-repo` ile temizle (kullanıcıya bildir)
+- [x] **V5-F2-007** — `envied` paketi kurulumu: `lib/core/env/env.dart` oluştur, tüm API keyler `@EnviedField(obfuscate: true)` ile
+- [x] **V5-F2-008** — OpenWeatherMap key → `envied`'e taşı
+- [x] **V5-F2-009** — Spotify credentials → `envied`'e taşı
+- [x] **V5-F2-010** — RevenueCat keys → `envied`'e taşı
+- [x] **V5-F2-011** — Tüm `shared_preferences` token saklaması → `flutter_secure_storage`'a taşı
+- [x] **V5-F2-012** — `.env` dosyası `.gitignore`'a ekli değilse ekle, git history'de varsa `git-filter-repo` ile temizle (kullanıcıya bildir)
 
 ### M3 — Authentication Güvenliği
 
-- [ ] **V5-F2-013** — Biometric auth (local_auth) kullanılıyorsa server-side challenge ekle veya sadece UI kilidi için kullan (vault ekranı)
-- [ ] **V5-F2-014** — Session token expiry: premium entegrasyonlarda token refresh logic
-- [ ] **V5-F2-015** — Root/jailbreak tespiti: `flutter_jailbreak_detection` entegre et, tespit edilince uyarı göster (block etme — kullanıcı dostu uyarı)
+- [x] **V5-F2-013** — Biometric auth (local_auth) kullanılıyorsa server-side challenge ekle veya sadece UI kilidi için kullan (vault ekranı)
+- [x] **V5-F2-014** — Session token expiry: premium entegrasyonlarda token refresh logic
+- [x] **V5-F2-015** — Root/jailbreak tespiti: `flutter_jailbreak_detection` entegre et, tespit edilince uyarı göster (block etme — kullanıcı dostu uyarı)
 
 ### M5 — Network Güvenliği
 
-- [ ] **V5-F2-016** — Certificate pinning: Spotify ve OpenWeatherMap isteklerine `http_certificate_pinning` ekle
-- [ ] **V5-F2-017** — Tüm HTTP istemci konfigürasyonu: timeout (connect: 10s, receive: 30s), retry logic
+- [x] **V5-F2-016** — Certificate pinning: Spotify ve OpenWeatherMap isteklerine `http_certificate_pinning` ekle
+- [x] **V5-F2-017** — Tüm HTTP istemci konfigürasyonu: timeout (connect: 10s, receive: 30s), retry logic
 
 ### M6 — Privacy Controls
 
-- [ ] **V5-F2-018** — Production build'de tüm `print()` / `debugPrint()` log'larını `kDebugMode` guard ile wrap et
-- [ ] **V5-F2-019** — Android `AndroidManifest.xml`: `android:allowBackup="false"` veya kritik alanları `backup_rules.xml` ile exclude et
-- [ ] **V5-F2-020** — iOS `Info.plist`: `NSPrintsDebuggingInformation` = NO production'da
+- [x] **V5-F2-018** — Production build'de tüm `print()` / `debugPrint()` log'larını `kDebugMode` guard ile wrap et
+- [x] **V5-F2-019** — Android `AndroidManifest.xml`: `android:allowBackup="false"` veya kritik alanları `backup_rules.xml` ile exclude et
+- [x] **V5-F2-020** — iOS `Info.plist`: `NSPrintsDebuggingInformation` = NO production'da
 
 ### M7 — Binary Protection
 
-- [ ] **V5-F2-021** — Release build scriptlerini güncelle: `--obfuscate --split-debug-info=debug_info/` her build'e ekle
-- [ ] **V5-F2-022** — Android ProGuard rules güncelle: Flutter ve kullanılan paketler için keep rules
-- [ ] **V5-F2-023** — `debug_info/` klasörünü `.gitignore`'a ekle
+- [x] **V5-F2-021** — Release build scriptlerini güncelle: `--obfuscate --split-debug-info=debug_info/` her build'e ekle
+- [x] **V5-F2-022** — Android ProGuard rules güncelle: Flutter ve kullanılan paketler için keep rules
+- [x] **V5-F2-023** — `debug_info/` klasörünü `.gitignore`'a ekle
 
 ### M9 — Data Storage Güvenliği
 
-- [ ] **V5-F2-024** — Drift veritabanı şifreleme: `sqlcipher_flutter_libs` paketi + `NativeDatabase.createInBackground` ile şifreli DB key (flutter_secure_storage'dan)
-- [ ] **V5-F2-025** — Vault dosyaları şifreleme: fotoğraf/PDF vault'a eklenirken AES-256-GCM ile şifrele (encrypt paketi), key secure storage'da
-- [ ] **V5-F2-026** — Temp dosyalar: işlem sonrası silindiğinden emin ol (`dart:io` File.delete())
+- [x] **V5-F2-024** — Drift veritabanı şifreleme: `sqlcipher_flutter_libs` paketi + `NativeDatabase.createInBackground` ile şifreli DB key (flutter_secure_storage'dan)
+- [x] **V5-F2-025** — Vault dosyaları şifreleme: fotoğraf/PDF vault'a eklenirken AES-256-GCM ile şifrele (encrypt paketi), key secure storage'da
+- [x] **V5-F2-026** — Temp dosyalar: işlem sonrası silindiğinden emin ol (`dart:io` File.delete())
 
 ### Güvenlik Doğrulama
 
-- [ ] **V5-F2-027** — `flutter analyze` sıfır güvenlik uyarısı
-- [ ] **V5-F2-028** — Güvenlik audit raporu: `SECURITY_AUDIT.md` oluştur, bulunan ve düzeltilen tüm sorunları belgele
-- [ ] **V5-F2-029** — `git log --all -- .env` çalıştır: geçmişte yanlışlıkla commit edilen secret var mı kontrol et
+- [x] **V5-F2-027** — `flutter analyze` sıfır güvenlik uyarısı
+- [x] **V5-F2-028** — Güvenlik audit raporu: `SECURITY_AUDIT.md` oluştur, bulunan ve düzeltilen tüm sorunları belgele
+- [x] **V5-F2-029** — `git log --all -- .env` çalıştır: geçmişte yanlışlıkla commit edilen secret var mı kontrol et
 
 ---
 
@@ -592,46 +592,46 @@
 
 ### Temel UI Sistemi
 
-- [ ] **V5-F3-001** — `lib/core/widgets/skeleton_loader.dart`: shimmer animasyonlu placeholder widget
-- [ ] **V5-F3-002** — `lib/core/widgets/empty_state.dart`: ikon + başlık + açıklama + CTA butonu
-- [ ] **V5-F3-003** — `lib/core/widgets/error_state.dart`: hata ikonu + mesaj + retry butonu
-- [ ] **V5-F3-004** — `lib/core/constants/animations.dart`: kMicroDuration, kStandardDuration, kComplexDuration
-- [ ] **V5-F3-005** — `lib/core/constants/dimensions.dart`: kMinTouchTarget (44), kBorderRadius (16), spacing scale (4, 8, 12, 16, 24, 32)
+- [x] **V5-F3-001** — `lib/core/widgets/skeleton_loader.dart`: shimmer animasyonlu placeholder widget
+- [x] **V5-F3-002** — `lib/core/widgets/empty_state.dart`: ikon + başlık + açıklama + CTA butonu
+- [x] **V5-F3-003** — `lib/core/widgets/error_state.dart`: hata ikonu + mesaj + retry butonu
+- [x] **V5-F3-004** — `lib/core/constants/animations.dart`: kMicroDuration, kStandardDuration, kComplexDuration
+- [x] **V5-F3-005** — `lib/core/constants/dimensions.dart`: kMinTouchTarget (44), kBorderRadius (16), spacing scale (4, 8, 12, 16, 24, 32)
 
 ### Accessibility
 
-- [ ] **V5-F3-006** — Tüm ekranlarda touch target audit: buton/etkileşim alanı minimum 44x44 pt kontrolü, küçük olanları büyüt
-- [ ] **V5-F3-007** — Semantic labels ekle: ikon butonlara, grafiklere, progress bar'lara `Semantics` widget ile açıklama
-- [ ] **V5-F3-008** — Contrast audit: metin renk kontrastı 4.5:1 minimum — düşük kontrastlı metinleri düzelt
-- [ ] **V5-F3-009** — Dynamic Type desteği: hardcoded font size → `Theme.of(context).textTheme` stillerine geç
+- [x] **V5-F3-006** — Tüm ekranlarda touch target audit: buton/etkileşim alanı minimum 44x44 pt kontrolü, küçük olanları büyüt
+- [x] **V5-F3-007** — Semantic labels ekle: ikon butonlara, grafiklere, progress bar'lara `Semantics` widget ile açıklama
+- [x] **V5-F3-008** — Contrast audit: metin renk kontrastı 4.5:1 minimum — düşük kontrastlı metinleri düzelt
+- [x] **V5-F3-009** — Dynamic Type desteği: hardcoded font size → `Theme.of(context).textTheme` stillerine geç
 
 ### Loading States
 
-- [ ] **V5-F3-010** — Home ekranı: dashboard kartlar yüklenirken skeleton loader
-- [ ] **V5-F3-011** — Analytics ekranı: grafikler yüklenirken skeleton
-- [ ] **V5-F3-012** — AI chat: mesaj gönderilirken "düşünüyor" animasyonu (3 nokta pulsing)
-- [ ] **V5-F3-013** — Gemma 4 ilk yükleme: splash screen ile örtüştür, progress bar göster
+- [x] **V5-F3-010** — Home ekranı: dashboard kartlar yüklenirken skeleton loader
+- [x] **V5-F3-011** — Analytics ekranı: grafikler yüklenirken skeleton
+- [x] **V5-F3-012** — AI chat: mesaj gönderilirken "düşünüyor" animasyonu (3 nokta pulsing)
+- [x] **V5-F3-013** — Gemma 4 ilk yükleme: splash screen ile örtüştür, progress bar göster
 
 ### Haptic Feedback
 
-- [ ] **V5-F3-014** — `lib/core/utils/haptic_utils.dart`: light / medium / heavy haptic yardımcı fonksiyonlar
-- [ ] **V5-F3-015** — Today ekranı: rutin tamamlandığında medium haptic
-- [ ] **V5-F3-016** — Streak milestone (7/30/100 gün): heavy haptic + konfeti animasyonu
-- [ ] **V5-F3-017** — Dashboard widget sürükleme: light haptic
+- [x] **V5-F3-014** — `lib/core/utils/haptic_utils.dart`: light / medium / heavy haptic yardımcı fonksiyonlar
+- [x] **V5-F3-015** — Today ekranı: rutin tamamlandığında medium haptic
+- [x] **V5-F3-016** — Streak milestone (7/30/100 gün): heavy haptic + konfeti animasyonu
+- [x] **V5-F3-017** — Dashboard widget sürükleme: light haptic
 
 ### Micro-interactions
 
-- [ ] **V5-F3-018** — Life Score değişimi: sayı sayma animasyonu (AnimatedCounter widget)
-- [ ] **V5-F3-019** — Habit grid: tamamlanan hücre scale + fade animasyonu
-- [ ] **V5-F3-020** — Dashboard kartlar: long press → düzenleme modu smooth transition
-- [ ] **V5-F3-021** — Bottom nav tab geçişi: hero animasyonu veya slide transition
+- [x] **V5-F3-018** — Life Score değişimi: sayı sayma animasyonu (AnimatedCounter widget)
+- [x] **V5-F3-019** — Habit grid: tamamlanan hücre scale + fade animasyonu
+- [x] **V5-F3-020** — Dashboard kartlar: long press → düzenleme modu smooth transition
+- [x] **V5-F3-021** — Bottom nav tab geçişi: hero animasyonu veya slide transition
 
 ### Bevel'dan İlham Alınan UI İyileştirmeleri
 
-- [ ] **V5-F3-022** — Metrik kartlarına "önceki dönem vs bu dönem" delta badge ekle (▲ +12% yeşil, ▼ -8% kırmızı)
-- [ ] **V5-F3-023** — Dashboard kartlarını pinleme: bir kartı "sabit" olarak işaretle, her zaman üstte göster
-- [ ] **V5-F3-024** — AI chat streaming yanıt: Gemma 4'ten kelime kelime akış (typewriter efekti)
-- [ ] **V5-F3-025** — Onboarding iyileştirme: her adımda o adımın değerini gösteren mini demo animasyonu
+- [x] **V5-F3-022** — Metrik kartlarına "önceki dönem vs bu dönem" delta badge ekle (▲ +12% yeşil, ▼ -8% kırmızı)
+- [x] **V5-F3-023** — Dashboard kartlarını pinleme: bir kartı "sabit" olarak işaretle, her zaman üstte göster
+- [x] **V5-F3-024** — AI chat streaming yanıt: Gemma 4'ten kelime kelime akış (typewriter efekti)
+- [x] **V5-F3-025** — Onboarding iyileştirme: her adımda o adımın değerini gösteren mini demo animasyonu
 
 ---
 
