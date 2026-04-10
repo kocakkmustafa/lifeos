@@ -364,6 +364,79 @@ class BloodworkLogs extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+/// Micro nutrient logs.
+class MicroNutrientLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  DateTimeColumn get date => dateTime()();
+  RealColumn get vitaminD => real().nullable()();
+  RealColumn get vitaminB12 => real().nullable()();
+  RealColumn get iron => real().nullable()();
+  RealColumn get magnesium => real().nullable()();
+  RealColumn get omega3 => real().nullable()();
+  RealColumn get zinc => real().nullable()();
+  RealColumn get calcium => real().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Study sessions for pomodoro timer.
+class StudySessions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  IntColumn get durationMinutes => integer()();
+  IntColumn get pomodoroCount => integer().withDefault(const Constant(0))();
+  TextColumn get subject => text().nullable()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Books for reading list.
+class Books extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get title => text()();
+  TextColumn get author => text().withDefault(const Constant(''))();
+  TextColumn get genre => text().withDefault(const Constant(''))();
+  IntColumn get totalPages => integer().withDefault(const Constant(0))();
+  IntColumn get currentPage => integer().withDefault(const Constant(0))();
+  TextColumn get status =>
+      text().withDefault(const Constant('toRead'))(); // toRead, reading, completed
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Course tracking.
+class Courses extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get name => text()();
+  TextColumn get platform => text().withDefault(const Constant(''))();
+  RealColumn get totalHours => real().withDefault(const Constant(0))();
+  RealColumn get completionPercent => real().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Flashcards for spaced repetition.
+class Flashcards extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get userId => integer().references(Users, #id)();
+  TextColumn get front => text()();
+  TextColumn get back => text()();
+  IntColumn get intervalDays => integer().withDefault(const Constant(1))();
+  RealColumn get easeFactor =>
+      real().withDefault(const Constant(2.5))();
+  DateTimeColumn get nextReviewAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Flashcard review history.
+class FlashcardReviews extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get flashcardId => integer().references(Flashcards, #id)();
+  TextColumn get difficulty =>
+      text()(); // easy, medium, hard
+  DateTimeColumn get reviewedAt => dateTime()();
+}
+
 /// Weekly AI summaries (immutable after creation).
 class WeeklySummaries extends Table {
   IntColumn get id => integer().autoIncrement()();

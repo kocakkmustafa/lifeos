@@ -483,47 +483,47 @@
 
 ### F1 — SAĞLIK DASHBOARD Özellikleri
 
-- [ ] **V5-F1-001** — `pubspec.yaml`'a yeni dependency'leri ekle: `mobile_scanner` (barkod), `shimmer`, `fl_chart` (güncel), `envied`, `flutter_secure_storage`, `http_certificate_pinning`, `flutter_jailbreak_detection`, `intl`
-- [ ] **V5-F1-002** — OpenFoodFacts API servisi: `lib/shared/nutrition/open_food_facts_service.dart` — barkod ile ürün arama, besin değerleri parse, Türkçe + İngilizce sonuç
-- [ ] **V5-F1-003** — Barkod scanner ekranı: `lib/features/health/presentation/screens/barcode_scanner_screen.dart` — kamera permission, tarama, ürün bulma, beslenme log'una ekle
-- [ ] **V5-F1-004** — Mikro besin takibi: Drift'e `micro_nutrient_logs` tablosu ekle (D vitamini, B12, demir, magnezyum, omega3, çinko, kalsiyum) + migration
-- [ ] **V5-F1-005** — Mikro besin dashboard widget: 7 kritik besinin günlük hedef vs gerçek değeri
-- [ ] **V5-F1-006** — Akıllı alarm sistemi: uyku döngüsü hesaplama (90 dakika × n), kullanıcı hedef kalkış saati → optimal alarm önerisi (yerel bildirim)
-- [ ] **V5-F1-007** — Body composition tracker: kilo, beden ölçüleri (bel, kalça, göğüs), vücut yağ % (Navy formula veya manuel) — trend grafik
-- [ ] **V5-F1-008** — Hydration tracker widget: günlük su hedefi (ML), bardak sayacı, bildirim hatırlatıcı (saatlik)
-- [ ] **V5-F1-009** — Period tracker (opsiyonel, kullanıcı aktive eder): döngü başlangıcı, tahmini sonraki dönem, PMS penceresi, fertil pencere
-- [ ] **V5-F1-010** — Menstrual cycle ↔ enerji/mood korelasyon modülü (period tracker aktifse)
-- [ ] **V5-F1-011** — Recovery Score hesaplama: (uyku kalitesi × 0.4) + (mood × 0.3) + (egzersiz dinlenmesi × 0.3) — Life Score'a entegre
+- [x] **V5-F1-001** — `pubspec.yaml`'a yeni dependency'leri ekle: `mobile_scanner` (barkod), `shimmer`, `fl_chart` (güncel), `envied`, `flutter_secure_storage`, `http_certificate_pinning`, `flutter_jailbreak_detection`, `intl`
+- [x] **V5-F1-002** — OpenFoodFacts API servisi: `lib/shared/nutrition/open_food_facts_service.dart` — barkod ile ürün arama, besin değerleri parse, Türkçe + İngilizce sonuç
+- [x] **V5-F1-003** — Barkod scanner ekranı: `lib/features/health/presentation/screens/barcode_scanner_screen.dart` — kamera permission, tarama, ürün bulma, beslenme log'una ekle
+- [x] **V5-F1-004** — Mikro besin takibi: Drift'e `micro_nutrient_logs` tablosu ekle (D vitamini, B12, demir, magnezyum, omega3, çinko, kalsiyum) + migration
+- [x] **V5-F1-005** — Mikro besin dashboard widget: 7 kritik besinin günlük hedef vs gerçek değeri
+- [x] **V5-F1-006** — Akıllı alarm sistemi: uyku döngüsü hesaplama (90 dakika × n), kullanıcı hedef kalkış saati → optimal alarm önerisi (yerel bildirim)
+- [x] **V5-F1-007** — Body composition tracker: kilo, beden ölçüleri (bel, kalça, göğüs), vücut yağ % (Navy formula veya manuel) — trend grafik
+- [x] **V5-F1-008** — Hydration tracker widget: günlük su hedefi (ML), bardak sayacı, bildirim hatırlatıcı (saatlik)
+- [x] **V5-F1-009** — Period tracker (opsiyonel, kullanıcı aktive eder): döngü başlangıcı, tahmini sonraki dönem, PMS penceresi, fertil pencere
+- [x] **V5-F1-010** — Menstrual cycle ↔ enerji/mood korelasyon modülü (period tracker aktifse)
+- [x] **V5-F1-011** — Recovery Score hesaplama: (uyku kalitesi × 0.4) + (mood × 0.3) + (egzersiz dinlenmesi × 0.3) — Life Score'a entegre
 
 ### F1 — FİNANS DASHBOARD Özellikleri
 
-- [ ] **V5-F1-012** — Net Worth tracker: varlık listesi (banka, yatırım, gayrimenkul, araç) + borç listesi (kredi, mortgage) → net değer hesaplama + aylık trend grafik
-- [ ] **V5-F1-013** — Abonelik tespit motoru: son 3 ay harcamalardan düzenli tekrar eden → abonelik listesi auto-detect, kullanıcı onaylar/reddeder
-- [ ] **V5-F1-014** — Zarf sistemi (envelope budgeting): aylık gelir → kategorilere böl → harcandıkça zarftan düşülür, görsel doluluk göstergesi
-- [ ] **V5-F1-015** — Borç payoff planlama: borçları gir (bakiye, faiz, min ödeme) → avalanche vs snowball karşılaştırması → aylık ödeme planı
-- [ ] **V5-F1-016** — Yatırım takibi (manuel): hisse/kripto/fon gir (adet + maliyet) → portföy toplam değer, kâr/zarar, ağırlık dağılımı
-- [ ] **V5-F1-017** — Finansal sağlık skoru: bütçe uyumu (%) + tasarruf oranı (%) + borç/gelir oranı → 0-100 skor + Gemma 4 öneri
-- [ ] **V5-F1-018** — Acil fon hesaplama widget: aylık gider × 3-6 ay = hedef, mevcut acil fon + ne kadar eksik
+- [x] **V5-F1-012** — Net Worth tracker: varlık listesi (banka, yatırım, gayrimenkul, araç) + borç listesi (kredi, mortgage) → net değer hesaplama + aylık trend grafik
+- [x] **V5-F1-013** — Abonelik tespit motoru: son 3 ay harcamalardan düzenli tekrar eden → abonelik listesi auto-detect, kullanıcı onaylar/reddeder
+- [x] **V5-F1-014** — Zarf sistemi (envelope budgeting): aylık gelir → kategorilere böl → harcandıkça zarftan düşülür, görsel doluluk göstergesi
+- [x] **V5-F1-015** — Borç payoff planlama: borçları gir (bakiye, faiz, min ödeme) → avalanche vs snowball karşılaştırması → aylık ödeme planı
+- [x] **V5-F1-016** — Yatırım takibi (manuel): hisse/kripto/fon gir (adet + maliyet) → portföy toplam değer, kâr/zarar, ağırlık dağılımı
+- [x] **V5-F1-017** — Finansal sağlık skoru: bütçe uyumu (%) + tasarruf oranı (%) + borç/gelir oranı → 0-100 skor + Gemma 4 öneri
+- [x] **V5-F1-018** — Acil fon hesaplama widget: aylık gider × 3-6 ay = hedef, mevcut acil fon + ne kadar eksik
 
 ### F1 — EĞİTİM DASHBOARD Özellikleri
 
-- [ ] **V5-F1-019** — Eğitim feature klasörü: `lib/features/education/` — Clean Architecture tam yapı
-- [ ] **V5-F1-020** — Drift'e `study_sessions`, `books`, `courses`, `flashcards`, `flashcard_reviews` tabloları + migration
-- [ ] **V5-F1-021** — Pomodoro timer: 25 dakika çalışma + 5 dakika mola, 4 pomodoro → uzun mola, background timer, bildirim
-- [ ] **V5-F1-022** — Pomodoro dashboard widget: bugünkü pomodoro sayısı, toplam odak süresi
-- [ ] **V5-F1-023** — Okuma listesi ekranı: kitap/makale ekle (başlık, yazar, tür, sayfa), okuma durumu (okunacak/okunuyor/tamamlandı), ilerleme slider
-- [ ] **V5-F1-024** — Kurs takibi: kurs adı, platform, toplam süre, tamamlama yüzdesi, günlük hedef dakika
-- [ ] **V5-F1-025** — Basit flashcard sistemi: kart oluştur (ön/arka), çalışma modu (flip animation), spaced repetition skoru (SM-2 algoritması basit versiyon)
-- [ ] **V5-F1-026** — Çalışma skoru: günlük odak süresi + tamamlanan flashcard + okuma ilerlemesi → 0-100 eğitim skoru
-- [ ] **V5-F1-027** — Feynman notu tipi: journal'da "Feynman" tag'li note → "Bu konuyu basitçe nasıl anlatırsın?" prompt
+- [x] **V5-F1-019** — Eğitim feature klasörü: `lib/features/education/` — Clean Architecture tam yapı
+- [x] **V5-F1-020** — Drift'e `study_sessions`, `books`, `courses`, `flashcards`, `flashcard_reviews` tabloları + migration
+- [x] **V5-F1-021** — Pomodoro timer: 25 dakika çalışma + 5 dakika mola, 4 pomodoro → uzun mola, background timer, bildirim
+- [x] **V5-F1-022** — Pomodoro dashboard widget: bugünkü pomodoro sayısı, toplam odak süresi
+- [x] **V5-F1-023** — Okuma listesi ekranı: kitap/makale ekle (başlık, yazar, tür, sayfa), okuma durumu (okunacak/okunuyor/tamamlandı), ilerleme slider
+- [x] **V5-F1-024** — Kurs takibi: kurs adı, platform, toplam süre, tamamlama yüzdesi, günlük hedef dakika
+- [x] **V5-F1-025** — Basit flashcard sistemi: kart oluştur (ön/arka), çalışma modu (flip animation), spaced repetition skoru (SM-2 algoritması basit versiyon)
+- [x] **V5-F1-026** — Çalışma skoru: günlük odak süresi + tamamlanan flashcard + okuma ilerlemesi → 0-100 eğitim skoru
+- [x] **V5-F1-027** — Feynman notu tipi: journal'da "Feynman" tag'li note → "Bu konuyu basitçe nasıl anlatırsın?" prompt
 
 ### F1 — YAŞAM / KİŞİSEL GELİŞİM Özellikleri
 
-- [ ] **V5-F1-028** — Nefes egzersizi timer: 3 protokol (Box breathing 4-4-4-4, 4-7-8, Wim Hof), animasyonlu daire, sesli/titreşimli geri bildirim
-- [ ] **V5-F1-029** — Şükran günlüğü: günde 3 şükran notu, haftalık tema analizi (Gemma 4), aylık pozitiflik trendi
-- [ ] **V5-F1-030** — Sosyal bağlantı takibi: önemli kişileri tanımla (isim + ilişki tipi), son iletişim tarihi, hatırlatıcı (30/60/90 gün)
-- [ ] **V5-F1-031** — Dijital detoks takibi: günlük ekransız saat hedefi, uygulama kullanımından hesaplama
-- [ ] **V5-F1-032** — Outdoor/doğa süre takibi: haftalık dışarıda geçirilen süre hedefi, manuel giriş + konum ile otomatik
+- [x] **V5-F1-028** — Nefes egzersizi timer: 3 protokol (Box breathing 4-4-4-4, 4-7-8, Wim Hof), animasyonlu daire, sesli/titreşimli geri bildirim
+- [x] **V5-F1-029** — Şükran günlüğü: günde 3 şükran notu, haftalık tema analizi (Gemma 4), aylık pozitiflik trendi
+- [x] **V5-F1-030** — Sosyal bağlantı takibi: önemli kişileri tanımla (isim + ilişki tipi), son iletişim tarihi, hatırlatıcı (30/60/90 gün)
+- [x] **V5-F1-031** — Dijital detoks takibi: günlük ekransız saat hedefi, uygulama kullanımından hesaplama
+- [x] **V5-F1-032** — Outdoor/doğa süre takibi: haftalık dışarıda geçirilen süre hedefi, manuel giriş + konum ile otomatik
 
 ---
 

@@ -40,6 +40,12 @@ part 'app_database.g.dart';
   CustomMetricLogs,
   WorkSessionLogs,
   BloodworkLogs,
+  MicroNutrientLogs,
+  StudySessions,
+  Books,
+  Courses,
+  Flashcards,
+  FlashcardReviews,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -47,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -79,6 +85,14 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(customMetricLogs);
             await m.createTable(workSessionLogs);
             await m.createTable(bloodworkLogs);
+          }
+          if (from < 5) {
+            await m.createTable(microNutrientLogs);
+            await m.createTable(studySessions);
+            await m.createTable(books);
+            await m.createTable(courses);
+            await m.createTable(flashcards);
+            await m.createTable(flashcardReviews);
           }
         },
       );

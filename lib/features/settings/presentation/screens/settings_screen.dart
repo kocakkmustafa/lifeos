@@ -27,6 +27,22 @@ import '../../../home/presentation/screens/home_screen.dart';
 import '../../../routines/presentation/screens/routine_list_screen.dart';
 import '../../../vault/presentation/screens/vault_screen.dart';
 import '../../../custom_metrics/presentation/screens/custom_metric_screen.dart';
+import '../../../health/presentation/screens/barcode_scanner_screen.dart';
+import '../../../health/presentation/screens/body_composition_screen.dart';
+import '../../../health/presentation/screens/hydration_screen.dart';
+import '../../../finance/presentation/screens/net_worth_screen.dart';
+import '../../../finance/presentation/screens/envelope_budget_screen.dart';
+import '../../../finance/presentation/screens/debt_payoff_screen.dart';
+import '../../../finance/presentation/screens/investment_screen.dart';
+import '../../../education/presentation/screens/pomodoro_screen.dart';
+import '../../../education/presentation/screens/reading_list_screen.dart';
+import '../../../education/presentation/screens/course_tracker_screen.dart';
+import '../../../education/presentation/screens/flashcard_screen.dart';
+import '../../../life/presentation/screens/breathing_exercise_screen.dart';
+import '../../../life/presentation/screens/gratitude_screen.dart';
+import '../../../life/presentation/screens/social_tracker_screen.dart';
+import '../../../life/presentation/screens/digital_detox_screen.dart';
+import '../../../life/presentation/screens/outdoor_tracker_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -161,6 +177,118 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
 
+            // ── Sağlık ──
+            _SectionHeader(title: 'Sağlık'),
+            _NavTile(
+              icon: Icons.qr_code_scanner,
+              color: AppColors.primary,
+              title: 'Barkod Tarayıcı',
+              onTap: () => _push(context, const BarcodeScannerScreen()),
+            ),
+            _NavTile(
+              icon: Icons.monitor_weight,
+              color: AppColors.secondary,
+              title: 'Vücut Kompozisyonu',
+              onTap: () => _push(context, const BodyCompositionScreen()),
+            ),
+            _NavTile(
+              icon: Icons.water_drop,
+              color: AppColors.info,
+              title: 'Su Takibi',
+              onTap: () => _push(context, const HydrationScreen()),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+
+            // ── Finans ──
+            _SectionHeader(title: 'Finans'),
+            _NavTile(
+              icon: Icons.account_balance,
+              color: AppColors.primary,
+              title: 'Net Worth',
+              onTap: () => _push(context, const NetWorthScreen()),
+            ),
+            _NavTile(
+              icon: Icons.mail,
+              color: AppColors.secondary,
+              title: 'Zarf Bütçesi',
+              onTap: () => _push(context, const EnvelopeBudgetScreen()),
+            ),
+            _NavTile(
+              icon: Icons.credit_card_off,
+              color: AppColors.tertiary,
+              title: 'Borç Planlama',
+              onTap: () => _push(context, const DebtPayoffScreen()),
+            ),
+            _NavTile(
+              icon: Icons.trending_up,
+              color: AppColors.info,
+              title: 'Yatırım Takibi',
+              onTap: () => _push(context, const InvestmentScreen()),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+
+            // ── Eğitim ──
+            _SectionHeader(title: 'Eğitim'),
+            _NavTile(
+              icon: Icons.timer,
+              color: AppColors.primary,
+              title: 'Pomodoro',
+              onTap: () => _push(context, const PomodoroScreen()),
+            ),
+            _NavTile(
+              icon: Icons.menu_book,
+              color: AppColors.secondary,
+              title: 'Okuma Listesi',
+              onTap: () => _push(context, const ReadingListScreen()),
+            ),
+            _NavTile(
+              icon: Icons.school,
+              color: AppColors.tertiary,
+              title: 'Kurs Takibi',
+              onTap: () => _push(context, const CourseTrackerScreen()),
+            ),
+            _NavTile(
+              icon: Icons.style,
+              color: AppColors.info,
+              title: 'Flashcards',
+              onTap: () => _push(context, const FlashcardScreen()),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+
+            // ── Yaşam ──
+            _SectionHeader(title: 'Yaşam'),
+            _NavTile(
+              icon: Icons.air,
+              color: AppColors.primary,
+              title: 'Nefes Egzersizi',
+              onTap: () => _push(context, const BreathingExerciseScreen()),
+            ),
+            _NavTile(
+              icon: Icons.favorite,
+              color: AppColors.tertiary,
+              title: 'Şükran Günlüğü',
+              onTap: () => _push(context, const GratitudeScreen()),
+            ),
+            _NavTile(
+              icon: Icons.people,
+              color: AppColors.secondary,
+              title: 'Sosyal Bağlantılar',
+              onTap: () => _push(context, const SocialTrackerScreen()),
+            ),
+            _NavTile(
+              icon: Icons.phone_android,
+              color: AppColors.info,
+              title: 'Dijital Detoks',
+              onTap: () => _push(context, const DigitalDetoxScreen()),
+            ),
+            _NavTile(
+              icon: Icons.park,
+              color: AppColors.primary,
+              title: 'Açık Hava Takibi',
+              onTap: () => _push(context, const OutdoorTrackerScreen()),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+
             // ── Kişisel Gelişim ──
             _SectionHeader(title: 'Kişisel Gelişim'),
             _NavTile(
@@ -234,7 +362,7 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.xl),
             Center(
               child: Text(
-                'LifeOS v4.0.0',
+                'LifeOS v5.0.0',
                 style: AppTextStyles.bodySmall,
               ),
             ),
