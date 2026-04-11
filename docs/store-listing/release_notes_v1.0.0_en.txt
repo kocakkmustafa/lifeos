@@ -1,0 +1,11 @@
+LifeOS v1.0.0 — First release!
+
+• Health tracking: sleep, exercise, nutrition, hydration, body composition
+• Finance management: income/expense, budget, debt planning, investments
+• Education: pomodoro, reading list, course tracking, flashcards
+• Habit and goal tracking
+• Life quality: breathing exercises, gratitude, digital detox
+• AI coach: on-device AI-powered chat
+• Life Score and correlation analysis
+• Journal and secure vault
+• Fully encrypted, privacy-first design

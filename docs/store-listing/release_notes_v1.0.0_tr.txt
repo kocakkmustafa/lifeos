@@ -1,0 +1,11 @@
+LifeOS v1.0.0 — Ilk surum!
+
+• Saglik takibi: uyku, egzersiz, beslenme, hidrasyon, vucut kompozisyonu
+• Finans yonetimi: gelir/gider, butce, borc planlama, yatirim
+• Egitim: pomodoro, okuma listesi, kurs takibi, flashcard
+• Aliskanlik ve hedef takibi
+• Yasam kalitesi: nefes egzersizi, sukran, dijital detox
+• AI koc: cihaz uzerinde yapay zeka destekli sohbet
+• Life Score ve korelasyon analizi
+• Gunluk kaydi ve dijital kasa
+• Tamamen sifreli, gizlilik oncelikli tasarim

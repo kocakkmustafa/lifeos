@@ -1,0 +1,46 @@
+LifeOS — Manage your entire life in one app.
+
+LifeOS is an AI-powered personal life coach app. Track, analyze, and improve every area of your life — from health and finance to education and habits.
+
+HEALTH TRACKING
+• Measure sleep quality and see trends
+• Log workouts and exercise history
+• Track nutrition and macros
+• Meet your hydration goals
+• Calculate body composition (Navy formula)
+
+FINANCE MANAGEMENT
+• Categorize income and expenses
+• Plan spending with envelope budgeting
+• Debt payoff strategies (Avalanche/Snowball)
+• Net worth and investment portfolio tracking
+
+EDUCATION & PRODUCTIVITY
+• Focus with Pomodoro timer
+• Reading list and book progress
+• Course tracking with completion percentage
+• Flashcard system for spaced repetition
+
+HABITS & GOALS
+• Track daily habits
+• Monitor progress toward your goals
+• Stay motivated with streak counters
+
+LIFE QUALITY
+• Breathing exercises (Box, 4-7-8, Wim Hof)
+• Gratitude journal
+• Social connection tracker
+• Digital detox timer
+
+AI COACH
+• Chat with on-device AI
+• Get personalized insights
+• See your overall status with Life Score
+• Discover hidden connections with correlation analysis
+
+PRIVACY FIRST
+• All data encrypted on your device
+• No cloud required
+• Your data belongs only to you
+
+Build a better life every day with LifeOS.
