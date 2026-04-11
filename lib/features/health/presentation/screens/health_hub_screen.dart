@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/atoms/app_card.dart';
 import '../../../../core/widgets/atoms/app_progress_bar.dart';
+import '../../../../core/widgets/molecules/medical_disclaimer.dart';
 import '../../../../core/widgets/molecules/metric_card.dart';
 import '../../../../core/widgets/molecules/section_header.dart';
 import '../../../../core/widgets/organisms/app_bar_custom.dart';
@@ -31,6 +32,7 @@ class HealthHubScreen extends ConsumerWidget {
       body: ListView(
         padding: AppSpacing.screenPadding,
         children: [
+          const MedicalDisclaimer(),
           // Recovery Score
           AppCard(
             elevation: CardElevation.medium,

@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/atoms/app_button.dart';
 import '../../../../core/widgets/atoms/app_card.dart';
+import '../../../../core/widgets/molecules/medical_disclaimer.dart';
 import '../../../../core/widgets/atoms/app_text_field.dart';
 import '../../../../core/widgets/organisms/app_bar_custom.dart';
 
@@ -58,6 +59,7 @@ class _BodyCompositionScreenState extends ConsumerState<BodyCompositionScreen> {
       backgroundColor: AppColors.background,
       appBar: const AppBarCustom(title: 'Vucut Kompozisyonu'),
       body: ListView(padding: AppSpacing.screenPadding, children: [
+        const MedicalDisclaimer(),
         if (_bodyFat != null) ...[
           AppCard(elevation: CardElevation.medium, child: Column(children: [
             Text('Vucut Yag %', style: AppTypography.titleSmall),

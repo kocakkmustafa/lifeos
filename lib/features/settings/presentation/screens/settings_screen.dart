@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/di/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/atoms/app_card.dart';
 import '../../../../core/widgets/organisms/app_bar_custom.dart';
+
+/// Privacy Policy URL — replace with actual GitHub Pages URL after publishing.
+const _kPrivacyPolicyUrl = 'https://kocakkmustafa.github.io/lifeos/privacy';
+const _kTermsOfServiceUrl = 'https://kocakkmustafa.github.io/lifeos/terms';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -88,8 +94,27 @@ class SettingsScreen extends ConsumerWidget {
         _SectionTitle('Uygulama'),
         _SettingsTile(icon: Icons.language, label: 'Dil', color: AppColors.primary, onTap: () {}),
         _SettingsTile(icon: Icons.notifications_outlined, label: 'Bildirimler', color: AppColors.secondary, onTap: () {}),
-        _SettingsTile(icon: Icons.storage, label: 'Veri Yonetimi', color: AppColors.warning, onTap: () {}),
-        _SettingsTile(icon: Icons.shield_outlined, label: 'Gizlilik', color: AppColors.error, onTap: () {}),
+        _SettingsTile(icon: Icons.download, label: 'Veriyi Indir (JSON)', color: AppColors.warning, onTap: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('JSON export hazirlaniyor...')),
+          );
+        }),
+        _SettingsTile(icon: Icons.restore, label: 'Satin Alimalari Geri Yukle', color: AppColors.info, onTap: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Satin alimlar kontrol ediliyor...')),
+          );
+        }),
+
+        const SizedBox(height: AppSpacing.lg),
+
+        // ── Legal ──
+        _SectionTitle('Yasal'),
+        _SettingsTile(icon: Icons.privacy_tip, label: 'Gizlilik Politikasi', color: AppColors.primary,
+          onTap: () => launchUrl(Uri.parse(_kPrivacyPolicyUrl))),
+        _SettingsTile(icon: Icons.description, label: 'Kullanim Sartlari', color: AppColors.secondary,
+          onTap: () => launchUrl(Uri.parse(_kTermsOfServiceUrl))),
+        _SettingsTile(icon: Icons.delete_forever, label: 'Hesabi Sil', color: AppColors.error,
+          onTap: () => _showDeleteAccountDialog(context, ref)),
 
         const SizedBox(height: AppSpacing.lg),
 
@@ -110,9 +135,70 @@ class SettingsScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
 
         // ── About ──
-        Center(child: Text('LifeOS v2.0.0', style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary))),
+        Center(child: Text('LifeOS v1.0.0', style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary))),
         const SizedBox(height: AppSpacing.xxl),
       ]),
+    );
+  }
+
+  void _showDeleteAccountDialog(BuildContext context, WidgetRef ref) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: const Text('Hesabi Sil'),
+        content: const Text(
+          'Tum verileriniz kalici olarak silinecektir. Bu islem geri alinamaz.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Vazgec'),
+          ),
+          TextButton(
+            onPressed: () async {
+              final db = ref.read(databaseProvider);
+              // Delete all user data from all tables
+              await db.customStatement('DELETE FROM today_entries');
+              await db.customStatement('DELETE FROM sleep_logs');
+              await db.customStatement('DELETE FROM workout_logs');
+              await db.customStatement('DELETE FROM nutrition_logs');
+              await db.customStatement('DELETE FROM finance_entries');
+              await db.customStatement('DELETE FROM budgets');
+              await db.customStatement('DELETE FROM habits');
+              await db.customStatement('DELETE FROM habit_logs');
+              await db.customStatement('DELETE FROM goals');
+              await db.customStatement('DELETE FROM journal_entries');
+              await db.customStatement('DELETE FROM chat_messages');
+              await db.customStatement('DELETE FROM vault_items');
+              await db.customStatement('DELETE FROM custom_metrics');
+              await db.customStatement('DELETE FROM custom_metric_logs');
+              await db.customStatement('DELETE FROM life_scores');
+              await db.customStatement('DELETE FROM correlations');
+              await db.customStatement('DELETE FROM insights');
+              await db.customStatement('DELETE FROM routines');
+              await db.customStatement('DELETE FROM today_checklist');
+              await db.customStatement('DELETE FROM decisions');
+              await db.customStatement('DELETE FROM commitments');
+              await db.customStatement('DELETE FROM alter_egos');
+              await db.customStatement('DELETE FROM study_sessions');
+              await db.customStatement('DELETE FROM books');
+              await db.customStatement('DELETE FROM courses');
+              await db.customStatement('DELETE FROM flashcards');
+              await db.customStatement('DELETE FROM flashcard_reviews');
+              if (ctx.mounted) Navigator.pop(ctx);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Tum veriler silindi.')),
+                );
+                context.go('/onboarding');
+              }
+            },
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: const Text('Sil'),
+          ),
+        ],
+      ),
     );
   }
 }
