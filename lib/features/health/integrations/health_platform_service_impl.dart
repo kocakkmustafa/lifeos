@@ -679,8 +679,9 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
   }
 
   /// Persist daily health sync data to Hive.
-  Future<void> syncToHive(DailyHealthSync data) async {
+  Future<void> syncToHive(dynamic data) async {
     try {
+      if (data is! DailyHealthSync) return;
       final dateKey = data.date.toIso8601String().split('T')[0];
       final jsonData = data.toJson();
 

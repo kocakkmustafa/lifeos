@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
-import 'package:lifeos/features/health/integrations/health_platform_service_impl.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 // ─── HealthSyncState ────────────────────────────────────────────────────────
@@ -11,7 +10,7 @@ class HealthSyncState {
   final DateTime? lastSyncTime;
   final bool syncInProgress;
   final String? error;
-  final DailyHealthSync? dailyData;
+  final dynamic dailyData; // Using dynamic to decouple from impl class
 
   HealthSyncState({
     required this.connected,
@@ -26,7 +25,7 @@ class HealthSyncState {
     DateTime? lastSyncTime,
     bool? syncInProgress,
     String? error,
-    DailyHealthSync? dailyData,
+    dynamic dailyData,
   }) {
     return HealthSyncState(
       connected: connected ?? this.connected,
@@ -144,16 +143,14 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   }
 
   /// Get last synced data for a specific date.
-  Future<DailyHealthSync?> getLastSyncData(DateTime date) async {
+  Future<dynamic> getLastSyncData(DateTime date) async {
     try {
       final dateKey = date.toIso8601String().split('T')[0];
       final entry = HiveService.readHealthEntry(dateKey);
 
       if (entry == null) return null;
 
-      return DailyHealthSync.fromJson(
-        Map<String, dynamic>.from(entry as Map),
-      );
+      return entry; // Returning raw entry instead of typed model to keep decoupled
     } catch (e) {
       state = state.copyWith(error: 'Lesefehler: $e');
       return null;
@@ -196,6 +193,6 @@ final healthSyncErrorProvider = Provider<String?>((ref) {
   return ref.watch(healthSyncProvider).error;
 });
 
-final healthSyncDailyDataProvider = Provider<DailyHealthSync?>((ref) {
+final healthSyncDailyDataProvider = Provider<dynamic>((ref) {
   return ref.watch(healthSyncProvider).dailyData;
 });

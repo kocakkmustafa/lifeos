@@ -55,6 +55,12 @@ abstract class HealthPlatformService {
 
   /// Write a biometric reading to the platform (if supported).
   Future<bool> writeBiometric(BiometricReading reading);
+
+  /// Fetch all daily health data and aggregate it.
+  Future<dynamic> fetchAllDailyData(DateTime date);
+
+  /// Persist daily health sync data to Hive.
+  Future<void> syncToHive(dynamic data);
 }
 
 /// Stub implementation when no health package is available.
@@ -97,4 +103,10 @@ class HealthPlatformServiceStub implements HealthPlatformService {
 
   @override
   Future<bool> writeBiometric(BiometricReading reading) async => false;
+
+  @override
+  Future<dynamic> fetchAllDailyData(DateTime date) async => null;
+
+  @override
+  Future<void> syncToHive(dynamic data) async {}
 }

@@ -72,38 +72,28 @@ class HealthConnectService {
 
       // Fetch aggregated data from health platform
       final startOfDay = DateTime(start.year, start.month, start.day);
-      final endOfDay = DateTime(end.year, end.month, end.day).add(const Duration(days: 1));
 
-      final steps = await _healthService.fetchSteps(startOfDay, endOfDay);
-      final weights = await _healthService.fetchWeight(startOfDay, endOfDay);
-      final heartRates = await _healthService.fetchHeartRate(startOfDay, endOfDay);
-      final sleepData = await _healthService.fetchSleepData(startOfDay, endOfDay);
-      final workouts = await _healthService.fetchWorkoutsSessions(startOfDay, endOfDay);
+      final dailyData = await _healthService.fetchAllDailyData(startOfDay);
+      if (dailyData == null) return null;
 
       // Aggregate heart rate (average)
       double? avgHeartRate;
-      if (heartRates.isNotEmpty) {
-        final sum = heartRates.fold<double>(0, (a, b) => a + b.bpm);
-        avgHeartRate = sum / heartRates.length;
+      if (dailyData.heartRates != null && dailyData.heartRates.isNotEmpty) {
+        final sum = dailyData.heartRates.fold<double>(0, (a, b) => a + b.bpm);
+        avgHeartRate = sum / dailyData.heartRates.length;
       }
 
       // Get latest weight
-      double? weight;
-      if (weights.isNotEmpty) {
-        weight = weights.last.kg;
-      }
+      double? weight = dailyData.weight;
 
       // Calculate active calories
-      int activeCalories = 0;
-      for (final workout in workouts) {
-        activeCalories += workout.calories.toInt();
-      }
+      int activeCalories = dailyData.activeCalories.toInt();
 
       return HealthPlatformData(
         date: DateTime.now(),
-        steps: steps,
+        steps: dailyData.steps,
         heartRateAvg: avgHeartRate,
-        sleepHours: sleepData?.totalHours,
+        sleepHours: dailyData.sleep?.totalHours,
         activeCalories: activeCalories,
         weight: weight,
       );
