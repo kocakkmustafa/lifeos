@@ -26,6 +26,7 @@ import 'package:lifeos/features/lifecenter/presentation/screens/lifecenter_scree
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.dart';
 import 'package:lifeos/features/routines/routine_templates_screen.dart';
+import 'package:lifeos/features/analytics/analytics_screen.dart';
 
 // Import route groups
 import 'package:lifeos/app/routes/health_routes.dart';
@@ -175,6 +176,11 @@ final router = GoRouter(
         GoRoute(
             path: '/routines/templates',
             builder: (_, __) => const RoutineTemplatesScreen()),
+
+        // ── Analytics (Intelligence Dashboard) ─────────────
+        GoRoute(
+            path: '/analytics',
+            builder: (_, __) => const AnalyticsScreen()),
 
         // ── AI Companion — redirects to home; floating button is primary entry ──
         GoRoute(

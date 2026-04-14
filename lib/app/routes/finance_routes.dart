@@ -1,5 +1,5 @@
 import 'package:go_router/go_router.dart';
-import 'package:lifeos/features/finance/screens/finance_dashboard_screen.dart';
+import 'package:lifeos/features/finance/finance_screen.dart';
 import 'package:lifeos/features/finance/screens/portfolio_screen.dart';
 import 'package:lifeos/features/finance/screens/budget_screen.dart';
 import 'package:lifeos/features/finance/screens/goals_screen.dart';
@@ -14,7 +14,7 @@ final List<RouteBase> financeRoutes = [
   GoRoute(
     path: '/finance',
     builder: (_, __) => const PremiumGate(
-        domain: 'Finance', child: FinanceDashboardScreen()),
+        domain: 'Finance', child: FinanceScreen()),
   ),
   GoRoute(path: '/finance-dashboard', redirect: (_, __) => '/finance'),
   GoRoute(

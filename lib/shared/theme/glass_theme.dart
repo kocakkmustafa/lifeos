@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class GlassTheme {
   // ── Legacy color aliases (backward compatibility) ──
@@ -11,50 +12,64 @@ class GlassTheme {
   static const Color glassWhite = Color(0x1AFFFFFF); // 10% white
   static const Color glassBorder = Color(0x33FFFFFF); // 20% white
 
-  // Light theme colors
-  static const Color lightBg = Color(0xFFF5F7F5);
-  static const Color lightCard = Color(0xFFFFFFFF);
+  // ── Light Neon palette ("Açık Tema") ──
+  // Source: Stitch light-mode neon variant — deep purple + neon green glow
+  static const Color lightBg = Color(0xFFF6F6F6); // surface
+  static const Color lightCard = Color(0xFFE7E8E8); // surface-container
+  static const Color lightCardElevated = Color(0xFFE1E3E3); // surface-container-high
   static const Color lightGlassBorder = Color(0x1A000000); // 10% black
+  static const Color lightPrimary = Color(0xFF8800DE); // deep purple
+  static const Color lightPrimaryFixed = Color(0xFFC683FF); // lavender
+  static const Color lightSecondary = Color(0xFF006A2E); // deep green
+  static const Color lightSecondaryFixed = Color(0xFF2EFD7C); // neon green
+  static const Color lightTertiary = Color(0xFFB61321); // crimson
+  static const Color lightOnSurface = Color(0xFF2D2F2F);
+  static const Color lightOnSurfaceVariant = Color(0xFF5A5C5C);
+  static const Color lightOutline = Color(0xFF757777);
+  static const Color lightOutlineVariant = Color(0xFFACADAD);
 
   // ── New Design System Colors ──
+  // Source: Stitch "Night Pulse" — cyberpunk/neon dark editorial theme
+  // Neon lime primary · Violet secondary · Pure black background · Manrope
 
   // Backgrounds
-  static const Color bgPrimary = Color(0xFF0D1117); // Dark navy/charcoal
-  static const Color bgSecondary = Color(0xFF161B22); // Card surfaces
-  static const Color bgTertiary = Color(0xFF1C2128); // Elevated surfaces
-  static const Color bgElevated = Color(0xFF21262D); // Highest elevation
+  static const Color bgPrimary = Color(0xFF000000); // Pure black
+  static const Color bgSecondary = Color(0xFF131313); // Surface
+  static const Color bgTertiary = Color(0xFF1B1B1B); // Surface container low
+  static const Color bgElevated = Color(0xFF2A2A2A); // Surface container high
 
   // Accent colors
-  static const Color primary = Color(0xFF00D1B2); // Vibrant teal
-  static const Color secondary = Color(0xFFFF6B6B); // Warm coral
-  static const Color primaryMuted = Color(0x3300D1B2); // 20% teal
-  static const Color secondaryMuted = Color(0x33FF6B6B); // 20% coral
+  static const Color primary = Color(0xFFC3F400); // Neon lime (primary-fixed)
+  static const Color primaryDim = Color(0xFFABD600); // Dim lime
+  static const Color secondary = Color(0xFFE9B3FF); // Electric violet
+  static const Color primaryMuted = Color(0x33C3F400); // 20% lime
+  static const Color secondaryMuted = Color(0x33E9B3FF); // 20% violet
 
-  // Module colors
-  static const Color healthColor = Color(0xFFFF6B6B); // Coral
-  static const Color financeColor = Color(0xFF00D1B2); // Emerald/teal
-  static const Color educationColor = Color(0xFF4DABF7); // Blue
-  static const Color lifeColor = Color(0xFFDA77F2); // Purple
+  // Module colors (Night Pulse per-sector)
+  static const Color healthColor = Color(0xFFC3F400); // Lime — vitals live
+  static const Color financeColor = Color(0xFFE9B3FF); // Violet — capital
+  static const Color educationColor = Color(0xFFFFB3B5); // Rose — neural
+  static const Color lifeColor = Color(0xFFC3F400); // Lime — core
 
   // ── Semantic Colors ──
-  static const Color success = Color(0xFF51CF66); // Green
-  static const Color successOnColor = Color(0xFF0D1117); // On success
-  static const Color warning = Color(0xFFFFD43B); // Amber
-  static const Color warningOnColor = Color(0xFF0D1117); // On warning
-  static const Color error = Color(0xFFFF6B6B); // Coral (same as secondary)
-  static const Color errorOnColor = Color(0xFFF0F6FC); // On error
-  static const Color info = Color(0xFF4DABF7); // Blue
-  static const Color infoOnColor = Color(0xFF0D1117); // On info
+  static const Color success = Color(0xFFC3F400); // Lime
+  static const Color successOnColor = Color(0xFF161E00); // On primary-fixed
+  static const Color warning = Color(0xFFE9B3FF); // Violet
+  static const Color warningOnColor = Color(0xFF310048);
+  static const Color error = Color(0xFFFFB4AB);
+  static const Color errorOnColor = Color(0xFF690005);
+  static const Color info = Color(0xFFE9B3FF);
+  static const Color infoOnColor = Color(0xFF310048);
 
-  // Text colors
-  static const Color textPrimary = Color(0xFFF0F6FC);
-  static const Color textSecondary = Color(0xFF8B949E);
-  static const Color textTertiary = Color(0xFF6E7681);
+  // Text colors (Night Pulse)
+  static const Color textPrimary = Color(0xFFFFFFFF); // on-surface pure white
+  static const Color textSecondary = Color(0xFFC4C9AC); // on-surface-variant (muted olive-white)
+  static const Color textTertiary = Color(0xFF8E9379); // outline (dim)
 
-  // Glass & border (updated for new palette)
-  static const Color cardGlass = Color(0x14F0F6FC); // 8% white — slightly more visible
-  static const Color cardBorder = Color(0x1FF0F6FC); // 12% white — soft border
-  static const Color cardBorderHover = Color(0x33F0F6FC); // 20% white
+  // Glass & border
+  static const Color cardGlass = Color(0x661F1F1F); // rgba(31,31,31,0.4) — glass-panel
+  static const Color cardBorder = Color(0x0DFFFFFF); // border-white/5
+  static const Color cardBorderHover = Color(0x33C3F400); // 20% lime
 
   // ── Spacing Constants ──
   static const double spacingXs = 4;
@@ -64,10 +79,11 @@ class GlassTheme {
   static const double spacingXl = 32;
 
   // ── Border Radius Constants ──
+  // Stitch design system: ROUND_EIGHT base → scale
   static const double radiusSm = 8;
-  static const double radiusMd = 12;
-  static const double radiusLg = 20;
-  static const double radiusXl = 28;
+  static const double radiusMd = 16;
+  static const double radiusLg = 24;
+  static const double radiusXl = 32;
 
   // ── Accessibility: Minimum Contrast Ratios ──
   static const Map<String, double> contrastRatios = {
@@ -78,25 +94,40 @@ class GlassTheme {
 
   // Gradients
   static const List<Color> primaryGradient = [
-    Color(0xFF00D1B2),
-    Color(0xFF4DABF7),
+    Color(0xFFC3F400), // Lime
+    Color(0xFFE9B3FF), // Violet
   ];
 
   static const List<Color> warmGradient = [
-    Color(0xFFFF6B6B),
-    Color(0xFFDA77F2),
+    Color(0xFFE9B3FF), // Violet
+    Color(0xFFFFB3B5), // Rose
   ];
 
   static const List<Color> bgGradientColors = [
-    Color(0xFF0D1117),
-    Color(0xFF111820),
-    Color(0xFF0D1117),
+    Color(0xFF000000),
+    Color(0xFF0A0A0A),
+    Color(0xFF000000),
+  ];
+
+  // ── Night Pulse signature glows ──
+  static const List<BoxShadow> neonGlowPrimary = [
+    BoxShadow(
+      color: Color(0x26C3F400), // rgba(195,244,0,0.15)
+      blurRadius: 30,
+      spreadRadius: 0,
+    ),
+  ];
+  static const List<BoxShadow> neonGlowSecondary = [
+    BoxShadow(
+      color: Color(0x26E9B3FF), // rgba(233,179,255,0.15)
+      blurRadius: 30,
+      spreadRadius: 0,
+    ),
   ];
 
   // ── Typography helpers ──
 
   static const TextStyle headingLarge = TextStyle(
-    fontFamily: 'Inter',
     fontSize: 28,
     fontWeight: FontWeight.w700,
     color: textPrimary,
@@ -105,7 +136,6 @@ class GlassTheme {
   );
 
   static const TextStyle headingMedium = TextStyle(
-    fontFamily: 'Inter',
     fontSize: 22,
     fontWeight: FontWeight.w600,
     color: textPrimary,
@@ -114,7 +144,6 @@ class GlassTheme {
   );
 
   static const TextStyle headingSmall = TextStyle(
-    fontFamily: 'Inter',
     fontSize: 17,
     fontWeight: FontWeight.w600,
     color: textPrimary,
@@ -122,7 +151,6 @@ class GlassTheme {
   );
 
   static const TextStyle bodyLarge = TextStyle(
-    fontFamily: 'Inter',
     fontSize: 16,
     fontWeight: FontWeight.w400,
     color: textPrimary,
@@ -130,7 +158,6 @@ class GlassTheme {
   );
 
   static const TextStyle bodyMedium = TextStyle(
-    fontFamily: 'Inter',
     fontSize: 14,
     fontWeight: FontWeight.w400,
     color: textSecondary,
@@ -138,7 +165,6 @@ class GlassTheme {
   );
 
   static const TextStyle bodySmall = TextStyle(
-    fontFamily: 'Inter',
     fontSize: 12,
     fontWeight: FontWeight.w400,
     color: textTertiary,
@@ -146,7 +172,6 @@ class GlassTheme {
   );
 
   static const TextStyle label = TextStyle(
-    fontFamily: 'Inter',
     fontSize: 11,
     fontWeight: FontWeight.w600,
     color: textSecondary,
@@ -156,6 +181,38 @@ class GlassTheme {
 
   // ── Themes ──
 
+  // ── Font helpers ──
+  // Stitch design system: Manrope for headlines/display, Inter for body & UI.
+  static TextStyle manrope({
+    double? fontSize,
+    FontWeight? fontWeight,
+    Color? color,
+    double? letterSpacing,
+    double? height,
+  }) =>
+      GoogleFonts.manrope(
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        color: color,
+        letterSpacing: letterSpacing,
+        height: height,
+      );
+
+  static TextStyle inter({
+    double? fontSize,
+    FontWeight? fontWeight,
+    Color? color,
+    double? letterSpacing,
+    double? height,
+  }) =>
+      GoogleFonts.inter(
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        color: color,
+        letterSpacing: letterSpacing,
+        height: height,
+      );
+
   static final ThemeData darkTheme = ThemeData(
     brightness: Brightness.dark,
     colorScheme: const ColorScheme.dark(
@@ -163,33 +220,75 @@ class GlassTheme {
       secondary: secondary,
       surface: Colors.transparent,
       onPrimary: bgPrimary,
-      onSecondary: Colors.white,
+      onSecondary: bgPrimary,
       error: error,
       onError: errorOnColor,
     ),
     scaffoldBackgroundColor: Colors.transparent,
-    fontFamily: 'Inter',
-    textTheme: const TextTheme(
-      displayLarge: TextStyle(
+    textTheme: GoogleFonts.interTextTheme(
+      const TextTheme(
+        displayLarge: TextStyle(
+          color: textPrimary,
+          fontWeight: FontWeight.w700,
+          fontSize: 32,
+          letterSpacing: -0.5,
+        ),
+        displayMedium: TextStyle(
+          color: textPrimary,
+          fontWeight: FontWeight.w600,
+          fontSize: 24,
+          letterSpacing: -0.3,
+        ),
+        headlineLarge: TextStyle(
+          color: textPrimary,
+          fontWeight: FontWeight.w700,
+          fontSize: 28,
+          letterSpacing: -0.5,
+        ),
+        headlineMedium: TextStyle(
+          color: textPrimary,
+          fontWeight: FontWeight.w600,
+          fontSize: 22,
+          letterSpacing: -0.3,
+        ),
+        bodyLarge: TextStyle(color: textPrimary, fontSize: 16),
+        bodyMedium: TextStyle(color: textSecondary, fontSize: 14),
+        bodySmall: TextStyle(color: textTertiary, fontSize: 12),
+        labelSmall: TextStyle(
+          color: textSecondary,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.5,
+        ),
+      ),
+    ).copyWith(
+      displayLarge: GoogleFonts.manrope(
+        color: textPrimary,
+        fontWeight: FontWeight.w800,
+        fontSize: 32,
+        letterSpacing: -0.8,
+        height: 1.15,
+      ),
+      displayMedium: GoogleFonts.manrope(
         color: textPrimary,
         fontWeight: FontWeight.w700,
-        fontSize: 32,
-        letterSpacing: -0.5,
-      ),
-      displayMedium: TextStyle(
-        color: textPrimary,
-        fontWeight: FontWeight.w600,
         fontSize: 24,
-        letterSpacing: -0.3,
+        letterSpacing: -0.5,
+        height: 1.2,
       ),
-      bodyLarge: TextStyle(color: textPrimary, fontSize: 16),
-      bodyMedium: TextStyle(color: textSecondary, fontSize: 14),
-      bodySmall: TextStyle(color: textTertiary, fontSize: 12),
-      labelSmall: TextStyle(
-        color: textSecondary,
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.5,
+      headlineLarge: GoogleFonts.manrope(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        fontSize: 28,
+        letterSpacing: -0.6,
+        height: 1.2,
+      ),
+      headlineMedium: GoogleFonts.manrope(
+        color: textPrimary,
+        fontWeight: FontWeight.w700,
+        fontSize: 22,
+        letterSpacing: -0.4,
+        height: 1.25,
       ),
     ),
     useMaterial3: true,
@@ -198,24 +297,78 @@ class GlassTheme {
   static final ThemeData lightTheme = ThemeData(
     brightness: Brightness.light,
     colorScheme: const ColorScheme.light(
-      primary: primary,
-      secondary: secondary,
-      surface: lightCard,
-      error: error,
-      onError: errorOnColor,
+      primary: lightPrimary,
+      onPrimary: Color(0xFFFBEEFF),
+      primaryContainer: lightPrimaryFixed,
+      onPrimaryContainer: Color(0xFF37005F),
+      secondary: lightSecondary,
+      onSecondary: Color(0xFFCEFFD0),
+      secondaryContainer: lightSecondaryFixed,
+      onSecondaryContainer: Color(0xFF005B26),
+      tertiary: lightTertiary,
+      onTertiary: Color(0xFFFFEFEE),
+      surface: lightBg,
+      onSurface: lightOnSurface,
+      surfaceContainerHighest: lightCardElevated,
+      surfaceContainerHigh: lightCardElevated,
+      surfaceContainer: lightCard,
+      surfaceContainerLow: Color(0xFFF0F1F1),
+      outline: lightOutline,
+      outlineVariant: lightOutlineVariant,
+      error: Color(0xFFB41340),
+      onError: Color(0xFFFFEFEF),
     ),
     scaffoldBackgroundColor: lightBg,
-    fontFamily: 'Inter',
-    textTheme: TextTheme(
-      displayLarge: TextStyle(
-          color: Colors.grey.shade900, fontWeight: FontWeight.bold),
-      displayMedium: TextStyle(
-          color: Colors.grey.shade900, fontWeight: FontWeight.bold),
-      bodyLarge: TextStyle(color: Colors.grey.shade900),
-      bodyMedium: TextStyle(color: Colors.grey.shade700),
+    textTheme: GoogleFonts.manropeTextTheme(
+      const TextTheme(
+        displayLarge: TextStyle(
+          color: lightOnSurface,
+          fontWeight: FontWeight.w800,
+          fontSize: 32,
+          letterSpacing: -0.8,
+        ),
+        displayMedium: TextStyle(
+          color: lightOnSurface,
+          fontWeight: FontWeight.w700,
+          fontSize: 24,
+          letterSpacing: -0.5,
+        ),
+        headlineLarge: TextStyle(
+          color: lightOnSurface,
+          fontWeight: FontWeight.w700,
+          fontSize: 28,
+          letterSpacing: -0.6,
+        ),
+        headlineMedium: TextStyle(
+          color: lightOnSurface,
+          fontWeight: FontWeight.w700,
+          fontSize: 22,
+          letterSpacing: -0.4,
+        ),
+        bodyLarge: TextStyle(color: lightOnSurface, fontSize: 16),
+        bodyMedium: TextStyle(color: lightOnSurfaceVariant, fontSize: 14),
+        bodySmall: TextStyle(color: lightOnSurfaceVariant, fontSize: 12),
+        labelSmall: TextStyle(
+          color: lightOnSurfaceVariant,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.5,
+        ),
+      ),
     ),
     useMaterial3: true,
   );
+
+  /// Light-mode background gradient — clean surface with subtle purple hint.
+  static BoxDecoration get lightBackgroundGradientDecoration =>
+      const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [lightBg, Color(0xFFF0E8FA), lightBg],
+          stops: [0.0, 0.5, 1.0],
+        ),
+      );
 
   // ── Background decorations ──
 
@@ -232,7 +385,7 @@ class GlassTheme {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [lightBg, Color(0xFFE8F0E8), lightBg],
+          colors: [lightBg, Color(0xFFF0E8FA), lightBg],
           stops: [0.0, 0.5, 1.0],
         ),
       );
@@ -243,6 +396,7 @@ class GlassTheme {
     double radius = 20,
     Color? color,
     Color? border,
+    List<BoxShadow>? glow,
   }) {
     return BoxDecoration(
       color: color ?? cardGlass,
@@ -250,6 +404,33 @@ class GlassTheme {
       border: Border.all(
         color: border ?? cardBorder,
         width: 1.0,
+      ),
+      boxShadow: glow,
+    );
+  }
+
+  /// Night Pulse signature — frosted glass panel with subtle white/5 border.
+  /// Pair with [neonGlowPrimary] or [neonGlowSecondary] for hero cards.
+  static BoxDecoration glassPanel({
+    double radius = 16,
+    List<BoxShadow>? glow,
+  }) {
+    return BoxDecoration(
+      color: cardGlass,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: cardBorder, width: 1),
+      boxShadow: glow,
+    );
+  }
+
+  /// Night Pulse pill — "SYSTEM ACTIVE" badges with dot + uppercase label.
+  static BoxDecoration pillDecoration({Color? border}) {
+    return BoxDecoration(
+      color: bgElevated,
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(
+        color: border ?? const Color(0x33444933), // outline-variant/20
+        width: 1,
       ),
     );
   }

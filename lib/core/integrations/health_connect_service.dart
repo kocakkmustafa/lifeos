@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 
 /// Health Connect (Android) / HealthKit (iOS) integration service.
 /// Provides automatic import of steps, heart rate, sleep, and activity data.
@@ -75,35 +76,57 @@ class HealthConnectService {
       final endOfDay = DateTime(end.year, end.month, end.day).add(const Duration(days: 1));
 
       final steps = await _healthService.fetchSteps(startOfDay, endOfDay);
-      final weights = await _healthService.fetchWeight(startOfDay, endOfDay);
-      final heartRates = await _healthService.fetchHeartRate(startOfDay, endOfDay);
-      final sleepData = await _healthService.fetchSleepData(startOfDay, endOfDay);
-      final workouts = await _healthService.fetchWorkoutsSessions(startOfDay, endOfDay);
+      final biometrics = <BiometricReading>[];
+      for (final type in const [
+        HealthDataType.heartRate,
+        HealthDataType.weight,
+      ]) {
+        biometrics.addAll(await _healthService.fetchBiometrics(
+          type: type,
+          from: startOfDay,
+          to: endOfDay,
+        ));
+      }
+      final sleepStages = await _healthService.fetchSleepStages(startOfDay);
+      final workouts = await _healthService.fetchWorkouts(startOfDay, endOfDay);
 
-      // Aggregate heart rate (average)
+      // Aggregate heart rate (average) from biometric readings
       double? avgHeartRate;
-      if (heartRates.isNotEmpty) {
-        final sum = heartRates.fold<double>(0, (a, b) => a + b.bpm);
-        avgHeartRate = sum / heartRates.length;
+      final hrReadings = biometrics
+          .where((b) => b.metricKey == 'heartRate')
+          .toList();
+      if (hrReadings.isNotEmpty) {
+        final sum = hrReadings.fold<double>(0, (a, b) => a + b.value);
+        avgHeartRate = sum / hrReadings.length;
       }
 
-      // Get latest weight
+      // Get latest weight from biometric readings
       double? weight;
-      if (weights.isNotEmpty) {
-        weight = weights.last.kg;
+      final weightReadings = biometrics
+          .where((b) => b.metricKey == 'weight')
+          .toList()
+        ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+      if (weightReadings.isNotEmpty) {
+        weight = weightReadings.last.value;
       }
 
-      // Calculate active calories
+      // Total sleep hours from sleep stages map (values are in minutes)
+      final totalSleepMinutes =
+          sleepStages.values.fold<int>(0, (a, b) => a + b);
+      final sleepHours =
+          totalSleepMinutes > 0 ? totalSleepMinutes / 60.0 : null;
+
+      // Calculate active calories across workouts
       int activeCalories = 0;
       for (final workout in workouts) {
-        activeCalories += workout.calories.toInt();
+        activeCalories += workout.caloriesBurned;
       }
 
       return HealthPlatformData(
         date: DateTime.now(),
         steps: steps,
         heartRateAvg: avgHeartRate,
-        sleepHours: sleepData?.totalHours,
+        sleepHours: sleepHours,
         activeCalories: activeCalories,
         weight: weight,
       );

@@ -85,4 +85,5 @@ const Map<String, String> pathToScreenName = {
   '/trackers': 'TrackersScreen',
   '/trackers/:id': 'TrackerDetailScreen',
   '/ai-journal': 'AiJournalEntryScreen',
+  '/analytics': 'AnalyticsScreen',
 };

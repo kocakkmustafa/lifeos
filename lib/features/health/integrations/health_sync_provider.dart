@@ -1,6 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
-import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
+
+// ─── DailyHealthSync ────────────────────────────────────────────────────────
+
+/// Minimal snapshot of a day's health platform data.
+/// Populated by [HealthSyncNotifier.syncNow] from the platform service.
+class DailyHealthSync {
+  final DateTime date;
+  final int steps;
+  final Map<String, int> sleepStages;
+  final List<WorkoutRecord> workouts;
+  final List<BiometricReading> biometrics;
+
+  const DailyHealthSync({
+    required this.date,
+    required this.steps,
+    required this.sleepStages,
+    required this.workouts,
+    required this.biometrics,
+  });
+}
 
 // ─── HealthSyncState ────────────────────────────────────────────────────────
 
@@ -123,10 +143,33 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
 
     try {
       final today = DateTime.now();
-      final dailyData = await _healthService.fetchAllDailyData(today);
+      final startOfDay = DateTime(today.year, today.month, today.day);
+      final endOfDay = startOfDay.add(const Duration(days: 1));
 
-      // Persist to Hive
-      await _healthService.syncToHive(dailyData);
+      final steps = await _healthService.fetchSteps(startOfDay, endOfDay);
+      final sleepStages = await _healthService.fetchSleepStages(startOfDay);
+      final workouts =
+          await _healthService.fetchWorkouts(startOfDay, endOfDay);
+      final biometrics = <BiometricReading>[];
+      for (final type in const [
+        HealthDataType.heartRate,
+        HealthDataType.weight,
+        HealthDataType.bloodOxygen,
+      ]) {
+        biometrics.addAll(await _healthService.fetchBiometrics(
+          type: type,
+          from: startOfDay,
+          to: endOfDay,
+        ));
+      }
+
+      final dailyData = DailyHealthSync(
+        date: startOfDay,
+        steps: steps,
+        sleepStages: sleepStages,
+        workouts: workouts,
+        biometrics: biometrics,
+      );
 
       state = state.copyWith(
         syncInProgress: false,
@@ -143,20 +186,17 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   }
 
   /// Get last synced data for a specific date.
+  /// Currently returns the in-memory snapshot from [state.dailyData] when it
+  /// matches the requested day; persistent lookup is not yet implemented.
   Future<DailyHealthSync?> getLastSyncData(DateTime date) async {
-    try {
-      final dateKey = date.toIso8601String().split('T')[0];
-      final entry = HiveService.readHealthEntry(dateKey);
-
-      if (entry == null) return null;
-
-      return DailyHealthSync.fromJson(
-        Map<String, dynamic>.from(entry as Map),
-      );
-    } catch (e) {
-      state = state.copyWith(error: 'Lesefehler: $e');
-      return null;
+    final data = state.dailyData;
+    if (data == null) return null;
+    if (data.date.year == date.year &&
+        data.date.month == date.month &&
+        data.date.day == date.day) {
+      return data;
     }
+    return null;
   }
 }
 

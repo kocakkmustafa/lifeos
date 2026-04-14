@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIFEOS // NEON PULSE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-bg: #08090D;
+            --cyan: #00F0FF;
+            --pink: #FF0055;
+            --lime: #39FF14;
+            --violet: #BF00FF;
+            --grid-color: rgba(0, 240, 255, 0.03);
+            --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--cyan);
+            font-family: var(--font-sans);
+            overflow: hidden;
+            background-image:
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    var(--grid-color) 2px,
+                    var(--grid-color) 4px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 2px,
+                    var(--grid-color) 2px,
+                    var(--grid-color) 4px
+                );
+        }
+
+        .container {
+            max-width: 430px;
+            height: 100vh;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--dark-bg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        .header {
+            padding: 16px;
+            border-bottom: 1px solid var(--cyan);
+            border-bottom-color: rgba(0, 240, 255, 0.2);
+            background: linear-gradient(180deg, rgba(0, 240, 255, 0.05) 0%, transparent 100%);
+        }
+
+        .header-title {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan);
+            margin-bottom: 8px;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 10px;
+        }
+
+        .clock {
+            text-shadow: 0 0 8px var(--cyan);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 9px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--lime);
+            border-radius: 50%;
+            animation: pulse-dot 1s ease-in-out infinite;
+            box-shadow: 0 0 8px var(--lime);
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* CONTENT */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        .screen {
+            display: none;
+            padding: 16px;
+            min-height: 100%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* BOTTOM NAVIGATION */
+        .nav-bottom {
+            border-top: 1px solid var(--cyan);
+            border-top-color: rgba(0, 240, 255, 0.2);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            background: linear-gradient(0deg, rgba(0, 240, 255, 0.05) 0%, transparent 100%);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 10px;
+            font-family: var(--font-mono);
+            color: rgba(0, 240, 255, 0.5);
+            border: 1px solid transparent;
+            transition: all 0.2s;
+            min-height: 48px;
+            justify-content: center;
+        }
+
+        .nav-item.active {
+            color: var(--cyan);
+            text-shadow: 0 0 10px var(--cyan);
+            box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.2);
+            border: 1px solid var(--cyan);
+            border-color: rgba(0, 240, 255, 0.3);
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        /* HUD PANELS */
+        .hud-panel {
+            border: 1px solid var(--cyan);
+            border-color: rgba(0, 240, 255, 0.3);
+            padding: 16px;
+            margin-bottom: 12px;
+            position: relative;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.05) 0%, transparent 100%);
+        }
+
+        .hud-panel::before,
+        .hud-panel::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border: 1px solid var(--cyan);
+            border-color: rgba(0, 240, 255, 0.5);
+        }
+
+        .hud-panel::before {
+            top: 0;
+            left: 0;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .hud-panel::after {
+            bottom: 0;
+            right: 0;
+            border-left: none;
+            border-top: none;
+        }
+
+        .hud-corner-tl,
+        .hud-corner-br {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border: 1px solid var(--cyan);
+            border-color: rgba(0, 240, 255, 0.5);
+        }
+
+        .hud-corner-tl {
+            top: 0;
+            right: 0;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .hud-corner-br {
+            bottom: 0;
+            left: 0;
+            border-right: none;
+            border-top: none;
+        }
+
+        .hud-label {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 1px;
+            color: var(--cyan);
+            margin-bottom: 8px;
+            text-shadow: 0 0 6px var(--cyan);
+        }
+
+        .hud-value {
+            font-family: var(--font-mono);
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 0 0 10px var(--cyan);
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 240, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cyan), var(--pink));
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* DASHBOARD SPECIFIC */
+        .dashboard-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .metric-card {
+            border: 1px solid var(--cyan);
+            border-color: rgba(0, 240, 255, 0.3);
+            padding: 12px;
+            position: relative;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.05) 0%, transparent 100%);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 6px;
+            border: 1px solid var(--cyan);
+            border-right: none;
+            border-bottom: none;
+            border-color: rgba(0, 240, 255, 0.5);
+        }
+
+        .metric-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 6px;
+            height: 6px;
+            border: 1px solid var(--cyan);
+            border-left: none;
+            border-top: none;
+            border-color: rgba(0, 240, 255, 0.5);
+        }
+
+        .metric-label {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            letter-spacing: 1px;
+            color: var(--cyan);
+            margin-bottom: 6px;
+            text-shadow: 0 0 6px var(--cyan);
+        }
+
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 0 8px var(--cyan);
+            margin-bottom: 6px;
+        }
+
+        .metric-bar {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 240, 255, 0.1);
+        }
+
+        .metric-bar-fill {
+            height: 100%;
+            background: var(--cyan);
+            box-shadow: 0 0 8px var(--cyan);
+        }
+
+        .goal-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .goal-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(0, 240, 255, 0.2);
+            border: 1px solid var(--cyan);
+        }
+
+        .goal-dot.filled {
+            background: var(--lime);
+            box-shadow: 0 0 6px var(--lime);
+            border-color: var(--lime);
+        }
+
+        /* ANALYSIS SECTION */
+        .analysis-section {
+            border: 1px solid var(--cyan);
+            border-color: rgba(0, 240, 255, 0.3);
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.05) 0%, transparent 100%);
+            margin-top: 12px;
+        }
+
+        .analysis-label {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            letter-spacing: 1px;
+            color: var(--pink);
+            margin-bottom: 8px;
+            text-shadow: 0 0 6px var(--pink);
+        }
+
+        .typing-text {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--violet);
+            text-shadow: 0 0 8px var(--violet);
+            min-height: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 12px;
+            background: var(--violet);
+            margin-left: 2px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49%, 100% { opacity: 1; }
+            50%, 99% { opacity: 0; }
+        }
+
+        /* HEALTH SCREEN */
+        .heart-gauge {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .heart-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--cyan);
+            border-color: rgba(0, 240, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.05) 0%, transparent 100%);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.2), inset 0 0 20px rgba(0, 240, 255, 0.05);
+        }
+
+        .heart-value {
+            font-family: var(--font-mono);
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--pink);
+            text-shadow: 0 0 15px var(--pink);
+        }
+
+        .heart-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: var(--pink);
+            border-right-color: var(--pink);
+            animation: spin-ring 2s linear infinite;
+            box-shadow: 0 0 15px var(--pink);
+        }
+
+        @keyframes spin-ring {
+            0% { transform: rotate(0deg); opacity: 1; }
+            100% { transform: rotate(360deg); opacity: 0.3; }
+        }
+
+        .ecg-container {
+            width: 100%;
+            height: 60px;
+            margin: 20px 0;
+            border: 1px solid var(--cyan);
+            border-color: rgba(0, 240, 255, 0.3);
+            padding: 8px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.05) 0%, transparent 100%);
+            overflow: hidden;
+        }
+
+        svg.ecg-wave {
+            width: 100%;
+            height: 100%;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .stat-box {
+            border: 1px solid var(--cyan);
+            border-color: rgba(0, 240, 255, 0.3);
+            padding: 12px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.05) 0%, transparent 100%);
+            position: relative;
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 6px;
+            border: 1px solid var(--cyan);
+            border-right: none;
+            border-bottom: none;
+            border-color: rgba(0, 240, 255, 0.5);
+        }
+
+        .stat-label {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            letter-spacing: 1px;
+            color: var(--cyan);
+            margin-bottom: 4px;
+            text-shadow: 0 0 6px var(--cyan);
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--lime);
+            text-shadow: 0 0 8px var(--lime);
+        }
+
+        /* FINANCE SCREEN */
+        .balance-display {
+            font-family: var(--font-mono);
+            font-size: 36px;
+            font-weight: bold;
+            text-shadow: 0 0 15px var(--cyan);
+            text-align: center;
+            margin: 20px 0;
+            color: var(--cyan);
+        }
+
+        .chart-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 80px;
+            margin: 20px 0;
+            border: 1px solid var(--cyan);
+            border-color: rgba(0, 240, 255, 0.3);
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.05) 0%, transparent 100%);
+            gap: 12px;
+        }
+
+        .bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bar-label {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            letter-spacing: 1px;
+            color: var(--cyan);
+        }
+
+        .bar {
+            width: 100%;
+            background: linear-gradient(180deg, var(--cyan), var(--pink));
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.6);
+            animation: grow 0.5s ease-out;
+        }
+
+        .bar.income {
+            background: linear-gradient(180deg, var(--lime), var(--cyan));
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.6);
+        }
+
+        @keyframes grow {
+            from { height: 0; }
+            to { height: 100%; }
+        }
+
+        .transaction-feed {
+            margin-top: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            border-left: 2px solid var(--cyan);
+            border-left-color: rgba(0, 240, 255, 0.3);
+            padding: 8px 0 8px 12px;
+            margin-bottom: 8px;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .transaction-desc {
+            color: var(--cyan);
+            flex: 1;
+        }
+
+        .transaction-time {
+            color: rgba(0, 240, 255, 0.5);
+            font-size: 8px;
+        }
+
+        .transaction-amount {
+            text-align: right;
+            color: var(--pink);
+            text-shadow: 0 0 6px var(--pink);
+            margin-left: 8px;
+        }
+
+        /* PROFILE SCREEN */
+        .avatar-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .avatar-frame {
+            width: 120px;
+            height: 120px;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(191, 0, 255, 0.2));
+            border: 2px solid var(--cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 28px;
+            color: var(--violet);
+            text-shadow: 0 0 15px var(--violet);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.3), inset 0 0 20px rgba(191, 0, 255, 0.1);
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(0, 240, 255, 0.3), inset 0 0 20px rgba(191, 0, 255, 0.1);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(0, 240, 255, 0.5), inset 0 0 30px rgba(191, 0, 255, 0.2);
+            }
+        }
+
+        .profile-name {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-align: center;
+            color: var(--cyan);
+            text-shadow: 0 0 10px var(--cyan);
+            margin-bottom: 24px;
+        }
+
+        .settings-group {
+            margin-bottom: 16px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--cyan);
+            border-color: rgba(0, 240, 255, 0.3);
+            padding: 12px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.05) 0%, transparent 100%);
+            font-family: var(--font-mono);
+            font-size: 10px;
+        }
+
+        .setting-label {
+            color: var(--cyan);
+            text-shadow: 0 0 6px var(--cyan);
+        }
+
+        .toggle-switch {
+            width: 30px;
+            height: 16px;
+            background: rgba(0, 240, 255, 0.2);
+            border: 1px solid var(--cyan);
+            border-radius: 8px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan);
+        }
+
+        .toggle-dot {
+            width: 12px;
+            height: 12px;
+            background: var(--dark-bg);
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active .toggle-dot {
+            left: 16px;
+        }
+
+        .setting-value {
+            color: var(--pink);
+            text-shadow: 0 0 6px var(--pink);
+        }
+
+        /* SCROLLBAR */
+        .content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: var(--cyan);
+            background-image: linear-gradient(90deg, var(--cyan), var(--pink));
+            border-radius: 2px;
+            box-shadow: 0 0 8px var(--cyan);
+        }
+
+        /* ANIMATIONS */
+        @keyframes scanning {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .scan-effect {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scan-effect::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.3), transparent);
+            animation: scan-line 3s infinite;
+        }
+
+        @keyframes scan-line {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 430px) {
+            .container {
+                max-width: 100%;
+            }
+        }
+
+        .content::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-title">LIFEOS // KONTROL PANELİ</div>
+            <div class="header-info">
+                <div class="clock" id="clock">00:00:00</div>
+                <div class="status-indicator">
+                    <span>SİSTEM DURUMU: AKTİF</span>
+                    <div class="status-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTENT SCREENS -->
+        <div class="content">
+            <!-- SCREEN 1: ANA SAYFA (DASHBOARD) -->
+            <div class="screen active" id="dashboard-screen">
+                <div class="dashboard-metrics">
+                    <div class="metric-card">
+                        <div class="metric-label">ADIMLAR</div>
+                        <div class="metric-value" id="steps-value">8,247</div>
+                        <div class="metric-bar">
+                            <div class="metric-bar-fill" style="width: 82%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">NABIZ</div>
+                        <div class="metric-value" id="heart-value">72</div>
+                        <div class="metric-bar">
+                            <div class="metric-bar-fill" style="width: 72%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">BÜTÇE</div>
+                        <div class="metric-value">+₺1,240</div>
+                        <div class="metric-bar">
+                            <div class="metric-bar-fill" style="width: 62%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">HEDEFLER</div>
+                        <div class="metric-value">3/5</div>
+                        <div class="goal-dots">
+                            <div class="goal-dot filled"></div>
+                            <div class="goal-dot filled"></div>
+                            <div class="goal-dot filled"></div>
+                            <div class="goal-dot"></div>
+                            <div class="goal-dot"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analysis-section">
+                    <div class="analysis-label">AI ANALİZ</div>
+                    <div class="typing-text" id="typing-text"></div>
+                    <span class="typing-cursor"></span>
+                </div>
+            </div>
+
+            <!-- SCREEN 2: SAĞLIK (HEALTH) -->
+            <div class="screen" id="health-screen">
+                <div style="text-align: center; margin-top: 12px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 2px; color: var(--pink); text-shadow: 0 0 10px var(--pink);">VÜCUT TARAMA</div>
+
+                <div class="heart-gauge">
+                    <div class="heart-ring"></div>
+                    <div class="heart-circle">
+                        <span class="heart-value" id="health-heart-value">72</span>
+                    </div>
+                </div>
+
+                <div style="text-align: center; font-family: var(--font-mono); font-size: 10px; color: var(--cyan); text-shadow: 0 0 8px var(--cyan);">BPM</div>
+
+                <div class="ecg-container">
+                    <svg class="ecg-wave" viewBox="0 0 400 60" preserveAspectRatio="xMidYMid meet">
+                        <polyline points="0,30 20,30 30,15 40,45 50,30 70,30 85,20 100,40 115,30 140,30 155,10 170,50 185,30 210,30 225,25 240,35 255,30 280,30 295,8 310,52 325,30 350,30 365,18 380,42 400,30"
+                                  fill="none" stroke="#00F0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                  style="filter: drop-shadow(0 0 6px #00F0FF);"/>
+                        <animateMotion dur="3s" repeatCount="indefinite">
+                            <mpath href="#path"/>
+                        </animateMotion>
+                    </svg>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">SpO2</div>
+                        <div class="stat-value">98%</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">HRV</div>
+                        <div class="stat-value">52ms</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">KALORİ</div>
+                        <div class="stat-value">1,842</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">ADIM</div>
+                        <div class="stat-value">8.2k</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 3: FİNANS (FINANCE) -->
+            <div class="screen" id="finance-screen">
+                <div style="text-align: center; margin-top: 12px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 2px; color: var(--cyan); text-shadow: 0 0 10px var(--cyan);">BAKİYE</div>
+
+                <div class="balance-display" id="balance-amount">₺0</div>
+
+                <div style="font-family: var(--font-mono); font-size: 10px; letter-spacing: 1px; color: var(--cyan); text-shadow: 0 0 8px var(--cyan); margin-bottom: 8px;">AYLK HAREKETI</div>
+
+                <div class="chart-container">
+                    <div class="bar-col">
+                        <div class="bar income" style="height: 75%;"></div>
+                        <div class="bar-label">GELİR</div>
+                    </div>
+                    <div class="bar-col">
+                        <div class="bar" style="height: 45%;"></div>
+                        <div class="bar-label">GİDER</div>
+                    </div>
+                    <div class="bar-col">
+                        <div class="bar income" style="height: 60%;"></div>
+                        <div class="bar-label">SABİT</div>
+                    </div>
+                </div>
+
+                <div style="font-family: var(--font-mono); font-size: 10px; letter-spacing: 1px; color: var(--pink); text-shadow: 0 0 8px var(--pink); margin: 16px 0 8px 0;">İŞLEM GEÇMİŞİ</div>
+
+                <div class="transaction-feed">
+                    <div class="transaction-item">
+                        <div class="transaction-desc">Kahve - Starbucks</div>
+                        <div class="transaction-time">14:32</div>
+                        <div class="transaction-amount">-₺85</div>
+                    </div>
+                    <div class="transaction-item">
+                        <div class="transaction-desc">Maaş Transferi</div>
+                        <div class="transaction-time">09:15</div>
+                        <div class="transaction-amount">+₺8,500</div>
+                    </div>
+                    <div class="transaction-item">
+                        <div class="transaction-desc">Netflix Abonelik</div>
+                        <div class="transaction-time">08:42</div>
+                        <div class="transaction-amount">-₺139</div>
+                    </div>
+                    <div class="transaction-item">
+                        <div class="transaction-desc">Restoran - Odeme</div>
+                        <div class="transaction-time">20:18</div>
+                        <div class="transaction-amount">-₺245</div>
+                    </div>
+                    <div class="transaction-item">
+                        <div class="transaction-desc">Elektrik Faturası</div>
+                        <div class="transaction-time">11:05</div>
+                        <div class="transaction-amount">-₺321</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 4: PROFİL (PROFILE) -->
+            <div class="screen" id="profile-screen">
+                <div class="avatar-container">
+                    <div class="avatar-frame">MK</div>
+                </div>
+
+                <div class="profile-name">KULLANICI: MUSTAFA KAAN KOÇAK</div>
+
+                <div class="settings-group">
+                    <div class="setting-item">
+                        <span class="setting-label">VERSİYON</span>
+                        <span class="setting-value">2.4.1</span>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">TARİH</span>
+                        <span class="setting-value" id="profile-date">2026-04-05</span>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">MOD</span>
+                        <span class="setting-value">DARKNET</span>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="setting-item">
+                        <span class="setting-label">BİLDİRİMLER</span>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')">
+                            <div class="toggle-dot"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">GECE MODU</span>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')">
+                            <div class="toggle-dot"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">VERİ SİNCLİ</span>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')">
+                            <div class="toggle-dot"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">AI GELİŞTİRME</span>
+                        <div class="toggle-switch" onclick="this.classList.toggle('active')">
+                            <div class="toggle-dot"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <div class="nav-bottom">
+            <div class="nav-item active" data-screen="dashboard-screen" onclick="switchScreen(this)">
+                <div class="nav-icon">◆</div>
+                <div>ANA SAYFA</div>
+            </div>
+            <div class="nav-item" data-screen="health-screen" onclick="switchScreen(this)">
+                <div class="nav-icon">♡</div>
+                <div>SAĞLIK</div>
+            </div>
+            <div class="nav-item" data-screen="finance-screen" onclick="switchScreen(this)">
+                <div class="nav-icon">⬆</div>
+                <div>FİNANS</div>
+            </div>
+            <div class="nav-item" data-screen="profile-screen" onclick="switchScreen(this)">
+                <div class="nav-icon">⚙</div>
+                <div>PROFİL</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CLOCK UPDATE
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // UPDATE DATE IN PROFILE
+        function updateProfileDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            const dateStr = `${year}-${month}-${day}`;
+            const profileDate = document.getElementById('profile-date');
+            if (profileDate) {
+                profileDate.textContent = dateStr;
+            }
+        }
+        updateProfileDate();
+
+        // TYPING EFFECT
+        const analysisTexts = [
+            'Yakın tarihte kardiyak aktivite %8 artış gösterdi.',
+            'Hareket hedefi %82 başarı oranıyla tamamlandı.',
+            'Uyku kalitesi son 7 günde +12% iyileşti.',
+            'Harcama alışkanlıkları normal seviyelerin içinde.',
+            'AI sistem güncelleme başarılı - v2.4.1 aktif.'
+        ];
+
+        let textIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        function typeText() {
+            const typingElement = document.getElementById('typing-text');
+            const currentText = analysisTexts[textIndex];
+
+            if (isDeleting) {
+                charIndex--;
+            } else {
+                charIndex++;
+            }
+
+            typingElement.textContent = currentText.substring(0, charIndex);
+
+            if (!isDeleting && charIndex === currentText.length) {
+                setTimeout(() => { isDeleting = true; }, 3000);
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                textIndex = (textIndex + 1) % analysisTexts.length;
+            }
+
+            const speed = isDeleting ? 30 : 50;
+            setTimeout(typeText, speed);
+        }
+
+        typeText();
+
+        // ANIMATED BALANCE COUNTER
+        function animateBalance() {
+            const balanceElement = document.getElementById('balance-amount');
+            const targetBalance = 24580;
+            const duration = 1500;
+            const startTime = Date.now();
+
+            function update() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = Math.floor(progress * targetBalance);
+                balanceElement.textContent = `₺${current.toLocaleString('tr-TR')}`;
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            update();
+        }
+
+        // SCREEN SWITCHING
+        function switchScreen(navItem) {
+            const screenId = navItem.dataset.screen;
+
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            document.getElementById(screenId).classList.add('active');
+            navItem.classList.add('active');
+
+            if (screenId === 'finance-screen') {
+                animateBalance();
+            }
+
+            if (screenId === 'health-screen') {
+                document.getElementById('health-heart-value').textContent = '72';
+            }
+        }
+
+        // RANDOM HEALTH VALUE UPDATES
+        function updateHealthValues() {
+            const heartValue = document.getElementById('heart-value');
+            const healthHeartValue = document.getElementById('health-heart-value');
+            const newValue = Math.floor(Math.random() * 30 + 60);
+            heartValue.textContent = newValue;
+            healthHeartValue.textContent = newValue;
+        }
+
+        setInterval(updateHealthValues, 3000);
+
+        // RANDOM STEPS UPDATE
+        function updateSteps() {
+            const stepsValue = document.getElementById('steps-value');
+            const newValue = Math.floor(Math.random() * 1000 + 7500);
+            stepsValue.textContent = newValue.toLocaleString('tr-TR');
+        }
+
+        setInterval(updateSteps, 5000);
+
+        // INITIALIZE
+        document.addEventListener('DOMContentLoaded', () => {
+            const financeScreen = document.getElementById('finance-screen');
+            if (financeScreen.classList.contains('active')) {
+                animateBalance();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -32,7 +32,10 @@ class _AppShellState extends ConsumerState<AppShell> {
   int _currentIndex(String location) {
     if (location.startsWith('/today')) return 1;
     if (location.startsWith('/journal')) return 2;
-    if (location.startsWith('/life/insights')) return 3;
+    if (location.startsWith('/life-dashboard') ||
+        location.startsWith('/life/')) {
+      return 3;
+    }
     if (location.startsWith('/settings')) return 4;
     return 0; // home and everything else
   }
@@ -49,7 +52,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         context.go('/journal');
         break;
       case 3:
-        context.go('/life/insights');
+        context.go('/life-dashboard');
         break;
       case 4:
         context.go('/settings');
@@ -57,12 +60,13 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
   }
 
+  // Night Pulse nav: bolt · analytics · hub · settings_input_antenna · tune
   final _navItems = const [
-    GlassNavItem(icon: Icons.home_rounded, label: 'Home'),
-    GlassNavItem(icon: Icons.today_rounded, label: 'Today'),
+    GlassNavItem(icon: Icons.bolt, label: 'Core'),
+    GlassNavItem(icon: Icons.analytics_outlined, label: 'Pulse'),
     GlassNavItem(icon: Icons.auto_awesome, label: 'Journal'),
-    GlassNavItem(icon: Icons.insights_rounded, label: 'Analytics'),
-    GlassNavItem(icon: Icons.settings_rounded, label: 'Settings'),
+    GlassNavItem(icon: Icons.hub_outlined, label: 'Network'),
+    GlassNavItem(icon: Icons.tune, label: 'Void'),
   ];
 
   @override
@@ -86,15 +90,10 @@ class _AppShellState extends ConsumerState<AppShell> {
         ],
       ),
       extendBody: true,
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          child: GlassBottomNav(
-            currentIndex: currentIndex,
-            onTap: _onTabTap,
-            items: _navItems,
-          ),
-        ),
+      bottomNavigationBar: GlassBottomNav(
+        currentIndex: currentIndex,
+        onTap: _onTabTap,
+        items: _navItems,
       ),
     );
   }
