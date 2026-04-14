@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
+import 'package:lifeos/features/health/integrations/health_platform_service_impl.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 // ─── HealthSyncState ────────────────────────────────────────────────────────
