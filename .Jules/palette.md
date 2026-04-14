@@ -1,0 +1,3 @@
+## 2026-04-05 - Touch Targets and Visual Feedback in Glass UI
+**Learning:** `GestureDetector` instances on expanding/collapsing sections (like `HowComputedSection`) in glassmorphic UIs feel "dead" because they lack visual feedback, and their touch targets can be unreliable if the `Row` contains empty space (like a `Spacer`). `IconButton`s for navigation also often lack accessibility context.
+**Action:** Always prefer `InkWell` (with appropriate `borderRadius`) combined with `Padding` over `GestureDetector` for interactive row elements to ensure a large touch target and ripple feedback. Add `tooltip` properties to icon-only buttons for screen readers and long-press hints.

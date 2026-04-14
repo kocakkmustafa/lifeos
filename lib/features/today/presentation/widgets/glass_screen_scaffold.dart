@@ -26,6 +26,7 @@ class GlassScreenScaffold extends StatelessWidget {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new,
               color: Colors.white70, size: 20),
+          tooltip: 'Back',
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -139,28 +140,32 @@ class _HowComputedSectionState extends State<HowComputedSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GestureDetector(
+          InkWell(
             onTap: () => setState(() => _expanded = !_expanded),
-            child: Row(
-              children: [
-                const Icon(Icons.science_outlined,
-                    color: Colors.blueAccent, size: 18),
-                const SizedBox(width: 8),
-                const Text(
-                  'How Computed',
-                  style: TextStyle(
-                    color: Colors.blueAccent,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
+              child: Row(
+                children: [
+                  const Icon(Icons.science_outlined,
+                      color: Colors.blueAccent, size: 18),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'How Computed',
+                    style: TextStyle(
+                      color: Colors.blueAccent,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
                   ),
-                ),
-                const Spacer(),
-                Icon(
-                  _expanded ? Icons.expand_less : Icons.expand_more,
-                  color: Colors.blueAccent,
-                  size: 20,
-                ),
-              ],
+                  const Spacer(),
+                  Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    color: Colors.blueAccent,
+                    size: 20,
+                  ),
+                ],
+              ),
             ),
           ),
           if (_expanded) ...[
