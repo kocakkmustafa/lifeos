@@ -16,6 +16,9 @@ import 'package:lifeos/features/today/presentation/screens/hydration_front_scree
 import 'package:lifeos/features/today/presentation/screens/sleep_front_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/stress_front_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/meds_front_screen.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
+import 'package:lifeos/features/health/screens/bloodwork/marker_detail_screen.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_entry_screen.dart';
 
 final List<RouteBase> healthRoutes = [
   // ── Domain dashboards ──────────────────────────────────
@@ -48,6 +51,24 @@ final List<RouteBase> healthRoutes = [
   GoRoute(
       path: '/health/vitals',
       builder: (_, __) => const VitalsEntryScreen()),
+
+  // ── Bloodwork ───────────────────────────────────────
+  GoRoute(
+      path: '/health/bloodwork',
+      builder: (_, __) => const BloodworkScreen()),
+  GoRoute(
+      path: '/health/bloodwork/panel/:id',
+      builder: (ctx, state) =>
+          BloodworkPanelScreen(panelId: state.pathParameters['id'] ?? '')),
+  GoRoute(
+      path: '/health/bloodwork/marker/:id',
+      builder: (ctx, state) =>
+          MarkerDetailScreen(markerId: state.pathParameters['id'] ?? '')),
+  GoRoute(
+      path: '/health/bloodwork/entry',
+      builder: (ctx, state) => BloodworkEntryScreen(
+            markerId: state.uri.queryParameters['marker'],
+          )),
 
   // ── Today > Health front screens ───────────────────────
   GoRoute(
