@@ -13,6 +13,8 @@ import 'package:lifeos/features/templates/universal_template_screen.dart';
 import 'package:lifeos/features/life/presentation/screens/habits_screen.dart';
 import 'package:lifeos/features/life/screens/lifestyle_activities_screen.dart';
 import 'package:lifeos/features/life/presentation/screens/quarterly_plan_screen.dart';
+import 'package:lifeos/features/life/screens/gratitude_journal_screen.dart';
+import 'package:lifeos/features/life/screens/meditation_programs_screen.dart';
 
 final List<RouteBase> lifeRoutes = [
   // ── Life — canonical route ────────────────────────────
@@ -78,4 +80,14 @@ final List<RouteBase> lifeRoutes = [
   GoRoute(
       path: '/life/quarterly-plan',
       builder: (_, __) => const QuarterlyPlanScreen()),
+
+  // ── Gratitude Journal (full screen) ───────────────
+  GoRoute(
+      path: '/life/gratitude',
+      builder: (_, __) => const GratitudeJournalScreen()),
+
+  // ── Meditation Programs (6 programs) ──────────────
+  GoRoute(
+      path: '/life/meditation',
+      builder: (_, __) => const MeditationProgramsScreen()),
 ];

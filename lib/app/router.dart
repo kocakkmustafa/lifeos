@@ -28,6 +28,7 @@ import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.d
 import 'package:lifeos/features/routines/routine_templates_screen.dart';
 import 'package:lifeos/features/analytics/analytics_screen.dart';
 import 'package:lifeos/features/ai_companion/ai_companion_screen.dart';
+import 'package:lifeos/features/onboarding/screens/persona_selection_screen.dart';
 
 // Import route groups
 import 'package:lifeos/app/routes/health_routes.dart';
@@ -188,6 +189,11 @@ final router = GoRouter(
             path: '/ai-companion',
             builder: (_, __) => const AiCompanionScreen()),
         GoRoute(path: '/ai-chat', redirect: (_, __) => '/ai-companion'),
+
+        // ── Persona Selection (7-archetype onboarding extension) ──
+        GoRoute(
+            path: '/persona',
+            builder: (_, __) => const PersonaSelectionScreen()),
       ],
     ),
   ],
