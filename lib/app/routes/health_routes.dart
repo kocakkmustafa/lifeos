@@ -19,6 +19,7 @@ import 'package:lifeos/features/today/presentation/screens/meds_front_screen.dar
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/marker_detail_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_entry_screen.dart';
+import 'package:lifeos/features/health/presentation/screens/health_analytics_screen.dart';
 
 final List<RouteBase> healthRoutes = [
   // ── Domain dashboards ──────────────────────────────────
@@ -69,6 +70,11 @@ final List<RouteBase> healthRoutes = [
       builder: (ctx, state) => BloodworkEntryScreen(
             markerId: state.uri.queryParameters['marker'],
           )),
+
+  // ── Health Analytics ───────────────────────────────
+  GoRoute(
+      path: '/health/analytics',
+      builder: (_, __) => const HealthAnalyticsScreen()),
 
   // ── Today > Health front screens ───────────────────────
   GoRoute(

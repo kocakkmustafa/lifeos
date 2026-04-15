@@ -10,6 +10,9 @@ import 'package:lifeos/features/z_raporu/z_raporu_screen.dart';
 import 'package:lifeos/features/insights/cross_domain_insights_screen.dart';
 import 'package:lifeos/features/life/screens/breathing_screen.dart';
 import 'package:lifeos/features/templates/universal_template_screen.dart';
+import 'package:lifeos/features/life/presentation/screens/habits_screen.dart';
+import 'package:lifeos/features/life/screens/lifestyle_activities_screen.dart';
+import 'package:lifeos/features/life/presentation/screens/quarterly_plan_screen.dart';
 
 final List<RouteBase> lifeRoutes = [
   // ── Life — canonical route ────────────────────────────
@@ -60,4 +63,19 @@ final List<RouteBase> lifeRoutes = [
   GoRoute(
       path: '/templates',
       builder: (_, __) => const UniversalTemplateScreen()),
+
+  // ── Habit programs (8 programs, 30/60/90 day) ──────
+  GoRoute(
+      path: '/life/habits',
+      builder: (_, __) => const HabitsScreen()),
+
+  // ── Lifestyle activities ───────────────────────────
+  GoRoute(
+      path: '/life/lifestyle',
+      builder: (_, __) => const LifestyleActivitiesScreen()),
+
+  // ── Quarterly plan ─────────────────────────────────
+  GoRoute(
+      path: '/life/quarterly-plan',
+      builder: (_, __) => const QuarterlyPlanScreen()),
 ];

@@ -27,6 +27,7 @@ import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_scre
 import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.dart';
 import 'package:lifeos/features/routines/routine_templates_screen.dart';
 import 'package:lifeos/features/analytics/analytics_screen.dart';
+import 'package:lifeos/features/ai_companion/ai_companion_screen.dart';
 
 // Import route groups
 import 'package:lifeos/app/routes/health_routes.dart';
@@ -182,10 +183,11 @@ final router = GoRouter(
             path: '/analytics',
             builder: (_, __) => const AnalyticsScreen()),
 
-        // ── AI Companion — redirects to home; floating button is primary entry ──
+        // ── AI Companion — chat with on-device Gemma assistant ──
         GoRoute(
             path: '/ai-companion',
-            redirect: (_, __) => '/home'),
+            builder: (_, __) => const AiCompanionScreen()),
+        GoRoute(path: '/ai-chat', redirect: (_, __) => '/ai-companion'),
       ],
     ),
   ],

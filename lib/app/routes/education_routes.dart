@@ -4,6 +4,8 @@ import 'package:lifeos/features/education/education_screen.dart';
 import 'package:lifeos/features/paywall/paywall_sheet.dart';
 import 'package:lifeos/features/domains/domain_module_screen.dart';
 import 'package:lifeos/features/education/presentation/screens/task_detail_screen.dart';
+import 'package:lifeos/features/education/presentation/screens/pomodoro_screen.dart';
+import 'package:lifeos/features/education/screens/education_analytics_screen.dart';
 
 final List<RouteBase> educationRoutes = [
   GoRoute(
@@ -33,6 +35,16 @@ final List<RouteBase> educationRoutes = [
     builder: (_, __) => const PremiumGate(
         domain: 'Education', child: DomainModuleScreen(title: 'Goals')),
   ),
+
+  // ── Pomodoro Timer (10 study techniques) ───────────────
+  GoRoute(
+      path: '/education/pomodoro',
+      builder: (_, __) => const PomodoroScreen()),
+
+  // ── Education Analytics (ROI + Flow State) ─────────────
+  GoRoute(
+      path: '/education/analytics',
+      builder: (_, __) => const EducationAnalyticsScreen()),
 
   // ── Today > Education front screens ────────────────────
   GoRoute(
