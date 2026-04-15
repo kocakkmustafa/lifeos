@@ -282,7 +282,7 @@ class HabitScienceService {
     final meta = HiveService.readAppMeta() ?? {};
     final stacks = _readStacks(meta);
 
-    final stackKey = '${parentHabitId}_${childHabitId}';
+    final stackKey = '${parentHabitId}_$childHabitId';
     stacks[stackKey] = {
       'parentHabitId': parentHabitId,
       'childHabitId': childHabitId,

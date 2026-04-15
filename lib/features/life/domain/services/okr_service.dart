@@ -39,7 +39,7 @@ class OKRService {
 
     final now = DateTime.now();
     for (final cycle in cycles.values) {
-      final cycleMap = cycle as Map<String, dynamic>;
+      final cycleMap = cycle;
       final startDate = DateTime.parse(cycleMap['startDate'] as String);
       final endDate = DateTime.parse(cycleMap['endDate'] as String);
 

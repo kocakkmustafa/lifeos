@@ -1,4 +1,4 @@
-import '../models/food_item.dart';
+import 'package:lifeos/features/health/domain/models/food_item.dart';
 
 /// Nutrition database with Turkish and common foods
 /// Data sourced from USDA FoodData Central and Turkish food composition tables
@@ -15,7 +15,7 @@ class NutritionDatabase {
 
   static final List<FoodItem> _foods = [
     // Tahıllar (Grains)
-    FoodItem(
+    const FoodItem(
       id: 'grain_ekmek',
       name: 'Ekmek (Beyaz)',
       nameEn: 'White Bread',
@@ -27,7 +27,7 @@ class NutritionDatabase {
       fiberPer100g: 2.7,
       sodiumMgPer100g: 460,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'grain_pilav',
       name: 'Pilav',
       nameEn: 'Rice Pilaf',
@@ -39,7 +39,7 @@ class NutritionDatabase {
       fiberPer100g: 0.4,
       sodiumMgPer100g: 450,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'grain_makarna',
       name: 'Makarna (Pişmiş)',
       nameEn: 'Cooked Pasta',
@@ -51,7 +51,7 @@ class NutritionDatabase {
       fiberPer100g: 1.8,
       sodiumMgPer100g: 6,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'grain_bulgur',
       name: 'Bulgur',
       nameEn: 'Bulgur Wheat',
@@ -63,7 +63,7 @@ class NutritionDatabase {
       fiberPer100g: 18.3,
       sodiumMgPer100g: 12,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'grain_muesli',
       name: 'Müsli',
       nameEn: 'Muesli',
@@ -77,7 +77,7 @@ class NutritionDatabase {
     ),
 
     // Protein
-    FoodItem(
+    const FoodItem(
       id: 'protein_chicken_breast',
       name: 'Tavuk Göğsü',
       nameEn: 'Chicken Breast',
@@ -89,7 +89,7 @@ class NutritionDatabase {
       fiberPer100g: 0.0,
       sodiumMgPer100g: 74,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'protein_kiyma',
       name: 'Kıyma (Sığır)',
       nameEn: 'Ground Beef',
@@ -101,7 +101,7 @@ class NutritionDatabase {
       fiberPer100g: 0.0,
       sodiumMgPer100g: 75,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'protein_yumurta',
       name: 'Yumurta (1 adet)',
       nameEn: 'Egg',
@@ -115,7 +115,7 @@ class NutritionDatabase {
       calciumMgPer100g: 56,
       ironMgPer100g: 1.8,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'protein_mercimek',
       name: 'Mercimek (Pişmiş)',
       nameEn: 'Cooked Lentils',
@@ -128,7 +128,7 @@ class NutritionDatabase {
       sodiumMgPer100g: 2,
       ironMgPer100g: 3.2,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'protein_nohut',
       name: 'Nohut (Pişmiş)',
       nameEn: 'Cooked Chickpeas',
@@ -141,7 +141,7 @@ class NutritionDatabase {
       sodiumMgPer100g: 7,
       ironMgPer100g: 2.89,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'protein_balık',
       name: 'Balık (Alabalık)',
       nameEn: 'Trout',
@@ -153,7 +153,7 @@ class NutritionDatabase {
       fiberPer100g: 0.0,
       sodiumMgPer100g: 57,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'protein_tofu',
       name: 'Tofu',
       nameEn: 'Tofu',
@@ -168,7 +168,7 @@ class NutritionDatabase {
     ),
 
     // Süt Ürünleri (Dairy)
-    FoodItem(
+    const FoodItem(
       id: 'dairy_milk',
       name: 'Süt (Tam Yağlı)',
       nameEn: 'Whole Milk',
@@ -181,7 +181,7 @@ class NutritionDatabase {
       calciumMgPer100g: 113,
       sodiumMgPer100g: 50,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'dairy_yogurt',
       name: 'Yoğurt',
       nameEn: 'Plain Yogurt',
@@ -194,7 +194,7 @@ class NutritionDatabase {
       calciumMgPer100g: 110,
       sodiumMgPer100g: 75,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'dairy_cheese_beyaz',
       name: 'Peynir (Beyaz)',
       nameEn: 'White Cheese',
@@ -207,7 +207,7 @@ class NutritionDatabase {
       calciumMgPer100g: 500,
       sodiumMgPer100g: 1100,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'dairy_lor',
       name: 'Lor Peyniri',
       nameEn: 'Lor Cheese',
@@ -222,7 +222,7 @@ class NutritionDatabase {
     ),
 
     // Meyve (Fruits)
-    FoodItem(
+    const FoodItem(
       id: 'fruit_apple',
       name: 'Elma',
       nameEn: 'Apple',
@@ -234,7 +234,7 @@ class NutritionDatabase {
       fiberPer100g: 2.4,
       sugarPer100g: 10.4,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'fruit_banana',
       name: 'Muz',
       nameEn: 'Banana',
@@ -247,7 +247,7 @@ class NutritionDatabase {
       sugarPer100g: 12.2,
       potassiumMgPer100g: 358,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'fruit_orange',
       name: 'Portakal',
       nameEn: 'Orange',
@@ -260,7 +260,7 @@ class NutritionDatabase {
       sugarPer100g: 9.35,
       vitaminCMgPer100g: 53.2,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'fruit_strawberry',
       name: 'Çilek',
       nameEn: 'Strawberry',
@@ -273,7 +273,7 @@ class NutritionDatabase {
       sugarPer100g: 4.89,
       vitaminCMgPer100g: 58.8,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'fruit_karpuz',
       name: 'Karpuz',
       nameEn: 'Watermelon',
@@ -286,7 +286,7 @@ class NutritionDatabase {
       sugarPer100g: 6.2,
       potassiumMgPer100g: 112,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'fruit_uzum',
       name: 'Üzüm',
       nameEn: 'Grapes',
@@ -298,7 +298,7 @@ class NutritionDatabase {
       fiberPer100g: 0.9,
       sugarPer100g: 15.48,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'fruit_kayisi',
       name: 'Kayısı',
       nameEn: 'Apricot',
@@ -313,7 +313,7 @@ class NutritionDatabase {
     ),
 
     // Sebze (Vegetables)
-    FoodItem(
+    const FoodItem(
       id: 'veg_domates',
       name: 'Domates',
       nameEn: 'Tomato',
@@ -327,7 +327,7 @@ class NutritionDatabase {
       vitaminCMgPer100g: 13.7,
       potassiumMgPer100g: 237,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'veg_salatalik',
       name: 'Salatalık',
       nameEn: 'Cucumber',
@@ -340,7 +340,7 @@ class NutritionDatabase {
       sugarPer100g: 1.67,
       potassiumMgPer100g: 147,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'veg_biber',
       name: 'Biber (Kırmızı)',
       nameEn: 'Red Bell Pepper',
@@ -353,7 +353,7 @@ class NutritionDatabase {
       sugarPer100g: 4.2,
       vitaminCMgPer100g: 127.7,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'veg_ispanak',
       name: 'Ispanak',
       nameEn: 'Spinach',
@@ -367,7 +367,7 @@ class NutritionDatabase {
       ironMgPer100g: 2.71,
       calciumMgPer100g: 99,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'veg_brokoli',
       name: 'Brokoli',
       nameEn: 'Broccoli',
@@ -381,7 +381,7 @@ class NutritionDatabase {
       vitaminCMgPer100g: 89.2,
       calciumMgPer100g: 47,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'veg_havuc',
       name: 'Havuç',
       nameEn: 'Carrot',
@@ -394,7 +394,7 @@ class NutritionDatabase {
       sugarPer100g: 4.74,
       potassiumMgPer100g: 320,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'veg_patlican',
       name: 'Patlıcan',
       nameEn: 'Eggplant',
@@ -409,7 +409,7 @@ class NutritionDatabase {
     ),
 
     // Yağlar (Fats)
-    FoodItem(
+    const FoodItem(
       id: 'fat_zeytinyagi',
       name: 'Zeytinyağı',
       nameEn: 'Olive Oil',
@@ -421,7 +421,7 @@ class NutritionDatabase {
       fiberPer100g: 0.0,
       sodiumMgPer100g: 2,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'fat_tereyagi',
       name: 'Tereyağı',
       nameEn: 'Butter',
@@ -434,7 +434,7 @@ class NutritionDatabase {
       sodiumMgPer100g: 714,
       calciumMgPer100g: 24,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'fat_findik',
       name: 'Fındık',
       nameEn: 'Hazelnut',
@@ -446,7 +446,7 @@ class NutritionDatabase {
       fiberPer100g: 9.7,
       sugarPer100g: 4.34,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'fat_ceviz',
       name: 'Ceviz',
       nameEn: 'Walnut',
@@ -458,7 +458,7 @@ class NutritionDatabase {
       fiberPer100g: 6.7,
       sugarPer100g: 2.61,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'fat_badem',
       name: 'Badem',
       nameEn: 'Almond',
@@ -473,7 +473,7 @@ class NutritionDatabase {
     ),
 
     // İçecekler (Beverages)
-    FoodItem(
+    const FoodItem(
       id: 'beverage_cay',
       name: 'Çay (Porsiyonlanmış)',
       nameEn: 'Tea',
@@ -485,7 +485,7 @@ class NutritionDatabase {
       fiberPer100g: 0.0,
       sodiumMgPer100g: 2,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'beverage_kahve',
       name: 'Kahve (Sade)',
       nameEn: 'Black Coffee',
@@ -497,7 +497,7 @@ class NutritionDatabase {
       fiberPer100g: 0.0,
       sodiumMgPer100g: 2,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'beverage_ayran',
       name: 'Ayran',
       nameEn: 'Ayran',
@@ -510,7 +510,7 @@ class NutritionDatabase {
       calciumMgPer100g: 75,
       sodiumMgPer100g: 200,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'beverage_meyve_suyu',
       name: 'Portakal Suyu',
       nameEn: 'Orange Juice',
@@ -525,7 +525,7 @@ class NutritionDatabase {
     ),
 
     // Tatlılar (Desserts)
-    FoodItem(
+    const FoodItem(
       id: 'dessert_baklava',
       name: 'Baklava',
       nameEn: 'Baklava',
@@ -537,7 +537,7 @@ class NutritionDatabase {
       fiberPer100g: 2.0,
       sugarPer100g: 35.0,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'dessert_sutlac',
       name: 'Sütlaç',
       nameEn: 'Rice Pudding',
@@ -550,7 +550,7 @@ class NutritionDatabase {
       sugarPer100g: 13.0,
       calciumMgPer100g: 110,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'dessert_bal',
       name: 'Bal',
       nameEn: 'Honey',
@@ -565,7 +565,7 @@ class NutritionDatabase {
     ),
 
     // Atıştırmalıklar (Snacks)
-    FoodItem(
+    const FoodItem(
       id: 'snack_simit',
       name: 'Simit',
       nameEn: 'Simit (Turkish Bagel)',
@@ -577,7 +577,7 @@ class NutritionDatabase {
       fiberPer100g: 2.5,
       sodiumMgPer100g: 660,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'snack_pogaca',
       name: 'Poğaça',
       nameEn: 'Pogaca',
@@ -589,7 +589,7 @@ class NutritionDatabase {
       fiberPer100g: 1.5,
       sodiumMgPer100g: 480,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'snack_lahmacun',
       name: 'Lahmacun',
       nameEn: 'Lahmacun',
@@ -601,7 +601,7 @@ class NutritionDatabase {
       fiberPer100g: 1.0,
       sodiumMgPer100g: 520,
     ),
-    FoodItem(
+    const FoodItem(
       id: 'snack_doner',
       name: 'Döner (Ekmekli)',
       nameEn: 'Doner Kebab',

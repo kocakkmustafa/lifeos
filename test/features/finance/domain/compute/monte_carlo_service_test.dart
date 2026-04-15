@@ -11,7 +11,7 @@ void main() {
   group('MonteCarloService Tests', () {
     test('runSimulation deterministic assertions for massive simulation',
         () async {
-      final params = MonteCarloParams(
+      const params = MonteCarloParams(
         initialPortfolio: 1000000,
         annualReturn: 0.07,
         volatility: 0.15,

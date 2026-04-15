@@ -206,7 +206,7 @@ class _ProtocolPicker extends StatelessWidget {
                 color: GlassTheme.textPrimary),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
-          title: Text('Nefes', style: GlassTheme.headingMedium),
+          title: const Text('Nefes', style: GlassTheme.headingMedium),
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -222,7 +222,7 @@ class _ProtocolPicker extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
+              const Text(
                 '6 bilimsel protokol. Herbiri belirli bir sinir sistemi durumunu hedefler.',
                 style: GlassTheme.bodyMedium,
               ),
@@ -471,7 +471,7 @@ class _BreathSessionState extends State<_BreathSession>
             Icon(Icons.check_circle_rounded,
                 color: widget.protocol.accent, size: 56),
             const SizedBox(height: 12),
-            Text('Oturum tamamlandı',
+            const Text('Oturum tamamlandı',
                 style: GlassTheme.headingMedium),
             const SizedBox(height: 6),
             Text(
@@ -616,8 +616,8 @@ class _BreathCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final minRadius = 90.0;
-    final maxRadius = 160.0;
+    const minRadius = 90.0;
+    const maxRadius = 160.0;
     final radius = minRadius + (maxRadius - minRadius) * progress;
 
     return SizedBox(

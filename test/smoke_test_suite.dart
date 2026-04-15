@@ -74,7 +74,7 @@ void main() {
       });
 
       test('TDEE calculation multiplies BMR by activity factor', () {
-        final bmr = 1700.0;
+        const bmr = 1700.0;
         final tdee = BmrCalculator.calculateTdee(
           bmr: bmr,
           activityFactor: 1.55,
@@ -106,7 +106,7 @@ void main() {
       });
 
       test('Target calories for weight loss are below TDEE', () {
-        final tdee = 2500.0;
+        const tdee = 2500.0;
         final lossCalories = BmrCalculator.getTargetCalories(
           tdee: tdee,
           goal: WeightGoal.moderateWeightLoss,
@@ -227,7 +227,7 @@ void main() {
     group('Finance Domain Smoke Tests', () {
       test('Budget engine calculates unassigned income', () {
         final envelopes = [
-          EnvelopeState(
+          const EnvelopeState(
             id: 'env-housing',
             name: 'Housing',
             allocatedAmount: 1500,
@@ -237,7 +237,7 @@ void main() {
           ),
         ];
 
-        final engine = const BudgetEngine();
+        const engine = BudgetEngine();
         final unassigned = engine.calculateUnassigned(
           totalIncome: 5000,
           envelopes: envelopes,
@@ -247,7 +247,7 @@ void main() {
       });
 
       test('Envelope remaining calculates correctly', () {
-        final envelope = EnvelopeState(
+        const envelope = EnvelopeState(
           id: 'env-groceries',
           name: 'Groceries',
           allocatedAmount: 500,
@@ -256,14 +256,14 @@ void main() {
           allowRollover: true,
         );
 
-        final engine = const BudgetEngine();
+        const engine = BudgetEngine();
         final remaining = engine.envelopeRemaining(envelope);
 
         expect(remaining, equals(300));
       });
 
       test('Safe to spend calculation produces valid result', () {
-        final engine = const BudgetEngine();
+        const engine = BudgetEngine();
         final safeAmount = engine.safeToSpend(
           monthlyIncome: 5000,
           fixedBillsTotal: 2000,
@@ -275,7 +275,7 @@ void main() {
       });
 
       test('Age of Money calculation works with valid data', () {
-        final engine = const BudgetEngine();
+        const engine = BudgetEngine();
         final now = DateTime.now();
 
         final incomes = [
@@ -339,7 +339,7 @@ void main() {
           reps: 1,
         );
 
-        final service = const FSRSService();
+        const service = FSRSService();
         final result = service.schedule(card, 3); // good rating
 
         expect(result.nextInterval, greaterThanOrEqualTo(1));
@@ -358,7 +358,7 @@ void main() {
           reps: 0,
         );
 
-        final service = const FSRSService();
+        const service = FSRSService();
 
         // Test all ratings (1-4)
         for (int rating = 1; rating <= 4; rating++) {
@@ -423,7 +423,7 @@ void main() {
           status: ReviewStatus.active,
         );
 
-        final service = const SpacedRepetitionService();
+        const service = SpacedRepetitionService();
         final updated = service.processReview(item, ReviewResponse.good);
 
         expect(updated.intervalDays, greaterThanOrEqualTo(1));
@@ -461,7 +461,7 @@ void main() {
           ),
         ];
 
-        final service = const SpacedRepetitionService();
+        const service = SpacedRepetitionService();
         final dueItems = service.getDueItems(items);
 
         expect(dueItems.length, equals(1));
@@ -483,7 +483,7 @@ void main() {
           status: ReviewStatus.active,
         );
 
-        final service = const SpacedRepetitionService();
+        const service = SpacedRepetitionService();
         final retention = service.estimateRetention(item);
 
         expect(retention, greaterThanOrEqualTo(0));
@@ -497,7 +497,7 @@ void main() {
 
     group('Life Domain Smoke Tests', () {
       test('SWLS scoring returns valid range 5-35', () {
-        final service = const SWLSService();
+        const service = SWLSService();
         final responses = {
           'q1': 5,
           'q2': 6,
@@ -514,7 +514,7 @@ void main() {
       });
 
       test('SWLS classification works for various score ranges', () {
-        final service = const SWLSService();
+        const service = SWLSService();
 
         final classification1 = service.classifyScoreTr(5);
         expect(classification1, contains('Çok Düşük'));
@@ -555,7 +555,7 @@ void main() {
       });
 
       test('Habit Science classifies difficulty correctly', () {
-        final service = const HabitScienceService();
+        const service = HabitScienceService();
 
         final simple = service.classifyDifficulty(
           requiresEnvironmentChange: false,
@@ -573,7 +573,7 @@ void main() {
       });
 
       test('Habit automaticity target reflects difficulty level', () {
-        final service = const HabitScienceService();
+        const service = HabitScienceService();
 
         final simpleDays = service.getTargetAutomaticityDays(HabitDifficulty.simple);
         final mediumDays = service.getTargetAutomaticityDays(HabitDifficulty.medium);
@@ -675,17 +675,17 @@ void main() {
         expect(() => ACWRService(), returnsNormally);
 
         // Finance
-        expect(() => BudgetEngine(), returnsNormally);
+        expect(() => const BudgetEngine(), returnsNormally);
         expect(() => FinanceComputeService(), returnsNormally);
 
         // Education
-        expect(() => FSRSService(), returnsNormally);
+        expect(() => const FSRSService(), returnsNormally);
         expect(() => FlowStateService(), returnsNormally);
-        expect(() => SpacedRepetitionService(), returnsNormally);
+        expect(() => const SpacedRepetitionService(), returnsNormally);
 
         // Life
-        expect(() => SWLSService(), returnsNormally);
-        expect(() => PERMAService(), returnsNormally);
+        expect(() => const SWLSService(), returnsNormally);
+        expect(() => const PERMAService(), returnsNormally);
         expect(() => const OKRService(), returnsNormally);
         expect(() => const HabitScienceService(), returnsNormally);
 
@@ -733,10 +733,10 @@ void main() {
         );
         expect(hrvScore, isNotNull);
 
-        final budgetEngine = const BudgetEngine();
+        const budgetEngine = BudgetEngine();
         expect(budgetEngine, isNotNull);
 
-        final swls = const SWLSService();
+        const swls = SWLSService();
         expect(swls, isNotNull);
       });
 

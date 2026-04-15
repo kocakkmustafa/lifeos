@@ -1,5 +1,5 @@
-import 'fsrs_service.dart';
-import 'spaced_repetition_service.dart';
+import 'package:lifeos/features/education/domain/services/fsrs_service.dart';
+import 'package:lifeos/features/education/domain/services/spaced_repetition_service.dart';
 
 /// Migrates SM-2 ReviewItems to FSRS cards.
 ///

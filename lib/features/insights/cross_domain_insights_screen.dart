@@ -8,7 +8,7 @@ class CrossDomainInsightsScreen extends StatelessWidget {
   const CrossDomainInsightsScreen({super.key});
 
   static final _insights = <_Insight>[
-    _Insight(
+    const _Insight(
       title: 'Uyku & Stres & Harcama',
       description:
           'Uyku < 6 saat olan gunlerde stres %40 artis, harcama %25 fazla.',
@@ -17,7 +17,7 @@ class CrossDomainInsightsScreen extends StatelessWidget {
       period: 'Son 30 gun',
       trend: _Trend.negative,
     ),
-    _Insight(
+    const _Insight(
       title: 'Egzersiz & Odaklanma',
       description: 'Egzersiz gunlerinde odaklanma suresi %30 daha uzun.',
       strength: 0.74,
@@ -25,7 +25,7 @@ class CrossDomainInsightsScreen extends StatelessWidget {
       period: 'Son 30 gun',
       trend: _Trend.positive,
     ),
-    _Insight(
+    const _Insight(
       title: 'Meditasyon & Uyku Kalitesi',
       description:
           'Meditasyon yapilan gunlerde uyku kalitesi %20 iyilesme.',
@@ -34,7 +34,7 @@ class CrossDomainInsightsScreen extends StatelessWidget {
       period: 'Son 14 gun',
       trend: _Trend.positive,
     ),
-    _Insight(
+    const _Insight(
       title: 'Sosyal Etkinlik & Motivasyon',
       description:
           'Sosyal etkinlik sonrasi 2 gun icerisinde gorev tamamlama %35 artis.',
@@ -43,7 +43,7 @@ class CrossDomainInsightsScreen extends StatelessWidget {
       period: 'Son 30 gun',
       trend: _Trend.positive,
     ),
-    _Insight(
+    const _Insight(
       title: 'Kahve & Uyku Gecikmesi',
       description:
           'Saat 15:00 sonrasi kafein tuketimi uykuya dalma suresini 23 dk uzatiyor.',
@@ -63,7 +63,7 @@ class CrossDomainInsightsScreen extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          title: Text('Capraz Alan Analizleri',
+          title: const Text('Capraz Alan Analizleri',
               style: GlassTheme.headingMedium),
         ),
         body: ListView(
@@ -297,7 +297,7 @@ class CrossDomainInsightsScreen extends StatelessWidget {
               // -- Correlation strength bar --
               Row(
                 children: [
-                  Text('Korelasyon', style: GlassTheme.label),
+                  const Text('Korelasyon', style: GlassTheme.label),
                   const SizedBox(width: 10),
                   Expanded(
                     child: ClipRRect(
@@ -342,7 +342,7 @@ class CrossDomainInsightsScreen extends StatelessWidget {
                         child: _buildDomainPill(d),
                       )),
                   const Spacer(),
-                  Icon(Icons.schedule_rounded,
+                  const Icon(Icons.schedule_rounded,
                       size: 12, color: GlassTheme.textTertiary),
                   const SizedBox(width: 4),
                   Text(insight.period, style: GlassTheme.bodySmall),

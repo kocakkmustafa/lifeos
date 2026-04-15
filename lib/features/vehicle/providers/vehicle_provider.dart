@@ -72,9 +72,9 @@ class VehicleNotifier extends StateNotifier<List<Vehicle>> {
       );
       final index = state.indexWhere((v) => v.id == id);
       if (index != -1) {
-        final updated_list = [...state];
-        updated_list[index] = updated;
-        state = updated_list;
+        final updatedList = [...state];
+        updatedList[index] = updated;
+        state = updatedList;
       }
     } catch (e) {
       rethrow;

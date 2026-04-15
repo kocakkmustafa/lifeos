@@ -272,17 +272,17 @@ class LifeDashboardScreen extends ConsumerWidget {
 
   Widget _buildLongTermStack(List<LifeProject> projects) {
     if (projects.isEmpty) {
-      return _GlassCard(
+      return const _GlassCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Active Projects',
+            Text('Active Projects',
                 style: TextStyle(
                     color: GlassTheme.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w600)),
-            const SizedBox(height: 12),
-            const Text('No projects yet. Add goals during onboarding.',
+            SizedBox(height: 12),
+            Text('No projects yet. Add goals during onboarding.',
                 style: TextStyle(color: GlassTheme.textTertiary)),
           ],
         ),

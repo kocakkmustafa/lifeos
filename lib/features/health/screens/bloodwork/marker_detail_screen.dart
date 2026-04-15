@@ -140,15 +140,15 @@ class _RangeCard extends StatelessWidget {
               refHigh: marker.refHigh,
               unit: marker.unit),
           const SizedBox(height: 14),
-          Row(
+          const Row(
             children: [
               _StatusChip(status: BloodMarkerStatus.low, label: 'Düşük'),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               _StatusChip(status: BloodMarkerStatus.optimal, label: 'Optimal'),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               _StatusChip(
                   status: BloodMarkerStatus.borderline, label: 'Sınırda'),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               _StatusChip(status: BloodMarkerStatus.high, label: 'Yüksek'),
             ],
           ),

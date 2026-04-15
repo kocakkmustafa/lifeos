@@ -49,17 +49,17 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
 
   // Demo active goals
   final List<_ActiveGoal> _activeGoals = [
-    _ActiveGoal(
+    const _ActiveGoal(
         title: '10 km kosu',
         category: 'Saglik',
         progress: 0.6,
         color: GlassTheme.healthColor),
-    _ActiveGoal(
+    const _ActiveGoal(
         title: 'Acil fon biriktir',
         category: 'Finans',
         progress: 0.35,
         color: GlassTheme.financeColor),
-    _ActiveGoal(
+    const _ActiveGoal(
         title: 'Flutter kursu bitir',
         category: 'Egitim',
         progress: 0.8,

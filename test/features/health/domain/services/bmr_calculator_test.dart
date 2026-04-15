@@ -4,7 +4,7 @@ import 'package:lifeos/features/health/domain/services/bmr_calculator.dart' as b
 void main() {
   group('BmrResult', () {
     test('BmrResult stores all fields correctly', () {
-      final result = bmr.BmrResult(
+      const result = bmr.BmrResult(
         bmrCalories: 1600.0,
         method: 'Mifflin-St Jeor',
         description: 'Test method',
@@ -493,7 +493,7 @@ void main() {
 
   group('BmrCalculator - Weight Management Goals', () {
     test('getTargetCalories returns TDEE for maintain weight goal', () {
-      final tdee = 2500.0;
+      const tdee = 2500.0;
       final targetCalories = bmr.BmrCalculator.getTargetCalories(
         tdee: tdee,
         goal: bmr.WeightGoal.maintainWeight,
@@ -503,7 +503,7 @@ void main() {
     });
 
     test('getTargetCalories returns lower calories for mild weight loss', () {
-      final tdee = 2500.0;
+      const tdee = 2500.0;
       final targetCalories = bmr.BmrCalculator.getTargetCalories(
         tdee: tdee,
         goal: bmr.WeightGoal.mildWeightLoss,
@@ -513,7 +513,7 @@ void main() {
     });
 
     test('getTargetCalories returns lower calories for moderate weight loss', () {
-      final tdee = 2500.0;
+      const tdee = 2500.0;
       final targetCalories = bmr.BmrCalculator.getTargetCalories(
         tdee: tdee,
         goal: bmr.WeightGoal.moderateWeightLoss,
@@ -523,7 +523,7 @@ void main() {
     });
 
     test('getTargetCalories returns lower calories for aggressive weight loss', () {
-      final tdee = 2500.0;
+      const tdee = 2500.0;
       final targetCalories = bmr.BmrCalculator.getTargetCalories(
         tdee: tdee,
         goal: bmr.WeightGoal.aggressiveWeightLoss,
@@ -533,7 +533,7 @@ void main() {
     });
 
     test('getTargetCalories returns higher calories for mild weight gain', () {
-      final tdee = 2500.0;
+      const tdee = 2500.0;
       final targetCalories = bmr.BmrCalculator.getTargetCalories(
         tdee: tdee,
         goal: bmr.WeightGoal.mildWeightGain,
@@ -543,7 +543,7 @@ void main() {
     });
 
     test('getTargetCalories returns higher calories for moderate weight gain', () {
-      final tdee = 2500.0;
+      const tdee = 2500.0;
       final targetCalories = bmr.BmrCalculator.getTargetCalories(
         tdee: tdee,
         goal: bmr.WeightGoal.moderateWeightGain,

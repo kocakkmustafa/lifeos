@@ -393,7 +393,7 @@ void main() {
 
     group('Macro percentages', () {
       test('calculateMacroPercentages returns valid percentages', () {
-        final nutrition = NutritionInfo(
+        const nutrition = NutritionInfo(
           calories: 400,
           protein: 50,
           carbs: 40,
@@ -407,7 +407,7 @@ void main() {
       });
 
       test('calculateMacroPercentages for balanced meal', () {
-        final nutrition = NutritionInfo(
+        const nutrition = NutritionInfo(
           calories: 400,
           protein: 25,
           carbs: 50,
@@ -422,7 +422,7 @@ void main() {
       });
 
       test('calculateMacroPercentages for protein-heavy meal', () {
-        final nutrition = NutritionInfo(
+        const nutrition = NutritionInfo(
           calories: 300,
           protein: 75,
           carbs: 0,
@@ -436,7 +436,7 @@ void main() {
       });
 
       test('calculateMacroPercentages with zero calories', () {
-        final nutrition = NutritionInfo(
+        const nutrition = NutritionInfo(
           calories: 0,
           protein: 0,
           carbs: 0,
@@ -452,7 +452,7 @@ void main() {
       });
 
       test('getDominantMacro identifies protein', () {
-        final nutrition = NutritionInfo(
+        const nutrition = NutritionInfo(
           calories: 400,
           protein: 80,
           carbs: 20,
@@ -465,7 +465,7 @@ void main() {
       });
 
       test('getDominantMacro identifies carbs', () {
-        final nutrition = NutritionInfo(
+        const nutrition = NutritionInfo(
           calories: 400,
           protein: 20,
           carbs: 80,
@@ -478,7 +478,7 @@ void main() {
       });
 
       test('getDominantMacro identifies fat', () {
-        final nutrition = NutritionInfo(
+        const nutrition = NutritionInfo(
           calories: 400,
           protein: 20,
           carbs: 20,

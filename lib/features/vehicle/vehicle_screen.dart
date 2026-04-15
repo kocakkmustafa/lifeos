@@ -73,7 +73,7 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen>
                         color: _accent.withValues(alpha: 0.6), size: 40),
                   ),
                   const SizedBox(height: 24),
-                  Text(
+                  const Text(
                     'Henuz arac eklemediniz',
                     style: GlassTheme.headingSmall,
                     textAlign: TextAlign.center,
@@ -158,7 +158,7 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen>
               SliverAppBar(
                 backgroundColor: Colors.transparent,
                 floating: true,
-                title: Text('Araclarim', style: GlassTheme.headingMedium),
+                title: const Text('Araclarim', style: GlassTheme.headingMedium),
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.settings_outlined,

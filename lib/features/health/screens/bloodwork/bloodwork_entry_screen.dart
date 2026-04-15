@@ -75,7 +75,7 @@ class _BloodworkEntryScreenState extends State<BloodworkEntryScreen> {
       lastDate: DateTime.now(),
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: ColorScheme.dark(
+          colorScheme: const ColorScheme.dark(
             primary: GlassTheme.primary,
             surface: GlassTheme.bgTertiary,
             onSurface: GlassTheme.textPrimary,
@@ -256,7 +256,7 @@ class _BloodworkEntryScreenState extends State<BloodworkEntryScreen> {
                       controller: _noteCtrl,
                       maxLines: 3,
                       style: GlassTheme.bodyLarge,
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         border: InputBorder.none,
                         hintText: 'Not (opsiyonel)',
                         hintStyle: GlassTheme.bodyMedium,

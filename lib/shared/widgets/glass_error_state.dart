@@ -107,7 +107,7 @@ class GlassInlineError extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.error_outline_rounded,
+          const Icon(Icons.error_outline_rounded,
               size: 18, color: GlassTheme.error),
           const SizedBox(width: 10),
           Expanded(
@@ -121,8 +121,8 @@ class GlassInlineError extends StatelessWidget {
             InkWell(
               onTap: onRetry,
               borderRadius: BorderRadius.circular(999),
-              child: Padding(
-                padding: const EdgeInsets.all(6),
+              child: const Padding(
+                padding: EdgeInsets.all(6),
                 child: Icon(Icons.refresh_rounded,
                     size: 18, color: GlassTheme.error),
               ),

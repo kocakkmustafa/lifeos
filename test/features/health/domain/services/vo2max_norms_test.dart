@@ -51,8 +51,8 @@ void main() {
 
       expect(norm, isNotNull);
       expect(norm!.ageMin, equals(18));
-      expect(norm!.ageMax, equals(25));
-      expect(norm!.gender, equals(vo2max.Gender.male));
+      expect(norm.ageMax, equals(25));
+      expect(norm.gender, equals(vo2max.Gender.male));
     });
 
     test('getNormGroup returns correct female norm group for age 35', () {
@@ -60,8 +60,8 @@ void main() {
 
       expect(norm, isNotNull);
       expect(norm!.ageMin, equals(26));
-      expect(norm!.ageMax, equals(35));
-      expect(norm!.gender, equals(vo2max.Gender.female));
+      expect(norm.ageMax, equals(35));
+      expect(norm.gender, equals(vo2max.Gender.female));
     });
 
     test('getNormGroup returns null for invalid age', () {
@@ -93,7 +93,7 @@ void main() {
 
       expect(percentile, isNotNull);
       expect(percentile!, greaterThanOrEqualTo(40));
-      expect(percentile!, lessThanOrEqualTo(60));
+      expect(percentile, lessThanOrEqualTo(60));
     });
 
     test('calculateVO2maxPercentile returns ~95 for very high VO2max value', () {
@@ -114,7 +114,7 @@ void main() {
           38.0, 22, vo2max.Gender.male); // At 25th percentile
 
       expect(p5!, lessThanOrEqualTo(10));
-      expect(p15, greaterThan(p5!));
+      expect(p15, greaterThan(p5));
       expect(p25, greaterThan(p15!));
       expect(p25!, lessThanOrEqualTo(30));
     });
@@ -237,7 +237,7 @@ void main() {
 
       expect(score, isNotNull);
       expect(score!, greaterThanOrEqualTo(0));
-      expect(score!, lessThanOrEqualTo(100));
+      expect(score, lessThanOrEqualTo(100));
     });
 
     test('normalizeVO2maxToScore returns null for invalid age', () {
@@ -346,7 +346,7 @@ void main() {
 
       expect(age, isNotNull);
       expect(age!, greaterThanOrEqualTo(18));
-      expect(age!, lessThanOrEqualTo(65));
+      expect(age, lessThanOrEqualTo(65));
     });
 
     test('estimateCardiorespiratoryAge returns lower age for higher VO2max', () {

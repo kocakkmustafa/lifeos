@@ -221,7 +221,7 @@ class FinanceDashboardScreen extends ConsumerWidget {
                             decoration: BoxDecoration(
                               color: GlassTheme.bgSecondary
                                   .withValues(alpha: 0.6),
-                              border: Border(
+                              border: const Border(
                                   top: BorderSide(
                                       color: GlassTheme.cardBorder)),
                             ),

@@ -39,7 +39,7 @@ class TodayGlassHealthSummary extends ConsumerWidget {
                       Text('Nutrition', style: GlassTheme.label.copyWith(letterSpacing: 1.0)),
                     ],
                   ),
-                  Text(
+                  const Text(
                     'Daily Goal',
                     style: GlassTheme.bodySmall,
                   ),
@@ -118,7 +118,7 @@ class TodayGlassHealthSummary extends ConsumerWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          CircularProgressIndicator(
+          const CircularProgressIndicator(
             value: 1.0,
             strokeWidth: 8,
             color: GlassTheme.cardGlass,

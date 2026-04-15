@@ -73,9 +73,9 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: GlassTheme.primaryGradient,
                   ),
                 ),
@@ -172,13 +172,13 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
           width: 1,
         ),
       ),
-      child: Row(
+      child: const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           _AnimatedDot(delay: 0),
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
           _AnimatedDot(delay: 1),
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
           _AnimatedDot(delay: 2),
         ],
       ),
@@ -214,7 +214,7 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
       ),
       decoration: BoxDecoration(
         color: GlassTheme.bgSecondary.withValues(alpha: 0.9),
-        border: Border(top: BorderSide(color: GlassTheme.cardBorder, width: 1)),
+        border: const Border(top: BorderSide(color: GlassTheme.cardBorder, width: 1)),
       ),
       child: Row(
         children: [
@@ -253,9 +253,9 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
           const SizedBox(width: 6),
           // Send button
           Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const LinearGradient(colors: GlassTheme.primaryGradient),
+              gradient: LinearGradient(colors: GlassTheme.primaryGradient),
             ),
             child: IconButton(
               icon: isLoading

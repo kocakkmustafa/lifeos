@@ -79,7 +79,7 @@ class EnergyScoreWidget extends StatelessWidget {
                     color: GlassTheme.warning, size: 16),
               ),
               const SizedBox(width: 10),
-              Text('Enerji Bankasi', style: GlassTheme.headingSmall),
+              const Text('Enerji Bankasi', style: GlassTheme.headingSmall),
               const Spacer(),
               Container(
                 padding:

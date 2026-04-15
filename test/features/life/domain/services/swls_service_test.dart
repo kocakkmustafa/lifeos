@@ -188,7 +188,7 @@ void main() {
 
       test('SWLSTrend: stability calculation', () {
         // High stability (low std dev) = score closer to 1.0
-        final trend1 = const SWLSTrend(
+        const trend1 = SWLSTrend(
           avgScore: 25,
           trend: 0,
           minScore: 24,
@@ -199,7 +199,7 @@ void main() {
         expect(trend1.stability, closeTo(0.99, 0.01));
 
         // Low stability (high std dev) = score closer to 0.0
-        final trend2 = const SWLSTrend(
+        const trend2 = SWLSTrend(
           avgScore: 20,
           trend: 0,
           minScore: 5,
@@ -211,7 +211,7 @@ void main() {
       });
 
       test('SWLSTrend: positive trend (improving)', () {
-        final trend = const SWLSTrend(
+        const trend = SWLSTrend(
           avgScore: 25,
           trend: 5,
           minScore: 20,
@@ -223,7 +223,7 @@ void main() {
       });
 
       test('SWLSTrend: negative trend (declining)', () {
-        final trend = const SWLSTrend(
+        const trend = SWLSTrend(
           avgScore: 20,
           trend: -5,
           minScore: 15,

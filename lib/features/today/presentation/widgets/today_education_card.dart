@@ -64,7 +64,7 @@ class TodayEducationCard extends ConsumerWidget {
           // Completed Section
           if (summary.completedTasksList.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Divider(color: GlassTheme.cardBorder),
+            const Divider(color: GlassTheme.cardBorder),
             _CompletedSection(completedTasks: summary.completedTasksList),
           ],
         ],
@@ -93,7 +93,7 @@ class TodayEducationCard extends ConsumerWidget {
             ),
           ],
         ),
-        Text('Today', style: GlassTheme.bodySmall),
+        const Text('Today', style: GlassTheme.bodySmall),
       ],
     );
   }
@@ -220,11 +220,11 @@ class TodayEducationCard extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: GlassTheme.educationColor.withValues(alpha: 0.20)),
                   ),
-                  child: Row(
+                  child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.play_arrow_rounded, color: GlassTheme.educationColor, size: 14),
-                      const SizedBox(width: 4),
+                      SizedBox(width: 4),
                       Text(
                         'Log',
                         style: TextStyle(
@@ -237,7 +237,7 @@ class TodayEducationCard extends ConsumerWidget {
                   ),
                 )
               else
-                Icon(Icons.check_circle_rounded, color: GlassTheme.success, size: 20),
+                const Icon(Icons.check_circle_rounded, color: GlassTheme.success, size: 20),
             ],
           ),
         ),
@@ -257,7 +257,7 @@ class TodayEducationCard extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.emoji_events_rounded, color: GlassTheme.success, size: 18),
+          const Icon(Icons.emoji_events_rounded, color: GlassTheme.success, size: 18),
           const SizedBox(width: 8),
           Text(
             'All Daily Tasks Completed!',
@@ -303,7 +303,7 @@ class _CompletedSectionState extends State<_CompletedSection> {
                 AnimatedRotation(
                   turns: _expanded ? 0.5 : 0,
                   duration: const Duration(milliseconds: 200),
-                  child: Icon(Icons.expand_more_rounded, color: GlassTheme.textTertiary, size: 20),
+                  child: const Icon(Icons.expand_more_rounded, color: GlassTheme.textTertiary, size: 20),
                 ),
               ],
             ),
@@ -335,7 +335,7 @@ class _CompletedSectionState extends State<_CompletedSection> {
           ),
           child: Row(
             children: [
-              Icon(Icons.check_circle_rounded, color: GlassTheme.success, size: 16),
+              const Icon(Icons.check_circle_rounded, color: GlassTheme.success, size: 16),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

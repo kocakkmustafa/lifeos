@@ -42,10 +42,10 @@ class CompletedProgressWidget extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
-                Center(
+                const Center(
                   child: TextButton(
                     onPressed: null, // Open full history
-                    child: const Text('View Full History',
+                    child: Text('View Full History',
                         style: TextStyle(color: GlassTheme.educationColor)),
                   ),
                 ),

@@ -87,7 +87,7 @@ class TodayFinanceCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Text('Daily Change', style: GlassTheme.bodySmall),
+              const Text('Daily Change', style: GlassTheme.bodySmall),
             ],
           ),
           const SizedBox(height: 16),
@@ -139,7 +139,7 @@ class TodayFinanceCard extends ConsumerWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('Daily Net  ', style: GlassTheme.bodySmall),
+                const Text('Daily Net  ', style: GlassTheme.bodySmall),
                 Text(
                   '${summary.dailyNet >= 0 ? "+" : ""}\u20BA${summary.dailyNet.toStringAsFixed(0)}',
                   style: TextStyle(

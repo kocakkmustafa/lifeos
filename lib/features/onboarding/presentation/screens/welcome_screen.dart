@@ -227,7 +227,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ],
             ),
           ),
-          Icon(
+          const Icon(
             Icons.arrow_forward_ios,
             color: GlassTheme.textSecondary,
             size: 16,

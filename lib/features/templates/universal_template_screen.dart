@@ -121,7 +121,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
             route: '/health/bloodwork/panel/${p.id}',
           )),
       // ── Breathing protocols ──
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Kutu nefes',
           tagline: 'Denge ve odaklanma',
           meta: '4-4-4-4',
@@ -129,7 +129,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           accent: GlassTheme.primary,
           domain: _LibraryDomain.breathing,
           route: '/life/breathing'),
-      _LibraryEntry(
+      const _LibraryEntry(
           title: '4-7-8 tekniği',
           tagline: 'Uyku öncesi sakinleşme',
           meta: '4-7-8',
@@ -137,15 +137,15 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           accent: GlassTheme.secondary,
           domain: _LibraryDomain.breathing,
           route: '/life/breathing'),
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Tutarlı solunum',
           tagline: 'Kalp atış hızı değişkenliği',
           meta: '5-5',
           icon: Icons.favorite_rounded,
-          accent: const Color(0xFFFFB3B5),
+          accent: Color(0xFFFFB3B5),
           domain: _LibraryDomain.breathing,
           route: '/life/breathing'),
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Üçgen nefes',
           tagline: 'Basit başlangıç',
           meta: '3-3-3',
@@ -153,7 +153,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           accent: GlassTheme.primary,
           domain: _LibraryDomain.breathing,
           route: '/life/breathing'),
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Uzatılmış nefes',
           tagline: 'Parasempatik aktivasyon',
           meta: '4-8',
@@ -161,16 +161,16 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           accent: GlassTheme.secondary,
           domain: _LibraryDomain.breathing,
           route: '/life/breathing'),
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Wim Hof',
           tagline: 'Enerji ve dayanıklılık',
           meta: 'Hızlı döngü',
           icon: Icons.ac_unit_rounded,
-          accent: const Color(0xFF3B82F6),
+          accent: Color(0xFF3B82F6),
           domain: _LibraryDomain.breathing,
           route: '/life/breathing'),
       // ── Routines ──
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Sabah rutini',
           tagline: 'İdeal bir güne başlangıç',
           meta: '30 dk',
@@ -178,7 +178,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           accent: GlassTheme.primary,
           domain: _LibraryDomain.routine,
           route: '/routines/templates'),
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Akşam rutini',
           tagline: 'Dinlenme ve hazırlık',
           meta: '45 dk',
@@ -186,7 +186,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           accent: GlassTheme.secondary,
           domain: _LibraryDomain.routine,
           route: '/routines/templates'),
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Derin iş bloğu',
           tagline: '90 dk odak seansı',
           meta: '90 dk',
@@ -195,15 +195,15 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           domain: _LibraryDomain.routine,
           route: '/routines/templates'),
       // ── Diet ──
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Akdeniz diyeti',
           tagline: 'Dengeli uzun vade',
           meta: 'Sürdürülebilir',
           icon: Icons.restaurant_rounded,
-          accent: const Color(0xFFFFB3B5),
+          accent: Color(0xFFFFB3B5),
           domain: _LibraryDomain.diet,
           route: '/today/health/diet'),
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Düşük karbonhidrat',
           tagline: 'Kan şekeri kontrolü',
           meta: '< 100 g karb',
@@ -211,7 +211,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           accent: GlassTheme.primary,
           domain: _LibraryDomain.diet,
           route: '/today/health/diet'),
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Aralıklı oruç 16/8',
           tagline: 'Metabolik fleksibilite',
           meta: '16 saat',
@@ -220,7 +220,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           domain: _LibraryDomain.diet,
           route: '/today/health/diet'),
       // ── Workout ──
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Push / Pull / Legs',
           tagline: 'Klasik hipertrofi',
           meta: '6 gün / hafta',
@@ -228,7 +228,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           accent: GlassTheme.primary,
           domain: _LibraryDomain.workout,
           route: '/today/health/program/workout'),
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Full body',
           tagline: 'Başlangıç düzeyi',
           meta: '3 gün / hafta',
@@ -236,7 +236,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           accent: GlassTheme.primary,
           domain: _LibraryDomain.workout,
           route: '/today/health/program/workout'),
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Zone 2 kardiyo',
           tagline: 'Mitokondriyal kapasite',
           meta: '45-60 dk',
@@ -245,7 +245,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           domain: _LibraryDomain.workout,
           route: '/today/health/program/cardio'),
       // ── Sleep ──
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Uyku hijyeni protokolü',
           tagline: 'Sirkadiyen sıfırlama',
           meta: '2 hafta',
@@ -253,12 +253,12 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           accent: GlassTheme.secondary,
           domain: _LibraryDomain.sleep,
           route: '/today/health/sleep'),
-      _LibraryEntry(
+      const _LibraryEntry(
           title: 'Mavi ışık diyeti',
           tagline: 'Melatonin koruması',
           meta: 'Günlük',
           icon: Icons.visibility_off_rounded,
-          accent: const Color(0xFFFFB3B5),
+          accent: Color(0xFFFFB3B5),
           domain: _LibraryDomain.sleep,
           route: '/today/health/sleep'),
     ];

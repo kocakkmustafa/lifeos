@@ -290,7 +290,7 @@ class FSRSService {
     return params.w[11] *
         pow(difficulty, -params.w[12]) *
         (pow(stability + 1, params.w[13]) - 1) *
-        exp(params.w[14] * (1 - retrievability)) as double;
+        exp(params.w[14] * (1 - retrievability));
   }
 
   /// Compute next interval for review state.

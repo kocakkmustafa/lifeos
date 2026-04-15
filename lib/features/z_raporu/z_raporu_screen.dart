@@ -120,7 +120,7 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          title: Text('Gunluk Z-Raporu', style: GlassTheme.headingMedium),
+          title: const Text('Gunluk Z-Raporu', style: GlassTheme.headingMedium),
           actions: [
             Container(
               margin: const EdgeInsets.only(right: 16),
@@ -132,7 +132,7 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.local_fire_department_rounded,
+                  const Icon(Icons.local_fire_department_rounded,
                       size: 14, color: GlassTheme.warning),
                   const SizedBox(width: 4),
                   Text(
@@ -218,7 +218,7 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
                 const SizedBox(height: 20),
 
                 // -- Module chips --
-                Align(
+                const Align(
                   alignment: Alignment.centerLeft,
                   child: Text('Cikarilacak alanlar', style: GlassTheme.label),
                 ),
@@ -279,7 +279,7 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Onceki Raporlar',
+                        const Text('Onceki Raporlar',
                             style: GlassTheme.headingSmall),
                         Text(
                           '${zReportuState.previousReports.length} rapor',
@@ -548,7 +548,7 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
           children: [
             Row(
               children: [
-                Icon(Icons.calendar_today_rounded,
+                const Icon(Icons.calendar_today_rounded,
                     size: 13, color: GlassTheme.textTertiary),
                 const SizedBox(width: 6),
                 Text(entry.formattedDate,
@@ -566,7 +566,7 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.timer_outlined,
+                      const Icon(Icons.timer_outlined,
                           size: 10, color: GlassTheme.primary),
                       const SizedBox(width: 3),
                       Text(
@@ -606,7 +606,7 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
             // Bottom row with extracted count and mood
             Row(
               children: [
-                Icon(Icons.auto_awesome,
+                const Icon(Icons.auto_awesome,
                     size: 12, color: GlassTheme.textTertiary),
                 const SizedBox(width: 4),
                 Text(

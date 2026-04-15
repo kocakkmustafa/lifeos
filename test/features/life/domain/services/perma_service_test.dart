@@ -76,7 +76,7 @@ void main() {
 
     group('Dimension Health Analysis', () {
       test('DimensionHealth: basic initialization', () {
-        final health = const DimensionHealth(
+        const health = DimensionHealth(
           avg: 7.5,
           min: 5.0,
           max: 10.0,
@@ -90,7 +90,7 @@ void main() {
       });
 
       test('DimensionHealth: zero dataPoints', () {
-        final health = const DimensionHealth(
+        const health = DimensionHealth(
           avg: 0,
           min: 0,
           max: 0,
@@ -102,7 +102,7 @@ void main() {
       });
 
       test('DimensionHealth: single dataPoint', () {
-        final health = const DimensionHealth(
+        const health = DimensionHealth(
           avg: 8.0,
           min: 8.0,
           max: 8.0,
@@ -220,42 +220,42 @@ void main() {
 
     group('Correlation Analysis', () {
       test('CorrelationResult: getInterpretation for negligible', () {
-        final result = const CorrelationResult(coefficient: 0.1, dataPoints: 10);
+        const result = CorrelationResult(coefficient: 0.1, dataPoints: 10);
         expect(result.getInterpretation(), 'Negligible');
       });
 
       test('CorrelationResult: getInterpretation for weak', () {
-        final result = const CorrelationResult(coefficient: 0.3, dataPoints: 10);
+        const result = CorrelationResult(coefficient: 0.3, dataPoints: 10);
         expect(result.getInterpretation(), 'Weak');
       });
 
       test('CorrelationResult: getInterpretation for moderate', () {
-        final result = const CorrelationResult(coefficient: 0.5, dataPoints: 10);
+        const result = CorrelationResult(coefficient: 0.5, dataPoints: 10);
         expect(result.getInterpretation(), 'Moderate');
       });
 
       test('CorrelationResult: getInterpretation for strong', () {
-        final result = const CorrelationResult(coefficient: 0.7, dataPoints: 10);
+        const result = CorrelationResult(coefficient: 0.7, dataPoints: 10);
         expect(result.getInterpretation(), 'Strong');
       });
 
       test('CorrelationResult: getInterpretation for very strong', () {
-        final result = const CorrelationResult(coefficient: 0.9, dataPoints: 10);
+        const result = CorrelationResult(coefficient: 0.9, dataPoints: 10);
         expect(result.getInterpretation(), 'Very Strong');
       });
 
       test('CorrelationResult: getDirection positive', () {
-        final result = const CorrelationResult(coefficient: 0.5, dataPoints: 10);
+        const result = CorrelationResult(coefficient: 0.5, dataPoints: 10);
         expect(result.getDirection(), 'Positive');
       });
 
       test('CorrelationResult: getDirection negative', () {
-        final result = const CorrelationResult(coefficient: -0.5, dataPoints: 10);
+        const result = CorrelationResult(coefficient: -0.5, dataPoints: 10);
         expect(result.getDirection(), 'Negative');
       });
 
       test('CorrelationResult: getDirection none', () {
-        final result = const CorrelationResult(coefficient: 0.0, dataPoints: 10);
+        const result = CorrelationResult(coefficient: 0.0, dataPoints: 10);
         expect(result.getDirection(), 'None');
       });
 
@@ -425,7 +425,7 @@ void main() {
       });
 
       test('DimensionHealth: min equals max (stable)', () {
-        final health = const DimensionHealth(
+        const health = DimensionHealth(
           avg: 7.0,
           min: 7.0,
           max: 7.0,

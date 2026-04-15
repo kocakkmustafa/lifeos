@@ -76,7 +76,7 @@ class _AddVehicleDialogState extends ConsumerState<AddVehicleDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'Yeni Arac Ekle',
                 style: GlassTheme.headingSmall,
               ),
@@ -109,7 +109,7 @@ class _AddVehicleDialogState extends ConsumerState<AddVehicleDialog> {
                 ],
               ),
               const SizedBox(height: 12),
-              Text('Yakit Tipi', style: GlassTheme.bodySmall),
+              const Text('Yakit Tipi', style: GlassTheme.bodySmall),
               const SizedBox(height: 8),
               Container(
                 decoration: GlassTheme.cardDecoration(),

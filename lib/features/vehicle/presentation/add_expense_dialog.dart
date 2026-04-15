@@ -83,12 +83,12 @@ class _AddExpenseDialogState extends ConsumerState<AddExpenseDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'Harcama Ekle',
                 style: GlassTheme.headingSmall,
               ),
               const SizedBox(height: 20),
-              Text('Harcama Tipi', style: GlassTheme.bodySmall),
+              const Text('Harcama Tipi', style: GlassTheme.bodySmall),
               const SizedBox(height: 8),
               Container(
                 decoration: GlassTheme.cardDecoration(),
@@ -120,7 +120,7 @@ class _AddExpenseDialogState extends ConsumerState<AddExpenseDialog> {
               _buildTextField('Tutar (TL)', _amountController,
                   hint: '0.00', keyboardType: TextInputType.number),
               const SizedBox(height: 12),
-              Text('Tarih', style: GlassTheme.bodySmall),
+              const Text('Tarih', style: GlassTheme.bodySmall),
               const SizedBox(height: 8),
               GestureDetector(
                 onTap: _selectDate,
@@ -129,7 +129,7 @@ class _AddExpenseDialogState extends ConsumerState<AddExpenseDialog> {
                   padding: const EdgeInsets.all(12),
                   child: Row(
                     children: [
-                      Icon(Icons.calendar_today_rounded,
+                      const Icon(Icons.calendar_today_rounded,
                           size: 16, color: GlassTheme.textSecondary),
                       const SizedBox(width: 8),
                       Text(

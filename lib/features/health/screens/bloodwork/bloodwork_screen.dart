@@ -107,7 +107,7 @@ class _IntroPanel extends StatelessWidget {
                 Text('${kBloodMarkers.length} marker izleme',
                     style: GlassTheme.headingSmall),
                 const SizedBox(height: 4),
-                Text(
+                const Text(
                   'Her değeri referans ve optimal aralıklarla karşılaştır; trend grafiği ile değişimi gör.',
                   style: GlassTheme.bodySmall,
                 ),

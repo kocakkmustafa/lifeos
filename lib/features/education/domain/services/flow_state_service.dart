@@ -1,5 +1,5 @@
 import 'dart:math';
-import '../models/flow_entry.dart';
+import 'package:lifeos/features/education/domain/models/flow_entry.dart';
 
 /// Flow State Measurement Service
 ///
@@ -156,7 +156,7 @@ class FlowStateService {
     int days = 30,
   }) {
     if (entries.isEmpty) {
-      return FlowStatistics(
+      return const FlowStatistics(
         totalFlowMinutes: 0,
         flowPercentage: 0,
         averageFlowScore: 0,
@@ -464,7 +464,7 @@ class FlowStateService {
     if (entries.length < _minEntriesForBaseline) return _defaultBaseline;
 
     final cutoff =
-        DateTime.now().subtract(Duration(days: _baselineDays));
+        DateTime.now().subtract(const Duration(days: _baselineDays));
     final recent = entries.where((e) => e.timestamp.isAfter(cutoff)).toList();
 
     if (recent.length < _minEntriesForBaseline) {

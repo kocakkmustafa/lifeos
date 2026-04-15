@@ -4,7 +4,7 @@ import 'package:lifeos/features/health/domain/services/acwr_service.dart';
 void main() {
   group('ACWRResult', () {
     test('ACWRResult stores all fields correctly', () {
-      final result = ACWRResult(
+      const result = ACWRResult(
         acwrRatio: 1.1,
         acuteLoad: 350.0,
         chronicLoad: 320.0,

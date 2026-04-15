@@ -430,13 +430,13 @@ class _NightPulseHero extends StatelessWidget {
         const SizedBox(height: 24),
         Container(
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1F1F1F),
-            borderRadius: const BorderRadius.only(
+          decoration: const BoxDecoration(
+            color: Color(0xFF1F1F1F),
+            borderRadius: BorderRadius.only(
               topRight: Radius.circular(16),
               bottomRight: Radius.circular(16),
             ),
-            border: const Border(
+            border: Border(
               left: BorderSide(color: GlassTheme.primary, width: 4),
             ),
           ),
@@ -1604,7 +1604,7 @@ class _LuminaGrowthAndLife extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _LuminaSectionHeader(
+              const _LuminaSectionHeader(
                 icon: Icons.school,
                 iconColor: GlassTheme.lightOnSurface,
                 iconBg: GlassTheme.lightCard,

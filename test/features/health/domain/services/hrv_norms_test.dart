@@ -62,8 +62,8 @@ void main() {
 
       expect(norm, isNotNull);
       expect(norm!.ageMin, equals(26));
-      expect(norm!.ageMax, equals(35));
-      expect(norm!.gender, equals(hrv.Gender.female));
+      expect(norm.ageMax, equals(35));
+      expect(norm.gender, equals(hrv.Gender.female));
     });
 
     test('getNormGroup returns null for invalid age', () {
@@ -95,7 +95,7 @@ void main() {
 
       expect(percentile, isNotNull);
       expect(percentile!, greaterThanOrEqualTo(40));
-      expect(percentile!, lessThanOrEqualTo(60));
+      expect(percentile, lessThanOrEqualTo(60));
     });
 
     test('calculateRmssdPercentile returns ~95 for very high RMSSD value', () {
@@ -116,7 +116,7 @@ void main() {
           27.0, 22, hrv.Gender.male); // At 25th percentile
 
       expect(p5!, lessThanOrEqualTo(10));
-      expect(p15, greaterThan(p5!));
+      expect(p15, greaterThan(p5));
       expect(p25, greaterThan(p15!));
       expect(p25!, lessThanOrEqualTo(30));
     });
@@ -166,7 +166,7 @@ void main() {
 
       expect(percentile, isNotNull);
       expect(percentile!, greaterThanOrEqualTo(40));
-      expect(percentile!, lessThanOrEqualTo(60));
+      expect(percentile, lessThanOrEqualTo(60));
     });
 
     test('calculateSdnnPercentile returns ~95 for very high SDNN value', () {
@@ -192,7 +192,7 @@ void main() {
 
       expect(score, isNotNull);
       expect(score!, greaterThanOrEqualTo(0));
-      expect(score!, lessThanOrEqualTo(100));
+      expect(score, lessThanOrEqualTo(100));
     });
 
     test('normalizeRmssdToScore returns null for invalid age', () {
@@ -207,7 +207,7 @@ void main() {
 
       expect(score, isNotNull);
       expect(score!, greaterThanOrEqualTo(0));
-      expect(score!, lessThanOrEqualTo(100));
+      expect(score, lessThanOrEqualTo(100));
     });
 
     test('normalizeSdnnToScore returns null for invalid age', () {
@@ -345,7 +345,7 @@ void main() {
 
       expect(norm, isNotNull);
       expect(norm!.ageMin, equals(65));
-      expect(norm!.ageMax, equals(120));
+      expect(norm.ageMax, equals(120));
     });
 
     test('getNormGroup returns null for age 17 (below minimum)', () {
@@ -368,7 +368,7 @@ void main() {
 
       expect(percentile, isNotNull);
       expect(percentile!, greaterThanOrEqualTo(95));
-      expect(percentile!, lessThanOrEqualTo(100));
+      expect(percentile, lessThanOrEqualTo(100));
     });
 
     test('normalizeRmssdToScore returns value in valid range 0-100', () {

@@ -488,7 +488,7 @@ void main() {
 
     group('Interval clamping and fuzz', () {
       test('next interval is clamped to minimum 1', () {
-        final service = FSRSService(enableFuzz: false);
+        const service = FSRSService(enableFuzz: false);
         final now = DateTime(2024, 1, 1);
         final card = FSRSCard(
           id: 'test_min_interval',
@@ -503,7 +503,7 @@ void main() {
       });
 
       test('next interval is clamped to maximum 36500', () {
-        final service = FSRSService(enableFuzz: false);
+        const service = FSRSService(enableFuzz: false);
         final now = DateTime(2024, 1, 1);
         final card = FSRSCard(
           id: 'test_max_interval',
@@ -520,7 +520,7 @@ void main() {
       });
 
       test('fuzz factor adds variability when enabled', () {
-        final serviceWithFuzz = FSRSService(enableFuzz: true);
+        const serviceWithFuzz = FSRSService(enableFuzz: true);
         final now = DateTime(2024, 1, 1);
         final card = FSRSCard(
           id: 'fuzz_test',
@@ -540,8 +540,8 @@ void main() {
       });
 
       test('fuzz factor stays within ±5%', () {
-        final serviceWithFuzz = FSRSService(enableFuzz: true);
-        final serviceNoFuzz = FSRSService(enableFuzz: false);
+        const serviceWithFuzz = FSRSService(enableFuzz: true);
+        const serviceNoFuzz = FSRSService(enableFuzz: false);
         final now = DateTime(2024, 1, 1);
         final card = FSRSCard(
           id: 'fuzz_bounds',
@@ -573,8 +573,8 @@ void main() {
           nextReviewDate: now,
         );
 
-        final service1 = FSRSService(targetRetention: 0.8);
-        final service2 = FSRSService(targetRetention: 0.95);
+        const service1 = FSRSService(targetRetention: 0.8);
+        const service2 = FSRSService(targetRetention: 0.95);
 
         final due1 = service1.getDueCards([card]);
         final due2 = service2.getDueCards([card]);

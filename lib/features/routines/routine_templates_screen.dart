@@ -48,10 +48,10 @@ class _TemplateCategory {
 // ─── Template Data ──────────────────────────────────────────────────
 
 final List<_TemplateCategory> _categories = [
-  _TemplateCategory(
+  const _TemplateCategory(
     name: 'Sabah Rutini',
     icon: Icons.wb_sunny_outlined,
-    color: const Color(0xFFFFD43B),
+    color: Color(0xFFFFD43B),
     templates: [
       _RoutineTemplate(
         name: 'Sabah Rutini',
@@ -72,10 +72,10 @@ final List<_TemplateCategory> _categories = [
       ),
     ],
   ),
-  _TemplateCategory(
+  const _TemplateCategory(
     name: 'Akşam Rutini',
     icon: Icons.nightlight_outlined,
-    color: const Color(0xFFDA77F2),
+    color: Color(0xFFDA77F2),
     templates: [
       _RoutineTemplate(
         name: 'Akşam Rutini',
@@ -96,10 +96,10 @@ final List<_TemplateCategory> _categories = [
       ),
     ],
   ),
-  _TemplateCategory(
+  const _TemplateCategory(
     name: 'Fitness',
     icon: Icons.fitness_center,
-    color: const Color(0xFFFF6B6B),
+    color: Color(0xFFFF6B6B),
     templates: [
       _RoutineTemplate(
         name: 'Fitness Rutini',
@@ -118,10 +118,10 @@ final List<_TemplateCategory> _categories = [
       ),
     ],
   ),
-  _TemplateCategory(
+  const _TemplateCategory(
     name: 'Beslenme',
     icon: Icons.restaurant_menu,
-    color: const Color(0xFF51CF66),
+    color: Color(0xFF51CF66),
     templates: [
       _RoutineTemplate(
         name: 'Sağlıklı Beslenme',
@@ -139,10 +139,10 @@ final List<_TemplateCategory> _categories = [
       ),
     ],
   ),
-  _TemplateCategory(
+  const _TemplateCategory(
     name: 'Kişisel Gelişim',
     icon: Icons.trending_up,
-    color: const Color(0xFF4DABF7),
+    color: Color(0xFF4DABF7),
     templates: [
       _RoutineTemplate(
         name: 'Kişisel Gelişim',
@@ -160,10 +160,10 @@ final List<_TemplateCategory> _categories = [
       ),
     ],
   ),
-  _TemplateCategory(
+  const _TemplateCategory(
     name: 'Finansal Disiplin',
     icon: Icons.account_balance_wallet_outlined,
-    color: const Color(0xFF00D1B2),
+    color: Color(0xFF00D1B2),
     templates: [
       _RoutineTemplate(
         name: 'Finansal Disiplin',

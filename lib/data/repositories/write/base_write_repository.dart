@@ -35,7 +35,7 @@ mixin BaseWriteRepository {
   }) {
     // This is a generic helper. Subclasses should override if they need
     // specific ID handling logic (e.g., checking for existing records by date)
-    return companion as T;
+    return companion;
   }
 
   /// Gets the current UTC datetime suitable for database storage.

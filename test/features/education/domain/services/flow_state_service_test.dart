@@ -325,7 +325,7 @@ void main() {
 
         final timeTrigger = triggers.firstWhere(
           (t) => t.type == 'time_of_day',
-          orElse: () => FlowTrigger(
+          orElse: () => const FlowTrigger(
             type: 'none',
             description: '',
             confidence: 0,
@@ -359,7 +359,7 @@ void main() {
 
         final activityTrigger = triggers.firstWhere(
           (t) => t.type == 'activity',
-          orElse: () => FlowTrigger(
+          orElse: () => const FlowTrigger(
             type: 'none',
             description: '',
             confidence: 0,
@@ -393,7 +393,7 @@ void main() {
 
         final durationTrigger = triggers.firstWhere(
           (t) => t.type == 'duration_range',
-          orElse: () => FlowTrigger(
+          orElse: () => const FlowTrigger(
             type: 'none',
             description: '',
             confidence: 0,

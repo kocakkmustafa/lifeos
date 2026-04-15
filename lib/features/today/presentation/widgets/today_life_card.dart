@@ -43,7 +43,7 @@ class TodayLifeCard extends ConsumerWidget {
                     ),
                   ],
                 ),
-                Icon(Icons.chevron_right_rounded,
+                const Icon(Icons.chevron_right_rounded,
                     color: GlassTheme.textTertiary, size: 18),
               ],
             ),
@@ -108,7 +108,7 @@ class TodayLifeCard extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.auto_awesome_rounded,
+                  const Icon(Icons.auto_awesome_rounded,
                       color: GlassTheme.lifeColor, size: 16),
                   const SizedBox(width: 8),
                   Expanded(
