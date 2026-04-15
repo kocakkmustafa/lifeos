@@ -1,0 +1,157 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for German (`de`).
+class AppLocalizationsDe extends AppLocalizations {
+  AppLocalizationsDe([String locale = 'de']) : super(locale);
+
+  @override
+  String get appTitle => 'LifeOS';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get health => 'Gesundheit';
+
+  @override
+  String get finance => 'Finanzen';
+
+  @override
+  String get education => 'Bildung';
+
+  @override
+  String get life => 'Leben';
+
+  @override
+  String get profile => 'Profil';
+
+  @override
+  String get settings => 'Einstellungen';
+
+  @override
+  String get steps => 'Schritte';
+
+  @override
+  String get sleep => 'Schlaf';
+
+  @override
+  String get heartRate => 'Herzfrequenz';
+
+  @override
+  String get weight => 'Gewicht';
+
+  @override
+  String get budget => 'Budget';
+
+  @override
+  String get goals => 'Ziele';
+
+  @override
+  String get journal => 'Tagebuch';
+
+  @override
+  String get aiCompanion => 'KI-Assistent';
+
+  @override
+  String get zReport => 'Z-Bericht';
+
+  @override
+  String get vehicle => 'Fahrzeug';
+
+  @override
+  String get today => 'Heute';
+
+  @override
+  String get goodMorning => 'Guten Morgen';
+
+  @override
+  String get goodAfternoon => 'Guten Tag';
+
+  @override
+  String get goodEvening => 'Guten Abend';
+
+  @override
+  String get save => 'Speichern';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get delete => 'Löschen';
+
+  @override
+  String get edit => 'Bearbeiten';
+
+  @override
+  String get add => 'Hinzufügen';
+
+  @override
+  String get search => 'Suchen';
+
+  @override
+  String get loading => 'Wird geladen...';
+
+  @override
+  String get error => 'Fehler';
+
+  @override
+  String get success => 'Erfolg';
+
+  @override
+  String get noData => 'Keine Daten gefunden';
+
+  @override
+  String get retry => 'Wiederholen';
+
+  @override
+  String get letsStart => 'Loslegen';
+
+  @override
+  String get dailySummary => 'Tageszusammenfassung';
+
+  @override
+  String get weeklyReport => 'Wochenbericht';
+
+  @override
+  String get notifications => 'Benachrichtigungen';
+
+  @override
+  String get darkMode => 'Dunkler Modus';
+
+  @override
+  String get language => 'Sprache';
+
+  @override
+  String get dataSync => 'Datensynchronisierung';
+
+  @override
+  String get privacy => 'Datenschutz';
+
+  @override
+  String get about => 'Über';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get calories => 'Kalorien';
+
+  @override
+  String get protein => 'Eiweiß';
+
+  @override
+  String get carbs => 'Kohlenhydrate';
+
+  @override
+  String get fat => 'Fett';
+
+  @override
+  String get fiber => 'Ballaststoffe';
+
+  @override
+  String get water => 'Wasser';
+}

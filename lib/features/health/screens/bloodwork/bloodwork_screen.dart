@@ -55,6 +55,8 @@ class BloodworkScreen extends StatelessWidget {
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
                   _IntroPanel(),
+                  const SizedBox(height: 12),
+                  _MedicalDisclaimer(),
                   const SizedBox(height: 20),
                   Text('Paneller',
                       style: GlassTheme.manrope(
@@ -75,6 +77,41 @@ class BloodworkScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _MedicalDisclaimer extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFF9800).withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+            color: const Color(0xFFFF9800).withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.medical_information_outlined,
+              color: Color(0xFFFF9800), size: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Bu uygulama tanı koymaz ve tıbbi öneri vermez. '
+              'Sonuçlarınızı her zaman bir hekimle değerlendirin. '
+              'Acil durumlarda 112\'yi arayın.',
+              style: GlassTheme.manrope(
+                fontSize: 12,
+                color: const Color(0xFFFFC68A),
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
