@@ -61,3 +61,6 @@ test_results*.txt
 # Cursor / AI tools
 .cursor/
 .ai/
+
+# Git worktree artifacts
+.claude/worktrees/

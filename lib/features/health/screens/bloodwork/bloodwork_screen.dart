@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
-import 'package:lifeos/shared/widgets/glass_button.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
 
 /// Bloodwork hub — panel grid + recent entries CTA.
