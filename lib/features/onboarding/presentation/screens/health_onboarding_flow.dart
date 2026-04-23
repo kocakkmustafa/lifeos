@@ -62,6 +62,7 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
         title: const Text('Health Identity'),
         leading: IconButton(
           icon: const Icon(Icons.close),
+          tooltip: 'Kapat',
           onPressed: () => context.pop(),
         ),
       ),

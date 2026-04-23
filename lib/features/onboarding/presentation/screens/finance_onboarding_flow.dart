@@ -65,6 +65,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
         leading: _currentPage > 0
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_ios, color: _accentColor),
+                tooltip: 'Geri',
                 onPressed: _prevPage,
               )
             : null,
@@ -323,6 +324,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close, color: Colors.redAccent),
+                      tooltip: 'Kaldır',
                       onPressed: () => notifier.removeAsset(a.id),
                     ),
                   ],

@@ -221,6 +221,7 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
           // Mic button (UI only)
           IconButton(
             icon: const Icon(Icons.mic_none_rounded, color: GlassTheme.textSecondary),
+            tooltip: 'Sesli giriş',
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Sesli giris yakinda aktif olacak')),
@@ -268,6 +269,7 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
                       ),
                     )
                   : const Icon(Icons.send_rounded, color: Colors.white, size: 20),
+              tooltip: 'Gönder',
               onPressed: isLoading ? null : _send,
             ),
           ),

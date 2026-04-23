@@ -97,6 +97,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
         leading: _currentPage > 0
             ? IconButton(
                 icon: const Icon(Icons.arrow_back, color: _accentColor),
+                tooltip: 'Geri',
                 onPressed: _prevPage,
               )
             : null,
@@ -320,6 +321,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                     IconButton(
                       icon:
                           const Icon(Icons.close, color: Colors.grey, size: 18),
+                      tooltip: 'Kaldır',
                       onPressed: () => notifier.removeGoal(g.id),
                     ),
                   ],

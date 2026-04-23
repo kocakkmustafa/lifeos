@@ -204,6 +204,7 @@ class _AiChatOverlayState extends State<AiChatOverlay>
                 color: GlassTheme.textSecondary,
                 size: 22,
               ),
+              tooltip: _expanded ? 'Daralt' : 'Genişlet',
               onPressed: _toggleExpand,
               constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
               padding: EdgeInsets.zero,
@@ -211,6 +212,7 @@ class _AiChatOverlayState extends State<AiChatOverlay>
             // Close
             IconButton(
               icon: const Icon(Icons.close_rounded, color: GlassTheme.textSecondary, size: 20),
+              tooltip: 'Kapat',
               onPressed: _close,
               constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
               padding: EdgeInsets.zero,
@@ -362,6 +364,7 @@ class _AiChatOverlayState extends State<AiChatOverlay>
             ),
             child: IconButton(
               icon: const Icon(Icons.send_rounded, color: Colors.white, size: 16),
+              tooltip: 'Gönder',
               onPressed: _send,
               padding: EdgeInsets.zero,
             ),

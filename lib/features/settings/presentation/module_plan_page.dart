@@ -68,6 +68,7 @@ class ModulePlanPage extends ConsumerWidget {
                             'Target: ${link.targetValue ?? "None"} ${def.unit ?? ""}'),
                         trailing: IconButton(
                           icon: const Icon(Icons.edit),
+                          tooltip: 'Hedefi düzenle',
                           onPressed: () => _editTarget(context, notifier,
                               link.id, link.targetValue, def.unit),
                         ),
@@ -92,10 +93,12 @@ class ModulePlanPage extends ConsumerWidget {
                   children: [
                     IconButton(
                       icon: const Icon(Icons.edit),
+                      tooltip: 'Düzenle',
                       onPressed: () => _editGoal(context, notifier, g),
                     ),
                     IconButton(
                       icon: const Icon(Icons.delete, color: Colors.red),
+                      tooltip: 'Sil',
                       onPressed: () => notifier.deleteGoal(g),
                     ),
                   ],

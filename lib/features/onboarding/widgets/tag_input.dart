@@ -51,6 +51,7 @@ class _TagInputState extends State<TagInput> {
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             suffixIcon: IconButton(
               icon: const Icon(Icons.add_circle),
+              tooltip: 'Etiket ekle',
               onPressed: () => _addTag(_controller.text),
             ),
           ),
