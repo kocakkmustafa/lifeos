@@ -123,6 +123,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
+          tooltip: 'Geri',
           icon: const Icon(Icons.arrow_back_ios_new,
               color: Colors.white70, size: 20),
           onPressed: () => Navigator.of(context).pop(),
@@ -138,6 +139,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
         centerTitle: true,
         actions: [
           IconButton(
+            tooltip: 'Ekle',
             onPressed: _showAddSheet,
             icon: const Icon(Icons.add_circle_outline,
                 color: GlassTheme.primary),

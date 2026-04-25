@@ -38,6 +38,7 @@ class GrowthFeedCard extends ConsumerWidget {
                   ],
                 ),
                 IconButton(
+                    tooltip: 'İleri',
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Growth Feed archive available with Premium.')),

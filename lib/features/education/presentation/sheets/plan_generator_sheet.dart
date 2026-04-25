@@ -208,6 +208,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
+                          tooltip: 'Çıkar',
                           icon: const Icon(Icons.remove,
                               color: Colors.white54, size: 20),
                           onPressed: () {
@@ -218,6 +219,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                           },
                         ),
                         IconButton(
+                          tooltip: 'Ekle',
                           icon: const Icon(Icons.add,
                               color: Colors.white54, size: 20),
                           onPressed: () {
@@ -226,6 +228,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                           },
                         ),
                         IconButton(
+                          tooltip: 'Sil',
                           icon: const Icon(Icons.delete_outline,
                               color: Colors.redAccent, size: 20),
                           onPressed: () =>

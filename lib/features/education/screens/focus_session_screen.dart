@@ -212,6 +212,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
+                  tooltip: 'Durdur',
                   onPressed: _stopSession,
                   icon: const Icon(Icons.stop_circle_outlined,
                       size: 48, color: Colors.redAccent),

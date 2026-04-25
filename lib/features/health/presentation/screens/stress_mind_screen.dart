@@ -181,6 +181,7 @@ class StressMindScreen extends ConsumerWidget {
                       Row(
                         children: [
                           IconButton(
+                            tooltip: 'Çıkar',
                             icon: const Icon(Icons.remove_circle_outline,
                                 color: Colors.white38, size: 20),
                             onPressed: vm.breathworkSessions > 0
@@ -191,6 +192,7 @@ class StressMindScreen extends ConsumerWidget {
                                 : null,
                           ),
                           IconButton(
+                            tooltip: 'Ekle',
                             icon: const Icon(Icons.add_circle_outline,
                                 color: Colors.tealAccent, size: 20),
                             onPressed: () => ref

@@ -258,6 +258,7 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
               gradient: LinearGradient(colors: GlassTheme.primaryGradient),
             ),
             child: IconButton(
+              tooltip: 'Gönder',
               icon: isLoading
                   ? const SizedBox(
                       width: 20,

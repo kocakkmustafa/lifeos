@@ -33,12 +33,14 @@ class TrackerDetailScreen extends ConsumerWidget {
         elevation: 0,
         actions: [
           IconButton(
+            tooltip: 'Düzenle',
             onPressed: () {
               // Edit tracker
             },
             icon: const Icon(Icons.edit),
           ),
           IconButton(
+            tooltip: 'Arşivle',
             onPressed: () {
               // Archive
             },

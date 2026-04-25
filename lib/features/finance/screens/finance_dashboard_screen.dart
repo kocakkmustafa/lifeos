@@ -50,6 +50,7 @@ class FinanceDashboardScreen extends ConsumerWidget {
             tooltip: 'Update Finance Setup',
           ),
           IconButton(
+              tooltip: 'Bildirimler',
               onPressed: () {},
               icon: const Icon(Icons.notifications_outlined,
                   color: GlassTheme.textPrimary)),

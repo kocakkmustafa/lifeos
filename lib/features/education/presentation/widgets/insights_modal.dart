@@ -28,6 +28,7 @@ class InsightsModal extends ConsumerWidget {
               const Text("Education Insights",
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               IconButton(
+                  tooltip: 'Kapat',
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close)),
             ],

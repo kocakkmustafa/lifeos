@@ -18,6 +18,7 @@ class WeeklyReviewScreen extends ConsumerWidget {
         elevation: 0,
         actions: [
           IconButton(
+            tooltip: 'Paylaş',
             onPressed: () {
               // Export PDF stub
               ScaffoldMessenger.of(context).showSnackBar(

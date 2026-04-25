@@ -62,6 +62,7 @@ class _RoutineTemplateEditorScreenState
         title: const Text("Edit Schedule"),
         actions: [
           IconButton(
+            tooltip: 'Kaydet',
             icon: const Icon(Icons.save),
             onPressed: () async {
               final repo = ref.read(routineTemplateRepositoryProvider);
@@ -146,6 +147,7 @@ class _RoutineTemplateEditorScreenState
                           subtitle:
                               Text("${block.startTime} - ${block.endTime}"),
                           trailing: IconButton(
+                            tooltip: 'Sil',
                             icon: const Icon(Icons.delete),
                             onPressed: () {
                               setState(() {

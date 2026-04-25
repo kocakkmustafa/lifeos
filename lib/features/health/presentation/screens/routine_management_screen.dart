@@ -26,6 +26,7 @@ class RoutineManagementScreen extends ConsumerWidget {
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
         leading: IconButton(
+          tooltip: 'Geri',
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/health'),
         ),
@@ -269,6 +270,7 @@ class _RoutineTile extends StatelessWidget {
                 ),
               ),
               IconButton(
+                tooltip: 'Sil',
                 icon: const Icon(Icons.delete_outline,
                     color: Colors.redAccent, size: 20),
                 onPressed: onDelete,

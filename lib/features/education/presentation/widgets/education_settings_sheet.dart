@@ -45,6 +45,7 @@ class _EducationSettingsSheetState
                     style:
                         TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                 IconButton(
+                    tooltip: 'Kapat',
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close)),
               ],
@@ -90,6 +91,7 @@ class _EducationSettingsSheetState
               subtitle: Text(
                   "${settings.minimumDailyMinutesForStreak} minutes for streak"),
               trailing: IconButton(
+                tooltip: 'Düzenle',
                 onPressed: () {
                   // Show number picker dialog (omitted for brevity)
                 },

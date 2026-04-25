@@ -199,6 +199,7 @@ class _PomodoroScreenState extends State<PomodoroScreen>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
+          tooltip: 'Geri',
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white70),
           onPressed: () => Navigator.of(context).pop(),
         ),

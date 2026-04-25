@@ -17,7 +17,7 @@ class CourseDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(course.title),
         actions: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert)),
+          IconButton(tooltip: 'Daha fazla', onPressed: () {}, icon: const Icon(Icons.more_vert)),
         ],
       ),
       body: SingleChildScrollView(

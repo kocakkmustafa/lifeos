@@ -35,6 +35,7 @@ class SkillMapCard extends ConsumerWidget {
                   ],
                 ),
                 IconButton(
+                    tooltip: 'Bilgi',
                     onPressed: () {
                       showDialog(
                         context: context,
