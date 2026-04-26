@@ -66,6 +66,7 @@ class _TrackerModuleScreenState extends ConsumerState<TrackerModuleScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
+            tooltip: 'Kayıt ekle',
             onPressed: () => _openEntrySheet(context, ref, tracker),
           ),
         ],

@@ -27,6 +27,7 @@ class MedsManagementScreen extends ConsumerWidget {
         iconTheme: const IconThemeData(color: Colors.white),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
+          tooltip: 'Geri',
           onPressed: () => context.go('/health'),
         ),
       ),
@@ -274,6 +275,7 @@ class _MedTile extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.delete_outline,
                     color: Colors.redAccent, size: 20),
+                tooltip: 'Sil',
                 onPressed: onDelete,
               ),
             ],

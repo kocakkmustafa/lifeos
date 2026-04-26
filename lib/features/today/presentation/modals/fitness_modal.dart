@@ -94,6 +94,7 @@ class FitnessModal extends ConsumerWidget {
                     children: [
                       IconButton(
                         icon: const Icon(Icons.remove, color: Colors.white54),
+                        tooltip: '5 dakika azalt',
                         onPressed: () => ref
                             .read(dailySummaryProvider.notifier)
                             .updateCardio((health.cardioDurationMinutes - 5)
@@ -106,6 +107,7 @@ class FitnessModal extends ConsumerWidget {
                               fontWeight: FontWeight.bold)),
                       IconButton(
                         icon: const Icon(Icons.add, color: Colors.greenAccent),
+                        tooltip: '5 dakika ekle',
                         onPressed: () => ref
                             .read(dailySummaryProvider.notifier)
                             .updateCardio((health.cardioDurationMinutes + 5)

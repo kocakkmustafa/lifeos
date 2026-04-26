@@ -107,6 +107,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new,
               color: Colors.white70, size: 20),
+          tooltip: 'Geri',
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(

@@ -123,6 +123,7 @@ class _BloodworkEntryScreenState extends State<BloodworkEntryScreen> {
         leading: IconButton(
           icon: const Icon(Icons.close_rounded,
               color: GlassTheme.textPrimary, size: 22),
+          tooltip: 'Kapat',
           onPressed: () => context.pop(),
         ),
         title: Text('Yeni kayıt',

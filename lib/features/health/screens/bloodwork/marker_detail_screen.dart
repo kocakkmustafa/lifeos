@@ -34,6 +34,7 @@ class MarkerDetailScreen extends StatelessWidget {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_rounded,
               color: GlassTheme.textPrimary, size: 20),
+          tooltip: 'Geri',
           onPressed: () => context.pop(),
         ),
         title: Text(marker.shortName,

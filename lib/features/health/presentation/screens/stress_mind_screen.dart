@@ -183,6 +183,7 @@ class StressMindScreen extends ConsumerWidget {
                           IconButton(
                             icon: const Icon(Icons.remove_circle_outline,
                                 color: Colors.white38, size: 20),
+                            tooltip: 'Bir seans azalt',
                             onPressed: vm.breathworkSessions > 0
                                 ? () => ref
                                     .read(
@@ -193,6 +194,7 @@ class StressMindScreen extends ConsumerWidget {
                           IconButton(
                             icon: const Icon(Icons.add_circle_outline,
                                 color: Colors.tealAccent, size: 20),
+                            tooltip: 'Bir seans ekle',
                             onPressed: () => ref
                                 .read(breathworkSessionsWeekProvider.notifier)
                                 .state = vm.breathworkSessions + 1,

@@ -30,6 +30,7 @@ class BloodworkScreen extends StatelessWidget {
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back_ios_rounded,
                     color: GlassTheme.textPrimary, size: 20),
+                tooltip: 'Geri',
                 onPressed: () => context.pop(),
               ),
               flexibleSpace: FlexibleSpaceBar(
@@ -43,6 +44,7 @@ class BloodworkScreen extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.add_rounded,
                       color: GlassTheme.primary, size: 26),
+                  tooltip: 'Yeni tahlil ekle',
                   onPressed: () {
                     HapticFeedback.lightImpact();
                     context.push('/health/bloodwork/entry');
@@ -271,6 +273,7 @@ class BloodworkPanelScreen extends StatelessWidget {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_rounded,
               color: GlassTheme.textPrimary, size: 20),
+          tooltip: 'Geri',
           onPressed: () => context.pop(),
         ),
         title: Text(panel.name,
