@@ -68,6 +68,7 @@ class RangeSelectorSheet extends ConsumerWidget {
         IconButton(
           onPressed: () => notifier.previous(),
           icon: const Icon(Icons.chevron_left),
+          tooltip: 'Önceki',
         ),
         GestureDetector(
           onTap: () async {
@@ -102,6 +103,7 @@ class RangeSelectorSheet extends ConsumerWidget {
         IconButton(
           onPressed: () => notifier.next(),
           icon: const Icon(Icons.chevron_right),
+          tooltip: 'Sonraki',
         ),
       ],
     );

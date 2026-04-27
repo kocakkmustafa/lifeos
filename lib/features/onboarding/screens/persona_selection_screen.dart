@@ -122,6 +122,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                 children: [
                   IconButton(
                     icon: Icon(Icons.arrow_back, color: fg),
+                    tooltip: 'Geri',
                     onPressed: () => context.canPop()
                         ? context.pop()
                         : context.go('/onboarding'),

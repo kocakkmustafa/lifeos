@@ -104,6 +104,7 @@ class _ActivityList extends StatelessWidget {
                 style: const TextStyle(fontSize: 10)),
             trailing: IconButton(
                 icon: const Icon(Icons.delete_outline),
+                tooltip: 'Sil',
                 onPressed: () => onDelete(item.id)),
           ),
         );

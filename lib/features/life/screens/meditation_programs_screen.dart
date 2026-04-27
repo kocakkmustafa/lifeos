@@ -113,6 +113,7 @@ class MeditationProgramsScreen extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: fg),
+          tooltip: 'Geri',
           onPressed: () => context.pop(),
         ),
         title: Text(

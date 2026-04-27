@@ -204,6 +204,7 @@ class _ProtocolPicker extends StatelessWidget {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded,
                 color: GlassTheme.textPrimary),
+            tooltip: 'Geri',
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           title: const Text('Nefes', style: GlassTheme.headingMedium),
@@ -534,6 +535,7 @@ class _BreathSessionState extends State<_BreathSession>
               IconButton(
                 icon: const Icon(Icons.arrow_back_rounded,
                     color: GlassTheme.textPrimary),
+                tooltip: 'Çıkış',
                 onPressed: widget.onExit,
               ),
               Expanded(
@@ -550,6 +552,7 @@ class _BreathSessionState extends State<_BreathSession>
               IconButton(
                 icon: const Icon(Icons.refresh_rounded,
                     color: GlassTheme.textPrimary),
+                tooltip: 'Sıfırla',
                 onPressed: _reset,
               ),
             ],

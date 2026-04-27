@@ -120,6 +120,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
           actions: [
             IconButton(
               icon: const Icon(Icons.delete_outline, color: Colors.white38),
+              tooltip: 'Planı sil',
               onPressed: () => _confirmDeletePlan(plan.id),
             ),
           ],

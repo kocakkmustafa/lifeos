@@ -43,6 +43,7 @@ class TomorrowsPlanCard extends ConsumerWidget {
                     );
                   },
                   icon: const Icon(Icons.bolt, size: 20),
+                  tooltip: 'Plan oluştur',
                 ),
               ],
             ),

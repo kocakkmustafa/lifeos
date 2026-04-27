@@ -182,6 +182,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ? null
             : IconButton(
                 icon: const Icon(Icons.close),
+                tooltip: 'Temizle',
                 onPressed: () {
                   _controller.clear();
                   ref.read(searchQueryProvider.notifier).setQuery('');

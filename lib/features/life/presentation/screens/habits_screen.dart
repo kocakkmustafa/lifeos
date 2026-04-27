@@ -24,6 +24,7 @@ class HabitsScreen extends ConsumerWidget {
               floating: true,
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back_ios, color: Colors.white70),
+                tooltip: 'Geri',
                 onPressed: () => Navigator.of(context).pop(),
               ),
               title: const Text(
@@ -36,6 +37,7 @@ class HabitsScreen extends ConsumerWidget {
               actions: [
                 IconButton(
                   icon: const Icon(Icons.refresh, color: Colors.white54),
+                  tooltip: 'Yenile',
                   onPressed: () =>
                       ref.read(habitProvider.notifier).refresh(),
                 ),
