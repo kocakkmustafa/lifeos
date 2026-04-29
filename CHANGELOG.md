@@ -2,6 +2,90 @@
 
 LifeOS — Production releases.
 
+## v1.0.0+3 — 2026-04-29 (V2 UI replacement — Flutter Handoff implementation)
+
+The legacy V1 UI is gone. The new V2 UI ships under `lib/ui/` and follows
+the Claude Design Flutter Handoff bundle byte-for-byte: warm-paper palette,
+Fraunces + Inter + JetBrains Mono type, 8-pt grid, 12 named atoms, and the
+tabs + günlük plan hybrid layout for every domain.
+
+### New (`lib/ui/`, 23 files)
+
+- **Theme** (`lib/ui/theme/`):
+  `tokens.dart` (surface/ink/accent/status/5 domain colors),
+  `typography.dart` (Fraunces / Inter / JetBrainsMono builder),
+  `app_theme.dart` (light + dark `ThemeData` + `LifeOsTheme` extension).
+- **Atoms** (`lib/ui/widgets/atoms/atoms.dart`): SectionHeader, DomainDot,
+  SyncBadge, PillNav, MetricRow, ProgressLine, RitualCheckbox, AiLineCard,
+  Sparkline, EmptyState, AppChip, TimelineRow.
+- **Composite widgets**: ReadinessRing (CustomPainter, animated),
+  DomainCard (one-row home tile with sentence/stats/sparkline),
+  spark_line.dart re-export shim.
+- **Shell**: `AppShell` wrapping `StatefulShellRoute.indexedStack` with
+  4 bottom tabs (Bugün · Alanlar · İçgörü · Ben), shared `TopBar` with
+  serif title, breadcrumb, sync badge and inline action slots.
+- **Screens** (11): TodayScreen, HomeScreen, AnalyticsScreen, SettingsScreen,
+  HealthScreen (8 tabs), FinanceScreen (6), EducationScreen (6), LifeScreen
+  (5), VehicleScreen (6), AiCompanionScreen (multi-agent chat), JournalScreen,
+  ZRaporuScreen, AuthScreen, OnboardingScreen (5+1 step wizard).
+- **Router** (`lib/ui/router.dart`): `StatefulShellRoute.indexedStack` with
+  4 branches; `redirect` preserves auth and onboarding gates from the legacy
+  router. Each tab keeps its own navigator stack.
+- **App root** (`lib/app/app.dart`): rebuilt around the new router and
+  `AppTheme.light/dark`; the old `BootScreen` and `SafeRecoveryScreen`
+  references collapsed into a single inline `_FatalRecovery` surface.
+
+### Removed (legacy V1)
+
+- `lib/features/*/{presentation,widgets,screens}/` and root `*_screen.dart`
+  files for **every** feature module — health, finance, education, life,
+  vehicle, today, home, journal, ai_companion, z_raporu, settings, archive,
+  auth, log_edit, quick_add, categories, diagnostics, and the rest.
+- UI-only feature folders: auth, log_edit, quick_add, categories,
+  diagnostics, calendar, details, domains, insights, memory, privacy,
+  routines, search, settings, templates, health_logs, archive_center,
+  lifecenter, backup_restore, common, export, onboarding, paywall, trackers.
+- `lib/shared/widgets/` (15 files), `lib/shared/theme/glass_theme.dart`,
+  `lib/shared/theme/theme_extensions.dart`.
+- `lib/app/router.dart`, `lib/app/navigation_map.dart`, `lib/app/routes/`,
+  `lib/app/shell/`, `lib/app/drawer/`, `lib/app/app_root.dart`,
+  `lib/app/di/exports/lifecenter_models.dart`.
+- `lib/features/system/recovery/`, `lib/features/system/presentation/`.
+- Dangling domain references that pulled in deleted UI providers:
+  `metric_analysis_service.dart`, `analytics_service.dart`,
+  `education_paywall_service.dart`, `planning_service.dart`,
+  `education_dashboard_providers.dart`.
+- Obsolete tests: `router_redirect_loop_test.dart`,
+  `education_service_test.dart`, `ui_compute_isolation_smoke_test.dart`.
+
+### Kept untouched
+
+`lib/core/`, `lib/data/`, `lib/domain/`, `lib/l10n/`, `lib/application/`,
+`lib/config/`, `lib/models/`, `lib/services/`, plus the surviving
+domain/data/providers/models/logic/services/repositories/integrations
+sub-trees inside the 14 still-needed feature folders.
+
+### Verification
+
+- `flutter analyze` → **0 issues**
+- `flutter test` → **482 pass / 12 skip / 0 fail**
+- `flutter build apk --debug` → **✓ Built `app-debug.apk`**
+
+### File counts
+
+- Before: ~880 dart files in lib/, with `lib/features/` UI dominant.
+- After: **594 dart files in lib/** — 23 in lib/ui/ (new), 233 in lib/features/
+  (domain/data only, UI gone), the rest in core/data/domain/etc.
+
+### Notes for next pass
+
+- Provider rewiring: every screen currently renders mock data. The provider
+  binding table in `docs/CLAUDE_DESIGN_PROMPT_V2.md §9` lists which
+  Riverpod provider feeds which screen — wire them in v1.1.
+- `Detail Flows.html` (workout / expense / pomodoro / mood modals) and
+  `Tweaks Hub.html` are next — both designs already shipped in
+  `.tmp-design-handoff/lifeos2/project/`.
+
 ## v1.0.0+3 — 2026-04-29 (Production launch hardening — pass 2)
 
 ### Pass-2 (final cleanup before deploy)
