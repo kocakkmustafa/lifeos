@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
@@ -57,11 +59,11 @@ class SettingsScreen extends StatelessWidget {
                     _SettingsItem(
                         icon: Icons.person_outline,
                         title: 'Kişisel bilgi',
-                        onTap: () {}),
+                        onTap: () => context.go('/settings/profile')),
                     _SettingsItem(
                         icon: Icons.lock_outline,
                         title: 'Gizlilik & şifreleme',
-                        onTap: () {}),
+                        onTap: () => context.go('/settings/privacy')),
                   ],
                 ),
                 _SettingsGroup(
@@ -70,15 +72,15 @@ class SettingsScreen extends StatelessWidget {
                     _SettingsItem(
                         icon: Icons.cloud_sync_outlined,
                         title: 'Yedekleme & senkron',
-                        onTap: () {}),
+                        onTap: () => context.go('/settings/backup')),
                     _SettingsItem(
                         icon: Icons.file_download_outlined,
                         title: 'Dışa aktar (CSV / JSON / PDF)',
-                        onTap: () {}),
+                        onTap: () => context.go('/settings/export')),
                     _SettingsItem(
                         icon: Icons.archive_outlined,
                         title: 'Arşiv merkezi',
-                        onTap: () {}),
+                        onTap: () => context.go('/archive')),
                   ],
                 ),
                 _SettingsGroup(
@@ -86,14 +88,14 @@ class SettingsScreen extends StatelessWidget {
                   items: [
                     _SettingsItem(
                         icon: Icons.color_lens_outlined,
-                        title: 'Tema',
+                        title: 'İnce ayar (tema, yoğunluk)',
                         trailing: 'Sistem',
-                        onTap: () {}),
+                        onTap: () => context.go('/settings/tweaks')),
                     _SettingsItem(
                         icon: Icons.translate_outlined,
                         title: 'Dil',
                         trailing: 'Türkçe',
-                        onTap: () {}),
+                        onTap: () => context.go('/settings/tweaks')),
                   ],
                 ),
                 _SettingsGroup(
@@ -102,11 +104,11 @@ class SettingsScreen extends StatelessWidget {
                     _SettingsItem(
                         icon: Icons.health_and_safety_outlined,
                         title: 'Sağlık (HealthKit / Health Connect)',
-                        onTap: () {}),
+                        onTap: () => context.go('/settings/health-connect')),
                     _SettingsItem(
                         icon: Icons.notifications_outlined,
                         title: 'Bildirimler',
-                        onTap: () {}),
+                        onTap: () => context.go('/settings/notifications')),
                   ],
                 ),
                 _SettingsGroup(
@@ -130,15 +132,17 @@ class SettingsScreen extends StatelessWidget {
                     _SettingsItem(
                         icon: Icons.privacy_tip_outlined,
                         title: 'Gizlilik politikası',
-                        onTap: () {}),
+                        onTap: () => launchUrl(Uri.parse(
+                            'https://kocakkmustafa.github.io/lifeos-policies/privacy.html'))),
                     _SettingsItem(
                         icon: Icons.description_outlined,
                         title: 'Hizmet şartları',
-                        onTap: () {}),
+                        onTap: () => launchUrl(Uri.parse(
+                            'https://kocakkmustafa.github.io/lifeos-policies/terms.html'))),
                     _SettingsItem(
                         icon: Icons.bug_report_outlined,
                         title: 'Tanı & log',
-                        onTap: () {}),
+                        onTap: () => context.go('/settings/diagnostics')),
                   ],
                 ),
                 const SizedBox(height: AppSpace.s8),

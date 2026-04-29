@@ -7,12 +7,16 @@ import 'package:lifeos/ui/screens/auth/auth_screen.dart';
 import 'package:lifeos/ui/screens/education/education_screen.dart';
 import 'package:lifeos/ui/screens/finance/finance_screen.dart';
 import 'package:lifeos/ui/screens/health/health_screen.dart';
+import 'package:lifeos/ui/screens/health/pss10_screen.dart';
 import 'package:lifeos/ui/screens/home/home_screen.dart';
 import 'package:lifeos/ui/screens/journal/journal_screen.dart';
 import 'package:lifeos/ui/screens/life/life_screen.dart';
 import 'package:lifeos/ui/screens/onboarding/onboarding_screen.dart';
 import 'package:lifeos/ui/screens/settings/settings_screen.dart';
+import 'package:lifeos/ui/screens/settings/settings_subscreens.dart';
+import 'package:lifeos/ui/screens/settings/tweaks_screen.dart';
 import 'package:lifeos/ui/screens/today/today_screen.dart';
+import 'package:lifeos/ui/screens/utility/utility_screens.dart';
 import 'package:lifeos/ui/screens/vehicle/vehicle_screen.dart';
 import 'package:lifeos/ui/screens/z_raporu/z_raporu_screen.dart';
 import 'package:lifeos/ui/shell/app_shell.dart';
@@ -70,6 +74,18 @@ GoRouter buildAppRouter() {
                       builder: (_, __) => const ZRaporuScreen()),
                 ],
               ),
+              GoRoute(
+                  path: '/journal',
+                  builder: (_, __) => const JournalScreen()),
+              GoRoute(
+                  path: '/ai-companion',
+                  builder: (_, __) => const AiCompanionScreen()),
+              GoRoute(
+                  path: '/z-raporu',
+                  builder: (_, __) => const ZRaporuScreen()),
+              GoRoute(
+                  path: '/trackers',
+                  builder: (_, __) => const TrackersScreen()),
             ],
           ),
 
@@ -79,26 +95,15 @@ GoRouter buildAppRouter() {
               GoRoute(
                 path: '/home',
                 builder: (_, __) => const HomeScreen(),
-                routes: [
-                  GoRoute(
-                      path: 'health',
-                      builder: (_, __) => const HealthScreen()),
-                  GoRoute(
-                      path: 'finance',
-                      builder: (_, __) => const FinanceScreen()),
-                  GoRoute(
-                      path: 'education',
-                      builder: (_, __) => const EducationScreen()),
-                  GoRoute(
-                      path: 'life',
-                      builder: (_, __) => const LifeScreen()),
-                  GoRoute(
-                      path: 'vehicle',
-                      builder: (_, __) => const VehicleScreen()),
-                ],
               ),
               GoRoute(
-                  path: '/health', builder: (_, __) => const HealthScreen()),
+                  path: '/health',
+                  builder: (_, __) => const HealthScreen(),
+                  routes: [
+                    GoRoute(
+                        path: 'stress/pss10',
+                        builder: (_, __) => const Pss10Screen()),
+                  ]),
               GoRoute(
                   path: '/finance',
                   builder: (_, __) => const FinanceScreen()),
@@ -124,6 +129,18 @@ GoRouter buildAppRouter() {
                 path: '/analytics',
                 builder: (_, __) => const AnalyticsScreen(),
               ),
+              GoRoute(
+                  path: '/weekly',
+                  builder: (_, __) => const WeeklyDigestScreen()),
+              GoRoute(
+                  path: '/monthly',
+                  builder: (_, __) => const MonthlyDigestScreen()),
+              GoRoute(
+                  path: '/archive',
+                  builder: (_, __) => const ArchiveScreen()),
+              GoRoute(
+                  path: '/search',
+                  builder: (_, __) => const SearchScreen()),
             ],
           ),
 
@@ -133,6 +150,32 @@ GoRouter buildAppRouter() {
               GoRoute(
                 path: '/settings',
                 builder: (_, __) => const SettingsScreen(),
+                routes: [
+                  GoRoute(
+                      path: 'profile',
+                      builder: (_, __) => const ProfileScreen()),
+                  GoRoute(
+                      path: 'tweaks',
+                      builder: (_, __) => const TweaksScreen()),
+                  GoRoute(
+                      path: 'backup',
+                      builder: (_, __) => const BackupScreen()),
+                  GoRoute(
+                      path: 'export',
+                      builder: (_, __) => const ExportScreen()),
+                  GoRoute(
+                      path: 'privacy',
+                      builder: (_, __) => const PrivacyScreen()),
+                  GoRoute(
+                      path: 'notifications',
+                      builder: (_, __) => const NotificationsScreen()),
+                  GoRoute(
+                      path: 'diagnostics',
+                      builder: (_, __) => const DiagnosticsScreen()),
+                  GoRoute(
+                      path: 'health-connect',
+                      builder: (_, __) => const HealthConnectScreen()),
+                ],
               ),
             ],
           ),

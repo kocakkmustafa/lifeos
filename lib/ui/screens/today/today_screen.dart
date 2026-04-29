@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/ui/screens/quick_add/quick_add_sheet.dart';
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
@@ -41,9 +43,15 @@ class _TodayScreenState extends State<TodayScreen> {
             title: 'Bugün',
             sync: SyncState.synced,
             actions: [
-              _IconAction(icon: Icons.search, onTap: () {}),
-              _IconAction(icon: Icons.add, onTap: () {}),
-              _IconAction(icon: Icons.more_horiz, onTap: () {}),
+              _IconAction(
+                  icon: Icons.search,
+                  onTap: () => context.go('/search')),
+              _IconAction(
+                  icon: Icons.add,
+                  onTap: () => QuickAddSheet.show(context)),
+              _IconAction(
+                  icon: Icons.psychology_outlined,
+                  onTap: () => context.go('/ai-companion')),
             ],
           ),
           Expanded(
@@ -104,7 +112,7 @@ class _TodayScreenState extends State<TodayScreen> {
                     summary: r.summary,
                     domain: r.domain,
                     pending: r.pending,
-                    onTap: () {},
+                    onTap: () => context.go(r.route),
                   ),
                 ),
                 const SizedBox(height: AppSpace.s5),
@@ -175,7 +183,7 @@ class _TodayScreenState extends State<TodayScreen> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       icon: const Icon(Icons.mic_outlined),
-                      onPressed: () {},
+                      onPressed: () => context.go('/z-raporu'),
                       label: const Text('Z-Raporunu başlat'),
                     ),
                   ),
@@ -340,11 +348,13 @@ class _DomainRow {
   final String label;
   final String summary;
   final String domain;
+  final String route;
   final bool pending;
   const _DomainRow({
     required this.label,
     required this.summary,
     required this.domain,
+    required this.route,
     this.pending = false,
   });
 }
@@ -354,27 +364,32 @@ const _domainRows = [
     label: 'Sağlık',
     summary: '7.240 adım  ·  1.890 kcal  ·  uyku 7s 12d',
     domain: 'health',
+    route: '/health',
     pending: true,
   ),
   _DomainRow(
     label: 'Finans',
     summary: '+₺420 bugün  ·  bütçe %68',
     domain: 'finance',
+    route: '/finance',
   ),
   _DomainRow(
     label: 'Eğitim',
     summary: '1 pomodoro  ·  2 görev bekliyor',
     domain: 'education',
+    route: '/education',
     pending: true,
   ),
   _DomainRow(
     label: 'Yaşam',
     summary: 'hizalama 8/10',
     domain: 'life',
+    route: '/life-dashboard',
   ),
   _DomainRow(
     label: 'Araç',
     summary: '92.400 km  ·  servis 3 hafta sonra',
     domain: 'vehicle',
+    route: '/vehicle',
   ),
 ];
