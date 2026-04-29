@@ -16,6 +16,8 @@
 ///   anthropometric measurements in college-age women and men. Human Biology, 45(3), 445-454.
 /// - McArdle, W. D., Katch, F. I., & Katch, V. L. (2010). Exercise physiology:
 ///   nutrition, energy, and human performance (7th ed.). Lippincott Williams & Wilkins.
+library;
+
 
 enum BiologicalSex { male, female }
 

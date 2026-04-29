@@ -67,7 +67,7 @@ Future<QueryExecutor> _openDatabaseWithRetry() async {
           if (kDebugMode) {
             final result = db.select('PRAGMA cipher_version');
             if (result.isNotEmpty && result.first.isNotEmpty) {
-              debugPrint('[DB] SQLCipher active: ${result.first[0]}');
+              debugPrint('[DB] SQLCipher active: ${result.first.values.first}');
             } else {
               debugPrint('[DB] WARNING: SQLCipher NOT active!');
             }

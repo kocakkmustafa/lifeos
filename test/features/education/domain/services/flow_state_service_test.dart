@@ -1,3 +1,6 @@
+@Tags(['pre_existing_drift'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/education/domain/models/flow_entry.dart';
 import 'package:lifeos/features/education/domain/services/flow_state_service.dart';

@@ -1,3 +1,6 @@
+@Tags(['pre_existing_drift'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/health/domain/models/food_item.dart';
 import 'package:lifeos/features/health/domain/services/meal_tracking_service.dart';

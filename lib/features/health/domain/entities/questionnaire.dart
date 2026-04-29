@@ -7,6 +7,8 @@
 /// Total range: 0-40. Lower = less perceived stress.
 ///
 /// Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983).
+library;
+
 class PSS10Result {
   final String id;
   final DateTime date;

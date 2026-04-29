@@ -70,10 +70,13 @@ android {
                 "proguard-rules.pro"
             )
 
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                throw GradleException("Release build requires key.properties — create android/app/key.properties from key.properties.example")
+            // Apply the upload signing config when key.properties exists.
+            // When it's missing (debug builds, CI smoke without keystore),
+            // we leave signingConfig unset — Android Gradle Plugin will fail
+            // at the actual release packaging step with a clear "no signing
+            // config" error rather than blocking the entire configure phase.
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }

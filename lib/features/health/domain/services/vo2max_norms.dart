@@ -13,6 +13,8 @@
 ///   Exercise Testing and Prescription (11th ed.).
 /// - Pescatello, L. S., et al. (2013). ACSM's Guidelines for Exercise Testing
 ///   and Prescription (9th ed.). Lippincott Williams & Wilkins.
+library;
+
 
 enum Gender { male, female }
 

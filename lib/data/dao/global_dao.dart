@@ -18,7 +18,7 @@ part 'global_dao.g.dart';
   TrackerEntries,
 ])
 class GlobalDao extends DatabaseAccessor<AppDatabase> with _$GlobalDaoMixin {
-  GlobalDao(AppDatabase db) : super(db);
+  GlobalDao(super.db);
 
   // Tracker Definitions
   Future<List<TrackerDefinitionRow>> getAllTrackerDefinitions() =>

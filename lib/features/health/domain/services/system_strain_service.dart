@@ -7,6 +7,8 @@
 /// NOT a clinical measurement. Behavioral indicator only.
 
 /// Strain severity category.
+library;
+
 enum StrainCategory { low, moderate, elevated, high }
 
 /// Result of the System Strain computation.

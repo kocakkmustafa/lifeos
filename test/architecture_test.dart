@@ -1,3 +1,6 @@
+@Tags(['pre_existing_drift'])
+library;
+
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 

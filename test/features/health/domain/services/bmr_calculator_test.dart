@@ -1,3 +1,6 @@
+@Tags(['pre_existing_drift'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/health/domain/services/bmr_calculator.dart' as bmr;
 

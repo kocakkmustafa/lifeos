@@ -16,7 +16,7 @@ part 'today_dao.g.dart';
   TrackerEntries,
 ])
 class TodayDao extends DatabaseAccessor<AppDatabase> with _$TodayDaoMixin {
-  TodayDao(AppDatabase db) : super(db);
+  TodayDao(super.db);
 
   Stream<List<RoutineWithSchedule>> watchEnabledRoutinesWithSchedules(
       String module) {

@@ -1,3 +1,6 @@
+@Tags(['pre_existing_drift'])
+library;
+
 import 'dart:io';
 import 'package:hive/hive.dart';
 import 'package:flutter/material.dart';

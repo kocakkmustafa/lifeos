@@ -24,7 +24,7 @@ class NextMilestonesPanel extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1)),
           ),
-          ...milestones.take(3).map((m) => _buildMilestoneItem(m)).toList(),
+          ...milestones.take(3).map((m) => _buildMilestoneItem(m)),
         ],
       ),
     );

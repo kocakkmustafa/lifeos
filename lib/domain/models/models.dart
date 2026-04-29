@@ -1,5 +1,7 @@
 /// Barrel file exposing all domain models to the application.
 /// Presentation layer should import this instead of DB-generated classes directly.
+library;
+
 
 export 'core/user_profile.dart';
 export 'core/app_setting.dart';
