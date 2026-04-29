@@ -39,7 +39,9 @@ class FeatureGate {
   FeatureGate(this._state);
 
   bool isFeatureEnabled(Feature feature) {
-    // In development mode, all features are unlocked
+    // v1.0: monetization disabled, all features unlocked.
+    if (!PremiumService.kPremiumGatingEnabled) return true;
+    // Local development override.
     if (PremiumService.kDevMode) return true;
 
     if (!_state.isValid) return false;

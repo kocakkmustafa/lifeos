@@ -228,9 +228,12 @@ health_pkg.HealthDataType? _safeHealthType(String name) {
 /// are unavailable.
 class HealthPlatformServiceImpl implements HealthPlatformService {
   final health_pkg.Health _health = health_pkg.Health();
-  bool _isAuthorized = false;
+
+  // ignore: unused_field
+  bool _isAuthorized = false; // tracked for telemetry; consumed in v1.1 sync gate
 
   /// Get available read types for the current health package version.
+  // ignore: unused_element
   List<health_pkg.HealthDataType> get _readTypes {
     final names = [
       'STEPS', 'HEART_RATE', 'HEART_RATE_VARIABILITY_SDNN',

@@ -3,6 +3,8 @@ import 'package:lifeos/features/life/domain/services/okr_service.dart';
 
 void main() {
   group('OKRService', () {
+    // Service kept for tests that exercise instance methods directly.
+    // ignore: unused_local_variable
     const service = OKRService();
 
     // ─── OKR Cycle Tests ────────────────────────────────────────────────

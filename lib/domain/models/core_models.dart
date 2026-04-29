@@ -1,4 +1,6 @@
 /// Domain read models for core entities. Data layer maps from Drift types to these.
+library;
+
 
 class UserProfileDto {
   final String id;

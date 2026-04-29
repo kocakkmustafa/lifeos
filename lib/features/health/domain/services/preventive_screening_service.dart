@@ -8,6 +8,8 @@
 /// screening recommendations.
 
 /// Types of preventive screenings.
+library;
+
 enum ScreeningType {
   annualCheckup,
   bloodPanel,

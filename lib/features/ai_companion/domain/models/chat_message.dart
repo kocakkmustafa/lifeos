@@ -16,20 +16,18 @@ class ChatMessage {
   });
 
   ChatMessage.user({
-    required String content,
+    required this.content,
     String? id,
     DateTime? timestamp,
   })  : id = id ?? const Uuid().v4(),
-        content = content,
         role = ChatMessageRole.user,
         timestamp = timestamp ?? DateTime.now();
 
   ChatMessage.assistant({
-    required String content,
+    required this.content,
     String? id,
     DateTime? timestamp,
   })  : id = id ?? const Uuid().v4(),
-        content = content,
         role = ChatMessageRole.assistant,
         timestamp = timestamp ?? DateTime.now();
 

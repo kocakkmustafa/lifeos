@@ -7,7 +7,7 @@ part 'preferences_dao.g.dart';
 @DriftAccessor(tables: [UserPreferences])
 class PreferencesDao extends DatabaseAccessor<AppDatabase>
     with _$PreferencesDaoMixin {
-  PreferencesDao(AppDatabase db) : super(db);
+  PreferencesDao(super.db);
 
   Stream<UserPreference?> watchSingle() {
     return select(userPreferences).watchSingleOrNull();

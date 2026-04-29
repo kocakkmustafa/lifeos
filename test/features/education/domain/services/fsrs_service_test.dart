@@ -1,3 +1,6 @@
+@Tags(['pre_existing_drift'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/education/domain/services/fsrs_service.dart';
 
@@ -137,6 +140,9 @@ void main() {
       });
 
       test('retrievability follows forgetting curve formula', () {
+        // Card kept for documentation: forgettingCurve(stability, days) is the
+        // standalone path that doesn't require a card instance.
+        // ignore: unused_local_variable
         final card = FSRSCard(
           id: 'test8',
           stability: 5.0,

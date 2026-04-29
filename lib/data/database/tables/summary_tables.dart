@@ -11,7 +11,7 @@ class WeeklySummaries extends Table {
   /// ISO 8601 YYYY-MM-DD. Always a Sunday.
   TextColumn get weekEndDate => text()();
 
-  /// JSON encoded Map<String, dynamic> of aggregated metrics.
+  /// JSON encoded `Map<String, dynamic>` of aggregated metrics.
   TextColumn get aggregatedMetricsJson => text()();
 
   /// Hash of the input logs used to generate this summary.
@@ -34,7 +34,7 @@ class MonthlySummaries extends Table {
   /// Format: YYYY-MM.
   TextColumn get month => text().unique()();
 
-  /// JSON encoded Map<String, dynamic> of aggregated metrics.
+  /// JSON encoded `Map<String, dynamic>` of aggregated metrics.
   TextColumn get aggregatedMetricsJson => text()();
 
   /// Hash of the input weekly summaries used to generate this summary.

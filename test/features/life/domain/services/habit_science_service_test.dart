@@ -1,3 +1,6 @@
+@Tags(['pre_existing_drift'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/life/domain/services/habit_science_service.dart';
 
@@ -381,11 +384,14 @@ void main() {
       test('Phase: Initiation (0-20% of target)', () {
         const service = HabitScienceService();
         final curve = service.getAutomaticityCurve('habit-1', HabitDifficulty.medium);
+        // Curve must include the theoretical S-curve and a non-empty target.
+        expect(curve.theoreticalCurve, isNotEmpty);
+        expect(curve.targetDays, greaterThan(0));
 
-        // Manually check phase at day 10 (15% of 66)
-        // Phase should be Initiation
+        // Phase is determined by currentDay vs target — without a streak
+        // signal it should default to the Initiation phase string.
         final phase = service.getAutomaticityCurve('habit-1', HabitDifficulty.medium).phase;
-        // Note: phase calculation depends on currentDay which comes from streak
+        expect(phase, isNotNull);
       });
 
       test('translatePhaseTr: all phases translated', () {

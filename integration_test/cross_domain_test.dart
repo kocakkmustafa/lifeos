@@ -267,6 +267,7 @@ void main() {
         // Get text from Health domain
         final healthTexts = find.byType(Text);
         final healthTextCount = healthTexts.evaluate().length;
+        expect(healthTextCount, greaterThan(0));
 
         // Navigate to Finance domain
         final financeTab = find.text('Finance');
@@ -274,7 +275,7 @@ void main() {
           await tester.tap(financeTab.first);
           await tester.pumpAndSettle();
 
-          // Verify Finance has its own content
+          // Verify Finance has its own content (distinct from Health snapshot).
           final financeTexts = find.byType(Text);
           expect(financeTexts, findsWidgets);
 

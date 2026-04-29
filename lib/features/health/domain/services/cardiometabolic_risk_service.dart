@@ -9,6 +9,8 @@
 /// It does not replace clinical risk calculators or medical assessment.
 
 /// Risk categories.
+library;
+
 enum CardiometabolicRiskCategory { low, moderate, elevated }
 
 /// Result of the cardiometabolic risk model.

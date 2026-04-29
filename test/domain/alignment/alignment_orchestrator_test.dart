@@ -1,5 +1,9 @@
+@Tags(['integration'])
+library;
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/database/db_instance_guard.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/alignment/repositories/alignment_repository.dart';
@@ -15,6 +19,9 @@ void main() {
   late AlignmentOrchestrator orchestrator;
 
   setUp(() {
+    // Reset the global DB instance guard so a sibling test that left an
+    // unbalanced open/close count does not poison this test.
+    DbInstanceGuard.reset();
     db = AppDatabase.forTesting(NativeDatabase.memory());
     eventBus = DomainEventBus();
     repository = AlignmentRepositoryImpl(db);
@@ -26,6 +33,7 @@ void main() {
     orchestrator.dispose();
     eventBus.dispose();
     await db.close();
+    DbInstanceGuard.reset();
   });
 
   group('AlignmentOrchestrator Integration Flow', () {

@@ -14,6 +14,8 @@
 /// nervous system assessment. It does not measure actual vagal tone.
 
 /// Autonomic balance states.
+library;
+
 enum AutonomicState { recoveryDominant, balanced, sympatheticElevated }
 
 /// Result of autonomic balance analysis.

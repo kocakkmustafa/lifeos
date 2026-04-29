@@ -1,0 +1,180 @@
+/*  LifeOS — Policies site
+    Calm, paper-textured, Claude-esque warm minimal.
+    Mirrors the design tokens from CLAUDE_DESIGN_PROMPT_V2.md so the
+    web policy pages share visual identity with the app.            */
+
+:root {
+    --bg-primary: #FAF9F6;
+    --bg-elevated: #F3F1EC;
+    --bg-inset: #ECE9E2;
+    --ink-primary: #1F1E1B;
+    --ink-secondary: #5C5A53;
+    --ink-tertiary: #8A887F;
+    --line: #E2DFD7;
+    --accent: #C86B3C;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-primary: #17160F;
+        --bg-elevated: #1F1D14;
+        --bg-inset: #25221A;
+        --ink-primary: #EDEAD9;
+        --ink-secondary: #B8B4A1;
+        --ink-tertiary: #807D6F;
+        --line: #2A2820;
+        --accent: #D88255;
+    }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--bg-primary);
+    color: var(--ink-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "Söhne", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+.wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* Header */
+.site-header {
+    border-bottom: 1px solid var(--line);
+    padding: 20px 0;
+    background: var(--bg-primary);
+}
+.site-header .wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.brand {
+    font-family: "Fraunces", "Source Serif 4", Georgia, serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+    text-decoration: none;
+}
+.site-header nav {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.site-header nav a {
+    color: var(--ink-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+    transition: color 200ms ease-out, border-color 200ms ease-out;
+}
+.site-header nav a:hover {
+    color: var(--ink-primary);
+    border-color: var(--accent);
+}
+
+/* Article */
+.prose {
+    padding: 56px 0 80px;
+}
+.prose h1, .prose h2, .prose h3 {
+    font-family: "Fraunces", "Source Serif 4", Georgia, serif;
+    color: var(--ink-primary);
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+.prose h1 { font-size: 36px; margin: 0 0 24px; }
+.prose h2 { font-size: 24px; margin: 48px 0 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.prose h3 { font-size: 18px; margin: 32px 0 12px; }
+.prose h4 { font-size: 15px; margin: 24px 0 8px; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.06em; }
+.prose p { margin: 0 0 16px; color: var(--ink-primary); }
+.prose strong { color: var(--ink-primary); font-weight: 600; }
+.prose em { color: var(--ink-secondary); }
+.prose ul, .prose ol { padding-left: 24px; margin: 0 0 16px; }
+.prose li { margin: 6px 0; }
+.prose a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.prose a:hover { text-decoration-thickness: 2px; }
+.prose code {
+    background: var(--bg-inset);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "iA Writer Duo", "JetBrains Mono", "SF Mono", Menlo, monospace;
+    font-size: 14px;
+}
+.prose pre {
+    background: var(--bg-inset);
+    padding: 16px 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: "iA Writer Duo", "JetBrains Mono", "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    border-left: 2px solid var(--accent);
+}
+.prose pre code { background: transparent; padding: 0; }
+.prose hr { border: none; border-top: 1px solid var(--line); margin: 48px 0; }
+.prose blockquote {
+    border-left: 2px solid var(--accent);
+    margin: 24px 0;
+    padding: 4px 0 4px 20px;
+    color: var(--ink-secondary);
+    font-style: italic;
+}
+.prose table { border-collapse: collapse; margin: 16px 0; width: 100%; font-size: 14px; }
+.prose th, .prose td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+.prose th { color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; font-weight: 600; }
+
+/* Landing card grid */
+.policy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 32px 0; }
+.policy-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 24px;
+    text-decoration: none;
+    transition: border-color 200ms ease-out, transform 200ms ease-out;
+}
+.policy-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+.policy-card h3 { margin: 0 0 6px; font-size: 18px; color: var(--ink-primary); }
+.policy-card p { margin: 0; color: var(--ink-secondary); font-size: 14px; }
+
+/* Footer */
+.site-footer {
+    border-top: 1px solid var(--line);
+    padding: 32px 0;
+    margin-top: 64px;
+    background: var(--bg-elevated);
+}
+.site-footer p {
+    margin: 0;
+    color: var(--ink-tertiary);
+    font-size: 13px;
+    text-align: center;
+}
+.site-footer a { color: var(--ink-tertiary); }
+
+/* Mobile */
+@media (max-width: 600px) {
+    .prose h1 { font-size: 28px; }
+    .prose h2 { font-size: 20px; }
+    .prose { padding: 32px 0 64px; }
+    .site-header { padding: 16px 0; }
+    .site-header nav { width: 100%; justify-content: flex-start; }
+}
