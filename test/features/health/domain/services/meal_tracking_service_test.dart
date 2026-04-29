@@ -89,6 +89,16 @@ void main() {
         expect(entry.date.year, equals(DateTime.now().year));
         expect(entry.date.month, equals(DateTime.now().month));
         expect(entry.date.day, equals(DateTime.now().day));
+        // The recorded date must fall within the call window — verifies the
+        // service uses DateTime.now() internally and not a stale clock.
+        expect(
+          entry.date.isAfter(beforeLog.subtract(const Duration(seconds: 1))),
+          isTrue,
+        );
+        expect(
+          entry.date.isBefore(afterLog.add(const Duration(seconds: 1))),
+          isTrue,
+        );
       });
 
       test('logMeal multiple entries for same day', () {

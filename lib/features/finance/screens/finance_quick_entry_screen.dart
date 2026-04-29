@@ -516,7 +516,7 @@ class _FinanceQuickEntryScreenState extends State<FinanceQuickEntryScreen> {
                             value: _isRecurring,
                             onChanged: (v) =>
                                 setState(() => _isRecurring = v),
-                            activeColor: typeColor,
+                            activeThumbColor: typeColor,
                           ),
                         ],
                       ),

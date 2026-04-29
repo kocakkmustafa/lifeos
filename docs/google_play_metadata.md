@@ -49,8 +49,8 @@ Araç bakım, servisi, yakıt tüketimi ve maliyet analizi ile araç yönetimini
 ✓ **AI Destekli Rehber** - Kişiselleştirilmiş öneriler ve rehberlik
 ✓ **Çevrim Dışı Çalışma (Offline-First)** - İnternet olmadan tam işlevsellik
 ✓ **Bilimsel Algoritmalar** - HRV analizi, FSRS öğrenme, Monte Carlo tahminleri
-✓ **Gizlilik Odaklı** - Tüm verileriniz cihazınızda kalır, hiçbir sunucuya gönderilmez
-✓ **Çok Cihazlı Senkronizasyon** - Wifi veya Bluetooth üzerinden cihazlar arasında senkronizasyon
+✓ **Gizlilik Odaklı** - Verileriniz varsayılan olarak cihazınızda AES-256 ile şifrelenir; Cloud Sync isteğe bağlıdır
+✓ **Çok Cihazlı Senkronizasyon (Opsiyonel)** - Etkinleştirirseniz Supabase üzerinden uçtan-uca şifreli senkronizasyon
 ✓ **Detaylı Analitics** - Grafikler, istatistikler ve raporlar
 ✓ **Tam Özelleştirme** - Tüm ayarlar ve şemalar özelleştirilebilir
 ✓ **Açık Veri Formatı** - Verileriniz standart JSON formatında saklanır
@@ -61,7 +61,7 @@ Araç bakım, servisi, yakıt tüketimi ve maliyet analizi ile araç yönetimini
 
 - **Birleşik Sistem:** Sağlığınızı, paranızı, öğrenmenizi, hedeflerinizi ve aracınızı tek uygulamada yönetin
 - **Bilime Dayalı:** HRV analizi, FSRS algoritması, Monte Carlo simülasyonu gibi kanıtlanmış yöntemler
-- **Tamamen Özel:** İnternet olmadan çalışır, hiçbir veri sunucularımıza gönderilmez
+- **Tamamen Özel:** İnternet olmadan çalışır; veriler varsayılan olarak cihazda şifreli kalır, Cloud Sync opsiyoneldir
 - **İleri Takip:** Detaylı grafikler, raporlar ve istatistikler ile ilerleyişinizi görün
 - **AI Rehberi:** Yapay zeka asistanı size kişiselleştirilmiş tavsiyeler sunar
 - **Senkronizasyon:** Tüm cihazlarınızda verileriniz otomatik senkronize olur
@@ -203,13 +203,16 @@ LifeOS ilk sürüsü yayına çıktı! İşte neler hazır:
 ## Privacy & Permissions
 
 ### Privacy Policy URL
-https://example.com/privacy
+https://kocakkmustafa.github.io/lifeos-policies/privacy.html
+
+### Terms of Service URL
+https://kocakkmustafa.github.io/lifeos-policies/terms.html
 
 ### Support Email
-support@example.com
+kocakmkaan@gmail.com
 
 ### Support Website
-https://example.com/support
+https://kocakkmustafa.github.io/lifeos-policies/support.html
 
 ### Required Permissions (Android)
 - **Health Data Access** - Sağlık verilerini okumak ve yazmak

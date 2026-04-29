@@ -54,9 +54,9 @@ class TrackerDetailScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             _buildGoalCard(tracker),
             const SizedBox(height: 16),
-            _buildHealthScoreCard(tracker, isPro, context), // Premium
+            _buildHealthScoreCard(tracker, isPro, context, ref), // Premium
             const SizedBox(height: 16),
-            _buildForecastCard(tracker, isPro, context), // Premium
+            _buildForecastCard(tracker, isPro, context, ref), // Premium
             const SizedBox(height: 16),
             _buildAdaptiveSuggestion(tracker, isPro, context), // Premium logic
             const SizedBox(height: 24),
@@ -163,16 +163,16 @@ class TrackerDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildHealthScoreCard(
-      EducationTracker t, bool isPro, BuildContext context) {
+      EducationTracker t, bool isPro, BuildContext context, WidgetRef ref) {
     // Real logic
     final health = EducationAnalyticsService.computeTrackerHealth(
         t, 7); // assuming 7 day active range for calculation context
 
     return GestureDetector(
       onTap: !isPro
-          ? () => EducationPaywallService(() {
-                throw UnimplementedError();
-              }).routeToPaywall(context, source: 'Health Score')
+          ? () => EducationPaywallService(
+                  () => ref.read(educationSettingsProvider.future))
+              .routeToPaywall(context, source: 'Health Score')
           : null,
       child: Card(
         elevation: 2,
@@ -255,7 +255,7 @@ class TrackerDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildForecastCard(
-      EducationTracker t, bool isPro, BuildContext context) {
+      EducationTracker t, bool isPro, BuildContext context, WidgetRef ref) {
     // Real logic
     // We need history to calculate avgWeeklyMinutes properly.
     // For now, using t.progressWeeklyMinutes as a proxy for "recent average" to simplify without async fetch here.
@@ -264,9 +264,9 @@ class TrackerDetailScreen extends ConsumerWidget {
 
     return GestureDetector(
       onTap: !isPro
-          ? () => EducationPaywallService(() {
-                throw UnimplementedError();
-              }).routeToPaywall(context, source: 'Forecast')
+          ? () => EducationPaywallService(
+                  () => ref.read(educationSettingsProvider.future))
+              .routeToPaywall(context, source: 'Forecast')
           : null,
       child: Card(
         elevation: 2,

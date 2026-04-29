@@ -275,7 +275,6 @@ class JournalProvider extends StateNotifier<JournalState> {
       final legacyNotes = HiveService.readDailyNotes();
       if (legacyNotes.isEmpty) return;
 
-      final now = DateTime.now();
       final existingIds = state.entries.map((e) => e.id).toSet();
 
       for (final note in legacyNotes) {

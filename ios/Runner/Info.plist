@@ -31,13 +31,19 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>We need camera access to capture photos for your journal.</string>
+	<string>LifeOS, yemek fotoğrafı analizi ve günlük girdilerine görsel eklemek için kameraya erişir. İzin opsiyoneldir.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>We need access to the microphone for voice journaling.</string>
+	<string>LifeOS, sesli günlük ve Z-Raporu için mikrofona erişir. Ses cihazda işlenir; Gemini analizi yalnızca onayınızla yapılır.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>We need photo library access to attach images to your journal.</string>
+	<string>LifeOS, günlük girdilerinize ve sağlık takibi için yemek fotoğrafları seçmenize izin verir. İzin opsiyoneldir.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>We need speech recognition to transcribe your journal.</string>
+	<string>LifeOS, sesli günlük ve Z-Raporu kayıtlarınızı metne dönüştürmek için konuşma tanımayı kullanır. İzin opsiyoneldir.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>LifeOS; adım, kalp atışı, uyku ve egzersiz verilerini sağlık özetlerini oluşturmak için okur. Verilerin cihazda şifreli kalır.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>LifeOS; kilo, ölçüm ve antrenman kayıtlarını Apple Health'e yazabilir. Bu izin opsiyoneldir.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>LifeOS'u açarken kimliğini doğrulamak için Face ID kullanılır.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

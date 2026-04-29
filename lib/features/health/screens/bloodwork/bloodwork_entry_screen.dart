@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/shared/widgets/glass_button.dart';
@@ -9,8 +10,9 @@ import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart'
 
 /// Value entry form — pick marker, type value, see instant status feedback.
 ///
-/// Stateless until a persistence layer lands. Calls back via GoRouter pop
-/// with the recorded value so the caller can persist.
+/// Persists each entry to the encrypted Hive `bloodwork_results` collection
+/// (key-value list). A typed Drift DAO replaces this in v1.1 once the
+/// bloodwork schema migration lands.
 class BloodworkEntryScreen extends StatefulWidget {
   final String? markerId;
   const BloodworkEntryScreen({super.key, this.markerId});
@@ -96,13 +98,25 @@ class _BloodworkEntryScreenState extends State<BloodworkEntryScreen> {
       return;
     }
     HapticFeedback.heavyImpact();
-    // TODO: persist via repository when the bloodwork DAO lands.
+
     final result = {
+      'id': '${_marker.id}_${DateTime.now().millisecondsSinceEpoch}',
       'markerId': _marker.id,
       'value': _parsedValue,
       'date': _date.toIso8601String(),
       'note': _noteCtrl.text,
+      'createdAt': DateTime.now().toIso8601String(),
     };
+
+    // Persist to encrypted Hive store. A typed Drift DAO will replace this
+    // generic key-value entry once the bloodwork schema lands (planned v1.1).
+    final raw = HiveService.readBox('bloodwork_results');
+    final existing = raw is List
+        ? raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+        : <Map<String, dynamic>>[];
+    existing.add(result);
+    HiveService.writeBox('bloodwork_results', existing);
+
     context.pop(result);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('${_marker.shortName} kaydedildi'),

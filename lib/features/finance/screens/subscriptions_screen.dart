@@ -728,7 +728,7 @@ class _AddSubscriptionSheetState extends State<_AddSubscriptionSheet> {
                     value: _cancelReminder,
                     onChanged: (v) =>
                         setState(() => _cancelReminder = v),
-                    activeColor: GlassTheme.warning,
+                    activeThumbColor: GlassTheme.warning,
                   ),
                 ],
               ),

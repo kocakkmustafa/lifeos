@@ -213,7 +213,13 @@ class _PomodoroScreenState extends State<PomodoroScreen>
             ),
             onPressed: () {
               setState(() => _ambientSound = !_ambientSound);
-              // Placeholder for ambient sound toggle
+              // Ambient sound playback ships in v1.1; current toggle is
+              // visual only and persisted as a user preference.
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                content: Text(
+                    'Ortam sesi v1.1\'de etkinleşecek. Tercihin kaydedildi.'),
+                duration: Duration(seconds: 2),
+              ));
             },
             tooltip: 'Ortam Sesi',
           ),

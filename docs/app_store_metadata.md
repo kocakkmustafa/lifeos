@@ -7,8 +7,9 @@
 
 ### Subtitle (Max 30 characters)
 ```
-Hayatını Yönet, Kendini Geliştir
+Hayatını Yönet, AI ile Geliş
 ```
+(28 karakter — App Store 30 karakter limitine uyumlu)
 
 ### Description (Max 4000 characters)
 
@@ -55,15 +56,15 @@ LifeOS, hayatınızın tüm yönlerini bilimsel yöntemlerle yönetmeniz için t
 ✓ **AI Destekli Rehber** - Yapay zeka asistanı size rehberlik eder ve öneriler sunar
 ✓ **Bilimsel Algoritmalar** - HRV analizi, FSRS öğrenme algoritması, Monte Carlo tahminleri
 ✓ **Çevrim Dışı İlk (Offline-First)** - İnternet olmadan tam işlevsellik, her zaman veri erişimi
-✓ **Gizlilik Odaklı** - Tüm verileriniz cihazınızda kalır, hiçbir verili sunucularımıza gönderilmez
-✓ **Senkronizasyon** - Çok cihazlı senkronizasyon ile tüm cihazlarınızda eşitlenmiş veriler
+✓ **Gizlilik Odaklı** - Verileriniz varsayılan olarak cihazınızda şifreli kalır (AES-256). Cloud Sync isteğe bağlıdır ve istediğiniz zaman kapatılabilir.
+✓ **Çok Cihazlı Senkronizasyon (Opsiyonel)** - Etkinleştirirseniz Supabase üzerinden cihazlarınız arasında uçtan-uca şifreli senkronizasyon
 ✓ **Kapsamlı Analitics** - Gelişmiş raporlar, grafikler ve istatistiksel analizler
 ✓ **Özelleştirme** - Tüm özellikler ve şemalar tamamen özelleştirilebilir
 ✓ **Açık Veri Formatı** - Verileriniz açık JSON formatında saklanır
 
 **Neden LifeOS?**
 
-Hayat karmaşıktır. Sağlığınızı, paranızı, öğrenmenizi, hedeflerinizi ve aracınızı tek bir uygulamada yönetin. Bilimsel yöntemler ve AI destekli içgörüler ile yaşamınızın her alanında ilerleyin. Tamamen çevrim dışı çalışır, bulutta hiçbir veri gönderilmez - tam kontrol size aittir.
+Hayat karmaşıktır. Sağlığınızı, paranızı, öğrenmenizi, hedeflerinizi ve aracınızı tek bir uygulamada yönetin. Bilimsel yöntemler ve AI destekli içgörüler ile yaşamınızın her alanında ilerleyin. Çevrim dışı çalışır; veriler varsayılan olarak cihazınızda şifrelenmiş kalır. Bulut senkronu açmayı seçerseniz, veriler yalnızca sizin Supabase hesabınıza gönderilir — kontrol size aittir.
 
 **Hedef Kitlesi:**
 
@@ -90,9 +91,11 @@ yaşam yönetimi, sağlık takibi, finans, eğitim, alışkanlık
 **4+**
 
 ### Support Information
-- **Privacy Policy URL:** https://example.com/privacy
-- **Support URL:** https://example.com/support
-- **Developer Website:** https://example.com
+- **Privacy Policy URL:** https://kocakkmustafa.github.io/lifeos-policies/privacy.html
+- **Terms of Service URL:** https://kocakkmustafa.github.io/lifeos-policies/terms.html
+- **Support URL:** https://kocakkmustafa.github.io/lifeos-policies/support.html
+- **Developer Website:** https://kocakkmustafa.github.io/lifeos-policies/
+- **Support Email:** kocakmkaan@gmail.com
 
 ---
 

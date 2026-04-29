@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page.title | default: site.title }}</title>
+    <meta name="description" content="{{ page.description | default: site.description }}">
+    <meta name="author" content="{{ site.author }}">
+    <meta name="theme-color" content="#FAF9F6">
+    <link rel="canonical" href="{{ page.url | absolute_url }}">
+    <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+    <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ '/feed.xml' | absolute_url }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="wrap">
+            <a class="brand" href="{{ '/' | relative_url }}">LifeOS</a>
+            <nav>
+                <a href="{{ '/privacy.html' | relative_url }}">Gizlilik</a>
+                <a href="{{ '/terms.html' | relative_url }}">Şartlar</a>
+                <a href="{{ '/support.html' | relative_url }}">Destek</a>
+            </nav>
+        </div>
+    </header>
+    <main class="wrap">
+        <article class="prose">
+            {{ content }}
+        </article>
+    </main>
+    <footer class="site-footer">
+        <div class="wrap">
+            <p>© {{ 'now' | date: '%Y' }} {{ site.author }} · LifeOS · <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+        </div>
+    </footer>
+</body>
+</html>

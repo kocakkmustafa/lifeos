@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/di/today_providers.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/today/entities/today_view_model.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 
@@ -35,8 +36,32 @@ class _TodayTasksCardContent extends ConsumerStatefulWidget {
 
 class _TodayTasksCardContentState
     extends ConsumerState<_TodayTasksCardContent> {
-  /// Local toggle overrides — keyed by configId.
-  final Map<String, bool> _localToggles = {};
+  /// Local toggle overrides — keyed by configId. Persisted to Hive under a
+  /// per-day key so a restart preserves checkmarks until midnight.
+  Map<String, bool> _localToggles = {};
+
+  static String _toggleKey() {
+    final now = DateTime.now();
+    final d = '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+    return 'today_toggles_$d';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final raw = HiveService.readBox(_toggleKey());
+    if (raw is Map) {
+      _localToggles = raw.map(
+        (k, v) => MapEntry(k.toString(), v == true),
+      );
+    }
+  }
+
+  void _persistToggles() {
+    HiveService.writeBox(_toggleKey(), Map<String, bool>.from(_localToggles));
+  }
 
   List<TodayCardViewModel> get _allTasks {
     return [...widget.vm.cards, ...widget.vm.routineCards];
@@ -126,7 +151,10 @@ class _TodayTasksCardContentState
           setState(() {
             _localToggles[task.configId] = !done;
           });
-          // TODO: persist toggle via todayControllerProvider when backend supports it
+          _persistToggles();
+          // NOTE: Routine completion is tracked separately in routineLogs;
+          // toggling here updates the dashboard view only. The routine detail
+          // screen still owns the canonical "completed today" record.
         },
         child: Row(
           children: [

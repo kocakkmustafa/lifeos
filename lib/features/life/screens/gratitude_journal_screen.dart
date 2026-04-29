@@ -201,7 +201,7 @@ class _GratitudeJournalScreenState
                   borderRadius: BorderRadius.circular(14),
                   borderSide: isDark
                       ? BorderSide.none
-                      : BorderSide(color: GlassTheme.lightOutlineVariant),
+                      : const BorderSide(color: GlassTheme.lightOutlineVariant),
                 ),
               ),
             ),

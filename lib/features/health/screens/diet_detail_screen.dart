@@ -24,63 +24,45 @@ class DietDetailScreen extends ConsumerWidget {
               const Text('Meal Timeline',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
-              // Placeholder for meals
-              const Card(
-                  child: ListTile(
-                      title: Text('Breakfast'),
-                      subtitle: Text('Oatmeal & Eggs'))),
-              const Card(
-                  child: ListTile(
-                      title: Text('Lunch'), subtitle: Text('Chicken Salad'))),
-              const SizedBox(height: 24),
-              const Text('AI Nutrition Advisor',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
+              // The full meal-list UI ships with the v1.1 redesign — until then,
+              // surface the macro summary above and route deep entry through the
+              // DietFrontScreen / Quick Add flow.
               Card(
-                color: Colors.indigo.shade50,
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.auto_awesome, color: Colors.indigo),
-                          SizedBox(width: 8),
-                          Text('Coach Insight',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.indigo)),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Based on your high activity level today (Fitness: Good), consider increasing your carbohydrate intake at dinner to replenish glycogen stores. A serving of quinoa or sweet potato would be optimal.',
-                        style: TextStyle(color: Colors.indigo.shade900),
-                      ),
-                    ],
-                  ),
+                child: ListTile(
+                  leading: const Icon(Icons.restaurant_outlined),
+                  title: const Text('Bugünün öğünlerini ekle'),
+                  subtitle: const Text(
+                      'Quick Add ile öğün, içecek ve aperatifler kaydedilebilir'),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                  onTap: () => Navigator.of(context).pushNamed('/quick-add'),
                 ),
               ),
 
-              const SizedBox(height: 24),
-              const Text('Analysis',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const Card(
-                color: Colors.orangeAccent,
-                child: Padding(
-                  padding: EdgeInsets.all(12.0),
-                  child: Row(
-                    children: [
-                      Icon(Icons.warning_amber_rounded, color: Colors.white),
-                      SizedBox(width: 8),
-                      Expanded(
+              if (data.proteinConsumed > 0 &&
+                  data.proteinConsumed < (data.proteinTarget * 0.6)) ...[
+                const SizedBox(height: 24),
+                const Text('Analysis',
+                    style:
+                        TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                const Card(
+                  color: Colors.orangeAccent,
+                  child: Padding(
+                    padding: EdgeInsets.all(12.0),
+                    child: Row(
+                      children: [
+                        Icon(Icons.warning_amber_rounded, color: Colors.white),
+                        SizedBox(width: 8),
+                        Expanded(
                           child: Text(
-                              'Low protein intake detected. Consider a protein shake.',
-                              style: TextStyle(color: Colors.white))),
-                    ],
+                              'Protein hedefinin %60 altındasın. Akşam öğününe protein eklemeyi düşün.',
+                              style: TextStyle(color: Colors.white)),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

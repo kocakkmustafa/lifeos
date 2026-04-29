@@ -145,10 +145,7 @@ class PERMAService {
 
     final trends = <String, double>{};
     for (final dim in dimensions) {
-      final scores = entries.map((e) => (e.scores[dim] ?? 0).toDouble()).toList();
-      final avgScore = scores.fold(0.0, (a, b) => a + b) / scores.length;
-
-      // Trend: first vs last
+      // Trend: first vs last entry score for this dimension.
       final trend = entries.length > 1
           ? (entries.first.scores[dim] ?? 0).toDouble() -
               (entries.last.scores[dim] ?? 0).toDouble()

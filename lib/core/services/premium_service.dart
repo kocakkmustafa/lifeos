@@ -6,11 +6,18 @@ import 'package:lifeos/core/storage/hive_service.dart';
 class PremiumService {
   const PremiumService();
 
-  /// In development mode, all features are unlocked
-  static const bool kDevMode = true; // Set to false for production
+  /// Master flag: when false, premium gating is disabled and all features are
+  /// unlocked for all users. Set to false during v1.0 launch (no IAP wired yet).
+  /// Set to true in v1.1 once StoreKit / Play Billing is integrated.
+  static const bool kPremiumGatingEnabled = false;
+
+  /// Development override: set to true locally to act as a premium user during
+  /// testing. MUST be false in any commit that ships to production.
+  static const bool kDevMode = false;
 
   /// Check if user has premium access.
   bool get isPremium {
+    if (!kPremiumGatingEnabled) return true;
     if (kDevMode) return true;
     final meta = HiveService.readAppMeta() ?? {};
     return meta['isPremium'] as bool? ?? false;
@@ -76,8 +83,19 @@ enum PremiumFeature {
 }
 
 /// Features available in free tier.
-const _freeFeatures = {
-  PremiumFeature.unlimitedTrackers, // basic tracking is always free
+///
+/// v1.0 launch: monetization disabled, ALL features ship in the free tier.
+/// As paid IAP tiers come online in v1.1+, individual entries should be
+/// removed and gated behind `PremiumService.kPremiumGatingEnabled = true`.
+const _freeFeatures = <PremiumFeature>{
+  PremiumFeature.aiJournalAnalysis,
+  PremiumFeature.crossDomainInsights,
+  PremiumFeature.advancedAnalytics,
+  PremiumFeature.exportPdf,
+  PremiumFeature.cloudSync,
+  PremiumFeature.unlimitedTrackers,
+  PremiumFeature.healthConnect,
+  PremiumFeature.customThemes,
 };
 
 enum PremiumTier { free, premium, expired }

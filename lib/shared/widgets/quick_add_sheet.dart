@@ -380,6 +380,7 @@ class _SaveButton extends StatelessWidget {
   final Color color;
 
   const _SaveButton(
+      // ignore: unused_element_parameter
       {required this.onTap, this.label = 'Kaydet', this.color = GlassTheme.primary});
 
   @override

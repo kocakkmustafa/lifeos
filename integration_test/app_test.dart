@@ -207,7 +207,9 @@ Future<void> _handleAuthIfNeeded(WidgetTester tester) async {
   }
 }
 
-/// Helper function to wait for specific text to appear
+/// Helper function to wait for specific text to appear.
+/// Reserved for future test scenarios that need to wait for async UI changes.
+// ignore: unused_element
 Future<void> _waitForText(WidgetTester tester, String text, {int maxAttempts = 20}) async {
   for (int i = 0; i < maxAttempts; i++) {
     if (find.text(text).evaluate().isNotEmpty) {

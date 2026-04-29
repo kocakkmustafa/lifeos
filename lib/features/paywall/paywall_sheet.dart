@@ -74,7 +74,9 @@ class _PremiumGateState extends ConsumerState<PremiumGate> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    // In development mode, skip paywall entirely
+    // v1.0: monetization disabled, never trigger paywall.
+    if (!PremiumService.kPremiumGatingEnabled) return;
+    // Local development override.
     if (PremiumService.kDevMode) return;
 
     final gate = ref.watch(featureGateProvider);
@@ -94,7 +96,9 @@ class _PremiumGateState extends ConsumerState<PremiumGate> {
 
   @override
   Widget build(BuildContext context) {
-    // In development mode, always show content
+    // v1.0: monetization disabled, always show content.
+    if (!PremiumService.kPremiumGatingEnabled) return widget.child;
+    // Local development override.
     if (PremiumService.kDevMode) return widget.child;
 
     final gate = ref.watch(featureGateProvider);

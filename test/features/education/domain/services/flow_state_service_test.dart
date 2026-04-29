@@ -23,6 +23,9 @@ void main() {
           activityType: 'coding',
           timestamp: DateTime.now(),
         );
+        // Sanity-check the constructed entry before exercising the channel logic.
+        expect(entry.skillLevel, 8.0);
+        expect(entry.challengeLevel, 8.0);
 
         final channel = service.getChannel(8.0, 8.0, 5.5, 5.5);
 
