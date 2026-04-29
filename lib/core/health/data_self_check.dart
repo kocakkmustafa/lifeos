@@ -1,0 +1,402 @@
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/core/storage/hive_service.dart';
+
+class SelfCheckReport {
+  final int categoriesChecked;
+  final int entriesChecked;
+  final int plansChecked;
+  final int notesChecked;
+  final int invalidCount;
+  final List<String> issues;
+  final List<String> fixesApplied;
+
+  const SelfCheckReport({
+    required this.categoriesChecked,
+    required this.entriesChecked,
+    required this.plansChecked,
+    required this.notesChecked,
+    required this.invalidCount,
+    required this.issues,
+    required this.fixesApplied,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'categoriesChecked': categoriesChecked,
+      'entriesChecked': entriesChecked,
+      'plansChecked': plansChecked,
+      'notesChecked': notesChecked,
+      'invalidCount': invalidCount,
+      'issues': issues,
+      'fixesApplied': fixesApplied,
+    };
+  }
+
+  String toHumanString() {
+    return 'categories=$categoriesChecked, entries=$entriesChecked, '
+        'plans=$plansChecked, notes=$notesChecked, '
+        'invalid=$invalidCount, fixes=${fixesApplied.length}, '
+        'issues=${issues.length}';
+  }
+}
+
+Future<SelfCheckReport> runSelfCheck() async {
+  final issues = <String>[];
+  final fixes = <String>[];
+  int invalid = 0;
+  final now = DateTime.now().millisecondsSinceEpoch;
+  final deviceId = await HiveService.getOrCreateDeviceId();
+
+  final trackerRecords = HiveService.readTrackerRecords();
+  final trackerIds = <String>{};
+  String? uncategorizedId;
+
+  for (final record in trackerRecords) {
+    final map = Map<String, dynamic>.from(record.value);
+    final id = map['id']?.toString().trim();
+    if (id == null || id.isEmpty) {
+      invalid++;
+      issues.add('category missing id');
+      await HiveService.deleteTrackerByStorageKey(record.storageKey);
+      continue;
+    }
+    trackerIds.add(id);
+    bool changed = false;
+    final title = map['title']?.toString().trim() ?? '';
+    if (title.isEmpty) {
+      map['title'] = 'Untitled';
+      changed = true;
+      fixes.add('category:$id title defaulted');
+    }
+    if ((map['colorHex']?.toString().trim().isEmpty ?? true)) {
+      map['colorHex'] = '#5B8DEF';
+      changed = true;
+    }
+    if ((map['icon']?.toString().trim().isEmpty ?? true)) {
+      map['icon'] = 'category';
+      changed = true;
+    }
+    if (map['sortOrder'] == null) {
+      map['sortOrder'] = map['orderIndex'] ?? 0;
+      changed = true;
+    }
+    final hasPinned = map.containsKey('pinnedRank');
+    final pinnedRank = _parseInt(map['pinnedRank']);
+    if (hasPinned && pinnedRank == null) {
+      map['pinnedRank'] = null;
+      changed = true;
+    } else if (pinnedRank != null && pinnedRank < 0) {
+      map['pinnedRank'] = null;
+      changed = true;
+    }
+    if (map['isArchived'] == null) {
+      final isDeleted = map['isDeleted'] as bool? ?? false;
+      final isActive = map['isActive'] as bool? ?? true;
+      map['isArchived'] = isDeleted || !isActive;
+      changed = true;
+    }
+    final targetDirection = map['targetDirection']?.toString();
+    if (targetDirection == null ||
+        !const ['atLeast', 'atMost', 'exact'].contains(targetDirection)) {
+      map['targetDirection'] = 'atLeast';
+      changed = true;
+    }
+    final aggregation = map['aggregation']?.toString();
+    if (aggregation == null ||
+        !const ['sum', 'avg', 'last'].contains(aggregation)) {
+      map['aggregation'] = 'sum';
+      changed = true;
+    }
+    if (map['targetValue'] is String) {
+      final parsed =
+          double.tryParse((map['targetValue'] as String).replaceAll(',', '.'));
+      map['targetValue'] = parsed;
+      changed = true;
+    } else if (map['targetValue'] is num) {
+      map['targetValue'] = (map['targetValue'] as num).toDouble();
+      changed = true;
+    }
+    final valueType = map['valueType']?.toString();
+    if (valueType == null ||
+        !const ['numeric', 'boolean', 'text', 'scale'].contains(valueType)) {
+      map['valueType'] = 'numeric';
+      changed = true;
+    }
+    if (map['unit'] == null) {
+      map['unit'] = '';
+      changed = true;
+    }
+    final createdAt = _parseInt(map['createdAtEpochMs']);
+    final updatedAt = _parseInt(map['updatedAtEpochMs']);
+    if (createdAt == null) {
+      map['createdAtEpochMs'] = updatedAt ?? now;
+      changed = true;
+    }
+    if (updatedAt == null) {
+      map['updatedAtEpochMs'] = createdAt ?? now;
+      changed = true;
+    }
+    if (map['deviceId'] == null) {
+      map['deviceId'] = deviceId;
+      changed = true;
+    }
+    if (changed) {
+      await HiveService.writeTracker(id, map);
+    }
+    if (title.toLowerCase() == 'uncategorized') {
+      uncategorizedId = id;
+    }
+  }
+
+  if (uncategorizedId == null) {
+    final scopedMeta = HiveService.readScopedMeta();
+    final savedId = scopedMeta['uncategorizedCategoryId']?.toString();
+    if (savedId != null && savedId.isNotEmpty) {
+      uncategorizedId = savedId;
+      if (!trackerIds.contains(savedId)) {
+        await HiveService.writeTracker(
+            savedId, _defaultCategoryMap(savedId, deviceId, now));
+        trackerIds.add(savedId);
+        fixes.add('uncategorized created');
+      }
+    }
+  }
+
+  final entryRecords = HiveService.readEntryRecords();
+  for (final record in entryRecords) {
+    final map = Map<String, dynamic>.from(record.value);
+    final id = map['id']?.toString().trim();
+    if (id == null || id.isEmpty) {
+      invalid++;
+      issues.add('entry missing id');
+      await HiveService.deleteEntryByStorageKey(record.storageKey);
+      continue;
+    }
+    bool changed = false;
+    String? trackerId = map['trackerId']?.toString().trim() ??
+        map['categoryId']?.toString().trim();
+    if (trackerId == null ||
+        trackerId.isEmpty ||
+        !trackerIds.contains(trackerId)) {
+      uncategorizedId ??= await _ensureUncategorized(trackerIds, deviceId, now);
+      trackerId = uncategorizedId;
+      if (trackerId != null) {
+        map['trackerId'] = trackerId;
+        map['categoryId'] = trackerId;
+        changed = true;
+        issues.add('entry:$id orphaned tracker fixed');
+      }
+    }
+    final occurredAt = _parseInt(map['occurredAtEpochMs']) ??
+        _parseInt(map['dateEpochMs']) ??
+        _parseInt(map['entryDateEpochMs']);
+    final occurredAtMs = occurredAt ?? now;
+    if (map['occurredAtEpochMs'] == null) {
+      map['occurredAtEpochMs'] = occurredAtMs;
+      changed = true;
+    }
+    final entryDate = DateTime.fromMillisecondsSinceEpoch(occurredAtMs);
+    final entryDateMs = DateTime(entryDate.year, entryDate.month, entryDate.day)
+        .millisecondsSinceEpoch;
+    if (map['entryDateEpochMs'] == null) {
+      map['entryDateEpochMs'] = entryDateMs;
+      changed = true;
+    }
+    final valueNum = map['valueNum'];
+    if (valueNum is String) {
+      final parsed = double.tryParse(valueNum.replaceAll(',', '.'));
+      if (parsed != null) {
+        map['valueNum'] = parsed;
+        changed = true;
+      }
+    }
+    final legacyValue = map['value'];
+    if (map['valueNum'] == null && legacyValue is num) {
+      map['valueNum'] = legacyValue.toDouble();
+      changed = true;
+    }
+    if (map['valueBool'] is String) {
+      final raw = (map['valueBool'] as String).toLowerCase();
+      map['valueBool'] = raw == 'true';
+      changed = true;
+    }
+    if (map['valueText'] != null && map['valueText'] is! String) {
+      map['valueText'] = map['valueText'].toString();
+      changed = true;
+    }
+    if (map['isDeleted'] == null) {
+      map['isDeleted'] = false;
+      changed = true;
+    }
+    final createdAt = _parseInt(map['createdAtEpochMs']);
+    final updatedAt = _parseInt(map['updatedAtEpochMs']);
+    if (createdAt == null) {
+      map['createdAtEpochMs'] = updatedAt ?? now;
+      changed = true;
+    }
+    if (updatedAt == null) {
+      map['updatedAtEpochMs'] = createdAt ?? now;
+      changed = true;
+    }
+    if (map['deviceId'] == null) {
+      map['deviceId'] = deviceId;
+      changed = true;
+    }
+    if (map['meta'] != null && map['meta'] is! Map) {
+      map['meta'] = null;
+      changed = true;
+    }
+    if (changed) {
+      await HiveService.writeTrackerEntry(id, map);
+    }
+  }
+
+  final planRecords = HiveService.readPlanRecords();
+  for (final record in planRecords) {
+    final map = Map<String, dynamic>.from(record.value);
+    final id = map['id']?.toString().trim();
+    if (id == null || id.isEmpty) {
+      invalid++;
+      issues.add('plan missing id');
+      await HiveService.deletePlanByStorageKey(record.storageKey);
+      continue;
+    }
+    bool changed = false;
+    String? trackerId = map['trackerId']?.toString().trim() ??
+        map['categoryId']?.toString().trim();
+    if (trackerId == null ||
+        trackerId.isEmpty ||
+        !trackerIds.contains(trackerId)) {
+      issues.add('plan:$id orphaned tracker');
+    } else {
+      map['trackerId'] = trackerId;
+      changed = true;
+    }
+    final cadence = map['cadence']?.toString();
+    if (cadence == null ||
+        !const ['daily', 'weekly', 'monthly', 'yearly'].contains(cadence)) {
+      map['cadence'] = 'daily';
+      changed = true;
+    }
+    final title = map['title']?.toString().trim() ?? '';
+    if (title.isEmpty) {
+      map['title'] = 'Untitled';
+      changed = true;
+    }
+    final createdAt = _parseInt(map['createdAtEpochMs']);
+    final updatedAt = _parseInt(map['updatedAtEpochMs']);
+    if (createdAt == null) {
+      map['createdAtEpochMs'] = updatedAt ?? now;
+      changed = true;
+    }
+    if (updatedAt == null) {
+      map['updatedAtEpochMs'] = createdAt ?? now;
+      changed = true;
+    }
+    if (map['deviceId'] == null) {
+      map['deviceId'] = deviceId;
+      changed = true;
+    }
+    if (changed) {
+      await HiveService.writeTrackerPlan(id, map);
+    }
+  }
+
+  final noteRecords = HiveService.readDailyNoteRecords();
+  for (final record in noteRecords) {
+    final map = Map<String, dynamic>.from(record.value);
+    final dateKey = record.dateKey;
+    final note = map['note']?.toString();
+    if (dateKey.isEmpty || note == null) {
+      invalid++;
+      issues.add('note missing date or text');
+      await HiveService.deleteNoteByStorageKey(record.storageKey);
+      continue;
+    }
+    bool changed = false;
+    if (map['updatedAtEpochMs'] == null) {
+      map['updatedAtEpochMs'] = now;
+      changed = true;
+    }
+    if (map['deviceId'] == null) {
+      map['deviceId'] = deviceId;
+      changed = true;
+    }
+    if (changed) {
+      await HiveService.writeDailyNoteRaw(
+        dateKey: dateKey,
+        note: note,
+        updatedAtEpochMs: _parseInt(map['updatedAtEpochMs']) ?? now,
+        deviceId: map['deviceId']?.toString(),
+      );
+    }
+  }
+
+  final report = SelfCheckReport(
+    categoriesChecked: trackerRecords.length,
+    entriesChecked: entryRecords.length,
+    plansChecked: planRecords.length,
+    notesChecked: noteRecords.length,
+    invalidCount: invalid,
+    issues: issues,
+    fixesApplied: fixes,
+  );
+  return report;
+}
+
+Future<String?> _ensureUncategorized(
+  Set<String> trackerIds,
+  String deviceId,
+  int now,
+) async {
+  if (trackerIds.isNotEmpty) {
+    final existing = trackerIds.firstWhere(
+      (id) => id.toLowerCase().contains('uncategorized'),
+      orElse: () => '',
+    );
+    if (existing.isNotEmpty) return existing;
+  }
+  final scopedMeta = HiveService.readScopedMeta();
+  final savedId = scopedMeta['uncategorizedCategoryId']?.toString();
+  if (savedId != null && savedId.isNotEmpty) {
+    if (!trackerIds.contains(savedId)) {
+      await HiveService.writeTracker(
+          savedId, _defaultCategoryMap(savedId, deviceId, now));
+      trackerIds.add(savedId);
+    }
+    return savedId;
+  }
+  final id = const Uuid().v4();
+  await HiveService.writeTracker(id, _defaultCategoryMap(id, deviceId, now));
+  await HiveService.updateScopedMeta({'uncategorizedCategoryId': id});
+  trackerIds.add(id);
+  return id;
+}
+
+Map<String, dynamic> _defaultCategoryMap(String id, String deviceId, int now) {
+  return {
+    'id': id,
+    'title': 'Uncategorized',
+    'icon': 'category',
+    'colorHex': '#5B8DEF',
+    'sortOrder': 0,
+    'isArchived': false,
+    'pinnedRank': null,
+    'targetValue': null,
+    'targetDirection': 'atLeast',
+    'aggregation': 'sum',
+    'valueType': 'numeric',
+    'unit': '',
+    'createdAtEpochMs': now,
+    'updatedAtEpochMs': now,
+    'deviceId': deviceId,
+  };
+}
+
+int? _parseInt(Object? value) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  if (value is String) return int.tryParse(value);
+  return null;
+}

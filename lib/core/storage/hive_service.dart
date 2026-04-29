@@ -1,13 +1,21 @@
+// ignore_for_file: unused_element
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:path_provider/path_provider.dart';
 
-import '../services/device_id_service.dart';
-import '../services/scope_service.dart';
+import 'package:lifeos/core/health/logging_policy.dart';
+import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/services/device_id_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
+import 'package:lifeos/core/storage/backup_models.dart';
 
 class HiveService {
   static bool _initialized = false;
+  static bool get isInitialized => _initialized;
   static void Function()? _onDataChanged;
   static const String _legacyBoxName = 'lifeos_daily';
   static const String _categoriesBoxName = 'lifeos_categories';
@@ -19,15 +27,137 @@ class HiveService {
   static const String _appHealthLogsBoxName = 'app_health_logs';
   static const String _appHealthLogsKey = 'logs';
   static const int _appHealthLogsMax = 200;
+  static const String _conflictAuditsBoxName = 'conflict_audits';
+  static const String _conflictAuditsKey = 'audits';
+  static const int _conflictAuditsMax = 500;
+  static const String _lifestyleBoxName = 'lifeos_lifestyle';
+  static const String _aiContextBoxName = 'ai_summary_cache';
+  static const String _weeklyInsightsBoxName = 'weekly_insights';
+
+  static const String _dailyLogEntriesBoxName = 'daily_log_entries';
+  static const String _healthInventoryBoxName = 'health_inventory';
+  static const String _userIdentityBoxName = 'user_identity';
+  static const String _onboardingBoxName = 'onboarding_flags';
+  static const String _healthV2CacheBoxName = 'health_v2_cache';
+  static const String _dailySummariesBoxName = 'daily_summaries';
+  static const String _healthDailyEntriesBoxName = 'health_daily_entries';
+  static const String _educationTasksBoxName = 'education_tasks';
+  static const String _educationDailyProgressBoxName =
+      'education_daily_progress';
+  static const String _educationDailyCompletionBoxName =
+      'education_daily_completion';
+  static const String _financeDailyEntriesBoxName = 'finance_daily_entries';
+  static const String _financePortfolioAssetsBoxName =
+      'finance_portfolio_assets';
+  static const String _financePortfolioSnapshotsBoxName =
+      'finance_portfolio_snapshots';
+  static const String _lifeCenterEntriesBoxName = 'lifecenter_entries';
+  static const String _lifeCenterAlignmentSnapshotsBoxName =
+      'lifecenter_alignment_snapshots';
+  static const String _streakDayStatusesBoxName = 'streak_day_statuses';
+  static const String _streakUserStatusBoxName = 'streak_user_status';
 
   static Box<dynamic>? _appHealthLogsBox;
+  static Box<dynamic>? _conflictAuditsBox;
+
+  /// AES cipher for encrypting sensitive Hive boxes.
+  /// Initialised during [init] and passed to [_openAllBoxes].
+  static HiveAesCipher? _cipher;
+
+  /// Box names that contain sensitive user data and must be encrypted.
+  static const Set<String> _sensitiveBoxNames = {
+    _dailySummariesBoxName,
+    _healthV2CacheBoxName,
+    _healthDailyEntriesBoxName,
+    _financeDailyEntriesBoxName,
+    _financePortfolioAssetsBoxName,
+    _financePortfolioSnapshotsBoxName,
+    _educationTasksBoxName,
+    _educationDailyProgressBoxName,
+    _educationDailyCompletionBoxName,
+    _entriesBoxName,
+    _dailyNotesBoxName,
+    _tombstonesBoxName,
+    _lifeCenterEntriesBoxName,
+    _lifeCenterAlignmentSnapshotsBoxName,
+    _userIdentityBoxName,
+    _aiContextBoxName,
+    _dailyLogEntriesBoxName,
+    _healthInventoryBoxName,
+  };
 
   static Future<void> init() async {
     if (_initialized) return;
-    await Hive.initFlutter();
-    await _openAllBoxes();
+    try {
+      WidgetsFlutterBinding.ensureInitialized();
+      final dir = await getApplicationSupportDirectory();
+      debugPrint("Hive DB Path: ${dir.path}");
+      Hive.init(dir.path);
+
+      Hive.registerAdapter(DailyHealthDataAdapter());
+      Hive.registerAdapter(DailyMealAdapter());
+      Hive.registerAdapter(WorkoutExerciseAdapter());
+      Hive.registerAdapter(DailyMedAdapter());
+      Hive.registerAdapter(DailyEducationDataAdapter());
+      Hive.registerAdapter(DailyTaskAdapter());
+      Hive.registerAdapter(DailyFinanceDataAdapter());
+      Hive.registerAdapter(DailyLifeDataAdapter());
+      Hive.registerAdapter(DailySummaryAdapter());
+
+      // V3 Event Sourcing Adapters (Legacy/Intermediate)
+      Hive.registerAdapter(TrackedValueAdapter());
+      Hive.registerAdapter(ComputedStressAdapter());
+      Hive.registerAdapter(StressFactorAdapter());
+
+      // V2 Offline-First Adapters (New Architecture)
+      // JSON Storage used for V2, no adapters needed for these models.
+      // Hive.registerAdapter(LifeOSSourceAdapter());
+
+      // Obtain the AES cipher for encrypting sensitive boxes.
+      try {
+        _cipher = await HiveEncryptionService.getEncryptionCipher();
+      } catch (e) {
+        debugPrint('HiveService: failed to obtain encryption cipher, '
+            'sensitive boxes will be opened unencrypted: $e');
+        _cipher = null;
+      }
+
+      await _openV2Boxes();
+      await _migrateUnencryptedBoxes(dir.path);
+      await _openAllBoxes();
+    } catch (e) {
+      if (e is FileSystemException && e.message.contains('lock failed')) {
+        debugPrint('Hive lock failed. Attempting self-healing...');
+        await _releaseLocks();
+        await _openAllBoxes();
+      } else {
+        rethrow;
+      }
+    }
     await _migrateUnscopedToGuest();
     _initialized = true;
+  }
+
+  static Future<void> _releaseLocks() async {
+    try {
+      await Hive.close();
+      final appSupportDir = await getApplicationSupportDirectory();
+      if (!appSupportDir.existsSync()) return;
+
+      final files = appSupportDir.listSync();
+      for (final file in files) {
+        if (file.path.endsWith('.lock')) {
+          debugPrint('Deleting lock file: ${file.path}');
+          try {
+            file.deleteSync();
+          } catch (e) {
+            debugPrint('Failed to delete lock file: $e');
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Error releasing locks: $e');
+    }
   }
 
   static Future<void> initForTesting(String path) async {
@@ -41,14 +171,60 @@ class HiveService {
     _initialized = true;
   }
 
+  /// Opens a [Box<Map>] with optional encryption if the box is in the
+  /// sensitive set and a cipher is available.
+  static Future<Box<Map>> _openMapBox(
+    String name, {
+    required bool Function(int, int) compactionStrategy,
+  }) {
+    final cipher = _sensitiveBoxNames.contains(name) ? _cipher : null;
+    return Hive.openBox<Map>(
+      name,
+      compactionStrategy: compactionStrategy,
+      encryptionCipher: cipher,
+    );
+  }
+
   static Future<void> _openAllBoxes() async {
-    await Hive.openBox<Map>(_categoriesBoxName);
-    await Hive.openBox<Map>(_entriesBoxName);
-    await Hive.openBox<Map>(_plansBoxName);
-    await Hive.openBox<Map>(_dailyNotesBoxName);
-    await Hive.openBox<Map>(_tombstonesBoxName);
-    await Hive.openBox<Map>(_metaBoxName);
-    await _openAppHealthLogsBox();
+    // Compaction strategy: compact if > 50 entries and 20% deleted
+    bool strategy(int entries, int deletedEntries) {
+      return deletedEntries > 50 && deletedEntries / entries > 0.2;
+    }
+
+    await Future.wait([
+      _openMapBox(_categoriesBoxName, compactionStrategy: strategy),
+      _openMapBox(_entriesBoxName, compactionStrategy: strategy),
+      _openMapBox(_plansBoxName, compactionStrategy: strategy),
+      _openMapBox(_dailyNotesBoxName, compactionStrategy: strategy),
+      _openMapBox(_tombstonesBoxName, compactionStrategy: strategy),
+      _openMapBox(_metaBoxName, compactionStrategy: strategy),
+      _openMapBox(_lifestyleBoxName, compactionStrategy: strategy),
+      _openMapBox(_aiContextBoxName, compactionStrategy: strategy),
+      _openMapBox(_weeklyInsightsBoxName, compactionStrategy: strategy),
+      _openMapBox(_dailyLogEntriesBoxName, compactionStrategy: strategy),
+      _openMapBox(_healthInventoryBoxName, compactionStrategy: strategy),
+      _openMapBox(_userIdentityBoxName, compactionStrategy: strategy),
+      _openMapBox(_onboardingBoxName, compactionStrategy: strategy),
+      _openMapBox(_healthV2CacheBoxName, compactionStrategy: strategy),
+      Hive.openBox<DailySummary>(
+        _dailySummariesBoxName,
+        encryptionCipher:
+            _sensitiveBoxNames.contains(_dailySummariesBoxName) ? _cipher : null,
+      ),
+      _openMapBox(_healthDailyEntriesBoxName, compactionStrategy: strategy),
+      _openMapBox(_educationTasksBoxName, compactionStrategy: strategy),
+      _openMapBox(_educationDailyProgressBoxName, compactionStrategy: strategy),
+      _openMapBox(_educationDailyCompletionBoxName, compactionStrategy: strategy),
+      _openMapBox(_financeDailyEntriesBoxName, compactionStrategy: strategy),
+      _openMapBox(_financePortfolioAssetsBoxName, compactionStrategy: strategy),
+      _openMapBox(_financePortfolioSnapshotsBoxName, compactionStrategy: strategy),
+      _openMapBox(_lifeCenterEntriesBoxName, compactionStrategy: strategy),
+      _openMapBox(_lifeCenterAlignmentSnapshotsBoxName, compactionStrategy: strategy),
+      _openMapBox(_streakDayStatusesBoxName, compactionStrategy: strategy),
+      _openMapBox(_streakUserStatusBoxName, compactionStrategy: strategy),
+      _openAppHealthLogsBox(),
+      _openConflictAuditsBox(),
+    ]);
   }
 
   static Future<void> _openAppHealthLogsBox() async {
@@ -61,12 +237,115 @@ class HiveService {
     }
   }
 
+  static Future<void> _openConflictAuditsBox() async {
+    try {
+      _conflictAuditsBox = await Hive.openBox(_conflictAuditsBoxName);
+    } catch (error, stackTrace) {
+      debugPrint('Failed to open conflict audits box: $error');
+      debugPrint(stackTrace.toString());
+      _conflictAuditsBox = null;
+    }
+  }
+
+  static Future<void> _openV2Boxes() async {
+    // V2 Boxes are storing JSON strings
+    await Hive.openBox<String>('lifeos_events');
+    await Hive.openBox<String>('lifeos_snapshots');
+  }
+
+  /// Migrates existing unencrypted sensitive boxes to encrypted ones.
+  ///
+  /// For each sensitive box that already exists on disk without encryption,
+  /// this method opens it unencrypted, copies all data, deletes the
+  /// unencrypted box, and then the box will be re-opened with encryption
+  /// in [_openAllBoxes].
+  static Future<void> _migrateUnencryptedBoxes(String hivePath) async {
+    if (_cipher == null) return; // No cipher, nothing to migrate to.
+
+    // Check for a migration marker so we only run this once.
+    const migrationMarkerBox = 'hive_encryption_migration';
+    final markerBox = await Hive.openBox<String>(migrationMarkerBox);
+    if (markerBox.get('migrated') == 'v1') {
+      await markerBox.close();
+      return;
+    }
+
+    debugPrint('HiveService: starting encryption migration for sensitive boxes');
+
+    for (final boxName in _sensitiveBoxNames) {
+      try {
+        // Check if the box file exists on disk — skip if it does not.
+        final boxFile = File('$hivePath/$boxName.hive');
+        if (!boxFile.existsSync()) continue;
+
+        // Attempt to open the box WITHOUT encryption (legacy format).
+        // If the box was never created, this creates a new empty one that
+        // we can safely delete.
+        Box<dynamic> unencrypted;
+        try {
+          if (boxName == _dailySummariesBoxName) {
+            unencrypted = await Hive.openBox<DailySummary>(boxName);
+          } else {
+            unencrypted = await Hive.openBox<Map>(boxName);
+          }
+        } catch (e) {
+          // Box may already be encrypted from a partial migration — skip.
+          debugPrint('HiveService: skipping migration for $boxName (already encrypted or corrupt): $e');
+          continue;
+        }
+
+        if (unencrypted.isEmpty) {
+          await unencrypted.close();
+          continue;
+        }
+
+        // Read all key-value pairs.
+        final entries = <dynamic, dynamic>{};
+        for (final key in unencrypted.keys) {
+          entries[key] = unencrypted.get(key);
+        }
+
+        // Close and delete the unencrypted box.
+        await unencrypted.close();
+        await Hive.deleteBoxFromDisk(boxName);
+
+        // Re-open with encryption and write the data back.
+        Box<dynamic> encrypted;
+        if (boxName == _dailySummariesBoxName) {
+          encrypted = await Hive.openBox<DailySummary>(
+            boxName,
+            encryptionCipher: _cipher,
+          );
+        } else {
+          encrypted = await Hive.openBox<Map>(
+            boxName,
+            encryptionCipher: _cipher,
+          );
+        }
+        for (final entry in entries.entries) {
+          await encrypted.put(entry.key, entry.value);
+        }
+        await encrypted.close();
+
+        debugPrint('HiveService: migrated $boxName (${entries.length} entries)');
+      } catch (e) {
+        debugPrint('HiveService: failed to migrate $boxName: $e');
+        // Non-fatal — the box will be opened unencrypted as fallback.
+      }
+    }
+
+    await markerBox.put('migrated', 'v1');
+    await markerBox.close();
+    debugPrint('HiveService: encryption migration complete');
+  }
+
   static Future<void> _migrateUnscopedToGuest() async {
     await _migrateBoxToGuest(_categoriesBox);
     await _migrateBoxToGuest(_entriesBox);
     await _migrateBoxToGuest(_plansBox);
     await _migrateBoxToGuest(_dailyNotesBox);
     await _migrateBoxToGuest(_tombstonesBox);
+    await _migrateBoxToGuest(_lifestyleBox);
   }
 
   static Future<void> _migrateBoxToGuest(Box<Map> box) async {
@@ -100,12 +379,111 @@ class HiveService {
   static Box<Map> get _dailyNotesBox => Hive.box<Map>(_dailyNotesBoxName);
   static Box<Map> get _tombstonesBox => Hive.box<Map>(_tombstonesBoxName);
   static Box<Map> get _metaBox => Hive.box<Map>(_metaBoxName);
+  static Box<Map> get _lifestyleBox => Hive.box<Map>(_lifestyleBoxName);
+  static Box<Map> get _aiContextBox => Hive.box<Map>(_aiContextBoxName);
+  static Box<Map> get _weeklyInsightsBox =>
+      Hive.box<Map>(_weeklyInsightsBoxName);
+  static Box<Map> get _dailyLogEntriesBox =>
+      Hive.box<Map>(_dailyLogEntriesBoxName);
+  static Box<Map> get _healthInventoryBox =>
+      Hive.box<Map>(_healthInventoryBoxName);
+  static Box<Map> get _userIdentityBox => Hive.box<Map>(_userIdentityBoxName);
+
+  static Map<String, dynamic>? readUserIdentity() {
+    final scope = _scope();
+    return _userIdentityBox
+        .get(_scopedKey(scope, 'current'))
+        ?.cast<String, dynamic>();
+  }
+
+  static Future<void> saveUserIdentity(Map<String, dynamic> data) async {
+    final scope = _scope();
+    await _userIdentityBox.put(_scopedKey(scope, 'current'), data);
+    // Auto-mark onboarding as completed when identity is saved
+    await writeOnboardingCompleted(true);
+    _notifyDataChanged();
+  }
+
+  static Box<Map> get _onboardingBox => Hive.box<Map>(_onboardingBoxName);
+  static Box<Map> get healthV2CacheBox => Hive.box<Map>(_healthV2CacheBoxName);
+  static Box<DailySummary> get dailySummariesBox =>
+      Hive.box<DailySummary>(_dailySummariesBoxName);
+
+  // ── Health Inventory ──────────────────────────────────────────────
+
+  static List<Map<String, dynamic>> readSupplementInventory() {
+    return _scopedValues(_healthInventoryBox, _scope());
+  }
+
+  static Future<void> updateSupplementStock(String name, int change) async {
+    final scope = _scope();
+    final key = _scopedKey(scope, name);
+    final existing = _healthInventoryBox.get(key);
+    if (existing != null) {
+      final current = existing['currentServings'] as int? ?? 0;
+      final updated = Map<String, dynamic>.from(existing);
+      updated['currentServings'] = (current + change).clamp(0, 10000);
+      await _healthInventoryBox.put(key, updated);
+      _notifyDataChanged();
+    }
+  }
+
+  static Future<void> addSupplement(Map<String, dynamic> item) async {
+    final name = item['name'] as String;
+    await _healthInventoryBox.put(_scopedKey(_scope(), name), item);
+    _notifyDataChanged();
+  }
 
   static String _scope() => ScopeService.currentScope();
   static String _scopedKey(String scope, String id) => '$scope::$id';
   static bool _isScopedKey(Object? key, String scope) =>
       key.toString().startsWith('$scope::');
   static String _stripScope(String key) => key.split('::').last;
+
+  // ... (existing helper methods)
+
+  // ── Daily Log Entries ──────────────────────────────────────────────
+
+  static List<Map<String, dynamic>> readDailyLogs(DateTime date) {
+    final scope = _scope();
+    final startOfDay = DateTime(date.year, date.month, date.day);
+    final endOfDay = startOfDay.add(const Duration(days: 1));
+
+    final allLogs = _scopedValues(_dailyLogEntriesBox, scope);
+    return allLogs.where((log) {
+      final timestamp = DateTime.tryParse(log['timestamp'] as String? ?? '');
+      return timestamp != null &&
+          timestamp.isAfter(startOfDay) &&
+          timestamp.isBefore(endOfDay);
+    }).toList();
+  }
+
+  static Future<void> addDailyLog(Map<String, dynamic> entry) async {
+    final id = entry['id'] as String? ??
+        DateTime.now().millisecondsSinceEpoch.toString();
+    // Ensure timestamp is string for storage
+    if (entry['timestamp'] is DateTime) {
+      entry['timestamp'] = (entry['timestamp'] as DateTime).toIso8601String();
+    }
+    await _dailyLogEntriesBox.put(_scopedKey(_scope(), id), entry);
+    _notifyDataChanged();
+  }
+
+  static Future<void> deleteDailyLog(String id) async {
+    await _dailyLogEntriesBox.delete(_scopedKey(_scope(), id));
+    _notifyDataChanged();
+  }
+
+  static Future<void> clearDailyLogsForDate(DateTime date) async {
+    final logs = readDailyLogs(date);
+    for (final log in logs) {
+      final id = log['id'] as String?;
+      if (id != null) {
+        await _dailyLogEntriesBox.delete(_scopedKey(_scope(), id));
+      }
+    }
+    _notifyDataChanged();
+  }
 
   static Iterable<dynamic> _scopedKeys(Box<Map> box, String scope) {
     return box.keys.where((k) => _isScopedKey(k, scope));
@@ -191,7 +569,8 @@ class HiveService {
     return _scopedValues(_entriesBox, _scope());
   }
 
-  static Future<void> writeTrackerEntry(String id, Map<String, dynamic> data) async {
+  static Future<void> writeTrackerEntry(
+      String id, Map<String, dynamic> data) async {
     await _entriesBox.put(_scopedKey(_scope(), id), data);
     _notifyDataChanged();
   }
@@ -218,8 +597,10 @@ class HiveService {
     }
   }
 
-  static List<Map<String, dynamic>> readCategoryEntries() => readTrackerEntries();
-  static Future<void> writeCategoryEntry(String id, Map<String, dynamic> data) =>
+  static List<Map<String, dynamic>> readCategoryEntries() =>
+      readTrackerEntries();
+  static Future<void> writeCategoryEntry(
+          String id, Map<String, dynamic> data) =>
       writeTrackerEntry(id, data);
   static Future<void> deleteCategoryEntry(String id) => deleteTrackerEntry(id);
   static Future<void> deleteEntriesByCategoryId(String categoryId) =>
@@ -231,8 +612,8 @@ class HiveService {
   }) async {
     final scope = _scope();
     final keysToDelete = <dynamic>[];
-    final entryDateMs =
-        DateTime(entryDate.year, entryDate.month, entryDate.day).millisecondsSinceEpoch;
+    final entryDateMs = DateTime(entryDate.year, entryDate.month, entryDate.day)
+        .millisecondsSinceEpoch;
     for (final key in _scopedKeys(_entriesBox, scope)) {
       final raw = _entriesBox.get(key);
       if (raw is Map &&
@@ -253,7 +634,8 @@ class HiveService {
     return _scopedValues(_plansBox, _scope());
   }
 
-  static Future<void> writeTrackerPlan(String id, Map<String, dynamic> data) async {
+  static Future<void> writeTrackerPlan(
+      String id, Map<String, dynamic> data) async {
     await _plansBox.put(_scopedKey(_scope(), id), data);
     _notifyDataChanged();
   }
@@ -332,6 +714,112 @@ class HiveService {
     return out;
   }
 
+  static List<({String storageKey, Map<String, dynamic> value})>
+      readTrackerRecords() {
+    final scope = _scope();
+    final out = <({String storageKey, Map<String, dynamic> value})>[];
+    for (final key in _scopedKeys(_categoriesBox, scope)) {
+      final raw = _categoriesBox.get(key);
+      if (raw is Map) {
+        out.add((
+          storageKey: key.toString(),
+          value: Map<String, dynamic>.from(raw)
+        ));
+      }
+    }
+    return out;
+  }
+
+  static List<({String storageKey, Map<String, dynamic> value})>
+      readEntryRecords() {
+    final scope = _scope();
+    final out = <({String storageKey, Map<String, dynamic> value})>[];
+    for (final key in _scopedKeys(_entriesBox, scope)) {
+      final raw = _entriesBox.get(key);
+      if (raw is Map) {
+        out.add((
+          storageKey: key.toString(),
+          value: Map<String, dynamic>.from(raw)
+        ));
+      }
+    }
+    return out;
+  }
+
+  static List<({String storageKey, Map<String, dynamic> value})>
+      readPlanRecords() {
+    final scope = _scope();
+    final out = <({String storageKey, Map<String, dynamic> value})>[];
+    for (final key in _scopedKeys(_plansBox, scope)) {
+      final raw = _plansBox.get(key);
+      if (raw is Map) {
+        out.add((
+          storageKey: key.toString(),
+          value: Map<String, dynamic>.from(raw)
+        ));
+      }
+    }
+    return out;
+  }
+
+  static List<({String storageKey, String dateKey, Map<String, dynamic> value})>
+      readDailyNoteRecords() {
+    final scope = _scope();
+    final out =
+        <({String storageKey, String dateKey, Map<String, dynamic> value})>[];
+    for (final key in _scopedKeys(_dailyNotesBox, scope)) {
+      final raw = _dailyNotesBox.get(key);
+      if (raw is Map) {
+        final keyStr = key.toString();
+        final dateKey =
+            keyStr.contains('::') ? keyStr.split('::').last : keyStr;
+        out.add((
+          storageKey: keyStr,
+          dateKey: dateKey,
+          value: Map<String, dynamic>.from(raw),
+        ));
+      }
+    }
+    return out;
+  }
+
+  static Future<void> deleteTrackerByStorageKey(String key) async {
+    await _categoriesBox.delete(key);
+    _notifyDataChanged();
+  }
+
+  static Future<void> deleteEntryByStorageKey(String key) async {
+    await _entriesBox.delete(key);
+    _notifyDataChanged();
+  }
+
+  static Future<void> deletePlanByStorageKey(String key) async {
+    await _plansBox.delete(key);
+    _notifyDataChanged();
+  }
+
+  static Future<void> deleteNoteByStorageKey(String key) async {
+    await _dailyNotesBox.delete(key);
+    _notifyDataChanged();
+  }
+
+  // ── Lifestyle Activities ───────────────────────────────────────────
+
+  static List<Map<String, dynamic>> readLifestyleActivities() {
+    return _scopedValues(_lifestyleBox, _scope());
+  }
+
+  static Future<void> writeLifestyleActivity(
+      String id, Map<String, dynamic> data) async {
+    await _lifestyleBox.put(_scopedKey(_scope(), id), data);
+    _notifyDataChanged();
+  }
+
+  static Future<void> deleteLifestyleActivity(String id) async {
+    await _lifestyleBox.delete(_scopedKey(_scope(), id));
+    _notifyDataChanged();
+  }
+
   static Future<String> getOrCreateDeviceId() async {
     return DeviceIdService.getOrCreateDeviceId();
   }
@@ -353,9 +841,96 @@ class HiveService {
     });
   }
 
+  /// Generic Hive box read method.
+  /// Reads a value from the main 'lifeos' box by key.
+  static dynamic readBox(String key) {
+    if (!_initialized) return null;
+    try {
+      final box = Hive.box('lifeos');
+      return box.get(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Generic Hive box write method.
+  /// Writes a value to the main 'lifeos' box by key.
+  static Future<void> writeBox(String key, dynamic data) async {
+    if (!_initialized) return;
+    try {
+      final box = Hive.box('lifeos');
+      await box.put(key, data);
+      _notifyDataChanged();
+    } catch (_) {}
+  }
+
   static Map<String, dynamic>? readAppMeta() {
+    if (!_initialized) return null;
     final value = _metaBox.get('meta');
     return value == null ? null : Map<String, dynamic>.from(value);
+  }
+
+  static bool readReduceMotion() {
+    final meta = readAppMeta();
+    return meta?['reduceMotion'] == true;
+  }
+
+  static Future<void> writeReduceMotion(bool value) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({
+      ...meta,
+      'reduceMotion': value,
+    });
+  }
+
+  static bool readOnboardingCompleted() {
+    final meta = readAppMeta();
+    return meta?['onboardingCompleted'] == true;
+  }
+
+  static Future<void> writeOnboardingCompleted(bool value) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({
+      ...meta,
+      'onboardingCompleted': value,
+    });
+  }
+
+  /// Read the onboarding exit mode from the fast Hive cache.
+  /// Returns 'none', 'completed', or 'finish_later'.
+  static String readOnboardingExitMode() {
+    final meta = readAppMeta();
+    return (meta?['onboardingExitMode'] as String?) ?? 'none';
+  }
+
+  /// Write the onboarding exit mode to the Hive cache.
+  static Future<void> writeOnboardingExitMode(String mode) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({
+      ...meta,
+      'onboardingExitMode': mode,
+    });
+  }
+
+  static LogVerbosity readDiagnosticsVerbosity() {
+    final meta = readAppMeta();
+    final raw = meta?['diagnosticsVerbosity']?.toString();
+    if (raw != null && raw.isNotEmpty) {
+      return LoggingPolicy.fromString(raw);
+    }
+    final legacyEnabled = meta?['diagnosticsEnabled'];
+    if (legacyEnabled is bool) {
+      return legacyEnabled ? LogVerbosity.verbose : LogVerbosity.quiet;
+    }
+    return LoggingPolicy.defaultVerbosity();
+  }
+
+  static Future<void> writeDiagnosticsVerbosity(LogVerbosity value) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({
+      ...meta,
+      'diagnosticsVerbosity': value.name,
+    });
   }
 
   static Future<void> writeAppMeta(Map<String, dynamic> data) async {
@@ -376,6 +951,43 @@ class HiveService {
       ...meta,
       'schemaVersion': v,
     });
+  }
+
+  static bool readDebugPremiumOverride() {
+    final meta = readAppMeta();
+    return meta?['debugPremiumOverride'] == true;
+  }
+
+  static Future<void> writeDebugPremiumOverride(bool value) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({
+      ...meta,
+      'debugPremiumOverride': value,
+    });
+  }
+
+  // ── AI Context (Smart Memory) ─────────────────────────────────────
+
+  static List<Map<String, dynamic>> readAiContextSummaries() {
+    return _scopedValues(_aiContextBox, _scope());
+  }
+
+  static Future<void> writeAiContextSummary(
+      String id, Map<String, dynamic> data) async {
+    await _aiContextBox.put(_scopedKey(_scope(), id), data);
+    _notifyDataChanged();
+  }
+
+  static List<Map<String, dynamic>> readWeeklyInsights() {
+    return _scopedValues(_weeklyInsightsBox, _scope());
+  }
+
+  static Future<void> writeWeeklyInsight(Map<String, dynamic> data) async {
+    // storage key can be the 'week_start_date' or just auto-increment logic.
+    // For now, let's use the startDate present in data as key, or a timestamp.
+    final key = data['startDate'] ?? DateTime.now().toIso8601String();
+    await _weeklyInsightsBox.put(_scopedKey(_scope(), key), data);
+    _notifyDataChanged();
   }
 
   static Map<String, dynamic> readScopedMeta() {
@@ -403,6 +1015,9 @@ class HiveService {
   static Future<void> appendLog(Map<String, dynamic> entry) async {
     final box = _appHealthLogsBox;
     if (box == null) return;
+    final level = entry['level']?.toString() ?? '';
+    final verbosity = readDiagnosticsVerbosity();
+    if (!LoggingPolicy.shouldLog(level, verbosity)) return;
     try {
       final logs = _readAppHealthLogs(box);
       logs.insert(0, Map<String, dynamic>.from(entry));
@@ -431,7 +1046,7 @@ class HiveService {
     }
   }
 
-  static List<String> getRecentHealthLogJson({int limit = 50}) {
+  static Future<List<String>> getRecentHealthLogJson({int limit = 300}) async {
     if (limit <= 0) return const [];
     final box = _appHealthLogsBox;
     if (box == null) return const [];
@@ -444,6 +1059,393 @@ class HiveService {
       debugPrint(stackTrace.toString());
       return const [];
     }
+  }
+
+  static Future<void> clearHealthLogs() async {
+    await clearLogs();
+  }
+
+  static Future<void> appendConflictAudit(Map<String, dynamic> audit) async {
+    final box = _conflictAuditsBox;
+    if (box == null) return;
+    try {
+      final existing = box.get(_conflictAuditsKey);
+      final logs = <Map<String, dynamic>>[];
+      if (existing is List) {
+        for (final item in existing) {
+          if (item is Map) logs.add(Map<String, dynamic>.from(item));
+        }
+      }
+      logs.insert(0, Map<String, dynamic>.from(audit));
+      if (logs.length > _conflictAuditsMax) {
+        logs.removeRange(_conflictAuditsMax, logs.length);
+      }
+      await box.put(_conflictAuditsKey, logs);
+    } catch (error, stackTrace) {
+      debugPrint('Failed to append conflict audit: $error');
+      debugPrint(stackTrace.toString());
+    }
+  }
+
+  static List<Map<String, dynamic>> readConflictAudits({int limit = 200}) {
+    if (limit <= 0) return const [];
+    final box = _conflictAuditsBox;
+    if (box == null) return const [];
+    try {
+      final existing = box.get(_conflictAuditsKey);
+      if (existing is! List) return const [];
+      final out = <Map<String, dynamic>>[];
+      for (final item in existing) {
+        if (item is Map) out.add(Map<String, dynamic>.from(item));
+      }
+      if (out.length <= limit) return out;
+      return out.take(limit).toList();
+    } catch (error, stackTrace) {
+      debugPrint('Failed to read conflict audits: $error');
+      debugPrint(stackTrace.toString());
+      return const [];
+    }
+  }
+
+  static Future<String> exportHealthLogsAsJson({int limit = 2000}) async {
+    final logs = getRecentLogs(limit);
+    return jsonEncode(logs);
+  }
+
+  static Future<Map<String, dynamic>> exportBackupMap() async {
+    final deviceId = await getOrCreateDeviceId();
+    final schemaVersion = readSchemaVersion();
+    final exportedAt = DateTime.now().toIso8601String();
+    final categories = readTrackers();
+    final entries = readTrackerEntries();
+    final plans = readTrackerPlans();
+    final notes = readDailyNotes();
+    final meta = <String, dynamic>{
+      'schemaVersion': schemaVersion,
+      'exportedAt': exportedAt,
+      'platform': Platform.operatingSystem,
+      'deviceId': deviceId,
+      'counts': {
+        'categories': categories.length,
+        'entries': entries.length,
+        'plans': plans.length,
+        'notes': notes.length,
+      },
+    };
+    return {
+      'meta': meta,
+      'data': {
+        'categories': categories,
+        'entries': entries,
+        'plans': plans,
+        'notes': notes,
+      },
+    };
+  }
+
+  static Future<String> exportBackupJson() async {
+    final map = await exportBackupMap();
+    return jsonEncode(map);
+  }
+
+  static Future<String> exportBackupToFile() async {
+    final json = await exportBackupJson();
+    final path = _backupExportPath();
+    if (path == null) {
+      await _logHealth('error', 'backup_export_failed', data: {
+        'reason': 'no_export_path',
+      });
+      throw StateError('Export not supported');
+    }
+    final file = File(path);
+    await file.writeAsString(json);
+    await _logHealth('info', 'backup_exported', data: {
+      'path': path,
+    });
+    return path;
+  }
+
+  static Future<BackupPreview> previewBackupFromJson(String json) async {
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is! Map) {
+        throw const FormatException('Backup is not a JSON object');
+      }
+      final map = Map<String, dynamic>.from(decoded);
+      final meta =
+          map['meta'] is Map ? Map<String, dynamic>.from(map['meta']) : {};
+      final data =
+          map['data'] is Map ? Map<String, dynamic>.from(map['data']) : {};
+      final schemaVersion = _parseInt(meta['schemaVersion']) ?? 0;
+      final exportedAt = meta['exportedAt']?.toString() ?? '-';
+      final categories = _readList(data['categories']);
+      final entries = _readList(data['entries']);
+      final plans = _readList(data['plans']);
+      final notes = _readList(data['notes']);
+      final invalidCount =
+          _countInvalidRecords(categories, entries, plans, notes);
+      return BackupPreview(
+        schemaVersion: schemaVersion,
+        exportedAt: exportedAt,
+        appVersion: meta['appVersion']?.toString(),
+        platform: meta['platform']?.toString(),
+        deviceId: meta['deviceId']?.toString(),
+        categoriesCount: categories.length,
+        entriesCount: entries.length,
+        plansCount: plans.length,
+        notesCount: notes.length,
+        invalidCount: invalidCount,
+      );
+    } catch (error) {
+      await _logHealth('error', 'backup_preview_failed', data: {
+        'error': error.toString(),
+      });
+      rethrow;
+    }
+  }
+
+  static Future<void> restoreBackupFromJson(
+    String json, {
+    required RestoreMode mode,
+  }) async {
+    final decoded = jsonDecode(json);
+    if (decoded is! Map) {
+      await _logHealth('error', 'backup_restore_failed', data: {
+        'reason': 'invalid_json',
+      });
+      throw const FormatException('Invalid backup JSON');
+    }
+    if (mode == RestoreMode.merge) {
+      await _logHealth('warn', 'backup_restore_merge_not_supported');
+      throw UnsupportedError('Merge restore not supported');
+    }
+    final map = Map<String, dynamic>.from(decoded);
+    final meta =
+        map['meta'] is Map ? Map<String, dynamic>.from(map['meta']) : {};
+    final data =
+        map['data'] is Map ? Map<String, dynamic>.from(map['data']) : {};
+    final categories = _readList(data['categories']);
+    final entries = _readList(data['entries']);
+    final plans = _readList(data['plans']);
+    final notes = _readList(data['notes']);
+
+    try {
+      await exportBackupToFile();
+    } catch (_) {
+      await _logHealth('warn', 'backup_restore_safety_export_failed');
+    }
+
+    await clearAllUserData();
+
+    int skipped = 0;
+    int restoredCategories = 0;
+    int restoredEntries = 0;
+    int restoredPlans = 0;
+    int restoredNotes = 0;
+
+    for (final item in categories) {
+      if (item is Map && item['id'] is String) {
+        await writeTracker(
+            item['id'] as String, Map<String, dynamic>.from(item));
+        restoredCategories++;
+      } else {
+        skipped++;
+      }
+    }
+
+    for (final item in entries) {
+      if (item is Map && item['id'] is String) {
+        final trackerId = item['trackerId'] ?? item['categoryId'];
+        if (trackerId is String) {
+          await writeTrackerEntry(
+              item['id'] as String, Map<String, dynamic>.from(item));
+          restoredEntries++;
+        } else {
+          skipped++;
+        }
+      } else {
+        skipped++;
+      }
+    }
+
+    for (final item in plans) {
+      if (item is Map && item['id'] is String) {
+        final trackerId = item['trackerId'] ?? item['categoryId'];
+        if (trackerId is String) {
+          await writeTrackerPlan(
+              item['id'] as String, Map<String, dynamic>.from(item));
+          restoredPlans++;
+        } else {
+          skipped++;
+        }
+      } else {
+        skipped++;
+      }
+    }
+
+    for (final item in notes) {
+      if (item is Map) {
+        final mapItem = Map<String, dynamic>.from(item);
+        final dateKey = mapItem['dateKey']?.toString();
+        final note = mapItem['note']?.toString();
+        if (dateKey != null && note != null) {
+          final updatedAt = _parseInt(mapItem['updatedAtEpochMs']) ??
+              DateTime.now().millisecondsSinceEpoch;
+          await writeDailyNoteRaw(
+            dateKey: dateKey,
+            note: note,
+            updatedAtEpochMs: updatedAt,
+            deviceId: mapItem['deviceId']?.toString(),
+          );
+          restoredNotes++;
+        } else {
+          skipped++;
+        }
+      } else {
+        skipped++;
+      }
+    }
+
+    final schemaVersion = _parseInt(meta['schemaVersion']);
+    if (schemaVersion != null) {
+      await writeSchemaVersion(schemaVersion);
+    }
+
+    await selfCheckAndLog();
+    await _logHealth('info', 'backup_restore_success', data: {
+      'categories': restoredCategories,
+      'entries': restoredEntries,
+      'plans': restoredPlans,
+      'notes': restoredNotes,
+      'skipped': skipped,
+    });
+  }
+
+  static Future<void> clearAllUserData() async {
+    final scope = _scope();
+    for (final key in _scopedKeys(_categoriesBox, scope)) {
+      await _categoriesBox.delete(key);
+    }
+    for (final key in _scopedKeys(_entriesBox, scope)) {
+      await _entriesBox.delete(key);
+    }
+    for (final key in _scopedKeys(_plansBox, scope)) {
+      await _plansBox.delete(key);
+    }
+    for (final key in _scopedKeys(_dailyNotesBox, scope)) {
+      await _dailyNotesBox.delete(key);
+    }
+    for (final key in _scopedKeys(_tombstonesBox, scope)) {
+      await _tombstonesBox.delete(key);
+    }
+    for (final key in _scopedKeys(_lifestyleBox, scope)) {
+      await _lifestyleBox.delete(key);
+    }
+    await writeScopedMeta({});
+    _notifyDataChanged();
+  }
+
+  static Future<void> selfCheckAndLog() async {
+    final trackerCount = readTrackers().length;
+    final entryCount = readTrackerEntries().length;
+    final planCount = readTrackerPlans().length;
+    final noteCount = readDailyNotes().length;
+    final trackerIds =
+        readTrackers().map((e) => e['id']).whereType<String>().toSet();
+    final entries = readTrackerEntries();
+    int missingTracker = 0;
+    for (final entry in entries) {
+      final trackerId = entry['trackerId'] ?? entry['categoryId'];
+      if (trackerId is String && !trackerIds.contains(trackerId)) {
+        missingTracker++;
+      }
+    }
+    await _logHealth('info', 'backup_self_check', data: {
+      'categories': trackerCount,
+      'entries': entryCount,
+      'plans': planCount,
+      'notes': noteCount,
+      'missingTrackerRefs': missingTracker,
+    });
+  }
+
+  static List<dynamic> _readList(Object? value) {
+    return value is List ? value : const [];
+  }
+
+  static int? _parseInt(Object? value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+
+  static int _countInvalidRecords(
+    List<dynamic> categories,
+    List<dynamic> entries,
+    List<dynamic> plans,
+    List<dynamic> notes,
+  ) {
+    int invalid = 0;
+    for (final item in categories) {
+      if (item is! Map || item['id'] is! String) invalid++;
+    }
+    for (final item in entries) {
+      if (item is! Map || item['id'] is! String) {
+        invalid++;
+        continue;
+      }
+      final trackerId = item['trackerId'] ?? item['categoryId'];
+      if (trackerId is! String) invalid++;
+    }
+    for (final item in plans) {
+      if (item is! Map || item['id'] is! String) {
+        invalid++;
+        continue;
+      }
+      final trackerId = item['trackerId'] ?? item['categoryId'];
+      if (trackerId is! String) invalid++;
+    }
+    for (final item in notes) {
+      if (item is! Map || item['note'] == null) invalid++;
+    }
+    return invalid;
+  }
+
+  static String? _backupExportPath() {
+    if (!Platform.isMacOS) return null;
+    final home = Platform.environment['HOME'];
+    if (home == null || home.isEmpty) return null;
+    final docs = Directory('$home/Documents');
+    final downloads = Directory('$home/Downloads');
+    Directory target;
+    if (docs.existsSync()) {
+      target = docs;
+    } else if (downloads.existsSync()) {
+      target = downloads;
+    } else {
+      target = Directory(home);
+    }
+    final ts = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    final name = 'lifeos_backup_'
+        '${ts.year}${two(ts.month)}${two(ts.day)}_'
+        '${two(ts.hour)}${two(ts.minute)}${two(ts.second)}.json';
+    return '${target.path}/$name';
+  }
+
+  static Future<void> _logHealth(
+    String level,
+    String message, {
+    Map<String, dynamic>? data,
+  }) async {
+    await appendLog({
+      'level': level,
+      'tag': 'backup',
+      'message': message,
+      'timestamp': DateTime.now().toIso8601String(),
+      if (data != null) 'data': data,
+    });
   }
 
   static Future<void> clearLogs() async {
@@ -468,7 +1470,7 @@ class HiveService {
       }
       return out;
     }
-    return const [];
+    return [];
   }
 
   static List<Map<String, dynamic>> readSyncLogs() {
@@ -515,6 +1517,134 @@ class HiveService {
       ...meta,
       'syncLogs': logs,
     });
+  }
+
+  // ── Module-specific entry accessors (for cross-domain analytics) ──
+
+  static List<Map<String, dynamic>> readRecentHealthEntries(int days) {
+    try {
+      final box = Hive.box<Map>(_healthDailyEntriesBoxName);
+      final cutoff = DateTime.now().subtract(Duration(days: days));
+      final cutoffStr = cutoff.toIso8601String().split('T')[0];
+      return box.values
+          .map((v) => Map<String, dynamic>.from(v))
+          .where((e) =>
+              (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static List<Map<String, dynamic>> readRecentFinanceEntries(int days) {
+    try {
+      final box = Hive.box<Map>(_financeDailyEntriesBoxName);
+      final cutoff = DateTime.now().subtract(Duration(days: days));
+      final cutoffStr = cutoff.toIso8601String().split('T')[0];
+      return box.values
+          .map((v) => Map<String, dynamic>.from(v))
+          .where((e) =>
+              (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static List<Map<String, dynamic>> readRecentEducationEntries(int days) {
+    try {
+      final box = Hive.box<Map>(_educationDailyProgressBoxName);
+      final cutoff = DateTime.now().subtract(Duration(days: days));
+      final cutoffStr = cutoff.toIso8601String().split('T')[0];
+      return box.values
+          .map((v) => Map<String, dynamic>.from(v))
+          .where((e) =>
+              (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static Map<String, dynamic>? readHealthEntry(String dateKey) {
+    try {
+      final box = Hive.box<Map>(_healthDailyEntriesBoxName);
+      final value = box.get(dateKey);
+      return value == null ? null : Map<String, dynamic>.from(value);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> writeHealthEntry(
+      String dateKey, Map<String, dynamic> data) async {
+    try {
+      final box = Hive.box<Map>(_healthDailyEntriesBoxName);
+      await box.put(dateKey, data);
+      _notifyDataChanged();
+    } catch (_) {}
+  }
+
+  // ── Recovery-Aware Streak Status ──
+
+  /// Read all day statuses (dateKey -> status string).
+  /// Returns a map of dateKey -> UserStatus for days with declared statuses.
+  static Map<String, dynamic> readStreakDayStatuses() {
+    try {
+      final box = Hive.box<Map>(_streakDayStatusesBoxName);
+      final result = <String, dynamic>{};
+      for (final key in box.keys) {
+        final value = box.get(key);
+        if (value != null) {
+          result[key.toString()] = value['status'] as String? ?? 'active';
+        }
+      }
+      return result;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Write a streak day status for a specific date.
+  static Future<void> writeStreakDayStatus(
+      String dateKey, dynamic status) async {
+    try {
+      final box = Hive.box<Map>(_streakDayStatusesBoxName);
+      await box.put(dateKey, {'status': status.toString().split('.').last});
+      _notifyDataChanged();
+    } catch (_) {}
+  }
+
+  /// Remove a streak day status for a specific date.
+  static Future<void> removeStreakDayStatus(String dateKey) async {
+    try {
+      final box = Hive.box<Map>(_streakDayStatusesBoxName);
+      await box.delete(dateKey);
+      _notifyDataChanged();
+    } catch (_) {}
+  }
+
+  /// Read the current user status (active, resting, sick, injured).
+  static dynamic readCurrentUserStatus() {
+    try {
+      final box = Hive.box<Map>(_streakUserStatusBoxName);
+      final value = box.get('current');
+      if (value == null) return null;
+      final statusStr = value['status'] as String? ?? 'active';
+      return statusStr;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Write the current user status.
+  static Future<void> writeCurrentUserStatus(dynamic status) async {
+    try {
+      final box = Hive.box<Map>(_streakUserStatusBoxName);
+      await box.put(
+          'current', {'status': status.toString().split('.').last});
+      _notifyDataChanged();
+    } catch (_) {}
   }
 
   static Map<String, Map<String, dynamic>> exportAll() {

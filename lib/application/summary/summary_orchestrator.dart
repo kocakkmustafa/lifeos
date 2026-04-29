@@ -1,0 +1,102 @@
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
+
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/summary_repository.dart';
+import 'package:lifeos/domain/summary/summary_recompute_runner.dart';
+import 'package:lifeos/domain/summary/services/monthly_summary_calculator.dart';
+import 'package:lifeos/domain/summary/services/weekly_summary_calculator.dart';
+import 'package:lifeos/domain/core/clock.dart';
+
+/// Orchestrates RAW -> WEEK -> MONTH summary recompute. Lives in application
+/// so it can use DB and SummaryRepository; domain depends only on
+/// SummaryRecomputeRunner.
+class SummaryOrchestrator implements SummaryRecomputeRunner {
+  final AppDatabase _db;
+  final SummaryRepository _summaryRepo;
+  final Clock _clock;
+  final Set<String> _processingWeeks = {};
+
+  SummaryOrchestrator(this._db, this._summaryRepo, this._clock);
+
+  @override
+  Future<void> recomputeForDates(Set<DateTime> dates) async {
+    if (dates.isEmpty) return;
+
+    final targetWeeks = <String>{};
+    for (final date in dates) {
+      targetWeeks.add(WeeklySummaryCalculator.getWeekStartDate(date));
+    }
+    targetWeeks.removeWhere((w) => _processingWeeks.contains(w));
+    if (targetWeeks.isEmpty) return;
+
+    _processingWeeks.addAll(targetWeeks);
+
+    try {
+      final affectedMonths = <String>{};
+
+      for (final weekStart in targetWeeks) {
+        final weekStartDt = DateTime.parse(weekStart);
+        final weekEndDt = weekStartDt.add(const Duration(days: 6));
+        final logsQueryStart = weekStart;
+        final logsQueryEnd =
+            '${weekEndDt.year}-${weekEndDt.month.toString().padLeft(2, '0')}-${weekEndDt.day.toString().padLeft(2, '0')}';
+
+        final healthLogs = await (_db.select(_db.healthDailyLogs)
+              ..where(
+                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+            .get();
+        final studyLogs = await (_db.select(_db.studyDailyLogs)
+              ..where(
+                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+            .get();
+        final routineLogs = await (_db.select(_db.routineLogs)
+              ..where(
+                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+            .get();
+        final dailyEntries = await (_db.select(_db.dailyEntries)
+              ..where(
+                  (t) => t.date.isBetweenValues(logsQueryStart, logsQueryEnd)))
+            .get();
+
+        final newWeek = WeeklySummaryCalculator.compute(
+          weekStartDate: weekStart,
+          healthLogs: healthLogs,
+          studyLogs: studyLogs,
+          routineLogs: routineLogs,
+          dailyEntries: dailyEntries,
+          clock: _clock,
+        );
+
+        final existingWeek = await _summaryRepo.getWeeklySummary(weekStart);
+        if (existingWeek?.sourceVersionHash != newWeek.sourceVersionHash) {
+          await _summaryRepo.upsertWeeklySummary(newWeek);
+          affectedMonths
+              .add(WeeklySummaryCalculator.getMonthString(weekStartDt));
+        } else if (kDebugMode) {
+          print(
+              '[SummaryOrchestrator] Week $weekStart hash match. Skipping DB write.');
+        }
+      }
+
+      for (final monthStr in affectedMonths) {
+        final weeksInMonth =
+            await _summaryRepo.getWeeklySummariesForMonth(monthStr);
+        final newMonth = MonthlySummaryCalculator.compute(
+          month: monthStr,
+          weeks: weeksInMonth,
+          clock: _clock,
+        );
+        final existingMonth = await _summaryRepo.getMonthlySummary(monthStr);
+        if (existingMonth?.sourceWeekHash != newMonth.sourceWeekHash) {
+          await _summaryRepo.upsertMonthlySummary(newMonth);
+        } else if (kDebugMode) {
+          print(
+              '[SummaryOrchestrator] Month $monthStr hash match. Skipping DB write.');
+        }
+      }
+    } finally {
+      _processingWeeks.removeAll(targetWeeks);
+    }
+  }
+}

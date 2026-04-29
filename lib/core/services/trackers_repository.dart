@@ -1,8 +1,19 @@
+// ignore_for_file: unreachable_switch_default
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
-import '../domain/category_models.dart';
-import 'supabase_dtos.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/supabase_dtos.dart';
+
+/// Exception thrown when attempting to create a tracker with a duplicate title
+class DuplicateTrackerException implements Exception {
+  final String title;
+
+  DuplicateTrackerException(this.title);
+
+  @override
+  String toString() => 'A tracker with the title "$title" already exists';
+}
 
 class TrackersRepository {
   TrackersRepository({SupabaseClient? client})
@@ -15,8 +26,11 @@ class TrackersRepository {
   Future<List<Tracker>> listTrackers() async {
     final userId = _userId;
     if (userId == null) return [];
-    final rows =
-        await _client.from('trackers').select().eq('user_id', userId).order('sort_order');
+    final rows = await _client
+        .from('trackers')
+        .select()
+        .eq('user_id', userId)
+        .order('sort_order');
     return rows.map<Tracker>((r) => TrackerDto.fromRow(r).toLocal()).toList();
   }
 
@@ -36,6 +50,17 @@ class TrackersRepository {
     if (userId == null) {
       throw StateError('No authenticated user');
     }
+
+    // Check for duplicate title (case-insensitive, trimmed)
+    final existing = await listTrackers();
+    final normalizedTitle = title.trim().toLowerCase();
+    final duplicate = existing.any(
+      (t) => t.title.trim().toLowerCase() == normalizedTitle && !t.isArchived,
+    );
+    if (duplicate) {
+      throw DuplicateTrackerException(title);
+    }
+
     final now = DateTime.now().millisecondsSinceEpoch;
     final local = Tracker(
       id: const Uuid().v4(),
@@ -44,6 +69,7 @@ class TrackersRepository {
       colorHex: colorHex,
       sortOrder: sortOrder,
       isArchived: false,
+      pinnedRank: null,
       valueType: valueType,
       unit: unit,
       scaleMin: scaleMin,
@@ -53,7 +79,8 @@ class TrackersRepository {
       updatedAtEpochMs: now,
     );
     final row = TrackerDto.toRow(userId: userId, deviceId: '', local: local);
-    final inserted = await _client.from('trackers').insert(row).select().single();
+    final inserted =
+        await _client.from('trackers').insert(row).select().single();
     return TrackerDto.fromRow(inserted).toLocal();
   }
 
@@ -106,11 +133,15 @@ class TrackersRepository {
   }
 
   Future<void> updateSortOrder(String id, int sortOrder) async {
-    await _client.from('trackers').update({'sort_order': sortOrder}).eq('id', id);
+    await _client
+        .from('trackers')
+        .update({'sort_order': sortOrder}).eq('id', id);
   }
 
   Future<void> setArchived(String id, bool archived) async {
-    await _client.from('trackers').update({'is_archived': archived}).eq('id', id);
+    await _client
+        .from('trackers')
+        .update({'is_archived': archived}).eq('id', id);
   }
 }
 

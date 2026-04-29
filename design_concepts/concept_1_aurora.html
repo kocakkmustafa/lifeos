@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurora - LifeOS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0D1117;
+            --primary: #00D1B2;
+            --secondary: #FF6B6B;
+            --education: #4DABF7;
+            --life: #DA77F2;
+            --health: #FF6B6B;
+            --finance: #00D1B2;
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+
+        /* Aurora Background Animation */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                135deg,
+                #0D1117 0%,
+                #1a2940 25%,
+                #0D1117 50%,
+                #2d1b4e 75%,
+                #0D1117 100%
+            );
+            animation: aurora 15s ease-in-out infinite;
+            z-index: -2;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 30%, rgba(0, 209, 178, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 40%, rgba(90, 100, 230, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 60%, rgba(218, 119, 242, 0.1) 0%, transparent 50%);
+            animation: auroraGlow 20s ease-in-out infinite;
+            z-index: -1;
+            mix-blend-mode: screen;
+        }
+
+        @keyframes aurora {
+            0%, 100% {
+                background: linear-gradient(
+                    135deg,
+                    #0D1117 0%,
+                    #1a2940 25%,
+                    #0D1117 50%,
+                    #2d1b4e 75%,
+                    #0D1117 100%
+                );
+            }
+            50% {
+                background: linear-gradient(
+                    135deg,
+                    #0D1117 0%,
+                    #0f3f3f 25%,
+                    #1a1a2e 50%,
+                    #3d2a5f 75%,
+                    #0D1117 100%
+                );
+            }
+        }
+
+        @keyframes auroraGlow {
+            0%, 100% {
+                background:
+                    radial-gradient(ellipse at 20% 30%, rgba(0, 209, 178, 0.15) 0%, transparent 50%),
+                    radial-gradient(ellipse at 80% 40%, rgba(90, 100, 230, 0.1) 0%, transparent 50%),
+                    radial-gradient(ellipse at 50% 60%, rgba(218, 119, 242, 0.1) 0%, transparent 50%);
+            }
+            50% {
+                background:
+                    radial-gradient(ellipse at 30% 40%, rgba(0, 209, 178, 0.2) 0%, transparent 50%),
+                    radial-gradient(ellipse at 70% 50%, rgba(90, 100, 230, 0.15) 0%, transparent 50%),
+                    radial-gradient(ellipse at 60% 70%, rgba(218, 119, 242, 0.15) 0%, transparent 50%);
+            }
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            max-width: 430px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        /* Tab Content Management */
+        .tab-content {
+            display: none;
+            animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Glass Effect Cards */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Typography */
+        .greeting {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .date-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .card-subtext {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Metric Cards Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--metric-color, var(--primary));
+        }
+
+        .metric-card.health {
+            --metric-color: var(--health);
+        }
+
+        .metric-card.sleep {
+            --metric-color: var(--primary);
+        }
+
+        .metric-card.finance {
+            --metric-color: var(--finance);
+        }
+
+        .metric-card.goals {
+            --metric-color: var(--life);
+        }
+
+        /* AI Insight Card */
+        .insight-card {
+            background: linear-gradient(135deg, rgba(0, 209, 178, 0.1) 0%, rgba(218, 119, 242, 0.1) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .insight-icon {
+            font-size: 20px;
+            margin-top: 2px;
+        }
+
+        .insight-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        /* Circle Progress */
+        .circle-progress {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 16px;
+            position: relative;
+        }
+
+        .circle-progress svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .circle-progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .circle-progress-value {
+            font-size: 32px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .circle-progress-unit {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Bar Chart */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 120px;
+            gap: 8px;
+            padding: 16px 0;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, var(--primary), rgba(0, 209, 178, 0.3));
+            border-radius: 6px 6px 0 0;
+            min-height: 20px;
+            position: relative;
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        /* Progress Ring */
+        .progress-ring-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .progress-ring {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 12px;
+        }
+
+        .progress-ring-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Transaction List */
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .transaction-item {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .transaction-icon {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .transaction-details h4 {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .transaction-details p {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .transaction-amount {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .transaction-amount.income {
+            color: var(--primary);
+        }
+
+        .transaction-amount.expense {
+            color: var(--secondary);
+        }
+
+        /* Donut Chart */
+        .donut-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            padding: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .donut-svg {
+            width: 120px;
+            height: 120px;
+        }
+
+        .chart-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .legend-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+        }
+
+        /* Profile Section */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--life));
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--card-border);
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .profile-status {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Settings List */
+        .settings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .settings-item {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .settings-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .settings-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .settings-icon {
+            font-size: 20px;
+        }
+
+        .settings-label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .toggle-switch {
+            width: 44px;
+            height: 28px;
+            background: rgba(0, 209, 178, 0.3);
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary);
+        }
+
+        .toggle-slider {
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            left: 18px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 430px;
+            margin: 0 auto;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--card-border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 80px;
+            padding-bottom: env(safe-area-inset-bottom);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            flex: 1;
+            height: 100%;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+            min-height: 48px;
+            position: relative;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* Utility */
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-16 {
+            margin-top: 16px;
+        }
+
+        /* Media Queries for Desktop Preview */
+        @media (min-width: 430px) {
+            body {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 20px;
+            }
+
+            .container {
+                max-width: 430px;
+                border-radius: 40px;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+                overflow: hidden;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="content" id="content">
+            <!-- Ana Sayfa (Dashboard) -->
+            <div class="tab-content active" id="tab-dashboard">
+                <div class="greeting">Günaydın, Mustafa</div>
+                <div class="date-text" id="current-date"></div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card health">
+                        <div class="card-label">Adımlar</div>
+                        <div class="card-value">8,247</div>
+                        <div class="card-subtext">Günlük hedef: 10,000</div>
+                    </div>
+                    <div class="metric-card sleep">
+                        <div class="card-label">Uyku</div>
+                        <div class="card-value">7.2</div>
+                        <div class="card-subtext">saat</div>
+                    </div>
+                    <div class="metric-card finance">
+                        <div class="card-label">Bütçe</div>
+                        <div class="card-value">+₺1,240</div>
+                        <div class="card-subtext">bu ay</div>
+                    </div>
+                    <div class="metric-card goals">
+                        <div class="card-label">Hedefler</div>
+                        <div class="card-value">3/5</div>
+                        <div class="card-subtext">tamamlandı</div>
+                    </div>
+                </div>
+
+                <div class="section-title">Günün Özeti</div>
+                <div class="insight-card">
+                    <div class="insight-icon">✨</div>
+                    <div class="insight-text">
+                        Muhteşem gün! Adım hedefiniz %82'ye ulaştı ve uyku kalitesi mükemmel. Finansal harcamalar kontrol altında. Hedeflerinize doğru ilerleyiş sağlanıyor!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağlık (Health) -->
+            <div class="tab-content" id="tab-health">
+                <div class="section-title">Sağlık Göstergeleri</div>
+
+                <div class="glass-card">
+                    <div class="card-label">Kalp Atışı</div>
+                    <div class="circle-progress">
+                        <svg viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4"/>
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="var(--health)" stroke-width="4" stroke-dasharray="141.3" stroke-dashoffset="28.26" stroke-linecap="round"/>
+                        </svg>
+                        <div class="circle-progress-text">
+                            <span class="circle-progress-value">72</span>
+                            <span class="circle-progress-unit">bpm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-label">Günlük Adımlar</div>
+                    <div class="progress-ring-container">
+                        <svg class="progress-ring" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4"/>
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="var(--health)" stroke-width="4" stroke-dasharray="212" stroke-dashoffset="38" stroke-linecap="round"/>
+                        </svg>
+                        <div class="progress-ring-value">82%</div>
+                        <div class="card-subtext">8,247 / 10,000 adım</div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-label">Son 7 Günün Uyku Kalitesi</div>
+                    <div class="bar-chart">
+                        <div class="bar" style="height: 60%;"><span class="bar-label">Pzt</span></div>
+                        <div class="bar" style="height: 75%;"><span class="bar-label">Sal</span></div>
+                        <div class="bar" style="height: 70%;"><span class="bar-label">Çrş</span></div>
+                        <div class="bar" style="height: 85%;"><span class="bar-label">Prş</span></div>
+                        <div class="bar" style="height: 80%;"><span class="bar-label">Cma</span></div>
+                        <div class="bar" style="height: 90%;"><span class="bar-label">Pzr</span></div>
+                        <div class="bar" style="height: 72%;"><span class="bar-label">Bugün</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Finans (Finance) -->
+            <div class="tab-content" id="tab-finance">
+                <div class="section-title">Finansal Özet</div>
+
+                <div class="glass-card text-center">
+                    <div class="card-label">Mevcut Bakiye</div>
+                    <div class="card-value" style="color: var(--finance);">₺15,420</div>
+                    <div class="card-subtext">Net değişim: +₺1,240 bu ay</div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-label">Gelir vs Harcama</div>
+                    <div class="donut-container">
+                        <svg class="donut-svg" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--primary)" stroke-width="12" stroke-dasharray="62.8 131.6" stroke-linecap="round"/>
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--secondary)" stroke-width="12" stroke-dasharray="68.8" stroke-dashoffset="-62.8" stroke-linecap="round"/>
+                            <text x="50" y="55" text-anchor="middle" fill="white" font-size="16" font-weight="bold">48%</text>
+                        </svg>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: var(--primary);"></div>
+                                <span>Gelir: ₺4,200</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: var(--secondary);"></div>
+                                <span>Harcama: ₺2,960</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-label">Son İşlemler</div>
+                    <div class="transaction-list mt-16">
+                        <div class="transaction-item">
+                            <div class="transaction-info">
+                                <div class="transaction-icon">🍕</div>
+                                <div class="transaction-details">
+                                    <h4>Restoran</h4>
+                                    <p>Bugün 18:30</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount expense">-₺85</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-info">
+                                <div class="transaction-icon">💼</div>
+                                <div class="transaction-details">
+                                    <h4>Maaş</h4>
+                                    <p>Dün 09:00</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount income">+₺4,200</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-info">
+                                <div class="transaction-icon">🎬</div>
+                                <div class="transaction-details">
+                                    <h4>Abonelik</h4>
+                                    <p>2 gün önce</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount expense">-₺14.99</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-info">
+                                <div class="transaction-icon">🛒</div>
+                                <div class="transaction-details">
+                                    <h4>Online Alışveriş</h4>
+                                    <p>3 gün önce</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount expense">-₺245.50</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profil (Profile) -->
+            <div class="tab-content" id="tab-profile">
+                <div class="profile-header">
+                    <div class="avatar">👤</div>
+                    <div class="profile-name">Mustafa Kaan</div>
+                    <div class="profile-status">LifeOS Premium Üyesi</div>
+                </div>
+
+                <div class="section-title">Ayarlar</div>
+
+                <div class="settings-list">
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-icon">🔔</div>
+                            <div class="settings-label">Bildirimler</div>
+                        </div>
+                        <div class="toggle-switch active">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-icon">🌙</div>
+                            <div class="settings-label">Gece Modu</div>
+                        </div>
+                        <div class="toggle-switch active">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-icon">📊</div>
+                            <div class="settings-label">Veri Senkronizasyonu</div>
+                        </div>
+                        <div class="toggle-switch active">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-icon">🔒</div>
+                            <div class="settings-label">Gizlilik Ayarları</div>
+                        </div>
+                        <div style="font-size: 14px; color: var(--text-secondary);">→</div>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-icon">ℹ️</div>
+                            <div class="settings-label">Hakkında</div>
+                        </div>
+                        <div style="font-size: 14px; color: var(--text-secondary);">→</div>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-icon">🚪</div>
+                            <div class="settings-label">Çıkış Yap</div>
+                        </div>
+                        <div style="font-size: 14px; color: var(--secondary);">→</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" data-tab="dashboard">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Ana Sayfa</div>
+            </div>
+            <div class="nav-item" data-tab="health">
+                <div class="nav-icon">❤️</div>
+                <div class="nav-label">Sağlık</div>
+            </div>
+            <div class="nav-item" data-tab="finance">
+                <div class="nav-icon">💰</div>
+                <div class="nav-label">Finans</div>
+            </div>
+            <div class="nav-item" data-tab="profile">
+                <div class="nav-icon">⚙️</div>
+                <div class="nav-label">Profil</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize date
+        function initializeDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date();
+            const formattedDate = today.toLocaleDateString('tr-TR', options);
+            document.getElementById('current-date').textContent = formattedDate;
+        }
+
+        // Tab navigation
+        function setupNavigation() {
+            const navItems = document.querySelectorAll('.nav-item');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+
+                    // Remove active class from all nav items and tab contents
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    tabContents.forEach(tab => tab.classList.remove('active'));
+
+                    // Add active class to clicked nav item and corresponding tab
+                    this.classList.add('active');
+                    document.getElementById(`tab-${tabName}`).classList.add('active');
+
+                    // Scroll to top
+                    document.getElementById('content').scrollTop = 0;
+                });
+            });
+        }
+
+        // Toggle switches
+        function setupToggles() {
+            const toggles = document.querySelectorAll('.toggle-switch');
+            toggles.forEach(toggle => {
+                toggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    this.classList.toggle('active');
+                });
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDate();
+            setupNavigation();
+            setupToggles();
+        });
+
+        // Touch feedback for nav items (haptic-like visual feedback)
+        document.querySelectorAll('.nav-item, .settings-item').forEach(item => {
+            item.addEventListener('touchstart', function() {
+                this.style.opacity = '0.7';
+            });
+            item.addEventListener('touchend', function() {
+                this.style.opacity = '1';
+            });
+        });
+    </script>
+</body>
+</html>

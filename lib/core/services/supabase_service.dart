@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../config/supabase_config.dart';
+import 'package:lifeos/config/supabase_config.dart';
 
 class SupabaseService {
   static bool _initialized = false;
@@ -21,6 +21,17 @@ class SupabaseService {
     );
     _initialized = true;
     return true;
+  }
+
+  static bool get isReady => _initialized;
+
+  static SupabaseClient? get clientOrNull {
+    if (!_initialized) return null;
+    try {
+      return Supabase.instance.client;
+    } catch (_) {
+      return null;
+    }
   }
 
   static SupabaseClient get client => Supabase.instance.client;

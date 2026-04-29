@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../config/runtime_flags.dart';
-import '../storage/hive_service.dart';
+import 'package:lifeos/config/supabase_config.dart';
+import 'package:lifeos/core/config/runtime_flags.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 class AuthUser {
   final String id;
@@ -31,7 +32,8 @@ abstract class AuthService {
 }
 
 final authServiceProvider = Provider<AuthService>((ref) {
-  return kE2E ? FakeAuthService.instance : SupabaseAuthService();
+  if (kE2E || !SupabaseConfig.isConfigured) return FakeAuthService.instance;
+  return SupabaseAuthService();
 });
 
 final authUserProvider = StreamProvider<AuthUser?>((ref) {
@@ -41,20 +43,33 @@ final authUserProvider = StreamProvider<AuthUser?>((ref) {
 class SupabaseAuthService implements AuthService {
   SupabaseAuthService();
 
+  bool get _isReady {
+    try {
+      Supabase.instance.client;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   AuthUser? _fromUser(User? user) {
     if (user == null) return null;
     return AuthUser(id: user.id, email: user.email ?? '');
   }
 
   @override
-  AuthUser? get currentUser =>
-      _fromUser(Supabase.instance.client.auth.currentUser);
+  AuthUser? get currentUser {
+    if (!_isReady) return null;
+    return _fromUser(Supabase.instance.client.auth.currentUser);
+  }
 
   @override
-  Stream<AuthUser?> get onAuthStateChange =>
-      Supabase.instance.client.auth.onAuthStateChange.map(
-        (event) => _fromUser(event.session?.user),
-      );
+  Stream<AuthUser?> get onAuthStateChange {
+    if (!_isReady) return const Stream.empty();
+    return Supabase.instance.client.auth.onAuthStateChange.map(
+      (event) => _fromUser(event.session?.user),
+    );
+  }
 
   @override
   Future<AuthUser?> signInWithPassword({

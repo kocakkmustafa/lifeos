@@ -1,0 +1,99 @@
+import 'package:lifeos/domain/repositories/write/cross_module_write_repository.dart';
+import 'package:lifeos/data/database/app_database.dart' as db;
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/domain/today/entities/domain_event_bus.dart';
+import 'package:lifeos/data/mappers/cross_module/cross_module_mappers.dart';
+import 'package:lifeos/domain/models/cross_module/daily_entry.dart';
+import 'package:lifeos/domain/models/cross_module/legacy_weekly_summary.dart';
+import 'package:lifeos/domain/models/cross_module/legacy_monthly_summary.dart';
+import 'package:lifeos/domain/models/cross_module/routine_log.dart';
+
+class CrossModuleWriteRepositoryImpl implements CrossModuleWriteRepository {
+  final db.AppDatabase _db;
+  final DomainEventBus? domainEventBus;
+  final _uuid = const Uuid();
+
+  CrossModuleWriteRepositoryImpl(this._db, {this.domainEventBus});
+
+  @override
+  Future<void> insertDailyEntry(DailyEntry entry) async {
+    final now = DateTime.now().toUtc();
+    final companion = entry.toCompanion();
+    
+    String? existingId;
+    if (companion.date.present) {
+      final existing = await (_db.select(_db.dailyEntries)
+            ..where((t) => t.date.equals(companion.date.value)))
+          .getSingleOrNull();
+      existingId = existing?.id;
+    }
+
+    final prepared = companion.copyWith(
+      id: companion.id.present ? companion.id : Value(existingId ?? _uuid.v4()),
+      createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
+      updatedAt: Value(now),
+    );
+
+    await _db.into(_db.dailyEntries).insert(prepared, mode: InsertMode.replace);
+
+    if (companion.date.present && domainEventBus != null) {
+      domainEventBus!.broadcast(LogChangedEvent(
+        date: companion.date.value,
+        module: 'life',
+        entityType: 'daily_entry',
+        change: ChangeType.created,
+      ));
+    }
+  }
+
+  @override
+  Future<void> insertWeeklySummary(
+      LegacyWeeklySummary summary) async {
+    await _db
+        .into(_db.legacyWeeklySummaries)
+        .insert(summary.toCompanion(), mode: InsertMode.replace);
+  }
+
+  @override
+  Future<void> insertMonthlySummary(
+      LegacyMonthlySummary summary) async {
+    await _db
+        .into(_db.legacyMonthlySummaries)
+        .insert(summary.toCompanion(), mode: InsertMode.replace);
+  }
+
+  @override
+  Future<void> upsertRoutineLogsBatch(List<RoutineLog> logs) async {
+    if (logs.isEmpty) return;
+
+    final now = DateTime.now().toUtc();
+    final preparedLogs = logs.map((log) {
+      final companion = log.toCompanion();
+      return companion.copyWith(
+        id: companion.id.present ? companion.id : Value(_uuid.v4()),
+        createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
+        updatedAt: Value(now),
+      );
+    }).toList();
+
+    await _db.batch((batch) {
+      batch.insertAll(_db.routineLogs, preparedLogs, mode: InsertMode.replace);
+    });
+
+    if (domainEventBus != null) {
+      final uniqueDates = logs
+          .map((l) => l.date)
+          .toSet();
+      for (final date in uniqueDates) {
+        domainEventBus!.broadcast(LogChangedEvent(
+          date: date,
+          module: 'routines',
+          entityType: 'routineLog',
+          change: ChangeType.updated,
+        ));
+      }
+    }
+  }
+}

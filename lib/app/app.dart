@@ -1,15 +1,23 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
 
-import '../core/services/auth_service.dart';
-import '../core/services/app_refresh.dart';
-import '../core/services/sync_service.dart';
-import '../core/storage/hive_service.dart';
-import '../core/services/theme_mode_provider.dart';
-import '../core/services/scope_service.dart';
-import 'router.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/error/global_error_notifier.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/services/theme_mode_provider.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/ui/router.dart';
+import 'package:lifeos/ui/theme/app_theme.dart';
+
+/// Application root. Wires up:
+/// - GoRouter (from `lib/ui/router.dart`)
+/// - Light + dark Material theme (from `lib/ui/theme/app_theme.dart`)
+/// - Auth/sync data-change observers
+/// - Fatal-error recovery surface (inline; boot screen removed in V2)
 class LifeOSApp extends ConsumerStatefulWidget {
   const LifeOSApp({super.key});
 
@@ -57,20 +65,65 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = ref.watch(themeModeProvider);
-    return MaterialApp.router(
-      title: 'LifeOS',
-      debugShowCheckedModeBanner: false,
-      routerConfig: router,
-      themeMode: themeMode,
-      theme: ThemeData(
-        colorSchemeSeed: Colors.deepPurple,
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorSchemeSeed: Colors.deepPurple,
-        brightness: Brightness.dark,
-        useMaterial3: true,
+    return ValueListenableBuilder<bool>(
+      valueListenable: GlobalErrorNotifier.isFatalError,
+      builder: (context, isFatal, child) {
+        if (isFatal) {
+          return MaterialApp(
+            home: const _FatalRecovery(),
+            theme: AppTheme.light(),
+            debugShowCheckedModeBanner: false,
+          );
+        }
+
+        final themeMode = ref.watch(themeModeProvider);
+
+        return MaterialApp.router(
+          title: 'LifeOS',
+          debugShowCheckedModeBanner: false,
+          routerConfig: appRouter,
+          themeMode: themeMode,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+        );
+      },
+    );
+  }
+}
+
+/// Tiny inline recovery surface — replaces the old `SafeRecoveryScreen` so
+/// removing `lib/features/system/recovery` doesn't leave dangling imports.
+class _FatalRecovery extends StatelessWidget {
+  const _FatalRecovery();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.error_outline, size: 32),
+              const SizedBox(height: 16),
+              Text('Bir şey ters gitti.',
+                  style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              const Text(
+                'Veriler cihazda güvende. Uygulamayı yeniden açtığında '
+                'çalışmaya devam ederiz.',
+              ),
+              const SizedBox(height: 32),
+              FilledButton(
+                onPressed: () =>
+                    GlobalErrorNotifier.isFatalError.value = false,
+                child: const Text('Yeniden dene'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

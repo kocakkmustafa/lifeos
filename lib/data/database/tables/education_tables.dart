@@ -1,0 +1,65 @@
+import 'package:drift/drift.dart';
+import 'package:lifeos/data/database/tables/core_tables.dart';
+
+@DataClassName('EducationProfileData')
+class EducationProfiles extends Table {
+  TextColumn get userId => text().references(UserProfiles, #id)();
+  TextColumn get primaryFocus =>
+      text()(); // university / exam / career-switch / skill-building
+  TextColumn get interestTags => text().nullable()(); // JSON string of tags
+  RealColumn get weeklyTargetHours => real()();
+
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {userId};
+}
+
+@DataClassName('CourseData')
+class Courses extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get type => text()(); // school / online / book
+  TextColumn get startDate => text()(); // YYYY-MM-DD
+  TextColumn get endDate => text().nullable()();
+
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('StudyProgramData')
+class StudyPrograms extends Table {
+  TextColumn get id => text()();
+  TextColumn get courseId => text().references(Courses, #id)();
+  TextColumn get scheduledDay => text()(); // Monday, Tuesday, etc.
+  IntColumn get plannedMinutes => integer()();
+
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('StudyDailyLogData')
+class StudyDailyLogs extends Table {
+  TextColumn get id => text()(); // Combine date + course_id or auto increment
+  TextColumn get date => text()(); // YYYY-MM-DD
+  TextColumn get courseId => text().references(Courses, #id)();
+  IntColumn get minutesStudied => integer()();
+  BoolColumn get completed => boolean()();
+
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

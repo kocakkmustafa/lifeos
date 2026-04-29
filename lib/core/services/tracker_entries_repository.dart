@@ -1,8 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
-import '../domain/category_models.dart';
-import 'supabase_dtos.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/supabase_dtos.dart';
 
 class TrackerEntriesRepository {
   TrackerEntriesRepository({SupabaseClient? client})
@@ -35,7 +35,9 @@ class TrackerEntriesRepository {
       query = query.limit(limit);
     }
     final rows = await query.order('occurred_at', ascending: false);
-    return rows.map<TrackerEntry>((r) => TrackerEntryDto.fromRow(r).toLocal()).toList();
+    return rows
+        .map<TrackerEntry>((r) => TrackerEntryDto.fromRow(r).toLocal())
+        .toList();
   }
 
   Future<TrackerEntry> addEntry({
@@ -66,7 +68,8 @@ class TrackerEntriesRepository {
       deviceId: null,
       isDeleted: false,
     );
-    final row = TrackerEntryDto.toRow(userId: userId, deviceId: '', local: entry);
+    final row =
+        TrackerEntryDto.toRow(userId: userId, deviceId: '', local: entry);
     final inserted =
         await _client.from('tracker_entries').insert(row).select().single();
     return TrackerEntryDto.fromRow(inserted).toLocal();
@@ -87,7 +90,9 @@ class TrackerEntriesRepository {
         .gte('occurred_at', start.toIso8601String())
         .lte('occurred_at', end.toIso8601String())
         .order('occurred_at', ascending: false);
-    return rows.map<TrackerEntry>((r) => TrackerEntryDto.fromRow(r).toLocal()).toList();
+    return rows
+        .map<TrackerEntry>((r) => TrackerEntryDto.fromRow(r).toLocal())
+        .toList();
   }
 
   Future<void> updateEntry({

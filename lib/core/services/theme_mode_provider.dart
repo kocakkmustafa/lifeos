@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../storage/hive_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 final themeModeProvider =
     NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
@@ -9,9 +9,14 @@ final themeModeProvider =
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
-    final meta = HiveService.readAppMeta() ?? {};
-    final raw = meta['themeMode'] as String? ?? 'system';
-    return _fromString(raw);
+    try {
+      final meta = HiveService.readAppMeta() ?? {};
+      final raw = meta['themeMode'] as String? ?? 'system';
+      return _fromString(raw);
+    } catch (_) {
+      // Hive not yet initialized — default to system
+      return ThemeMode.system;
+    }
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {

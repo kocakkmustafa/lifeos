@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- LifeOS — App Store distribution export options.
+         Used by `xcodebuild -exportArchive` when shipping to App Store Connect.
+         The build pipeline:
+           1. flutter build ipa --release --export-options-plist=ios/ExportOptions.plist
+           2. xcrun altool --upload-app -f build/ios/ipa/LifeOS.ipa
+         All teamID and bundle identifier values must match Xcode signing settings. -->
+
+    <!-- Distribution method: app-store for TestFlight & App Store. -->
+    <key>method</key>
+    <string>app-store</string>
+
+    <!-- Apple Developer Team ID. Replace with your actual team ID before release. -->
+    <!-- Find it in https://developer.apple.com/account → Membership. -->
+    <key>teamID</key>
+    <string>$(DEVELOPMENT_TEAM)</string>
+
+    <!-- Use automatic signing with Xcode-managed certificates and profiles. -->
+    <key>signingStyle</key>
+    <string>automatic</string>
+
+    <!-- Bundle identifier — must match CFBundleIdentifier in Info.plist. -->
+    <key>provisioningProfiles</key>
+    <dict>
+        <key>com.mustafakaankocak.lifeos</key>
+        <string>match AppStore com.mustafakaankocak.lifeos</string>
+    </dict>
+
+    <!-- Bitcode is deprecated since Xcode 14; explicitly disable. -->
+    <key>uploadBitcode</key>
+    <false/>
+
+    <!-- Symbols enable crash symbolication on App Store Connect dashboards. -->
+    <key>uploadSymbols</key>
+    <true/>
+
+    <!-- Generate App Store Connect distribution package, not generic IPA. -->
+    <key>destination</key>
+    <string>export</string>
+
+    <!-- Strip Swift runtime dylibs since iOS 12.2+ ships them by default. -->
+    <key>stripSwiftSymbols</key>
+    <true/>
+
+    <!-- Compile bitcode is not used. -->
+    <key>compileBitcode</key>
+    <false/>
+
+    <!-- Manage app version & build via Flutter; do not let Xcode auto-increment. -->
+    <key>manageAppVersionAndBuildNumber</key>
+    <false/>
+</dict>
+</plist>

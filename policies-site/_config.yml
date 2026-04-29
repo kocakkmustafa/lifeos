@@ -1,0 +1,39 @@
+title: LifeOS Policies
+description: LifeOS uygulaması için gizlilik politikası, hizmet şartları ve destek bilgileri.
+url: "https://kocakkmustafa.github.io"
+baseurl: "/lifeos-policies"
+
+# Use the simple, paper-textured layout we ship with the site.
+# (No external Jekyll theme — keeps the site dependency-free.)
+theme: null
+
+# Default front matter for every page.
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+# Markdown processor — kramdown (GitHub-Pages default, supports table of contents).
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  toc_levels: 2..3
+
+# Plugin allowlist (kept minimal so it works on GitHub Pages without `gh-pages` gem hacks).
+plugins:
+  - jekyll-seo-tag
+
+# Don't accidentally publish drafts or scaffolding.
+exclude:
+  - README.md
+  - LICENSE
+  - .gitignore
+
+# Pretty URLs without trailing slash — `/privacy.html` resolves cleanly.
+permalink: /:path:output_ext
+
+# Site-wide author info (also surfaced in <meta> tags).
+author: Mustafa Kaan Koçak
+email: kocakmkaan@gmail.com

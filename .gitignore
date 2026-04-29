@@ -23,9 +23,15 @@ macos/Flutter/ephemeral/
 # Environment & secrets
 .env
 .env.*
+!.env.example
 *.key
 *.pem
 secrets.json
+
+# Android signing
+android/key.properties
+android/*.jks
+android/*.keystore
 
 # Firebase
 firebase_options.dart
@@ -38,7 +44,23 @@ supabase/config.toml
 
 # Logs
 logs/
+*.log
+
+# Analysis & test output (local only)
+analysis_output.txt
+analysis_report*.txt
+analyze_output.txt
+final_analysis.txt
+test_log.txt
+test_output.txt
+test_results*.txt
+
+# Python scripts (local tooling)
+*.py
 
 # Cursor / AI tools
 .cursor/
 .ai/
+
+# Git worktree artifacts
+.claude/worktrees/
