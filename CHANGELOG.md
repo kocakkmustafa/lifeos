@@ -2,6 +2,59 @@
 
 LifeOS — Production releases.
 
+## v1.0.0+4 — 2026-05-01 (V2 final polish — Hive wiring + Supabase auth)
+
+Closes the gap between the V2 UI shell and the data layer. The home and
+five domain heros now read from encrypted Hive boxes that the Detail
+Flow modals already write to. Onboarding completion finally persists,
+auth is wired to Supabase with a graceful local fallback, and the
+Tweaks Hub controls are backed by Riverpod + Hive so they survive a
+relaunch.
+
+### Wired
+
+- **Onboarding completion** (`lib/ui/screens/onboarding/onboarding_screen.dart`):
+  final step writes `onboarding_completed = true` and `Şimdilik geç`
+  writes `onboarding_exit_mode = finish_later` so the router redirect
+  doesn't bounce returning users back into the wizard.
+- **5 domain heros aggregate from Hive** —
+  `health_screen.dart` (workout count + RPE + mood avg),
+  `finance_screen.dart` (sum tx, today delta, MTD net — baseline ₺0,
+  no fake net worth),
+  `education_screen.dart` (this-week pomodoro hours + count),
+  `life_screen.dart` (alignment seeded from latest mood entry),
+  `vehicle_screen.dart` (reads `vehicles_list`, falls back to a
+  clearly-labelled demo until the v1.1 vehicle modal lands).
+- **AuthScreen Supabase wiring** (`lib/ui/screens/auth/auth_screen.dart`):
+  ConsumerStatefulWidget reading `authServiceProvider`. Sign-in /
+  sign-up call `signInWithPassword` / `signUp`. Errors humanized
+  (`Invalid login credentials` → "E-posta veya şifre yanlış."). Guest
+  mode persists a local AuthUser via FakeAuthService.
+- **Tweaks controller** (`lib/core/services/tweaks_controller.dart`):
+  new `tweaksProvider` (Riverpod Notifier) persists accent / warmth /
+  density / font / reducedMotion / largerText to AppMeta. Dark-mode
+  toggle now flips `themeModeProvider` so the global theme actually
+  changes. The controls survive a relaunch — full `AppTheme` rebuild
+  on warmth/density/font scheduled for v1.1.
+- **Today AI line** (`lib/ui/screens/today/today_screen.dart`): seeds a
+  Turkish time-of-day insight, then calls
+  `GeminiService.generateDailyInsight` with mood / rituals / streak /
+  workout / pomo counts. Rejects English fallbacks the service
+  produces on failure so the Turkish seed stays.
+
+### Unchanged
+
+- All Drift migrations, repositories, sync service, encryption layer.
+- StatefulShellRoute, atom widgets, theme tokens.
+
+### Notes
+
+- Net worth in `/finance` is now ₺0 by default. Existing users with
+  `finance_transactions` history will see the real net immediately.
+- `vehicles_list` Hive box is unwritten on a fresh install — vehicle
+  hero shows the demo with a "demo veri" subtitle until the v1.1
+  vehicle modal lands. No tab below changes.
+
 ## v1.0.0+3 — 2026-04-29 (V2 UI replacement — Flutter Handoff implementation)
 
 The legacy V1 UI is gone. The new V2 UI ships under `lib/ui/` and follows

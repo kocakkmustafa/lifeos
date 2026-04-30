@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
 
 /// `/onboarding` — 5+1 step wizard. Each page is single-question, single-answer.
+/// Persists completion flag to Hive so the router guard doesn't bounce
+/// returning users back here.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -23,19 +26,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  void _next() {
+  Future<void> _next() async {
     if (_step < _total - 1) {
       _pc.nextPage(
         duration: AppMotion.medium,
         curve: AppMotion.easeOut,
       );
     } else {
-      context.go('/today');
+      // Final step — persist completion so the router redirect doesn't push
+      // the user back into the wizard on relaunch.
+      await HiveService.writeOnboardingCompleted(true);
+      if (mounted) context.go('/today');
     }
   }
 
-  void _skip() {
-    context.go('/today');
+  Future<void> _skip() async {
+    // "Şimdilik geç" — soft exit. Router's `finish_later` mode lets /today
+    // render with a banner instead of forcing the wizard back open.
+    await HiveService.writeOnboardingExitMode('finish_later');
+    if (mounted) context.go('/today');
   }
 
   @override

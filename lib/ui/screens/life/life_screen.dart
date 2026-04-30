@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
@@ -7,6 +8,10 @@ import 'package:lifeos/ui/theme/typography.dart';
 import 'package:lifeos/ui/widgets/atoms/atoms.dart';
 
 /// `/life-dashboard` — alignment vertical scale + tabs + günlük plan.
+///
+/// Alignment seed comes from latest `mood_entries` mood score (1-10).
+/// User can still adjust the slider in the Hizalama tab — it's stored
+/// in transient state and persisted via the journal modal.
 class LifeScreen extends StatefulWidget {
   const LifeScreen({super.key});
 
@@ -17,6 +22,44 @@ class LifeScreen extends StatefulWidget {
 class _LifeScreenState extends State<LifeScreen> {
   int _activeTab = 0;
   double _alignment = 8.2;
+  String _aiLine =
+      '"Hedeflerin %70 oranında önümüzdeki 3 ayda. Rota netleşmiş gözüküyor."';
+
+  @override
+  void initState() {
+    super.initState();
+    _hydrate();
+  }
+
+  void _hydrate() {
+    final mood = _readList('mood_entries');
+    if (mood.isEmpty) {
+      _aiLine = '"Henüz mood kaydın yok. Hızlı ekle ile bugünü puanla."';
+      return;
+    }
+    final last = mood.last;
+    final score = (last['mood'] as num?)?.toDouble();
+    if (score != null) {
+      _alignment = score.clamp(1.0, 10.0);
+    }
+    if (_alignment >= 7) {
+      _aiLine =
+          '"Hizalama ${_alignment.toStringAsFixed(1)}/10 — günün dengeli."';
+    } else {
+      _aiLine =
+          '"Hizalama ${_alignment.toStringAsFixed(1)}/10. Bugün ne çatıştı?"';
+    }
+  }
+
+  static List<Map<String, dynamic>> _readList(String key) {
+    final raw = HiveService.readBox(key);
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
+
   static const _tabs = [
     'Bugün',
     'Hedefler',
@@ -68,10 +111,7 @@ class _LifeScreenState extends State<LifeScreen> {
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: AppSpace.s5),
-                  child: const AiLineCard(
-                    message:
-                        '"Hedeflerin %70 oranında önümüzdeki 3 ayda. Rota netleşmiş gözüküyor."',
-                  ),
+                  child: AiLineCard(message: _aiLine),
                 ),
                 const SizedBox(height: AppSpace.s4),
                 PillNav(
