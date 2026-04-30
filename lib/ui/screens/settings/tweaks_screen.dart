@@ -1,26 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/services/theme_mode_provider.dart';
+import 'package:lifeos/core/services/tweaks_controller.dart';
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
 import 'package:lifeos/ui/widgets/atoms/atoms.dart';
 
-/// `/settings/tweaks` — Tweaks Hub: accent color, warmth, density, font, dark mode.
-class TweaksScreen extends StatefulWidget {
+/// `/settings/tweaks` — Tweaks Hub.
+///
+/// All choices persist to Hive AppMeta via [tweaksProvider]. Dark mode
+/// is wired to [themeModeProvider] so it actually flips the global
+/// theme. Other dimensions (accent / warmth / density / font) are
+/// captured for later wiring into [AppTheme] without breaking the
+/// already-shipped warm-paper baseline.
+class TweaksScreen extends ConsumerWidget {
   const TweaksScreen({super.key});
-
-  @override
-  State<TweaksScreen> createState() => _TweaksScreenState();
-}
-
-class _TweaksScreenState extends State<TweaksScreen> {
-  Color _accent = AppColors.accent;
-  String _warmth = 'warm';
-  String _density = 'regular';
-  String _font = 'fraunces';
-  bool _darkMode = false;
-  bool _reducedMotion = false;
-  bool _largerText = false;
 
   static const _swatches = [
     (AppColors.accent, 'Terracotta'),
@@ -32,8 +28,16 @@ class _TweaksScreenState extends State<TweaksScreen> {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.lifeos;
+    final tweaks = ref.watch(tweaksProvider);
+    final tweaksCtl = ref.read(tweaksProvider.notifier);
+    final themeMode = ref.watch(themeModeProvider);
+    final themeCtl = ref.read(themeModeProvider.notifier);
+    final isDark = themeMode == ThemeMode.dark ||
+        (themeMode == ThemeMode.system &&
+            MediaQuery.platformBrightnessOf(context) == Brightness.dark);
+
     return Scaffold(
       backgroundColor: t.bgPrimary,
       body: Column(
@@ -48,9 +52,9 @@ class _TweaksScreenState extends State<TweaksScreen> {
                   spacing: AppSpace.s2,
                   runSpacing: AppSpace.s2,
                   children: _swatches.map((s) {
-                    final selected = _accent.toARGB32() == s.$1.toARGB32();
+                    final selected = tweaks.accentArgb == s.$1.toARGB32();
                     return GestureDetector(
-                      onTap: () => setState(() => _accent = s.$1),
+                      onTap: () => tweaksCtl.setAccent(s.$1),
                       child: Column(
                         children: [
                           Container(
@@ -79,44 +83,45 @@ class _TweaksScreenState extends State<TweaksScreen> {
                 _SegmentRow(
                   options: const ['warm', 'neutral', 'cool'],
                   labels: const ['Sıcak', 'Nötr', 'Soğuk'],
-                  active: _warmth,
-                  onChanged: (v) => setState(() => _warmth = v),
+                  active: tweaks.warmth,
+                  onChanged: tweaksCtl.setWarmth,
                 ),
                 const SizedBox(height: AppSpace.s5),
                 const SectionHeader('Yoğunluk'),
                 _SegmentRow(
                   options: const ['compact', 'regular', 'comfy'],
                   labels: const ['Sıkı', 'Standart', 'Geniş'],
-                  active: _density,
-                  onChanged: (v) => setState(() => _density = v),
+                  active: tweaks.density,
+                  onChanged: tweaksCtl.setDensity,
                 ),
                 const SizedBox(height: AppSpace.s5),
                 const SectionHeader('Başlık tipografisi'),
                 _SegmentRow(
                   options: const ['fraunces', 'newsreader'],
                   labels: const ['Fraunces', 'Newsreader'],
-                  active: _font,
-                  onChanged: (v) => setState(() => _font = v),
+                  active: tweaks.font,
+                  onChanged: tweaksCtl.setFont,
                 ),
                 const SizedBox(height: AppSpace.s5),
                 const SectionHeader('Erişilebilirlik'),
                 _ToggleRow(
                   label: 'Karanlık mod',
                   description: 'Kâğıt tonu siyah-kahveye dönüşür',
-                  value: _darkMode,
-                  onChanged: (v) => setState(() => _darkMode = v),
+                  value: isDark,
+                  onChanged: (v) =>
+                      themeCtl.setThemeMode(v ? ThemeMode.dark : ThemeMode.light),
                 ),
                 _ToggleRow(
                   label: 'Hareketi azalt',
                   description: 'Animasyonlar yalnızca opacity ile yapılır',
-                  value: _reducedMotion,
-                  onChanged: (v) => setState(() => _reducedMotion = v),
+                  value: tweaks.reducedMotion,
+                  onChanged: tweaksCtl.setReducedMotion,
                 ),
                 _ToggleRow(
                   label: 'Büyük tipografi',
                   description: 'Tüm gövde +1 px',
-                  value: _largerText,
-                  onChanged: (v) => setState(() => _largerText = v),
+                  value: tweaks.largerText,
+                  onChanged: tweaksCtl.setLargerText,
                 ),
                 const SizedBox(height: AppSpace.s7),
                 Container(
@@ -133,10 +138,18 @@ class _TweaksScreenState extends State<TweaksScreen> {
                       const SizedBox(height: AppSpace.s2),
                       AiLineCard(
                         message: '"Sade kalsın. Sıcak. Az şey, çok anlam."',
-                        accent: _accent,
+                        accent: tweaks.accent,
                       ),
                     ],
                   ),
+                ),
+                const SizedBox(height: AppSpace.s4),
+                Text(
+                  'İnce ayarın kâğıt tonunu, başlık fontunu ve yoğunluğu '
+                  'değiştirmesi v1.1 tema güncellemesinde tüm ekranlara '
+                  'uygulanacak. Bugün için tercihlerin kaydedildi.',
+                  style: TextStyle(
+                      fontSize: 12, color: t.inkTertiary, height: 1.5),
                 ),
               ],
             ),

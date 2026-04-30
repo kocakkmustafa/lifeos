@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/services/gemini_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/screens/quick_add/quick_add_sheet.dart';
 import 'package:lifeos/ui/shell/app_shell.dart';
@@ -26,6 +27,21 @@ class _TodayScreenState extends State<TodayScreen> {
   final TextEditingController _journal = TextEditingController();
   List<bool> _rituals = [false, false, false, false];
   int _streak = 0;
+  String _aiSentence = _seedInsight();
+
+  static String _seedInsight() {
+    final hour = DateTime.now().hour;
+    if (hour < 11) {
+      return '"Sabaha temiz başla. İlk 25 dakika için bir niyet yaz."';
+    }
+    if (hour < 17) {
+      return '"Öğleye doğru kısa bir yürüyüş + su, odağı sıfırlar."';
+    }
+    if (hour < 21) {
+      return '"Günü kapatmadan bir şükran ve bir öğrenme not et."';
+    }
+    return '"Yatmadan önce ekrandan uzaklaş. Yarına 1 niyet bırak."';
+  }
 
   static String _dayKey() {
     final n = DateTime.now();
@@ -41,6 +57,45 @@ class _TodayScreenState extends State<TodayScreen> {
   void initState() {
     super.initState();
     _restore();
+    _refreshInsight();
+  }
+
+  Future<void> _refreshInsight() async {
+    // Build a tiny context from local Hive — we never send raw entries to
+    // Gemini, only counts. Falls back silently to the seed insight when
+    // Gemini is unconfigured or offline.
+    final logs = <Map<String, dynamic>>[
+      {'label': 'mood', 'value': _mood, 'unit': 'point'},
+      {
+        'label': 'rituals_done',
+        'value': _rituals.where((r) => r).length,
+        'unit': 'count',
+      },
+      {'label': 'streak', 'value': _streak, 'unit': 'day'},
+    ];
+    final workouts = HiveService.readBox('workout_sessions');
+    final pomos = HiveService.readBox('pomodoro_sessions');
+    if (workouts is List) {
+      logs.add({'label': 'workouts_total', 'value': workouts.length, 'unit': 'session'});
+    }
+    if (pomos is List) {
+      logs.add({'label': 'pomodoros_total', 'value': pomos.length, 'unit': 'session'});
+    }
+
+    try {
+      final insight = await GeminiService.generateDailyInsight(logs, const {});
+      if (!mounted) return;
+      // Reject obvious English fallbacks from the service's own catch path.
+      const fallbacks = {
+        'Keep going! You\'re doing great.',
+        'Stay consistent!',
+        'Focus on your goals today!',
+      };
+      if (fallbacks.contains(insight.trim())) return;
+      setState(() => _aiSentence = '"${insight.trim()}"');
+    } catch (_) {
+      // Stay with seed insight.
+    }
   }
 
   void _restore() {
@@ -139,10 +194,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 ),
                 const SizedBox(height: AppSpace.s4),
                 // AI sentence of the day
-                const AiLineCard(
-                  message:
-                      '"Dün az uyudun; bugün yoğun kardiyoyu atla, 20 dakika yürüyüş yeterli."',
-                ),
+                AiLineCard(message: _aiSentence),
                 const SizedBox(height: AppSpace.s5),
                 // Rituals
                 const SectionHeader('Bugünün ritüelleri'),

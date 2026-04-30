@@ -2,10 +2,60 @@
 
 **Soru:** *"Yeni arayüz tüm eski özelliklerin üstüne mi hazırlandı, yoksa kaldırılan/eklenmemiş özellik var mı?"*
 
-**Kısa cevap:** Eski README'deki **tüm modüller** yeni UI'da temsil edilir. Ancak iki kategoride boşluk var: (1) bazı "ileri seviye" sayfalar v1.0 için **mock UI iskeletinde** (provider'a bağlı değil), (2) bazı eski iç-yardımcı ekranlar **bilinçli olarak kaldırıldı** (V2 tasarım dili gereği). Bu tablo her birini açıkça listeler.
+**Kısa cevap:** Eski README'deki **tüm modüller** yeni UI'da temsil edilir. Aşağıdaki §1 tablosu v1.0.0+3 zamanı yazıldı; bazı "Kaldırıldı (v1.1)" satırları artık güncel değil — §0'daki güncel duruma bak.
 
-> **Sürüm:** V2 UI v1.0.0+3 baseline · 2026-04-29
-> **Mock data uyarısı:** Tüm yeni ekranlar **render** ediyor ama backend provider'larıyla **henüz bağlı değil** — provider rewiring v1.1 sprint'inde. (Detaylar §5'te.)
+> **Sürüm:** V2 UI v1.0.0+4 · 2026-05-01
+> **Mock data uyarısı:** Hero verileri Hive'a bağlandı (workout / mood / pomodoro / finance tx). Modal'lar yazar, hero'lar okur. v1.1'de external sensör (HealthKit / Health Connect) entegrasyonu.
+
+---
+
+## 0. Güncel durum (v1.0.0+4 · 2026-05-01)
+
+§1 tablosu v1.0.0+3 baseline'ı için yazıldı. Sonra şu eklemeler yapıldı:
+
+### Eklenen ileri seviye ekranlar (13)
+
+| Eski "Kaldırıldı (v1.1)" satırı | Şimdi |
+|----------------------------------|--------|
+| Debt management | ✅ `/finance/debt` |
+| FIRE projections | ✅ `/finance/fire` |
+| Risk scoring | ✅ `/finance/risk` |
+| Performance (Sharpe/Sortino) | ✅ `/finance/performance` |
+| Budget Rules (50/30/20) | ✅ `/finance/budget-rules` |
+| Spaced Repetition (FSRS) | ✅ `/education/flashcards` |
+| Gamification (XP/badge) | ✅ `/education/gamification` |
+| Growth feed + ROI | ✅ `/education/growth` |
+| Routine templates | ✅ `/education/routines` |
+| Quarterly Planner (12-week) | ✅ `/life-dashboard/quarterly` |
+| Radar/Hexagon Chart | ✅ `/life-dashboard/radar` |
+| Freedom Simulator | ✅ `/life-dashboard/freedom` |
+| Personal Baselines | ✅ `/baselines` |
+
+Hepsi `/settings → İleri özellikler` altından erişilebilir.
+
+### Hive bağlantıları yapıldı
+
+| Yer | Kaynak |
+|------|--------|
+| `/today` AI line | `GeminiService.generateDailyInsight` (mood + ritüel + streak + workout/pomo count) → seed-fallback |
+| `/today` mood + ritüel + journal | `today_state_<YYYY-MM-DD>` per-day persistence |
+| `/home` 5 domain row | workout_sessions, finance_transactions, mood_entries, pomodoro_sessions |
+| `/health` hero | workout_sessions (count + RPE), mood_entries (avg) |
+| `/finance` hero | finance_transactions (sum, today delta, MTD net) |
+| `/education` hero | pomodoro_sessions (this-week minutes + count) |
+| `/life-dashboard` hero | mood_entries (latest → alignment seed) |
+| `/vehicle` hero | vehicles_list (boş ise demo veri) |
+| `/auth` | Supabase signInWithPassword / signUp + FakeAuthService fallback |
+| `/settings/tweaks` | tweaksProvider + themeModeProvider (dark mode genel temaya yansır) |
+
+### Hâlâ provider'a bağlı değil (v1.1 sprint)
+
+- HealthKit / Health Connect canlı veri akışı (uyku, adım, kalp).
+- Drift-backed `finance_compute_service` chart'ları (tx kayıt var ama derin trend chart'ları statik).
+- Spaced Repetition FSRS scheduler — UI mevcut, kart akışı statik.
+- Gamification XP & rozet motoru — UI var, gerçek event-driven kazanım v1.1.
+
+---
 
 ---
 
