@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
 import 'package:lifeos/ui/theme/typography.dart';
@@ -7,6 +8,7 @@ import 'package:lifeos/ui/widgets/atoms/atoms.dart';
 import 'package:lifeos/ui/widgets/modal/bottom_sheet_modal.dart';
 
 /// Detail Flow #4 — Mood entry with energy + tags + journal note.
+/// On save: appends to encrypted Hive `mood_entries` list.
 class MoodModal extends StatefulWidget {
   const MoodModal({super.key});
 
@@ -42,12 +44,29 @@ class _MoodModalState extends State<MoodModal> {
     super.dispose();
   }
 
+  void _save() {
+    final raw = HiveService.readBox('mood_entries');
+    final existing = raw is List
+        ? raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+        : <Map<String, dynamic>>[];
+    existing.add({
+      'id': 'mood_${DateTime.now().millisecondsSinceEpoch}',
+      'mood': _mood,
+      'energy': _energy,
+      'tags': _tags.toList(),
+      'note': _note.text,
+      'createdAt': DateTime.now().toIso8601String(),
+    });
+    HiveService.writeBox('mood_entries', existing);
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.lifeos;
     return BottomSheetModal(
       title: 'Bugün nasıl hissediyorsun?',
-      onSave: () => Navigator.of(context).pop(),
+      onSave: _save,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

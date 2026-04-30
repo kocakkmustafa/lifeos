@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/services/gemini_service.dart';
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
 import 'package:lifeos/ui/widgets/atoms/atoms.dart';
 
 /// `/ai-companion` — multi-agent chat (Coach / Dietitian / Psych / Finance / Mentor).
+/// Gemini-backed when `--dart-define=GEMINI_API_KEY=…` is provided; otherwise
+/// gracefully falls back to a mock response so the screen always renders.
 class AiCompanionScreen extends StatefulWidget {
   const AiCompanionScreen({super.key});
 
@@ -23,11 +26,51 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
       fromAi: true,
     ),
   ];
+  bool _waiting = false;
 
   @override
   void dispose() {
     _ctl.dispose();
     super.dispose();
+  }
+
+  Future<void> _send() async {
+    final text = _ctl.text.trim();
+    if (text.isEmpty || _waiting) return;
+    setState(() {
+      _messages.add(_Msg(text: text, fromAi: false));
+      _ctl.clear();
+      _waiting = true;
+    });
+
+    String reply;
+    try {
+      reply = await GeminiService.analyzeAndProcess(text);
+    } catch (_) {
+      // Graceful fallback: no API key, no network, or API error.
+      reply = _mockReply(text);
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _messages.add(_Msg(role: 'KOÇ', text: reply, fromAi: true));
+      _waiting = false;
+    });
+  }
+
+  String _mockReply(String prompt) {
+    final lower = prompt.toLowerCase();
+    if (lower.contains('antrenman') || lower.contains('spor')) {
+      return '"Sağlık verilerine göre bugün hafif bir kardiyo seansı en iyisi. 20 dk yürüyüş ya da 15 dk bisiklet yeterli."';
+    }
+    if (lower.contains('bütçe') || lower.contains('harcama') ||
+        lower.contains('para')) {
+      return '"Son 30 günde abonelik harcamaların ayda ₺480. 2 abonelik 60 günden uzun süredir kullanılmıyor — ₺240 tasarruf fırsatı."';
+    }
+    if (lower.contains('uyku')) {
+      return '"Son hafta uyku verimin %85. Yatma saatini 23:00\'e çekersen toparlanma puanın ortalama 6 puan artar."';
+    }
+    return '"Anladım. Yarın sabaha bunu üzerinde düşünmüş olarak geleyim — şu an Gemini bağlantısı yok, bu yüzden derin analiz veremem."';
   }
 
   @override
@@ -106,15 +149,15 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
                   IconButton(
                       icon: const Icon(Icons.mic_outlined), onPressed: () {}),
                   IconButton(
-                      icon: const Icon(Icons.send_outlined),
-                      onPressed: () {
-                        final text = _ctl.text.trim();
-                        if (text.isEmpty) return;
-                        setState(() {
-                          _messages.add(_Msg(text: text, fromAi: false));
-                          _ctl.clear();
-                        });
-                      }),
+                      icon: _waiting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2),
+                            )
+                          : const Icon(Icons.send_outlined),
+                      onPressed: _waiting ? null : _send),
                 ],
               ),
             ),
