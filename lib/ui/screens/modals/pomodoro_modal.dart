@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
 import 'package:lifeos/ui/theme/typography.dart';
@@ -9,6 +10,7 @@ import 'package:lifeos/ui/widgets/atoms/atoms.dart';
 import 'package:lifeos/ui/widgets/modal/bottom_sheet_modal.dart';
 
 /// Detail Flow #3 — Pomodoro session in progress.
+/// On finish: appends to encrypted Hive `pomodoro_sessions` list.
 class PomodoroModal extends StatefulWidget {
   const PomodoroModal({super.key});
 
@@ -63,6 +65,24 @@ class _PomodoroModalState extends State<PomodoroModal> {
     super.dispose();
   }
 
+  void _save() {
+    final elapsed = const Duration(minutes: 25) - _remaining;
+    final raw = HiveService.readBox('pomodoro_sessions');
+    final existing = raw is List
+        ? raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+        : <Map<String, dynamic>>[];
+    existing.add({
+      'id': 'pomo_${DateTime.now().millisecondsSinceEpoch}',
+      'task': _task,
+      'plannedMinutes': 25,
+      'actualSeconds': elapsed.inSeconds,
+      'completedRounds': _completedRounds,
+      'finishedAt': DateTime.now().toIso8601String(),
+    });
+    HiveService.writeBox('pomodoro_sessions', existing);
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.lifeos;
@@ -71,7 +91,7 @@ class _PomodoroModalState extends State<PomodoroModal> {
     return BottomSheetModal(
       title: 'Pomodoro',
       subtitle: _task,
-      onSave: () => Navigator.of(context).pop(),
+      onSave: _save,
       saveLabel: 'Bitir',
       child: Column(
         children: [

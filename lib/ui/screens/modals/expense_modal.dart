@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
 import 'package:lifeos/ui/theme/typography.dart';
@@ -7,6 +8,7 @@ import 'package:lifeos/ui/widgets/atoms/atoms.dart';
 import 'package:lifeos/ui/widgets/modal/bottom_sheet_modal.dart';
 
 /// Detail Flow #2 — Add expense / income / transfer with numeric keypad.
+/// On save: appends to encrypted Hive `finance_transactions` list.
 class ExpenseModal extends StatefulWidget {
   const ExpenseModal({super.key});
 
@@ -47,12 +49,34 @@ class _ExpenseModalState extends State<ExpenseModal> {
     });
   }
 
+  void _save() {
+    final value = double.tryParse(_amount.replaceAll(',', '.')) ?? 0;
+    if (value <= 0) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final raw = HiveService.readBox('finance_transactions');
+    final existing = raw is List
+        ? raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+        : <Map<String, dynamic>>[];
+    existing.add({
+      'id': 'tx_${DateTime.now().millisecondsSinceEpoch}',
+      'amount': _kind == 'expense' ? -value : value,
+      'kind': _kind,
+      'category': _category,
+      'currency': 'TRY',
+      'createdAt': DateTime.now().toIso8601String(),
+    });
+    HiveService.writeBox('finance_transactions', existing);
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.lifeos;
     return BottomSheetModal(
       title: 'İşlem ekle',
-      onSave: () => Navigator.of(context).pop(),
+      onSave: _save,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

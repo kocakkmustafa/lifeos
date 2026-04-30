@@ -112,6 +112,64 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
                 _SettingsGroup(
+                  label: 'İleri özellikler',
+                  items: [
+                    _SettingsItem(
+                        icon: Icons.account_balance_outlined,
+                        title: 'Borç yönetimi',
+                        onTap: () => context.go('/finance/debt')),
+                    _SettingsItem(
+                        icon: Icons.timeline_outlined,
+                        title: 'FIRE projeksiyonu',
+                        onTap: () => context.go('/finance/fire')),
+                    _SettingsItem(
+                        icon: Icons.shield_outlined,
+                        title: 'Risk skoru (portföy)',
+                        onTap: () => context.go('/finance/risk')),
+                    _SettingsItem(
+                        icon: Icons.pie_chart_outline,
+                        title: 'Bütçe kuralları (50/30/20)',
+                        onTap: () => context.go('/finance/budget-rules')),
+                    _SettingsItem(
+                        icon: Icons.show_chart,
+                        title: 'Performans (Sharpe/Sortino)',
+                        onTap: () => context.go('/finance/performance')),
+                    _SettingsItem(
+                        icon: Icons.style_outlined,
+                        title: 'Spaced repetition (FSRS)',
+                        onTap: () => context.go('/education/flashcards')),
+                    _SettingsItem(
+                        icon: Icons.emoji_events_outlined,
+                        title: 'Gamification (XP & rozet)',
+                        onTap: () => context.go('/education/gamification')),
+                    _SettingsItem(
+                        icon: Icons.trending_up_outlined,
+                        title: 'Büyüme akışı + ROI',
+                        onTap: () => context.go('/education/growth')),
+                    _SettingsItem(
+                        icon: Icons.list_alt_outlined,
+                        title: 'Rutin şablonları',
+                        onTap: () => context.go('/education/routines')),
+                    _SettingsItem(
+                        icon: Icons.calendar_view_week_outlined,
+                        title: '12-hafta planı',
+                        onTap: () =>
+                            context.go('/life-dashboard/quarterly')),
+                    _SettingsItem(
+                        icon: Icons.hexagon_outlined,
+                        title: 'Yaşam dengesi (radar)',
+                        onTap: () => context.go('/life-dashboard/radar')),
+                    _SettingsItem(
+                        icon: Icons.flight_takeoff_outlined,
+                        title: 'Özgürlük simülatörü',
+                        onTap: () => context.go('/life-dashboard/freedom')),
+                    _SettingsItem(
+                        icon: Icons.equalizer_outlined,
+                        title: 'Kişisel temel (baselines)',
+                        onTap: () => context.go('/baselines')),
+                  ],
+                ),
+                _SettingsGroup(
                   label: 'Premium',
                   items: [
                     _SettingsItem(

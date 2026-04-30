@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
 import 'package:lifeos/ui/theme/typography.dart';
@@ -7,6 +8,7 @@ import 'package:lifeos/ui/widgets/atoms/atoms.dart';
 import 'package:lifeos/ui/widgets/modal/bottom_sheet_modal.dart';
 
 /// Detail Flow #1 — Workout session start + set log.
+/// On save: appends to encrypted Hive `workout_sessions` list.
 class WorkoutModal extends StatefulWidget {
   const WorkoutModal({super.key});
 
@@ -23,13 +25,38 @@ class _WorkoutModalState extends State<WorkoutModal> {
     _SetEntry(exercise: 'Bench Press', reps: 8, weight: 65),
   ];
 
+  void _saveSession() {
+    final raw = HiveService.readBox('workout_sessions');
+    final existing = raw is List
+        ? raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+        : <Map<String, dynamic>>[];
+    existing.add({
+      'id': 'wk_${DateTime.now().millisecondsSinceEpoch}',
+      'name': 'Push Day · A',
+      'sets': _sets
+          .map((s) => {
+                'exercise': s.exercise,
+                'reps': s.reps,
+                'weight': s.weight,
+              })
+          .toList(),
+      'startedAt': DateTime.now()
+          .subtract(const Duration(minutes: 24))
+          .toIso8601String(),
+      'finishedAt': DateTime.now().toIso8601String(),
+      'rpe': 8,
+    });
+    HiveService.writeBox('workout_sessions', existing);
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.lifeos;
     return BottomSheetModal(
       title: 'Antrenman başlat',
       subtitle: 'Push Day · A · 5 egzersiz',
-      onSave: () => Navigator.of(context).pop(),
+      onSave: _saveSession,
       saveLabel: 'Bitir & Kaydet',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
