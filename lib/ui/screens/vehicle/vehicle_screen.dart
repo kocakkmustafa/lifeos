@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
@@ -7,6 +8,10 @@ import 'package:lifeos/ui/theme/typography.dart';
 import 'package:lifeos/ui/widgets/atoms/atoms.dart';
 
 /// `/vehicle` — Honda Civic hero + tabs + günlük plan.
+///
+/// Hero reads `vehicles_list` from encrypted Hive. When empty (no
+/// vehicle added yet), falls back to a clearly-labelled demo so the
+/// screen is still navigable. A vehicle modal in v1.1 will write here.
 class VehicleScreen extends StatefulWidget {
   const VehicleScreen({super.key});
 
@@ -17,6 +22,48 @@ class VehicleScreen extends StatefulWidget {
 class _VehicleScreenState extends State<VehicleScreen> {
   int _activeTab = 0;
   static const _tabs = ['Bugün', 'Servis', 'Sigorta', 'Yakıt', 'Maliyet', 'Araçlar'];
+
+  late _VehicleHero _hero;
+
+  @override
+  void initState() {
+    super.initState();
+    _hero = _aggregate();
+  }
+
+  _VehicleHero _aggregate() {
+    final vehicles = _readList('vehicles_list');
+    if (vehicles.isEmpty) {
+      return const _VehicleHero(
+        title: 'Honda Civic 2018',
+        subtitle: 'demo veri · Ben → Araçlar\'dan kendi aracını ekle',
+        kmMonth: '1.840',
+        consumption: '6.4',
+        cost: '₺4.820',
+        aiLine:
+            '"Demo araç gösteriliyor. Kendi aracını eklediğinde gerçek veriler buraya gelecek."',
+      );
+    }
+    final v = vehicles.first;
+    return _VehicleHero(
+      title: (v['name'] as String?) ?? 'Araç',
+      subtitle:
+          '${v['totalKm'] ?? '—'} km · son dolum ${v['lastFuelDays'] ?? '—'} gün önce',
+      kmMonth: '${v['kmThisMonth'] ?? '—'}',
+      consumption: '${v['avgConsumption'] ?? '—'}',
+      cost: '₺${v['costThisMonth'] ?? '—'}',
+      aiLine: '"${v['aiInsight'] ?? 'Araç verilerin temiz görünüyor.'}"',
+    );
+  }
+
+  static List<Map<String, dynamic>> _readList(String key) {
+    final raw = HiveService.readBox(key);
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,32 +82,32 @@ class _VehicleScreenState extends State<VehicleScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Honda Civic 2018',
+                      Text(_hero.title,
                           style: Theme.of(context).textTheme.displayMedium),
                       const SizedBox(height: AppSpace.s1),
-                      Text('92.400 km · son dolum 4 gün önce · servis 3 hafta sonra',
+                      Text(_hero.subtitle,
                           style: AppTypography.mono(
                               size: 13, color: t.inkTertiary)),
                       const SizedBox(height: AppSpace.s3),
                       // 3-stat row
                       Row(
-                        children: const [
+                        children: [
                           Expanded(
                             child: _VehicleStat(
                                 label: 'KM (bu ay)',
-                                value: '1.840',
+                                value: _hero.kmMonth,
                                 hint: '+%4 ortalama'),
                           ),
                           Expanded(
                             child: _VehicleStat(
                                 label: 'Tüketim',
-                                value: '6.4',
+                                value: _hero.consumption,
                                 hint: 'lt/100 ort'),
                           ),
                           Expanded(
                             child: _VehicleStat(
                                 label: 'Maliyet',
-                                value: '₺4.820',
+                                value: _hero.cost,
                                 hint: 'bu ay'),
                           ),
                         ],
@@ -71,10 +118,7 @@ class _VehicleScreenState extends State<VehicleScreen> {
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: AppSpace.s5),
-                  child: const AiLineCard(
-                    message:
-                        '"Yakıt tüketimin son 3 ay %12 arttı. Lastik basıncını kontrol et."',
-                  ),
+                  child: AiLineCard(message: _hero.aiLine),
                 ),
                 const SizedBox(height: AppSpace.s4),
                 PillNav(
@@ -111,6 +155,23 @@ class _VehicleScreenState extends State<VehicleScreen> {
         return const SizedBox.shrink();
     }
   }
+}
+
+class _VehicleHero {
+  final String title;
+  final String subtitle;
+  final String kmMonth;
+  final String consumption;
+  final String cost;
+  final String aiLine;
+  const _VehicleHero({
+    required this.title,
+    required this.subtitle,
+    required this.kmMonth,
+    required this.consumption,
+    required this.cost,
+    required this.aiLine,
+  });
 }
 
 class _VehicleStat extends StatelessWidget {

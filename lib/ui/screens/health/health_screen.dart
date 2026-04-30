@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
@@ -8,6 +9,10 @@ import 'package:lifeos/ui/widgets/atoms/atoms.dart';
 import 'package:lifeos/ui/widgets/health/readiness_ring.dart';
 
 /// `/health` — Tabs + günlük plan hibrit şablonu.
+///
+/// Hero metrics aggregate from encrypted Hive (workout_sessions,
+/// mood_entries) when present; fall back to evergreen placeholders before
+/// the first entry so the screen is never empty on a fresh install.
 class HealthScreen extends StatefulWidget {
   const HealthScreen({super.key});
 
@@ -27,6 +32,83 @@ class _HealthScreenState extends State<HealthScreen> {
     'Ölçüm',
     'Kan Tahlili',
   ];
+
+  late _HealthHero _hero;
+
+  @override
+  void initState() {
+    super.initState();
+    _hero = _aggregate();
+  }
+
+  _HealthHero _aggregate() {
+    final workouts = _readList('workout_sessions');
+    final mood = _readList('mood_entries');
+    final lastWeek = DateTime.now().subtract(const Duration(days: 7));
+
+    final weeklySessions = workouts.where((s) {
+      final at = DateTime.tryParse((s['finishedAt'] ?? '') as String);
+      return at != null && at.isAfter(lastWeek);
+    }).toList();
+
+    final avgRpe = weeklySessions.isEmpty
+        ? null
+        : weeklySessions
+                .map((s) => (s['rpe'] as num?)?.toDouble() ?? 0)
+                .fold<double>(0, (a, b) => a + b) /
+            weeklySessions.length;
+
+    final recentMood = mood
+        .where((m) {
+          final at = DateTime.tryParse((m['createdAt'] ?? '') as String);
+          return at != null && at.isAfter(lastWeek);
+        })
+        .map((m) => (m['mood'] as num?)?.toDouble())
+        .whereType<double>()
+        .toList();
+    final avgMood = recentMood.isEmpty
+        ? null
+        : recentMood.fold<double>(0, (a, b) => a + b) / recentMood.length;
+
+    String aiLine;
+    if (weeklySessions.length >= 3 && (avgMood ?? 0) >= 7) {
+      aiLine =
+          '"Bu hafta ${weeklySessions.length} antrenman ve mood ${avgMood!.toStringAsFixed(1)}. İstikrarın iyi."';
+    } else if (weeklySessions.isEmpty) {
+      aiLine = '"Henüz antrenman kaydın yok. Hızlı ekle ile bir seans başlat."';
+    } else {
+      aiLine =
+          '"Bu hafta ${weeklySessions.length} antrenman. Bir gün daha eklemek toparlanmaya iyi gelir."';
+    }
+
+    return _HealthHero(
+      readiness: avgMood == null ? 78 : (avgMood * 10).clamp(40, 100).toInt(),
+      workoutLine: weeklySessions.isEmpty
+          ? '— bu hafta'
+          : '${weeklySessions.length} seans',
+      workoutHint: avgRpe == null
+          ? 'antrenman bekliyor'
+          : 'ort RPE ${avgRpe.toStringAsFixed(1)}',
+      moodLine: avgMood == null ? '— veri yok' : '${avgMood.toStringAsFixed(1)}/10',
+      moodHint: recentMood.isEmpty
+          ? 'mood ekle'
+          : 'son 7 gün ortalaması',
+      stressLine: avgMood == null
+          ? '14 / orta'
+          : (avgMood >= 7 ? 'düşük' : 'orta'),
+      stressHint: 'PSS-10 doldur',
+      aiLine: aiLine,
+    );
+  }
+
+  static List<Map<String, dynamic>> _readList(String key) {
+    final raw = HiveService.readBox(key);
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,20 +130,26 @@ class _HealthScreenState extends State<HealthScreen> {
                       AppSpace.s5, AppSpace.s5, AppSpace.s5, AppSpace.s4),
                   child: Row(
                     children: [
-                      const ReadinessRing(value: 78),
+                      ReadinessRing(value: _hero.readiness),
                       const SizedBox(width: AppSpace.s5),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _MiniMetric(label: 'Uyku', value: '7s 12d',
-                                hint: 'hedef +18 dk'),
+                            _MiniMetric(
+                                label: 'Antrenman',
+                                value: _hero.workoutLine,
+                                hint: _hero.workoutHint),
                             const SizedBox(height: AppSpace.s2),
-                            _MiniMetric(label: 'Hareket', value: '7.240 adım',
-                                hint: 'hedef -2.760'),
+                            _MiniMetric(
+                                label: 'Mood',
+                                value: _hero.moodLine,
+                                hint: _hero.moodHint),
                             const SizedBox(height: AppSpace.s2),
-                            _MiniMetric(label: 'Beslenme', value: '1.890 kcal',
-                                hint: 'protein 92g'),
+                            _MiniMetric(
+                                label: 'Stres',
+                                value: _hero.stressLine,
+                                hint: _hero.stressHint),
                           ],
                         ),
                       ),
@@ -72,9 +160,7 @@ class _HealthScreenState extends State<HealthScreen> {
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: AppSpace.s5),
-                  child: const AiLineCard(
-                    message: '"Bugün iyi durumdasın. HRV 58 ms, dünden +6."',
-                  ),
+                  child: AiLineCard(message: _hero.aiLine),
                 ),
                 const SizedBox(height: AppSpace.s4),
                 // Pill nav
@@ -117,6 +203,27 @@ class _HealthScreenState extends State<HealthScreen> {
         return const SizedBox.shrink();
     }
   }
+}
+
+class _HealthHero {
+  final int readiness;
+  final String workoutLine;
+  final String workoutHint;
+  final String moodLine;
+  final String moodHint;
+  final String stressLine;
+  final String stressHint;
+  final String aiLine;
+  const _HealthHero({
+    required this.readiness,
+    required this.workoutLine,
+    required this.workoutHint,
+    required this.moodLine,
+    required this.moodHint,
+    required this.stressLine,
+    required this.stressHint,
+    required this.aiLine,
+  });
 }
 
 class _MiniMetric extends StatelessWidget {

@@ -10,6 +10,7 @@ import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
 import 'package:lifeos/core/error/error_handler.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/health_integration_providers.dart';
 
@@ -56,7 +57,18 @@ Future<void> main() async {
     WidgetsFlutterBinding.ensureInitialized();
     StartupTracker.mark('T1: Binding initialized');
 
-    // ── Init local storage (Deferred to BootScreen) ──
+    // ── Init local storage ──
+    // V2 removed BootScreen, so Hive must be opened before runApp. The
+    // call is awaited because every screen reads from encrypted boxes
+    // (today state, mood, finance tx, settings) on first paint.
+    try {
+      await HiveService.init();
+      StartupTracker.mark('T1.5: Hive initialized');
+    } catch (e, st) {
+      ErrorHandler.handle(e, st);
+      safeLog('hive', 'init failed', e, st);
+    }
+
     // ── Init Supabase (deferred to prevent blocking cold start) ──
     unawaited(Future(() async {
       if (!kE2E) {

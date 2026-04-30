@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
@@ -7,6 +8,11 @@ import 'package:lifeos/ui/theme/typography.dart';
 import 'package:lifeos/ui/widgets/atoms/atoms.dart';
 
 /// `/finance` — net değer hero + tabs + günlük plan.
+///
+/// Hero numbers (today delta, net) come from encrypted Hive
+/// `finance_transactions`. Net value is anchor + sum(amount). Anchor is
+/// 0 by default — when the user has no transactions yet they see ₺0,
+/// not a fake "₺248.120".
 class FinanceScreen extends StatefulWidget {
   const FinanceScreen({super.key});
 
@@ -25,6 +31,71 @@ class _FinanceScreenState extends State<FinanceScreen> {
     'Haberler'
   ];
 
+  late _FinanceHero _hero;
+
+  @override
+  void initState() {
+    super.initState();
+    _hero = _aggregate();
+  }
+
+  _FinanceHero _aggregate() {
+    final tx = _readList('finance_transactions');
+    final now = DateTime.now();
+    final todayKey = DateTime(now.year, now.month, now.day);
+    final monthStart = DateTime(now.year, now.month, 1);
+
+    double todayDelta = 0;
+    double monthEarn = 0;
+    double monthSpend = 0;
+    double total = 0;
+    for (final t in tx) {
+      final amount = (t['amount'] as num?)?.toDouble() ?? 0;
+      total += amount;
+      final at = DateTime.tryParse((t['createdAt'] ?? '') as String);
+      if (at == null) continue;
+      final atDay = DateTime(at.year, at.month, at.day);
+      if (atDay == todayKey) todayDelta += amount;
+      if (at.isAfter(monthStart) || at.isAtSameMomentAs(monthStart)) {
+        if (amount >= 0) {
+          monthEarn += amount;
+        } else {
+          monthSpend += amount;
+        }
+      }
+    }
+
+    final netWorth = total; // baseline 0 — pure user data
+    final mtdNet = monthEarn + monthSpend;
+
+    return _FinanceHero(
+      net: netWorth,
+      todayDelta: todayDelta,
+      mtdNet: mtdNet,
+      hasTx: tx.isNotEmpty,
+      aiLine: tx.isEmpty
+          ? '"Henüz işlem yok. Hızlı ekle ile bir gelir veya gider gir."'
+          : (mtdNet >= 0
+              ? '"Bu ay net pozitif: ₺${mtdNet.toStringAsFixed(0)}."'
+              : '"Bu ay giderler gelirin üstünde. Aboneliklere göz at."'),
+    );
+  }
+
+  static List<Map<String, dynamic>> _readList(String key) {
+    final raw = HiveService.readBox(key);
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
+
+  String _fmt(double v) {
+    final sign = v < 0 ? '-' : '';
+    final abs = v.abs();
+    return '$sign₺${abs.toStringAsFixed(0)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.lifeos;
@@ -42,7 +113,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('₺248.120',
+                      Text(_fmt(_hero.net),
                           style: Theme.of(context)
                               .textTheme
                               .displayMedium!
@@ -52,11 +123,20 @@ class _FinanceScreenState extends State<FinanceScreen> {
                       const SizedBox(height: AppSpace.s1),
                       Row(
                         children: [
-                          Text('+₺420 bugün',
+                          Text(
+                              _hero.hasTx
+                                  ? '${_hero.todayDelta >= 0 ? '+' : ''}${_fmt(_hero.todayDelta)} bugün'
+                                  : 'kayıt bekleniyor',
                               style: AppTypography.mono(
-                                  size: 13, color: t.success)),
+                                  size: 13,
+                                  color: _hero.todayDelta >= 0
+                                      ? t.success
+                                      : t.warning)),
                           const SizedBox(width: AppSpace.s3),
-                          Text('+%0.17 · MTD +%2.3',
+                          Text(
+                              _hero.hasTx
+                                  ? 'MTD ${_hero.mtdNet >= 0 ? '+' : ''}${_fmt(_hero.mtdNet)}'
+                                  : '',
                               style: AppTypography.mono(
                                   size: 13, color: t.inkTertiary)),
                         ],
@@ -70,10 +150,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: AppSpace.s5),
-                  child: const AiLineCard(
-                    message:
-                        '"Bu ay 3 abonelik kullanılmıyor. ₺240 iptal fırsatı var."',
-                  ),
+                  child: AiLineCard(message: _hero.aiLine),
                 ),
                 const SizedBox(height: AppSpace.s4),
                 PillNav(
@@ -110,6 +187,21 @@ class _FinanceScreenState extends State<FinanceScreen> {
         return const SizedBox.shrink();
     }
   }
+}
+
+class _FinanceHero {
+  final double net;
+  final double todayDelta;
+  final double mtdNet;
+  final bool hasTx;
+  final String aiLine;
+  const _FinanceHero({
+    required this.net,
+    required this.todayDelta,
+    required this.mtdNet,
+    required this.hasTx,
+    required this.aiLine,
+  });
 }
 
 class _AllocationBar extends StatelessWidget {

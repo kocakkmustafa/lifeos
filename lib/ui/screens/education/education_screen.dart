@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
@@ -7,6 +8,9 @@ import 'package:lifeos/ui/theme/typography.dart';
 import 'package:lifeos/ui/widgets/atoms/atoms.dart';
 
 /// `/education` — bu hafta saat hero + tabs + günlük plan.
+///
+/// Hero (this-week study time) aggregates `pomodoro_sessions` from
+/// encrypted Hive. Empty boxes show "—" rather than fake hours.
 class EducationScreen extends StatefulWidget {
   const EducationScreen({super.key});
 
@@ -25,6 +29,67 @@ class _EducationScreenState extends State<EducationScreen> {
     'Değerlendirme'
   ];
 
+  late _EduHero _hero;
+
+  @override
+  void initState() {
+    super.initState();
+    _hero = _aggregate();
+  }
+
+  _EduHero _aggregate() {
+    final pomos = _readList('pomodoro_sessions');
+    final lastWeek = DateTime.now().subtract(const Duration(days: 7));
+    final today = DateTime.now();
+
+    int weekSeconds = 0;
+    int weekCount = 0;
+    int todayCount = 0;
+    for (final p in pomos) {
+      final at = DateTime.tryParse((p['finishedAt'] ?? '') as String);
+      if (at == null) continue;
+      if (at.isAfter(lastWeek)) {
+        weekSeconds += (p['actualSeconds'] as num?)?.toInt() ?? 0;
+        weekCount++;
+      }
+      if (at.year == today.year &&
+          at.month == today.month &&
+          at.day == today.day) {
+        todayCount++;
+      }
+    }
+
+    final hours = weekSeconds ~/ 3600;
+    final minutes = (weekSeconds % 3600) ~/ 60;
+    final hero = pomos.isEmpty
+        ? '—'
+        : '${hours.toString().padLeft(1, '0')}s ${minutes.toString().padLeft(2, '0')}d';
+
+    String aiLine;
+    if (pomos.isEmpty) {
+      aiLine = '"Henüz pomodoro kaydın yok. 25 dk yeterli, başla."';
+    } else if (todayCount >= 1) {
+      aiLine = '"Bugün $todayCount pomodoro tamamladın. Tempo iyi."';
+    } else {
+      aiLine = '"Bu hafta $weekCount seans. Bugün için 25 dk başlatabilirsin."';
+    }
+
+    return _EduHero(
+      hero: hero,
+      sub: pomos.isEmpty ? 'bu hafta · pomodoro yok' : 'bu hafta · $weekCount seans',
+      aiLine: aiLine,
+    );
+  }
+
+  static List<Map<String, dynamic>> _readList(String key) {
+    final raw = HiveService.readBox(key);
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.lifeos;
@@ -42,9 +107,9 @@ class _EducationScreenState extends State<EducationScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('12s 30d',
+                      Text(_hero.hero,
                           style: Theme.of(context).textTheme.displayMedium),
-                      Text('bu hafta · hedef 15 saat',
+                      Text(_hero.sub,
                           style: AppTypography.mono(
                               size: 13, color: t.inkTertiary)),
                     ],
@@ -53,10 +118,7 @@ class _EducationScreenState extends State<EducationScreen> {
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: AppSpace.s5),
-                  child: const AiLineCard(
-                    message:
-                        '"Pomodoro verimliliğin sabah 09–11 arası %40 daha yüksek."',
-                  ),
+                  child: AiLineCard(message: _hero.aiLine),
                 ),
                 const SizedBox(height: AppSpace.s4),
                 PillNav(
@@ -93,6 +155,13 @@ class _EducationScreenState extends State<EducationScreen> {
         return const SizedBox.shrink();
     }
   }
+}
+
+class _EduHero {
+  final String hero;
+  final String sub;
+  final String aiLine;
+  const _EduHero({required this.hero, required this.sub, required this.aiLine});
 }
 
 class _EduTodayTimeline extends StatelessWidget {
