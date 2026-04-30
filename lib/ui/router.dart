@@ -1,6 +1,10 @@
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/ui/screens/advanced/baselines_screen.dart';
+import 'package:lifeos/ui/screens/advanced/education_advanced.dart';
+import 'package:lifeos/ui/screens/advanced/finance_advanced.dart';
+import 'package:lifeos/ui/screens/advanced/life_advanced.dart';
 import 'package:lifeos/ui/screens/ai_companion/ai_companion_screen.dart';
 import 'package:lifeos/ui/screens/analytics/analytics_screen.dart';
 import 'package:lifeos/ui/screens/auth/auth_screen.dart';
@@ -106,13 +110,58 @@ GoRouter buildAppRouter() {
                   ]),
               GoRoute(
                   path: '/finance',
-                  builder: (_, __) => const FinanceScreen()),
+                  builder: (_, __) => const FinanceScreen(),
+                  routes: [
+                    GoRoute(
+                        path: 'debt',
+                        builder: (_, __) => const DebtScreen()),
+                    GoRoute(
+                        path: 'fire',
+                        builder: (_, __) => const FireScreen()),
+                    GoRoute(
+                        path: 'risk',
+                        builder: (_, __) => const RiskScoreScreen()),
+                    GoRoute(
+                        path: 'budget-rules',
+                        builder: (_, __) => const BudgetRulesScreen()),
+                    GoRoute(
+                        path: 'performance',
+                        builder: (_, __) => const PerformanceScreen()),
+                  ]),
               GoRoute(
                   path: '/education',
-                  builder: (_, __) => const EducationScreen()),
+                  builder: (_, __) => const EducationScreen(),
+                  routes: [
+                    GoRoute(
+                        path: 'flashcards',
+                        builder: (_, __) => const FlashcardsScreen()),
+                    GoRoute(
+                        path: 'gamification',
+                        builder: (_, __) => const GamificationScreen()),
+                    GoRoute(
+                        path: 'growth',
+                        builder: (_, __) => const GrowthFeedScreen()),
+                    GoRoute(
+                        path: 'routines',
+                        builder: (_, __) =>
+                            const RoutineTemplatesScreen()),
+                  ]),
               GoRoute(
                   path: '/life-dashboard',
-                  builder: (_, __) => const LifeScreen()),
+                  builder: (_, __) => const LifeScreen(),
+                  routes: [
+                    GoRoute(
+                        path: 'quarterly',
+                        builder: (_, __) =>
+                            const QuarterlyPlannerScreen()),
+                    GoRoute(
+                        path: 'radar',
+                        builder: (_, __) => const LifeRadarScreen()),
+                    GoRoute(
+                        path: 'freedom',
+                        builder: (_, __) =>
+                            const FreedomSimulatorScreen()),
+                  ]),
               GoRoute(
                   path: '/life',
                   redirect: (_, __) => '/life-dashboard'),
@@ -141,6 +190,10 @@ GoRouter buildAppRouter() {
               GoRoute(
                   path: '/search',
                   builder: (_, __) => const SearchScreen()),
+              GoRoute(
+                  path: '/baselines',
+                  builder: (_, __) =>
+                      const PersonalBaselinesScreen()),
             ],
           ),
 

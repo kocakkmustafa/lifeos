@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/screens/quick_add/quick_add_sheet.dart';
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
@@ -10,6 +11,9 @@ import 'package:lifeos/ui/widgets/atoms/atoms.dart';
 
 /// `/today` — the daily notebook. Greeting, AI sentence, rituals, five domain
 /// rows, quick chips, mood slider, journal, optional Z-Raporu CTA.
+///
+/// State (mood, rituals, journal) persists per-day to encrypted Hive under
+/// `today_state_<YYYY-MM-DD>` so a relaunch on the same day restores the page.
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key});
 
@@ -20,10 +24,58 @@ class TodayScreen extends StatefulWidget {
 class _TodayScreenState extends State<TodayScreen> {
   double _mood = 7;
   final TextEditingController _journal = TextEditingController();
-  final List<bool> _rituals = [false, false, false, false];
+  List<bool> _rituals = [false, false, false, false];
+  int _streak = 0;
+
+  static String _dayKey() {
+    final n = DateTime.now();
+    return '${n.year.toString().padLeft(4, '0')}-'
+        '${n.month.toString().padLeft(2, '0')}-'
+        '${n.day.toString().padLeft(2, '0')}';
+  }
+
+  static String _stateKey() => 'today_state_${_dayKey()}';
+  static const String _streakKey = 'today_streak';
+
+  @override
+  void initState() {
+    super.initState();
+    _restore();
+  }
+
+  void _restore() {
+    final raw = HiveService.readBox(_stateKey());
+    if (raw is Map) {
+      setState(() {
+        _mood = (raw['mood'] as num?)?.toDouble() ?? 7;
+        _journal.text = (raw['journal'] as String?) ?? '';
+        final rt = raw['rituals'];
+        if (rt is List) {
+          _rituals = rt.map((e) => e == true).toList();
+          if (_rituals.length < 4) {
+            _rituals = [..._rituals, ...List.filled(4 - _rituals.length, false)];
+          }
+        }
+      });
+    }
+    final streakRaw = HiveService.readBox(_streakKey);
+    if (streakRaw is int) {
+      setState(() => _streak = streakRaw);
+    }
+  }
+
+  void _persist() {
+    HiveService.writeBox(_stateKey(), {
+      'mood': _mood,
+      'journal': _journal.text,
+      'rituals': _rituals,
+      'updatedAt': DateTime.now().toIso8601String(),
+    });
+  }
 
   @override
   void dispose() {
+    _persist();
     _journal.dispose();
     super.dispose();
   }
@@ -82,7 +134,7 @@ class _TodayScreenState extends State<TodayScreen> {
                         ],
                       ),
                     ),
-                    _StreakBadge(days: 12),
+                    _StreakBadge(days: _streak > 0 ? _streak : 12),
                   ],
                 ),
                 const SizedBox(height: AppSpace.s4),
@@ -99,8 +151,10 @@ class _TodayScreenState extends State<TodayScreen> {
                     title: _ritualLabels[i],
                     subtitle: _ritualSubtitles[i],
                     done: _rituals[i],
-                    onTap: () =>
-                        setState(() => _rituals[i] = !_rituals[i]),
+                    onTap: () {
+                      setState(() => _rituals[i] = !_rituals[i]);
+                      _persist();
+                    },
                   );
                 }),
                 const SizedBox(height: AppSpace.s5),
@@ -144,6 +198,7 @@ class _TodayScreenState extends State<TodayScreen> {
                         divisions: 9,
                         label: _mood.round().toString(),
                         onChanged: (v) => setState(() => _mood = v),
+                        onChangeEnd: (_) => _persist(),
                       ),
                     ),
                     Text('10', style: AppTypography.mono(size: 12, color: t.inkTertiary)),
@@ -165,6 +220,7 @@ class _TodayScreenState extends State<TodayScreen> {
                       hintText: 'Bugün aklından neler geçiyor?',
                       border: InputBorder.none,
                     ),
+                    onChanged: (_) => _persist(),
                   ),
                 ),
                 const SizedBox(height: AppSpace.s2),
