@@ -1,10 +1,59 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
 import 'package:lifeos/ui/theme/typography.dart';
 import 'package:lifeos/ui/widgets/atoms/atoms.dart';
+
+/// Shared "see the strategy library" footer for finance advanced screens.
+class _StrategiesLink extends StatelessWidget {
+  const _StrategiesLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.lifeos;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s5),
+      child: InkWell(
+        onTap: () => context.go('/finance/strategies'),
+        borderRadius: AppRadius.brMd,
+        child: Container(
+          padding: const EdgeInsets.all(AppSpace.s4),
+          decoration: BoxDecoration(
+            color: t.bgElevated,
+            borderRadius: AppRadius.brMd,
+            border: Border.all(color: t.line),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.menu_book_outlined, color: t.accent, size: 22),
+              const SizedBox(width: AppSpace.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Strateji kütüphanesi',
+                        style: Theme.of(context).textTheme.titleSmall),
+                    Text(
+                        '50/30/20, FIRE 4%, Snowball/Avalanche, Three-Fund, DCA — kanıt-tabanlı',
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: t.inkTertiary,
+                            height: 1.4)),
+                  ],
+                ),
+              ),
+              Icon(Icons.arrow_forward_ios, size: 12, color: t.inkTertiary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 // ─── /finance/debt — Debt Management ────────────────────────────────────────
 class DebtScreen extends StatelessWidget {
@@ -62,6 +111,7 @@ class DebtScreen extends StatelessWidget {
                     label: 'Snowball (küçük borç önce)',
                     value: '—',
                     sub: 'psikolojik motivasyon'),
+                _StrategiesLink(),
               ],
             ),
           ),
@@ -173,6 +223,7 @@ class FireScreen extends StatelessWidget {
                     1.86, 2.18, 2.54, 2.94, 3.40, 3.92, 4.50, 5.16, 5.92, 6.78
                   ]),
                 ),
+                const _StrategiesLink(),
               ],
             ),
           ),
@@ -229,6 +280,7 @@ class RiskScoreScreen extends StatelessWidget {
                 const MetricRow(label: 'Son 90 gün', value: '-8.1%'),
                 const MetricRow(label: 'Son 12 ay', value: '-14.5%'),
                 const MetricRow(label: 'Tüm zaman', value: '-22.8%'),
+                const _StrategiesLink(),
               ],
             ),
           ),
@@ -248,6 +300,75 @@ class BudgetRulesScreen extends StatefulWidget {
 
 class _BudgetRulesScreenState extends State<BudgetRulesScreen> {
   String _rule = '503020';
+  late _BudgetSummary _summary;
+
+  // Categorize transaction categories per Warren's 50/30/20 buckets.
+  // Source: Warren E, Tyagi A. All Your Worth (2005).
+  static const _needsCategories = {
+    'rent', 'utilities', 'groceries', 'transport',
+    'insurance', 'health', 'education', 'kira', 'fatura', 'market',
+    'ulaşım', 'sağlık', 'sigorta', 'eğitim',
+  };
+  static const _wantsCategories = {
+    'dining', 'entertainment', 'shopping', 'subscription', 'travel',
+    'yemek', 'eğlence', 'alışveriş', 'abonelik', 'tatil',
+  };
+  static const _savingsCategories = {
+    'investment', 'savings', 'debt', 'yatırım', 'tasarruf', 'borç',
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _summary = _aggregate();
+  }
+
+  _BudgetSummary _aggregate() {
+    final tx = HiveService.readBox('finance_transactions');
+    final list = tx is List
+        ? tx.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+        : <Map<String, dynamic>>[];
+
+    final now = DateTime.now();
+    final monthStart = DateTime(now.year, now.month, 1);
+
+    double income = 0;
+    double needs = 0;
+    double wants = 0;
+    double savings = 0;
+    final envelopes = <String, double>{};
+
+    for (final t in list) {
+      final amount = (t['amount'] as num?)?.toDouble() ?? 0;
+      final at = DateTime.tryParse((t['createdAt'] ?? '') as String);
+      if (at == null || at.isBefore(monthStart)) continue;
+      if (amount > 0) {
+        income += amount;
+        continue;
+      }
+      final spent = amount.abs();
+      final cat = ((t['category'] as String?) ?? 'other').toLowerCase();
+      envelopes[cat] = (envelopes[cat] ?? 0) + spent;
+      if (_needsCategories.contains(cat)) {
+        needs += spent;
+      } else if (_savingsCategories.contains(cat)) {
+        savings += spent;
+      } else if (_wantsCategories.contains(cat)) {
+        wants += spent;
+      } else {
+        wants += spent;
+      }
+    }
+
+    return _BudgetSummary(
+      hasData: list.isNotEmpty,
+      income: income,
+      needs: needs,
+      wants: wants,
+      savings: savings,
+      envelopes: envelopes,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -279,9 +400,10 @@ class _BudgetRulesScreenState extends State<BudgetRulesScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpace.s5),
-                if (_rule == '503020') const _Rule503020(),
-                if (_rule == 'envelope') const _RuleEnvelope(),
-                if (_rule == 'zero') const _RuleZero(),
+                if (_rule == '503020') _Rule503020(s: _summary),
+                if (_rule == 'envelope') _RuleEnvelope(s: _summary),
+                if (_rule == 'zero') _RuleZero(s: _summary),
+                const _StrategiesLink(),
               ],
             ),
           ),
@@ -291,80 +413,152 @@ class _BudgetRulesScreenState extends State<BudgetRulesScreen> {
   }
 }
 
+class _BudgetSummary {
+  final bool hasData;
+  final double income;
+  final double needs;
+  final double wants;
+  final double savings;
+  final Map<String, double> envelopes;
+  const _BudgetSummary({
+    required this.hasData,
+    required this.income,
+    required this.needs,
+    required this.wants,
+    required this.savings,
+    required this.envelopes,
+  });
+}
+
 class _Rule503020 extends StatelessWidget {
-  const _Rule503020();
+  final _BudgetSummary s;
+  const _Rule503020({required this.s});
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    if (!s.hasData) {
+      return const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AiLineCard(
+              message:
+                  '"Henüz bu ay işlem yok. Quick Add ile bir gelir/gider girersen 50/30/20 kuralı buradan canlanır."'),
+          SizedBox(height: AppSpace.s5),
+          SectionHeader('Hedef dağılım (Warren E. 2005)'),
+          ProgressLine(label: '%50 İhtiyaçlar', value: 0.0),
+          SizedBox(height: AppSpace.s3),
+          ProgressLine(label: '%30 İstekler', value: 0.0),
+          SizedBox(height: AppSpace.s3),
+          ProgressLine(label: '%20 Tasarruf', value: 0.0),
+        ],
+      );
+    }
+    final inc = s.income;
+    final needsTarget = inc * 0.50;
+    final wantsTarget = inc * 0.30;
+    final savingsTarget = inc * 0.20;
+    final overBudget = s.needs > needsTarget;
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AiLineCard(
-            message:
-                '"Sağlık skoru 78. İhtiyaçlar %52 (hedef: %50) — 2 puan üstünde. Yatırımları %22\'ye çıkar."'),
-        SizedBox(height: AppSpace.s5),
-        SectionHeader('Bu ay'),
+            message: overBudget
+                ? '"İhtiyaçlar gelirinin %${((s.needs / inc) * 100).toStringAsFixed(0)}\'i — %50 hedefin üstünde. Sabit giderlere bak."'
+                : '"50/30/20 hedef bandında — devam et."'),
+        const SizedBox(height: AppSpace.s5),
+        const SectionHeader('Bu ay'),
         ProgressLine(
             label: '%50 İhtiyaçlar',
-            value: 0.52,
-            current: 14820,
-            max: 14250),
-        SizedBox(height: AppSpace.s3),
+            value: inc == 0 ? 0 : (s.needs / needsTarget).clamp(0.0, 2.0),
+            current: s.needs,
+            max: needsTarget),
+        const SizedBox(height: AppSpace.s3),
         ProgressLine(
             label: '%30 İstekler',
-            value: 0.28,
-            current: 7980,
-            max: 8550),
-        SizedBox(height: AppSpace.s3),
+            value: inc == 0 ? 0 : (s.wants / wantsTarget).clamp(0.0, 2.0),
+            current: s.wants,
+            max: wantsTarget),
+        const SizedBox(height: AppSpace.s3),
         ProgressLine(
-            label: '%20 Yatırım',
-            value: 0.18,
-            current: 5130,
-            max: 5700),
+            label: '%20 Tasarruf',
+            value: inc == 0 ? 0 : (s.savings / savingsTarget).clamp(0.0, 2.0),
+            current: s.savings,
+            max: savingsTarget),
       ],
     );
   }
 }
 
 class _RuleEnvelope extends StatelessWidget {
-  const _RuleEnvelope();
+  final _BudgetSummary s;
+  const _RuleEnvelope({required this.s});
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    if (!s.hasData) {
+      return const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader('Zarflar (kategori bazlı)'),
+          AiLineCard(
+              message:
+                  '"İşlem ekledikçe her kategori bir zarfa dönüşür. YNAB tarzı görsel."'),
+        ],
+      );
+    }
+    final entries = s.envelopes.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader('Zarflar'),
-        ProgressLine(label: 'Yemek', value: 0.84, current: 4200, max: 5000),
-        SizedBox(height: AppSpace.s3),
-        ProgressLine(label: 'Ulaşım', value: 0.60, current: 1800, max: 3000),
-        SizedBox(height: AppSpace.s3),
-        ProgressLine(label: 'Eğlence', value: 0.45, current: 900, max: 2000),
-        SizedBox(height: AppSpace.s3),
-        ProgressLine(label: 'Faturalar', value: 0.95, current: 2850, max: 3000),
+        const SectionHeader('Zarflar (bu ayki harcama)'),
+        for (final e in entries.take(8))
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s2),
+            child: ProgressLine(
+                label: e.key,
+                value: (e.value / (s.income > 0 ? s.income : 1)).clamp(0.0, 1.0),
+                current: e.value,
+                max: (s.income > 0 ? s.income : e.value)),
+          ),
       ],
     );
   }
 }
 
 class _RuleZero extends StatelessWidget {
-  const _RuleZero();
+  final _BudgetSummary s;
+  const _RuleZero({required this.s});
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    if (!s.hasData) {
+      return const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AiLineCard(
+              message:
+                  '"Sıfır-tabanlı bütçe — her gelir kalemine iş ver. Henüz işlem yok."'),
+        ],
+      );
+    }
+    final unassigned = s.income - s.needs - s.wants - s.savings;
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AiLineCard(
-            message:
-                '"Her ₺\'nin görevi var. Bu ay ₺28.500 girdi → ₺28.500 atandı (₺0 boşta)."'),
-        SizedBox(height: AppSpace.s5),
-        MetricRow(label: 'Toplam gelir', value: '₺28.500'),
-        MetricRow(label: 'Sabit giderler', value: '₺12.400'),
-        MetricRow(label: 'Değişken giderler', value: '₺6.100'),
-        MetricRow(label: 'Yatırım', value: '₺7.200'),
-        MetricRow(label: 'Tasarruf', value: '₺2.800'),
-        MetricRow(label: 'Atanmamış', value: '₺0', sub: 'sıfır-tabanlı OK'),
+            message: unassigned <= 0
+                ? '"₺${s.income.toStringAsFixed(0)} girdi → her ₺ atandı (Ramsey 2003 sıfır-tabanlı OK)."'
+                : '"₺${unassigned.toStringAsFixed(0)} hâlâ atanmamış — bir kategoriye yönlendir."'),
+        const SizedBox(height: AppSpace.s5),
+        MetricRow(label: 'Toplam gelir', value: '₺${s.income.toStringAsFixed(0)}'),
+        MetricRow(label: 'İhtiyaçlar', value: '₺${s.needs.toStringAsFixed(0)}'),
+        MetricRow(label: 'İstekler', value: '₺${s.wants.toStringAsFixed(0)}'),
+        MetricRow(label: 'Tasarruf', value: '₺${s.savings.toStringAsFixed(0)}'),
+        MetricRow(
+            label: 'Atanmamış',
+            value: '₺${unassigned.toStringAsFixed(0)}',
+            sub: unassigned <= 0 ? 'sıfır-tabanlı OK' : 'henüz görevsiz'),
       ],
     );
   }
@@ -425,6 +619,7 @@ class PerformanceScreen extends StatelessWidget {
                     label: 'S&P 500 (USD)',
                     value: '+%14.8',
                     sub: 'portföy +%3.6 üstünde'),
+                const _StrategiesLink(),
               ],
             ),
           ),

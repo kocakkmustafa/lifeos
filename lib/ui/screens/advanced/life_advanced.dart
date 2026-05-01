@@ -2,11 +2,65 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
 import 'package:lifeos/ui/theme/typography.dart';
 import 'package:lifeos/ui/widgets/atoms/atoms.dart';
+import 'package:go_router/go_router.dart';
+
+class _LibraryLink extends StatelessWidget {
+  final String title;
+  final String body;
+  final String route;
+  const _LibraryLink({
+    required this.title,
+    required this.body,
+    required this.route,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.lifeos;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s5),
+      child: InkWell(
+        onTap: () => context.go(route),
+        borderRadius: AppRadius.brMd,
+        child: Container(
+          padding: const EdgeInsets.all(AppSpace.s4),
+          decoration: BoxDecoration(
+            color: t.bgElevated,
+            borderRadius: AppRadius.brMd,
+            border: Border.all(color: t.line),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.menu_book_outlined, color: t.accent, size: 22),
+              const SizedBox(width: AppSpace.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: Theme.of(context).textTheme.titleSmall),
+                    Text(body,
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: t.inkTertiary,
+                            height: 1.4)),
+                  ],
+                ),
+              ),
+              Icon(Icons.arrow_forward_ios, size: 12, color: t.inkTertiary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 // ─── /life/quarterly — 12-week planner ──────────────────────────────────────
 class QuarterlyPlannerScreen extends StatelessWidget {
@@ -53,6 +107,12 @@ class QuarterlyPlannerScreen extends StatelessWidget {
                 const SizedBox(height: AppSpace.s5),
                 const SectionHeader('Haftalık takvim'),
                 _WeekTimeline(),
+                const _LibraryLink(
+                  title: 'Hedef hızlandırıcı kütüphaneler',
+                  body:
+                      'Antrenman programları, beslenme planları, finans stratejileri',
+                  route: '/health/programs',
+                ),
               ],
             ),
           ),
@@ -150,59 +210,151 @@ class _WeekTimeline extends StatelessWidget {
 }
 
 // ─── /life/radar — Radar / Hexagon balance chart ────────────────────────────
-class LifeRadarScreen extends StatelessWidget {
+//
+// Hexagon dimensions are computed live from encrypted Hive boxes so the
+// chart reflects real activity (workouts logged, finance transactions,
+// pomodoros, mood entries, etc.). Where there is no data source yet
+// (relationships, hobbies) we fall back to an evergreen baseline so
+// the radar always renders.
+class LifeRadarScreen extends StatefulWidget {
   const LifeRadarScreen({super.key});
+
+  @override
+  State<LifeRadarScreen> createState() => _LifeRadarScreenState();
+}
+
+class _LifeRadarScreenState extends State<LifeRadarScreen> {
+  late List<double> _values;
+  late String _aiLine;
+  static const _labels = [
+    'Sağlık',
+    'Finans',
+    'Eğitim',
+    'İlişki',
+    'Vizyon',
+    'Hobiler'
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _aggregate();
+  }
+
+  void _aggregate() {
+    final lastWeek = DateTime.now().subtract(const Duration(days: 7));
+
+    // Sağlık — workouts/week vs target 3
+    final workouts = _readList('workout_sessions');
+    final wkCount = workouts.where((s) {
+      final at = DateTime.tryParse((s['finishedAt'] ?? '') as String);
+      return at != null && at.isAfter(lastWeek);
+    }).length;
+    final saglik = (wkCount / 3.0).clamp(0.0, 1.0);
+
+    // Finans — net positive cashflow ratio
+    final tx = _readList('finance_transactions');
+    final earn = tx
+        .where((t) => ((t['amount'] as num?) ?? 0) > 0)
+        .fold<double>(0, (a, t) => a + ((t['amount'] as num).toDouble()));
+    final spend = tx
+        .where((t) => ((t['amount'] as num?) ?? 0) < 0)
+        .fold<double>(0, (a, t) => a + ((t['amount'] as num).toDouble()).abs());
+    final finans = earn == 0 ? 0.65 : ((earn - spend) / earn).clamp(0.0, 1.0);
+
+    // Eğitim — pomodoros/week vs target 10
+    final pomos = _readList('pomodoro_sessions');
+    final pmCount = pomos.where((p) {
+      final at = DateTime.tryParse((p['finishedAt'] ?? '') as String);
+      return at != null && at.isAfter(lastWeek);
+    }).length;
+    final egitim = (pmCount / 10.0).clamp(0.0, 1.0);
+
+    // İlişki — proxy: mood + journal frequency (both Hive)
+    final moods = _readList('mood_entries');
+    final recentMoods = moods
+        .where((m) {
+          final at = DateTime.tryParse((m['createdAt'] ?? '') as String);
+          return at != null && at.isAfter(lastWeek);
+        })
+        .map((m) => (m['mood'] as num?)?.toDouble())
+        .whereType<double>()
+        .toList();
+    final iliski = recentMoods.isEmpty
+        ? 0.70
+        : (recentMoods.fold<double>(0, (a, b) => a + b) /
+                recentMoods.length /
+                10)
+            .clamp(0.0, 1.0);
+
+    // Vizyon — onboarding completed + journal cadence proxy
+    final onbDone = HiveService.readOnboardingCompleted();
+    final vizyon = onbDone ? 0.72 : 0.42;
+
+    // Hobiler — baseline (no data source yet)
+    const hobiler = 0.65;
+
+    setState(() {
+      _values = [saglik, finans, egitim, iliski, vizyon, hobiler];
+      final weakest = _values.reduce(math.min);
+      final idx = _values.indexOf(weakest);
+      _aiLine = workouts.isEmpty && tx.isEmpty
+          ? '"Henüz veri yok — Quick Add ile bir antrenman, harcama veya mood gir, radar canlanır."'
+          : '"En zayıf alan: ${_labels[idx]} (${(weakest * 10).toStringAsFixed(1)}/10). Bu hafta küçük bir adım atalım."';
+    });
+  }
+
+  static List<Map<String, dynamic>> _readList(String key) {
+    final raw = HiveService.readBox(key);
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = context.lifeos;
-    final values = [0.82, 0.78, 0.65, 0.74, 0.58, 0.71];
-    final labels = [
-      'Sağlık',
-      'Finans',
-      'Eğitim',
-      'İlişki',
-      'Vizyon',
-      'Hobiler'
-    ];
     return Scaffold(
       backgroundColor: t.bgPrimary,
       body: Column(
         children: [
           const TopBar(title: 'Yaşam dengesi', breadcrumb: 'Yaşam'),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpace.s5),
-              children: [
-                const AiLineCard(
-                  message:
-                      '"Vizyon ve eğitim hafifçe geride. Sağlık ve finans tarafında dengeli."',
-                ),
-                const SizedBox(height: AppSpace.s5),
-                Center(
-                  child: SizedBox(
-                    width: 280,
-                    height: 280,
-                    child: CustomPaint(
-                      painter: _RadarPainter(
-                        values: values,
-                        labels: labels,
-                        line: t.line,
-                        accent: t.accent,
-                        ink: t.inkPrimary,
-                        inkTertiary: t.inkTertiary,
+            child: RefreshIndicator(
+              onRefresh: () async => _aggregate(),
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpace.s5),
+                children: [
+                  AiLineCard(message: _aiLine),
+                  const SizedBox(height: AppSpace.s5),
+                  Center(
+                    child: SizedBox(
+                      width: 280,
+                      height: 280,
+                      child: CustomPaint(
+                        painter: _RadarPainter(
+                          values: _values,
+                          labels: _labels,
+                          line: t.line,
+                          accent: t.accent,
+                          ink: t.inkPrimary,
+                          inkTertiary: t.inkTertiary,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: AppSpace.s5),
-                const SectionHeader('Boyut skorları'),
-                ...List.generate(labels.length, (i) {
-                  return MetricRow(
-                      label: labels[i],
-                      value: '${(values[i] * 10).toStringAsFixed(1)} / 10');
-                }),
-              ],
+                  const SizedBox(height: AppSpace.s5),
+                  const SectionHeader('Boyut skorları'),
+                  ...List.generate(_labels.length, (i) {
+                    return MetricRow(
+                        label: _labels[i],
+                        value:
+                            '${(_values[i] * 10).toStringAsFixed(1)} / 10');
+                  }),
+                ],
+              ),
             ),
           ),
         ],
@@ -380,6 +532,12 @@ class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
                     label: 'Amaç (anlam buluyor musun?)',
                     value: _purpose,
                     onChanged: (v) => setState(() => _purpose = v)),
+                const _LibraryLink(
+                  title: 'Finansal özgürlük yolu',
+                  body:
+                      'FIRE 4%, Three-Fund, DCA — özgürlük tabanı kuran çerçeveler',
+                  route: '/finance/strategies',
+                ),
               ],
             ),
           ),

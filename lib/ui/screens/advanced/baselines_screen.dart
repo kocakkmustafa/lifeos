@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
@@ -22,8 +23,8 @@ class PersonalBaselinesScreen extends StatelessWidget {
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(AppSpace.s5),
-              children: const [
-                AiLineCard(
+              children: [
+                const AiLineCard(
                   message:
                       '"Senin normalin ortalama insanın değil. Son 30 günün üzerinden hesaplanan kişisel referansların."',
                 ),
@@ -96,6 +97,47 @@ class PersonalBaselinesScreen extends StatelessWidget {
                     baselineMax: 5.5,
                     unit: 's',
                     deviation: 'normal'),
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpace.s5),
+                  child: InkWell(
+                    onTap: () => context.go('/health/programs'),
+                    borderRadius: AppRadius.brMd,
+                    child: Container(
+                      padding: const EdgeInsets.all(AppSpace.s4),
+                      decoration: BoxDecoration(
+                        color: t.bgElevated,
+                        borderRadius: AppRadius.brMd,
+                        border: Border.all(color: t.line),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.menu_book_outlined,
+                              color: t.accent, size: 22),
+                          const SizedBox(width: AppSpace.s3),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Kanıt-tabanlı program kütüphaneleri',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall),
+                                Text(
+                                    'Antrenman / Beslenme / Meditasyon / Finans — referansları kaynaklı',
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        color: t.inkTertiary,
+                                        height: 1.4)),
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.arrow_forward_ios,
+                              size: 12, color: t.inkTertiary),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
