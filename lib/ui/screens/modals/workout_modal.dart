@@ -177,6 +177,7 @@ class _SetRow extends StatelessWidget {
               style: AppTypography.mono(size: 13, color: t.inkPrimary)),
           IconButton(
             icon: Icon(Icons.close, size: 16, color: t.inkTertiary),
+            tooltip: 'Sil',
             onPressed: onDelete,
           ),
         ],

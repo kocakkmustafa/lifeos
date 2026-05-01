@@ -147,7 +147,9 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
                   ),
                   const SizedBox(width: AppSpace.s2),
                   IconButton(
-                      icon: const Icon(Icons.mic_outlined), onPressed: () {}),
+                      icon: const Icon(Icons.mic_outlined),
+                      tooltip: 'Sesli mesaj',
+                      onPressed: () {}),
                   IconButton(
                       icon: _waiting
                           ? const SizedBox(
@@ -157,6 +159,7 @@ class _AiCompanionScreenState extends State<AiCompanionScreen> {
                                   strokeWidth: 2),
                             )
                           : const Icon(Icons.send_outlined),
+                      tooltip: 'Gönder',
                       onPressed: _waiting ? null : _send),
                 ],
               ),

@@ -361,6 +361,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   prefixIcon: const Icon(Icons.search, size: 20),
                   suffixIcon: IconButton(
                     icon: const Icon(Icons.close, size: 20),
+                    tooltip: 'Aramayı kapat',
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),

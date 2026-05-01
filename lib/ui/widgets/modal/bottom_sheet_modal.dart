@@ -85,6 +85,7 @@ class BottomSheetModal extends StatelessWidget {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close, size: 22),
+                      tooltip: 'Kapat',
                       onPressed: onCancel ?? () => Navigator.of(context).pop(),
                     ),
                   ],
