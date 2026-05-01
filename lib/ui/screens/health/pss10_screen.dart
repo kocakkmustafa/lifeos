@@ -100,6 +100,7 @@ class _Pss10ScreenState extends State<Pss10Screen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.close),
+          tooltip: 'Kapat',
           onPressed: () => context.pop(),
         ),
         title: Text('PSS-10 · ${_index + 1}/${_questions.length}'),
