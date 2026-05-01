@@ -112,6 +112,36 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
                 _SettingsGroup(
+                  label: 'Kütüphaneler (kanıt-tabanlı)',
+                  items: [
+                    _SettingsItem(
+                        icon: Icons.fitness_center_outlined,
+                        title: 'Antrenman programları',
+                        trailing: 'ACSM / NSCA',
+                        onTap: () => context.go('/health/programs')),
+                    _SettingsItem(
+                        icon: Icons.sports_gymnastics_outlined,
+                        title: 'Egzersiz kütüphanesi',
+                        trailing: '35+ form ipucu',
+                        onTap: () => context.go('/health/exercises')),
+                    _SettingsItem(
+                        icon: Icons.restaurant_menu_outlined,
+                        title: 'Beslenme planları',
+                        trailing: 'Akdeniz / DASH / IF',
+                        onTap: () => context.go('/health/diet-plans')),
+                    _SettingsItem(
+                        icon: Icons.self_improvement_outlined,
+                        title: 'Meditasyon programları',
+                        trailing: 'MBSR / Box / NSDR',
+                        onTap: () => context.go('/health/meditation')),
+                    _SettingsItem(
+                        icon: Icons.savings_outlined,
+                        title: 'Finans stratejileri',
+                        trailing: '50/30/20 / FIRE / DCA',
+                        onTap: () => context.go('/finance/strategies')),
+                  ],
+                ),
+                _SettingsGroup(
                   label: 'İleri özellikler',
                   items: [
                     _SettingsItem(
