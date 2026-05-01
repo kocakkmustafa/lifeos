@@ -1,10 +1,63 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
 import 'package:lifeos/ui/theme/typography.dart';
 import 'package:lifeos/ui/widgets/atoms/atoms.dart';
+
+class _LibraryLink extends StatelessWidget {
+  final String title;
+  final String body;
+  final String route;
+  const _LibraryLink({
+    required this.title,
+    required this.body,
+    required this.route,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.lifeos;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s5),
+      child: InkWell(
+        onTap: () => context.go(route),
+        borderRadius: AppRadius.brMd,
+        child: Container(
+          padding: const EdgeInsets.all(AppSpace.s4),
+          decoration: BoxDecoration(
+            color: t.bgElevated,
+            borderRadius: AppRadius.brMd,
+            border: Border.all(color: t.line),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.menu_book_outlined, color: t.accent, size: 22),
+              const SizedBox(width: AppSpace.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: Theme.of(context).textTheme.titleSmall),
+                    Text(body,
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: t.inkTertiary,
+                            height: 1.4)),
+                  ],
+                ),
+              ),
+              Icon(Icons.arrow_forward_ios, size: 12, color: t.inkTertiary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 // ─── /education/flashcards — FSRS spaced repetition ─────────────────────────
 class FlashcardsScreen extends StatefulWidget {
@@ -382,6 +435,12 @@ class RoutineTemplatesScreen extends StatelessWidget {
                     duration: '15 dk',
                     completion: 0,
                     isTemplate: true),
+                const _LibraryLink(
+                  title: 'Meditasyon programları',
+                  body:
+                      'MBSR, Box Breathing, NSDR, 4-7-8, Loving-Kindness — kanıt-tabanlı',
+                  route: '/health/meditation',
+                ),
               ],
             ),
           ),
