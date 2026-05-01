@@ -14,6 +14,7 @@ import 'package:lifeos/ui/screens/health/health_screen.dart';
 import 'package:lifeos/ui/screens/health/pss10_screen.dart';
 import 'package:lifeos/ui/screens/home/home_screen.dart';
 import 'package:lifeos/ui/screens/journal/journal_screen.dart';
+import 'package:lifeos/ui/screens/library/library_screens.dart';
 import 'package:lifeos/ui/screens/life/life_screen.dart';
 import 'package:lifeos/ui/screens/onboarding/onboarding_screen.dart';
 import 'package:lifeos/ui/screens/settings/settings_screen.dart';
@@ -107,6 +108,19 @@ GoRouter buildAppRouter() {
                     GoRoute(
                         path: 'stress/pss10',
                         builder: (_, __) => const Pss10Screen()),
+                    GoRoute(
+                        path: 'programs',
+                        builder: (_, __) =>
+                            const WorkoutProgramsLibraryScreen()),
+                    GoRoute(
+                        path: 'exercises',
+                        builder: (_, __) => const ExerciseLibraryScreen()),
+                    GoRoute(
+                        path: 'diet-plans',
+                        builder: (_, __) => const DietPlansLibraryScreen()),
+                    GoRoute(
+                        path: 'meditation',
+                        builder: (_, __) => const MeditationLibraryScreen()),
                   ]),
               GoRoute(
                   path: '/finance',
@@ -127,6 +141,10 @@ GoRouter buildAppRouter() {
                     GoRoute(
                         path: 'performance',
                         builder: (_, __) => const PerformanceScreen()),
+                    GoRoute(
+                        path: 'strategies',
+                        builder: (_, __) =>
+                            const FinanceStrategiesLibraryScreen()),
                   ]),
               GoRoute(
                   path: '/education',

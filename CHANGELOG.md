@@ -2,6 +2,75 @@
 
 LifeOS — Production releases.
 
+## v1.0.0+5 — 2026-05-01 (Evidence-based library system + advanced wiring)
+
+Major content addition. The app now ships **5 globally-recognized,
+evidence-based libraries** sourced from peer-reviewed studies and
+recognized institutions. Every library entry carries a citation and an
+evidence note so the user can verify the claim.
+
+### Libraries (`lib/core/libraries/`)
+
+- **`workout_programs_library.dart`** — 10 programs:
+  Starting Strength (Rippetoe), StrongLifts 5×5 (Hadim), Wendler 5/3/1,
+  PPL (Helms/Nippard), Upper-Lower (Norton), Full Body 3× (Nuckols),
+  Norwegian 4×4 (Helgerud MSSE 2007), Tabata (MSSE 1996), Zone 2
+  (San Millán), Bodyweight Beginner (WHO 2020 guidelines).
+- **`exercise_library.dart`** — 35+ exercises with NSCA-style form
+  cues, common errors, primary/secondary muscles, equipment, source
+  notes (NSCA Essentials 4th ed., Schoenfeld 2020, McGill 2014,
+  Rippetoe 2011, Helms 2019).
+- **`diet_plans_library.dart`** — 8 plans:
+  Mediterranean (PREDIMED NEJM 2018), DASH (NEJM 2001), Volumetric
+  (Rolls 2005), IF 16:8 (Varady Cell Metab 2022), High Protein (Helms
+  JISSN 2014), Plant-Based (AND Position 2016), Turkish Traditional,
+  USDA MyPlate 2020-2025.
+- **`meditation_programs_library.dart`** — 10 practices:
+  Box Breathing (Navy SEALs / Divine 2014), 4-7-8 (Weil 1995), Body
+  Scan (MBSR / Kabat-Zinn), Anapanasati, Loving-Kindness (Salzberg
+  1995), Walking Meditation (Hanh), Coherent 5.5 brpm (Brown-Gerbarg),
+  Yoga Nidra / NSDR (Huberman / Saraswati), SKY (Brown-Gerbarg 2005),
+  Mantra Meditation. Each carries an evidence note from a JAMA / JCCP
+  / MSSE meta-analysis or RCT.
+- **`finance_strategies_library.dart`** — 10 frameworks:
+  50/30/20 (Warren 2005), Zero-Based (Ramsey 2003), Snowball
+  (Kellogg 2012), Avalanche, 4% SWR (Bengen 1994 + Trinity 1998),
+  Three-Fund (Bogle 2007), Sharpe (Nobel 1994), FIRE (Robin 2018),
+  Emergency Fund (Fed/CFP), DCA (Vanguard 2012).
+
+### Library browser screens (`lib/ui/screens/library/library_screens.dart`)
+
+- `/health/programs` — antrenman programları listesi + detay
+- `/health/exercises` — egzersiz kütüphanesi + filtreler + detay
+- `/health/diet-plans` — beslenme planları + örnek öğünler
+- `/health/meditation` — meditasyon pratikleri + adımlar
+- `/finance/strategies` — finans çerçeveleri + kurallar + dikkat
+
+Each detail screen renders principles, steps, evidence, and a source
+citation in monospace. Built entirely from existing V2 atoms
+(SectionHeader, MetricRow, AppChip, AiLineCard, ProgressLine).
+
+### Advanced screen wirings
+
+- **LifeRadarScreen** — 6 boyut artık Hive'dan canlı:
+  workout_sessions (Sağlık), finance_transactions (Finans),
+  pomodoro_sessions (Eğitim), mood_entries (İlişki proxy),
+  onboarding_completed (Vizyon). RefreshIndicator ile yenileme.
+- **BudgetRulesScreen** — 50/30/20 / Envelope / Zero-based hepsi
+  finance_transactions'tan gerçek kategori dağıtımıyla hesaplanıyor.
+  Kategori → bucket eşlemesi Warren'ın orjinal sınıflandırmasından.
+- **Advanced screen library CTA'ları** — Debt, FIRE, Risk, Budget
+  Rules, Performance, Routines, Quarterly Planner, Freedom Simulator,
+  Personal Baselines: her birinin altında ilgili kütüphaneye link.
+- **Settings → Kütüphaneler** grubu eklendi (5 entry).
+
+### Verification
+
+- `flutter analyze` → 0 issue
+- `flutter test` → 482 pass / 12 skip / 0 fail
+- `flutter build apk --debug` → ✓
+- 5 library file = ~1,800 LOC veri + 5 browser screen = ~700 LOC UI
+
 ## v1.0.0+4 — 2026-05-01 (V2 final polish — Hive wiring + Supabase auth)
 
 Closes the gap between the V2 UI shell and the data layer. The home and
