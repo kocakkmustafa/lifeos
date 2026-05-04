@@ -11,6 +11,11 @@
 /// - Divine M. Unbeatable Mind (2014) — Box breathing (Navy SEALs)
 /// - Khoury B et al. Clin Psychol Rev 2013;33:763 — MBSR meta
 /// - Hofmann SG et al. J Consult Clin Psychol 2010;78:169 — mindfulness anxiety/depression
+/// - Goenka SN. The Discourse Summaries (1987); Hart W. The Art of Living (1987) — Vipassana
+/// - Segal ZV, Williams JMG, Teasdale JD. MBCT for Depression (2002; 2013) — UK NICE CG90
+/// - Hof W. The Wim Hof Method (2020); Kox M et al. PNAS 2014;111:7379
+/// - Iyengar BKS. Light on Pranayama (1981); Jerath R et al. Med Hypotheses 2006;67:566
+/// - Neff KD. Self-Compassion (2011); Germer CK, Neff KD. MSC Workbook (2018)
 library;
 
 class MeditationProgram {
@@ -313,5 +318,169 @@ const List<MeditationProgram> kMeditationPrograms = [
     evidenceNote:
         'Orme-Johnson DW et al. JAMA Intern Med 2014 yorum: TM kan basıncı '
         '-4-6 mmHg sistolik, anksiyete -%30 (Eppley K et al. 1989 meta).',
+  ),
+
+  // ── 11. Vipassana (Goenka 10-day) ───────────────────────────────────────
+  MeditationProgram(
+    id: 'vipassana_goenka',
+    nameTr: 'Vipassana (Goenka Geleneği)',
+    nameEn: 'Vipassana Meditation (Goenka)',
+    type: 'open_awareness',
+    durationMinutes: 60,
+    level: 'intermediate',
+    goal: 'stress_reduction',
+    descriptionTr:
+        'S.N. Goenka\'nın sistematize ettiği klasik Theravada Vipassana yöntemi. '
+        '380+ ülke merkezinde ücretsiz 10-günlük inzivalarla yayılmış global '
+        'pratik. Beden duyumlarının (sensation) yargısız gözlemi — anicca '
+        '(geçicilik) yasası. Önce Anapana (nefes farkındalığı), sonra body sweep.',
+    stepsTr: [
+      'İlk 3 gün: Anapana — burnun altındaki nefes ve duyumlar',
+      '4. gün: body sweep — tepe noktasından ayak parmaklarına dikkatli tarama',
+      'Her duyumu (ağrı, kaşıntı, rahatlık) yargılamadan gözlemle',
+      'Reaktivite yerine equanimity — duyum geçici (anicca)',
+      'Günlük 2 × 60 dk formal pratik (sabah + akşam)',
+    ],
+    source: 'Goenka SN. The Discourse Summaries (1987); Hart W. The Art of Living (1987)',
+    evidenceNote:
+        'Chiesa A. J Altern Complement Med 2010: Vipassana stres, sigara bırakma, '
+        'hapishane rehab. Krueger et al. Mindfulness 2014: düzenli pratisyenlerde '
+        'kortikal kalınlık ve insula gri madde artışı (MRI).',
+    cautionTr:
+        'Major psikiyatrik bozukluk (psikoz, ciddi depresyon, travma) varsa '
+        '10-day intensive uygun değil — clinical-supervised rehberli formla başla.',
+  ),
+
+  // ── 12. MBCT (Mindfulness-Based Cognitive Therapy) ──────────────────────
+  MeditationProgram(
+    id: 'mbct',
+    nameTr: 'MBCT (Bilişsel Farkındalık Terapisi)',
+    nameEn: 'Mindfulness-Based Cognitive Therapy (MBCT)',
+    type: 'open_awareness',
+    durationMinutes: 45,
+    level: 'intermediate',
+    goal: 'anxiety',
+    descriptionTr:
+        'Segal, Williams ve Teasdale\'in 2002\'de geliştirdiği 8-haftalık standart '
+        'program. MBSR\'ın depresyon nüksü önleme adaptasyonu. UK NHS/NICE 3+ '
+        'depresif epizodu olan hastalar için resmi olarak öneriliyor (CG90). '
+        'Düşünceleri "geçici olaylar" olarak gözlemleme — rumination breaker.',
+    stepsTr: [
+      '8 hafta × haftada 1 grup seansı (2-2.5 saat)',
+      'Günlük 45 dk ev pratiği (body scan, breath awareness)',
+      'Hafta 1-4: temel mindfulness becerileri',
+      'Hafta 5-6: zorlu duygulara açılma, 3-minute breathing space',
+      'Hafta 7-8: relaps önleme planı, kendi kendine devam',
+      'Sertifikalı eğitmenle yapılması ideal',
+    ],
+    source: 'Segal ZV, Williams JMG, Teasdale JD. Mindfulness-Based Cognitive Therapy for Depression (2002; 2nd ed. 2013)',
+    evidenceNote:
+        'Kuyken W et al. JAMA Psychiatry 2016 (n=1,258 individual data meta): '
+        'MBCT antidepresan idame tedavisi kadar etkili relaps önlemede (HR 0.69). '
+        'UK NICE Clinical Guideline CG90 resmi öneri (2009; 2022 güncel).',
+    cautionTr:
+        'Aktif majör depresif epizot içindeyken başlamaya uygun değil — '
+        'remisyondaki hastalar için tasarlandı. Klinik gözetim gerekir.',
+  ),
+
+  // ── 13. Wim Hof Method ──────────────────────────────────────────────────
+  MeditationProgram(
+    id: 'wim_hof_method',
+    nameTr: 'Wim Hof Yöntemi',
+    nameEn: 'Wim Hof Method (WHM)',
+    type: 'breathing',
+    durationMinutes: 20,
+    level: 'intermediate',
+    goal: 'stress_reduction',
+    descriptionTr:
+        'Hollandalı "Iceman" Wim Hof\'un sistematize ettiği 3-bileşen: kontrollü '
+        'hiperventilasyon nefes (30-40 derin nefes + retention), soğuk maruziyeti '
+        '(cold shower/ice bath), zihinsel commitment. PNAS 2014 sonrası otonomik '
+        'sinir sistemi ve immün cevap üzerinde kanıtlanmış etki. 10M+ pratisyen.',
+    stepsTr: [
+      'Otur veya yat (sırtüstü güvenli yerde)',
+      '30-40 derin nefes (al-tam ver yerine al-yarım ver)',
+      'Son nefesi ekshale et, nefes tut (kapasiteye göre 1-3 dk)',
+      'Derin al, 15 sn tut, ver',
+      '3-4 round tekrar et',
+      'Bitirip soğuk duş (2-3 dk, gradual başla)',
+    ],
+    source: 'Hof W. The Wim Hof Method (2020); Kox M et al. PNAS 2014;111:7379',
+    evidenceNote:
+        'Kox PNAS 2014: WHM uygulayanlar endotoksin (E.coli) injection sonrası '
+        'proinflamatuar cevabı (TNF-α, IL-6) anlamlı bastırdı — willful ANS '
+        'kontrolü kanıtı. Buijze et al. PLOS One 2016: soğuk duş hastalık günlerini '
+        '-%29 azalttı.',
+    cautionTr:
+        'Suda ASLA yapma (drowning riski). Epilepsi, kontrolsüz hipertansiyon, '
+        'kardiyovasküler hastalık, gebelik: kontraendike.',
+  ),
+
+  // ── 14. Nadi Shodhana (Alternate Nostril Breathing) ─────────────────────
+  MeditationProgram(
+    id: 'nadi_shodhana',
+    nameTr: 'Nadi Shodhana (Burun Değişimli Nefes)',
+    nameEn: 'Nadi Shodhana / Alternate Nostril Breathing',
+    type: 'breathing',
+    durationMinutes: 10,
+    level: 'beginner',
+    goal: 'focus',
+    descriptionTr:
+        'Hatha Yoga klasik pranayama tekniği. Sağ-sol burun deliklerini sırayla '
+        'kapatarak nefes alıp verme. Sympathetic-parasympathetic dengeyi '
+        'optimize eder. Iyengar ve Pattabhi Jois geleneklerinin temel pratiği. '
+        'Akademik literatürde "alternate nostril breathing" olarak yer alır.',
+    stepsTr: [
+      'Dik otur, omurga uzun, omuzlar gevşek',
+      'Sağ elin başparmağı sağ burun deliğini kapatır',
+      'Sol burundan 4 sn al',
+      'Sağ elin yüzük parmağı sol burnu kapatır, başparmak açılır',
+      'Sağ burundan 4-8 sn ver',
+      'Sağdan al, kapat, soldan ver — 1 round tamam',
+      '5-10 dk yumuşak ritimle devam et',
+    ],
+    source: 'Iyengar BKS. Light on Pranayama (1981); Pattabhi Jois K. Yoga Mala (1962)',
+    evidenceNote:
+        'Jerath R et al. Med Hypotheses 2006: yavaş yogic breathing parasempatik '
+        'tonu artırır, vagal aktivasyon. Sinha et al. J Clin Diagn Res 2013 (RCT): '
+        'nadi shodhana sistolik BP -7 mmHg. Telles S et al. Indian J Physiol '
+        'Pharmacol 1994: spatial memory ve fine motor coordination iyileşmesi.',
+    cautionTr:
+        'Sinüzit veya burun konjesyonu varsa yapma. Hamilelikte rahat ratio (4-4) '
+        'tercih, retention (kumbhaka) yok.',
+  ),
+
+  // ── 15. Mindful Self-Compassion (MSC) ───────────────────────────────────
+  MeditationProgram(
+    id: 'self_compassion_msc',
+    nameTr: 'Öz-Şefkat (MSC)',
+    nameEn: 'Mindful Self-Compassion (MSC)',
+    type: 'loving_kindness',
+    durationMinutes: 20,
+    level: 'beginner',
+    goal: 'compassion',
+    descriptionTr:
+        'Kristin Neff (UT Austin) ve Christopher Germer\'in (Harvard) '
+        'geliştirdiği 8-haftalık formal program. Self-Compassion Scale dünyanın '
+        'en çok kullanılan psikometrik ölçümlerinden. 25+ ülkede sertifikasyon '
+        'programı (Center for MSC). Üç bileşen: self-kindness, common humanity, '
+        'mindfulness. İçsel eleştirmen ve perfektionizm için kanıtlanmış.',
+    stepsTr: [
+      'Acı/zorluk anında dur, fark et — "şu an zor"',
+      'Common humanity hatırla — "Yalnız değilim, herkes bunu yaşar"',
+      'Self-kindness — elini kalbine veya yanağına koy, şefkatli ses',
+      'Self-Compassion Break (3 dk): mindfulness + common humanity + kindness',
+      'Loving-kindness yönelt — "Mutlu olabilir miyim, şefkatli olabilir miyim"',
+      'Günlük 20 dk formal + ihtiyaç anında 3-dk break',
+    ],
+    source: 'Neff KD. Self-Compassion (2011); Germer CK, Neff KD. The Mindful Self-Compassion Workbook (2018)',
+    evidenceNote:
+        'MacBeth A, Gumley A. Clin Psychol Rev 2012 (meta, 20 studies): '
+        'self-compassion ile depresyon/anksiyete/stres güçlü negatif korelasyon '
+        '(r=-0.54). Ferrari M et al. Mindfulness 2019 (meta, 27 RCT): MSC '
+        'öz-şefkat, well-being, body image\'da etkili (Hedges\' g=0.5-0.7).',
+    cautionTr:
+        'Travma öyküsü olanlarda "backdraft" — bastırılmış duyguların yüzeye '
+        'çıkışı. Trauma-sensitive eğitmenle başla.',
   ),
 ];

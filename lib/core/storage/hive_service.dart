@@ -56,6 +56,8 @@ class HiveService {
       'lifecenter_alignment_snapshots';
   static const String _streakDayStatusesBoxName = 'streak_day_statuses';
   static const String _streakUserStatusBoxName = 'streak_user_status';
+  static const String _labResultsBoxName = 'lab_results';
+  static const String _labPanelsBoxName = 'lab_panels';
 
   static Box<dynamic>? _appHealthLogsBox;
   static Box<dynamic>? _conflictAuditsBox;
@@ -84,6 +86,8 @@ class HiveService {
     _aiContextBoxName,
     _dailyLogEntriesBoxName,
     _healthInventoryBoxName,
+    _labResultsBoxName,
+    _labPanelsBoxName,
   };
 
   static Future<void> init() async {
@@ -222,6 +226,8 @@ class HiveService {
       _openMapBox(_lifeCenterAlignmentSnapshotsBoxName, compactionStrategy: strategy),
       _openMapBox(_streakDayStatusesBoxName, compactionStrategy: strategy),
       _openMapBox(_streakUserStatusBoxName, compactionStrategy: strategy),
+      _openMapBox(_labResultsBoxName, compactionStrategy: strategy),
+      _openMapBox(_labPanelsBoxName, compactionStrategy: strategy),
       _openAppHealthLogsBox(),
       _openConflictAuditsBox(),
     ]);
@@ -1120,6 +1126,8 @@ class HiveService {
     final entries = readTrackerEntries();
     final plans = readTrackerPlans();
     final notes = readDailyNotes();
+    final labResults = readLabResults();
+    final labPanels = readLabPanels();
     final meta = <String, dynamic>{
       'schemaVersion': schemaVersion,
       'exportedAt': exportedAt,
@@ -1130,6 +1138,8 @@ class HiveService {
         'entries': entries.length,
         'plans': plans.length,
         'notes': notes.length,
+        'labResults': labResults.length,
+        'labPanels': labPanels.length,
       },
     };
     return {
@@ -1139,6 +1149,8 @@ class HiveService {
         'entries': entries,
         'plans': plans,
         'notes': notes,
+        'labResults': labResults,
+        'labPanels': labPanels,
       },
     };
   }
@@ -1645,6 +1657,82 @@ class HiveService {
           'current', {'status': status.toString().split('.').last});
       _notifyDataChanged();
     } catch (_) {}
+  }
+
+  // ── Lab Results ───────────────────────────────────────────────────
+
+  static Box<Map> get _labResultsBox => Hive.box<Map>(_labResultsBoxName);
+  static Box<Map> get _labPanelsBox => Hive.box<Map>(_labPanelsBoxName);
+
+  static List<Map<String, dynamic>> readLabResults({
+    DateTime? from,
+    DateTime? to,
+    String? markerId,
+    String? panelId,
+  }) {
+    final all = _scopedValues(_labResultsBox, _scope());
+    return all.where((r) {
+      if (markerId != null && r['markerId'] != markerId) return false;
+      if (panelId != null && r['panelId'] != panelId) return false;
+      final sample = DateTime.tryParse(r['sampleDate'] as String? ?? '');
+      if (sample == null) return false;
+      if (from != null && sample.isBefore(from)) return false;
+      if (to != null && sample.isAfter(to)) return false;
+      return true;
+    }).toList()
+      ..sort((a, b) => (b['sampleDate'] as String)
+          .compareTo(a['sampleDate'] as String));
+  }
+
+  static Map<String, dynamic>? readLatestLabResult(String markerId) {
+    final list = readLabResults(markerId: markerId);
+    return list.isEmpty ? null : list.first;
+  }
+
+  static Future<void> writeLabResult(
+      String id, Map<String, dynamic> data) async {
+    await _labResultsBox.put(_scopedKey(_scope(), id), data);
+    _notifyDataChanged();
+  }
+
+  static Future<void> deleteLabResult(String id) async {
+    await _labResultsBox.delete(_scopedKey(_scope(), id));
+    _notifyDataChanged();
+  }
+
+  static List<Map<String, dynamic>> readLabPanels({
+    DateTime? from,
+    DateTime? to,
+    String? panelType,
+  }) {
+    final all = _scopedValues(_labPanelsBox, _scope());
+    return all.where((p) {
+      if (panelType != null && p['panelType'] != panelType) return false;
+      final sample = DateTime.tryParse(p['sampleDate'] as String? ?? '');
+      if (sample == null) return false;
+      if (from != null && sample.isBefore(from)) return false;
+      if (to != null && sample.isAfter(to)) return false;
+      return true;
+    }).toList()
+      ..sort((a, b) => (b['sampleDate'] as String)
+          .compareTo(a['sampleDate'] as String));
+  }
+
+  static Future<void> writeLabPanel(
+      String id, Map<String, dynamic> data) async {
+    await _labPanelsBox.put(_scopedKey(_scope(), id), data);
+    _notifyDataChanged();
+  }
+
+  static Future<void> deleteLabPanel(String id) async {
+    // Cascade: delete results that reference this panel.
+    final results = readLabResults(panelId: id);
+    for (final r in results) {
+      final rid = r['id'] as String?;
+      if (rid != null) await deleteLabResult(rid);
+    }
+    await _labPanelsBox.delete(_scopedKey(_scope(), id));
+    _notifyDataChanged();
   }
 
   static Map<String, Map<String, dynamic>> exportAll() {

@@ -10,6 +10,10 @@
 /// - Robin V. Your Money or Your Life (1992; rev. 2018) — FIRE
 /// - Sharpe WF. J Portfolio Management 1994 — Sharpe Ratio
 /// - Sortino F, van der Meer R. JoPM 1991 — Downside risk
+/// - Markowitz HM. J Finance 1952;7:77 — Modern Portfolio Theory (Nobel 1990)
+/// - Browne H. Why the Best-Laid Investment Plans Usually Go Wrong (1987) — Permanent Portfolio
+/// - Dalio R. Principles for Navigating Big Debt Crises (2018) — All-Weather/risk parity
+/// - Magdon-Ismail M, Atiya AF. Wilmott Magazine 2004 — Maximum Drawdown
 library;
 
 class FinanceStrategy {
@@ -361,5 +365,222 @@ const List<FinanceStrategy> kFinanceStrategies = [
     evidenceNote:
         'Vanguard 1926-2011 ABD verisi: %66 lump-sum DCA\'dan iyi performans gösterdi. '
         'DCA\'nın değeri matematik değil, davranışsal — düzenliliği sağlar.',
+  ),
+
+  // ── 11. 60/40 Classic Portfolio ─────────────────────────────────────────
+  FinanceStrategy(
+    id: 'sixty_forty',
+    nameTr: '60/40 Klasik Portföy',
+    nameEn: '60/40 Classic Portfolio',
+    category: 'investing',
+    level: 'beginner',
+    descriptionTr:
+        '%60 hisse, %40 tahvil. Onlarca yıldır kurumsal yatırımcıların ve pension '
+        'fonlarının standart benchmark portföyü. Düşük volatilite, makul getiri. '
+        'Vanguard Target Retirement fonlarının ve Yale endowment yaklaşımının '
+        'temel ölçütü.',
+    rulesTr: [
+      '%60 hisse senedi (geniş endeks veya çeşitlendirilmiş ETF)',
+      '%40 tahvil (devlet + kurumsal karışım, intermediate vade)',
+      'Yılda 1-2 kez yeniden dengele (drift > %5)',
+      'Sabit oran — yaşa göre kayma yok (target-date fonlar farklı)',
+      'Uzun vade (10+ yıl) buy-and-hold',
+    ],
+    bestForTr: [
+      'Orta-uzun vade yatırımcılar',
+      'Volatilite toleransı orta düzey olanlar',
+      'Standart institutional benchmark arayanlar',
+    ],
+    watchOutTr: [
+      '2022 anomalisi: hisse + tahvil aynı anda düştü, klasik korelasyon kırıldı',
+      'Düşük faiz ortamında tahvil getirisi marjinal',
+      'Çok genç (25-35) için fazla muhafazakar olabilir',
+    ],
+    source: 'Yale Endowment Reports; Vanguard Target Retirement Funds methodology',
+    evidenceNote:
+        'Pfau WD (2017): 60/40 portfolio 1926-2014 ABD ortalama yıllık ~%8.4 nominal '
+        '(~%5 reel) getiri, max drawdown -%30. Sharpe ~0.4-0.5 standart referans.',
+  ),
+
+  // ── 12. Permanent Portfolio (Browne) ────────────────────────────────────
+  FinanceStrategy(
+    id: 'permanent_portfolio',
+    nameTr: 'Daimi Portföy (Browne)',
+    nameEn: 'Permanent Portfolio',
+    category: 'investing',
+    level: 'intermediate',
+    descriptionTr:
+        'Harry Browne\'un 1981\'de tasarladığı "tüm ekonomik mevsimler" portföyü. '
+        'Eşit ağırlıkla (%25): hisse (büyüme), uzun tahvil (deflasyon), altın '
+        '(enflasyon), nakit (resesyon). Her ekonomik koşulda en az bir varlık '
+        'sınıfı iyi performans gösterir.',
+    rulesTr: [
+      '%25 hisse senedi (geniş endeks)',
+      '%25 uzun vadeli devlet tahvili (10y+)',
+      '%25 altın (fiziksel veya GLD-tipi ETF)',
+      '%25 nakit (kısa vadeli devlet bonosu / T-bills)',
+      'Yılda 1 kez yeniden dengele (band trigger: drift > %15)',
+    ],
+    bestForTr: [
+      'Risk-averse yatırımcılar',
+      'Volatilite tahammülü düşük olanlar',
+      'Tüm ekonomik döngülere savunma isteyenler',
+    ],
+    watchOutTr: [
+      'Boğa piyasasında 60/40\'tan az getiri',
+      '%25 altın geleneksel portföye göre yüksek alokasyon',
+      'Vergi verimliliği düşük (rebalancing capital gains tetikleyebilir)',
+    ],
+    source: 'Browne H. Why the Best-Laid Investment Plans Usually Go Wrong (1987); Fail-Safe Investing (1999)',
+    evidenceNote:
+        'Portfoliocharts.com 1972-2024 backtest: Permanent Portfolio yıllık ~%8.5 '
+        'nominal, ~%4.6 reel; max drawdown -%14 (60/40\'ın yarısı). Worst-decade '
+        'getiri pozitif kalmış — defansif portföy referansı.',
+  ),
+
+  // ── 13. All-Weather (Dalio/Bridgewater) ─────────────────────────────────
+  FinanceStrategy(
+    id: 'all_weather',
+    nameTr: 'Tüm Mevsimler Portföyü (Dalio)',
+    nameEn: 'All-Weather Portfolio',
+    category: 'investing',
+    level: 'advanced',
+    descriptionTr:
+        'Ray Dalio\'nun Bridgewater\'da 1996\'da kurduğu risk-parity portföyü. '
+        'Permanent Portfolio\'nun gelişmiş hali: dolar değeri yerine RİSK eşit '
+        'dağıtılır, her varlığın volatilite katkısı dengeli. 4 ekonomik senaryoyu '
+        'kapsar: büyüme up/down × enflasyon up/down.',
+    rulesTr: [
+      '%30 hisse senedi (geniş endeks)',
+      '%40 uzun vadeli tahvil (20-25y devlet)',
+      '%15 orta vadeli tahvil (7-10y devlet)',
+      '%7.5 emtia (broad commodity ETF)',
+      '%7.5 altın',
+      'Yılda 1 kez yeniden dengele',
+    ],
+    bestForTr: [
+      'Tüm ekonomik koşullarda dengeli getiri arayanlar',
+      'Risk parity konseptini benimseyen yatırımcılar',
+      'Emtia + altın ile genişletilmiş çeşitlendirme isteyenler',
+    ],
+    watchOutTr: [
+      'Tahvil ağırlıklı (%55) — yükselen faiz ortamında ciddi düşüş riski',
+      'Bridgewater\'ın gerçek fonu leverage kullanır (retail uygulanamaz)',
+      'Boğa piyasasında 60/40\'tan az getiri',
+    ],
+    source: 'Dalio R. Principles for Navigating Big Debt Crises (2018); Robbins T. MONEY: Master the Game (2014) Ch. 5',
+    evidenceNote:
+        'Bridgewater All-Weather fonu 1996-2020 net yıllık ~%7.7, max drawdown '
+        '~-%12. Retail backtest 1973-2019: yıllık ~%8.6 nominal, Sharpe 0.5-0.6 '
+        '(Tony Robbins yayını).',
+  ),
+
+  // ── 14. Sortino Ratio ────────────────────────────────────────────────────
+  FinanceStrategy(
+    id: 'sortino_ratio',
+    nameTr: 'Sortino Rasyo',
+    nameEn: 'Sortino Ratio',
+    category: 'risk',
+    level: 'advanced',
+    descriptionTr:
+        'Sharpe rasyosunun iyileştirilmiş versiyonu. Sadece DOWNSIDE volatiliteyi '
+        'cezalandırır — yukarı yönlü volatilite (büyük kazançlar) hesap dışında. '
+        '(Getiri - MAR) / aşağı yön std. sapma. Asimetrik (skewed) getirili '
+        'stratejiler için Sharpe\'tan daha doğru risk-ayarlı performans ölçütü.',
+    rulesTr: [
+      'MAR (Minimum Acceptable Return) belirle — risksiz getiri veya hedef',
+      'Sadece MAR-altı getirileri al',
+      'Downside deviation = sqrt(ortalama (min(R - MAR, 0))^2)',
+      'Sortino = (R_p - MAR) / downside_deviation',
+      '>1 iyi, >2 çok iyi, >3 olağanüstü (Sharpe ile aynı eşikler)',
+    ],
+    bestForTr: [
+      'Tail/kuyruk-risk hassasiyeti olan yatırımcılar',
+      'Asimetrik getirili (opsiyon, hedge fund) strateji değerlendirmesi',
+      'Sharpe\'tan daha katı risk ölçümü isteyenler',
+    ],
+    watchOutTr: [
+      'Hesaplama Sharpe\'tan karmaşık — yazılım/Excel gerekli',
+      'Düşük gözlem sayısında downside dev. stabilite zayıf',
+      'Veri sıklığı (günlük/aylık/yıllık) sonucu önemli ölçüde etkiler',
+    ],
+    source: 'Sortino FA, van der Meer R. J Portfolio Management 1991;17:27',
+    evidenceNote:
+        'CFA Curriculum Tier 2 metriği. Hedge Fund Research (HFR) endüstri '
+        'standardı asimetrik getirili fonlar için. Pedersen LH (2015) Efficiently '
+        'Inefficient: Sortino daha sağlam risk-ayarlı performans ölçütü.',
+  ),
+
+  // ── 15. Maximum Drawdown ────────────────────────────────────────────────
+  FinanceStrategy(
+    id: 'max_drawdown',
+    nameTr: 'Maksimum Düşüş (Max Drawdown)',
+    nameEn: 'Maximum Drawdown (MDD)',
+    category: 'risk',
+    level: 'intermediate',
+    descriptionTr:
+        'Portföyün herhangi bir tepe noktasından sonraki en derin düşüş yüzdesi. '
+        'Yatırımcının "ne kadar acı çekti" ölçütü. Sharpe ve Sortino soyut '
+        'metrikler — MDD somut, gerçek psikolojik dayanıklılık testi. Behavioral '
+        'finance\'in en pratik göstergesi.',
+    rulesTr: [
+      'Her zaman tepe noktasını izle (running maximum)',
+      'O tepeden sonraki en düşük seviye (trough)',
+      'MDD = (trough - peak) / peak (negatif yüzde)',
+      'Recovery time (toparlanma süresi) ayrı izle',
+      'Calmar Ratio = yıllık getiri / |MDD| — risk-ayarlı alternatif',
+    ],
+    bestForTr: [
+      'Davranışsal risk değerlendirmesi (panik satış riski)',
+      'Stratejilerin worst-case karşılaştırması',
+      'Tail risk yönetimi ve stres testi',
+    ],
+    watchOutTr: [
+      'Tarihi MDD geleceğin garantisi değil — daha kötüsü her zaman mümkün',
+      'Tek MDD eksik bilgi — frequency ve duration da önemli',
+      'Rolling drawdown analizi tek-noktalı MDD\'den daha bilgilendirici',
+    ],
+    source: 'Magdon-Ismail M, Atiya AF. Wilmott Magazine 2004; Calmar T. Futures Magazine 1991',
+    evidenceNote:
+        'S&P 500 1929-2024 tarihi max DD: -%86 (1929-32 Büyük Buhran), -%56 '
+        '(2007-09 GFC), -%34 (2020 COVID). 60/40 portfolio MDD ~-%30; '
+        'Permanent Portfolio ~-%14; All-Weather (gerçek fon) ~-%12.',
+  ),
+
+  // ── 16. Modern Portfolio Theory (Markowitz) ─────────────────────────────
+  FinanceStrategy(
+    id: 'mpt_markowitz',
+    nameTr: 'Modern Portföy Teorisi (Markowitz)',
+    nameEn: 'Modern Portfolio Theory (MPT)',
+    category: 'investing',
+    level: 'advanced',
+    descriptionTr:
+        'Harry Markowitz\'in 1952 J Finance makalesi (1990 Nobel Ekonomi). Risk = '
+        'volatilite (std. sapma). Çeşitlendirme korelasyonsuz varlıklarla "free '
+        'lunch" sağlar. Efficient Frontier — her risk seviyesinde maksimum getiri '
+        'portföyü. Modern finansın temel taşı.',
+    rulesTr: [
+      'Beklenen getiri ve std. sapma her varlık için tahmin et',
+      'Korelasyon matrisini hesapla (n × n)',
+      'Mean-variance optimization (yazılım veya Excel solver)',
+      'Efficient Frontier üzerinde risk toleransına uygun nokta seç',
+      'Tangency Portfolio (Sharpe max) + risksiz kombinasyon = Capital Market Line',
+    ],
+    bestForTr: [
+      'Quant yatırımcılar ve portfolio managerler',
+      'Foundational yatırım teorisi öğrenmek isteyenler',
+      'Asset allocation karar destek aracı arayanlar',
+    ],
+    watchOutTr: [
+      'Tahmin hatası optimization sonucunu büyütür ("error maximization")',
+      'Std. sapma tek başına risk değil — kuyruk, asimetri yoksayılır',
+      'Tarihi korelasyon kriz dönemlerinde çöker (2008, 2020)',
+      'Black-Litterman model bayesian alternatif olarak gelişti',
+    ],
+    source: 'Markowitz HM. J Finance 1952;7:77; Portfolio Selection (1959); Nobel Ekonomi 1990',
+    evidenceNote:
+        'Modern finansın temel taşı. CFA Curriculum Tier 1. Sharpe (1964) CAPM ve '
+        'Black-Scholes (1973) MPT üzerine inşa edildi. Pratik kısıtları olsa da '
+        'terminoloji ve framework her finansal kurumda standart.',
   ),
 ];

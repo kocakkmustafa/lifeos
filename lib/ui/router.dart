@@ -11,6 +11,9 @@ import 'package:lifeos/ui/screens/auth/auth_screen.dart';
 import 'package:lifeos/ui/screens/education/education_screen.dart';
 import 'package:lifeos/ui/screens/finance/finance_screen.dart';
 import 'package:lifeos/ui/screens/health/health_screen.dart';
+import 'package:lifeos/ui/screens/health/lab_results/lab_marker_trend_screen.dart';
+import 'package:lifeos/ui/screens/health/lab_results/lab_panel_detail_screen.dart';
+import 'package:lifeos/ui/screens/health/lab_results/lab_results_screen.dart';
 import 'package:lifeos/ui/screens/health/pss10_screen.dart';
 import 'package:lifeos/ui/screens/home/home_screen.dart';
 import 'package:lifeos/ui/screens/journal/journal_screen.dart';
@@ -121,6 +124,21 @@ GoRouter buildAppRouter() {
                     GoRoute(
                         path: 'meditation',
                         builder: (_, __) => const MeditationLibraryScreen()),
+                    GoRoute(
+                        path: 'labs',
+                        builder: (_, __) => const LabResultsScreen(),
+                        routes: [
+                          GoRoute(
+                            path: 'panel/:id',
+                            builder: (_, state) => LabPanelDetailScreen(
+                                panelId: state.pathParameters['id']!),
+                          ),
+                          GoRoute(
+                            path: 'marker/:id',
+                            builder: (_, state) => LabMarkerTrendScreen(
+                                markerId: state.pathParameters['id']!),
+                          ),
+                        ]),
                   ]),
               GoRoute(
                   path: '/finance',

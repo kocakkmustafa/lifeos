@@ -49,6 +49,58 @@ class LongevityInput {
     this.isSmoker = false,
     this.alcoholDrinksPerWeek = 0,
   });
+
+  /// Build an input by overlaying the latest values from a lab-results map
+  /// (markerId → value) onto a base set of non-lab inputs.
+  ///
+  /// Recognised marker ids: `total_cholesterol`, `hdl_cholesterol`,
+  /// `ldl_cholesterol`, `fasting_glucose`, `hba1c`, `crp_hs`. Unrecognised
+  /// keys are ignored. Pass a fresh map for every compute call so the input
+  /// reflects the most recent draw.
+  static LongevityInput fromLabValuesMap({
+    required int chronologicalAge,
+    int sexAtBirth = 1,
+    Map<String, double> labValues = const {},
+    double? vo2max,
+    double? hrvRmssd,
+    double? bodyFatPercent,
+    double? bmi,
+    double? waistCircumCm,
+    int? restingHR,
+    double? systolicBP,
+    double? diastolicBP,
+    double? gripStrengthKg,
+    int weeklyActiveMinutes = 0,
+    int weeklyZone2Minutes = 0,
+    double dailyFiberG = 0,
+    bool isSmoker = false,
+    int alcoholDrinksPerWeek = 0,
+  }) {
+    return LongevityInput(
+      chronologicalAge: chronologicalAge,
+      sexAtBirth: sexAtBirth,
+      vo2max: vo2max,
+      hrvRmssd: hrvRmssd,
+      bodyFatPercent: bodyFatPercent,
+      bmi: bmi,
+      waistCircumCm: waistCircumCm,
+      restingHR: restingHR,
+      systolicBP: systolicBP,
+      diastolicBP: diastolicBP,
+      totalCholesterol: labValues['total_cholesterol'],
+      hdlCholesterol: labValues['hdl_cholesterol'],
+      ldlCholesterol: labValues['ldl_cholesterol'],
+      fastingGlucose: labValues['fasting_glucose'],
+      hba1c: labValues['hba1c'],
+      crp: labValues['crp_hs'],
+      gripStrengthKg: gripStrengthKg,
+      weeklyActiveMinutes: weeklyActiveMinutes,
+      weeklyZone2Minutes: weeklyZone2Minutes,
+      dailyFiberG: dailyFiberG,
+      isSmoker: isSmoker,
+      alcoholDrinksPerWeek: alcoholDrinksPerWeek,
+    );
+  }
 }
 
 /// Longevity analysis result.

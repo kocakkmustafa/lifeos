@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/health/providers/lab_results_provider.dart';
+import 'package:lifeos/ui/screens/health/lab_results/lab_results_screen.dart'
+    show panelLabelTr;
 import 'package:lifeos/ui/shell/app_shell.dart';
 import 'package:lifeos/ui/theme/app_theme.dart';
 import 'package:lifeos/ui/theme/tokens.dart';
@@ -625,33 +630,64 @@ class _MeasurementRow extends StatelessWidget {
   }
 }
 
-class _BloodworkTab extends StatelessWidget {
+class _BloodworkTab extends ConsumerWidget {
   const _BloodworkTab();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.lifeos;
+    final panels = ref.watch(labPanelsProvider);
+    final recent = panels.take(3).toList();
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionHeader('Geçmiş paneller'),
-          MetricRow(
-              label: '15 Mar 2026 · Genel panel',
-              value: '12 marker',
-              sub: '1 anomali'),
-          MetricRow(
-              label: '12 Oca 2026 · Vitamin D',
-              value: '38 ng/mL',
-              sub: 'normal'),
-          MetricRow(
-              label: '15 Eki 2025 · Hormon',
-              value: '8 marker',
-              sub: 'normal'),
+          if (recent.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.s3),
+              child: Text(
+                'Henüz lab sonucu eklenmedi.',
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyMedium
+                    ?.copyWith(color: t.inkTertiary),
+              ),
+            )
+          else
+            ...recent.map((p) {
+              final d = p.sampleDate;
+              final dateStr = '${_two(d.day)}.${_two(d.month)}.${d.year}';
+              return MetricRow(
+                label: '$dateStr · ${panelLabelTr(p.panelType)}',
+                value: '${p.resultIds.length} marker',
+                sub: p.labName ?? '—',
+              );
+            }),
           const SizedBox(height: AppSpace.s3),
-          const AppChip(label: '+ Yeni sonuç ekle', icon: Icons.add),
+          Row(
+            children: [
+              InkWell(
+                onTap: () => context.push('/health/labs'),
+                borderRadius: BorderRadius.circular(AppRadius.full),
+                child: const AppChip(
+                    label: 'Tümünü gör', icon: Icons.arrow_forward),
+              ),
+              const SizedBox(width: AppSpace.s2),
+              InkWell(
+                onTap: () => context.push('/health/labs'),
+                borderRadius: BorderRadius.circular(AppRadius.full),
+                child: const AppChip(
+                    label: '+ Yeni sonuç ekle', icon: Icons.add),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
+
+  static String _two(int v) => v.toString().padLeft(2, '0');
 }
