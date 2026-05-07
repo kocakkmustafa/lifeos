@@ -19,6 +19,7 @@ import 'package:lifeos/ui/screens/home/home_screen.dart';
 import 'package:lifeos/ui/screens/journal/journal_screen.dart';
 import 'package:lifeos/ui/screens/library/library_screens.dart';
 import 'package:lifeos/ui/screens/life/life_screen.dart';
+import 'package:lifeos/ui/screens/onboarding/medical_disclaimer_screen.dart';
 import 'package:lifeos/ui/screens/onboarding/onboarding_screen.dart';
 import 'package:lifeos/ui/screens/settings/settings_screen.dart';
 import 'package:lifeos/ui/screens/settings/settings_subscreens.dart';
@@ -49,6 +50,13 @@ GoRouter buildAppRouter() {
         final exitMode = HiveService.readOnboardingExitMode();
         if (exitMode == 'finish_later') return null;
         if (!isOnboarding) return '/onboarding';
+        return null;
+      }
+
+      // Onboarding done — gate everything except /disclaimer until the
+      // user has acknowledged the current medical/finance disclaimer.
+      if (!isMedicalDisclaimerAccepted() && path != '/disclaimer') {
+        return '/disclaimer';
       }
       return null;
     },
@@ -58,6 +66,9 @@ GoRouter buildAppRouter() {
       GoRoute(
           path: '/onboarding',
           builder: (_, __) => const OnboardingScreen()),
+      GoRoute(
+          path: '/disclaimer',
+          builder: (_, __) => const MedicalDisclaimerScreen()),
 
       // Stateful shell — 4 tabs, each with its own stack.
       StatefulShellRoute.indexedStack(

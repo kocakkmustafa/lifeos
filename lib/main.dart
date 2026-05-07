@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
+import 'package:lifeos/core/services/sentry_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
@@ -45,15 +46,18 @@ Future<void> main() async {
     }
     ErrorHandler.handle(details.exception, details.stack);
     safeLog('flutter', 'unhandled flutter error', details.exception, details.stack);
+    unawaited(SentryService.capture(details.exception,
+        stackTrace: details.stack, hint: 'flutter'));
   };
 
   PlatformDispatcher.instance.onError = (error, stack) {
     ErrorHandler.handle(error, stack);
     safeLog('platform', 'unhandled platform error', error, stack);
+    unawaited(SentryService.capture(error, stackTrace: stack, hint: 'platform'));
     return true;
   };
 
-  await runZonedGuarded(() async {
+  await SentryService.init(() => runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
     StartupTracker.mark('T1: Binding initialized');
 
@@ -105,5 +109,6 @@ Future<void> main() async {
   }, (error, stackTrace) {
     ErrorHandler.handle(error, stackTrace);
     safeLog('zone', 'unhandled async error', error, stackTrace);
-  });
+    unawaited(SentryService.capture(error, stackTrace: stackTrace, hint: 'zone'));
+  }));
 }

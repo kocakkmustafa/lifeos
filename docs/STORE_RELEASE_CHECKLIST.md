@@ -22,6 +22,10 @@
 - [ ] Settings → Privacy ekranında policy linkleri çalışıyor
 - [ ] iOS `ITSAppUsesNonExemptEncryption = false` (export compliance)
 - [ ] Android `usesCleartextTraffic = false` (HTTPS-only)
+- [ ] iOS `Runner/PrivacyInfo.xcprivacy` mevcut + `plutil -lint` temiz (Apple May 2024 zorunlu)
+- [ ] Medikal disclaimer ekranı `/disclaimer` ilk açılışta çıkıyor; kabul edilmeden ana ekran açılmıyor
+- [ ] Sentry DSN `--dart-define=SENTRY_DSN=...` build script'inde geçiliyor (production)
+- [ ] Sentry'de event geliyor (debug build + crash test ile doğrulandı)
 
 ### iOS Signing
 - [ ] Apple Developer Team ID Xcode'da seçili

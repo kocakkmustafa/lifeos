@@ -1,8 +1,12 @@
-# Sentry Setup — v1.1 Activation Guide
+# Sentry Setup — Activation Guide (v1.0+)
 
-LifeOS v1.0, **Sentry SDK olmadan** kargolanır (binary lean tutmak için). Crash forwarding hook'u hazır ama paket entegrasyonu erteleydi.
+LifeOS, `sentry_flutter` paketi ile birlikte kargolanır. SDK koddadır
+(`lib/core/services/sentry_service.dart`), ancak `SENTRY_DSN`
+env-variable'ı **boş bırakıldığında SDK hiç başlatılmaz** — debug
+build'lerde ve DSN'siz CI'da Sentry tamamen kapalıdır.
 
-Bu doküman, Sentry'yi v1.1+ sürümünde aktive etmek için gereken adımları sıralar.
+Aktivasyon = `--dart-define=SENTRY_DSN=...` ile build almak. Aşağıdaki
+adımlar bunun bir defalık kurulumunu özetler.
 
 ## 0) Sentry projesi oluştur
 
@@ -10,68 +14,36 @@ Bu doküman, Sentry'yi v1.1+ sürümünde aktive etmek için gereken adımları 
 2. **Create Project** → Platform: **Flutter** → İsim: `lifeos`.
 3. Kurulum sayfasında DSN'i kopyala. Format: `https://abc123@o4500000000.ingest.sentry.io/4500000000`.
 
-## 1) Pubspec'e bağımlılık ekle
+## 1) Pubspec bağımlılığı (zaten kurulu)
 
-`pubspec.yaml`:
-
-```yaml
-dependencies:
-  sentry_flutter: ^9.0.0
-```
+`pubspec.yaml` → `sentry_flutter: ^9.7.0` v1.0.0+1'de **zaten ekli**.
+Yeni bir machine'de:
 
 ```bash
 flutter pub get
 ```
 
-## 2) `main.dart`'ı Sentry-aware yap
+## 2) `main.dart` entegrasyonu (zaten yapıldı)
 
-`lib/main.dart` içinde `runApp(...)` çağrısını `SentryFlutter.init(...)` ile sar:
+`lib/main.dart` artık `SentryService.init(...)` ile sarmalanmış. Tüm
+hata kaynaklarından (`FlutterError.onError`, `PlatformDispatcher.onError`,
+`runZonedGuarded`) `SentryService.capture(...)` çağrılır. DSN boşsa
+hiçbiri Sentry'ye gitmez.
 
-```dart
-import 'package:sentry_flutter/sentry_flutter.dart';
+İlgili dosyalar:
 
-const _sentryDsn = String.fromEnvironment('SENTRY_DSN', defaultValue: '');
-const _sentryEnv = String.fromEnvironment('SENTRY_ENV', defaultValue: 'production');
+- `lib/core/services/sentry_service.dart` — env-bazlı init + scrubber
+- `lib/main.dart` — `SentryService.init(() => runZonedGuarded(...))`
 
-Future<void> main() async {
-  // ... existing setup ...
+PII gönderilmez (`sendDefaultPii = false`). Breadcrumb data alanları
+`beforeSend` içinde temizlenir (kullanıcı içeriği taşıma riski olduğu
+için). Trace sample rate %10.
 
-  if (_sentryDsn.isNotEmpty) {
-    await SentryFlutter.init(
-      (options) {
-        options.dsn = _sentryDsn;
-        options.environment = _sentryEnv;
-        options.release = 'lifeos@1.1.0';
-        options.tracesSampleRate = 0.2;
-        options.attachScreenshot = false; // health/finance görüntüleri
-        options.attachViewHierarchy = false;
-        options.beforeSend = (event, hint) async {
-          // Çok hassas alanları (journal text, finance amounts) maskele.
-          // Default behavior: sadece error type + stacktrace gönder.
-          return event;
-        };
-      },
-      appRunner: () => runApp(
-        UncontrolledProviderScope(
-          container: container,
-          child: const LifeOSApp(),
-        ),
-      ),
-    );
-  } else {
-    runApp(
-      UncontrolledProviderScope(
-        container: container,
-        child: const LifeOSApp(),
-      ),
-    );
-  }
-}
-```
+## 3) Eski stub (geçersiz, atlayabilirsiniz)
 
-## 3) `error_handler.dart`'ın forward stub'ını gerçeğe çevir
-
-`lib/core/error/error_handler.dart`:
+Önceki sürümlerde `error_handler.dart`'ta Sentry forward stub'ı vardı.
+Artık `main.dart` doğrudan `SentryService.capture()` çağırıyor. Yeni
+hata kaynağı eklemek isterseniz oradaki pattern'i takip edin:
 
 ```dart
 import 'package:sentry_flutter/sentry_flutter.dart';

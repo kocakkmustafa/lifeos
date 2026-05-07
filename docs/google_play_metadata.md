@@ -185,15 +185,18 @@ LifeOS ile hayatınızın kontrolünü elinize alın! Sağlık, finans, eğitim,
 
 LifeOS ilk sürüsü yayına çıktı! İşte neler hazır:
 
-🏥 **Sağlık Takibi** - HRV analizi, uyku ve egzersiz izleme
-💰 **Finans Yönetimi** - Bütçe, harcama, yatırım analizi
+🩺 **Kan Tahlili Defteri** - 30 biyobelirteç için kanıt-temelli referans aralıkları (ADA, ACC/AHA, WHO, Endocrine Society), otomatik durum yorumu ve trend grafiği
+🏥 **Sağlık Takibi** - HRV analizi, uyku ve egzersiz izleme; 73 egzersiz + 27 antrenman programı (NSCA/ACSM kaynaklı)
+🍽️ **Diyet Kütüphanesi** - 14 evidence-based diyet planı (Akdeniz, DASH, low-FODMAP, ketojenik, vejetaryen Türk vb.)
+🧘 **Meditasyon** - 15 globalde yaygın program (Vipassana, MBCT, Wim Hof, Nadi Shodhana, Self-Compassion ve daha fazlası)
+💰 **Finans Yönetimi** - Bütçe, harcama, yatırım analizi; 16 finans stratejisi (50/30/20, FIRE, Permanent Portfolio, All-Weather, MPT)
 📚 **Etkili Öğrenme** - FSRS sistemi ile akıllı kartlar
 🎯 **Yaşam Hedefleri** - Alışkanlık ve kişisel gelişim
 🚗 **Araç Yönetimi** - Bakım ve servisi takibi
 
-✨ Çevrim dışı çalışır, verileriniz cihazınızda kalır
+✨ Çevrim dışı çalışır, hassas veriler cihazda AES şifreli
 ✨ AI rehberi ile kişiselleştirilmiş tavsiyeler
-✨ Çok cihazlı senkronizasyon
+✨ Opsiyonel cloud senkronizasyon (Supabase, opt-in)
 ✨ Detaylı raporlar ve analitics
 
 Şimdi indir ve hayatını kontrol altına al!

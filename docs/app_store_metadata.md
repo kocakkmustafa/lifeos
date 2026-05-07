@@ -114,14 +114,18 @@ Hayatınızı kontrol altına almaya hazır mısınız? LifeOS, beş önemli ya�
 
 • **Tam Çevrim Dışı İşlem** - İnternet bağlantısı olmadan tam işlevsellik
 • **Sağlık Takibi** - HRV analizi, uyku, egzersiz ve beslenme izleme
-• **Finansal Yönetim** - Bütçe belirleme, gider takibi, yatırım analizi
+• **Kan Tahlili Defteri** - 30 biyobelirteç (lipid, metabolik, CBC, tiroid, vitaminler, inflamasyon, hormon, insülin) için kanıt-temelli referans aralıkları (ADA, ACC/AHA, WHO, Endocrine Society kaynaklı), otomatik durum değerlendirmesi ve trend grafiği
+• **Egzersiz & Antrenman Kütüphanesi** - 73 egzersiz ve 27 program (NSCA, ACSM, McGill, Iyengar/Pattabhi Jois geleneklerinden)
+• **Diyet Planları** - 14 evidence-based diyet (Akdeniz, DASH, Ramazan, vejetaryen Türk, low-FODMAP, ketojenik vb.)
+• **Meditasyon Kütüphanesi** - 15 globalde yaygın meditasyon programı (Vipassana, MBCT, Wim Hof, Nadi Shodhana, Self-Compassion ve daha fazlası)
+• **Finansal Yönetim** - Bütçe belirleme, gider takibi, yatırım analizi, 16 finans stratejisi (50/30/20, FIRE, Permanent Portfolio, All-Weather, MPT vb.)
 • **Etkili Öğrenme** - FSRS tabanlı spaced repetition sistemi
 • **Yaşam Hedefleri** - Alışkanlık yönetimi ve kişisel gelişim
 • **Araç Yönetimi** - Bakım, harcama ve servis takibi
 • **AI Rehberi** - Kişiselleştirilmiş öneriler ve içgörüler
-• **Çok Cihazlı Senkronizasyon** - Tüm cihazlarınızda senkronize veriler
+• **Çok Cihazlı Senkronizasyon** - Opsiyonel Supabase sync, tüm cihazlarınızda senkronize veriler
 • **Gelişmiş Analitics** - Detaylı raporlar ve istatistikler
-• **Gizlilik Korumalı** - Tüm verileriniz cihazınızda kalır
+• **Gizlilik Korumalı** - Tüm hassas veriler cihazınızda AES şifreli (Hive + SQLCipher), cloud sync opt-in
 
 ---
 
