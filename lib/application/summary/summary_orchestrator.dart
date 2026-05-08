@@ -73,8 +73,8 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
           await _summaryRepo.upsertWeeklySummary(newWeek);
           affectedMonths
               .add(WeeklySummaryCalculator.getMonthString(weekStartDt));
-        } else if (kDebugMode) {
-          print(
+        } else {
+          debugPrint(
               '[SummaryOrchestrator] Week $weekStart hash match. Skipping DB write.');
         }
       }
@@ -90,8 +90,8 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
         final existingMonth = await _summaryRepo.getMonthlySummary(monthStr);
         if (existingMonth?.sourceWeekHash != newMonth.sourceWeekHash) {
           await _summaryRepo.upsertMonthlySummary(newMonth);
-        } else if (kDebugMode) {
-          print(
+        } else {
+          debugPrint(
               '[SummaryOrchestrator] Month $monthStr hash match. Skipping DB write.');
         }
       }
