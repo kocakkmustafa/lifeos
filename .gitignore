@@ -32,6 +32,11 @@ secrets.json
 android/key.properties
 android/*.jks
 android/*.keystore
+android/app/key.properties
+android/app/key.jks
+android/app/upload.jks
+android/app/*.keystore
+android/app/*.jks
 
 # Firebase
 firebase_options.dart
@@ -64,3 +69,4 @@ test_results*.txt
 
 # Git worktree artifacts
 .claude/worktrees/
+.claude/settings.local.json

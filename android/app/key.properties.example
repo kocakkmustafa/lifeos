@@ -1,0 +1,4 @@
+storePassword=CHANGEME
+keyPassword=CHANGEME
+keyAlias=upload
+storeFile=upload.jks

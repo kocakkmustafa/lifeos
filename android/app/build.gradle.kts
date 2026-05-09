@@ -26,7 +26,7 @@ configurations.all {
 }
 
 android {
-    namespace = "com.example.lifeos"
+    namespace = "com.mustafakaankocak.lifeos"
     compileSdk = 36
     ndkVersion = "28.2.13676358"
 
@@ -49,8 +49,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.lifeos"
+        applicationId = "com.mustafakaankocak.lifeos"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 26 // Required by androidx.health.connect
@@ -61,15 +60,20 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             isDebuggable = false
             isJniDebuggable = false
-            
+
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                throw GradleException("Release build requires key.properties — create android/app/key.properties from key.properties.example")
             }
         }
     }
