@@ -1,0 +1,102 @@
+name: 🐛 Bug Report
+description: Bir hata veya beklenmeyen davranış bildir
+title: "[Bug]: "
+labels: ["bug", "triage"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bug raporu için teşekkürler! Sorunu mümkün olduğunca detaylı tarif edersen
+        çözüm için zaman kazandırır.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Sorun açıklaması
+      description: Neyin yanlış gittiğini özetle.
+      placeholder: AI Companion ekranını açtığımda uygulama 3 saniyede bir donuyor...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Yeniden üretme adımları
+      description: Bug'ı yeniden üretmek için adım adım talimatlar.
+      placeholder: |
+        1. Uygulamayı aç
+        2. Today ekranına git
+        3. AI Companion butonuna bas
+        4. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Beklenen davranış
+      description: Ne olmasını bekliyordun?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Gerçekleşen davranış
+      description: Bunun yerine ne oldu?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options:
+        - iOS
+        - Android
+        - macOS (debug build)
+        - Web (debug)
+    validations:
+      required: true
+
+  - type: input
+    id: app_version
+    attributes:
+      label: Uygulama sürümü
+      description: Settings → About → Version (örn. 1.0.0+3)
+      placeholder: 1.0.0+3
+    validations:
+      required: true
+
+  - type: input
+    id: os_version
+    attributes:
+      label: İşletim sistemi sürümü
+      placeholder: iOS 18.2, Android 15
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Cihaz modeli
+      placeholder: iPhone 15 Pro, Pixel 8
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Loglar / Stack trace
+      description: Eğer varsa Sentry log linki veya konsol çıktısı.
+      render: shell
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Önkoşullar
+      options:
+        - label: "Bu sorunun zaten açık bir issue olarak raporlanmadığını kontrol ettim."
+          required: true
+        - label: "En son sürümü (1.0.0+3 veya üzeri) kullanıyorum."
+          required: true

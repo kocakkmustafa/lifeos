@@ -1,0 +1,70 @@
+name: ✨ Feature Request
+description: Yeni özellik veya iyileştirme öner
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        LifeOS'a yeni bir özellik önerin için teşekkürler! Ne kadar net bir
+        problem tanımlarsan o kadar verimli bir tartışma açabiliriz.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Hangi kullanıcı problemi veya ihtiyacı çözüyor?
+      placeholder: "Sağlık verilerimi haftalık olarak Excel'e dışa aktarmam gerekiyor ama..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Önerilen çözüm
+      description: Ne tür bir özellik bu problemi çözer?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatifler
+      description: Düşündüğün diğer yaklaşımlar.
+
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Etkilenen alan
+      multiple: true
+      options:
+        - Health (Sağlık)
+        - Finance (Finans)
+        - Education (Eğitim)
+        - Life (Yaşam)
+        - Vehicle (Araç)
+        - AI Companion
+        - Onboarding
+        - Settings
+        - Cross-domain (Çapraz alan)
+        - Other (Diğer)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Hangi tier için planlanmalı?
+      options:
+        - Free
+        - Plus
+        - Pro
+        - Henüz belirsiz
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Ek bağlam
+      description: Mockup, ekran görüntüsü, rakip uygulama referansı vb.

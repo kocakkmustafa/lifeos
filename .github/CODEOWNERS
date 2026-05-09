@@ -1,0 +1,30 @@
+# LifeOS — CODEOWNERS
+#
+# Default ownership: project maintainer reviews everything unless overridden.
+# Lines later in the file take precedence.
+
+* @kocakkmustafa
+
+# Domain layer is purity-critical — extra eyes when changing.
+/lib/domain/                      @kocakkmustafa
+/tool/architecture_check.sh       @kocakkmustafa
+
+# Encryption + key management — security-sensitive.
+/lib/core/database/               @kocakkmustafa
+/lib/core/services/encryption_*   @kocakkmustafa
+/lib/core/services/secure_*       @kocakkmustafa
+
+# IAP & subscription — release-blocking when broken.
+/lib/core/services/subscription_service.dart  @kocakkmustafa
+/lib/core/services/premium_service.dart       @kocakkmustafa
+/lib/features/paywall/                        @kocakkmustafa
+
+# Store metadata + signing — touching these almost always means a release.
+/ios/                             @kocakkmustafa
+/android/                         @kocakkmustafa
+/docs/STORE_RELEASE_CHECKLIST.md  @kocakkmustafa
+/docs/app_store_metadata.md       @kocakkmustafa
+/docs/google_play_metadata.md     @kocakkmustafa
+
+# CI/CD
+/.github/workflows/               @kocakkmustafa
