@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+import 'package:hive/hive.dart';
+
 import 'package:lifeos/domain/repositories/write/health_write_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:drift/drift.dart';
@@ -139,6 +142,45 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
         entityType: 'daily_log',
         change: ChangeType.created,
       ));
+    }
+  }
+
+  /// Hive box holding raw bloodwork entry maps, keyed by UUID.
+  static const String bloodworkBoxName = 'bloodwork_entries';
+
+  @override
+  Future<void> saveBloodworkEntry(Map<String, dynamic> entry) async {
+    try {
+      final box = Hive.isBoxOpen(bloodworkBoxName)
+          ? Hive.box<Map>(bloodworkBoxName)
+          : await Hive.openBox<Map>(bloodworkBoxName);
+      final id = (entry['id'] as String?) ?? _uuid.v4();
+      final stored = <String, dynamic>{
+        ...entry,
+        'id': id,
+        'savedAt': DateTime.now().toUtc().toIso8601String(),
+      };
+      await box.put(id, stored);
+
+      if (domainEventBus != null) {
+        final dateIso = entry['date'] as String?;
+        if (dateIso != null && dateIso.isNotEmpty) {
+          final parsed = DateTime.tryParse(dateIso);
+          if (parsed != null) {
+            final dateKey =
+                '${parsed.year.toString().padLeft(4, '0')}-${parsed.month.toString().padLeft(2, '0')}-${parsed.day.toString().padLeft(2, '0')}';
+            domainEventBus!.broadcast(LogChangedEvent(
+              date: dateKey,
+              module: 'health',
+              entityType: 'bloodwork',
+              change: ChangeType.created,
+            ));
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('HealthWriteRepository.saveBloodworkEntry failed: $e');
+      rethrow;
     }
   }
 }

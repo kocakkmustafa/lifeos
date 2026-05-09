@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
@@ -140,11 +141,13 @@ Do NOT output Markdown formatting (like ```json ... ```). Output ONLY the raw JS
         'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${AiConfig.apiKey}');
 
     try {
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: body,
-      );
+      final response = await http
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: body,
+          )
+          .timeout(const Duration(seconds: 30));
 
       if (response.statusCode != 200) {
         debugPrint(
@@ -156,6 +159,9 @@ Do NOT output Markdown formatting (like ```json ... ```). Output ONLY the raw JS
       final text =
           json['candidates'][0]['content']['parts'][0]['text'] as String;
       return text;
+    } on TimeoutException {
+      debugPrint('Smart Memory Exception: request timed out');
+      return null;
     } catch (e) {
       debugPrint('Smart Memory Exception: $e');
       return null;

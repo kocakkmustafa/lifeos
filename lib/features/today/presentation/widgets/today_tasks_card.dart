@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/domain/today/entities/today_view_model.dart';
+import 'package:lifeos/features/today/domain/today_controller.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 
 /// Today's task checklist aggregated from all modules.
@@ -46,6 +47,10 @@ class _TodayTasksCardContentState
     if (_localToggles.containsKey(card.configId)) {
       return _localToggles[card.configId]!;
     }
+    // Fall back to persisted manual override (if any) before derived state.
+    final persisted =
+        TodayController.readOverride(card.configId, DateTime.now());
+    if (persisted != null) return persisted;
     return card.isDone;
   }
 
@@ -122,11 +127,23 @@ class _TodayTasksCardContentState
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: GestureDetector(
-        onTap: () {
+        onTap: () async {
+          final next = !done;
           setState(() {
-            _localToggles[task.configId] = !done;
+            _localToggles[task.configId] = next;
           });
-          // TODO: persist toggle via todayControllerProvider when backend supports it
+          // Persist via TodayController — routines write to routine_logs,
+          // other cards persist a manual override in the encrypted Hive
+          // secure-settings box so the check survives cold starts.
+          try {
+            await ref.read(todayControllerProvider).toggleTask(
+                  configId: task.configId,
+                  routineId: task.routineId,
+                  completed: next,
+                );
+          } catch (_) {
+            // Keep the optimistic UI state even if persistence fails.
+          }
         },
         child: Row(
           children: [

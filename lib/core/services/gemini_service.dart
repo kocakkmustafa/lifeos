@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,11 +6,15 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:lifeos/core/config/ai_config.dart';
+import 'package:lifeos/core/errors/ai_service_exception.dart';
 import 'package:lifeos/core/models/identity_models.dart';
 import 'package:lifeos/core/services/offline_parse_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 class GeminiService {
+  /// Network timeout for all Gemini API calls.
+  static const _httpTimeout = Duration(seconds: 30);
+
   static const _systemPrompt = '''
 You are a Data Extraction Engine for LifeOS.
 User will send a daily summary. You must extract data into a strictly valid JSON format.
@@ -89,21 +94,30 @@ Rules:
     final url = Uri.parse(
         'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${AiConfig.apiKey}');
 
-    final response = await http.post(
-      url,
-      headers: {'Content-Type': 'application/json'},
-      body: body,
-    );
+    final http.Response response;
+    try {
+      response = await http
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: body,
+          )
+          .timeout(_httpTimeout);
+    } on TimeoutException {
+      throw const AiServiceException(
+          'AI servis zaman aşımına uğradı. Lütfen tekrar dene.');
+    }
 
     if (response.statusCode != 200) {
-      throw Exception('Gemini API error: ${response.body}');
+      throw const AiServiceException(
+          'AI servise ulaşılamıyor. Lütfen daha sonra tekrar dene.');
     }
 
     final json = jsonDecode(response.body) as Map<String, dynamic>;
     final candidates = json['candidates'] as List<dynamic>?;
 
     if (candidates == null || candidates.isEmpty) {
-      throw Exception('No candidates');
+      throw const AiServiceException('AI yanıt üretemedi.');
     }
 
     final text = candidates[0]['content']['parts'][0]['text'] as String;
@@ -149,11 +163,13 @@ Example: "Great job on the reading habit, it's up 50% this week! Remember to sta
         'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${AiConfig.apiKey}');
 
     try {
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: body,
-      );
+      final response = await http
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: body,
+          )
+          .timeout(_httpTimeout);
 
       if (response.statusCode != 200) return "Keep going! You're doing great.";
 
@@ -162,6 +178,8 @@ Example: "Great job on the reading habit, it's up 50% this week! Remember to sta
       if (candidates == null || candidates.isEmpty) return "Stay consistent!";
 
       return candidates[0]['content']['parts'][0]['text'] as String;
+    } on TimeoutException {
+      return "Focus on your goals today!";
     } catch (e) {
       return "Focus on your goals today!";
     }
@@ -198,11 +216,13 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
         'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${AiConfig.apiKey}');
 
     try {
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: body,
-      );
+      final response = await http
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: body,
+          )
+          .timeout(_httpTimeout);
 
       if (response.statusCode != 200) return null;
 
@@ -210,6 +230,8 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
       final textResult =
           json['candidates'][0]['content']['parts'][0]['text'] as String;
       return jsonDecode(textResult) as Map<String, dynamic>;
+    } on TimeoutException {
+      return null;
     } catch (e) {
       return null;
     }
@@ -236,32 +258,39 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
     final url = Uri.parse(
         'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${AiConfig.apiKey}');
 
-    final response = await http.post(
-      url,
-      headers: {'Content-Type': 'application/json'},
-      body: body,
-    );
+    final http.Response response;
+    try {
+      response = await http
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: body,
+          )
+          .timeout(_httpTimeout);
+    } on TimeoutException {
+      throw const AiServiceException(
+          'AI servis zaman aşımına uğradı. Lütfen tekrar dene.');
+    }
 
     if (response.statusCode != 200) {
-      throw Exception(
-        'Gemini API error ${response.statusCode}: ${response.body}',
-      );
+      throw const AiServiceException(
+          'AI servise ulaşılamıyor. Lütfen daha sonra tekrar dene.');
     }
 
     final json = jsonDecode(response.body) as Map<String, dynamic>;
     final candidates = json['candidates'] as List<dynamic>?;
     if (candidates == null || candidates.isEmpty) {
-      throw Exception('Gemini returned no candidates.');
+      throw const AiServiceException('AI yanıt üretemedi.');
     }
 
     final parts = (candidates[0]['content']['parts'] as List<dynamic>?) ?? [];
     if (parts.isEmpty) {
-      throw Exception('Gemini returned an empty response.');
+      throw const AiServiceException('AI yanıt üretemedi.');
     }
 
     final text = parts[0]['text'] as String? ?? '';
     if (text.trim().isEmpty) {
-      throw Exception('Gemini returned an empty response.');
+      throw const AiServiceException('AI yanıt üretemedi.');
     }
 
     return _stripCodeFences(text.trim());
@@ -306,27 +335,34 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
     final url = Uri.parse(
         'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${AiConfig.apiKey}');
 
-    final response = await http.post(
-      url,
-      headers: {'Content-Type': 'application/json'},
-      body: body,
-    );
+    final http.Response response;
+    try {
+      response = await http
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: body,
+          )
+          .timeout(_httpTimeout);
+    } on TimeoutException {
+      throw const AiServiceException(
+          'AI servis zaman aşımına uğradı. Lütfen tekrar dene.');
+    }
 
     if (response.statusCode != 200) {
-      throw Exception(
-        'Gemini Vision API error ${response.statusCode}: ${response.body}',
-      );
+      throw const AiServiceException(
+          'AI görsel servise ulaşılamıyor. Lütfen daha sonra tekrar dene.');
     }
 
     final json = jsonDecode(response.body) as Map<String, dynamic>;
     final candidates = json['candidates'] as List<dynamic>?;
     if (candidates == null || candidates.isEmpty) {
-      throw Exception('Gemini returned no candidates.');
+      throw const AiServiceException('AI yanıt üretemedi.');
     }
 
     final parts = (candidates[0]['content']['parts'] as List<dynamic>?) ?? [];
     if (parts.isEmpty) {
-      throw Exception('Gemini returned an empty response.');
+      throw const AiServiceException('AI yanıt üretemedi.');
     }
 
     final text = parts[0]['text'] as String? ?? '';

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:lifeos/core/config/ai_config.dart';
@@ -66,11 +67,19 @@ Rules:
     final url = Uri.parse(
         'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${AiConfig.apiKey}');
 
-    final response = await http.post(
-      url,
-      headers: {'Content-Type': 'application/json'},
-      body: body,
-    );
+    final http.Response response;
+    try {
+      response = await http
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: body,
+          )
+          .timeout(const Duration(seconds: 30));
+    } on TimeoutException {
+      throw AiParseException(
+          'AI servis zaman aşımına uğradı. Lütfen tekrar dene.');
+    }
 
     if (response.statusCode != 200) {
       throw AiParseException('API error ${response.statusCode}');

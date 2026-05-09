@@ -10,6 +10,7 @@ import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
+import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/core/migration/migration_journal.dart';
 import 'package:lifeos/core/migration/migration_copier.dart';
 import 'package:lifeos/core/migration/migration_verifier.dart';
@@ -167,7 +168,8 @@ class MigrationOrchestrator {
               NativeDatabase(
                 tempFile,
                 setup: (db) {
-                  db.execute("PRAGMA key = '$key'");
+                  // Escape key content to prevent SQL injection in PRAGMA.
+                  db.execute("PRAGMA key = '${escapeSqlCipherKey(key)}'");
                   db.execute('PRAGMA journal_mode = WAL');
                   db.execute('PRAGMA foreign_keys = OFF');
                 },
@@ -210,7 +212,8 @@ class MigrationOrchestrator {
                 NativeDatabase(
                   tempFile,
                   setup: (db) {
-                    db.execute("PRAGMA key = '$key'");
+                    // Escape key content to prevent SQL injection in PRAGMA.
+                    db.execute("PRAGMA key = '${escapeSqlCipherKey(key)}'");
                     db.execute('PRAGMA foreign_keys = ON');
                   },
                 ),

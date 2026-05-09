@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/config/supabase_config.dart';
+import 'package:lifeos/core/services/secure_local_storage.dart';
 
 class SupabaseService {
   static bool _initialized = false;
@@ -18,6 +19,12 @@ class SupabaseService {
     await Supabase.initialize(
       url: SupabaseConfig.supabaseUrl,
       anonKey: SupabaseConfig.supabaseAnonKey,
+      // PKCE auth flow + session token stored in the platform keychain /
+      // encrypted Keystore instead of plaintext SharedPreferences.
+      authOptions: const FlutterAuthClientOptions(
+        authFlowType: AuthFlowType.pkce,
+        localStorage: SecureLocalStorage(),
+      ),
     );
     _initialized = true;
     return true;

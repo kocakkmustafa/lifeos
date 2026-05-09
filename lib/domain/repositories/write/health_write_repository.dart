@@ -16,4 +16,21 @@ abstract class HealthWriteRepository {
   Future<void> insertWorkoutExercise(WorkoutExercise exercise);
   Future<void> insertSupplementList(Supplement supplement);
   Future<void> insertHealthDailyLog(HealthDailyLog log);
+
+  /// Persist a single bloodwork entry (one marker + value + date + note).
+  ///
+  /// Expected [entry] shape:
+  /// ```
+  /// {
+  ///   'markerId': String,
+  ///   'value': num,
+  ///   'date': String (ISO-8601),
+  ///   'note': String?,
+  /// }
+  /// ```
+  ///
+  /// Stored in a dedicated Hive box to avoid introducing a Drift migration
+  /// right before store submission; the box is keyed by a generated UUID so
+  /// multiple readings per marker per day are supported.
+  Future<void> saveBloodworkEntry(Map<String, dynamic> entry);
 }

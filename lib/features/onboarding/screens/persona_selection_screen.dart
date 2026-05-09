@@ -2,13 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
+
+/// Keys used in the (now secure) settings store for the persona feature.
+const String _kPersonaKey = 'user.persona';
+const String _kPersonaDashboardsKey = 'user.persona.dashboards';
+const String _kPersonaSelectedAtKey = 'user.persona.selectedAt';
+
+/// One-shot migration from SharedPreferences → encrypted Hive secure settings.
+/// On first read after the upgrade, we pick up the legacy value (if any),
+/// move it into Hive, and wipe the plaintext SharedPreferences copy.
+Future<void> _migratePersonaFromSharedPrefs() async {
+  // If Hive already holds a value we've already migrated — nothing to do.
+  if (HiveService.readSecureSetting(_kPersonaKey) != null) return;
+
+  final prefs = await SharedPreferences.getInstance();
+  final legacyId = prefs.getString(_kPersonaKey);
+  if (legacyId == null) return;
+
+  final legacyDashboards = prefs.getStringList(_kPersonaDashboardsKey) ?? [];
+  final legacySelectedAt = prefs.getInt(_kPersonaSelectedAtKey);
+
+  await HiveService.writeSecureSetting(_kPersonaKey, legacyId);
+  await HiveService.writeSecureSetting(
+      _kPersonaDashboardsKey, legacyDashboards);
+  if (legacySelectedAt != null) {
+    await HiveService.writeSecureSetting(
+        _kPersonaSelectedAtKey, legacySelectedAt);
+  }
+
+  // Wipe the plaintext copy so it can't be harvested by a root reader.
+  await prefs.remove(_kPersonaKey);
+  await prefs.remove(_kPersonaDashboardsKey);
+  await prefs.remove(_kPersonaSelectedAtKey);
+}
 
 /// 7-Persona Selection — onboarding extension. Presents 7 archetypes
 /// (Sporcu, Profesyonel, Öğrenci, Ebeveyn, Emekli, Girişimci, Özel)
-/// as glass cards. Selected persona is persisted to SharedPreferences
-/// under key 'user.persona' and the dashboard, default goals, and AI
-/// suggestions can branch on it.
+/// as glass cards. Selected persona is persisted to the encrypted Hive
+/// `secure_settings` box under key 'user.persona' and the dashboard,
+/// default goals, and AI suggestions can branch on it.
 class PersonaSelectionScreen extends StatefulWidget {
   const PersonaSelectionScreen({super.key});
 
@@ -82,14 +116,17 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
   Future<void> _confirm() async {
     if (_selected == null) return;
     setState(() => _saving = true);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('user.persona', _selected!);
-    await prefs.setStringList(
-      'user.persona.dashboards',
+
+    // Lazy migration: lift any legacy plaintext prefs → encrypted Hive.
+    await _migratePersonaFromSharedPrefs();
+
+    await HiveService.writeSecureSetting(_kPersonaKey, _selected!);
+    await HiveService.writeSecureSetting(
+      _kPersonaDashboardsKey,
       _personas.firstWhere((p) => p.id == _selected!).defaultDashboards,
     );
-    await prefs.setInt(
-      'user.persona.selectedAt',
+    await HiveService.writeSecureSetting(
+      _kPersonaSelectedAtKey,
       DateTime.now().millisecondsSinceEpoch,
     );
     if (!mounted) return;

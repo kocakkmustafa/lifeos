@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/security/password_policy.dart';
+import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
@@ -97,9 +98,25 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           }
         }
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (!mounted) return;
-      _showError('Auth failed: $e');
+      // Log the real exception — never surface it to the user, since the
+      // raw text (e.g. "user not found" vs "wrong password") leaks whether
+      // an email is registered (enumeration).
+      try {
+        ref.read(appHealthLoggerProvider).logError(
+              'auth',
+              'sign_in_or_sign_up_failed',
+              e,
+              stackTrace,
+              data: {'mode': _mode.name},
+            );
+      } catch (_) {
+        // Logger unavailable — fall back to debug print so we don't lose
+        // the signal during development.
+        debugPrint('Auth failure: $e');
+      }
+      _showError('Giriş yapılamadı. Bilgileri kontrol edip tekrar dene.');
     } finally {
       if (mounted) setState(() => _loading = false);
     }

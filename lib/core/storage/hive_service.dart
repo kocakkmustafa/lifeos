@@ -57,6 +57,11 @@ class HiveService {
   static const String _streakDayStatusesBoxName = 'streak_day_statuses';
   static const String _streakUserStatusBoxName = 'streak_user_status';
 
+  /// Encrypted settings/preferences box. Replaces SharedPreferences for
+  /// anything that ends up on disk — persona selection, failure journal,
+  /// and other low-volume but potentially sensitive flags.
+  static const String _secureSettingsBoxName = 'secure_settings';
+
   static Box<dynamic>? _appHealthLogsBox;
   static Box<dynamic>? _conflictAuditsBox;
 
@@ -84,6 +89,7 @@ class HiveService {
     _aiContextBoxName,
     _dailyLogEntriesBoxName,
     _healthInventoryBoxName,
+    _secureSettingsBoxName,
   };
 
   static Future<void> init() async {
@@ -222,10 +228,52 @@ class HiveService {
       _openMapBox(_lifeCenterAlignmentSnapshotsBoxName, compactionStrategy: strategy),
       _openMapBox(_streakDayStatusesBoxName, compactionStrategy: strategy),
       _openMapBox(_streakUserStatusBoxName, compactionStrategy: strategy),
+      _openSecureSettingsBox(),
       _openAppHealthLogsBox(),
       _openConflictAuditsBox(),
     ]);
   }
+
+  /// Encrypted settings box — uses the AES cipher when available. Values are
+  /// primitives (String / int / bool / List<String>) to keep access cheap.
+  static Future<Box<dynamic>> _openSecureSettingsBox() {
+    return Hive.openBox<dynamic>(
+      _secureSettingsBoxName,
+      encryptionCipher: _cipher,
+    );
+  }
+
+  static Box<dynamic> get _secureSettingsBox =>
+      Hive.box<dynamic>(_secureSettingsBoxName);
+
+  // ── Secure settings (Hive-backed, encrypted) ──────────────────────
+  // These accessors replace SharedPreferences for persona selection and
+  // integrity/failure-journal state. They are scope-agnostic: the box is
+  // shared across users because it stores device-level flags.
+
+  /// Reads a raw value by [key], or `null` if missing.
+  static Object? readSecureSetting(String key) {
+    try {
+      return _secureSettingsBox.get(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Writes [value] under [key]. Pass `null` to delete.
+  static Future<void> writeSecureSetting(String key, Object? value) async {
+    try {
+      if (value == null) {
+        await _secureSettingsBox.delete(key);
+      } else {
+        await _secureSettingsBox.put(key, value);
+      }
+    } catch (_) {}
+  }
+
+  /// Deletes [key] from the secure settings box.
+  static Future<void> deleteSecureSetting(String key) =>
+      writeSecureSetting(key, null);
 
   static Future<void> _openAppHealthLogsBox() async {
     try {
@@ -901,6 +949,24 @@ class HiveService {
   static String readOnboardingExitMode() {
     final meta = readAppMeta();
     return (meta?['onboardingExitMode'] as String?) ?? 'none';
+  }
+
+  /// Whether the user has accepted the medical disclaimer modal.
+  ///
+  /// Consumed by the router redirect to gate the first-run disclaimer screen,
+  /// and surfaced in Settings so users can review it again.
+  static bool readMedicalDisclaimerAccepted() {
+    final meta = readAppMeta();
+    return meta?['medicalDisclaimerAccepted'] == true;
+  }
+
+  /// Persist the medical-disclaimer acceptance flag. Idempotent.
+  static Future<void> writeMedicalDisclaimerAccepted(bool value) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({
+      ...meta,
+      'medicalDisclaimerAccepted': value,
+    });
   }
 
   /// Write the onboarding exit mode to the Hive cache.

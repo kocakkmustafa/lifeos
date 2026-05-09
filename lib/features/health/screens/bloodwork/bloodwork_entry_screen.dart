@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/shared/widgets/glass_button.dart';
@@ -9,17 +11,18 @@ import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart'
 
 /// Value entry form — pick marker, type value, see instant status feedback.
 ///
-/// Stateless until a persistence layer lands. Calls back via GoRouter pop
-/// with the recorded value so the caller can persist.
-class BloodworkEntryScreen extends StatefulWidget {
+/// Persists through [HealthWriteRepository.saveBloodworkEntry] (Hive-backed)
+/// and pops back with the recorded payload so callers can refresh lists.
+class BloodworkEntryScreen extends ConsumerStatefulWidget {
   final String? markerId;
   const BloodworkEntryScreen({super.key, this.markerId});
 
   @override
-  State<BloodworkEntryScreen> createState() => _BloodworkEntryScreenState();
+  ConsumerState<BloodworkEntryScreen> createState() =>
+      _BloodworkEntryScreenState();
 }
 
-class _BloodworkEntryScreenState extends State<BloodworkEntryScreen> {
+class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
   late BloodMarker _marker;
   final _valueCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
@@ -87,7 +90,7 @@ class _BloodworkEntryScreenState extends State<BloodworkEntryScreen> {
     if (picked != null) setState(() => _date = picked);
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (_parsedValue == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('Lütfen geçerli bir sayı gir'),
@@ -96,13 +99,24 @@ class _BloodworkEntryScreenState extends State<BloodworkEntryScreen> {
       return;
     }
     HapticFeedback.heavyImpact();
-    // TODO: persist via repository when the bloodwork DAO lands.
     final result = {
       'markerId': _marker.id,
       'value': _parsedValue,
       'date': _date.toIso8601String(),
       'note': _noteCtrl.text,
     };
+    try {
+      final repo = ref.read(healthWriteRepositoryProvider);
+      await repo.saveBloodworkEntry(result);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Kayıt başarısız: $e'),
+        backgroundColor: Colors.red,
+      ));
+      return;
+    }
+    if (!mounted) return;
     context.pop(result);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('${_marker.shortName} kaydedildi'),

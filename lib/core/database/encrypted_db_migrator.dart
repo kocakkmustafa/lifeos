@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
+import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/data/database/app_database.dart';
 
 /// Handles the migration from an unencrypted database to an encrypted one.
@@ -47,7 +48,8 @@ class EncryptedDbMigrator {
     final encryptedDb = AppDatabase.forTesting(NativeDatabase(
       encryptedFile,
       setup: (db) {
-        db.execute("PRAGMA key = '$encryptionKey'");
+        // Escape key content to prevent SQL injection in PRAGMA.
+        db.execute("PRAGMA key = '${escapeSqlCipherKey(encryptionKey)}'");
       },
     ));
 

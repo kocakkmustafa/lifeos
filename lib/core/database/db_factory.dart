@@ -11,6 +11,7 @@ import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/encrypted_db_migrator.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
+import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 
 import 'package:lifeos/core/error/error_handler.dart';
 
@@ -60,8 +61,8 @@ Future<QueryExecutor> _openDatabaseWithRetry() async {
       return NativeDatabase.createInBackground(
         encryptedFile,
         setup: (db) {
-          // Apply encryption key
-          db.execute("PRAGMA key = '$key'");
+          // Apply encryption key (escaped to prevent SQL injection in PRAGMA).
+          db.execute("PRAGMA key = '${escapeSqlCipherKey(key)}'");
 
           // Verify encryption in debug mode
           if (kDebugMode) {
