@@ -307,7 +307,6 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
           );
           if (hasPermission == true) {
             result[type] = HealthPermissionStatus.authorized;
-            _isAuthorized = true;
           } else {
             result[type] = HealthPermissionStatus.denied;
           }

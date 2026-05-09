@@ -16,7 +16,34 @@ All 7 development phases completed (April 2026):
 | Faz 6 | UI/UX Yenileme — Glassmorphism, onboarding, dark mode, accessibility | Done |
 | Faz 7 | Test ve Yayin Hazirlig — 0 compile errors, integration tests, App Store metadata, privacy policy | Done |
 
-`flutter analyze` result: **0 errors** (only info-level style suggestions).
+### Build Status (2026-05-10)
+
+| Check | Result |
+|-------|--------|
+| `flutter analyze` | **0 errors**, 9 warnings (all in test fixtures) |
+| `flutter test` (smoke + architecture) | **all green** |
+| `flutter build apk --debug` | ✅ |
+| `flutter build appbundle --release` | ✅ (61 MB AAB, R8 minified) |
+| `flutter build ios --release --no-codesign` | ⚠️ requires iOS 26.4 SDK install in Xcode |
+
+See [`docs/AUDIT_REPORT_2026-05-10.md`](docs/AUDIT_REPORT_2026-05-10.md) for the
+full launch-readiness checklist and remaining manual operator tasks.
+
+## Subscription Tiers (v1.1+)
+
+LifeOS ships **free** during v1.0 launch (all features unlocked) and introduces
+3 tiers when `PremiumService.kPremiumGatingEnabled` is flipped to `true`:
+
+| Tier | Price (target) | Highlights |
+|------|----------------|------------|
+| **Free** | ₺0 | 5 modules, 5 active routines, weekly digest, single-domain insights |
+| **Plus** | ~₺49/ay or ~₺499/yıl | + AI journal extraction, cross-domain correlation insights, HealthKit/Health Connect, custom themes, unlimited trackers, monthly digest |
+| **Pro** | ~₺99/ay or ~₺899/yıl | + AI Companion (sesli Z-Raporu), proactive alerts, multi-agent coaching, advanced analytics, PDF/CSV export, multi-device cloud sync, priority support |
+
+Implementation: `lib/core/services/subscription_service.dart` (StoreKit 2 + Play
+Billing v6+ wrapper), `lib/core/services/premium_service.dart` (tier hierarchy),
+`lib/features/paywall/paywall_screen.dart` (full-screen modal). "Restore
+Purchases" supported (App Store Review Guideline 3.1.1).
 
 ## Features
 
@@ -216,6 +243,29 @@ Configure Supabase via `--dart-define` flags (see Environment Configuration abov
 | `integration_test/` | E2E integration tests |
 | `supabase/` | Supabase configuration |
 
+## Observability
+
+LifeOS ships with **Sentry** crash reporting (privacy-first):
+
+- DSN injected at build time via `--dart-define=SENTRY_DSN=<dsn>`
+- Empty DSN → Sentry disabled (CI / local-dev clean)
+- `sendDefaultPii: false` (KVKK / GDPR compliant)
+- `beforeSend` strips `event.user` before transmission
+- Production trace sample rate: 20% (debug: 100%)
+
+Wider PII filtering happens in `core/integrity/failure_journal.dart` before
+anything reaches the Sentry pipeline. See [`SECURITY.md`](SECURITY.md) for the
+coordinated disclosure policy.
+
+## Compliance
+
+- **Medical disclaimer modal** — first-run gating in router redirect
+  (Apple HIG + Play Health policy)
+- **Privacy Policy & Terms of Service** — published at
+  https://kocakkmustafa.github.io/lifeos-policies/ and linked from Settings
+- **Data export-on-delete** — KVKK Madde 11 / GDPR Article 20
+  (tracked in [#49](https://github.com/kocakkmustafa/lifeos/issues/49))
+
 ## Security
 
 - Database encrypted with SQLCipher (Drift ORM)
@@ -226,6 +276,11 @@ Configure Supabase via `--dart-define` flags (see Environment Configuration abov
 - Row Level Security (RLS) enforced on all 23 Supabase tables
 - V3 event-sourcing schema with `apply_event` RPC for atomic updates
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development workflow, architecture
+rules, commit format, and PR process. Security disclosures: [SECURITY.md](SECURITY.md).
+
 ## License
 
-Private project. All rights reserved.
+See [LICENSE](LICENSE). Proprietary, all rights reserved.

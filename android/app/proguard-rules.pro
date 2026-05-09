@@ -40,8 +40,22 @@
 # SQLCipher (additional androidx.sqlite coverage)
 -keep class androidx.sqlite.** { *; }
 
-# Google Play Core (deferred components)
+# Google Play Core (deferred components) — referenced by Flutter engine but
+# not added as a dependency since the app does not use deferred components.
+# `-dontwarn` keeps R8 from failing on the missing class references.
+-dontwarn com.google.android.play.core.**
 -keep class com.google.android.play.core.** { *; }
 
 # Health Connect
 -keep class androidx.health.** { *; }
+
+# Sentry — keep symbol names so stack traces map to the original code,
+# and skip warnings for the Sentry SDK's optional reflective surfaces.
+-keep class io.sentry.** { *; }
+-dontwarn io.sentry.**
+
+# In-App Purchase plugin — both StoreKit (iOS, no impact) and Play Billing
+# (Android) generate Pigeon-bridge classes that reflection looks up by name.
+-keep class io.flutter.plugins.inapppurchase.** { *; }
+-keep class com.android.billingclient.** { *; }
+-dontwarn com.android.billingclient.**

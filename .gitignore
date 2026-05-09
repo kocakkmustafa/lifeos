@@ -34,9 +34,12 @@ android/*.jks
 android/*.keystore
 android/app/key.properties
 android/app/key.jks
+android/app/key.jks.user-backup
 android/app/upload.jks
 android/app/*.keystore
 android/app/*.jks
+scripts/ci-stub.jks
+scripts/*.jks
 
 # Firebase
 firebase_options.dart
