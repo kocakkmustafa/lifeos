@@ -228,23 +228,6 @@ health_pkg.HealthDataType? _safeHealthType(String name) {
 /// are unavailable.
 class HealthPlatformServiceImpl implements HealthPlatformService {
   final health_pkg.Health _health = health_pkg.Health();
-  bool _isAuthorized = false;
-
-  /// Get available read types for the current health package version.
-  List<health_pkg.HealthDataType> get _readTypes {
-    final names = [
-      'STEPS', 'HEART_RATE', 'HEART_RATE_VARIABILITY_SDNN',
-      'HEART_RATE_VARIABILITY_RMSSD',
-      'SLEEP_SESSION', 'SLEEP_ASLEEP', 'SLEEP_AWAKE', 'SLEEP_IN_BED',
-      'WORKOUT', 'EXERCISE_SESSION',
-      'BLOOD_OXYGEN',
-      'WEIGHT', 'BODY_FAT_PERCENTAGE',
-      'BLOOD_PRESSURE_SYSTOLIC', 'BLOOD_PRESSURE_DIASTOLIC',
-      'ACTIVE_ENERGY_BURNED', 'BASAL_ENERGY_BURNED',
-      'BODY_TEMPERATURE', 'RESPIRATORY_RATE',
-    ];
-    return names.map(_safeHealthType).whereType<health_pkg.HealthDataType>().toList();
-  }
 
   /// Safely resolve a list of type names, returning only those that exist.
   List<health_pkg.HealthDataType> _resolveTypes(List<String> names) {
@@ -288,7 +271,6 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
       for (final type in types) {
         if (requested) {
           result[type] = HealthPermissionStatus.authorized;
-          _isAuthorized = true;
         } else {
           result[type] = HealthPermissionStatus.denied;
         }

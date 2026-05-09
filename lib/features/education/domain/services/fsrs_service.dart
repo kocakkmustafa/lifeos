@@ -254,6 +254,7 @@ class FSRSService {
 
   /// Initial stability based on rating.
   /// S0(G) = w[G-1] for G in [1,4]
+  // ignore: unused_element
   double _initialStability(int rating) {
     assert(rating >= 1 && rating <= 4);
     return params.w[rating - 1];

@@ -379,6 +379,8 @@ class _SaveButton extends StatelessWidget {
   final String label;
   final Color color;
 
+  // ignore: unused_element_parameter — `label` is part of the public API for
+  // ad-hoc reuse from sibling sheets even when callers omit it today.
   const _SaveButton(
       {required this.onTap, this.label = 'Kaydet', this.color = GlassTheme.primary});
 
