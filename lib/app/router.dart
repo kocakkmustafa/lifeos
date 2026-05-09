@@ -29,6 +29,7 @@ import 'package:lifeos/features/routines/routine_templates_screen.dart';
 import 'package:lifeos/features/analytics/analytics_screen.dart';
 import 'package:lifeos/features/ai_companion/ai_companion_screen.dart';
 import 'package:lifeos/features/onboarding/screens/persona_selection_screen.dart';
+import 'package:lifeos/features/onboarding/screens/medical_disclaimer_screen.dart';
 
 // Import route groups
 import 'package:lifeos/app/routes/health_routes.dart';
@@ -47,17 +48,23 @@ final router = GoRouter(
 
     // 1. ALLOW-LIST: never redirect these paths
     if (path == '/auth') return null;
+    if (path == '/medical-disclaimer') return null;
 
-    // 2. Read fast cache (synchronous — Hive)
+    // 2. Medical disclaimer must be accepted before any other navigation
+    //    (App Store / Play Store health-app compliance).
+    final disclaimerAccepted = HiveService.readMedicalDisclaimerAccepted();
+    if (!disclaimerAccepted) return '/medical-disclaimer';
+
+    // 3. Read fast cache (synchronous — Hive)
     final completed = HiveService.readOnboardingCompleted();
     final isOnboarding =
         path == '/onboarding' || path.startsWith('/onboarding/');
 
-    // 3. If completed → block auto-open of /onboarding root
+    // 4. If completed → block auto-open of /onboarding root
     //    BUT allow /onboarding/* sub-routes for "Update Setup" (edit mode)
     if (completed && path == '/onboarding') return '/home';
 
-    // 4. If NOT completed → check exit mode
+    // 5. If NOT completed → check exit mode
     if (!completed) {
       final exitMode = HiveService.readOnboardingExitMode();
 
@@ -71,7 +78,7 @@ final router = GoRouter(
       if (!isOnboarding) return '/onboarding';
     }
 
-    // 5. Default: no redirect
+    // 6. Default: no redirect
     return null;
   },
   routes: [
@@ -82,6 +89,10 @@ final router = GoRouter(
     GoRoute(
       path: '/auth',
       builder: (_, __) => const AuthScreen(),
+    ),
+    GoRoute(
+      path: '/medical-disclaimer',
+      builder: (_, __) => const MedicalDisclaimerScreen(),
     ),
     GoRoute(
       path: '/onboarding',
