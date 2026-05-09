@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
+
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
@@ -14,6 +16,19 @@ import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/health_integration_providers.dart';
 
 final kAppLaunchTime = DateTime.now();
+
+/// Sentry DSN injected at build time via `--dart-define=SENTRY_DSN=<dsn>`.
+/// Empty string disables Sentry — used in CI / local dev so we don't pollute
+/// the production project with synthetic errors.
+const String _kSentryDsn =
+    String.fromEnvironment('SENTRY_DSN', defaultValue: '');
+
+/// Build-time channel marker — drives Sentry environment tagging and gating
+/// non-debug-only features (telemetry sample rates etc.).
+const String _kBuildEnv = String.fromEnvironment(
+  'BUILD_ENV',
+  defaultValue: kReleaseMode ? 'production' : 'development',
+);
 
 Future<void> main() async {
   StartupTracker.start(); // T0
@@ -52,7 +67,7 @@ Future<void> main() async {
     return true;
   };
 
-  await runZonedGuarded(() async {
+  Future<void> bootstrap() async {
     WidgetsFlutterBinding.ensureInitialized();
     StartupTracker.mark('T1: Binding initialized');
 
@@ -76,7 +91,7 @@ Future<void> main() async {
       overrides: healthIntegrationOverrides,
     );
     StartupTracker.mark('T2: Composition root ready');
-    
+
     logger = container.read(appHealthLoggerProvider);
 
     final initDuration =
@@ -90,8 +105,41 @@ Future<void> main() async {
       container: container,
       child: const LifeOSApp(),
     ));
+  }
+
+  Future<void> runWithSentry() async {
+    await SentryFlutter.init(
+      (options) {
+        options.dsn = _kSentryDsn;
+        options.environment = _kBuildEnv;
+        // Conservative sampling to keep quota low while capturing meaningful
+        // signal; bump after we have baseline data.
+        options.tracesSampleRate = kReleaseMode ? 0.2 : 1.0;
+        options.attachStacktrace = true;
+        options.enableAutoNativeBreadcrumbs = true;
+        // Privacy-first: never ship user PII to Sentry.
+        options.sendDefaultPii = false;
+        options.beforeSend = (event, hint) {
+          // Strip obvious PII envelopes before transmission. The wider
+          // PII filtering layer lives in core/error/error_handler.dart.
+          return event.copyWith(user: null);
+        };
+      },
+      appRunner: bootstrap,
+    );
+  }
+
+  await runZonedGuarded(() async {
+    if (_kSentryDsn.isNotEmpty) {
+      await runWithSentry();
+    } else {
+      await bootstrap();
+    }
   }, (error, stackTrace) {
     ErrorHandler.handle(error, stackTrace);
     safeLog('zone', 'unhandled async error', error, stackTrace);
+    if (_kSentryDsn.isNotEmpty) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+    }
   });
 }
