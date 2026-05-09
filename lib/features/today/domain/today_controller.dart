@@ -1,3 +1,8 @@
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/routine_compute_service.dart';
 import 'package:lifeos/application/compute/day_closure_service.dart';
 import 'package:lifeos/features/today/domain/models/today_card_models.dart';
@@ -140,6 +145,86 @@ class TodayController {
     } catch (_) {}
 
     return cards;
+  }
+
+  /// Hive key prefix for non-routine task toggle overrides.
+  ///
+  /// Value shape: `today_task_override:{configId}:{YYYY-MM-DD}` -> bool.
+  /// Persisted in the encrypted secure-settings box so module cards whose
+  /// completion is normally derived (diet/sleep/etc.) retain their manual
+  /// check state across app restarts.
+  static const String taskOverrideKeyPrefix = 'today_task_override';
+
+  /// Build the Hive override key for a card/day pair.
+  static String overrideKey(String configId, DateTime date) {
+    final dateStr =
+        '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    return '$taskOverrideKeyPrefix:$configId:$dateStr';
+  }
+
+  /// Read the persisted manual toggle override for a given card/day, or null
+  /// when the user has never overridden it (fall back to derived completion).
+  static bool? readOverride(String configId, DateTime date) {
+    final raw = HiveService.readSecureSetting(overrideKey(configId, date));
+    if (raw is bool) return raw;
+    return null;
+  }
+
+  /// Persist a Today card toggle.
+  ///
+  /// For cards backed by a DB routine (`routineId != null`) this upserts a row
+  /// in `routine_logs` for the given date. For generic module cards
+  /// (diet/sleep/etc.) the completion flag is stored in the encrypted
+  /// secure-settings Hive box under [overrideKey].
+  Future<void> toggleTask({
+    required String configId,
+    required bool completed,
+    String? routineId,
+    DateTime? date,
+  }) async {
+    final now = clock.now();
+    final target = date ?? now;
+    final dateStr =
+        '${target.year.toString().padLeft(4, '0')}-${target.month.toString().padLeft(2, '0')}-${target.day.toString().padLeft(2, '0')}';
+
+    if (routineId != null && routineId.isNotEmpty) {
+      try {
+        final typedDb = db as AppDatabase;
+        final existing = await (typedDb.select(typedDb.routineLogs)
+              ..where((l) =>
+                  l.routineId.equals(routineId) & l.date.equals(dateStr)))
+            .getSingleOrNull();
+        final nowUtc = DateTime.now().toUtc();
+        if (existing == null) {
+          await typedDb.into(typedDb.routineLogs).insert(
+                RoutineLogsCompanion.insert(
+                  id: const Uuid().v4(),
+                  routineId: routineId,
+                  date: dateStr,
+                  completed: completed,
+                  createdAt: nowUtc,
+                  updatedAt: nowUtc,
+                ),
+              );
+        } else {
+          await (typedDb.update(typedDb.routineLogs)
+                ..where((l) => l.id.equals(existing.id)))
+              .write(RoutineLogsCompanion(
+            completed: Value(completed),
+            updatedAt: Value(nowUtc),
+          ));
+        }
+      } catch (_) {
+        // Fall back to Hive override if DB write fails.
+        await HiveService.writeSecureSetting(
+            overrideKey(configId, target), completed);
+      }
+      return;
+    }
+
+    // Non-routine cards: persist in encrypted secure-settings box.
+    await HiveService.writeSecureSetting(
+        overrideKey(configId, target), completed);
   }
 }
 
