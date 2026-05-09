@@ -1,25 +1,65 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
-/// Manages premium feature gating.
-/// Provides a clean API for checking feature access throughout the app.
+/// Manages premium feature gating and subscription state.
+///
+/// Source of truth for entitlements is the platform store receipt, which is
+/// re-validated by the `subscriptions` Supabase Edge Function. Locally we
+/// cache the tier and expiration in the Hive `app_meta` box for offline
+/// access — this state is rebuilt on every successful purchase or restore.
 class PremiumService {
   const PremiumService();
 
-  /// In development mode, all features are unlocked
-  static const bool kDevMode = true; // Set to false for production
+  /// Master flag: when false, premium gating is disabled and all features are
+  /// unlocked for all users. v1.0 launched with this disabled to gather usage
+  /// data; flip to true once the v1.1 IAP rollout is store-approved.
+  static const bool kPremiumGatingEnabled = false;
 
-  /// Check if user has premium access.
+  /// Development override: set to true locally to act as a premium user during
+  /// testing. MUST be false in any commit that ships to production.
+  static const bool kDevMode = false;
+
+  /// Check if the user has any paid tier (Plus or Pro).
   bool get isPremium {
+    if (!kPremiumGatingEnabled) return true;
     if (kDevMode) return true;
+    if (isExpired) return false;
     final meta = HiveService.readAppMeta() ?? {};
     return meta['isPremium'] as bool? ?? false;
   }
 
-  /// Check if a specific feature is available.
+  /// Resolve the user's current subscription tier — drives paywall UI,
+  /// feature gates, and analytics segmentation.
+  PremiumTier get currentTier {
+    if (!kPremiumGatingEnabled) return PremiumTier.pro;
+    if (kDevMode) return PremiumTier.pro;
+    if (!isPremium) return PremiumTier.free;
+    if (isExpired) return PremiumTier.expired;
+    final meta = HiveService.readAppMeta() ?? {};
+    final tierName = meta['subscriptionTier'] as String?;
+    switch (tierName) {
+      case 'pro':
+        return PremiumTier.pro;
+      case 'plus':
+        return PremiumTier.plus;
+      default:
+        return PremiumTier.plus;
+    }
+  }
+
+  /// Check if a specific feature is available for the current tier.
   bool hasAccess(PremiumFeature feature) {
-    if (isPremium) return true;
-    return _freeFeatures.contains(feature);
+    if (!kPremiumGatingEnabled) return true;
+    if (kDevMode) return true;
+    final tier = currentTier;
+    if (tier == PremiumTier.expired || tier == PremiumTier.free) {
+      return _freeFeatures.contains(feature);
+    }
+    if (tier == PremiumTier.plus) {
+      return _freeFeatures.contains(feature) ||
+          _plusFeatures.contains(feature);
+    }
+    return true;
   }
 
   /// Activate premium (called after successful purchase verification).
@@ -42,6 +82,8 @@ class PremiumService {
     await HiveService.writeAppMeta({
       ...meta,
       'isPremium': false,
+      'subscriptionTier': null,
+      'subscriptionProductId': null,
     });
   }
 
@@ -54,33 +96,79 @@ class PremiumService {
     if (expires == null) return true;
     return DateTime.now().isAfter(expires);
   }
-
-  /// Get premium tier description for UI.
-  PremiumTier get currentTier {
-    if (!isPremium) return PremiumTier.free;
-    if (isExpired) return PremiumTier.expired;
-    return PremiumTier.premium;
-  }
 }
 
-/// Features that can be gated behind premium.
+/// Features that can be gated behind premium tiers.
+///
+/// Mapping:
+///   - Free:  basic tracking across all 5 domains, weekly digest, manual
+///            entry, single-domain insights.
+///   - Plus:  cross-domain correlation insights, AI journal extraction,
+///            Health Connect / HealthKit sync, monthly digest, custom
+///            themes, unlimited trackers.
+///   - Pro:   AI Companion (Z-Raporu daily debrief), proactive alerts,
+///            multi-agent coaching, advanced analytics, PDF/CSV export,
+///            cloud sync (multi-device), priority support.
 enum PremiumFeature {
+  // Free tier
+  basicTracking,
+  weeklyDigest,
+  manualEntry,
+  singleDomainInsights,
+
+  // Plus tier
   aiJournalAnalysis,
   crossDomainInsights,
+  monthlyDigest,
+  healthConnect,
+  customThemes,
+  unlimitedTrackers,
+
+  // Pro tier
+  aiCompanion,
+  proactiveAlerts,
+  multiAgentCoaching,
   advancedAnalytics,
   exportPdf,
   cloudSync,
-  unlimitedTrackers,
-  healthConnect,
-  customThemes,
+  prioritySupport,
 }
 
-/// Features available in free tier.
-const _freeFeatures = {
-  PremiumFeature.unlimitedTrackers, // basic tracking is always free
+/// Features available in the free tier.
+const _freeFeatures = <PremiumFeature>{
+  PremiumFeature.basicTracking,
+  PremiumFeature.weeklyDigest,
+  PremiumFeature.manualEntry,
+  PremiumFeature.singleDomainInsights,
 };
 
-enum PremiumTier { free, premium, expired }
+/// Features available in the Plus tier (in addition to free).
+const _plusFeatures = <PremiumFeature>{
+  PremiumFeature.aiJournalAnalysis,
+  PremiumFeature.crossDomainInsights,
+  PremiumFeature.monthlyDigest,
+  PremiumFeature.healthConnect,
+  PremiumFeature.customThemes,
+  PremiumFeature.unlimitedTrackers,
+};
+
+enum PremiumTier { free, plus, pro, expired }
+
+extension PremiumTierLabel on PremiumTier {
+  /// Localized display label — used by paywall and settings UI.
+  String get label {
+    switch (this) {
+      case PremiumTier.free:
+        return 'Ücretsiz';
+      case PremiumTier.plus:
+        return 'Plus';
+      case PremiumTier.pro:
+        return 'Pro';
+      case PremiumTier.expired:
+        return 'Süresi Dolmuş';
+    }
+  }
+}
 
 final premiumServiceProvider = Provider<PremiumService>((ref) {
   return const PremiumService();
@@ -88,4 +176,8 @@ final premiumServiceProvider = Provider<PremiumService>((ref) {
 
 final isPremiumProvider = Provider<bool>((ref) {
   return ref.watch(premiumServiceProvider).isPremium;
+});
+
+final currentTierProvider = Provider<PremiumTier>((ref) {
+  return ref.watch(premiumServiceProvider).currentTier;
 });

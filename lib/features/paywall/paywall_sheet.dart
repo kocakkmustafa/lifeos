@@ -1,56 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/entitlement/feature_gate.dart';
 import 'package:lifeos/core/entitlement/feature.dart';
+import 'package:lifeos/features/paywall/paywall_screen.dart';
+
+/// Backwards-compatible entrypoint kept for callers that still trigger the
+/// "old" upgrade prompt. Forwards to the new full-screen paywall and routes
+/// the user through the StoreKit / Play Billing flow.
 Future<void> showPaywallSheet(
   BuildContext context, {
   required String domain,
+  SubscriptionTier highlight = SubscriptionTier.pro,
 }) async {
-  await showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) {
-      return Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Upgrade for $domain',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'This area is part of LifeOS Premium. Upgrade to unlock all domains and advanced insights.',
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Upgrade'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Not now'),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-    },
+  await showPaywall(
+    context,
+    highlight: highlight,
+    contextLabel: domain,
   );
 }
 
-
+/// Wraps a feature/screen and shows the paywall when the user lacks the
+/// required entitlement. v1.0 short-circuits via
+/// [PremiumService.kPremiumGatingEnabled] so all features remain unlocked
+/// during launch; v1.1+ flips the flag to enforce gating.
 class PremiumGate extends ConsumerStatefulWidget {
   const PremiumGate({
     super.key,
@@ -61,7 +36,7 @@ class PremiumGate extends ConsumerStatefulWidget {
 
   final String domain;
   final Widget child;
-  final Feature? requiredFeature; // Specific feature to check, defaults to a general gateway check
+  final Feature? requiredFeature;
 
   @override
   ConsumerState<PremiumGate> createState() => _PremiumGateState();
@@ -73,28 +48,25 @@ class _PremiumGateState extends ConsumerState<PremiumGate> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-
-    // In development mode, skip paywall entirely
+    if (!PremiumService.kPremiumGatingEnabled) return;
     if (PremiumService.kDevMode) return;
 
     final gate = ref.watch(featureGateProvider);
-    // For general domain gates like Finance or Education, we check a macro feature.
-    // If it's a specific widget constraint, we check widget.requiredFeature.
     final hasAccess = widget.requiredFeature != null
         ? gate.isFeatureEnabled(widget.requiredFeature!)
-        : gate.isFeatureEnabled(Feature.advancedFinanceDashboard); // using this as the proxy for the entire domain for now
+        : gate.isFeatureEnabled(Feature.advancedFinanceDashboard);
 
     if (hasAccess || _shown) return;
     _shown = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showPaywallSheet(context, domain: widget.domain);
+      showPaywall(context, contextLabel: widget.domain);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // In development mode, always show content
+    if (!PremiumService.kPremiumGatingEnabled) return widget.child;
     if (PremiumService.kDevMode) return widget.child;
 
     final gate = ref.watch(featureGateProvider);
@@ -115,9 +87,7 @@ class _LockedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(domain),
-      ),
+      appBar: AppBar(title: Text(domain)),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -127,19 +97,21 @@ class _LockedScreen extends StatelessWidget {
               const Icon(Icons.lock_outline, size: 48),
               const SizedBox(height: 12),
               Text(
-                '$domain is a Premium domain',
+                '$domain Premium bir özellik',
                 style:
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
               const Text(
-                'Upgrade to unlock all domains and advanced analytics.',
+                'Tüm alanların kilidini açmak ve gelişmiş analitiğe erişmek '
+                'için aboneliğini başlat.',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: () => showPaywallSheet(context, domain: domain),
-                child: const Text('Upgrade'),
+                onPressed: () =>
+                    showPaywall(context, contextLabel: domain),
+                child: const Text('Yükselt'),
               ),
             ],
           ),
