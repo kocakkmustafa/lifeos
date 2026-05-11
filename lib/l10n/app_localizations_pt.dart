@@ -154,4 +154,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get water => 'Água';
+
+  @override
+  String get medicalDisclaimerTitle => 'Aviso médico';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'O LifeOS é uma ferramenta criada para ajudar você a registrar métricas pessoais de saúde. O aplicativo não tem como objetivo diagnosticar, tratar ou oferecer aconselhamento médico. Os dados e análises dentro do app não substituem um profissional de saúde qualificado.\n\nNão tome decisões de saúde apenas com base nos dados do LifeOS. Consulte um profissional de saúde licenciado antes de alterar medicações, tratamentos ou iniciar novas rotinas.\n\nEm caso de emergência, ligue imediatamente para o número de emergência local.\n\nAo usar o LifeOS, você concorda com este aviso.';
+
+  @override
+  String get medicalDisclaimerAcceptCheckbox => 'Li e aceito este aviso';
+
+  @override
+  String get medicalDisclaimerAcceptButton => 'Continuar';
+
+  @override
+  String get medicalDisclaimerCloseButton => 'Fechar';
 }

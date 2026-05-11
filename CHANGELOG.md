@@ -6,6 +6,55 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standardına day
 ve sürümleme [Semantic Versioning](https://semver.org/spec/v2.0.0.html) kurallarını
 takip eder.
 
+## [1.0.1] — 2026-05-12
+
+### Security
+- **Gemini API key moved from URL query to `x-goog-api-key` header**
+  (`lib/core/services/gemini_service.dart`, `lib/features/memory/smart_memory_service.dart`)
+  — keys no longer leak into HTTP logs, browser caches, proxies, or crash
+  reports. All 6 call sites migrated to the header transport.
+
+### Fixed
+- **Meal-tracking eating-window** returned `0` for every day because
+  `logMeal` was persisting the day-normalised midnight timestamp instead of
+  the real meal time. The map key (calendar bucket) is still normalised; the
+  entry itself now carries the original timestamp so eating-window analytics,
+  late-meal detection and chronotype features compute correctly.
+- **Meal-tracking goal-pollution**: `setDailyGoals` mutated a shared `static`
+  map, so any instance setting custom goals corrupted defaults for every
+  other instance (and every test run). Replaced with an immutable `const`
+  default and per-instance override; added `resetDailyGoals()`.
+- **FailureJournal write loss**: when SQLCipher fails to open, the journal
+  intended to record that failure also tried to write to the Hive secure
+  settings box — which is precisely what isn't open. The journal now probes
+  Hive readiness and falls back to `SharedPreferences`, ensuring DB-open
+  failures are always captured.
+- **Architecture regression**: `WeeklyOverviewWidget.build` used
+  `scores.reduce(max)`, violating the "no raw aggregations in `build`" rule
+  enforced by `architecture_test.dart`. Replaced with a typed loop.
+- **Dead UI affordances** removed:
+  - `VehicleScreen` app-bar settings icon with empty `onPressed: () {}`.
+  - `FitnessDetailScreen` "AI Body Analyzer (Future)" button with empty
+    callback — dropped until the feature ships.
+- `main.dart`: replaced deprecated `event.copyWith(user: null)` with direct
+  field assignment in the Sentry `beforeSend` hook.
+
+### Changed
+- **Medical disclaimer screen** fully localised — the first-run gate was
+  Turkish-only, blocking non-Turkish users at the router redirect. Added
+  five new translation keys (`medicalDisclaimerTitle`, `medicalDisclaimerBody`,
+  `medicalDisclaimerAcceptCheckbox`, `medicalDisclaimerAcceptButton`,
+  `medicalDisclaimerCloseButton`) to all 10 supported locales (TR, EN, AR,
+  DE, ES, FR, JA, KO, PT, RU).
+
+### Removed
+- Internal scratch documents that shipped with the repo (audit reports,
+  design prompts, batch refactor maps, competitor analyses, automation
+  readiness reports). The repository now contains only files that compile,
+  run, or document the running product.
+
+---
+
 ## [Unreleased]
 
 ### Added

@@ -154,4 +154,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get water => 'Su';
+
+  @override
+  String get medicalDisclaimerTitle => 'Tıbbi Sorumluluk Reddi';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'LifeOS, kişisel sağlık metriklerini takip etmen için tasarlanmış bir araçtır. Uygulama; tanı koymak, hastalık tedavi etmek veya tıbbi öneri sunmak için tasarlanmamıştır. Uygulamadaki veriler ve içgörüler, bir hekimin yerine geçmez.\n\nSağlığınla ilgili bir kararı yalnızca LifeOS verisine dayanarak alma. Herhangi bir semptom, ilaç veya tedavi konusunda mutlaka yetkili bir sağlık uzmanıyla görüş.\n\nAcil bir durumda 112\'yi ara.\n\nLifeOS kullanımı, bu sorumluluk reddini kabul ettiğin anlamına gelir.';
+
+  @override
+  String get medicalDisclaimerAcceptCheckbox => 'Okudum ve kabul ediyorum';
+
+  @override
+  String get medicalDisclaimerAcceptButton => 'Devam et';
+
+  @override
+  String get medicalDisclaimerCloseButton => 'Kapat';
 }

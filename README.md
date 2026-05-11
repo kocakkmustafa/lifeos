@@ -1,286 +1,270 @@
 # LifeOS
 
-A comprehensive personal life operating system built with Flutter. Track, analyze, and optimize five key life domains — **Health**, **Finance**, **Education**, **Life**, and **Vehicle** — all from a single offline-first mobile app with AI companion guidance.
+A privacy-first, offline-first personal life operating system built with Flutter.
+Track and improve five life domains — **Health**, **Finance**, **Education**,
+**Life**, and **Vehicle** — from a single app, with an AI companion that turns
+your data into actionable, science-backed guidance.
 
-## Development Status
+```
+┌──────────────────────────────────────────────────────────────┐
+│  Health   ·   Finance   ·   Education   ·   Life   ·   Vehicle │
+│                                                              │
+│   ┌────────────────────────────────────────────────────┐     │
+│   │   Today                AI Companion                │     │
+│   │   Home                 Journal · Z-Report          │     │
+│   │   Analytics            Cross-Domain Insights       │     │
+│   └────────────────────────────────────────────────────┘     │
+│                                                              │
+│         Offline-first  ·  Encrypted at rest  ·  10 languages  │
+└──────────────────────────────────────────────────────────────┘
+```
 
-All 7 development phases completed (April 2026):
+## Highlights
 
-| Phase | Description | Status |
-|-------|------------|--------|
-| Faz 1 | Temel Stabilizasyon — DB consolidation, domain layer cleanup, router grouping, i18n | Done |
-| Faz 2 | Bilimsel Dogrulama — HRV/VO2max normalization, BMR standardization, Monte Carlo, ACWR, Sortino/Calmar | Done |
-| Faz 3 | Eksik Moduller — AI Companion, Z-Raporu, Journal, Vehicle, Nutrition DB | Done |
-| Faz 4 | Yeni Ozellikler — SWLS, PERMA, OKR, Habit 66-day, Flow State, FSRS | Done |
-| Faz 5 | API Entegrasyonlari — HealthKit, Google Fit, wearable sync | Done |
-| Faz 6 | UI/UX Yenileme — Glassmorphism, onboarding, dark mode, accessibility | Done |
-| Faz 7 | Test ve Yayin Hazirlig — 0 compile errors, integration tests, App Store metadata, privacy policy | Done |
+- **Five integrated life domains** — every module is feature-complete with
+  dedicated dashboards, trackers, and analytics.
+- **Offline-first**: SQLCipher-encrypted Drift database + AES-256 encrypted
+  Hive boxes. Cloud sync is opt-in, conflict-resolved via Last-Write-Wins.
+- **Privacy-first AI**: Gemini integration is gated and PII-scrubbed; crash
+  reports run through Sentry with `sendDefaultPii: false` and an explicit
+  PII-stripping `beforeSend` hook.
+- **Scientific scoring**: HRV, VO2max, PSQI, SWLS, PERMA, OKR, FSRS, ACWR,
+  Mifflin–St Jeor BMR/TDEE, Sharpe/Sortino/Calmar — implementations cite the
+  paper they come from.
+- **Subscriptions** — Free, Plus, Pro tiers backed by StoreKit 2 (iOS) and
+  Google Play Billing v6+ (Android), with Restore Purchases.
+- **10 languages**: Turkish, English, Arabic, German, Spanish, French,
+  Japanese, Korean, Portuguese, Russian.
+- **Cross-platform**: Android, iOS, macOS, Linux, Windows, web (Flutter
+  multi-target build pipeline).
 
-### Build Status (2026-05-10)
+## Modules
 
-| Check | Result |
-|-------|--------|
-| `flutter analyze` | **0 errors**, 9 warnings (all in test fixtures) |
-| `flutter test` (smoke + architecture) | **all green** |
-| `flutter build apk --debug` | ✅ |
-| `flutter build appbundle --release` | ✅ (61 MB AAB, R8 minified) |
-| `flutter build ios --release --no-codesign` | ⚠️ requires iOS 26.4 SDK install in Xcode |
+### Health
+Fitness, nutrition, sleep, hydration, medication, supplements. Unified
+Health Index (UHI), Energy Score gauge, Readiness-to-Train, PSQI-based sleep
+scoring, HealthKit / Health Connect ingestion.
 
-See [`docs/AUDIT_REPORT_2026-05-10.md`](docs/AUDIT_REPORT_2026-05-10.md) for the
-full launch-readiness checklist and remaining manual operator tasks.
+### Finance
+Portfolio (stocks, ETFs, crypto, real estate), budgets (50/30/20, envelope,
+zero-based), debts with payoff projections, FIRE projections, Monte Carlo
+retirement simulations, Sharpe / Sortino / Calmar risk metrics, net-worth
+waterfall, asset-allocation charts.
 
-## Subscription Tiers (v1.1+)
+### Education
+Courses, study tracking, Pomodoro deep-work timer, FSRS spaced repetition,
+flow-state classification, weekly schedule, tomorrow plan, growth feed.
 
-LifeOS ships **free** during v1.0 launch (all features unlocked) and introduces
-3 tiers when `PremiumService.kPremiumGatingEnabled` is flipped to `true`:
+### Life
+Long-term goal alignment, habit tracker with recovery-aware streaks,
+12-week quarterly planner, life-domain radar, character evolution, vision
+architecture, gratitude / journal, meta-score panel.
 
-| Tier | Price (target) | Highlights |
-|------|----------------|------------|
-| **Free** | ₺0 | 5 modules, 5 active routines, weekly digest, single-domain insights |
-| **Plus** | ~₺49/ay or ~₺499/yıl | + AI journal extraction, cross-domain correlation insights, HealthKit/Health Connect, custom themes, unlimited trackers, monthly digest |
-| **Pro** | ~₺99/ay or ~₺899/yıl | + AI Companion (sesli Z-Raporu), proactive alerts, multi-agent coaching, advanced analytics, PDF/CSV export, multi-device cloud sync, priority support |
-
-Implementation: `lib/core/services/subscription_service.dart` (StoreKit 2 + Play
-Billing v6+ wrapper), `lib/core/services/premium_service.dart` (tier hierarchy),
-`lib/features/paywall/paywall_screen.dart` (full-screen modal). "Restore
-Purchases" supported (App Store Review Guideline 3.1.1).
-
-## Features
-
-### Health Module (~95%)
-- Fitness tracking (workouts, cardio, stretching)
-- Nutrition & diet management with calorie tracking
-- Sleep analysis & hydration monitoring
-- Medication management & supplement tracking
-- Unified Health Index (UHI v2) — weighted 0-100 health score
-- Smart reminders & recovery analytics
-- **Energy Score** — Composite 0-100 gauge (sleep, activity, stress, HRV) with gradient arc
-- **Energy Bank Widget** — Custom-painted circular gauge with glow effect, weighted components (Sleep 30%, Activity 25%, Stress 20%, Recovery 15%, Nutrition 10%)
-- **Readiness-to-Train Score** — Weighted composite (sleep 30%, HRV 25%, strain 20%, RHR 15%, stress 10%)
-- **Enhanced Sleep Score** — 0-100 with duration, efficiency, and consistency components
-- **Health Connect / HealthKit Integration** — Permission management and sync controls
-
-### Finance Module (~90%)
-- Portfolio management (stocks, ETFs, crypto, real estate)
-- Budget tracking (income/expense/savings)
-- Debt management with payoff projections
-- FIRE projections & Monte Carlo simulations
-- Risk scoring (volatility, concentration, liquidity, drawdown)
-- Net worth waterfall & performance analytics
-- **Budget Rules Engine** — 50/30/20, envelope, and zero-based budgeting with health score
-- **Budget Overview Widget** — Progress bars + pie chart breakdown per category
-- **Financial Health Panel** — Comprehensive scoring with GlassTheme integration
-- **Asset Allocation Chart** — Module-colored pie chart with interactive legend
-
-### Education Module (~85%)
-- Course & study tracking with daily progress
-- Focus session timer & deep work analytics
-- Skill scoring & gamification badges
-- Weekly planning & routine templates
-- Growth feed & learning ROI analysis
-- **Pomodoro Timer** — Work/short break/long break modes with animated ring and session counter
-- **Tomorrow Plan Widget** — Next-day task planning with priority indicators
-- **Weekly Schedule Widget** — Visual schedule with module-colored time blocks
-
-### Life Module (~85%)
-- Long-term goal tracking & alignment scoring
-- Daily alignment logs with cross-domain insights
-- Character evolution & identity framework
-- Vision architecture & strategic planning
-- Freedom simulator with life score computation
-- **Habit Tracker** — Daily/weekly habits with streaks, completion tracking, swipe-to-delete
-- **Quarterly Life Planner** — 12-week plans with goals, weekly milestones, and timeline view
-- **Radar/Hexagon Chart** — Visual life domain balance with animated transitions
-- **Meta Score Panel** — Comprehensive life scoring with module-colored indicators
-
-### Vehicle Module (NEW)
-- Multi-vehicle management (name, make, model, year, mileage, fuel type)
-- Service reminder tracking with date-based alerts
-- Insurance expiry monitoring
-- Monthly cost breakdown with category analysis
-- Expense tracking (fuel, service, insurance, tax, other)
-- Vehicle-specific expense cards with type-based color coding
-- Tab-based multi-vehicle dashboard
+### Vehicle
+Multi-vehicle dashboard, service reminders, insurance expiry, monthly
+cost breakdown, fuel / service / tax / insurance expense tracking.
 
 ### AI Companion
-- **AI Chat Interface** — Conversational life guidance with voice capability
-- **Z-Raporu (Daily Debrief)** — 5-minute voice/text daily summary with auto data distribution
-- **Cross-Domain Insights** — AI-generated correlation analysis (sleep→stress→spending chains)
-- **Daily Focus AI** — Analyzes all modules and recommends today's priority
-- **Quick Action Chips** — "Günlük özet", "Sağlık analizi", "Bütçe durumu", "Hedef takibi"
-- Module-aware extraction: Speech/text → AI parsing → automatic tracker routing
+Conversational guidance with quick action chips, Z-Report daily debrief,
+cross-domain correlation insights ("sleep → stress → spending" chains),
+daily focus recommendation, AI memory cards.
 
-### Cross-Domain Features
-- **Today Screen** — Full daily command center with quick stats, tasks, habits, mood, insights
-- **Journal** — Free-text entries with AI-powered data extraction (Gemini)
-- **Analytics** — Cross-module insights, trends, and streak tracking
-- **Home Dashboard** — Life score gauge, domain summary grid, quick actions, weekly overview, recent activity
-- **Backup & Restore** — Encrypted database export/import
-- **Cloud Sync** — Optional Supabase sync with LWW conflict resolution
-- **Correlation Engine** — Pearson cross-metric analysis with Turkish insights and 6-hour cache
-- **Gamification System** — XP/level/badge progression with 15 Turkish achievements
-- **Recovery-Aware Streaks** — Rest/sick/injured days don't break streaks
-- **Lifestyle Journal** — Track caffeine, alcohol, screen time, social hours, and stress
-- **Weekly Digest** — AI-generated Turkish summaries with highlights and trends
-- **Personal Baselines** — 30-day rolling averages with deviation tracking
-- **Quick Stats Row** — Energy, streak, tasks, mood at a glance
-- **Cross-Domain Insight Cards** — AI-powered correlation visualizations
-
-### Scientific Services (Faz 2)
-- **HRV Normalization** — Age-gender RMSSD/SDNN percentile ranking with 6 norm groups
-- **VO2max Normalization** — Fitness classification, cardiorespiratory age estimation
-- **BMR Calculator** — Mifflin-St Jeor, Harris-Benedict, Katch-McArdle formulas with TDEE
-- **Monte Carlo Engine** — Dynamic inflation retirement projections (10,000 simulations)
-- **ACWR Service** — Acute:Chronic Workload Ratio for training load management
-- **Finance Compute** — Sharpe, Sortino, Calmar ratios for portfolio analytics
-- **PSQI Sleep Scoring** — 7-component Pittsburgh Sleep Quality Index
-- **SWLS & PERMA** — Validated well-being measurement scales
-- **OKR Framework** — Objectives & Key Results with quarterly cycle management
-- **Flow State** — Csikszentmihalyi flow measurement with trigger analysis
-- **FSRS** — Free Spaced Repetition Scheduler for optimal learning
-- **Habit Science** — 66-day milestone tracking with Tiny Habits methodology
+### Cross-Domain
+Today command center, encrypted backup / restore, optional Supabase cloud
+sync, correlation engine (Pearson with Turkish narratives, 6-hour cache),
+gamification (15 achievements, XP/level), personal 30-day baselines,
+weekly AI digest, quick-stats row.
 
 ## Architecture
 
-Clean Architecture with strict layer isolation:
-
 ```
 lib/
-├── app/          # Composition root, routing, shell
-├── core/         # Infrastructure (DB, services, config, error handling)
-├── domain/       # Entities, repositories, compute services (no framework deps)
-├── data/         # Repository implementations, Drift ORM, DAOs
-└── features/     # Feature modules (UI, providers, screens)
+├── app/        Composition root, router, shell, DI
+├── core/       DB, services, config, security, integrity, storage, sync
+├── domain/     Pure entities, repository interfaces, compute services
+├── data/       Drift tables, DAOs, repository implementations
+└── features/   37 feature modules (health, finance, education, life,
+                vehicle, today, ai_companion, z_raporu, journal, ...)
 ```
 
-**Key technologies:**
-- **State Management**: Flutter Riverpod
-- **Database**: Drift ORM with SQLCipher encryption
-- **Cache**: Hive with AES-256 encryption (offline-first source of truth)
-- **Cloud**: Supabase V3 event-sourcing (23 tables, RLS, apply_event RPC)
-- **AI**: Google Gemini (journal analysis, metric extraction)
-- **Navigation**: GoRouter with shell routes
+Architectural rules are enforced in CI by `tool/architecture_check.sh`
+(also as a unit test in `test/architecture_test.dart`):
+
+- The presentation layer must never `import 'package:lifeos/data/...';`
+- Pure domain calculators must never depend on the Flutter SDK
+- Widgets must never run raw `.fold` / `.reduce` aggregations inside `build`
+  — all aggregation lives in providers or compute services
+
+**Stack**
+
+| Layer | Choice |
+|-------|--------|
+| State | Flutter Riverpod |
+| Local DB | Drift ORM + SQLCipher |
+| Local cache | Hive (AES-256 via `HiveEncryptionService`) |
+| Cloud | Supabase (event-sourcing, RLS on every user-facing table) |
+| AI | Google Gemini (offline parser fallback when unconfigured) |
+| Routing | GoRouter with shell routes + redirect-based first-run gating |
+| Observability | Sentry (DSN injected at build time, opt-out by default) |
+| Payments | `in_app_purchase` (StoreKit 2 + Play Billing v6+) |
 
 ## Getting Started
 
 ### Prerequisites
-- Flutter SDK (stable channel)
-- Dart SDK
-- Android Studio / Xcode (for mobile builds)
 
-### Setup
+- Flutter stable channel (tested on Flutter 3.41+, Dart 3.11+)
+- Xcode 15+ (iOS / macOS builds)
+- Android Studio (Android builds, SDK 36, min 26)
+
+### Install
 
 ```bash
-# Clone the repository
 git clone git@github.com:kocakkmustafa/lifeos.git
 cd lifeos
-
-# Install dependencies
 flutter pub get
-
-# Run code generation (required after model changes)
-dart run build_runner build
+dart run build_runner build --delete-conflicting-outputs
 ```
 
-### Environment Configuration
+### Run
 
-LifeOS uses `--dart-define` for sensitive configuration. Copy `.env.example` for reference:
+LifeOS reads its secrets through `--dart-define` flags. Copy `.env.example`
+for the canonical list.
 
 ```bash
-# Run with all services configured
 flutter run \
-  --dart-define=GEMINI_API_KEY=your_gemini_key \
-  --dart-define=SUPABASE_URL=https://your-project.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=your_anon_key
-
-# Run in E2E test mode (fake auth, no cloud)
-flutter run --dart-define=E2E=true
+  --dart-define=GEMINI_API_KEY=<your_key> \
+  --dart-define=SUPABASE_URL=https://<your-project>.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=<your_anon_key> \
+  --dart-define=SENTRY_DSN=<your_sentry_dsn>
 ```
+
+Any unset key is gracefully degraded:
+
+- No `GEMINI_API_KEY` → on-device `OfflineParseService` parses entries.
+- No `SUPABASE_URL` → cloud sync stays off, app is fully offline.
+- No `SENTRY_DSN` → crash reporting is disabled (CI / local dev friendly).
+
+### E2E mode
+
+```bash
+flutter run --dart-define=E2E=true
+flutter test integration_test/ --dart-define=E2E=true
+```
+
+`E2E=true` skips real auth + cloud calls, ideal for screen recordings and
+deterministic UI tests.
 
 ### Build
 
 ```bash
-flutter build apk                    # Android APK
-flutter build appbundle              # Android App Bundle
-flutter build ios                    # iOS
-flutter build macos --release        # macOS
+flutter build apk --release
+flutter build appbundle --release
+flutter build ios --release
+flutter build macos --release
 ```
 
-## Testing
+### Test
 
 ```bash
-# Unit & widget tests
-flutter test
-
-# Integration tests
-flutter test integration_test/ --dart-define=E2E=true
-
-# Static analysis
 flutter analyze
+flutter test
+flutter test integration_test/ --dart-define=E2E=true
 ```
 
-## Cloud Sync (Supabase)
+CI runs all three on every push (`.github/workflows/ci.yml`,
+`.github/workflows/architecture.yml`).
 
-LifeOS uses an offline-first architecture:
-- **Hive** is the local source of truth
-- **Supabase** provides optional cloud sync
-- Sync uses Last-Write-Wins (LWW) conflict resolution
-- Deletes are soft (`deleted_at` timestamp)
-- Background sync runs at 1-minute intervals when enabled
+## Subscriptions
 
-Configure Supabase via `--dart-define` flags (see Environment Configuration above).
+| Tier | Highlights |
+|------|------------|
+| **Free** | Core trackers across the 5 domains, manual entry, weekly digest, single-domain insights |
+| **Plus** | + AI journal extraction, cross-domain correlation insights, HealthKit / Health Connect ingest, custom themes, monthly digest |
+| **Pro** | + AI Companion (voice Z-Report), proactive alerts, multi-agent coaching, advanced analytics, PDF / CSV export, multi-device cloud sync, priority support |
+
+Product IDs (live on App Store Connect and Play Console):
+
+- `com.mustafakaankocak.lifeos.plus.monthly`
+- `com.mustafakaankocak.lifeos.plus.yearly`
+- `com.mustafakaankocak.lifeos.pro.monthly`
+- `com.mustafakaankocak.lifeos.pro.yearly`
+
+"Restore Purchases" is supported in line with App Store Review Guideline
+3.1.1.
+
+## Security
+
+- Database encrypted at rest with **SQLCipher 4** (AES-256) via Drift.
+- All Hive boxes containing user data encrypted with **AES-256** keys held
+  in the platform keystore (`flutter_secure_storage`).
+- **Password policy**: minimum 8 chars, uppercase, lowercase, digit, special
+  char, with a real-time strength meter.
+- **HTTPS-only**: iOS ATS enabled, Android `usesCleartextTraffic="false"`.
+- All API keys loaded through `--dart-define`; **never hardcoded**.
+- Gemini requests authenticate via the `x-goog-api-key` header — keys never
+  appear in URLs, logs, or crash traces.
+- Row Level Security enforced on every user-facing Supabase table.
+- Event-sourcing schema with an atomic `apply_event` RPC; sync uses signed
+  Last-Write-Wins with soft deletes (`deleted_at`).
+
+See [SECURITY.md](SECURITY.md) for the coordinated disclosure policy.
+
+## Compliance
+
+- **Medical disclaimer** — first-run modal gated by the router; the user
+  cannot reach app content without accepting it. Available in all 10 supported
+  languages.
+- **Privacy policy & Terms of Service** — published at
+  https://kocakkmustafa.github.io/lifeos-policies/ and linked in Settings.
+- **KVKK Madde 11 / GDPR Article 20** — user-initiated data export and
+  account deletion flow ships in Settings.
+- **Apple PrivacyInfo** — declared API categories: FileTimestamp, DiskSpace,
+  SystemBootTime, UserDefaults.
+- **iOS permission strings** — camera, microphone, photo library, speech
+  recognition, HealthKit (read + write), Face ID.
+
+## Cloud Sync
+
+LifeOS is offline-first. The local SQLCipher + Hive store is always the
+source of truth. When the user enables sync in Settings:
+
+- A background sync runs at one-minute intervals (with jitter and adaptive
+  back-off on failure).
+- Soft deletes (`deleted_at`) propagate so deletions are recoverable for the
+  retention window.
+- All RPC traffic terminates at Supabase RLS — there is no admin / service-
+  role pathway from the app.
+
+## Observability
+
+Sentry is wired in with privacy-first defaults:
+
+- DSN supplied via `--dart-define=SENTRY_DSN=...`. Empty DSN → Sentry off.
+- Production trace sample rate `0.2`; debug `1.0`.
+- `sendDefaultPii: false`; `beforeSend` clears `event.user` before transmit.
+- Wider PII filtering lives in `lib/core/integrity/failure_journal.dart`
+  before any record reaches Sentry.
 
 ## Project Structure
 
 | Directory | Purpose |
 |-----------|---------|
 | `lib/app/` | App shell, router, DI composition root |
-| `lib/core/` | Database, services, config, error handling |
-| `lib/domain/` | Domain models, repository interfaces, compute |
+| `lib/core/` | DB, services, config, error handling, security, integrity |
+| `lib/domain/` | Pure domain models, repository interfaces, compute |
 | `lib/data/` | Repository implementations, Drift tables, DAOs |
-| `lib/features/` | Feature modules (health, finance, education, life, vehicle, today, ai_companion, z_raporu, etc.) |
+| `lib/features/` | 37 feature modules |
+| `lib/l10n/` | ARB translation files (10 locales) |
 | `test/` | Unit & widget tests |
 | `integration_test/` | E2E integration tests |
-| `supabase/` | Supabase configuration |
-
-## Observability
-
-LifeOS ships with **Sentry** crash reporting (privacy-first):
-
-- DSN injected at build time via `--dart-define=SENTRY_DSN=<dsn>`
-- Empty DSN → Sentry disabled (CI / local-dev clean)
-- `sendDefaultPii: false` (KVKK / GDPR compliant)
-- `beforeSend` strips `event.user` before transmission
-- Production trace sample rate: 20% (debug: 100%)
-
-Wider PII filtering happens in `core/integrity/failure_journal.dart` before
-anything reaches the Sentry pipeline. See [`SECURITY.md`](SECURITY.md) for the
-coordinated disclosure policy.
-
-## Compliance
-
-- **Medical disclaimer modal** — first-run gating in router redirect
-  (Apple HIG + Play Health policy)
-- **Privacy Policy & Terms of Service** — published at
-  https://kocakkmustafa.github.io/lifeos-policies/ and linked from Settings
-- **Data export-on-delete** — KVKK Madde 11 / GDPR Article 20
-  (tracked in [#49](https://github.com/kocakkmustafa/lifeos/issues/49))
-
-## Security
-
-- Database encrypted with SQLCipher (Drift ORM)
-- **Hive boxes encrypted with AES-256** — keys stored via Flutter Secure Storage, automatic migration from unencrypted boxes
-- **Password policy enforcement** — minimum 8 chars, uppercase, lowercase, digit, special char with real-time strength meter
-- HTTPS-only network configuration (iOS & Android)
-- All API keys loaded from environment variables (never hardcoded)
-- Row Level Security (RLS) enforced on all 23 Supabase tables
-- V3 event-sourcing schema with `apply_event` RPC for atomic updates
+| `supabase/migrations/` | Production schema migrations + RLS policies |
+| `docs/` | Privacy policy, Terms of Service, store metadata, schema |
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development workflow, architecture
-rules, commit format, and PR process. Security disclosures: [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow,
+architecture rules, commit conventions, and PR process.
 
 ## License
 
-See [LICENSE](LICENSE). Proprietary, all rights reserved.
+See [LICENSE](LICENSE) — proprietary, all rights reserved.

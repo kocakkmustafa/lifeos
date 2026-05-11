@@ -122,7 +122,8 @@ Future<void> main() async {
         options.beforeSend = (event, hint) {
           // Strip obvious PII envelopes before transmission. The wider
           // PII filtering layer lives in core/error/error_handler.dart.
-          return event.copyWith(user: null);
+          event.user = null;
+          return event;
         };
       },
       appRunner: bootstrap,

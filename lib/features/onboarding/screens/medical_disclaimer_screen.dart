@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// First-run medical disclaimer modal.
 ///
@@ -14,8 +15,8 @@ class MedicalDisclaimerScreen extends StatefulWidget {
   /// want to reuse this screen purely as a viewer.
   final VoidCallback? onAccept;
 
-  /// When true, the "Devam et" button is shown as "Kapat" and the accept
-  /// persistence is skipped — used from Settings > "Tıbbi Sorumluluk Reddi".
+  /// When true, the accept CTA is shown as the localized "Close" label and
+  /// the accept persistence is skipped — used from Settings as a viewer.
   final bool readOnly;
 
   const MedicalDisclaimerScreen({
@@ -56,6 +57,7 @@ class _MedicalDisclaimerScreenState extends State<MedicalDisclaimerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -65,28 +67,20 @@ class _MedicalDisclaimerScreenState extends State<MedicalDisclaimerScreen> {
             children: [
               const SizedBox(height: 48),
               Text(
-                'Tıbbi Sorumluluk Reddi',
+                l10n.medicalDisclaimerTitle,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 24),
-              const Expanded(
+              Expanded(
                 child: SingleChildScrollView(
-                  child: Text(
-                    'LifeOS, kişisel sağlık metriklerini takip etmen için tasarlanmış bir araçtır. '
-                    'Uygulama; tanı koymak, hastalık tedavi etmek veya tıbbi öneri sunmak için tasarlanmamıştır. '
-                    'Uygulamadaki veriler ve içgörüler, bir hekimin yerine geçmez.\n\n'
-                    'Sağlığınla ilgili bir kararı yalnızca LifeOS verisine dayanarak alma. '
-                    'Herhangi bir semptom, ilaç veya tedavi konusunda mutlaka yetkili bir sağlık uzmanıyla görüş.\n\n'
-                    'Acil bir durumda 112\'yi ara.\n\n'
-                    'LifeOS kullanımı, bu sorumluluk reddini kabul ettiğin anlamına gelir.',
-                  ),
+                  child: Text(l10n.medicalDisclaimerBody),
                 ),
               ),
               if (!widget.readOnly)
                 CheckboxListTile(
                   value: _accepted,
                   onChanged: (v) => setState(() => _accepted = v ?? false),
-                  title: const Text('Okudum ve kabul ediyorum'),
+                  title: Text(l10n.medicalDisclaimerAcceptCheckbox),
                   controlAffinity: ListTileControlAffinity.leading,
                 ),
               const SizedBox(height: 8),
@@ -95,7 +89,9 @@ class _MedicalDisclaimerScreenState extends State<MedicalDisclaimerScreen> {
                 child: FilledButton(
                   onPressed:
                       (widget.readOnly || _accepted) ? _confirm : null,
-                  child: Text(widget.readOnly ? 'Kapat' : 'Devam et'),
+                  child: Text(widget.readOnly
+                      ? l10n.medicalDisclaimerCloseButton
+                      : l10n.medicalDisclaimerAcceptButton),
                 ),
               ),
               const SizedBox(height: 16),

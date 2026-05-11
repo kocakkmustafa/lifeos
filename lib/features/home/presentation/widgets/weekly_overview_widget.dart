@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 
@@ -18,7 +17,11 @@ class WeeklyOverviewWidget extends StatelessWidget {
         : List.generate(7, (i) => i < dailyScores.length ? dailyScores[i] : 0.0);
 
     const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    final maxVal = scores.reduce(max).clamp(1.0, 100.0);
+    var rawMax = 0.0;
+    for (final s in scores) {
+      if (s > rawMax) rawMax = s;
+    }
+    final maxVal = rawMax.clamp(1.0, 100.0);
 
     return Container(
       padding: const EdgeInsets.all(16),

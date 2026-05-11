@@ -92,14 +92,17 @@ Rules:
     });
 
     final url = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${AiConfig.apiKey}');
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent');
 
     final http.Response response;
     try {
       response = await http
           .post(
             url,
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': AiConfig.apiKey,
+            },
             body: body,
           )
           .timeout(_httpTimeout);
@@ -160,13 +163,16 @@ Example: "Great job on the reading habit, it's up 50% this week! Remember to sta
     });
 
     final url = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${AiConfig.apiKey}');
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent');
 
     try {
       final response = await http
           .post(
             url,
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': AiConfig.apiKey,
+            },
             body: body,
           )
           .timeout(_httpTimeout);
@@ -213,13 +219,16 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
     });
 
     final url = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${AiConfig.apiKey}');
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent');
 
     try {
       final response = await http
           .post(
             url,
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': AiConfig.apiKey,
+            },
             body: body,
           )
           .timeout(_httpTimeout);
@@ -256,14 +265,17 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
     });
 
     final url = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${AiConfig.apiKey}');
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent');
 
     final http.Response response;
     try {
       response = await http
           .post(
             url,
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': AiConfig.apiKey,
+            },
             body: body,
           )
           .timeout(_httpTimeout);
@@ -333,14 +345,17 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
     });
 
     final url = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${AiConfig.apiKey}');
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent');
 
     final http.Response response;
     try {
       response = await http
           .post(
             url,
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': AiConfig.apiKey,
+            },
             body: body,
           )
           .timeout(_httpTimeout);

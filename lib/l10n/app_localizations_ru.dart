@@ -154,4 +154,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get water => 'Вода';
+
+  @override
+  String get medicalDisclaimerTitle => 'Медицинский отказ от ответственности';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'LifeOS — это инструмент для отслеживания персональных показателей здоровья. Приложение не предназначено для диагностики, лечения заболеваний или предоставления медицинских рекомендаций. Данные и выводы в приложении не заменяют квалифицированного медицинского специалиста.\n\nНе принимайте решения о здоровье, опираясь только на данные LifeOS. Перед изменением приёма лекарств, лечения или началом новой программы обязательно проконсультируйтесь с лицензированным врачом.\n\nВ экстренной ситуации немедленно позвоните по местному номеру экстренной помощи.\n\nИспользование LifeOS означает, что вы принимаете эти условия.';
+
+  @override
+  String get medicalDisclaimerAcceptCheckbox =>
+      'Я прочитал(а) и принимаю условия';
+
+  @override
+  String get medicalDisclaimerAcceptButton => 'Продолжить';
+
+  @override
+  String get medicalDisclaimerCloseButton => 'Закрыть';
 }

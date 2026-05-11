@@ -154,4 +154,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get water => '물';
+
+  @override
+  String get medicalDisclaimerTitle => '의학적 면책 조항';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'LifeOS는 개인의 건강 지표를 기록하기 위한 도구입니다. 본 앱은 질병의 진단, 치료 또는 의료적 조언 제공을 목적으로 하지 않습니다. 앱의 데이터와 인사이트는 자격을 갖춘 의료 전문가를 대체할 수 없습니다.\n\nLifeOS 데이터만을 근거로 건강 관련 결정을 내리지 마세요. 약물, 치료 또는 새로운 생활 습관을 변경하기 전에 반드시 면허가 있는 의료 제공자와 상담하세요.\n\n응급 상황에서는 즉시 현지 응급 전화번호로 연락하세요.\n\nLifeOS를 사용함으로써 본 면책 조항에 동의한 것으로 간주됩니다.';
+
+  @override
+  String get medicalDisclaimerAcceptCheckbox => '면책 조항을 읽었으며 동의합니다';
+
+  @override
+  String get medicalDisclaimerAcceptButton => '계속';
+
+  @override
+  String get medicalDisclaimerCloseButton => '닫기';
 }

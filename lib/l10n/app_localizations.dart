@@ -407,6 +407,36 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Su'**
   String get water;
+
+  /// No description provided for @medicalDisclaimerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tıbbi Sorumluluk Reddi'**
+  String get medicalDisclaimerTitle;
+
+  /// No description provided for @medicalDisclaimerBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'LifeOS, kişisel sağlık metriklerini takip etmen için tasarlanmış bir araçtır. Uygulama; tanı koymak, hastalık tedavi etmek veya tıbbi öneri sunmak için tasarlanmamıştır. Uygulamadaki veriler ve içgörüler, bir hekimin yerine geçmez.\n\nSağlığınla ilgili bir kararı yalnızca LifeOS verisine dayanarak alma. Herhangi bir semptom, ilaç veya tedavi konusunda mutlaka yetkili bir sağlık uzmanıyla görüş.\n\nAcil bir durumda 112\'yi ara.\n\nLifeOS kullanımı, bu sorumluluk reddini kabul ettiğin anlamına gelir.'**
+  String get medicalDisclaimerBody;
+
+  /// No description provided for @medicalDisclaimerAcceptCheckbox.
+  ///
+  /// In tr, this message translates to:
+  /// **'Okudum ve kabul ediyorum'**
+  String get medicalDisclaimerAcceptCheckbox;
+
+  /// No description provided for @medicalDisclaimerAcceptButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam et'**
+  String get medicalDisclaimerAcceptButton;
+
+  /// No description provided for @medicalDisclaimerCloseButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get medicalDisclaimerCloseButton;
 }
 
 class _AppLocalizationsDelegate

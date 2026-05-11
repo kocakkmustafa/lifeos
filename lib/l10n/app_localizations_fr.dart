@@ -154,4 +154,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get water => 'Eau';
+
+  @override
+  String get medicalDisclaimerTitle => 'Avis médical';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'LifeOS est un outil conçu pour t\'aider à suivre tes indicateurs de santé personnels. L\'application n\'est pas destinée à diagnostiquer, traiter ou fournir des conseils médicaux. Les données et analyses de l\'application ne remplacent pas un professionnel de santé qualifié.\n\nNe prends pas de décisions de santé uniquement sur la base des données LifeOS. Consulte un professionnel de santé autorisé avant tout changement de traitement ou de routine.\n\nEn cas d\'urgence, appelle immédiatement le numéro d\'urgence local.\n\nL\'utilisation de LifeOS implique l\'acceptation de cet avis.';
+
+  @override
+  String get medicalDisclaimerAcceptCheckbox =>
+      'J\'ai lu et j\'accepte cet avis';
+
+  @override
+  String get medicalDisclaimerAcceptButton => 'Continuer';
+
+  @override
+  String get medicalDisclaimerCloseButton => 'Fermer';
 }

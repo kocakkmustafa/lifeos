@@ -1,9 +1,0 @@
-{
-  "_meta": {
-    "last_scan": "2026-04-22"
-  },
-  "migrations": {
-    "20260131_mvp_trackers_rls.sql": "6f4a882240bbebbad30702ff531d8d3f4ada8bd9fe949c886d3d0bb45e2e28af",
-    "20260212_secure_rls.sql": "c7152e08b6ec9f5e9f1535b735ff9fbdbbb15c2ef46a8af34a06f3383df70b38"
-  }
-}

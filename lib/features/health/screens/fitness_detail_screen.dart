@@ -46,14 +46,6 @@ class FitnessDetailScreen extends ConsumerWidget {
               loading: () => const LinearProgressIndicator(),
               error: (e, _) => Text('Error: $e'),
             ),
-            const SizedBox(height: 16),
-            Center(
-              child: ElevatedButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.camera_alt),
-                label: const Text('AI Body Analyzer (Future)'),
-              ),
-            ),
           ],
         ),
       ),

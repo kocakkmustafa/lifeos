@@ -155,18 +155,10 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen>
           child: CustomScrollView(
             slivers: [
               // App Bar
-              SliverAppBar(
+              const SliverAppBar(
                 backgroundColor: Colors.transparent,
                 floating: true,
-                title: const Text('Araclarim', style: GlassTheme.headingMedium),
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.settings_outlined,
-                        color: GlassTheme.textSecondary),
-                    tooltip: 'Ayarlar',
-                    onPressed: () {},
-                  ),
-                ],
+                title: Text('Araclarim', style: GlassTheme.headingMedium),
               ),
 
               SliverPadding(

@@ -48,5 +48,10 @@
   "carbs": "Karbonhidrat",
   "fat": "Yağ",
   "fiber": "Lif",
-  "water": "Su"
+  "water": "Su",
+  "medicalDisclaimerTitle": "Tıbbi Sorumluluk Reddi",
+  "medicalDisclaimerBody": "LifeOS, kişisel sağlık metriklerini takip etmen için tasarlanmış bir araçtır. Uygulama; tanı koymak, hastalık tedavi etmek veya tıbbi öneri sunmak için tasarlanmamıştır. Uygulamadaki veriler ve içgörüler, bir hekimin yerine geçmez.\n\nSağlığınla ilgili bir kararı yalnızca LifeOS verisine dayanarak alma. Herhangi bir semptom, ilaç veya tedavi konusunda mutlaka yetkili bir sağlık uzmanıyla görüş.\n\nAcil bir durumda 112'yi ara.\n\nLifeOS kullanımı, bu sorumluluk reddini kabul ettiğin anlamına gelir.",
+  "medicalDisclaimerAcceptCheckbox": "Okudum ve kabul ediyorum",
+  "medicalDisclaimerAcceptButton": "Devam et",
+  "medicalDisclaimerCloseButton": "Kapat"
 }

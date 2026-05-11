@@ -154,4 +154,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get water => '水';
+
+  @override
+  String get medicalDisclaimerTitle => '医療に関する免責事項';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'LifeOS は、個人の健康指標を記録するためのツールです。本アプリは疾病の診断、治療、または医学的助言の提供を目的としていません。アプリ内のデータや分析は、有資格の医療従事者の代替にはなりません。\n\nLifeOS のデータのみに基づいて健康に関する判断を行わないでください。投薬、治療、新しい習慣を始める前に、必ず認定された医療提供者にご相談ください。\n\n緊急時にはただちに地域の緊急通報番号にお電話ください。\n\nLifeOS をご利用いただくことで、本免責事項に同意したものとみなします。';
+
+  @override
+  String get medicalDisclaimerAcceptCheckbox => '免責事項を読み、同意します';
+
+  @override
+  String get medicalDisclaimerAcceptButton => '続ける';
+
+  @override
+  String get medicalDisclaimerCloseButton => '閉じる';
 }

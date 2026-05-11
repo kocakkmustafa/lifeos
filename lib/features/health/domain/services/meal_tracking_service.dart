@@ -14,14 +14,20 @@ class MealTrackingService {
   /// In production, this would be persisted via HiveService
   static final Map<DateTime, List<MealEntry>> _mealCache = {};
 
-  /// Daily nutrition goals
-  static final Map<String, double> _defaultGoals = {
+  /// Canonical daily nutrition goal defaults. Immutable — user overrides go
+  /// into [_customGoals], preventing cross-instance / cross-test state leakage.
+  static const Map<String, double> _canonicalDefaults = {
     'calories': 2000,
     'protein': 150,
     'carbs': 250,
     'fat': 65,
     'fiber': 30,
   };
+
+  Map<String, double>? _customGoals;
+
+  Map<String, double> get _activeGoals =>
+      _customGoals ?? Map<String, double>.from(_canonicalDefaults);
 
   /// Log a meal entry
   ///
@@ -47,7 +53,9 @@ class MealTrackingService {
     final nutrition = foodItem.forPortion(portionGrams);
     final entry = MealEntry(
       id: const Uuid().v4(),
-      date: normalizedDate,
+      // Preserve the full timestamp so eating-window analytics work; the
+      // map key (`normalizedDate`) still buckets entries by calendar day.
+      date: mealDate,
       mealType: mealType,
       foodItemId: foodItem.id,
       foodName: foodItem.name,
@@ -117,7 +125,7 @@ class MealTrackingService {
     DateTime date, {
     Map<String, double>? goals,
   }) {
-    final goals_ = goals ?? _defaultGoals;
+    final goals_ = goals ?? _activeGoals;
     final totals = getDailyTotals(date);
 
     return NutritionSummary(
@@ -145,14 +153,19 @@ class MealTrackingService {
     return summaries;
   }
 
-  /// Set daily nutrition goals
+  /// Set daily nutrition goals on this instance. Pass `null` (via
+  /// [resetDailyGoals]) to revert to canonical defaults.
   void setDailyGoals(Map<String, double> goals) {
-    _defaultGoals.clear();
-    _defaultGoals.addAll(goals);
+    _customGoals = Map<String, double>.from(goals);
   }
 
-  /// Get current daily goals
-  Map<String, double> getDailyGoals() => Map.from(_defaultGoals);
+  /// Revert to the canonical default goals.
+  void resetDailyGoals() {
+    _customGoals = null;
+  }
+
+  /// Get current daily goals (custom override, or canonical defaults).
+  Map<String, double> getDailyGoals() => Map<String, double>.from(_activeGoals);
 
   /// Calculate macro percentages
   MacroPercentages calculateMacroPercentages(NutritionInfo nutrition) {
