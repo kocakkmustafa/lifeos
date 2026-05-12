@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/subscription_service.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Full-screen paywall presenting the three subscription tiers (Free, Plus,
 /// Pro) and handling the StoreKit / Play Billing purchase flow.
@@ -49,6 +50,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final productsAsync = ref.watch(subscriptionProductsProvider);
 
     return Scaffold(
@@ -56,12 +58,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () => Navigator.of(context).maybePop(),
-          tooltip: 'Kapat',
+          tooltip: l10n.close,
         ),
         actions: [
           TextButton(
             onPressed: _restorePurchases,
-            child: const Text('Geri Yükle'),
+            child: Text(l10n.restorePurchases),
           ),
         ],
         backgroundColor: Colors.transparent,
@@ -91,7 +93,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Yaşamının her alanını birbirine bağlayan, AI destekli kişisel mentor.',
+                l10n.premiumTagline,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -110,7 +112,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   ),
                 ),
                 error: (e, _) => _ErrorBanner(
-                  message: 'Ürünler yüklenirken bir hata oluştu: $e',
+                  message: '${l10n.productsLoadError} $e',
                 ),
                 data: (products) => _buildTierCards(theme, products),
               ),
@@ -133,8 +135,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                           ),
                         )
                       : Text(_selectedTier == SubscriptionTier.free
-                          ? 'Ücretsiz ile Devam Et'
-                          : 'Aboneliği Başlat'),
+                          ? l10n.continueFree
+                          : l10n.startSubscription),
                 ),
               ),
               const SizedBox(height: 12),
@@ -230,13 +232,17 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   /// yet (e.g. during the first cold start or in offline mode).
   String _fallbackPrice(SubscriptionTier tier) {
     if (tier == SubscriptionTier.pro) {
-      return _selectedPeriod == SubscriptionPeriod.yearly
-          ? '₺899/yıl'
-          : '₺99/ay';
+      return switch (_selectedPeriod) {
+        SubscriptionPeriod.lifetime => '₺1499',
+        SubscriptionPeriod.yearly => '₺899/yıl',
+        SubscriptionPeriod.monthly => '₺99/ay',
+      };
     }
-    return _selectedPeriod == SubscriptionPeriod.yearly
-        ? '₺499/yıl'
-        : '₺49/ay';
+    return switch (_selectedPeriod) {
+      SubscriptionPeriod.lifetime => '₺799',
+      SubscriptionPeriod.yearly => '₺499/yıl',
+      SubscriptionPeriod.monthly => '₺49/ay',
+    };
   }
 
   Future<void> _onContinue() async {
@@ -268,10 +274,11 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     if (!mounted) return;
     setState(() => _isPurchasing = false);
 
+    final l10n = AppLocalizations.of(context)!;
     switch (result) {
       case PurchaseSuccess():
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Aboneliğin başarıyla aktifleşti.')),
+          SnackBar(content: Text(l10n.subscriptionActivated)),
         );
         Navigator.of(context).maybePop();
       case PurchaseCancelled():
@@ -294,8 +301,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     try {
       await ref.read(subscriptionServiceProvider).restorePurchases();
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Geri yükleme tamamlandı.')),
+        SnackBar(content: Text(l10n.restoreCompleted)),
       );
     } catch (e) {
       if (!mounted) return;
@@ -315,6 +323,7 @@ class _PeriodToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
@@ -333,9 +342,17 @@ class _PeriodToggle extends StatelessWidget {
           Expanded(
             child: _PeriodOption(
               label: 'Yıllık',
-              badge: '%25 indirim',
+              badge: '%25',
               isSelected: selected == SubscriptionPeriod.yearly,
               onTap: () => onChanged(SubscriptionPeriod.yearly),
+            ),
+          ),
+          Expanded(
+            child: _PeriodOption(
+              label: l10n.lifetimeAccess,
+              badge: l10n.oneTimePayment,
+              isSelected: selected == SubscriptionPeriod.lifetime,
+              onTap: () => onChanged(SubscriptionPeriod.lifetime),
             ),
           ),
         ],

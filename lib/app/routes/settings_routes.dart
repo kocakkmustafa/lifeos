@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
 import 'package:lifeos/features/settings/user_profile_screen.dart';
+import 'package:lifeos/features/settings/mentor_persona_screen.dart';
 import 'package:lifeos/features/onboarding/onboarding_screen.dart';
 import 'package:lifeos/features/health_logs/health_logs_screen.dart';
 import 'package:lifeos/features/backup_restore/backup_restore_screen.dart';
@@ -19,6 +20,9 @@ final List<RouteBase> settingsRoutes = [
   GoRoute(
       path: '/settings/identity',
       builder: (_, __) => const OnboardingScreen()),
+  GoRoute(
+      path: '/settings/mentor-persona',
+      builder: (_, __) => const MentorPersonaScreen()),
   GoRoute(
       path: '/settings/health-logs',
       builder: (_, __) => const HealthLogsScreen()),

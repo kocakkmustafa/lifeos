@@ -170,4 +170,93 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get medicalDisclaimerCloseButton => 'Kapat';
+
+  @override
+  String get close => 'Kapat';
+
+  @override
+  String get restorePurchases => 'Geri Yükle';
+
+  @override
+  String get restoreCompleted => 'Geri yükleme tamamlandı.';
+
+  @override
+  String get subscriptionActivated => 'Aboneliğin başarıyla aktifleşti.';
+
+  @override
+  String get productsLoadError => 'Ürünler yüklenirken bir hata oluştu.';
+
+  @override
+  String get continueFree => 'Ücretsiz ile Devam Et';
+
+  @override
+  String get startSubscription => 'Aboneliği Başlat';
+
+  @override
+  String get premiumTagline =>
+      'Yaşamının her alanını birbirine bağlayan, AI destekli kişisel mentor.';
+
+  @override
+  String get deleteEntryTitle => 'Kaydı sil?';
+
+  @override
+  String get deleteEntryConfirm => 'Bu kaydı silmek istediğinden emin misin?';
+
+  @override
+  String get noVehiclesYet => 'Henüz araç eklemediniz';
+
+  @override
+  String get addVehicle => 'Araç Ekle';
+
+  @override
+  String get vehicleMaintenanceTip =>
+      'Aracınızın bakım tarihi yaklaşıyor. Randevu almayı unutmayın!';
+
+  @override
+  String get invalidNumber => 'Lütfen geçerli bir sayı gir';
+
+  @override
+  String get noSubscriptionsYet => 'Henüz abonelik eklenmemiş';
+
+  @override
+  String get addSubscriptionHint => 'Sağ üstteki + butonuyla ekleyin';
+
+  @override
+  String get pleaseEnterSubscriptionName => 'Lütfen abonelik adını girin';
+
+  @override
+  String get pleaseEnterValidAmount => 'Lütfen geçerli bir tutar girin';
+
+  @override
+  String get pleaseSelectCategory => 'Lütfen bir kategori seçin';
+
+  @override
+  String get searchMemoryFragments => 'Bellek parçalarında ara…';
+
+  @override
+  String get biologicalAge => 'Biyolojik Yaş';
+
+  @override
+  String get lifeEnergyScore => 'Yaşam Enerjisi';
+
+  @override
+  String get mentorPersona => 'Mentor Karakteri';
+
+  @override
+  String get mentorCalm => 'Sakin Koç';
+
+  @override
+  String get mentorTough => 'Sert Koç';
+
+  @override
+  String get mentorStoic => 'Stoik Bilge';
+
+  @override
+  String get explainScore => 'Bu skor nasıl hesaplandı?';
+
+  @override
+  String get lifetimeAccess => 'Ömür Boyu';
+
+  @override
+  String get oneTimePayment => 'Tek seferlik ödeme';
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/shared/widgets/glass_button.dart';
@@ -91,9 +92,10 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
   }
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_parsedValue == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Lütfen geçerli bir sayı gir'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(l10n.invalidNumber),
         backgroundColor: Colors.red,
       ));
       return;
@@ -111,7 +113,7 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Kayıt başarısız: $e'),
+        content: Text('${l10n.error}: $e'),
         backgroundColor: Colors.red,
       ));
       return;

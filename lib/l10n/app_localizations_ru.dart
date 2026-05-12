@@ -171,4 +171,95 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get medicalDisclaimerCloseButton => 'Закрыть';
+
+  @override
+  String get close => 'Закрыть';
+
+  @override
+  String get restorePurchases => 'Восстановить';
+
+  @override
+  String get restoreCompleted => 'Восстановление завершено.';
+
+  @override
+  String get subscriptionActivated => 'Ваша подписка активирована.';
+
+  @override
+  String get productsLoadError =>
+      'Не удалось загрузить продукты. Попробуйте снова.';
+
+  @override
+  String get continueFree => 'Продолжить бесплатно';
+
+  @override
+  String get startSubscription => 'Начать подписку';
+
+  @override
+  String get premiumTagline =>
+      'Личный наставник на базе ИИ, объединяющий все сферы вашей жизни.';
+
+  @override
+  String get deleteEntryTitle => 'Удалить запись?';
+
+  @override
+  String get deleteEntryConfirm => 'Вы уверены, что хотите удалить эту запись?';
+
+  @override
+  String get noVehiclesYet => 'Вы еще не добавили транспортные средства';
+
+  @override
+  String get addVehicle => 'Добавить транспортное средство';
+
+  @override
+  String get vehicleMaintenanceTip =>
+      'Дата технического обслуживания приближается. Не забудьте записаться!';
+
+  @override
+  String get invalidNumber => 'Введите корректное число';
+
+  @override
+  String get noSubscriptionsYet => 'Подписки пока не добавлены';
+
+  @override
+  String get addSubscriptionHint =>
+      'Используйте кнопку + в правом верхнем углу';
+
+  @override
+  String get pleaseEnterSubscriptionName => 'Введите название подписки';
+
+  @override
+  String get pleaseEnterValidAmount => 'Введите корректную сумму';
+
+  @override
+  String get pleaseSelectCategory => 'Выберите категорию';
+
+  @override
+  String get searchMemoryFragments => 'Искать во фрагментах памяти…';
+
+  @override
+  String get biologicalAge => 'Биологический возраст';
+
+  @override
+  String get lifeEnergyScore => 'Жизненная энергия';
+
+  @override
+  String get mentorPersona => 'Персона ментора';
+
+  @override
+  String get mentorCalm => 'Спокойный коуч';
+
+  @override
+  String get mentorTough => 'Строгий коуч';
+
+  @override
+  String get mentorStoic => 'Стоический мудрец';
+
+  @override
+  String get explainScore => 'Как вычисляется эта оценка?';
+
+  @override
+  String get lifetimeAccess => 'Пожизненно';
+
+  @override
+  String get oneTimePayment => 'Разовый платеж';
 }

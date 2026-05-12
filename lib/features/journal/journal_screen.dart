@@ -8,6 +8,7 @@ import 'package:lifeos/features/home/domain/aggregators/strategic_aggregator.dar
 import 'package:lifeos/features/home/domain/models/strategic_models.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/shared/widgets/module_empty_state.dart';
 
@@ -253,6 +254,7 @@ class _NightPulseJournal extends StatelessWidget {
   }
 
   void _confirmDelete(BuildContext context, JournalEntry entry) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -262,7 +264,7 @@ class _NightPulseJournal extends StatelessWidget {
           side: const BorderSide(color: Color(0x0DFFFFFF)),
         ),
         title: Text(
-          'Delete Entry?',
+          l10n.deleteEntryTitle,
           style: GlassTheme.manrope(
             fontSize: 18,
             fontWeight: FontWeight.w800,
@@ -270,7 +272,7 @@ class _NightPulseJournal extends StatelessWidget {
           ),
         ),
         content: Text(
-          'Bu kaydı silmek istediğinizden emin misiniz?',
+          l10n.deleteEntryConfirm,
           style: GlassTheme.manrope(
             fontSize: 13,
             color: GlassTheme.textSecondary,
@@ -279,16 +281,16 @@ class _NightPulseJournal extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('İptal',
-                style: TextStyle(color: GlassTheme.textSecondary)),
+            child: Text(l10n.cancel,
+                style: const TextStyle(color: GlassTheme.textSecondary)),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               ref.read(journalProvider.notifier).deleteEntry(entry.id);
             },
-            child: const Text('Sil',
-                style: TextStyle(color: Color(0xFFFFB4AB))),
+            child: Text(l10n.delete,
+                style: const TextStyle(color: Color(0xFFFFB4AB))),
           ),
         ],
       ),

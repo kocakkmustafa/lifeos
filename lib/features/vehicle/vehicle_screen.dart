@@ -10,6 +10,7 @@ import 'package:lifeos/features/vehicle/widgets/vehicle_expense_card.dart';
 import 'package:lifeos/features/vehicle/models/vehicle_model.dart';
 import 'package:lifeos/features/vehicle/presentation/add_vehicle_dialog.dart';
 import 'package:lifeos/features/vehicle/presentation/add_expense_dialog.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class VehicleScreen extends ConsumerStatefulWidget {
   const VehicleScreen({super.key});
@@ -73,14 +74,14 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen>
                         color: _accent.withValues(alpha: 0.6), size: 40),
                   ),
                   const SizedBox(height: 24),
-                  const Text(
-                    'Henuz arac eklemediniz',
+                  Text(
+                    AppLocalizations.of(context)!.noVehiclesYet,
                     style: GlassTheme.headingSmall,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Arac bilgilerinizi ekleyerek yakit, bakim ve sigorta masraflarinizi takip edin.',
+                    AppLocalizations.of(context)!.vehicleMaintenanceTip,
                     style: GlassTheme.bodyMedium.copyWith(
                       color: GlassTheme.textSecondary,
                     ),
@@ -107,7 +108,7 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen>
                         icon: const Icon(Icons.add_rounded,
                             color: Colors.white, size: 20),
                         label: Text(
-                          'Arac Ekle',
+                          AppLocalizations.of(context)!.addVehicle,
                           style: GlassTheme.headingSmall.copyWith(
                             fontSize: 15,
                             color: Colors.white,
@@ -166,9 +167,8 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen>
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     // AI micro tip
-                    const AiMicroTip(
-                      message:
-                          'Aracinizin bakim tarihi yaklasiyor. Randevu almayi unutmayin!',
+                    AiMicroTip(
+                      message: AppLocalizations.of(context)!.vehicleMaintenanceTip,
                       module: 'life',
                     ),
                     const SizedBox(height: 16),

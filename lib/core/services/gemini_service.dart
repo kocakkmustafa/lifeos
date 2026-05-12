@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/core/errors/ai_service_exception.dart';
 import 'package:lifeos/core/models/identity_models.dart';
+import 'package:lifeos/core/services/mentor_persona_service.dart';
 import 'package:lifeos/core/services/offline_parse_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
@@ -142,12 +143,13 @@ Rules:
     }).join(", ");
 
     const prompt = '''
-You are a proactive life coach. 
-Analyze the user's daily logs and weekly trends. 
+You are a proactive life coach.
+Analyze the user's daily logs and weekly trends.
 Give ONE sharp, actionable, and encouraging insight (max 2 sentences).
 Focus on positive reinforcement or gentle correction if a bad habit is increasing.
 Example: "Great job on the reading habit, it's up 50% this week! Remember to stay hydrated as water intake is slightly down."
 ''';
+    final personaPrefix = MentorPersonaService.currentSync().systemPromptPrefix;
 
     final body = jsonEncode({
       'contents': [
@@ -155,7 +157,7 @@ Example: "Great job on the reading habit, it's up 50% this week! Remember to sta
           'parts': [
             {
               'text':
-                  '$prompt\n\nDaily Logs: $logSummary\nTrends: $trendSummary'
+                  '$personaPrefix\n\n$prompt\n\nDaily Logs: $logSummary\nTrends: $trendSummary'
             }
           ]
         }
@@ -250,6 +252,7 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
     // Load User Identity and Smart Memory
     final identityContext = await _loadIdentityContext();
     final memoryContext = await _loadSmartMemoryContext();
+    final personaPrefix = MentorPersonaService.currentSync().systemPromptPrefix;
 
     final body = jsonEncode({
       'contents': [
@@ -257,7 +260,7 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
           'parts': [
             {
               'text':
-                  '$_systemPrompt$identityContext$memoryContext\n\nUSER PROMPT: $userText'
+                  '$personaPrefix\n\n$_systemPrompt$identityContext$memoryContext\n\nUSER PROMPT: $userText'
             }
           ]
         }

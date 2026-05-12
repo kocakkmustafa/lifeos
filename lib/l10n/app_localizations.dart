@@ -437,6 +437,180 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kapat'**
   String get medicalDisclaimerCloseButton;
+
+  /// No description provided for @close.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get close;
+
+  /// No description provided for @restorePurchases.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri Yükle'**
+  String get restorePurchases;
+
+  /// No description provided for @restoreCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri yükleme tamamlandı.'**
+  String get restoreCompleted;
+
+  /// No description provided for @subscriptionActivated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aboneliğin başarıyla aktifleşti.'**
+  String get subscriptionActivated;
+
+  /// No description provided for @productsLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ürünler yüklenirken bir hata oluştu.'**
+  String get productsLoadError;
+
+  /// No description provided for @continueFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ücretsiz ile Devam Et'**
+  String get continueFree;
+
+  /// No description provided for @startSubscription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aboneliği Başlat'**
+  String get startSubscription;
+
+  /// No description provided for @premiumTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaşamının her alanını birbirine bağlayan, AI destekli kişisel mentor.'**
+  String get premiumTagline;
+
+  /// No description provided for @deleteEntryTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydı sil?'**
+  String get deleteEntryTitle;
+
+  /// No description provided for @deleteEntryConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kaydı silmek istediğinden emin misin?'**
+  String get deleteEntryConfirm;
+
+  /// No description provided for @noVehiclesYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz araç eklemediniz'**
+  String get noVehiclesYet;
+
+  /// No description provided for @addVehicle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç Ekle'**
+  String get addVehicle;
+
+  /// No description provided for @vehicleMaintenanceTip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aracınızın bakım tarihi yaklaşıyor. Randevu almayı unutmayın!'**
+  String get vehicleMaintenanceTip;
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lütfen geçerli bir sayı gir'**
+  String get invalidNumber;
+
+  /// No description provided for @noSubscriptionsYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz abonelik eklenmemiş'**
+  String get noSubscriptionsYet;
+
+  /// No description provided for @addSubscriptionHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağ üstteki + butonuyla ekleyin'**
+  String get addSubscriptionHint;
+
+  /// No description provided for @pleaseEnterSubscriptionName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lütfen abonelik adını girin'**
+  String get pleaseEnterSubscriptionName;
+
+  /// No description provided for @pleaseEnterValidAmount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lütfen geçerli bir tutar girin'**
+  String get pleaseEnterValidAmount;
+
+  /// No description provided for @pleaseSelectCategory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lütfen bir kategori seçin'**
+  String get pleaseSelectCategory;
+
+  /// No description provided for @searchMemoryFragments.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bellek parçalarında ara…'**
+  String get searchMemoryFragments;
+
+  /// No description provided for @biologicalAge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biyolojik Yaş'**
+  String get biologicalAge;
+
+  /// No description provided for @lifeEnergyScore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaşam Enerjisi'**
+  String get lifeEnergyScore;
+
+  /// No description provided for @mentorPersona.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mentor Karakteri'**
+  String get mentorPersona;
+
+  /// No description provided for @mentorCalm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sakin Koç'**
+  String get mentorCalm;
+
+  /// No description provided for @mentorTough.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sert Koç'**
+  String get mentorTough;
+
+  /// No description provided for @mentorStoic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Stoik Bilge'**
+  String get mentorStoic;
+
+  /// No description provided for @explainScore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu skor nasıl hesaplandı?'**
+  String get explainScore;
+
+  /// No description provided for @lifetimeAccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ömür Boyu'**
+  String get lifetimeAccess;
+
+  /// No description provided for @oneTimePayment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek seferlik ödeme'**
+  String get oneTimePayment;
 }
 
 class _AppLocalizationsDelegate

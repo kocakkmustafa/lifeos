@@ -170,4 +170,91 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get medicalDisclaimerCloseButton => '닫기';
+
+  @override
+  String get close => '닫기';
+
+  @override
+  String get restorePurchases => '복원';
+
+  @override
+  String get restoreCompleted => '복원이 완료되었습니다.';
+
+  @override
+  String get subscriptionActivated => '구독이 활성화되었습니다.';
+
+  @override
+  String get productsLoadError => '제품을 불러오지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get continueFree => '무료로 계속하기';
+
+  @override
+  String get startSubscription => '구독 시작';
+
+  @override
+  String get premiumTagline => '삶의 모든 영역을 연결해 주는 AI 기반 개인 멘토.';
+
+  @override
+  String get deleteEntryTitle => '항목 삭제?';
+
+  @override
+  String get deleteEntryConfirm => '이 항목을 삭제하시겠습니까?';
+
+  @override
+  String get noVehiclesYet => '아직 차량을 추가하지 않았습니다';
+
+  @override
+  String get addVehicle => '차량 추가';
+
+  @override
+  String get vehicleMaintenanceTip => '차량 점검일이 다가왔습니다. 예약을 잊지 마세요!';
+
+  @override
+  String get invalidNumber => '유효한 숫자를 입력하세요';
+
+  @override
+  String get noSubscriptionsYet => '아직 구독이 추가되지 않았습니다';
+
+  @override
+  String get addSubscriptionHint => '오른쪽 상단 + 버튼으로 추가하세요';
+
+  @override
+  String get pleaseEnterSubscriptionName => '구독 이름을 입력하세요';
+
+  @override
+  String get pleaseEnterValidAmount => '유효한 금액을 입력하세요';
+
+  @override
+  String get pleaseSelectCategory => '카테고리를 선택하세요';
+
+  @override
+  String get searchMemoryFragments => '메모리 조각 검색…';
+
+  @override
+  String get biologicalAge => '생물학적 나이';
+
+  @override
+  String get lifeEnergyScore => '라이프 에너지';
+
+  @override
+  String get mentorPersona => '멘토 페르소나';
+
+  @override
+  String get mentorCalm => '차분한 코치';
+
+  @override
+  String get mentorTough => '엄격한 코치';
+
+  @override
+  String get mentorStoic => '스토아 현인';
+
+  @override
+  String get explainScore => '이 점수는 어떻게 계산되나요?';
+
+  @override
+  String get lifetimeAccess => '평생 이용';
+
+  @override
+  String get oneTimePayment => '1회 결제';
 }

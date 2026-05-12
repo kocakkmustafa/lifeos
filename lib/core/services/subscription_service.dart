@@ -19,7 +19,12 @@ enum SubscriptionTier {
 }
 
 /// Billing period for a subscription product.
-enum SubscriptionPeriod { monthly, yearly }
+///
+/// `lifetime` denotes a one-time non-consumable purchase that never expires —
+/// surfaced as the "LifeOS Pro Lifetime" SKU on App Store Connect and Play
+/// Console, designed to capture subscription-fatigued users (Streaks /
+/// Replika playbook).
+enum SubscriptionPeriod { monthly, yearly, lifetime }
 
 /// A purchasable product surfaced on the paywall — combines a tier with a
 /// billing period and the resolved store metadata (price, currency, locale).
@@ -108,11 +113,17 @@ class SubscriptionService {
   static const _kProMonthlyId = 'com.mustafakaankocak.lifeos.pro.monthly';
   static const _kProYearlyId = 'com.mustafakaankocak.lifeos.pro.yearly';
 
+  /// One-time, non-expiring lifetime entitlement (Pro tier).
+  /// SKU must be registered as a *non-consumable* on App Store Connect and
+  /// as a *one-time product* on Play Console.
+  static const _kProLifetimeId = 'com.mustafakaankocak.lifeos.pro.lifetime';
+
   static const Set<String> kProductIds = {
     _kPlusMonthlyId,
     _kPlusYearlyId,
     _kProMonthlyId,
     _kProYearlyId,
+    _kProLifetimeId,
   };
 
   bool _initialized = false;
@@ -303,6 +314,11 @@ class SubscriptionService {
   }
 
   Duration _durationFor(String productId) {
+    if (productId.endsWith('.lifetime')) {
+      // 100-year window — effectively never expires, but keeps the
+      // entitlement schema uniform with subscriptions.
+      return const Duration(days: 365 * 100);
+    }
     if (productId.endsWith('.yearly')) return const Duration(days: 365);
     return const Duration(days: 31);
   }
@@ -311,17 +327,23 @@ class SubscriptionService {
     if (id == _kPlusMonthlyId || id == _kPlusYearlyId) {
       return SubscriptionTier.plus;
     }
-    if (id == _kProMonthlyId || id == _kProYearlyId) {
+    if (id == _kProMonthlyId ||
+        id == _kProYearlyId ||
+        id == _kProLifetimeId) {
       return SubscriptionTier.pro;
     }
     return null;
   }
 
+  SubscriptionPeriod _periodFromProductId(String id) {
+    if (id.endsWith('.lifetime')) return SubscriptionPeriod.lifetime;
+    if (id.endsWith('.yearly')) return SubscriptionPeriod.yearly;
+    return SubscriptionPeriod.monthly;
+  }
+
   SubscriptionProduct _toSubscriptionProduct(ProductDetails details) {
     final tier = _tierFromProductId(details.id) ?? SubscriptionTier.free;
-    final period = details.id.endsWith('.yearly')
-        ? SubscriptionPeriod.yearly
-        : SubscriptionPeriod.monthly;
+    final period = _periodFromProductId(details.id);
     return SubscriptionProduct(
       id: details.id,
       tier: tier,
@@ -336,8 +358,11 @@ class SubscriptionService {
 
   String _defaultTitle(SubscriptionTier tier, SubscriptionPeriod period) {
     final tierLabel = tier == SubscriptionTier.pro ? 'Pro' : 'Plus';
-    final periodLabel =
-        period == SubscriptionPeriod.yearly ? 'Yıllık' : 'Aylık';
+    final periodLabel = switch (period) {
+      SubscriptionPeriod.lifetime => 'Ömür Boyu',
+      SubscriptionPeriod.yearly => 'Yıllık',
+      SubscriptionPeriod.monthly => 'Aylık',
+    };
     return 'LifeOS $tierLabel — $periodLabel';
   }
 

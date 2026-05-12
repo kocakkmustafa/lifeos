@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 
 // ─── Data Models ────────────────────────────────────────────────────
@@ -195,7 +196,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
                                     Colors.white.withValues(alpha: 0.15)),
                             const SizedBox(height: 16),
                             Text(
-                              'Henüz abonelik eklenmemiş',
+                              AppLocalizations.of(context)!.noSubscriptionsYet,
                               style: TextStyle(
                                   color:
                                       Colors.white.withValues(alpha: 0.4),
@@ -203,7 +204,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Sağ üstteki + butonuyla ekleyin',
+                              AppLocalizations.of(context)!.addSubscriptionHint,
                               style: TextStyle(
                                   color:
                                       Colors.white.withValues(alpha: 0.25),
@@ -402,6 +403,7 @@ class _AddSubscriptionSheetState extends State<_AddSubscriptionSheet> {
   }
 
   void _save() {
+    final l10n = AppLocalizations.of(context)!;
     final name = _nameController.text.trim();
     final amount = double.tryParse(
         _amountController.text.replaceAll(',', '.').replaceAll(' ', ''));
@@ -409,7 +411,7 @@ class _AddSubscriptionSheetState extends State<_AddSubscriptionSheet> {
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Lütfen abonelik adını girin'),
+          content: Text(l10n.pleaseEnterSubscriptionName),
           backgroundColor: GlassTheme.warning,
           behavior: SnackBarBehavior.floating,
           shape:
@@ -421,7 +423,7 @@ class _AddSubscriptionSheetState extends State<_AddSubscriptionSheet> {
     if (amount == null || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Lütfen geçerli bir tutar girin'),
+          content: Text(l10n.pleaseEnterValidAmount),
           backgroundColor: GlassTheme.error,
           behavior: SnackBarBehavior.floating,
           shape:
@@ -433,7 +435,7 @@ class _AddSubscriptionSheetState extends State<_AddSubscriptionSheet> {
     if (_selectedCategory == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Lütfen bir kategori seçin'),
+          content: Text(l10n.pleaseSelectCategory),
           backgroundColor: GlassTheme.warning,
           behavior: SnackBarBehavior.floating,
           shape:

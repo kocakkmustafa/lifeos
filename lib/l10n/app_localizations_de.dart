@@ -171,4 +171,96 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get medicalDisclaimerCloseButton => 'Schließen';
+
+  @override
+  String get close => 'Schließen';
+
+  @override
+  String get restorePurchases => 'Wiederherstellen';
+
+  @override
+  String get restoreCompleted => 'Wiederherstellung abgeschlossen.';
+
+  @override
+  String get subscriptionActivated => 'Dein Abonnement ist jetzt aktiv.';
+
+  @override
+  String get productsLoadError =>
+      'Produkte konnten nicht geladen werden. Bitte erneut versuchen.';
+
+  @override
+  String get continueFree => 'Kostenlos fortfahren';
+
+  @override
+  String get startSubscription => 'Abonnement starten';
+
+  @override
+  String get premiumTagline =>
+      'Ein KI-gestützter persönlicher Mentor, der alle Bereiche deines Lebens verbindet.';
+
+  @override
+  String get deleteEntryTitle => 'Eintrag löschen?';
+
+  @override
+  String get deleteEntryConfirm =>
+      'Möchtest du diesen Eintrag wirklich löschen?';
+
+  @override
+  String get noVehiclesYet => 'Du hast noch keine Fahrzeuge hinzugefügt';
+
+  @override
+  String get addVehicle => 'Fahrzeug hinzufügen';
+
+  @override
+  String get vehicleMaintenanceTip =>
+      'Der Wartungstermin deines Fahrzeugs steht an. Vergiss nicht, einen Termin zu vereinbaren!';
+
+  @override
+  String get invalidNumber => 'Bitte eine gültige Zahl eingeben';
+
+  @override
+  String get noSubscriptionsYet => 'Noch keine Abonnements hinzugefügt';
+
+  @override
+  String get addSubscriptionHint => 'Mit dem + Button oben rechts hinzufügen';
+
+  @override
+  String get pleaseEnterSubscriptionName =>
+      'Bitte den Abonnementnamen eingeben';
+
+  @override
+  String get pleaseEnterValidAmount => 'Bitte einen gültigen Betrag eingeben';
+
+  @override
+  String get pleaseSelectCategory => 'Bitte eine Kategorie wählen';
+
+  @override
+  String get searchMemoryFragments => 'In Erinnerungsfragmenten suchen…';
+
+  @override
+  String get biologicalAge => 'Biologisches Alter';
+
+  @override
+  String get lifeEnergyScore => 'Lebensenergie';
+
+  @override
+  String get mentorPersona => 'Mentor-Persönlichkeit';
+
+  @override
+  String get mentorCalm => 'Ruhiger Coach';
+
+  @override
+  String get mentorTough => 'Strenger Coach';
+
+  @override
+  String get mentorStoic => 'Stoischer Weiser';
+
+  @override
+  String get explainScore => 'Wie wird dieser Score berechnet?';
+
+  @override
+  String get lifetimeAccess => 'Lebenslang';
+
+  @override
+  String get oneTimePayment => 'Einmalige Zahlung';
 }

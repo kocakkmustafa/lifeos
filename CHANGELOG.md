@@ -6,6 +6,46 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standardına day
 ve sürümleme [Semantic Versioning](https://semver.org/spec/v2.0.0.html) kurallarını
 takip eder.
 
+## [1.1.0] — 2026-05-12
+
+### Added
+- **Life Energy unified score** (`lib/domain/insights/life_energy_service.dart`)
+  — cross-domain 0–100 composite that fuses sleep, recovery, activity, mood,
+  nutrition, finance, and focus signals into a single legible daily number.
+  Weights auto-renormalise when components are missing (no penalty for
+  un-logged domains). 12 unit tests covering input validation, weight math,
+  contribution sums, and band classification.
+- **Biological Age metric** (`lib/domain/health/biological_age_service.dart`)
+  — derives a wellness-only biological age from existing VO2max and HRV
+  RMSSD signals against Cooper Institute and Nunan 2010 population norms.
+  Caps at ±15 years total delta, refuses to fabricate from a single signal.
+  11 unit tests covering input handling, math direction, gender sensitivity,
+  bounds, and band classification.
+- **Mentor Personas** (`lib/core/services/mentor_persona_service.dart`) —
+  three coaching tones (Calm Coach, Tough Coach, Stoic Sage) that prepend a
+  persona-specific system prompt before every Gemini call. Selection is
+  persisted to the encrypted Hive secure-settings box.
+  - New `MentorPersonaScreen` under `/settings/mentor-persona`
+  - Wired into `gemini_service.analyzeAndProcess` and `generateDailyInsight`
+- **Lifetime Pro tier** — added `SubscriptionPeriod.lifetime` and the
+  `com.mustafakaankocak.lifeos.pro.lifetime` product ID to
+  `SubscriptionService`. Paywall toggle now exposes three columns: Monthly /
+  Yearly / Lifetime. Captures subscription-fatigued users without a server
+  schema change (one-time non-consumable).
+- **"Explain my score" widget** (`lib/shared/widgets/explain_score_button.dart`)
+  — reusable bottom-sheet that opens a formula breakdown with weights,
+  per-component contributions, and an academic citation footer. EU AI Act
+  transparency baseline.
+
+### Changed
+- Localized previously hardcoded Turkish strings across 5 hot screens
+  (paywall, journal delete dialog, vehicle empty state + AI tip, bloodwork
+  validation, subscriptions empty state + validation snackbars). 29 new
+  translation keys added to all 10 supported locales (TR, EN, AR, DE, ES,
+  FR, JA, KO, PT, RU).
+
+---
+
 ## [1.0.1] — 2026-05-12
 
 ### Security

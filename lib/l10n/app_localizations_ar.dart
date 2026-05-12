@@ -170,4 +170,93 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get medicalDisclaimerCloseButton => 'إغلاق';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get restorePurchases => 'استعادة';
+
+  @override
+  String get restoreCompleted => 'تمت الاستعادة.';
+
+  @override
+  String get subscriptionActivated => 'تم تفعيل اشتراكك بنجاح.';
+
+  @override
+  String get productsLoadError => 'تعذر تحميل المنتجات. حاول مرة أخرى.';
+
+  @override
+  String get continueFree => 'متابعة مع المجاني';
+
+  @override
+  String get startSubscription => 'بدء الاشتراك';
+
+  @override
+  String get premiumTagline =>
+      'مرشد شخصي مدعوم بالذكاء الاصطناعي يربط كل جوانب حياتك.';
+
+  @override
+  String get deleteEntryTitle => 'حذف السجل؟';
+
+  @override
+  String get deleteEntryConfirm => 'هل أنت متأكد من أنك تريد حذف هذا السجل؟';
+
+  @override
+  String get noVehiclesYet => 'لم تقم بإضافة أي مركبات بعد';
+
+  @override
+  String get addVehicle => 'إضافة مركبة';
+
+  @override
+  String get vehicleMaintenanceTip =>
+      'موعد صيانة مركبتك قادم. لا تنس حجز موعد!';
+
+  @override
+  String get invalidNumber => 'الرجاء إدخال رقم صالح';
+
+  @override
+  String get noSubscriptionsYet => 'لم تتم إضافة أي اشتراكات بعد';
+
+  @override
+  String get addSubscriptionHint => 'استخدم زر + في الأعلى يمين للإضافة';
+
+  @override
+  String get pleaseEnterSubscriptionName => 'الرجاء إدخال اسم الاشتراك';
+
+  @override
+  String get pleaseEnterValidAmount => 'الرجاء إدخال مبلغ صالح';
+
+  @override
+  String get pleaseSelectCategory => 'الرجاء اختيار فئة';
+
+  @override
+  String get searchMemoryFragments => 'ابحث في شظايا الذاكرة…';
+
+  @override
+  String get biologicalAge => 'العمر البيولوجي';
+
+  @override
+  String get lifeEnergyScore => 'طاقة الحياة';
+
+  @override
+  String get mentorPersona => 'شخصية المرشد';
+
+  @override
+  String get mentorCalm => 'مدرب هادئ';
+
+  @override
+  String get mentorTough => 'مدرب صارم';
+
+  @override
+  String get mentorStoic => 'حكيم رواقي';
+
+  @override
+  String get explainScore => 'كيف يتم احتساب هذه النقاط؟';
+
+  @override
+  String get lifetimeAccess => 'مدى الحياة';
+
+  @override
+  String get oneTimePayment => 'دفعة واحدة';
 }

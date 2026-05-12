@@ -170,4 +170,91 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get medicalDisclaimerCloseButton => '閉じる';
+
+  @override
+  String get close => '閉じる';
+
+  @override
+  String get restorePurchases => '復元';
+
+  @override
+  String get restoreCompleted => '復元が完了しました。';
+
+  @override
+  String get subscriptionActivated => 'サブスクリプションが有効になりました。';
+
+  @override
+  String get productsLoadError => '製品の読み込みに失敗しました。もう一度お試しください。';
+
+  @override
+  String get continueFree => '無料で続ける';
+
+  @override
+  String get startSubscription => 'サブスクリプションを開始';
+
+  @override
+  String get premiumTagline => '生活のあらゆる領域をつなぐ、AI 駆動のパーソナルメンター。';
+
+  @override
+  String get deleteEntryTitle => '記録を削除しますか？';
+
+  @override
+  String get deleteEntryConfirm => 'この記録を削除してもよろしいですか？';
+
+  @override
+  String get noVehiclesYet => 'まだ車両が追加されていません';
+
+  @override
+  String get addVehicle => '車両を追加';
+
+  @override
+  String get vehicleMaintenanceTip => '車両の整備時期が近づいています。予約を忘れずに！';
+
+  @override
+  String get invalidNumber => '有効な数値を入力してください';
+
+  @override
+  String get noSubscriptionsYet => 'まだサブスクリプションが追加されていません';
+
+  @override
+  String get addSubscriptionHint => '右上の + ボタンで追加してください';
+
+  @override
+  String get pleaseEnterSubscriptionName => 'サブスクリプション名を入力してください';
+
+  @override
+  String get pleaseEnterValidAmount => '有効な金額を入力してください';
+
+  @override
+  String get pleaseSelectCategory => 'カテゴリを選択してください';
+
+  @override
+  String get searchMemoryFragments => '記憶の断片を検索…';
+
+  @override
+  String get biologicalAge => '生物学的年齢';
+
+  @override
+  String get lifeEnergyScore => 'ライフエナジー';
+
+  @override
+  String get mentorPersona => 'メンターのペルソナ';
+
+  @override
+  String get mentorCalm => '穏やかなコーチ';
+
+  @override
+  String get mentorTough => '厳しいコーチ';
+
+  @override
+  String get mentorStoic => 'ストイックな賢者';
+
+  @override
+  String get explainScore => 'このスコアの算出方法は？';
+
+  @override
+  String get lifetimeAccess => '永久版';
+
+  @override
+  String get oneTimePayment => '1 回限りの支払い';
 }
