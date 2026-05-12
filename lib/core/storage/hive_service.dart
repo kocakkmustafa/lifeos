@@ -57,6 +57,15 @@ class HiveService {
   static const String _streakDayStatusesBoxName = 'streak_day_statuses';
   static const String _streakUserStatusBoxName = 'streak_user_status';
 
+  /// AI Companion long-term memory cards — small JSON-ish records the AI
+  /// references for continuity. Encrypted because facts can be sensitive
+  /// (allergies, medications, relationships).
+  static const String _aiMemoryFactsBoxName = 'ai_memory_facts';
+
+  /// Finance auto-categorisation rules ("merchant contains X → category Y").
+  /// Encrypted because merchant lists reveal lifestyle.
+  static const String _financeRulesBoxName = 'finance_rules';
+
   /// Encrypted settings/preferences box. Replaces SharedPreferences for
   /// anything that ends up on disk — persona selection, failure journal,
   /// and other low-volume but potentially sensitive flags.
@@ -90,6 +99,8 @@ class HiveService {
     _dailyLogEntriesBoxName,
     _healthInventoryBoxName,
     _secureSettingsBoxName,
+    _aiMemoryFactsBoxName,
+    _financeRulesBoxName,
   };
 
   static Future<void> init() async {
@@ -228,10 +239,26 @@ class HiveService {
       _openMapBox(_lifeCenterAlignmentSnapshotsBoxName, compactionStrategy: strategy),
       _openMapBox(_streakDayStatusesBoxName, compactionStrategy: strategy),
       _openMapBox(_streakUserStatusBoxName, compactionStrategy: strategy),
+      _openMapBox(_aiMemoryFactsBoxName, compactionStrategy: strategy),
+      _openMapBox(_financeRulesBoxName, compactionStrategy: strategy),
       _openSecureSettingsBox(),
       _openAppHealthLogsBox(),
       _openConflictAuditsBox(),
     ]);
+  }
+
+  /// Read-side accessor for the AI memory facts box. Returns the box if open,
+  /// else `null` — callers (e.g. `MemoryFactsService`) guard for cold-start.
+  static Box<Map>? aiMemoryFactsBox() {
+    if (!Hive.isBoxOpen(_aiMemoryFactsBoxName)) return null;
+    return Hive.box<Map>(_aiMemoryFactsBoxName);
+  }
+
+  /// Read-side accessor for the finance rules box. Returns the box if open,
+  /// else `null`.
+  static Box<Map>? financeRulesBox() {
+    if (!Hive.isBoxOpen(_financeRulesBoxName)) return null;
+    return Hive.box<Map>(_financeRulesBoxName);
   }
 
   /// Encrypted settings box — uses the AES cipher when available. Values are

@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/core/errors/ai_service_exception.dart';
 import 'package:lifeos/core/models/identity_models.dart';
+import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/mentor_persona_service.dart';
 import 'package:lifeos/core/services/offline_parse_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -249,9 +250,10 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
   }
 
   static Future<String> analyzeAndProcess(String userText) async {
-    // Load User Identity and Smart Memory
+    // Load User Identity, Smart Memory and long-term memory cards.
     final identityContext = await _loadIdentityContext();
     final memoryContext = await _loadSmartMemoryContext();
+    final factsContext = await MemoryFactsService().promptContextBlock();
     final personaPrefix = MentorPersonaService.currentSync().systemPromptPrefix;
 
     final body = jsonEncode({
@@ -260,7 +262,7 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
           'parts': [
             {
               'text':
-                  '$personaPrefix\n\n$_systemPrompt$identityContext$memoryContext\n\nUSER PROMPT: $userText'
+                  '$personaPrefix\n\n$_systemPrompt$identityContext$memoryContext$factsContext\n\nUSER PROMPT: $userText'
             }
           ]
         }

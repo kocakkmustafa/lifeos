@@ -1,0 +1,207 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive/hive.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/domain/ai/memory_fact.dart';
+
+/// Manages the AI Companion's long-term memory cards. Backed by the encrypted
+/// `ai_memory_facts` Hive box (AES-256 via [HiveEncryptionService]).
+///
+/// Capacity is bounded so the prompt budget stays predictable — when the cap
+/// is exceeded the lowest-confidence, least-recently-used fact is evicted.
+/// Soft-deleted facts are retained for [_softDeleteRetention] days so the
+/// audit trail covers the user's right-to-be-forgotten request.
+class MemoryFactsService {
+  /// Hard cap on stored (non-deleted) facts. ~50 sentences ≈ ~500 tokens.
+  static const int maxFacts = 50;
+
+  /// Maximum number of facts injected into a single Gemini prompt.
+  static const int promptInjectionLimit = 20;
+
+  /// Soft-delete retention before hard purge.
+  static const Duration _softDeleteRetention = Duration(days: 30);
+
+  static const _uuid = Uuid();
+
+  Box<Map>? _box() => HiveService.aiMemoryFactsBox();
+
+  /// All non-deleted facts, sorted by `lastUsedAt` desc (most recently
+  /// referenced first), tie-breaking by confidence desc.
+  List<MemoryFact> all() {
+    final box = _box();
+    if (box == null) return const [];
+    final facts = box.values
+        .map((raw) => MemoryFact.fromMap(raw))
+        .where((f) => !f.deleted)
+        .toList();
+    facts.sort((a, b) {
+      final aUsed = a.lastUsedAt ?? a.addedAt;
+      final bUsed = b.lastUsedAt ?? b.addedAt;
+      final byUsed = bUsed.compareTo(aUsed);
+      if (byUsed != 0) return byUsed;
+      return b.confidence.compareTo(a.confidence);
+    });
+    return facts;
+  }
+
+  /// Top [promptInjectionLimit] facts to inject into a Gemini prompt.
+  /// Bumps `lastUsedAt` so eviction prefers stale entries.
+  Future<List<MemoryFact>> topForPrompt({int? limit}) async {
+    final box = _box();
+    if (box == null) return const [];
+    final picked = all().take(limit ?? promptInjectionLimit).toList();
+    final now = DateTime.now().toIso8601String();
+    for (final fact in picked) {
+      await box.put(fact.id, fact.copyWith(lastUsedAt: now).toMap());
+    }
+    return picked;
+  }
+
+  /// Adds (or merges by exact content match) a fact.
+  Future<MemoryFact> add({
+    required String content,
+    String? category,
+    double confidence = 1.0,
+  }) async {
+    final trimmed = content.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError('Memory fact content cannot be empty.');
+    }
+    if (confidence < 0 || confidence > 1) {
+      throw ArgumentError('Confidence must be in [0, 1].');
+    }
+    final box = _box();
+    if (box == null) {
+      throw StateError('Memory facts box is not open.');
+    }
+
+    // Merge: if a non-deleted fact has identical content, bump its confidence
+    // toward 1.0 instead of duplicating.
+    for (final raw in box.values) {
+      final existing = MemoryFact.fromMap(raw);
+      if (!existing.deleted && existing.content == trimmed) {
+        final merged = existing.copyWith(
+          confidence:
+              (existing.confidence + confidence).clamp(0.0, 1.0).toDouble(),
+          category: existing.category ?? category,
+        );
+        await box.put(existing.id, merged.toMap());
+        return merged;
+      }
+    }
+
+    await _maybeEvict(box);
+
+    final fact = MemoryFact(
+      id: _uuid.v4(),
+      content: trimmed,
+      category: category,
+      confidence: confidence,
+      addedAt: DateTime.now().toIso8601String(),
+    );
+    await box.put(fact.id, fact.toMap());
+    return fact;
+  }
+
+  /// Soft-deletes a fact (KVKK / GDPR right-to-erasure with audit trail).
+  Future<bool> delete(String id) async {
+    final box = _box();
+    if (box == null) return false;
+    final raw = box.get(id);
+    if (raw == null) return false;
+    final existing = MemoryFact.fromMap(raw);
+    if (existing.deleted) return false;
+    await box.put(id, existing.copyWith(deleted: true).toMap());
+    return true;
+  }
+
+  /// Hard-purges soft-deleted facts whose deletion is past the retention
+  /// window. Call from a maintenance / login hook.
+  Future<int> purgeExpiredDeletions() async {
+    final box = _box();
+    if (box == null) return 0;
+    final now = DateTime.now();
+    final toRemove = <String>[];
+    for (final raw in box.values) {
+      final fact = MemoryFact.fromMap(raw);
+      if (!fact.deleted) continue;
+      final when = DateTime.tryParse(fact.lastUsedAt ?? fact.addedAt);
+      if (when == null) continue;
+      if (now.difference(when) > _softDeleteRetention) {
+        toRemove.add(fact.id);
+      }
+    }
+    for (final id in toRemove) {
+      await box.delete(id);
+    }
+    return toRemove.length;
+  }
+
+  /// Updates the content of an existing fact.
+  Future<bool> edit(String id, String newContent) async {
+    final trimmed = newContent.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError('Memory fact content cannot be empty.');
+    }
+    final box = _box();
+    if (box == null) return false;
+    final raw = box.get(id);
+    if (raw == null) return false;
+    final existing = MemoryFact.fromMap(raw);
+    await box.put(id, existing.copyWith(content: trimmed).toMap());
+    return true;
+  }
+
+  /// Convenience text block ready to drop into a Gemini system prompt.
+  /// Returns empty string when no facts are stored — keeps the prompt clean.
+  Future<String> promptContextBlock() async {
+    final facts = await topForPrompt();
+    if (facts.isEmpty) return '';
+    final lines = facts.map((f) => '- ${f.content}').join('\n');
+    return '\n\nUSER MEMORY (long-term facts):\n$lines\n';
+  }
+
+  Future<void> _maybeEvict(Box<Map> box) async {
+    final active = all();
+    if (active.length < maxFacts) return;
+    // Evict the worst entry — least-recently-used, lowest confidence.
+    final candidate = active.last;
+    await box.put(candidate.id, candidate.copyWith(deleted: true).toMap());
+  }
+}
+
+/// Riverpod surface used by UI screens.
+final memoryFactsServiceProvider = Provider<MemoryFactsService>((_) {
+  return MemoryFactsService();
+});
+
+final memoryFactsProvider =
+    StateNotifierProvider<MemoryFactsNotifier, List<MemoryFact>>((ref) {
+  return MemoryFactsNotifier(ref.read(memoryFactsServiceProvider));
+});
+
+class MemoryFactsNotifier extends StateNotifier<List<MemoryFact>> {
+  MemoryFactsNotifier(this._service) : super(_service.all());
+
+  final MemoryFactsService _service;
+
+  Future<void> refresh() async {
+    state = _service.all();
+  }
+
+  Future<void> add(String content, {String? category}) async {
+    await _service.add(content: content, category: category);
+    await refresh();
+  }
+
+  Future<void> delete(String id) async {
+    await _service.delete(id);
+    await refresh();
+  }
+
+  Future<void> edit(String id, String newContent) async {
+    await _service.edit(id, newContent);
+    await refresh();
+  }
+}

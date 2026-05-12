@@ -6,6 +6,64 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standardına day
 ve sürümleme [Semantic Versioning](https://semver.org/spec/v2.0.0.html) kurallarını
 takip eder.
 
+## [1.2.0] — 2026-05-12
+
+### Added
+
+- **AI Memory Cards** (`lib/core/services/memory_facts_service.dart` +
+  `lib/domain/ai/memory_fact.dart` + `MemoryFactsScreen`). Long-term facts
+  the AI Companion references across sessions — "Allergic to peanuts.",
+  "Prefers AM workouts." User adds / edits / deletes facts in
+  Settings → AI Memory. Backed by the encrypted `ai_memory_facts` Hive
+  box. Eviction policy: when the cap (50 facts) is reached, the
+  least-recently-used / lowest-confidence fact is soft-deleted. Top 20
+  facts are injected into every Gemini prompt automatically. 4 unit
+  tests cover serialisation, copyWith, and missing-field defaults.
+
+- **Finance Rules Engine** (`lib/core/services/finance_rules_service.dart`
+  + `lib/domain/finance/finance_rule.dart` + `FinanceRulesScreen`).
+  Copilot-Money-style auto-categorisation: "merchant contains
+  Starbucks → cafés". Five operators (contains / equals / startsWith /
+  greaterThan / lessThan) over four fields (merchant, description,
+  amount, account). Rules evaluate in priority order; first match wins.
+  Disabled rules are skipped. Settings → Finance Rules to manage.
+  15 unit tests (6 model + 9 engine) cover field/op compatibility,
+  case-insensitive matching, priority precedence, disabled rule
+  skipping, and batch evaluation.
+
+- **Apple Foundation Models (on-device LLM)** —
+  `ios/Runner/OnDeviceLlmBridge.swift` + `lib/core/services/on_device_llm_service.dart`
+  + `lib/core/services/llm_router.dart`. iOS 26+ devices now run text
+  prompts entirely on-device through Apple's `FoundationModels`
+  framework — zero cloud round-trip, zero API cost, full privacy.
+  Falls back transparently to Gemini on any platform / OS without
+  the framework. Settings honors an opt-out toggle for users who
+  prefer cloud inference. 7 unit tests cover channel handling,
+  caching, error paths, and the non-iOS bypass.
+
+- **Couples / shared household mode** —
+  `supabase/migrations/20260512_households.sql` (3 tables, RLS, an
+  `apply_event`-style `consume_household_invitation` RPC) +
+  `lib/core/services/household_service.dart` +
+  `lib/domain/household/{household_models,invite_code_generator}.dart`
+  + `HouseholdScreen`. Two-or-more users can share a household scope
+  with per-domain (finance / calendar / life / health) opt-in toggles.
+  Invitations use single-use, 72-hour, visually-unambiguous codes
+  (`XXX-XXXX`, alphabet excludes 0, O, I, 1, L). Health share defaults
+  off — sensitive data class. 14 unit tests cover role codec, member
+  share defaults, `toShareUpdate` shape, invitation activeness, and
+  invite-code format / uniqueness.
+
+### Changed
+
+- `GeminiService.analyzeAndProcess` now prepends top memory facts in
+  addition to the existing identity + smart-memory + persona context.
+- `HiveService` gained two new encrypted boxes (`ai_memory_facts`,
+  `finance_rules`) wired into the standard `_sensitiveBoxNames` set so
+  they inherit the AES-256 cipher and compaction strategy.
+
+---
+
 ## [1.1.0] — 2026-05-12
 
 ### Added
