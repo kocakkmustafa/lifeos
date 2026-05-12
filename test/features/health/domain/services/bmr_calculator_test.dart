@@ -29,7 +29,8 @@ void main() {
         sex: bmr.BiologicalSex.male,
       );
 
-      expect(bmrValue, closeTo(1760, 10));
+      // Formula: (10 × 80) + (6.25 × 180) - (5 × 30) + 5 = 1780
+      expect(bmrValue, closeTo(1780, 10));
     });
 
     test('calculateMifflinStJeor returns correct BMR for female example', () {
@@ -40,7 +41,8 @@ void main() {
         sex: bmr.BiologicalSex.female,
       );
 
-      expect(bmrValue, closeTo(1400, 10));
+      // Formula: (10 × 65) + (6.25 × 165) - (5 × 30) - 161 = 1370.25
+      expect(bmrValue, closeTo(1370, 10));
     });
 
     test('calculateMifflinStJeor male BMR is higher than female for similar parameters',
@@ -259,7 +261,8 @@ void main() {
       );
 
       // Formula: 88.362 + (13.397 × 80) + (4.799 × 180) - (5.677 × 30)
-      expect(bmrHB, closeTo(1775, 10));
+      // = 88.362 + 1071.76 + 863.82 - 170.31 = 1853.632
+      expect(bmrHB, closeTo(1854, 10));
     });
 
     test('calculateHarrisBenedict returns correct BMR for female example', () {
