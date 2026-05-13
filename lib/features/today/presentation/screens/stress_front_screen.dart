@@ -166,7 +166,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
               children: [
                 const Text('Manual Inputs (Optional)',
                     style: TextStyle(
-                        color: Colors.white70,
+                        color: Color(0xFF5C5A53),
                         fontWeight: FontWeight.bold,
                         fontSize: 14)),
                 const SizedBox(height: 12),
@@ -228,7 +228,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
               children: [
                 const Text('7-Day Trend',
                     style: TextStyle(
-                        color: Colors.white70,
+                        color: Color(0xFF5C5A53),
                         fontWeight: FontWeight.bold,
                         fontSize: 14)),
                 const SizedBox(height: 12),
@@ -259,7 +259,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
               ),
               Text(
                 'Raw: ${f.rawValue?.toStringAsFixed(1) ?? 'N/A'}',
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                style: const TextStyle(color: Color(0xFF8A887F), fontSize: 11),
               ),
             ],
           ),
@@ -309,7 +309,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
         children: [
           Expanded(
               child: Text(label,
-                  style: const TextStyle(color: Colors.white54, fontSize: 13))),
+                  style: const TextStyle(color: Color(0xFF8A887F), fontSize: 13))),
           SizedBox(
             width: 100,
             child: TextField(
@@ -364,7 +364,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             Text(
               ['M', 'T', 'W', 'T', 'F', 'S', 'S'][d.weekday - 1],
               style: TextStyle(
-                  color: isToday ? Colors.white : Colors.white38, fontSize: 9),
+                  color: isToday ? Colors.white : Color(0xFF8A887F), fontSize: 9),
             ),
           ],
         );

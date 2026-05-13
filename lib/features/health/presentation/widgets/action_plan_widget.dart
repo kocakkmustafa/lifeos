@@ -25,7 +25,7 @@ class ActionPlanWidget extends ConsumerWidget {
             const GlassCardHeader(
               title: 'Action Plan (Next 7 Days)',
               icon: Icons.trending_up_rounded,
-              accentColor: Colors.tealAccent,
+              accentColor: Color(0xFF6B8E5A),
               trailing: _ImpactDisclaimerBadge(),
             ),
             const SizedBox(height: 8),
@@ -44,20 +44,20 @@ class ActionPlanWidget extends ConsumerWidget {
                   return Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.tealAccent.withValues(alpha: 0.06),
+                      color: Color(0xFF6B8E5A).withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
                       children: [
                         Icon(Icons.info_outline,
-                            color: Colors.tealAccent.withValues(alpha: 0.8),
+                            color: Color(0xFF6B8E5A).withValues(alpha: 0.8),
                             size: 16),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'Track more data to see personalized impact estimates.',
                             style: TextStyle(
-                              color: Colors.tealAccent.withValues(alpha: 0.9),
+                              color: Color(0xFF6B8E5A).withValues(alpha: 0.9),
                               fontSize: 11,
                             ),
                           ),
@@ -78,7 +78,7 @@ class ActionPlanWidget extends ConsumerWidget {
               loading: () => const Padding(
                 padding: EdgeInsets.symmetric(vertical: 20),
                 child: Center(
-                    child: LinearProgressIndicator(color: Colors.tealAccent)),
+                    child: LinearProgressIndicator(color: Color(0xFF6B8E5A))),
               ),
               error: (e, _) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -102,7 +102,7 @@ class ActionPlanWidget extends ConsumerWidget {
       SnackBar(
         content:
             Text('Added "${estimation.actionTitle}" to your weekly routine'),
-        backgroundColor: Colors.tealAccent.withValues(alpha: 0.3),
+        backgroundColor: Color(0xFF6B8E5A).withValues(alpha: 0.3),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
       ),
@@ -120,13 +120,13 @@ class _ImpactDisclaimerBadge extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: Colors.tealAccent.withValues(alpha: 0.12),
+          color: Color(0xFF6B8E5A).withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           'Est. impact',
           style: TextStyle(
-            color: Colors.tealAccent.withValues(alpha: 0.9),
+            color: Color(0xFF6B8E5A).withValues(alpha: 0.9),
             fontSize: 8,
             fontWeight: FontWeight.w600,
           ),
@@ -171,7 +171,7 @@ class _ActionPlanCardState extends State<_ActionPlanCard> {
           border: Border.all(
             color: isLowConfidence
                 ? Colors.white.withValues(alpha: 0.06)
-                : Colors.tealAccent.withValues(alpha: 0.15),
+                : Color(0xFF6B8E5A).withValues(alpha: 0.15),
           ),
         ),
         child: Column(
@@ -212,7 +212,7 @@ class _ActionPlanCardState extends State<_ActionPlanCard> {
                 ),
                 Icon(
                   _expanded ? Icons.expand_less : Icons.expand_more,
-                  color: Colors.white54,
+                  color: Color(0xFF8A887F),
                   size: 20,
                 ),
               ],
@@ -248,13 +248,13 @@ class _ActionPlanCardState extends State<_ActionPlanCard> {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.tealAccent.withValues(alpha: 0.1),
+                        color: Color(0xFF6B8E5A).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         c[0].toUpperCase() + c.substring(1),
                         style: TextStyle(
-                          color: Colors.tealAccent.withValues(alpha: 0.9),
+                          color: Color(0xFF6B8E5A).withValues(alpha: 0.9),
                           fontSize: 9,
                         ),
                       ),
@@ -270,7 +270,7 @@ class _ActionPlanCardState extends State<_ActionPlanCard> {
                   icon: const Icon(Icons.add_task, size: 16),
                   label: const Text('Apply to Weekly Routine'),
                   style: TextButton.styleFrom(
-                    foregroundColor: Colors.tealAccent,
+                    foregroundColor: Color(0xFF6B8E5A),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                   ),
                 ),
@@ -339,7 +339,7 @@ class _ConfidenceChip extends StatelessWidget {
             ? 'Low confidence'
             : '${(confidence * 100).toStringAsFixed(0)}% conf',
         style: TextStyle(
-          color: isLow ? Colors.orangeAccent : Colors.white70,
+          color: isLow ? Colors.orangeAccent : Color(0xFF5C5A53),
           fontSize: 9,
           fontWeight: FontWeight.w500,
         ),

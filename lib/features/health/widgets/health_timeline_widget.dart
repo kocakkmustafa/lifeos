@@ -30,7 +30,7 @@ class HealthTimelineWidget extends StatelessWidget {
               TextButton(
                   onPressed: () {},
                   child: const Text('View All',
-                      style: TextStyle(color: Colors.white70))),
+                      style: TextStyle(color: Color(0xFF5C5A53)))),
             ],
           ),
         ),
@@ -59,7 +59,7 @@ class HealthTimelineWidget extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.1),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: Color(0xFFE2DFD7)),
             ),
             child: Icon(event.icon, size: 20, color: event.color),
           ),
@@ -68,7 +68,7 @@ class HealthTimelineWidget extends StatelessWidget {
               style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white54)),
+                  color: Color(0xFF8A887F))),
           const SizedBox(height: 2),
           Text(
             event.title,

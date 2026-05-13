@@ -127,7 +127,7 @@ class _BloodTestRow extends StatelessWidget {
                   Text(
                     test.category.name.toUpperCase(),
                     style: const TextStyle(
-                        color: Colors.white70,
+                        color: Color(0xFF5C5A53),
                         fontSize: 11,
                         fontWeight: FontWeight.w600),
                   ),
@@ -207,7 +207,7 @@ class _CategoryChip extends StatelessWidget {
           Icon(icon, color: Colors.pinkAccent, size: 12),
           const SizedBox(width: 4),
           Text(label,
-              style: const TextStyle(color: Colors.white54, fontSize: 10)),
+              style: const TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
         ],
       ),
     );

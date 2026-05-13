@@ -32,7 +32,7 @@ class GrowthFeedCard extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: Color(0xFF1F1E1B),
                       ),
                     ),
                   ],
@@ -144,7 +144,7 @@ class _RecommendationItem extends StatelessWidget {
                   const Divider(),
                   Text(
                     item.description,
-                    style: const TextStyle(fontSize: 13, color: Colors.black87),
+                    style: const TextStyle(fontSize: 13, color: Color(0xFF1F1E1B)),
                   ),
                   const SizedBox(height: 12),
                   Row(

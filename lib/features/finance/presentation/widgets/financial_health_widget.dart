@@ -41,7 +41,7 @@ class FinancialHealthWidget extends StatelessWidget {
                         SizedBox(height: 4),
                         Text(
                           'Based on global financial standards',
-                          style: TextStyle(fontSize: 12, color: Colors.white70),
+                          style: TextStyle(fontSize: 12, color: Color(0xFF5C5A53)),
                         ),
                       ],
                     ),
@@ -107,7 +107,7 @@ class FinancialHealthWidget extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.0,
-                      color: Colors.white54,
+                      color: Color(0xFF8A887F),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -179,10 +179,10 @@ class _MetricRow extends StatelessWidget {
             Row(
               children: [
                 const Text('Ideal: ',
-                    style: TextStyle(color: Colors.white54, fontSize: 11)),
+                    style: TextStyle(color: Color(0xFF8A887F), fontSize: 11)),
                 Text(target,
                     style: const TextStyle(
-                        color: Colors.white54,
+                        color: Color(0xFF8A887F),
                         fontSize: 11,
                         fontWeight: FontWeight.w500)),
                 const SizedBox(width: 8),
@@ -204,7 +204,7 @@ class _MetricRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
                 value: progress,
-                backgroundColor: Colors.white12,
+                backgroundColor: Color(0xFFE2DFD7),
                 color: color,
                 minHeight: 8,
               ),

@@ -82,7 +82,7 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                             const SizedBox(width: 8),
                             const Text('to Freedom',
                                 style: TextStyle(
-                                    color: Colors.white54, fontSize: 14)),
+                                    color: Color(0xFF8A887F), fontSize: 14)),
                           ],
                         ),
                       ],
@@ -109,7 +109,7 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                 ),
                 const SizedBox(height: 24),
                 const Text('Projected Growth',
-                    style: TextStyle(color: Colors.white38, fontSize: 12)),
+                    style: TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
                 const SizedBox(height: 16),
                 SizedBox(
                   height: 150,
@@ -130,7 +130,7 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                               if (value % 5 == 0) {
                                 return Text(value.toInt().toString(),
                                     style: const TextStyle(
-                                        color: Colors.white38, fontSize: 10));
+                                        color: Color(0xFF8A887F), fontSize: 10));
                               }
                               return const SizedBox.shrink();
                             },
@@ -192,7 +192,7 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                       children: [
                         const Text('Required Monthly',
                             style:
-                                TextStyle(color: Colors.white38, fontSize: 10)),
+                                TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
                         const SizedBox(height: 2),
                         Text(
                             '\$${widget.projection.requiredMonthlyInvestment.toStringAsFixed(0)}',
@@ -206,7 +206,7 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                       children: [
                         const Text('Target Portfolio',
                             style:
-                                TextStyle(color: Colors.white38, fontSize: 10)),
+                                TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
                         const SizedBox(height: 2),
                         Text(
                             '\$${(widget.projection.requiredPortfolio / 1000000).toStringAsFixed(1)}M',
@@ -220,7 +220,7 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                 const SizedBox(height: 24),
                 const Text('SCENARIO PREDICTION',
                     style: TextStyle(
-                        color: Colors.white38,
+                        color: Color(0xFF8A887F),
                         fontSize: 10,
                         fontWeight: FontWeight.bold)),
                 Slider(
@@ -237,11 +237,11 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('Conservative (4%)',
-                        style: TextStyle(color: Colors.white38, fontSize: 10)),
+                        style: TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
                     Text('Moderate (6%)',
-                        style: TextStyle(color: Colors.white38, fontSize: 10)),
+                        style: TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
                     Text('Aggressive (8%)',
-                        style: TextStyle(color: Colors.white38, fontSize: 10)),
+                        style: TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
                   ],
                 )
               ],

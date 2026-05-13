@@ -37,7 +37,7 @@ class FitnessModal extends ConsumerWidget {
                       Text(
                           "${(health.fitnessProgress * 100).toInt()}% Completed",
                           style: const TextStyle(
-                              color: Colors.white54, fontSize: 13)),
+                              color: Color(0xFF8A887F), fontSize: 13)),
                     ],
                   ),
                   _buildRing(health.fitnessProgress),
@@ -63,7 +63,7 @@ class FitnessModal extends ConsumerWidget {
                               fontWeight: FontWeight.w500)),
                       subtitle: Text(exercise.setsReps,
                           style: const TextStyle(
-                              color: Colors.white54, fontSize: 12)),
+                              color: Color(0xFF8A887F), fontSize: 12)),
                       value: exercise.isCompleted,
                       activeColor: Colors.orangeAccent,
                       checkColor: Colors.black,
@@ -81,7 +81,7 @@ class FitnessModal extends ConsumerWidget {
               // Cardio Section
               const Text("Cardio Session",
                   style: TextStyle(
-                      color: Colors.white70,
+                      color: Color(0xFF5C5A53),
                       fontSize: 14,
                       fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
@@ -93,7 +93,7 @@ class FitnessModal extends ConsumerWidget {
                   Row(
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.remove, color: Colors.white54),
+                        icon: const Icon(Icons.remove, color: Color(0xFF8A887F)),
                         onPressed: () => ref
                             .read(dailySummaryProvider.notifier)
                             .updateCardio((health.cardioDurationMinutes - 5)

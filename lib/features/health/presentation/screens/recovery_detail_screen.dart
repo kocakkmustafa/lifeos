@@ -18,7 +18,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
     final rhrVmAsync = ref.watch(rhrTrendVMProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0E),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text('Recovery Center',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
@@ -90,7 +90,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
                 title: 'HRV (RMSSD) Baseline',
                 vm: vm,
                 unit: 'ms',
-                color: Colors.cyanAccent,
+                color: Color(0xFF6B8E5A),
                 note:
                     'Personal 21-day baseline. No universal thresholds applied.',
               ),

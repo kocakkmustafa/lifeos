@@ -39,7 +39,7 @@ class NewsFeedWidget extends StatelessWidget {
                     style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white70),
+                        color: Color(0xFF5C5A53)),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -51,7 +51,7 @@ class NewsFeedWidget extends StatelessWidget {
                         item.source.toUpperCase(),
                         style: const TextStyle(
                             fontSize: 10,
-                            color: Colors.white38,
+                            color: Color(0xFF8A887F),
                             fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 4),

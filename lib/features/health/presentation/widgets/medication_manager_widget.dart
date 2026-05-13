@@ -31,7 +31,7 @@ class MedicationManagerWidget extends ConsumerWidget {
               if (active.isEmpty) {
                 return const Center(
                   child: Text('No active medications',
-                      style: TextStyle(color: Colors.white38, fontSize: 12)),
+                      style: TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
                 );
               }
               return Column(
@@ -56,7 +56,7 @@ class _MedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSupplement = med.category == 'supplement';
-    final color = isSupplement ? Colors.tealAccent : Colors.deepOrangeAccent;
+    final color = isSupplement ? Color(0xFF6B8E5A) : Colors.deepOrangeAccent;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 6),

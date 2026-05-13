@@ -196,7 +196,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                 selectedColor: _accentColor.withValues(alpha: 0.3),
                 backgroundColor: _surfaceColor,
                 labelStyle:
-                    TextStyle(color: selected ? _accentColor : Colors.white70),
+                    TextStyle(color: selected ? _accentColor : Color(0xFF5C5A53)),
                 checkmarkColor: _accentColor,
                 side: BorderSide(
                     color: selected ? _accentColor : Colors.transparent),
@@ -452,7 +452,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('Primary Focus This Year',
-              style: TextStyle(color: Colors.white70, fontSize: 14)),
+              style: TextStyle(color: Color(0xFF5C5A53), fontSize: 14)),
           const SizedBox(height: 8),
           TextField(
             controller: _focusCtrl,
@@ -472,7 +472,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
           ),
           const SizedBox(height: 24),
           const Text('What Must Change',
-              style: TextStyle(color: Colors.white70, fontSize: 14)),
+              style: TextStyle(color: Color(0xFF5C5A53), fontSize: 14)),
           const SizedBox(height: 8),
           TextField(
             controller: _changeCtrl,
@@ -525,7 +525,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                 child: Text(
                   entry.value,
                   style: TextStyle(
-                    color: selected ? _accentColor : Colors.white70,
+                    color: selected ? _accentColor : Color(0xFF5C5A53),
                     fontWeight: selected ? FontWeight.bold : FontWeight.normal,
                   ),
                 ),

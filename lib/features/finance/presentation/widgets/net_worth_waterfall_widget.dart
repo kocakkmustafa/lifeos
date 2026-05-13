@@ -99,7 +99,7 @@ class NetWorthWaterfallWidget extends ConsumerWidget {
               const Text(
                 'NET WORTH WATERFALL',
                 style: TextStyle(
-                  color: Colors.white38,
+                  color: Color(0xFF8A887F),
                   fontSize: 10,
                   letterSpacing: 1.5,
                   fontWeight: FontWeight.w600,
@@ -196,7 +196,7 @@ class NetWorthWaterfallWidget extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _SummaryItem('Start', startNetWorth, Colors.white54),
+              _SummaryItem('Start', startNetWorth, Color(0xFF8A887F)),
               _SummaryItem(
                   'Net Flow',
                   income - expenses - debtPayments + investmentGains,

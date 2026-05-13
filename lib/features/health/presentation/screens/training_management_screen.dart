@@ -16,7 +16,7 @@ class TrainingManagementScreen extends ConsumerWidget {
     final state = ref.watch(trainingManagementProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0E),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text(
           'Training & Performance',
@@ -123,7 +123,7 @@ class TrainingManagementScreen extends ConsumerWidget {
                   controller: nameC,
                   decoration: const InputDecoration(
                     labelText: 'Program name',
-                    labelStyle: TextStyle(color: Colors.white54),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                   ),
                   style: const TextStyle(color: Colors.white),
                 ),
@@ -145,7 +145,7 @@ class TrainingManagementScreen extends ConsumerWidget {
                 Row(
                   children: [
                     const Text('Weekly frequency',
-                        style: TextStyle(color: Colors.white70)),
+                        style: TextStyle(color: Color(0xFF5C5A53))),
                     const SizedBox(width: 8),
                     DropdownButton<int>(
                       value: frequency.clamp(1, 7),
@@ -163,7 +163,7 @@ class TrainingManagementScreen extends ConsumerWidget {
                 Row(
                   children: [
                     const Text('Duration (min)',
-                        style: TextStyle(color: Colors.white70)),
+                        style: TextStyle(color: Color(0xFF5C5A53))),
                     const SizedBox(width: 8),
                     DropdownButton<int>(
                       value: duration >= 15 && duration <= 180 ? duration : 45,
@@ -194,7 +194,7 @@ class TrainingManagementScreen extends ConsumerWidget {
                   controller: notesC,
                   decoration: const InputDecoration(
                     labelText: 'Notes',
-                    labelStyle: TextStyle(color: Colors.white54),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                   ),
                   style: const TextStyle(color: Colors.white),
                   maxLines: 2,
@@ -207,7 +207,7 @@ class TrainingManagementScreen extends ConsumerWidget {
                       activeColor: Colors.redAccent,
                     ),
                     const Text('Active',
-                        style: TextStyle(color: Colors.white70)),
+                        style: TextStyle(color: Color(0xFF5C5A53))),
                   ],
                 ),
                 const SizedBox(height: 16),

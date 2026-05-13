@@ -13,7 +13,7 @@ class HealthAnalyticsScreen extends ConsumerWidget {
     final insightsAsync = ref.watch(healthInsightsProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0E),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text(
           'Health Analytics',
@@ -37,7 +37,7 @@ class HealthAnalyticsScreen extends ConsumerWidget {
                   const GlassCardHeader(
                     title: 'Correlation Matrix',
                     icon: Icons.grid_on,
-                    accentColor: Colors.cyanAccent,
+                    accentColor: Color(0xFF6B8E5A),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -282,7 +282,7 @@ class _AnalysisRow extends StatelessWidget {
       case InsightSeverity.warning:
         return Colors.amberAccent;
       case InsightSeverity.nudge:
-        return Colors.cyanAccent;
+        return Color(0xFF6B8E5A);
       case InsightSeverity.info:
         return Colors.blueGrey;
     }

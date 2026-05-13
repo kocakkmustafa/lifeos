@@ -280,14 +280,14 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                         builder: (c, child) => Theme(
                           data: ThemeData.dark().copyWith(
                               colorScheme: const ColorScheme.dark(
-                                  primary: Colors.cyanAccent)),
+                                  primary: Color(0xFF6B8E5A))),
                           child: child!,
                         ),
                       );
                       if (d != null) setState(() => _deadline = d);
                     },
                     child: const Text('Pick',
-                        style: TextStyle(color: Colors.cyanAccent)),
+                        style: TextStyle(color: Color(0xFF6B8E5A))),
                   ),
                 ],
               ),

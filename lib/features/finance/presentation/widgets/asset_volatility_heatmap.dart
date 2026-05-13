@@ -34,7 +34,7 @@ class _AssetVolatilityHeatmapState extends State<AssetVolatilityHeatmap> {
                 const Text(
                   'ASSET VOLATILITY HEATMAP',
                   style: TextStyle(
-                    color: Colors.white38,
+                    color: Color(0xFF8A887F),
                     fontSize: 10,
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.w600,
@@ -43,7 +43,7 @@ class _AssetVolatilityHeatmapState extends State<AssetVolatilityHeatmap> {
                 const Spacer(),
                 Icon(
                   _expanded ? Icons.expand_less : Icons.expand_more,
-                  color: Colors.white38,
+                  color: Color(0xFF8A887F),
                   size: 18,
                 ),
               ],
@@ -107,7 +107,7 @@ class _AssetVolatilityHeatmapState extends State<AssetVolatilityHeatmap> {
                               child: Text(
                                 'Vol ${(vol * 100).toStringAsFixed(0)}%',
                                 style: const TextStyle(
-                                    color: Colors.white70, fontSize: 8),
+                                    color: Color(0xFF5C5A53), fontSize: 8),
                               ),
                             ),
                           ],
@@ -215,7 +215,7 @@ class _AssetVolatilityHeatmapState extends State<AssetVolatilityHeatmap> {
               if (asset.ticker.isNotEmpty)
                 Text(asset.ticker,
                     style:
-                        const TextStyle(color: Colors.white38, fontSize: 12)),
+                        const TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
               const SizedBox(height: 16),
               _DetailRow('Current Price',
                   '\$${asset.currentPrice.toStringAsFixed(2)}'),
@@ -250,7 +250,7 @@ class _DetailRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label,
-              style: const TextStyle(color: Colors.white54, fontSize: 13)),
+              style: const TextStyle(color: Color(0xFF8A887F), fontSize: 13)),
           Text(value,
               style: const TextStyle(
                   color: Colors.white,

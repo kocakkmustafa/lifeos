@@ -30,7 +30,7 @@ class CashflowEfficiencyWidget extends ConsumerWidget {
                 subtitle: 'Annual opportunity cost',
                 color: eff.cashDragPercent > 1
                     ? Colors.orangeAccent
-                    : Colors.tealAccent,
+                    : Color(0xFF6B8E5A),
               ),
             ),
             const SizedBox(width: 10),
@@ -90,7 +90,7 @@ class _MetricBox extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(label,
-                    style: const TextStyle(color: Colors.white38, fontSize: 9),
+                    style: const TextStyle(color: Color(0xFF8A887F), fontSize: 9),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
               ),

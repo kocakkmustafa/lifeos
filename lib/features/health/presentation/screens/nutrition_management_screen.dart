@@ -16,7 +16,7 @@ class NutritionManagementScreen extends ConsumerWidget {
     final state = ref.watch(nutritionManagementProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0E),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text(
           'Metabolic & Nutrition Lab',
@@ -130,7 +130,7 @@ class NutritionManagementScreen extends ConsumerWidget {
                   controller: nameC,
                   decoration: const InputDecoration(
                     labelText: 'Plan name',
-                    labelStyle: TextStyle(color: Colors.white54),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                   ),
                   style: const TextStyle(color: Colors.white),
                 ),
@@ -150,7 +150,7 @@ class NutritionManagementScreen extends ConsumerWidget {
                   controller: caloriesC,
                   decoration: const InputDecoration(
                     labelText: 'Target calories',
-                    labelStyle: TextStyle(color: Colors.white54),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                   ),
                   style: const TextStyle(color: Colors.white),
                   keyboardType: TextInputType.number,
@@ -159,7 +159,7 @@ class NutritionManagementScreen extends ConsumerWidget {
                   controller: proteinC,
                   decoration: const InputDecoration(
                     labelText: 'Protein (g)',
-                    labelStyle: TextStyle(color: Colors.white54),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                   ),
                   style: const TextStyle(color: Colors.white),
                   keyboardType: TextInputType.number,
@@ -168,7 +168,7 @@ class NutritionManagementScreen extends ConsumerWidget {
                   controller: carbsC,
                   decoration: const InputDecoration(
                     labelText: 'Carbs (g)',
-                    labelStyle: TextStyle(color: Colors.white54),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                   ),
                   style: const TextStyle(color: Colors.white),
                   keyboardType: TextInputType.number,
@@ -177,7 +177,7 @@ class NutritionManagementScreen extends ConsumerWidget {
                   controller: fatsC,
                   decoration: const InputDecoration(
                     labelText: 'Fats (g)',
-                    labelStyle: TextStyle(color: Colors.white54),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                   ),
                   style: const TextStyle(color: Colors.white),
                   keyboardType: TextInputType.number,
@@ -197,7 +197,7 @@ class NutritionManagementScreen extends ConsumerWidget {
                   controller: notesC,
                   decoration: const InputDecoration(
                     labelText: 'Notes',
-                    labelStyle: TextStyle(color: Colors.white54),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                   ),
                   style: const TextStyle(color: Colors.white),
                   maxLines: 2,
@@ -210,7 +210,7 @@ class NutritionManagementScreen extends ConsumerWidget {
                       activeColor: Colors.greenAccent,
                     ),
                     const Text('Active',
-                        style: TextStyle(color: Colors.white70)),
+                        style: TextStyle(color: Color(0xFF5C5A53))),
                   ],
                 ),
                 const SizedBox(height: 16),

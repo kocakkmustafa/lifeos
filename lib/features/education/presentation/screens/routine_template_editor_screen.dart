@@ -106,7 +106,7 @@ class _RoutineTemplateEditorScreenState
                     child: Text(
                       dayName,
                       style: TextStyle(
-                        color: isSelected ? Colors.white : Colors.black87,
+                        color: isSelected ? Colors.white : Color(0xFF1F1E1B),
                         fontWeight: FontWeight.bold,
                       ),
                     ),

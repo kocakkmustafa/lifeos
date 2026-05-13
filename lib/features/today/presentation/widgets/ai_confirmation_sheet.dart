@@ -109,7 +109,7 @@ class AiConfirmationSheet extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12)),
                   ),
                   child: const Text('Cancel',
-                      style: TextStyle(color: Colors.white70)),
+                      style: TextStyle(color: Color(0xFF5C5A53))),
                 ),
               ),
               const SizedBox(width: 12),

@@ -91,7 +91,7 @@ class MeditationProgramsScreen extends StatelessWidget {
       level: 'İleri',
       duration: '60 gün × 30 dk',
       description: 'Düşünce ve duyguların geçici doğasını gözlemleme.',
-      color: Color(0xFFC3F400),
+      color: Color(0xFFC86B3C),
       sessions: [
         'Ay 1 — Anapana (nefes farkındalığı)',
         'Ay 2 — Vipassana (vücut sansasyonu)',
@@ -104,7 +104,7 @@ class MeditationProgramsScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isDark ? GlassTheme.bgPrimary : GlassTheme.lightBg;
     final fg = isDark ? Colors.white : GlassTheme.lightOnSurface;
-    final muted = isDark ? Colors.white60 : GlassTheme.lightOnSurfaceVariant;
+    final muted = isDark ? Color(0xFF8A887F) : GlassTheme.lightOnSurfaceVariant;
 
     return Scaffold(
       backgroundColor: bg,

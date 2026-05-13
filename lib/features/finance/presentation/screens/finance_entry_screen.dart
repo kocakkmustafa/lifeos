@@ -116,7 +116,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                 children: [
                   const Text('Amount',
                       style: TextStyle(
-                          color: Colors.white70,
+                          color: Color(0xFF5C5A53),
                           fontSize: 14,
                           fontWeight: FontWeight.w600)),
                   const SizedBox(height: 10),
@@ -144,7 +144,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                   // Category
                   const Text('Category',
                       style: TextStyle(
-                          color: Colors.white70,
+                          color: Color(0xFF5C5A53),
                           fontSize: 14,
                           fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
@@ -172,7 +172,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                           child: Text(
                             cat,
                             style: TextStyle(
-                              color: selected ? _accentColor : Colors.white54,
+                              color: selected ? _accentColor : Color(0xFF8A887F),
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                             ),
@@ -187,7 +187,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                     const SizedBox(height: 16),
                     const Text('Target Investment',
                         style: TextStyle(
-                            color: Colors.white70,
+                            color: Color(0xFF5C5A53),
                             fontSize: 14,
                             fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
@@ -218,11 +218,11 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                                   style: TextStyle(
                                       color: selected
                                           ? Colors.blueAccent
-                                          : Colors.white70,
+                                          : Color(0xFF5C5A53),
                                       fontSize: 13)),
                               Text('₺${asset.currentValue.toStringAsFixed(0)}',
                                   style: const TextStyle(
-                                      color: Colors.white38, fontSize: 11)),
+                                      color: Color(0xFF8A887F), fontSize: 11)),
                             ],
                           ),
                         ),
@@ -277,7 +277,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
               Text(
                 "TODAY'S ${widget.entryType.toUpperCase()} ENTRIES",
                 style: const TextStyle(
-                    color: Colors.white54,
+                    color: Color(0xFF8A887F),
                     fontSize: 11,
                     letterSpacing: 1,
                     fontWeight: FontWeight.w600),
@@ -314,7 +314,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                   if (entry.note != null && entry.note!.isNotEmpty)
                     Text(entry.note!,
                         style: const TextStyle(
-                            color: Colors.white38, fontSize: 11)),
+                            color: Color(0xFF8A887F), fontSize: 11)),
                 ],
               ),
             ),

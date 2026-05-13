@@ -53,7 +53,7 @@ class MedsFrontScreen extends ConsumerWidget {
             child: Row(
               children: [
                 const Icon(Icons.medication,
-                    color: Colors.tealAccent, size: 24),
+                    color: Color(0xFF6B8E5A), size: 24),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -144,7 +144,7 @@ class MedsFrontScreen extends ConsumerWidget {
                             if (m.item.dosage != null)
                               Text(m.item.dosage!,
                                   style: const TextStyle(
-                                      color: Colors.white38, fontSize: 11)),
+                                      color: Color(0xFF8A887F), fontSize: 11)),
                           ],
                         ),
                       )),
@@ -162,11 +162,11 @@ class MedsFrontScreen extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          Icon(icon, color: Colors.white38, size: 16),
+          Icon(icon, color: Color(0xFF8A887F), size: 16),
           const SizedBox(width: 8),
           Text(title,
               style: const TextStyle(
-                  color: Colors.white54,
+                  color: Color(0xFF8A887F),
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
                   letterSpacing: 1)),
@@ -186,7 +186,7 @@ class MedsFrontScreen extends ConsumerWidget {
           CircularProgressIndicator(
             value: progress,
             backgroundColor: Colors.white10,
-            color: Colors.tealAccent,
+            color: Color(0xFF6B8E5A),
             strokeWidth: 4,
           ),
           Text('${(progress * 100).toInt()}%',
@@ -227,14 +227,14 @@ class _MedItemCard extends ConsumerWidget {
                   decoration: BoxDecoration(
                     color: item.category == 'med'
                         ? Colors.redAccent.withValues(alpha: 0.1)
-                        : Colors.tealAccent.withValues(alpha: 0.1),
+                        : Color(0xFF6B8E5A).withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     item.category == 'med' ? Icons.local_pharmacy : Icons.eco,
                     color: item.category == 'med'
                         ? Colors.redAccent
-                        : Colors.tealAccent,
+                        : Color(0xFF6B8E5A),
                     size: 18,
                   ),
                 ),
@@ -250,7 +250,7 @@ class _MedItemCard extends ConsumerWidget {
                       if (item.dosage != null)
                         Text(item.dosage!,
                             style: const TextStyle(
-                                color: Colors.white38, fontSize: 11)),
+                                color: Color(0xFF8A887F), fontSize: 11)),
                     ],
                   ),
                 ),
@@ -269,12 +269,12 @@ class _MedItemCard extends ConsumerWidget {
                         horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
                       color: isTaken
-                          ? Colors.tealAccent.withValues(alpha: 0.08)
+                          ? Color(0xFF6B8E5A).withValues(alpha: 0.08)
                           : Colors.white.withValues(alpha: 0.03),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: isTaken
-                            ? Colors.tealAccent.withValues(alpha: 0.3)
+                            ? Color(0xFF6B8E5A).withValues(alpha: 0.3)
                             : Colors.white10,
                       ),
                     ),
@@ -282,18 +282,18 @@ class _MedItemCard extends ConsumerWidget {
                       children: [
                         Icon(
                           isTaken ? Icons.check_circle : Icons.access_time,
-                          color: isTaken ? Colors.tealAccent : Colors.white38,
+                          color: isTaken ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
                           size: 18,
                         ),
                         const SizedBox(width: 10),
                         Text(schedTime,
                             style: const TextStyle(
-                                color: Colors.white54, fontSize: 13)),
+                                color: Color(0xFF8A887F), fontSize: 13)),
                         const Spacer(),
                         Text(
                           isTaken ? 'Taken' : 'Tap to take',
                           style: TextStyle(
-                            color: isTaken ? Colors.tealAccent : Colors.white24,
+                            color: isTaken ? Color(0xFF6B8E5A) : Colors.white24,
                             fontSize: 12,
                             fontWeight:
                                 isTaken ? FontWeight.bold : FontWeight.normal,

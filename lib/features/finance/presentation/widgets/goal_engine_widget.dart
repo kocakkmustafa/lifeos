@@ -29,7 +29,7 @@ class GoalEngineWidget extends ConsumerWidget {
               Text(
                 'MULTI-GOAL CAPITAL ENGINE',
                 style: TextStyle(
-                  color: Colors.white38,
+                  color: Color(0xFF8A887F),
                   fontSize: 10,
                   letterSpacing: 1.5,
                   fontWeight: FontWeight.w600,
@@ -90,7 +90,7 @@ class _GoalCard extends StatelessWidget {
                 Row(
                   children: [
                     Icon(_categoryIcon(goal.categoryIconKey),
-                        color: Colors.white54, size: 12),
+                        color: Color(0xFF8A887F), size: 12),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -182,7 +182,7 @@ class _GoalMetric extends StatelessWidget {
         Text(label, style: const TextStyle(color: Colors.white24, fontSize: 7)),
         Text(value,
             style: const TextStyle(
-                color: Colors.white54,
+                color: Color(0xFF8A887F),
                 fontSize: 9,
                 fontWeight: FontWeight.w500)),
       ],

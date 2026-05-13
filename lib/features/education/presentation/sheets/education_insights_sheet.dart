@@ -119,11 +119,11 @@ class EducationInsightsSheet extends ConsumerWidget {
                           child: OutlinedButton.icon(
                             onPressed: () => _showWeeklyReview(context, ref),
                             icon: const Icon(Icons.summarize,
-                                size: 18, color: Colors.cyanAccent),
+                                size: 18, color: Color(0xFF6B8E5A)),
                             label: const Text('Weekly Review',
-                                style: TextStyle(color: Colors.cyanAccent)),
+                                style: TextStyle(color: Color(0xFF6B8E5A))),
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Colors.cyanAccent),
+                              side: const BorderSide(color: Color(0xFF6B8E5A)),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12)),
                             ),
@@ -214,7 +214,7 @@ class EducationInsightsSheet extends ConsumerWidget {
                   children: [
                     Text('• ',
                         style: TextStyle(
-                            color: Colors.cyanAccent.withValues(alpha: 0.9))),
+                            color: Color(0xFF6B8E5A).withValues(alpha: 0.9))),
                     Expanded(
                         child: Text(b,
                             style: TextStyle(
@@ -271,7 +271,7 @@ class _CloudBackupSection extends ConsumerWidget {
                 await syncService.setCloudSyncEnabled(v);
                 ref.invalidate(educationSettingsProvider);
               },
-              activeThumbColor: Colors.cyanAccent,
+              activeThumbColor: Color(0xFF6B8E5A),
             ),
             if (s.cloudSyncEnabled && s.lastSyncAt != null)
               Padding(
@@ -375,7 +375,7 @@ class _WeeklyReviewContent extends ConsumerWidget {
                 const SizedBox(height: 16),
                 const Text(
                     'Next week: Keep momentum. Schedule time for due tasks.',
-                    style: TextStyle(color: Colors.cyanAccent, fontSize: 12)),
+                    style: TextStyle(color: Color(0xFF6B8E5A), fontSize: 12)),
               ],
             ),
             loading: () => const Center(
@@ -478,7 +478,7 @@ class _StudyCoachContent extends StatelessWidget {
             const SizedBox(height: 16),
             const Text('Next best actions',
                 style: TextStyle(
-                    color: Colors.cyanAccent,
+                    color: Color(0xFF6B8E5A),
                     fontSize: 14,
                     fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),

@@ -24,14 +24,14 @@ class LongevityWidget extends ConsumerWidget {
           const GlassCardHeader(
             title: 'Longevity Mode',
             icon: Icons.hourglass_bottom_rounded,
-            accentColor: Colors.tealAccent,
+            accentColor: Color(0xFF6B8E5A),
           ),
           const SizedBox(height: 12),
 
           longevityAsync.when(
             data: (result) => _LongevityContent(result: result),
             loading: () =>
-                const LinearProgressIndicator(color: Colors.tealAccent),
+                const LinearProgressIndicator(color: Color(0xFF6B8E5A)),
             error: (_, __) =>
                 const Text('Error', style: TextStyle(color: Colors.redAccent)),
           ),
@@ -186,7 +186,7 @@ class _LongevityContent extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Icon(Icons.arrow_right,
-                        color: Colors.tealAccent, size: 14),
+                        color: Color(0xFF6B8E5A), size: 14),
                     Expanded(
                       child: Text(imp,
                           style: TextStyle(
@@ -211,7 +211,7 @@ class _LongevityContent extends StatelessWidget {
 
   Color _scoreColor(double score) {
     if (score >= 75) return Colors.greenAccent;
-    if (score >= 50) return Colors.cyanAccent;
+    if (score >= 50) return Color(0xFF6B8E5A);
     return Colors.orangeAccent;
   }
 }

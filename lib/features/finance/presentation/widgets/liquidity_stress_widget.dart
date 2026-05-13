@@ -54,7 +54,7 @@ class LiquidityStressWidget extends StatelessWidget {
                   children: [
                     const Text('LIQUIDITY BUFFER',
                         style: TextStyle(
-                          color: Colors.white38,
+                          color: Color(0xFF8A887F),
                           fontSize: 9,
                           letterSpacing: 1.2,
                           fontWeight: FontWeight.w600,

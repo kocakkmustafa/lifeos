@@ -52,11 +52,11 @@ class BasicFinancialMetricsWidget extends StatelessWidget {
                         label: 'Liquidity',
                         value: '${liquidityMonths.toStringAsFixed(1)} Mo',
                         icon: Icons.water_drop_outlined,
-                        color: Colors.cyan),
+                        color: Color(0xFF6B8E5A)),
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Divider(height: 1, color: Colors.white12),
+                const Divider(height: 1, color: Color(0xFFE2DFD7)),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -123,7 +123,7 @@ class _MetricItem extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(label,
-                  style: const TextStyle(fontSize: 12, color: Colors.white70)),
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF5C5A53))),
               Text(value,
                   style: const TextStyle(
                       fontWeight: FontWeight.bold,

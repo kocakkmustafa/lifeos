@@ -168,7 +168,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
                           : _statusMessage!.startsWith('⚠️') ||
                                   _statusMessage!.startsWith('❌')
                               ? Colors.redAccent
-                              : Colors.white54,
+                              : Color(0xFF8A887F),
                       fontSize: 13,
                     ),
                     textAlign: TextAlign.center,
@@ -192,7 +192,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
                         height: 20,
                         width: 20,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white54),
+                            strokeWidth: 2, color: Color(0xFF8A887F)),
                       )
                     : const Text('Analyze & Log',
                         style: TextStyle(

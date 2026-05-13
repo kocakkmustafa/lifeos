@@ -39,7 +39,7 @@ class FinancialCalendarCard extends StatelessWidget {
               Text(
                 '${totalUpcoming.toStringAsFixed(0)} total',
                 style: const TextStyle(
-                    color: Colors.white54, fontSize: 12),
+                    color: Color(0xFF8A887F), fontSize: 12),
               ),
             ],
           ),
@@ -49,7 +49,7 @@ class FinancialCalendarCard extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.all(20),
                 child: Text('No upcoming bills',
-                    style: TextStyle(color: Colors.white38)),
+                    style: TextStyle(color: Color(0xFF8A887F))),
               ),
             )
           else
@@ -111,7 +111,7 @@ class FinancialCalendarCard extends StatelessWidget {
                     Text(
                       dateLabel,
                       style: TextStyle(
-                        color: isSoon ? Colors.redAccent : Colors.white38,
+                        color: isSoon ? Colors.redAccent : Color(0xFF8A887F),
                         fontSize: 11,
                         fontWeight:
                             isSoon ? FontWeight.w600 : FontWeight.normal,
@@ -134,7 +134,7 @@ class FinancialCalendarCard extends StatelessWidget {
                         ),
                         child: const Text('Sub',
                             style: TextStyle(
-                                color: Colors.white38, fontSize: 9)),
+                                color: Color(0xFF8A887F), fontSize: 9)),
                       ),
                     ],
                   ],

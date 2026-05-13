@@ -25,7 +25,7 @@ class MacroSensitivityWidget extends ConsumerWidget {
           height: 100,
           child: Center(
             child: CircularProgressIndicator(
-                color: Colors.white12, strokeWidth: 2),
+                color: Color(0xFFE2DFD7), strokeWidth: 2),
           ),
         ),
         error: (e, _) => Text('Error: $e',
@@ -41,7 +41,7 @@ class MacroSensitivityWidget extends ConsumerWidget {
         const Text(
           'MACRO SENSITIVITY',
           style: TextStyle(
-            color: Colors.white38,
+            color: Color(0xFF8A887F),
             fontSize: 10,
             letterSpacing: 1.5,
             fontWeight: FontWeight.w600,
@@ -101,7 +101,7 @@ class MacroSensitivityWidget extends ConsumerWidget {
               Expanded(
                 child: Text(
                   _interpretation(macro),
-                  style: const TextStyle(color: Colors.white54, fontSize: 10),
+                  style: const TextStyle(color: Color(0xFF8A887F), fontSize: 10),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -151,7 +151,7 @@ class _SensBar extends StatelessWidget {
     } else if (absVal > 0.2) {
       color = Colors.orangeAccent;
     } else {
-      color = Colors.tealAccent;
+      color = Color(0xFF6B8E5A);
     }
 
     return Container(
@@ -169,7 +169,7 @@ class _SensBar extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(label,
-                    style: const TextStyle(color: Colors.white38, fontSize: 9),
+                    style: const TextStyle(color: Color(0xFF8A887F), fontSize: 9),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
               ),

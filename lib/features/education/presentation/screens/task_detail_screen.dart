@@ -114,7 +114,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       _infoChip(
                         Icons.access_time,
                         '$totalMinutes min worked today',
-                        Colors.cyanAccent,
+                        Color(0xFF6B8E5A),
                       ),
                     ],
                   ),
@@ -134,7 +134,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       const Text(
                         'Progress',
                         style: TextStyle(
-                          color: Colors.white70,
+                          color: Color(0xFF5C5A53),
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -187,7 +187,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   const Text(
                     'Log Work Session',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: Color(0xFF5C5A53),
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -310,7 +310,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
               const Text(
                 'TODAY\'S ACTIVITY',
                 style: TextStyle(
-                  color: Colors.white54,
+                  color: Color(0xFF8A887F),
                   fontSize: 11,
                   letterSpacing: 1,
                   fontWeight: FontWeight.w600,
@@ -361,7 +361,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
         child: Text(
           '${minutes}m',
           style: const TextStyle(
-              color: Colors.white54, fontSize: 12, fontWeight: FontWeight.w600),
+              color: Color(0xFF8A887F), fontSize: 12, fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -394,7 +394,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   ),
                   Text(time,
                       style:
-                          const TextStyle(color: Colors.white38, fontSize: 10)),
+                          const TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
                 ],
               ),
             ),

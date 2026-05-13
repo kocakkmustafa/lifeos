@@ -119,7 +119,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   color: Colors.white, fontWeight: FontWeight.bold)),
           actions: [
             IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.white38),
+              icon: const Icon(Icons.delete_outline, color: Color(0xFF8A887F)),
               onPressed: () => _confirmDeletePlan(plan.id),
             ),
           ],
@@ -284,7 +284,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   : 'Tap to set your quarterly vision...',
               style: TextStyle(
                 color: plan.vision?.isNotEmpty == true
-                    ? Colors.white70
+                    ? Color(0xFF5C5A53)
                     : Colors.white30,
                 fontSize: 14,
                 fontStyle: plan.vision?.isNotEmpty == true
@@ -338,7 +338,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                color: Colors.white38, fontSize: 12)),
+                                color: Color(0xFF8A887F), fontSize: 12)),
                     ],
                   ),
                 ),
@@ -352,7 +352,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 if (goal.unit.isNotEmpty)
                   Text(' ${goal.unit}',
                       style:
-                          const TextStyle(color: Colors.white38, fontSize: 11)),
+                          const TextStyle(color: Color(0xFF8A887F), fontSize: 11)),
               ],
             ),
             const SizedBox(height: 12),
@@ -371,7 +371,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
               children: [
                 Text('${(progress * 100).toInt()}%',
                     style:
-                        const TextStyle(color: Colors.white38, fontSize: 11)),
+                        const TextStyle(color: Color(0xFF8A887F), fontSize: 11)),
                 Text('Oncelik ${goal.priority}',
                     style:
                         const TextStyle(color: Colors.white24, fontSize: 11)),
@@ -427,13 +427,13 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   ? Icons.check_circle
                   : Icons.radio_button_unchecked,
               size: 12,
-              color: m.isCompleted ? Colors.greenAccent : Colors.white38,
+              color: m.isCompleted ? Colors.greenAccent : Color(0xFF8A887F),
             ),
             const SizedBox(width: 4),
             Text(
               'H${m.weekNumber}: ${m.task}',
               style: TextStyle(
-                color: m.isCompleted ? Colors.greenAccent : Colors.white54,
+                color: m.isCompleted ? Colors.greenAccent : Color(0xFF8A887F),
                 fontSize: 11,
                 decoration:
                     m.isCompleted ? TextDecoration.lineThrough : null,
@@ -508,7 +508,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                               style: TextStyle(
                                 color: isCurrent || isPast
                                     ? Colors.white
-                                    : Colors.white38,
+                                    : Color(0xFF8A887F),
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -566,8 +566,8 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                                         tm.task,
                                         style: TextStyle(
                                           color: tm.isCompleted
-                                              ? Colors.white38
-                                              : Colors.white70,
+                                              ? Color(0xFF8A887F)
+                                              : Color(0xFF5C5A53),
                                           fontSize: 12,
                                           decoration: tm.isCompleted
                                               ? TextDecoration.lineThrough
@@ -730,7 +730,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 const SizedBox(height: 10),
                 // Module selector
                 const Text('Modul',
-                    style: TextStyle(color: Colors.white54, fontSize: 12)),
+                    style: TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
@@ -742,7 +742,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                       label: Text(m,
                           style: TextStyle(
                               color:
-                                  isSelected ? Colors.white : Colors.white54,
+                                  isSelected ? Colors.white : Color(0xFF8A887F),
                               fontSize: 12)),
                       selected: isSelected,
                       selectedColor: color.withValues(alpha: 0.3),
@@ -773,7 +773,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 const SizedBox(height: 10),
                 // Priority
                 const Text('Oncelik (1-4)',
-                    style: TextStyle(color: Colors.white54, fontSize: 12)),
+                    style: TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
@@ -784,7 +784,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                           style: TextStyle(
                               color: isSelected
                                   ? Colors.white
-                                  : Colors.white54)),
+                                  : Color(0xFF8A887F))),
                       selected: isSelected,
                       selectedColor: _accent.withValues(alpha: 0.3),
                       backgroundColor: const Color(0xFF2A2D35),
@@ -880,7 +880,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
         backgroundColor: const Color(0xFF1A1D24),
         title: const Text('Hedefi Sil', style: TextStyle(color: Colors.white)),
         content: Text('"$title" hedefini silmek istediginize emin misiniz?',
-            style: const TextStyle(color: Colors.white70)),
+            style: const TextStyle(color: Color(0xFF5C5A53))),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
@@ -907,7 +907,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
         title: const Text('Plani Sil', style: TextStyle(color: Colors.white)),
         content: const Text(
             'Bu ceyreklik plani silmek istediginize emin misiniz?',
-            style: TextStyle(color: Colors.white70)),
+            style: TextStyle(color: Color(0xFF5C5A53))),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),

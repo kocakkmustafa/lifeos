@@ -24,7 +24,7 @@ class HealthTimelineScreen extends ConsumerWidget {
     final reminders = ref.watch(preventiveRemindersProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0E),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text('Health Timeline',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
@@ -98,7 +98,7 @@ class _ScreeningRemindersCard extends StatelessWidget {
           const GlassCardHeader(
             title: 'Preventive Screenings',
             icon: Icons.event_note,
-            accentColor: Colors.tealAccent,
+            accentColor: Color(0xFF6B8E5A),
           ),
           const SizedBox(height: 12),
           if (overdue.isNotEmpty) ...[
@@ -303,7 +303,7 @@ class _TimelineEntry extends StatelessWidget {
       case HealthMilestoneType.riskShift:
         return Colors.orangeAccent;
       case HealthMilestoneType.screeningCompleted:
-        return Colors.tealAccent;
+        return Color(0xFF6B8E5A);
     }
   }
 

@@ -158,7 +158,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                   title: Text(
                     'Why this plan?',
                     style: TextStyle(
-                        color: Colors.cyanAccent.withValues(alpha: 0.9),
+                        color: Color(0xFF6B8E5A).withValues(alpha: 0.9),
                         fontSize: 13,
                         fontWeight: FontWeight.w600),
                   ),
@@ -170,7 +170,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                               children: [
                                 Text('• ',
                                     style: TextStyle(
-                                        color: Colors.cyanAccent
+                                        color: Color(0xFF6B8E5A)
                                             .withValues(alpha: 0.7))),
                                 Expanded(
                                     child: Text(r,
@@ -209,7 +209,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                       children: [
                         IconButton(
                           icon: const Icon(Icons.remove,
-                              color: Colors.white54, size: 20),
+                              color: Color(0xFF8A887F), size: 20),
                           onPressed: () {
                             if (i.plannedMinutes > 15) {
                               setState(() => _items[e.key] = i.copyWith(
@@ -219,7 +219,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                         ),
                         IconButton(
                           icon: const Icon(Icons.add,
-                              color: Colors.white54, size: 20),
+                              color: Color(0xFF8A887F), size: 20),
                           onPressed: () {
                             setState(() => _items[e.key] = i.copyWith(
                                 plannedMinutes: i.plannedMinutes + 15));

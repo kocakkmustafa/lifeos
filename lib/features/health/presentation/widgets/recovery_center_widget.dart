@@ -155,7 +155,7 @@ class _RecoveryContent extends StatelessWidget {
                 value: '${result.fatigueScore.toStringAsFixed(0)}%',
                 color: result.fatigueScore > 60
                     ? Colors.redAccent
-                    : Colors.cyanAccent,
+                    : Color(0xFF6B8E5A),
               ),
             ),
           ],
@@ -240,7 +240,7 @@ class _SystemStrainBadge extends StatelessWidget {
       case StrainCategory.low:
         return Colors.greenAccent;
       case StrainCategory.moderate:
-        return Colors.cyanAccent;
+        return Color(0xFF6B8E5A);
       case StrainCategory.elevated:
         return Colors.amberAccent;
       case StrainCategory.high:
@@ -300,7 +300,7 @@ class _AutonomicBalanceGauge extends StatelessWidget {
                     gradient: LinearGradient(
                       colors: [
                         Colors.redAccent.withValues(alpha: 0.3),
-                        Colors.cyanAccent.withValues(alpha: 0.3),
+                        Color(0xFF6B8E5A).withValues(alpha: 0.3),
                         Colors.greenAccent.withValues(alpha: 0.3),
                       ],
                     ),
@@ -357,7 +357,7 @@ class _AutonomicBalanceGauge extends StatelessWidget {
       case AutonomicState.sympatheticElevated:
         return Colors.redAccent;
       case AutonomicState.balanced:
-        return Colors.cyanAccent;
+        return Color(0xFF6B8E5A);
       case AutonomicState.recoveryDominant:
         return Colors.greenAccent;
     }

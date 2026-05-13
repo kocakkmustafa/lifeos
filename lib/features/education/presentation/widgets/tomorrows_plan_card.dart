@@ -154,7 +154,7 @@ class TomorrowsPlanCard extends ConsumerWidget {
               Expanded(
                 child: Text(
                   "Why? Focus mode set to 'Deadline First' prioritized the Algebra exam.",
-                  style: TextStyle(fontSize: 11, color: Colors.black87),
+                  style: TextStyle(fontSize: 11, color: Color(0xFF1F1E1B)),
                 ),
               ),
             ],

@@ -43,9 +43,9 @@ class LifeTokens {
   static const Color domainVehicle = Color(0xFF5C7A8E); // ocean grey
 
   // ── Dark scheme overrides ──────────────────────────────────────────
-  static const Color bgPrimaryDark = Color(0xFF17160F);
-  static const Color bgElevatedDark = Color(0xFF1F1D14);
-  static const Color bgInsetDark = Color(0xFF25231A);
+  static const Color bgPrimaryDark = Color(0xFFFAF9F6);
+  static const Color bgElevatedDark = Color(0xFFF3F1EC);
+  static const Color bgInsetDark = Color(0xFFECE9E2);
   static const Color lineDark = Color(0xFF2E2B22);
   static const Color inkPrimaryDark = Color(0xFFEDEAD9);
   static const Color inkSecondaryDark = Color(0xFFA8A595);

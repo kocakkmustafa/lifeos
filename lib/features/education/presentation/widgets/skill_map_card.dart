@@ -23,7 +23,7 @@ class SkillMapCard extends ConsumerWidget {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.radar, color: Colors.cyanAccent),
+                    Icon(Icons.radar, color: Color(0xFF6B8E5A)),
                     SizedBox(width: 8),
                     Text(
                       "Competency Radar",
@@ -46,7 +46,7 @@ class SkillMapCard extends ConsumerWidget {
                             'Scores are based on your activity difficulty, consistency, '
                             'and focus discipline across all tracked subjects. '
                             'Historical trends will be available in a future update.',
-                            style: TextStyle(color: Colors.white70),
+                            style: TextStyle(color: Color(0xFF5C5A53)),
                           ),
                           actions: [
                             TextButton(
@@ -79,8 +79,8 @@ class SkillMapCard extends ConsumerWidget {
                     RadarChartData(
                       dataSets: [
                         RadarDataSet(
-                          fillColor: Colors.cyan.withValues(alpha: 0.2),
-                          borderColor: Colors.cyanAccent,
+                          fillColor: Color(0xFF6B8E5A).withValues(alpha: 0.2),
+                          borderColor: Color(0xFF6B8E5A),
                           entryRadius: 2,
                           dataEntries: skills
                               .map((s) => RadarEntry(value: s.score))
@@ -94,7 +94,7 @@ class SkillMapCard extends ConsumerWidget {
                           const BorderSide(color: Colors.transparent),
                       titlePositionPercentageOffset: 0.2,
                       titleTextStyle:
-                          const TextStyle(color: Colors.white70, fontSize: 10),
+                          const TextStyle(color: Color(0xFF5C5A53), fontSize: 10),
                       getTitle: (index, angle) {
                         if (index >= skills.length) {
                           return const RadarChartTitle(text: "");

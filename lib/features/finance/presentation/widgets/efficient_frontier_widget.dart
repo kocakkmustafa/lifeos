@@ -33,7 +33,7 @@ class EfficientFrontierWidget extends StatelessWidget {
           const Text(
             'EFFICIENT FRONTIER',
             style: TextStyle(
-              color: Colors.white38,
+              color: Color(0xFF8A887F),
               fontSize: 10,
               letterSpacing: 1.5,
               fontWeight: FontWeight.w600,
@@ -90,12 +90,12 @@ class EfficientFrontierWidget extends StatelessWidget {
                   LineChartBarData(
                     spots: spots,
                     isCurved: true,
-                    color: Colors.cyanAccent.withValues(alpha: 0.7),
+                    color: Color(0xFF6B8E5A).withValues(alpha: 0.7),
                     barWidth: 2,
                     dotData: const FlDotData(show: false),
                     belowBarData: BarAreaData(
                       show: true,
-                      color: Colors.cyanAccent.withValues(alpha: 0.04),
+                      color: Color(0xFF6B8E5A).withValues(alpha: 0.04),
                     ),
                   ),
                 ],

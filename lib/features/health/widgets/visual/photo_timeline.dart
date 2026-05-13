@@ -96,7 +96,7 @@ class PhotoTimelineWidget extends StatelessWidget {
                 gradient: const LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Colors.black12, Colors.black54],
+                  colors: [Colors.black12, Color(0xFF5C5A53)],
                 ),
               ),
             ),
@@ -115,7 +115,7 @@ class PhotoTimelineWidget extends StatelessWidget {
                   ),
                   Text(
                     log.angle.name.toUpperCase(),
-                    style: const TextStyle(color: Colors.white70, fontSize: 10),
+                    style: const TextStyle(color: Color(0xFF5C5A53), fontSize: 10),
                   ),
                 ],
               ),

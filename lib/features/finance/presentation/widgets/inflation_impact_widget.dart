@@ -27,7 +27,7 @@ class InflationImpactWidget extends ConsumerWidget {
           const Text(
             'INFLATION IMPACT',
             style: TextStyle(
-              color: Colors.white38,
+              color: Color(0xFF8A887F),
               fontSize: 10,
               letterSpacing: 1.5,
               fontWeight: FontWeight.w600,
@@ -43,7 +43,7 @@ class InflationImpactWidget extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text("Today's Value",
-                        style: TextStyle(color: Colors.white38, fontSize: 10)),
+                        style: TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
                     const SizedBox(height: 3),
                     Text(
                       '\$${vm.nominalValueStr}',
@@ -64,7 +64,7 @@ class InflationImpactWidget extends ConsumerWidget {
                   children: [
                     Text('Real value in $years years',
                         style: const TextStyle(
-                            color: Colors.white38, fontSize: 10)),
+                            color: Color(0xFF8A887F), fontSize: 10)),
                     const SizedBox(height: 3),
                     Text(
                       '\$${vm.realValueStr}',

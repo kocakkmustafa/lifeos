@@ -67,7 +67,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                         height: 12,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Colors.blueAccent, Colors.cyanAccent],
+                            colors: [Colors.blueAccent, Color(0xFF6B8E5A)],
                           ),
                           borderRadius: BorderRadius.circular(6),
                           boxShadow: [
@@ -84,7 +84,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                 const SizedBox(height: 8),
                 Text(
                   '${(vm.progress * 100).toInt()}%',
-                  style: const TextStyle(color: Colors.white38, fontSize: 12),
+                  style: const TextStyle(color: Color(0xFF8A887F), fontSize: 12),
                 ),
               ],
             ),
@@ -98,7 +98,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
               children: [
                 const Text('Quick Add',
                     style: TextStyle(
-                        color: Colors.white70,
+                        color: Color(0xFF5C5A53),
                         fontWeight: FontWeight.bold,
                         fontSize: 14)),
                 const SizedBox(height: 12),
@@ -160,12 +160,12 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                   children: [
                     const Text("Today's Log",
                         style: TextStyle(
-                            color: Colors.white70,
+                            color: Color(0xFF5C5A53),
                             fontWeight: FontWeight.bold,
                             fontSize: 14)),
                     Text('${vm.entries.length} entries',
                         style: const TextStyle(
-                            color: Colors.white38, fontSize: 12)),
+                            color: Color(0xFF8A887F), fontSize: 12)),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -255,7 +255,7 @@ class _EntryRow extends StatelessWidget {
                   color: Colors.white, fontWeight: FontWeight.w500)),
           const SizedBox(width: 8),
           Text(time,
-              style: const TextStyle(color: Colors.white38, fontSize: 12)),
+              style: const TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
           const Spacer(),
           GestureDetector(
             onTap: onDelete,

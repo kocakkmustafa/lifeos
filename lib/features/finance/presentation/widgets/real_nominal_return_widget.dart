@@ -37,7 +37,7 @@ class RealNominalReturnWidget extends StatelessWidget {
           const Text(
             'REAL vs NOMINAL RETURN',
             style: TextStyle(
-              color: Colors.white38,
+              color: Color(0xFF8A887F),
               fontSize: 10,
               letterSpacing: 1.5,
               fontWeight: FontWeight.w600,
@@ -125,7 +125,7 @@ class _ReturnCard extends StatelessWidget {
           Icon(icon, color: color, size: 16),
           const SizedBox(height: 6),
           Text(label,
-              style: const TextStyle(color: Colors.white38, fontSize: 9)),
+              style: const TextStyle(color: Color(0xFF8A887F), fontSize: 9)),
           const SizedBox(height: 4),
           Text(value,
               style: TextStyle(

@@ -14,7 +14,7 @@ class WeeklyReviewScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text("Weekly Review"),
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        foregroundColor: Color(0xFF1F1E1B),
         elevation: 0,
         actions: [
           IconButton(
@@ -160,7 +160,7 @@ class WeeklyReviewScreen extends ConsumerWidget {
                         const SizedBox(height: 12),
                         const Text(
                           "Based on your performance, you should prioritize 'Math' and 'Physics' to improve your grade. Your consistency on 'History' is excellent!",
-                          style: TextStyle(color: Colors.white70, height: 1.5),
+                          style: TextStyle(color: Color(0xFF5C5A53), height: 1.5),
                         ),
                         const SizedBox(height: 16),
                         ElevatedButton(

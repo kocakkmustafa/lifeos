@@ -22,7 +22,7 @@ class RoutineSystemWidget extends ConsumerWidget {
           const GlassCardHeader(
             title: 'Daily & Weekly Routine',
             icon: Icons.checklist_rounded,
-            accentColor: Colors.tealAccent,
+            accentColor: Color(0xFF6B8E5A),
             trailing:
                 Icon(Icons.chevron_right, color: Colors.white24, size: 20),
           ),
@@ -33,7 +33,7 @@ class RoutineSystemWidget extends ConsumerWidget {
             data: (routine) {
               if (routine == null) {
                 return const Text('No routine data',
-                    style: TextStyle(color: Colors.white54));
+                    style: TextStyle(color: Color(0xFF8A887F)));
               }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,7 +42,7 @@ class RoutineSystemWidget extends ConsumerWidget {
                   _ComplianceBar(
                     label: 'Daily',
                     percent: routine.dailyCompliancePercent,
-                    color: Colors.tealAccent,
+                    color: Color(0xFF6B8E5A),
                   ),
                   const SizedBox(height: 6),
                   _ComplianceBar(
@@ -90,7 +90,7 @@ class RoutineSystemWidget extends ConsumerWidget {
               );
             },
             loading: () =>
-                const LinearProgressIndicator(color: Colors.tealAccent),
+                const LinearProgressIndicator(color: Color(0xFF6B8E5A)),
             error: (e, _) => Text('Error: $e',
                 style: const TextStyle(color: Colors.redAccent)),
           ),
@@ -176,7 +176,7 @@ class _RoutineChip extends StatelessWidget {
           Text(
             item.name,
             style: TextStyle(
-              color: done ? Colors.greenAccent : Colors.white60,
+              color: done ? Colors.greenAccent : Color(0xFF8A887F),
               fontSize: 10,
               fontWeight: FontWeight.w500,
               decoration: done ? TextDecoration.lineThrough : null,
@@ -240,7 +240,7 @@ class _StreakHeatmap extends StatelessWidget {
 
   Color _heatColor(double pct) {
     if (pct >= 80) return Colors.greenAccent.withValues(alpha: 0.6);
-    if (pct >= 50) return Colors.tealAccent.withValues(alpha: 0.4);
+    if (pct >= 50) return Color(0xFF6B8E5A).withValues(alpha: 0.4);
     if (pct >= 20) return Colors.orangeAccent.withValues(alpha: 0.3);
     return Colors.white.withValues(alpha: 0.04);
   }

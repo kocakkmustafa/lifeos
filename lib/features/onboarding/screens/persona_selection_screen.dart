@@ -100,7 +100,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
       title: 'Girişimci',
       tagline: 'OKR, metric, growth',
       icon: Icons.rocket_launch,
-      color: Color(0xFFC3F400),
+      color: Color(0xFFC86B3C),
       defaultDashboards: ['Finance', 'Goals', 'Analytics'],
     ),
     _Persona(
@@ -144,7 +144,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isDark ? GlassTheme.bgPrimary : GlassTheme.lightBg;
     final fg = isDark ? Colors.white : GlassTheme.lightOnSurface;
-    final muted = isDark ? Colors.white60 : GlassTheme.lightOnSurfaceVariant;
+    final muted = isDark ? Color(0xFF8A887F) : GlassTheme.lightOnSurfaceVariant;
     final accent = isDark ? GlassTheme.primary : GlassTheme.lightPrimary;
 
     return Scaffold(

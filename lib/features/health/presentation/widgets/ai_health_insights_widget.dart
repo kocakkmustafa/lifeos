@@ -264,7 +264,7 @@ class _InsightCardState extends State<_InsightCard> {
       case InsightSeverity.warning:
         return Colors.amberAccent;
       case InsightSeverity.nudge:
-        return Colors.cyanAccent;
+        return Color(0xFF6B8E5A);
       case InsightSeverity.info:
         return Colors.blueGrey;
     }

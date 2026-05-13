@@ -98,7 +98,7 @@ class _EnvelopeRow extends StatelessWidget {
               Text(
                 '${remaining.toStringAsFixed(0)} left',
                 style: TextStyle(
-                  color: isOverBudget ? Colors.redAccent : Colors.white70,
+                  color: isOverBudget ? Colors.redAccent : Color(0xFF5C5A53),
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),

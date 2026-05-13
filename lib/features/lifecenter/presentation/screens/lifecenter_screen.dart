@@ -41,7 +41,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                   const Text(
                     'DAILY ALIGNMENT',
                     style: TextStyle(
-                      color: Colors.white54,
+                      color: Color(0xFF8A887F),
                       fontSize: 10,
                       letterSpacing: 2,
                       fontWeight: FontWeight.w600,
@@ -60,7 +60,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                   _buildScoreRow('Life Center', alignment.lifeCenterScore,
                       Colors.purpleAccent),
                   _buildScoreRow(
-                      'Sleep', alignment.sleepScore, Colors.cyanAccent),
+                      'Sleep', alignment.sleepScore, Color(0xFF6B8E5A)),
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.all(10),
@@ -77,7 +77,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                           child: Text(
                             alignment.suggestion,
                             style: const TextStyle(
-                              color: Colors.white70,
+                              color: Color(0xFF5C5A53),
                               fontSize: 12,
                               fontStyle: FontStyle.italic,
                             ),
@@ -99,7 +99,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                   const Text(
                     'What did you do today for your long-term goals?',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: Color(0xFF5C5A53),
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -128,7 +128,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                   // Category chips
                   const Text('Category',
                       style: TextStyle(
-                          color: Colors.white54,
+                          color: Color(0xFF8A887F),
                           fontSize: 12,
                           fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
@@ -158,7 +158,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                             style: TextStyle(
                               color: selected
                                   ? Colors.purpleAccent
-                                  : Colors.white54,
+                                  : Color(0xFF8A887F),
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                             ),
@@ -197,7 +197,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
               Text(
                 "TODAY'S ENTRIES (${entries.length})",
                 style: const TextStyle(
-                  color: Colors.white54,
+                  color: Color(0xFF8A887F),
                   fontSize: 11,
                   letterSpacing: 1,
                   fontWeight: FontWeight.w600,
@@ -231,7 +231,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
           SizedBox(
             width: 80,
             child: Text(label,
-                style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                style: const TextStyle(color: Color(0xFF8A887F), fontSize: 11)),
           ),
           const SizedBox(width: 8),
           Expanded(

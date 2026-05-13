@@ -30,7 +30,7 @@ class MedsModal extends ConsumerWidget {
                       fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               Text("${health.medsTaken}/${health.medsTotal} Taken",
-                  style: const TextStyle(color: Colors.white54, fontSize: 13)),
+                  style: const TextStyle(color: Color(0xFF8A887F), fontSize: 13)),
               const SizedBox(height: 24),
 
               // Meds List
@@ -49,7 +49,7 @@ class MedsModal extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                             color: med.isTaken
-                                ? Colors.tealAccent.withValues(alpha: 0.3)
+                                ? Color(0xFF6B8E5A).withValues(alpha: 0.3)
                                 : Colors.transparent),
                       ),
                       child: Row(
@@ -58,15 +58,15 @@ class MedsModal extends ConsumerWidget {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: med.isTaken
-                                  ? Colors.tealAccent.withValues(alpha: 0.1)
+                                  ? Color(0xFF6B8E5A).withValues(alpha: 0.1)
                                   : Colors.white10,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               Icons.medication,
                               color: med.isTaken
-                                  ? Colors.tealAccent
-                                  : Colors.white54,
+                                  ? Color(0xFF6B8E5A)
+                                  : Color(0xFF8A887F),
                               size: 20,
                             ),
                           ),
@@ -78,7 +78,7 @@ class MedsModal extends ConsumerWidget {
                                 Text(med.name,
                                     style: TextStyle(
                                         color: med.isTaken
-                                            ? Colors.white54
+                                            ? Color(0xFF8A887F)
                                             : Colors.white,
                                         fontWeight: FontWeight.bold,
                                         decoration: med.isTaken
@@ -120,7 +120,7 @@ class MedsModal extends ConsumerWidget {
                             scale: 1.2,
                             child: Checkbox(
                               value: med.isTaken,
-                              activeColor: Colors.tealAccent,
+                              activeColor: Color(0xFF6B8E5A),
                               checkColor: Colors.black,
                               shape: const CircleBorder(),
                               onChanged: (_) {
@@ -162,9 +162,9 @@ class MedsModal extends ConsumerWidget {
   }
 
   Color _getTimeColor(DailyMed med) {
-    if (med.isTaken) return Colors.white38;
+    if (med.isTaken) return Color(0xFF8A887F);
     // Mock check for overdue
     // In real app compare med.time (parsed) with DateTime.now()
-    return Colors.white70;
+    return Color(0xFF5C5A53);
   }
 }

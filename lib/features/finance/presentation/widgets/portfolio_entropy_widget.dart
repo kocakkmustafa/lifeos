@@ -44,7 +44,7 @@ class PortfolioEntropyWidget extends StatelessWidget {
               const Text(
                 'PORTFOLIO ENTROPY',
                 style: TextStyle(
-                  color: Colors.white38,
+                  color: Color(0xFF8A887F),
                   fontSize: 10,
                   letterSpacing: 1.5,
                   fontWeight: FontWeight.w600,
@@ -136,7 +136,7 @@ class PortfolioEntropyWidget extends StatelessWidget {
                   : efficiency >= 50
                       ? 'Moderate diversification — some concentration bias exists.'
                       : 'High concentration detected — consider spreading risk.',
-              style: const TextStyle(color: Colors.white54, fontSize: 10),
+              style: const TextStyle(color: Color(0xFF8A887F), fontSize: 10),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

@@ -29,7 +29,7 @@ class WorkoutProgramScreen extends ConsumerWidget {
       child: plan.exercises.isEmpty
           ? const Center(
               child: Text('Rest Day — No workout scheduled.',
-                  style: TextStyle(color: Colors.white54, fontSize: 16)))
+                  style: TextStyle(color: Color(0xFF8A887F), fontSize: 16)))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -137,7 +137,7 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
                 children: [
                   Icon(
                     allDone ? Icons.check_circle : Icons.radio_button_unchecked,
-                    color: allDone ? Colors.orangeAccent : Colors.white38,
+                    color: allDone ? Colors.orangeAccent : Color(0xFF8A887F),
                     size: 20,
                   ),
                   const SizedBox(width: 12),
@@ -147,7 +147,7 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
                       children: [
                         Text(ex.name,
                             style: TextStyle(
-                              color: allDone ? Colors.white54 : Colors.white,
+                              color: allDone ? Color(0xFF8A887F) : Colors.white,
                               fontWeight: FontWeight.w600,
                               fontSize: 15,
                               decoration:
@@ -156,14 +156,14 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
                         Text(
                           '${ex.targetSets}×${ex.targetReps}${ex.targetWeight != null ? ' @ ${ex.targetWeight}kg' : ''}',
                           style: const TextStyle(
-                              color: Colors.white54, fontSize: 12),
+                              color: Color(0xFF8A887F), fontSize: 12),
                         ),
                       ],
                     ),
                   ),
                   Icon(
                     _expanded ? Icons.expand_less : Icons.expand_more,
-                    color: Colors.white38,
+                    color: Color(0xFF8A887F),
                   ),
                 ],
               ),
@@ -260,7 +260,7 @@ class _SetRow extends StatelessWidget {
             children: [
               Icon(
                 isDone ? Icons.check_box : Icons.check_box_outline_blank,
-                color: isDone ? Colors.orangeAccent : Colors.white38,
+                color: isDone ? Colors.orangeAccent : Color(0xFF8A887F),
                 size: 20,
               ),
               const SizedBox(width: 12),
@@ -273,7 +273,7 @@ class _SetRow extends StatelessWidget {
               Text(
                 '$targetReps reps${targetWeight != null ? ' × ${targetWeight}kg' : ''}',
                 style: TextStyle(
-                  color: isDone ? Colors.white38 : Colors.white54,
+                  color: isDone ? Color(0xFF8A887F) : Color(0xFF8A887F),
                   fontSize: 12,
                 ),
               ),

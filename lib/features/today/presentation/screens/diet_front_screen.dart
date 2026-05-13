@@ -56,7 +56,7 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
                 const SizedBox(height: 8),
                 Text(
                   '${vm.remainingKcal} kcal remaining',
-                  style: const TextStyle(color: Colors.white38, fontSize: 12),
+                  style: const TextStyle(color: Color(0xFF8A887F), fontSize: 12),
                 ),
               ],
             ),
@@ -79,7 +79,7 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
               children: [
                 const Text('Add Custom Food',
                     style: TextStyle(
-                        color: Colors.white70,
+                        color: Color(0xFF5C5A53),
                         fontWeight: FontWeight.bold,
                         fontSize: 14)),
                 const SizedBox(height: 12),
@@ -151,7 +151,7 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
             height: 10,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Colors.greenAccent, Colors.tealAccent],
+                colors: [Colors.greenAccent, Color(0xFF6B8E5A)],
               ),
               borderRadius: BorderRadius.circular(5),
               boxShadow: [
@@ -235,7 +235,7 @@ class _MealGroup extends ConsumerWidget {
                 const Spacer(),
                 Text('${mealGroup.eatenKcal} / ${mealGroup.totalKcal} kcal',
                     style:
-                        const TextStyle(color: Colors.white38, fontSize: 12)),
+                        const TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
               ],
             ),
             const SizedBox(height: 10),
@@ -265,21 +265,21 @@ class _MealGroup extends ConsumerWidget {
                           isEaten
                               ? Icons.check_box
                               : Icons.check_box_outline_blank,
-                          color: isEaten ? Colors.greenAccent : Colors.white38,
+                          color: isEaten ? Colors.greenAccent : Color(0xFF8A887F),
                           size: 20,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(item.foodName,
                               style: TextStyle(
-                                color: isEaten ? Colors.white54 : Colors.white,
+                                color: isEaten ? Color(0xFF8A887F) : Colors.white,
                                 decoration:
                                     isEaten ? TextDecoration.lineThrough : null,
                               )),
                         ),
                         Text('${item.kcal} kcal',
                             style: const TextStyle(
-                                color: Colors.white38, fontSize: 12)),
+                                color: Color(0xFF8A887F), fontSize: 12)),
                       ],
                     ),
                   ),

@@ -176,7 +176,7 @@ class _TaskRow extends StatelessWidget {
                             child: Text(
                               task.priority.name.toUpperCase(),
                               style: const TextStyle(
-                                  fontSize: 10, color: Colors.black54),
+                                  fontSize: 10, color: Color(0xFF5C5A53)),
                             ),
                           ),
                         ],

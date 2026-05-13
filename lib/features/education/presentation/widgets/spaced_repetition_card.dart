@@ -81,7 +81,7 @@ class _SpacedRepetitionReviewCardState
         ] else ...[
           const SizedBox(height: 16),
           const Text('Tap the card to reveal',
-              style: TextStyle(color: Colors.white38, fontSize: 13)),
+              style: TextStyle(color: Color(0xFF8A887F), fontSize: 13)),
         ],
       ],
     );
@@ -110,7 +110,7 @@ class _SpacedRepetitionReviewCardState
             Text(
               'Rep #${widget.item.repetitionCount} • '
               'Interval: ${widget.item.intervalDays}d',
-              style: const TextStyle(color: Colors.white38, fontSize: 12),
+              style: const TextStyle(color: Color(0xFF8A887F), fontSize: 12),
             ),
           ],
         ),
@@ -154,7 +154,7 @@ class _SpacedRepetitionReviewCardState
         const SizedBox(width: 8),
         _responseButton('Good', GlassTheme.accentGreen, ReviewResponse.good),
         const SizedBox(width: 8),
-        _responseButton('Easy', Colors.cyanAccent, ReviewResponse.easy),
+        _responseButton('Easy', Color(0xFF6B8E5A), ReviewResponse.easy),
       ],
     );
   }

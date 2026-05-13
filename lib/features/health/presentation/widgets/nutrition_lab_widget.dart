@@ -125,7 +125,7 @@ class _DailyNutritionView extends StatelessWidget {
                     'Water',
                     (agg.totalWaterMl / 1000).toStringAsFixed(1),
                     'L',
-                    Colors.cyanAccent)),
+                    Color(0xFF6B8E5A))),
             const SizedBox(width: 6),
             Expanded(
                 child: _MacroTile(
@@ -148,18 +148,18 @@ class _DailyNutritionView extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.deepPurpleAccent.withValues(alpha: 0.08),
+              color: Color(0xFFC86B3C).withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               children: [
                 const Icon(Icons.timer_outlined,
-                    color: Colors.deepPurpleAccent, size: 14),
+                    color: Color(0xFFC86B3C), size: 14),
                 const SizedBox(width: 6),
                 Text(
                   'Fasting Window: ${agg.fastingWindowHours!.toStringAsFixed(1)}h',
                   style: const TextStyle(
-                      color: Colors.deepPurpleAccent, fontSize: 11),
+                      color: Color(0xFFC86B3C), fontSize: 11),
                 ),
               ],
             ),

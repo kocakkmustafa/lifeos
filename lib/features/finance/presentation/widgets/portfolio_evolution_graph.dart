@@ -47,7 +47,7 @@ class PortfolioEvolutionGraph extends ConsumerWidget {
               const Text(
                 'PORTFOLIO EVOLUTION',
                 style: TextStyle(
-                  color: Colors.white38,
+                  color: Color(0xFF8A887F),
                   fontSize: 10,
                   letterSpacing: 1.5,
                   fontWeight: FontWeight.w600,

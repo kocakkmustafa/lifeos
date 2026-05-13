@@ -244,11 +244,11 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
                       const Text('💡 Advice:',
                           style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: Colors.white70)),
+                              color: Color(0xFF5C5A53))),
                       const SizedBox(height: 2),
                       Text(result.advice,
                           style: const TextStyle(
-                              color: Colors.white54,
+                              color: Color(0xFF8A887F),
                               fontStyle: FontStyle.italic)),
                     ],
                   ],
@@ -270,7 +270,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
                           Expanded(
                               child: Text(t,
                                   style:
-                                      const TextStyle(color: Colors.white70))),
+                                      const TextStyle(color: Color(0xFF5C5A53)))),
                         ],
                       ),
                     )),
@@ -371,7 +371,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
             const SizedBox(height: 4),
             const Text(
                 'Film, kitap veya oyunlardan söz etseniz otomatik olarak kaydedilecektir.',
-                style: TextStyle(color: Colors.white54, fontSize: 12)),
+                style: TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
             const SizedBox(height: 16),
             // Mood selector
             Container(
@@ -381,7 +381,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
                 children: [
                   const Text('Bugünün ruh hali:',
                       style: TextStyle(
-                          color: Colors.white70,
+                          color: Color(0xFF5C5A53),
                           fontSize: 12,
                           fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
@@ -488,7 +488,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.all(4),
                                   decoration: const BoxDecoration(
-                                      color: Colors.black54,
+                                      color: Color(0xFF5C5A53),
                                       shape: BoxShape.circle),
                                   child: const Icon(Icons.close,
                                       color: Colors.white, size: 16),
@@ -507,12 +507,12 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.photo_library, color: Colors.white54),
+                  icon: const Icon(Icons.photo_library, color: Color(0xFF8A887F)),
                   tooltip: 'Galeriden',
                   onPressed: () => _pickImage(ImageSource.gallery),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.camera_alt, color: Colors.white54),
+                  icon: const Icon(Icons.camera_alt, color: Color(0xFF8A887F)),
                   tooltip: 'Kameradan',
                   onPressed: () => _pickImage(ImageSource.camera),
                 ),

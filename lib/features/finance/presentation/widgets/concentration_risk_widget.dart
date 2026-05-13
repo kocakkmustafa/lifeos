@@ -43,7 +43,7 @@ class ConcentrationRiskWidget extends StatelessWidget {
               const Text(
                 'CONCENTRATION RISK',
                 style: TextStyle(
-                  color: Colors.white38,
+                  color: Color(0xFF8A887F),
                   fontSize: 10,
                   letterSpacing: 1.5,
                   fontWeight: FontWeight.w600,
@@ -145,7 +145,7 @@ class _IndexTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label,
-              style: const TextStyle(color: Colors.white38, fontSize: 9)),
+              style: const TextStyle(color: Color(0xFF8A887F), fontSize: 9)),
           const SizedBox(height: 3),
           Text(value,
               style: const TextStyle(

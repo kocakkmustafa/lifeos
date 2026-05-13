@@ -16,7 +16,7 @@ class MedsManagementScreen extends ConsumerWidget {
     final state = ref.watch(medsManagementProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0E),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text(
           'Medications & Supplements',
@@ -123,7 +123,7 @@ class MedsManagementScreen extends ConsumerWidget {
                   controller: nameC,
                   decoration: const InputDecoration(
                     labelText: 'Name',
-                    labelStyle: TextStyle(color: Colors.white54),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                   ),
                   style: const TextStyle(color: Colors.white),
                 ),
@@ -144,7 +144,7 @@ class MedsManagementScreen extends ConsumerWidget {
                   controller: doseC,
                   decoration: const InputDecoration(
                     labelText: 'Dose',
-                    labelStyle: TextStyle(color: Colors.white54),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                   ),
                   style: const TextStyle(color: Colors.white),
                 ),
@@ -164,7 +164,7 @@ class MedsManagementScreen extends ConsumerWidget {
                   controller: notesC,
                   decoration: const InputDecoration(
                     labelText: 'Notes',
-                    labelStyle: TextStyle(color: Colors.white54),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                   ),
                   style: const TextStyle(color: Colors.white),
                   maxLines: 2,
@@ -177,7 +177,7 @@ class MedsManagementScreen extends ConsumerWidget {
                       activeColor: Colors.deepOrangeAccent,
                     ),
                     const Text('Active',
-                        style: TextStyle(color: Colors.white70)),
+                        style: TextStyle(color: Color(0xFF5C5A53))),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -242,7 +242,7 @@ class _MedTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSupplement = med.type == 'supplement';
-    final color = isSupplement ? Colors.tealAccent : Colors.deepOrangeAccent;
+    final color = isSupplement ? Color(0xFF6B8E5A) : Colors.deepOrangeAccent;
 
     return GlassHealthCard(
       margin: const EdgeInsets.only(bottom: 8),

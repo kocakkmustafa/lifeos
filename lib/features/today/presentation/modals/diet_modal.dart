@@ -38,7 +38,7 @@ class DietModal extends ConsumerWidget {
                       Text(
                           "${health.caloriesConsumed.effective(0)} / ${health.caloriesGoal} kcal",
                           style: const TextStyle(
-                              color: Colors.white54, fontSize: 13)),
+                              color: Color(0xFF8A887F), fontSize: 13)),
                     ],
                   ),
                   _buildCalorieRing(health.dietProgress),
@@ -56,7 +56,7 @@ class DietModal extends ConsumerWidget {
               // Meal Checklist
               const Text("Meals",
                   style: TextStyle(
-                      color: Colors.white70,
+                      color: Color(0xFF5C5A53),
                       fontSize: 14,
                       fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
@@ -86,7 +86,7 @@ class DietModal extends ConsumerWidget {
                             _getMealIcon(meal.name),
                             color: meal.isCompleted
                                 ? Colors.greenAccent
-                                : Colors.white54,
+                                : Color(0xFF8A887F),
                             size: 20,
                           ),
                           const SizedBox(width: 12),
@@ -100,7 +100,7 @@ class DietModal extends ConsumerWidget {
                                         fontWeight: FontWeight.bold)),
                                 Text(meal.foods.join(", "),
                                     style: const TextStyle(
-                                        color: Colors.white54, fontSize: 11),
+                                        color: Color(0xFF8A887F), fontSize: 11),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis),
                               ],
@@ -108,7 +108,7 @@ class DietModal extends ConsumerWidget {
                           ),
                           Text("${meal.calories} kcal",
                               style: const TextStyle(
-                                  color: Colors.white38, fontSize: 12)),
+                                  color: Color(0xFF8A887F), fontSize: 12)),
                           const SizedBox(width: 8),
                           Checkbox(
                             value: meal.isCompleted,
@@ -160,7 +160,7 @@ class DietModal extends ConsumerWidget {
           children: [
             const Text("Hydration",
                 style: TextStyle(
-                    color: Colors.white70,
+                    color: Color(0xFF5C5A53),
                     fontSize: 14,
                     fontWeight: FontWeight.bold)),
             Text(

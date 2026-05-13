@@ -38,7 +38,7 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
     final platformIcon = isIOS ? Icons.apple : Icons.health_and_safety;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0E),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text('Connect Health Data',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
@@ -55,7 +55,7 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
             GlassHealthCard(
               child: Column(
                 children: [
-                  Icon(platformIcon, color: Colors.cyanAccent, size: 40),
+                  Icon(platformIcon, color: Color(0xFF6B8E5A), size: 40),
                   const SizedBox(height: 8),
                   Text(
                     platformName,
@@ -125,9 +125,9 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                       thumbColor: WidgetStateProperty.resolveWith(
                         (states) => states.contains(WidgetState.selected)
                             ? Colors.greenAccent
-                            : Colors.white38,
+                            : Color(0xFF8A887F),
                       ),
-                      inactiveTrackColor: Colors.white12,
+                      inactiveTrackColor: Color(0xFFE2DFD7),
                       onChanged: (v) async {
                         setState(() => _permissions[entry.key] = v);
                         if (v) {
@@ -160,12 +160,12 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.cyanAccent))
+                            strokeWidth: 2, color: Color(0xFF6B8E5A)))
                     : const Icon(Icons.sync, size: 18),
                 label: Text(_syncing ? 'Syncing...' : 'Sync Now'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.cyanAccent.withValues(alpha: 0.2),
-                  foregroundColor: Colors.cyanAccent,
+                  backgroundColor: Color(0xFF6B8E5A).withValues(alpha: 0.2),
+                  foregroundColor: Color(0xFF6B8E5A),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14)),

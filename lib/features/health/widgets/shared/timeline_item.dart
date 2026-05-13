@@ -107,7 +107,7 @@ class TimelineItem extends StatelessWidget {
       case HealthMetricType.activeMinutes:
         return Colors.orange;
       case HealthMetricType.sleepDuration:
-        return Colors.deepPurple;
+        return Color(0xFFC86B3C);
       default:
         return Colors.teal;
     }

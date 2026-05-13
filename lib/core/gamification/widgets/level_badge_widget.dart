@@ -53,7 +53,7 @@ class LevelBadgeWidget extends ConsumerWidget {
             height: 1,
             shadows: const [
               Shadow(
-                color: Colors.black26,
+                color: Color(0xFFECE9E2),
                 blurRadius: 2,
                 offset: Offset(0, 1),
               ),

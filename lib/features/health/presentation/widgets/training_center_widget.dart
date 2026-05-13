@@ -71,7 +71,7 @@ class TrainingCenterWidget extends ConsumerWidget {
                               child: Text(
                                 pr.exerciseName,
                                 style: const TextStyle(
-                                    color: Colors.white70, fontSize: 12),
+                                    color: Color(0xFF5C5A53), fontSize: 12),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),

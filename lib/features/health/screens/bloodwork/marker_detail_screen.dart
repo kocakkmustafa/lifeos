@@ -196,8 +196,8 @@ class _RangeBar extends StatelessWidget {
                   gradient: const LinearGradient(
                     colors: [
                       Color(0xFF3B82F6), // low — blue
-                      Color(0xFFC3F400), // optimal — lime
-                      Color(0xFFC3F400),
+                      Color(0xFFC86B3C), // optimal — lime
+                      Color(0xFFC86B3C),
                       Color(0xFFEF4444), // high — red
                     ],
                     stops: [0.0, 0.25, 0.75, 1.0],

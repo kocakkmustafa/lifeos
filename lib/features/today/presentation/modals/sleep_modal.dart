@@ -43,7 +43,7 @@ class SleepModal extends ConsumerWidget {
               // Duration Input
               const Text("Duration (Hours)",
                   style: TextStyle(
-                      color: Colors.white70,
+                      color: Color(0xFF5C5A53),
                       fontSize: 14,
                       fontWeight: FontWeight.bold)),
               Row(
@@ -75,7 +75,7 @@ class SleepModal extends ConsumerWidget {
               // Quality Input
               const Text("Quality Score",
                   style: TextStyle(
-                      color: Colors.white70,
+                      color: Color(0xFF5C5A53),
                       fontSize: 14,
                       fontWeight: FontWeight.bold)),
               Row(
@@ -104,7 +104,7 @@ class SleepModal extends ConsumerWidget {
               // Sleep Stages (Mock Visualization)
               const Text("Sleep Stages",
                   style: TextStyle(
-                      color: Colors.white70,
+                      color: Color(0xFF5C5A53),
                       fontSize: 14,
                       fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),

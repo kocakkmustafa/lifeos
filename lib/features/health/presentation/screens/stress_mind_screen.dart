@@ -17,7 +17,7 @@ class StressMindScreen extends ConsumerWidget {
     final moodAsync = ref.watch(moodRecordsProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0E),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text('Stress & Mind',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
@@ -165,7 +165,7 @@ class StressMindScreen extends ConsumerWidget {
                   const GlassCardHeader(
                     title: 'Breathwork & Meditation',
                     icon: Icons.air,
-                    accentColor: Colors.tealAccent,
+                    accentColor: Color(0xFF6B8E5A),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -182,7 +182,7 @@ class StressMindScreen extends ConsumerWidget {
                         children: [
                           IconButton(
                             icon: const Icon(Icons.remove_circle_outline,
-                                color: Colors.white38, size: 20),
+                                color: Color(0xFF8A887F), size: 20),
                             onPressed: vm.breathworkSessions > 0
                                 ? () => ref
                                     .read(
@@ -192,7 +192,7 @@ class StressMindScreen extends ConsumerWidget {
                           ),
                           IconButton(
                             icon: const Icon(Icons.add_circle_outline,
-                                color: Colors.tealAccent, size: 20),
+                                color: Color(0xFF6B8E5A), size: 20),
                             onPressed: () => ref
                                 .read(breathworkSessionsWeekProvider.notifier)
                                 .state = vm.breathworkSessions + 1,
@@ -315,7 +315,7 @@ class _DailyStressSliderState extends State<_DailyStressSlider> {
                 max: 10,
                 divisions: 10,
                 activeColor: Colors.orangeAccent,
-                inactiveColor: Colors.white12,
+                inactiveColor: Color(0xFFE2DFD7),
                 label: _value.round().toString(),
                 onChanged: (v) => setState(() => _value = v),
               ),

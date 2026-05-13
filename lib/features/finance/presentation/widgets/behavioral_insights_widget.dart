@@ -28,7 +28,7 @@ class BehavioralInsightsWidget extends ConsumerWidget {
               const Text(
                 'BEHAVIORAL INTELLIGENCE',
                 style: TextStyle(
-                  color: Colors.white38,
+                  color: Color(0xFF8A887F),
                   fontSize: 10,
                   letterSpacing: 1.5,
                   fontWeight: FontWeight.w600,
@@ -92,7 +92,7 @@ class BehavioralInsightsWidget extends ConsumerWidget {
                           child: Text(
                             insight,
                             style: const TextStyle(
-                              color: Colors.white60,
+                              color: Color(0xFF8A887F),
                               fontSize: 11,
                               height: 1.4,
                             ),
@@ -108,7 +108,7 @@ class BehavioralInsightsWidget extends ConsumerWidget {
               height: 40,
               child: Center(
                   child: CircularProgressIndicator(
-                      color: Colors.white12, strokeWidth: 2)),
+                      color: Color(0xFFE2DFD7), strokeWidth: 2)),
             ),
             error: (err, _) => Text('Error: $err',
                 style: const TextStyle(color: Colors.redAccent, fontSize: 10)),

@@ -32,7 +32,7 @@ class BetaCorrelationWidget extends StatelessWidget {
               const Text(
                 'BETA & CORRELATION',
                 style: TextStyle(
-                  color: Colors.white38,
+                  color: Color(0xFF8A887F),
                   fontSize: 10,
                   letterSpacing: 1.5,
                   fontWeight: FontWeight.w600,
@@ -56,7 +56,7 @@ class BetaCorrelationWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text('Portfolio Beta vs Global Equity',
-                        style: TextStyle(color: Colors.white38, fontSize: 10)),
+                        style: TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
                     const SizedBox(height: 4),
                     Text(
                       'β = ${beta.toStringAsFixed(2)}',
@@ -175,7 +175,7 @@ class BetaCorrelationWidget extends StatelessWidget {
   Color _betaColor(double b) {
     if (b > 1.2) return Colors.redAccent;
     if (b > 0.8) return Colors.orangeAccent;
-    if (b > 0.4) return Colors.tealAccent;
+    if (b > 0.4) return Color(0xFF6B8E5A);
     return Colors.greenAccent;
   }
 
@@ -197,7 +197,7 @@ class _BetaBadge extends StatelessWidget {
         ? Colors.redAccent
         : beta > 0.8
             ? Colors.orangeAccent
-            : Colors.tealAccent;
+            : Color(0xFF6B8E5A);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -224,7 +224,7 @@ class _CorrCell extends StatelessWidget {
     } else if (value >= 0.3) {
       cellColor = Colors.orangeAccent;
     } else if (value >= -0.1) {
-      cellColor = Colors.tealAccent;
+      cellColor = Color(0xFF6B8E5A);
     } else {
       cellColor = Colors.greenAccent;
     }

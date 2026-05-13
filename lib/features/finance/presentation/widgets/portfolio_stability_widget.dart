@@ -26,7 +26,7 @@ class PortfolioStabilityWidget extends ConsumerWidget {
           height: 120,
           child: Center(
             child: CircularProgressIndicator(
-                color: Colors.white12, strokeWidth: 2),
+                color: Color(0xFFE2DFD7), strokeWidth: 2),
           ),
         ),
         error: (e, _) => Text('Error: $e',
@@ -48,7 +48,7 @@ class PortfolioStabilityWidget extends ConsumerWidget {
             const Text(
               'PORTFOLIO STABILITY SCORE',
               style: TextStyle(
-                color: Colors.white38,
+                color: Color(0xFF8A887F),
                 fontSize: 10,
                 letterSpacing: 1.5,
                 fontWeight: FontWeight.w600,
@@ -115,7 +115,7 @@ class PortfolioStabilityWidget extends ConsumerWidget {
 
   Color _scoreColor(double s) {
     if (s >= 80) return Colors.greenAccent;
-    if (s >= 60) return Colors.tealAccent;
+    if (s >= 60) return Color(0xFF6B8E5A);
     if (s >= 40) return Colors.orangeAccent;
     return Colors.redAccent;
   }
@@ -147,7 +147,7 @@ class _ComponentRow extends StatelessWidget {
         SizedBox(
           width: 100,
           child: Text(label,
-              style: const TextStyle(color: Colors.white38, fontSize: 9),
+              style: const TextStyle(color: Color(0xFF8A887F), fontSize: 9),
               maxLines: 1),
         ),
         Expanded(

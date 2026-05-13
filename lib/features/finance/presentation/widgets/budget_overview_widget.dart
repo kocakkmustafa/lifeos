@@ -86,7 +86,7 @@ class BudgetOverviewWidget extends StatelessWidget {
 
     return Row(
       children: [
-        const Icon(Icons.pie_chart_outline, color: Colors.white38, size: 14),
+        const Icon(Icons.pie_chart_outline, color: Color(0xFF8A887F), size: 14),
         const SizedBox(width: 8),
         Expanded(
           child: Column(
@@ -95,7 +95,7 @@ class BudgetOverviewWidget extends StatelessWidget {
               const Text(
                 'BUTCE DURUMU',
                 style: TextStyle(
-                  color: Colors.white38,
+                  color: Color(0xFF8A887F),
                   fontSize: 10,
                   letterSpacing: 1.5,
                   fontWeight: FontWeight.w600,
@@ -109,7 +109,7 @@ class BudgetOverviewWidget extends StatelessWidget {
                     Text(
                       BudgetRulesEngine.ruleLabel(activeRule),
                       style: const TextStyle(
-                        color: Colors.white70,
+                        color: Color(0xFF5C5A53),
                         fontSize: 12,
                       ),
                     ),
@@ -117,7 +117,7 @@ class BudgetOverviewWidget extends StatelessWidget {
                       const Padding(
                         padding: EdgeInsets.only(left: 4),
                         child: Icon(Icons.swap_horiz,
-                            color: Colors.white38, size: 12),
+                            color: Color(0xFF8A887F), size: 12),
                       ),
                   ],
                 ),
@@ -205,7 +205,7 @@ class BudgetOverviewWidget extends StatelessWidget {
                         child: Text(
                           a.category,
                           style: const TextStyle(
-                              color: Colors.white70, fontSize: 11),
+                              color: Color(0xFF5C5A53), fontSize: 11),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -214,7 +214,7 @@ class BudgetOverviewWidget extends StatelessWidget {
                         a.spent.toStringAsFixed(0),
                         style: TextStyle(
                           color:
-                              a.isOverBudget ? Colors.redAccent : Colors.white54,
+                              a.isOverBudget ? Colors.redAccent : Color(0xFF8A887F),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -282,7 +282,7 @@ class _AllocationBar extends StatelessWidget {
               Text(
                 '${a.spent.toStringAsFixed(0)} / ${a.allocated.toStringAsFixed(0)}',
                 style: TextStyle(
-                  color: a.isOverBudget ? Colors.redAccent : Colors.white54,
+                  color: a.isOverBudget ? Colors.redAccent : Color(0xFF8A887F),
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),

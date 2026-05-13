@@ -25,7 +25,7 @@ class PerformanceRatiosWidget extends ConsumerWidget {
           height: 100,
           child: Center(
             child: CircularProgressIndicator(
-                color: Colors.white12, strokeWidth: 2),
+                color: Color(0xFFE2DFD7), strokeWidth: 2),
           ),
         ),
         error: (e, _) => Text('Error: $e',
@@ -44,7 +44,7 @@ class PerformanceRatiosWidget extends ConsumerWidget {
             const Text(
               'PERFORMANCE QUALITY',
               style: TextStyle(
-                color: Colors.white38,
+                color: Color(0xFF8A887F),
                 fontSize: 10,
                 letterSpacing: 1.5,
                 fontWeight: FontWeight.w600,
@@ -101,7 +101,7 @@ class PerformanceRatiosWidget extends ConsumerWidget {
               child: _RatioTile(
                 title: 'TWR',
                 value: ratios.timeWeightedReturn * 100,
-                color: Colors.cyanAccent,
+                color: Color(0xFF6B8E5A),
                 subtitle: 'Time-Wtd',
               ),
             ),
@@ -149,7 +149,7 @@ class PerformanceRatiosWidget extends ConsumerWidget {
               Expanded(
                 child: Text(
                   _interpretation(ratios),
-                  style: const TextStyle(color: Colors.white54, fontSize: 10),
+                  style: const TextStyle(color: Color(0xFF8A887F), fontSize: 10),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -163,7 +163,7 @@ class PerformanceRatiosWidget extends ConsumerWidget {
 
   Color _sharpeColor(double v) {
     if (v >= 2) return Colors.greenAccent;
-    if (v >= 1) return Colors.tealAccent;
+    if (v >= 1) return Color(0xFF6B8E5A);
     if (v >= 0.5) return Colors.orangeAccent;
     return Colors.redAccent;
   }
@@ -189,7 +189,7 @@ class _QualityBadge extends StatelessWidget {
     final color = label == 'Excellent'
         ? Colors.greenAccent
         : label == 'Good'
-            ? Colors.tealAccent
+            ? Color(0xFF6B8E5A)
             : label == 'Average'
                 ? Colors.orangeAccent
                 : Colors.redAccent;

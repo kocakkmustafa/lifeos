@@ -65,7 +65,7 @@ class DashboardPlaceholder extends StatelessWidget {
               Text(
                 config.subtitle,
                 style: const TextStyle(
-                  color: Colors.white54,
+                  color: Color(0xFF8A887F),
                   fontSize: 14,
                 ),
                 textAlign: TextAlign.center,
@@ -77,7 +77,7 @@ class DashboardPlaceholder extends StatelessWidget {
                   icon: Icon(config.ctaIcon, size: 18),
                   label: Text(config.ctaLabel!),
                   style: FilledButton.styleFrom(
-                    backgroundColor: Colors.deepPurple,
+                    backgroundColor: Color(0xFFC86B3C),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
@@ -113,7 +113,7 @@ class DashboardPlaceholder extends StatelessWidget {
       case PlaceholderType.moduleDisabled:
         return _PlaceholderConfig(
           icon: Icons.toggle_off_outlined,
-          iconColor: Colors.white38,
+          iconColor: Color(0xFF8A887F),
           title: '$module is Disabled',
           subtitle: 'Enable this module in Setup to start tracking.',
           ctaLabel: 'Open Setup',
@@ -122,7 +122,7 @@ class DashboardPlaceholder extends StatelessWidget {
       case PlaceholderType.noLogsYet:
         return _PlaceholderConfig(
           icon: Icons.note_add_outlined,
-          iconColor: Colors.deepPurple.shade200,
+          iconColor: Color(0xFFEADFCF),
           title: 'No $module Data Yet',
           subtitle: 'Start tracking in Today to see your analytics here.',
           ctaLabel: 'Go to Today',

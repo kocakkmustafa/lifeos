@@ -45,7 +45,7 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0E),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text('PSS-10 Assessment',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),

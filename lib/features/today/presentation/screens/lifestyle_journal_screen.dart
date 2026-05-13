@@ -175,7 +175,7 @@ class _LifestyleJournalScreenState
                     Text(
                       '$stress/10',
                       style: const TextStyle(
-                        color: Colors.white70,
+                        color: Color(0xFF5C5A53),
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                       ),
@@ -186,7 +186,7 @@ class _LifestyleJournalScreenState
                 Row(
                   children: [
                     const Text('Calm',
-                        style: TextStyle(color: Colors.white38, fontSize: 10)),
+                        style: TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
                     Expanded(
                       child: SliderTheme(
                         data: SliderThemeData(
@@ -209,7 +209,7 @@ class _LifestyleJournalScreenState
                       ),
                     ),
                     const Text('Max',
-                        style: TextStyle(color: Colors.white38, fontSize: 10)),
+                        style: TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
                   ],
                 ),
               ],
@@ -224,7 +224,7 @@ class _LifestyleJournalScreenState
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.edit_note, color: Colors.white54, size: 20),
+                    Icon(Icons.edit_note, color: Color(0xFF8A887F), size: 20),
                     SizedBox(width: 8),
                     Text(
                       'Notes',
@@ -314,7 +314,7 @@ class _LifestyleJournalScreenState
                     )),
                 Text(sublabel,
                     style:
-                        const TextStyle(color: Colors.white38, fontSize: 11)),
+                        const TextStyle(color: Color(0xFF8A887F), fontSize: 11)),
               ],
             ),
           ),
@@ -362,7 +362,7 @@ class _LifestyleJournalScreenState
         padding: const EdgeInsets.all(10),
         child: Icon(
           icon,
-          color: onTap != null ? Colors.white70 : Colors.white24,
+          color: onTap != null ? Color(0xFF5C5A53) : Colors.white24,
           size: 20,
         ),
       ),
@@ -397,7 +397,7 @@ class _LifestyleJournalScreenState
               Text(
                 format(value),
                 style: const TextStyle(
-                  color: Colors.white70,
+                  color: Color(0xFF5C5A53),
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),

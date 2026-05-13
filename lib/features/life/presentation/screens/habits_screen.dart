@@ -23,7 +23,7 @@ class HabitsScreen extends ConsumerWidget {
               backgroundColor: Colors.transparent,
               floating: true,
               leading: IconButton(
-                icon: const Icon(Icons.arrow_back_ios, color: Colors.white70),
+                icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF5C5A53)),
                 onPressed: () => Navigator.of(context).pop(),
               ),
               title: const Text(
@@ -35,7 +35,7 @@ class HabitsScreen extends ConsumerWidget {
               ),
               actions: [
                 IconButton(
-                  icon: const Icon(Icons.refresh, color: Colors.white54),
+                  icon: const Icon(Icons.refresh, color: Color(0xFF8A887F)),
                   onPressed: () =>
                       ref.read(habitProvider.notifier).refresh(),
                 ),
@@ -121,7 +121,7 @@ class HabitsScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: _accent,
-        foregroundColor: Colors.black87,
+        foregroundColor: Color(0xFF1F1E1B),
         onPressed: () => _showAddHabitSheet(context, ref),
         child: const Icon(Icons.add),
       ),
@@ -608,7 +608,7 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: HabitsScreen._accent,
-                foregroundColor: Colors.black87,
+                foregroundColor: Color(0xFF1F1E1B),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),

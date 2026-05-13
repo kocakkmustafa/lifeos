@@ -116,7 +116,7 @@ class SmartRemindersWidget extends ConsumerWidget {
           const SizedBox(height: 4),
           Text(
             item.subtitle,
-            style: const TextStyle(fontSize: 10, color: Colors.white70),
+            style: const TextStyle(fontSize: 10, color: Color(0xFF5C5A53)),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),

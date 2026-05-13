@@ -26,7 +26,7 @@ class DarkCard extends StatelessWidget {
             curve: Curves.easeInOut,
             padding: padding ?? const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF101014)
+              color: const Color(0xFFF3F1EC)
                   .withValues(alpha: 0.65), // Smoked Glass
               borderRadius: BorderRadius.circular(24),
               border: Border.all(

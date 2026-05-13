@@ -82,11 +82,11 @@ class RiskMeterWidget extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('Low',
-                        style: TextStyle(fontSize: 10, color: Colors.white54)),
+                        style: TextStyle(fontSize: 10, color: Color(0xFF8A887F))),
                     Text('Moderate',
-                        style: TextStyle(fontSize: 10, color: Colors.white54)),
+                        style: TextStyle(fontSize: 10, color: Color(0xFF8A887F))),
                     Text('High',
-                        style: TextStyle(fontSize: 10, color: Colors.white54)),
+                        style: TextStyle(fontSize: 10, color: Color(0xFF8A887F))),
                   ],
                 ),
                 if (isAdvanced) ...[
@@ -122,7 +122,7 @@ class _Riskmetric extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: const TextStyle(fontSize: 10, color: Colors.white54)),
+            style: const TextStyle(fontSize: 10, color: Color(0xFF8A887F))),
         Text(value,
             style: const TextStyle(
                 fontWeight: FontWeight.bold,

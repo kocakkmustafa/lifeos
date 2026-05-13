@@ -26,7 +26,7 @@ class StressCognitiveWidget extends ConsumerWidget {
           const GlassCardHeader(
             title: 'Stress & Mind',
             icon: Icons.psychology_rounded,
-            accentColor: Colors.deepPurpleAccent,
+            accentColor: Color(0xFFC86B3C),
             trailing:
                 Icon(Icons.chevron_right, color: Colors.white24, size: 18),
           ),
@@ -77,7 +77,7 @@ class StressCognitiveWidget extends ConsumerWidget {
                 child: _QuickMetric(
                   label: 'Breathwork',
                   value: '$breathwork/wk',
-                  color: Colors.tealAccent,
+                  color: Color(0xFF6B8E5A),
                 ),
               ),
               const SizedBox(width: 6),
@@ -152,7 +152,7 @@ class StressCognitiveWidget extends ConsumerWidget {
       case MoodLevel.good:
         return Colors.greenAccent;
       case MoodLevel.great:
-        return Colors.cyanAccent;
+        return Color(0xFF6B8E5A);
     }
   }
 }

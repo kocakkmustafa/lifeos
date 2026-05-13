@@ -58,7 +58,7 @@ class ProgramMiniTile extends StatelessWidget {
                       Icon(
                         progress.isComplete ? Icons.check : icon,
                         color:
-                            progress.isComplete ? accentColor : Colors.white54,
+                            progress.isComplete ? accentColor : Color(0xFF8A887F),
                         size: 18,
                       ),
                     ],

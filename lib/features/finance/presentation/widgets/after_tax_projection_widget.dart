@@ -34,7 +34,7 @@ class AfterTaxProjectionWidget extends StatelessWidget {
           const Text(
             'AFTER-TAX PROJECTION',
             style: TextStyle(
-              color: Colors.white38,
+              color: Color(0xFF8A887F),
               fontSize: 10,
               letterSpacing: 1.5,
               fontWeight: FontWeight.w600,
@@ -89,7 +89,7 @@ class AfterTaxProjectionWidget extends StatelessWidget {
                     width: 40,
                     child: Text(_short(e.key),
                         style: const TextStyle(
-                            color: Colors.white54,
+                            color: Color(0xFF8A887F),
                             fontSize: 10,
                             fontWeight: FontWeight.w600)),
                   ),
@@ -111,7 +111,7 @@ class AfterTaxProjectionWidget extends StatelessWidget {
                     child: Text(
                       '${(tax * 100).toStringAsFixed(0)}%',
                       style:
-                          const TextStyle(color: Colors.white38, fontSize: 9),
+                          const TextStyle(color: Color(0xFF8A887F), fontSize: 9),
                       textAlign: TextAlign.right,
                     ),
                   ),

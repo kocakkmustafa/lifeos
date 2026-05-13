@@ -33,9 +33,9 @@ class HealthIndexWidget extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CircularProgressIndicator(color: Colors.cyanAccent),
+                CircularProgressIndicator(color: Color(0xFF6B8E5A)),
                 SizedBox(height: 8),
-                Text('UHI Loading...', style: TextStyle(color: Colors.white54)),
+                Text('UHI Loading...', style: TextStyle(color: Color(0xFF8A887F))),
               ],
             ),
           ),
@@ -66,7 +66,7 @@ class HealthIndexWidget extends ConsumerWidget {
             const GlassCardHeader(
               title: 'Health Index',
               icon: Icons.favorite_border,
-              accentColor: Colors.cyanAccent,
+              accentColor: Color(0xFF6B8E5A),
             ),
             const Spacer(),
             _ProfileDropdown(
@@ -135,7 +135,7 @@ class HealthIndexWidget extends ConsumerWidget {
     Colors.blueAccent,
     Colors.greenAccent,
     Colors.purpleAccent,
-    Colors.cyanAccent,
+    Color(0xFF6B8E5A),
   ];
 
   static Color _dimensionColor(HealthDimension dim) {
@@ -151,7 +151,7 @@ class HealthIndexWidget extends ConsumerWidget {
       case HealthDimension.stress:
         return Colors.purpleAccent;
       case HealthDimension.cardiometabolic:
-        return Colors.cyanAccent;
+        return Color(0xFF6B8E5A);
     }
   }
 
@@ -175,7 +175,7 @@ class HealthIndexWidget extends ConsumerWidget {
 
 Color _indexColor(double index) {
   if (index >= 80) return Colors.greenAccent;
-  if (index >= 60) return Colors.cyanAccent;
+  if (index >= 60) return Color(0xFF6B8E5A);
   if (index >= 40) return Colors.orangeAccent;
   return Colors.redAccent;
 }
@@ -363,9 +363,9 @@ class _ProfileDropdown extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.cyanAccent.withValues(alpha: 0.1),
+        color: Color(0xFF6B8E5A).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.2)),
+        border: Border.all(color: Color(0xFF6B8E5A).withValues(alpha: 0.2)),
       ),
       child: DropdownButton<HealthGoalProfile>(
         value: current,
@@ -373,7 +373,7 @@ class _ProfileDropdown extends StatelessWidget {
         underline: const SizedBox(),
         isDense: true,
         style: const TextStyle(
-            color: Colors.cyanAccent,
+            color: Color(0xFF6B8E5A),
             fontSize: 11,
             fontWeight: FontWeight.w600),
         items: HealthGoalProfile.values.map((p) {
@@ -511,7 +511,7 @@ class _ExplainSectionState extends State<_ExplainSection> {
               children: [
                 Icon(
                   _expanded ? Icons.expand_less : Icons.expand_more,
-                  color: Colors.white54,
+                  color: Color(0xFF8A887F),
                   size: 18,
                 ),
                 const SizedBox(width: 4),

@@ -101,7 +101,7 @@ class ProjectDetailScreen extends StatelessWidget {
       title: Text(title,
           style: TextStyle(
               decoration: isDone ? TextDecoration.lineThrough : null,
-              color: isDone ? Colors.grey : Colors.black87)),
+              color: isDone ? Colors.grey : Color(0xFF1F1E1B))),
       dense: true,
     );
   }

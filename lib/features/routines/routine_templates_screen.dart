@@ -212,7 +212,7 @@ class _RoutineTemplatesScreenState extends State<RoutineTemplatesScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new,
-              color: Colors.white70, size: 20),
+              color: Color(0xFF5C5A53), size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
@@ -375,7 +375,7 @@ class _TemplateCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: const Color(0xFF101014).withValues(alpha: 0.6),
+            color: const Color(0xFFF3F1EC).withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: isActivated

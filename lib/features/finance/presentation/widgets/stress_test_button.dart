@@ -23,7 +23,7 @@ class StressTestButton extends ConsumerWidget {
           const Text(
             'PORTFOLIO STRESS TEST',
             style: TextStyle(
-              color: Colors.white38,
+              color: Color(0xFF8A887F),
               fontSize: 10,
               letterSpacing: 1.5,
               fontWeight: FontWeight.w600,
@@ -208,7 +208,7 @@ class _ScenarioCard extends StatelessWidget {
             children: [
               Expanded(
                   child: _ResultMetric('Portfolio After',
-                      '\$${_fmt(result.portfolioAfter)}', Colors.white70)),
+                      '\$${_fmt(result.portfolioAfter)}', Color(0xFF5C5A53))),
               Expanded(
                   child: _ResultMetric('Loss',
                       '-\$${_fmt(result.portfolioLoss)}', Colors.redAccent)),

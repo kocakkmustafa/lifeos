@@ -152,7 +152,7 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
       children: [
         Text(label,
             style: const TextStyle(
-                color: Colors.white70,
+                color: Color(0xFF5C5A53),
                 fontSize: 13,
                 fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
@@ -182,7 +182,7 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
       children: [
         Text(label,
             style: const TextStyle(
-                color: Colors.white70,
+                color: Color(0xFF5C5A53),
                 fontSize: 13,
                 fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),

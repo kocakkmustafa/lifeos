@@ -23,13 +23,13 @@ class OnboardingReminderBanner extends ConsumerWidget {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                Colors.deepPurple.withValues(alpha: 0.25),
+                Color(0xFFC86B3C).withValues(alpha: 0.25),
                 Colors.indigo.withValues(alpha: 0.15),
               ],
             ),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.deepPurple.withValues(alpha: 0.3),
+              color: Color(0xFFC86B3C).withValues(alpha: 0.3),
             ),
           ),
           child: Material(
@@ -46,7 +46,7 @@ class OnboardingReminderBanner extends ConsumerWidget {
                   children: [
                     Icon(
                       Icons.tune_rounded,
-                      color: Colors.deepPurple.shade200,
+                      color: Color(0xFFEADFCF),
                       size: 22,
                     ),
                     const SizedBox(width: 12),
@@ -57,7 +57,7 @@ class OnboardingReminderBanner extends ConsumerWidget {
                           Text(
                             'Setup Incomplete',
                             style: TextStyle(
-                              color: Colors.deepPurple.shade100,
+                              color: Color(0xFFEADFCF),
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
@@ -65,7 +65,7 @@ class OnboardingReminderBanner extends ConsumerWidget {
                           const Text(
                             'Tap to continue personalizing your experience.',
                             style: TextStyle(
-                              color: Colors.white54,
+                              color: Color(0xFF8A887F),
                               fontSize: 12,
                             ),
                           ),
@@ -74,7 +74,7 @@ class OnboardingReminderBanner extends ConsumerWidget {
                     ),
                     Icon(
                       Icons.chevron_right_rounded,
-                      color: Colors.deepPurple.shade200,
+                      color: Color(0xFFEADFCF),
                     ),
                   ],
                 ),

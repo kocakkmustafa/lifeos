@@ -29,7 +29,7 @@ class TrackerDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(tracker.title),
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        foregroundColor: Color(0xFF1F1E1B),
         elevation: 0,
         actions: [
           IconButton(
@@ -155,7 +155,7 @@ class TrackerDetailScreen extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: Colors.black87)),
+          Text(label, style: const TextStyle(color: Color(0xFF1F1E1B))),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
         ],
       ),
@@ -369,7 +369,7 @@ class TrackerDetailScreen extends ConsumerWidget {
             label: const Text("Add to Tomorrow's Plan (+30m)"),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.white,
-              foregroundColor: Colors.black87,
+              foregroundColor: Color(0xFF1F1E1B),
               elevation: 1,
             ),
           ),
@@ -383,7 +383,7 @@ class TrackerDetailScreen extends ConsumerWidget {
             label: const Text("Add to Weekly Bundle"),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.white,
-              foregroundColor: Colors.black87,
+              foregroundColor: Color(0xFF1F1E1B),
               elevation: 1,
             ),
           ),

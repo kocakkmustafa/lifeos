@@ -16,7 +16,7 @@ class RoutineManagementScreen extends ConsumerWidget {
     final state = ref.watch(routineManagementProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0E),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text(
           'Daily & Weekly Routines',
@@ -55,7 +55,7 @@ class RoutineManagementScreen extends ConsumerWidget {
                         child: Padding(
                       padding: EdgeInsets.all(24),
                       child:
-                          CircularProgressIndicator(color: Colors.tealAccent),
+                          CircularProgressIndicator(color: Color(0xFF6B8E5A)),
                     ))
                   else
                     ...state.routines.map((r) => _RoutineTile(
@@ -68,13 +68,13 @@ class RoutineManagementScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () => _showRoutineForm(context, ref, null),
-                    icon: const Icon(Icons.add, color: Colors.tealAccent),
+                    icon: const Icon(Icons.add, color: Color(0xFF6B8E5A)),
                     label: const Text(
                       'Add routine',
-                      style: TextStyle(color: Colors.tealAccent),
+                      style: TextStyle(color: Color(0xFF6B8E5A)),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Colors.tealAccent),
+                      side: const BorderSide(color: Color(0xFF6B8E5A)),
                     ),
                   ),
                 ],
@@ -123,7 +123,7 @@ class RoutineManagementScreen extends ConsumerWidget {
                   controller: nameC,
                   decoration: const InputDecoration(
                     labelText: 'Routine name',
-                    labelStyle: TextStyle(color: Colors.white54),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                   ),
                   style: const TextStyle(color: Colors.white),
                 ),
@@ -158,7 +158,7 @@ class RoutineManagementScreen extends ConsumerWidget {
                   controller: notesC,
                   decoration: const InputDecoration(
                     labelText: 'Notes',
-                    labelStyle: TextStyle(color: Colors.white54),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                   ),
                   style: const TextStyle(color: Colors.white),
                   maxLines: 2,
@@ -169,10 +169,10 @@ class RoutineManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: reminder,
                       onChanged: (v) => setState(() => reminder = v ?? false),
-                      activeColor: Colors.tealAccent,
+                      activeColor: Color(0xFF6B8E5A),
                     ),
                     const Text('Reminder',
-                        style: TextStyle(color: Colors.white70)),
+                        style: TextStyle(color: Color(0xFF5C5A53))),
                   ],
                 ),
                 Row(
@@ -180,10 +180,10 @@ class RoutineManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: active,
                       onChanged: (v) => setState(() => active = v ?? true),
-                      activeColor: Colors.tealAccent,
+                      activeColor: Color(0xFF6B8E5A),
                     ),
                     const Text('Active',
-                        style: TextStyle(color: Colors.white70)),
+                        style: TextStyle(color: Color(0xFF5C5A53))),
                   ],
                 ),
                 const SizedBox(height: 16),

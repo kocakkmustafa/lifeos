@@ -87,7 +87,7 @@ class InsightsModal extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             _statItem(
-                "Total Study", metrics.totalHoursFormatted, Colors.black87),
+                "Total Study", metrics.totalHoursFormatted, Color(0xFF1F1E1B)),
             _statItem(
                 "Tasks Done", "${metrics.tasksCompletedInRange}", Colors.green),
             _statItem(

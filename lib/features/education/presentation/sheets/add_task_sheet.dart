@@ -108,14 +108,14 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                     builder: (c, child) => Theme(
                       data: ThemeData.dark().copyWith(
                           colorScheme: const ColorScheme.dark(
-                              primary: Colors.cyanAccent)),
+                              primary: Color(0xFF6B8E5A))),
                       child: child!,
                     ),
                   );
                   if (d != null) setState(() => _due = d);
                 },
                 child: const Text('Pick',
-                    style: TextStyle(color: Colors.cyanAccent)),
+                    style: TextStyle(color: Color(0xFF6B8E5A))),
               ),
             ),
             const SizedBox(height: 8),

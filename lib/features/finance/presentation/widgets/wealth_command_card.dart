@@ -159,7 +159,7 @@ class _WealthCommandCardState extends State<WealthCommandCard> {
                                   style: TextStyle(
                                     color: isSelected
                                         ? Colors.blueAccent
-                                        : Colors.white38,
+                                        : Color(0xFF8A887F),
                                     fontSize: 10,
                                     fontWeight: isSelected
                                         ? FontWeight.bold
@@ -267,7 +267,7 @@ class _ChangeIndicator extends StatelessWidget {
         ),
         Text(
           label,
-          style: const TextStyle(color: Colors.white38, fontSize: 10),
+          style: const TextStyle(color: Color(0xFF8A887F), fontSize: 10),
         ),
       ],
     );
@@ -294,7 +294,7 @@ class _StatRow extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(label,
-            style: const TextStyle(color: Colors.white70, fontSize: 12)),
+            style: const TextStyle(color: Color(0xFF5C5A53), fontSize: 12)),
         const Spacer(),
         Text(
           formattedValue,

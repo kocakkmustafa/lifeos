@@ -79,7 +79,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                               ? Icons.check_circle
                               : Icons.radio_button_unchecked,
                           color:
-                              sessionDone ? Colors.blueAccent : Colors.white38,
+                              sessionDone ? Colors.blueAccent : Color(0xFF8A887F),
                           size: 20,
                         ),
                         const SizedBox(width: 12),
@@ -94,14 +94,14 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                               if (session.zone != null)
                                 Text(session.zone!,
                                     style: const TextStyle(
-                                        color: Colors.white38, fontSize: 11)),
+                                        color: Color(0xFF8A887F), fontSize: 11)),
                             ],
                           ),
                         ),
                         Text(
                           '${session.loggedMinutes} / ${session.targetMinutes} min',
                           style: const TextStyle(
-                              color: Colors.white54, fontSize: 12),
+                              color: Color(0xFF8A887F), fontSize: 12),
                         ),
                       ],
                     ),

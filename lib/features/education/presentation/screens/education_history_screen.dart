@@ -14,7 +14,7 @@ class EducationHistoryScreen extends ConsumerWidget {
         title: const Text("Study History"),
         elevation: 0,
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        foregroundColor: Color(0xFF1F1E1B),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

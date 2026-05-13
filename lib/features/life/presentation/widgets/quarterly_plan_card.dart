@@ -127,7 +127,7 @@ class QuarterlyPlanCard extends ConsumerWidget {
               goal.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white70, fontSize: 12),
+              style: const TextStyle(color: Color(0xFF5C5A53), fontSize: 12),
             ),
           ),
           const SizedBox(width: 8),
@@ -146,7 +146,7 @@ class QuarterlyPlanCard extends ConsumerWidget {
           const SizedBox(width: 6),
           Text(
             '${(goal.progressFraction * 100).toInt()}%',
-            style: const TextStyle(color: Colors.white38, fontSize: 10),
+            style: const TextStyle(color: Color(0xFF8A887F), fontSize: 10),
           ),
         ],
       ),

@@ -84,7 +84,7 @@ class StressModal extends ConsumerWidget {
 
               const Text("Recovery Recommendations",
                   style: TextStyle(
-                      color: Colors.white70,
+                      color: Color(0xFF5C5A53),
                       fontSize: 14,
                       fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
@@ -136,7 +136,7 @@ class StressModal extends ConsumerWidget {
                   style: const TextStyle(
                       color: Colors.white, fontWeight: FontWeight.bold)),
               Text(description,
-                  style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                  style: const TextStyle(color: Color(0xFF8A887F), fontSize: 11)),
             ],
           ),
           Text("+$impact",
@@ -153,7 +153,7 @@ class StressModal extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 12.0),
       child: Row(
         children: [
-          Icon(icon, color: Colors.tealAccent, size: 20),
+          Icon(icon, color: Color(0xFF6B8E5A), size: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -161,12 +161,12 @@ class StressModal extends ConsumerWidget {
               children: [
                 Text(title,
                     style: const TextStyle(
-                        color: Colors.tealAccent,
+                        color: Color(0xFF6B8E5A),
                         fontWeight: FontWeight.bold,
                         fontSize: 13)),
                 Text(desc,
                     style:
-                        const TextStyle(color: Colors.white70, fontSize: 12)),
+                        const TextStyle(color: Color(0xFF5C5A53), fontSize: 12)),
               ],
             ),
           ),

@@ -69,7 +69,7 @@ class RebalanceSuggestionWidget extends StatelessWidget {
                                     // Background/Target marker
                                     Container(
                                       decoration: BoxDecoration(
-                                        color: Colors.white12,
+                                        color: Color(0xFFE2DFD7),
                                         borderRadius: BorderRadius.circular(3),
                                       ),
                                     ),
@@ -112,7 +112,7 @@ class RebalanceSuggestionWidget extends StatelessWidget {
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: isBalanced
-                                  ? Colors.white54
+                                  ? Color(0xFF8A887F)
                                   : (deviation > 0
                                       ? Colors.redAccent
                                       : Colors.greenAccent),

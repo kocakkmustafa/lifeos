@@ -106,7 +106,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new,
-              color: Colors.white70, size: 20),
+              color: Color(0xFF5C5A53), size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
@@ -239,7 +239,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                   children: [
                     const Text('Bugun neye minnettar hissediyorsun?',
                         style: TextStyle(
-                            color: Colors.white70,
+                            color: Color(0xFF5C5A53),
                             fontWeight: FontWeight.w600,
                             fontSize: 14)),
                     const SizedBox(height: 8),
@@ -268,7 +268,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                   children: [
                     const Text('Gunluk Notu',
                         style: TextStyle(
-                            color: Colors.white70,
+                            color: Color(0xFF5C5A53),
                             fontWeight: FontWeight.w600,
                             fontSize: 14)),
                     const SizedBox(height: 8),
@@ -391,7 +391,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                     Text(
                       reorderedDays[i],
                       style: TextStyle(
-                        color: isToday ? Colors.white : Colors.white38,
+                        color: isToday ? Colors.white : Color(0xFF8A887F),
                         fontSize: 10,
                         fontWeight:
                             isToday ? FontWeight.bold : FontWeight.normal,
@@ -451,7 +451,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                         style: TextStyle(
                           color: isSelected
                               ? _moodColors[i]
-                              : Colors.white38,
+                              : Color(0xFF8A887F),
                           fontSize: 10,
                           fontWeight: isSelected
                               ? FontWeight.bold
@@ -549,7 +549,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? color : Colors.white54,
+            color: selected ? color : Color(0xFF8A887F),
             fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
             fontSize: 13,
           ),
@@ -566,7 +566,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF101014).withValues(alpha: 0.6),
+            color: const Color(0xFFF3F1EC).withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: Colors.white.withValues(alpha: 0.08),

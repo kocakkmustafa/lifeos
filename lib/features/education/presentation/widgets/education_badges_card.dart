@@ -27,7 +27,7 @@ class EducationBadgesCard extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                    color: Color(0xFF1F1E1B),
                   ),
                 ),
               ],
@@ -98,7 +98,7 @@ class _BadgeItem extends StatelessWidget {
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: badge.isUnlocked ? Colors.black87 : Colors.grey,
+              color: badge.isUnlocked ? Color(0xFF1F1E1B) : Colors.grey,
             ),
             textAlign: TextAlign.center,
             maxLines: 2,

@@ -83,7 +83,7 @@ class _AppRootState extends ConsumerState<AppRoot> {
                   const SizedBox(height: 16),
                   Text(
                     'Configured: ${SupabaseConfig.isConfigured ? 'yes' : 'no'}',
-                    style: const TextStyle(color: Colors.black54),
+                    style: const TextStyle(color: Color(0xFF5C5A53)),
                   ),
                 ],
               ),
@@ -98,11 +98,11 @@ class _AppRootState extends ConsumerState<AppRoot> {
         debugShowCheckedModeBanner: false,
         themeMode: themeMode,
         theme: ThemeData(
-          colorSchemeSeed: Colors.deepPurple,
+          colorSchemeSeed: Color(0xFFC86B3C),
           useMaterial3: true,
         ),
         darkTheme: ThemeData(
-          colorSchemeSeed: Colors.deepPurple,
+          colorSchemeSeed: Color(0xFFC86B3C),
           brightness: Brightness.dark,
           useMaterial3: true,
         ),

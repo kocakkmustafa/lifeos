@@ -113,7 +113,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text('Sleep Onset Latency (SOL)',
-                        style: TextStyle(color: Colors.white70, fontSize: 13)),
+                        style: TextStyle(color: Color(0xFF5C5A53), fontSize: 13)),
                     Text('${_solMinutes.toInt()} min',
                         style: const TextStyle(
                             color: Colors.white, fontWeight: FontWeight.bold)),
@@ -136,7 +136,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text('WASO (awake during night)',
-                        style: TextStyle(color: Colors.white70, fontSize: 13)),
+                        style: TextStyle(color: Color(0xFF5C5A53), fontSize: 13)),
                     Text('${_wasoMinutes.toInt()} min',
                         style: const TextStyle(
                             color: Colors.white, fontWeight: FontWeight.bold)),
@@ -193,7 +193,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
               children: [
                 const Text('7-Day Trend',
                     style: TextStyle(
-                        color: Colors.white70,
+                        color: Color(0xFF5C5A53),
                         fontWeight: FontWeight.bold,
                         fontSize: 14)),
                 const SizedBox(height: 12),
@@ -217,7 +217,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                 color: color, fontSize: 22, fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
         Text(label,
-            style: const TextStyle(color: Colors.white54, fontSize: 11)),
+            style: const TextStyle(color: Color(0xFF8A887F), fontSize: 11)),
       ],
     );
   }
@@ -228,7 +228,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label,
-            style: const TextStyle(color: Colors.white70, fontSize: 14)),
+            style: const TextStyle(color: Color(0xFF5C5A53), fontSize: 14)),
         GestureDetector(
           onTap: () async {
             final picked = await showTimePicker(
@@ -251,7 +251,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: Color(0xFFE2DFD7)),
             ),
             child: Text(
               time.format(context),
@@ -312,7 +312,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
             Text(
               ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d.weekday - 1],
               style: TextStyle(
-                color: isToday ? Colors.white : Colors.white38,
+                color: isToday ? Colors.white : Color(0xFF8A887F),
                 fontSize: 9,
               ),
             ),
