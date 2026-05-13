@@ -14,6 +14,10 @@ import 'package:lifeos/features/life/screens/lifestyle_activities_screen.dart';
 import 'package:lifeos/features/life/presentation/screens/quarterly_plan_screen.dart';
 import 'package:lifeos/features/life/screens/gratitude_journal_screen.dart';
 import 'package:lifeos/features/life/screens/meditation_programs_screen.dart';
+import 'package:lifeos/features/life/screens/character_detail_screen.dart';
+import 'package:lifeos/features/life/screens/vision_detail_screen.dart';
+import 'package:lifeos/features/life/screens/freedom_simulator_screen.dart';
+import 'package:lifeos/features/life/models/life_models.dart';
 
 final List<RouteBase> lifeRoutes = [
   // ── Life — canonical route ────────────────────────────
@@ -90,4 +94,42 @@ final List<RouteBase> lifeRoutes = [
   GoRoute(
       path: '/life/meditation',
       builder: (_, __) => const MeditationProgramsScreen()),
+
+  // ── Character ────────────────────────────────────
+  GoRoute(
+    path: '/life/character',
+    builder: (_, __) => CharacterDetailScreen(
+      trait: CharacterTrait(
+        id: 'overview',
+        name: 'Sabır',
+        description: 'Karakter özellikleri ve uzun-vade alışkanlık eşleşmesi.',
+        currentLevel: 8,
+        targetLevel: 10,
+      ),
+    ),
+  ),
+
+  // ── Vision ───────────────────────────────────────
+  GoRoute(
+    path: '/life/vision',
+    builder: (_, __) => LifeVision(
+      id: 'default-10yr',
+      timeframe: VisionTimeframe.year10,
+    ).let((v) => VisionDetailScreen(vision: v)),
+  ),
+
+  // ── Freedom Simulator ────────────────────────────
+  GoRoute(
+    path: '/life/freedom',
+    builder: (_, __) => FreedomSimulatorScreen(
+      freedomScore: LifeMetric(label: 'Özgürlük Skoru', value: 64, trend: 2.4),
+      currentRunway: 18,
+    ),
+  ),
 ];
+
+/// Tiny helper to inline-build screens that need a constructed model.
+extension _Let<T> on T {
+  R let<R>(R Function(T) f) => f(this);
+}
+

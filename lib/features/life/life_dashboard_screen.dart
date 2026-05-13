@@ -78,11 +78,9 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
                 case 2:
                   context.push('/life/quarterly-plan');
                 case 3:
-                  // Character — placeholder, no global route yet.
-                  break;
+                  context.push('/life/character');
                 case 4:
-                  // Vision — placeholder, no global route yet.
-                  break;
+                  context.push('/life/vision');
                 default:
                   break;
               }
