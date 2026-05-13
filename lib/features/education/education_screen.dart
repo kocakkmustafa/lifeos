@@ -60,7 +60,24 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
           PillNav(
             items: _pills,
             selectedIndex: _pill,
-            onChanged: (i) => setState(() => _pill = i),
+            onChanged: (i) {
+              setState(() => _pill = i);
+              // Wire pill nav to deep routes (Education sub-screens).
+              switch (i) {
+                case 1:
+                  context.push('/education/courses');
+                case 2:
+                  context.push('/education/books');
+                case 3:
+                  context.push('/education/pomodoro');
+                case 4:
+                  context.push('/education/quarterly-plan');
+                case 5:
+                  context.push('/education/analytics');
+                default:
+                  break;
+              }
+            },
           ),
           const SizedBox(height: LifeTokens.space4),
           ..._timeline(),

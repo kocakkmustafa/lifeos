@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -68,7 +69,24 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
           PillNav(
             items: _pills,
             selectedIndex: _pill,
-            onChanged: (i) => setState(() => _pill = i),
+            onChanged: (i) {
+              setState(() => _pill = i);
+              // Wire pill nav to deep routes (Life sub-screens).
+              switch (i) {
+                case 1:
+                  context.push('/life/goals/new');
+                case 2:
+                  context.push('/life/quarterly-plan');
+                case 3:
+                  // Character — placeholder, no global route yet.
+                  break;
+                case 4:
+                  // Vision — placeholder, no global route yet.
+                  break;
+                default:
+                  break;
+              }
+            },
           ),
           const SizedBox(height: LifeTokens.space5),
           Text(

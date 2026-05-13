@@ -52,7 +52,28 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           PillNav(
             items: _pills,
             selectedIndex: _pill,
-            onChanged: (i) => setState(() => _pill = i),
+            onChanged: (i) {
+              setState(() => _pill = i);
+              // Wire pill nav to deep routes (Biology sub-screens).
+              switch (i) {
+                case 1:
+                  context.push('/health/training');
+                case 2:
+                  context.push('/health/nutrition');
+                case 3:
+                  context.push('/health/sleep');
+                case 4:
+                  context.push('/health/stress');
+                case 5:
+                  context.push('/health/medications');
+                case 6:
+                  context.push('/health/body-measurements');
+                case 7:
+                  context.push('/health/bloodwork');
+                default:
+                  break;
+              }
+            },
           ),
           const SizedBox(height: LifeTokens.space4),
           ..._timeline(),
