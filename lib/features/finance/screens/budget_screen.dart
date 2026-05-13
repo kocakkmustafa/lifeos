@@ -1,163 +1,247 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lifeos/features/finance/providers/finance_provider.dart';
-import 'package:lifeos/features/finance/models/finance_models.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
 
-class BudgetScreen extends ConsumerWidget {
+import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// `/finance/budget` — Claude Design V2.
+///
+/// 1:1 port of `Finance Details.html` → screen-budget. Month header with
+/// big mono total + over/remaining progress, AI line, 8 category track
+/// bars (over-limit rows tint red), and the auto-debit recurring list.
+class BudgetScreen extends ConsumerStatefulWidget {
   const BudgetScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final budgetsAsync = ref.watch(budgetProvider);
-    final transactionsAsync = ref.watch(transactionProvider);
-
-    return Scaffold(
-      backgroundColor: GlassTheme.bgPrimary,
-      appBar: AppBar(
-        title: const Text("Budget Control",
-            style: TextStyle(color: GlassTheme.textPrimary)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: GlassTheme.textPrimary,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1. Heatmap / Progress
-            const Text("Monthly Spending",
-                style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: GlassTheme.textPrimary)),
-            const SizedBox(height: 16),
-            budgetsAsync.when(
-              data: (budgets) => Column(
-                  children: budgets.map((b) => _BudgetRow(budget: b)).toList()),
-              loading: () => const Center(
-                  child: CircularProgressIndicator(
-                      color: GlassTheme.financeColor)),
-              error: (err, stack) => Text('Error: $err',
-                  style: const TextStyle(color: GlassTheme.error)),
-            ),
-
-            const SizedBox(height: 32),
-
-            // 2. Recent Transactions
-            const Text("Recent Transactions",
-                style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: GlassTheme.textPrimary)),
-            const SizedBox(height: 16),
-            Container(
-              decoration: GlassTheme.cardDecoration(radius: 16),
-              child: transactionsAsync.when(
-                data: (transactions) => ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: transactions.length,
-                  separatorBuilder: (_, __) =>
-                      const Divider(height: 1, color: GlassTheme.cardBorder),
-                  itemBuilder: (context, index) {
-                    final t = transactions[index];
-                    return ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: t.type == TransactionType.income
-                            ? GlassTheme.success.withValues(alpha: 0.15)
-                            : GlassTheme.error.withValues(alpha: 0.15),
-                        child: Icon(
-                          t.type == TransactionType.income
-                              ? Icons.arrow_downward
-                              : Icons.arrow_upward,
-                          color: t.type == TransactionType.income
-                              ? GlassTheme.success
-                              : GlassTheme.error,
-                          size: 20,
-                        ),
-                      ),
-                      title: Text(t.description,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: GlassTheme.textPrimary)),
-                      subtitle: Text(t.category,
-                          style: const TextStyle(
-                              fontSize: 12,
-                              color: GlassTheme.textTertiary)),
-                      trailing: Text(
-                        "${t.type == TransactionType.income ? '+' : '-'}\u20BA${t.amount.toStringAsFixed(0)}",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: t.type == TransactionType.income
-                              ? GlassTheme.success
-                              : GlassTheme.textPrimary,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                loading: () => const Center(
-                    child: PaginationLoadingWidget()),
-                error: (err, stack) => Text('Error: $err',
-                    style: const TextStyle(color: GlassTheme.error)),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  ConsumerState<BudgetScreen> createState() => _BudgetScreenState();
 }
 
-class PaginationLoadingWidget extends StatelessWidget {
-  const PaginationLoadingWidget({super.key});
-  @override
-  Widget build(BuildContext context) => const Padding(
-      padding: EdgeInsets.all(8),
-      child: CircularProgressIndicator(color: GlassTheme.financeColor));
-}
+class _BudgetScreenState extends ConsumerState<BudgetScreen> {
+  int _pill = 2;
+  static const _pills = [
+    'Bugün',
+    'Portfolio',
+    'Bütçe',
+    'Hedefler',
+    'İşlem',
+    'Raporlar',
+  ];
 
-class _BudgetRow extends StatelessWidget {
-  final BudgetCategory budget;
+  static const _categories = [
+    ('Kira & faturalar', 14800, 15000, 'sabit · otomatik'),
+    ('Yemek · dışarıda', 6420, 5000, '34 işlem'),
+    ('Market', 5840, 7000, '11 işlem'),
+    ('Ulaşım', 2180, 3000, 'yakıt + toplu'),
+    ('Sağlık', 3450, 4000, 'spor + supplement'),
+    ('Eğlence', 1680, 2500, 'abonelik + sinema'),
+    ('Eğitim', 2290, 3000, 'kitap + kurs'),
+    ('Diğer', 1560, 3500, 'tampon'),
+  ];
 
-  const _BudgetRow({required this.budget});
+  static const _recurring = [
+    ('Kira', "her ayın 1'i · otomatik talimat", '−₺12.500', 'aylık'),
+    ('Spotify · Netflix · iCloud', '3 abonelik · ay ortası', '−₺680', 'aylık'),
+    ('Spor salonu', "her ayın 5'i", '−₺1.200', 'aylık'),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final progress =
-        (budget.actualAmount / budget.plannedAmount).clamp(0.0, 1.0);
-    final isOver = budget.isOverBudget;
+    return LifePageScaffold(
+      topBar: const LifeTopBar(
+        leftLabel: 'Finans · Bütçe',
+        sync: SyncStatus.synced,
+      ),
+      bottomBar: const LifeMainTabs(activeId: 'home'),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        children: [
+          PillNav(
+            items: _pills,
+            selectedIndex: _pill,
+            onChanged: (i) => setState(() => _pill = i),
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          _header(context),
+          const SizedBox(height: LifeTokens.space5),
+          const AiCard(
+            roleTag: 'PLANLAYICI',
+            body:
+                '"Yemek-dışarıda kategorisi 4 gün önce sınırı aştı. Marketten ev yemeği planlasak ay sonunu rahat geçeriz."',
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('KATEGORİLER', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          for (final cat in _categories) ...[
+            _categoryBlock(context, cat),
+            const SizedBox(height: LifeTokens.space4),
+          ],
+          const SizedBox(height: LifeTokens.space2),
+          Text('SABİT HARCAMALAR (otomatik)',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          for (final r in _recurring) _recurringRow(context, r),
+        ],
+      ),
+    );
+  }
 
+  Widget _header(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('BU AY · NİSAN', style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 6),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text('₺38.220', style: LifeType.numLarge(context)),
+            const SizedBox(width: 8),
+            Text(
+              '/ ₺45.000 bütçe',
+              style: LifeType.numCaption(context).copyWith(fontSize: 13),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: SizedBox(
+            height: 5,
+            child: Stack(
+              children: [
+                Container(color: LifeTokens.bgInset),
+                FractionallySizedBox(
+                  widthFactor: 0.849,
+                  child: Container(color: LifeTokens.inkPrimary),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('%84.9 tüketildi',
+                style: LifeType.numCaption(context).copyWith(fontSize: 11)),
+            Text('kalan ₺6.780 · 4 gün',
+                style: LifeType.numCaption(context).copyWith(fontSize: 11)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _categoryBlock(
+    BuildContext context,
+    (String, int, int, String) cat,
+  ) {
+    final spent = cat.$2;
+    final limit = cat.$3;
+    final ratio = (spent / limit).clamp(0.0, 1.2);
+    final over = spent > limit;
+    final warn = ratio > 0.85 && !over;
+    final fillColor = over
+        ? LifeTokens.danger
+        : (warn ? LifeTokens.warning : LifeTokens.inkPrimary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(budget.name,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: GlassTheme.textPrimary)),
-            Text(
-              "\u20BA${budget.actualAmount.toStringAsFixed(0)} / \u20BA${budget.plannedAmount.toStringAsFixed(0)}",
-              style: TextStyle(
-                  color: isOver ? GlassTheme.error : GlassTheme.textSecondary,
-                  fontSize: 13),
+            Expanded(
+              child: Text(cat.$1,
+                  style: LifeType.body(context).copyWith(fontSize: 14)),
             ),
+            Text('₺${_fmt(spent)}',
+                style: LifeType.numInline(context).copyWith(fontSize: 13)),
+            Text(' / ₺${_fmt(limit)}',
+                style: LifeType.numCaption(context).copyWith(fontSize: 12)),
           ],
         ),
-        const SizedBox(height: 8),
-        LinearProgressIndicator(
-          value: progress,
-          backgroundColor: GlassTheme.cardGlass,
-          color: isOver ? GlassTheme.error : GlassTheme.warning,
-          minHeight: 8,
-          borderRadius: BorderRadius.circular(4),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: SizedBox(
+            height: 4,
+            child: Stack(
+              children: [
+                Container(color: LifeTokens.bgInset),
+                FractionallySizedBox(
+                  widthFactor: ratio.clamp(0.0, 1.0).toDouble(),
+                  child: Container(color: fillColor),
+                ),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 5),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              over
+                  ? '%${(ratio * 100).round()} · sınır aşıldı'
+                  : '%${(ratio * 100).round()}',
+              style: LifeType.numCaption(context).copyWith(
+                fontSize: 11,
+                color: over ? LifeTokens.danger : LifeTokens.inkTertiary,
+              ),
+            ),
+            Text(cat.$4,
+                style: LifeType.numCaption(context).copyWith(fontSize: 11)),
+          ],
+        ),
       ],
     );
+  }
+
+  Widget _recurringRow(
+    BuildContext context,
+    (String, String, String, String) r,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: LifeTokens.line)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(r.$1, style: LifeType.body(context).copyWith(fontSize: 14)),
+                const SizedBox(height: 2),
+                Text(r.$2,
+                    style: LifeType.caption(context).copyWith(fontSize: 12)),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(r.$3, style: LifeType.numInline(context).copyWith(fontSize: 14)),
+              const SizedBox(height: 2),
+              Text(r.$4,
+                  style: LifeType.numCaption(context).copyWith(fontSize: 11)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _fmt(int n) {
+    final s = n.toString();
+    final buf = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) buf.write('.');
+      buf.write(s[i]);
+    }
+    return buf.toString();
   }
 }

@@ -1,171 +1,243 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lifeos/features/finance/providers/finance_provider.dart';
-import 'package:lifeos/features/finance/models/finance_models.dart';
-import 'package:fl_chart/fl_chart.dart';
 
-class GoalsScreen extends ConsumerWidget {
+import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// `/finance/goals` — Claude Design V2.
+///
+/// 1:1 port of `Finance Details.html` → screen-goals. Big mono headline %
+/// · italic AI line · 5 active goals (name + %, progress, current/target,
+/// ETA line) · completed goals strip.
+class GoalsScreen extends ConsumerStatefulWidget {
   const GoalsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final goalsAsync = ref.watch(goalProvider);
-
-    return Scaffold(
-      backgroundColor: Colors.grey.shade50,
-      appBar: AppBar(title: const Text("Goals & Simulation")),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: goalsAsync.when(
-          data: (goals) => Column(
-            children: [
-              // 1. Simulation Graph
-              _SimulationCard(goals: goals),
-              const SizedBox(height: 24),
-
-              // 2. Goal List
-              ...goals.map((g) => _GoalCard(goal: g)),
-            ],
-          ),
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, stack) => Center(child: Text('Error: $err')),
-        ),
-      ),
-    );
-  }
+  ConsumerState<GoalsScreen> createState() => _GoalsScreenState();
 }
 
-class _SimulationCard extends StatelessWidget {
-  final List<FinancialGoal> goals;
+class _GoalsScreenState extends ConsumerState<GoalsScreen> {
+  int _pill = 3;
+  static const _pills = [
+    'Bugün',
+    'Portfolio',
+    'Bütçe',
+    'Hedefler',
+    'İşlem',
+    'Raporlar',
+  ];
 
-  const _SimulationCard({required this.goals});
+  static const _goals = [
+    (
+      'Acil fon · 6 ay gider',
+      0.72,
+      '₺162.000',
+      '/ ₺225.000',
+      'tahmini bitiş · 14 Eyl 2026 · ayda ₺7.500'
+    ),
+    (
+      'Yaz tatili · Yunanistan',
+      0.88,
+      '₺44.000',
+      '/ ₺50.000',
+      'tahmini bitiş · 25 May 2026 · ayda ₺3.000'
+    ),
+    (
+      'Ev peşinatı · 3 oda 1 salon',
+      0.34,
+      '₺680.000',
+      '/ ₺2.000.000',
+      'tahmini bitiş · Mar 2030 · ayda ₺28.000'
+    ),
+    (
+      'Yeni MacBook',
+      0.52,
+      '₺36.400',
+      '/ ₺70.000',
+      'tahmini bitiş · Ağu 2026 · ayda ₺5.600'
+    ),
+    (
+      'DCA portföyü · aylık alım',
+      0.75,
+      '9 ay yapıldı',
+      '/ 12 ay yıllık',
+      'otomatik · ay başı ₺18.000'
+    ),
+  ];
+
+  static const _completed = [
+    ('Araç satın alma fonu', 'Honda Civic · Ocak 2025', '₺580.000', '14 ay sürdü'),
+    ('Kredi kartı kapatma', 'Kasım 2024', '₺48.000', '8 ay sürdü'),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    // Mock simulation data
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.purple.withValues(alpha: 0.1),
-              blurRadius: 15,
-              offset: const Offset(0, 8))
+    return LifePageScaffold(
+      topBar: const LifeTopBar(
+        leftLabel: 'Finans · Hedefler',
+        sync: SyncStatus.synced,
+      ),
+      bottomBar: const LifeMainTabs(activeId: 'home'),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        children: [
+          PillNav(
+            items: _pills,
+            selectedIndex: _pill,
+            onChanged: (i) => setState(() => _pill = i),
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          _header(context),
+          const SizedBox(height: LifeTokens.space5),
+          const AiCard(
+            roleTag: 'REHBER',
+            body:
+                '"Acil fon hedefin son 60 günde %18 büyüdü. Bu hızda Eylül\'de tamamlanır — yatırım hedefini öne çekebiliriz."',
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('AKTİF HEDEFLER', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          for (final g in _goals) ...[
+            _goalBlock(context, g),
+            const SizedBox(height: LifeTokens.space5),
+          ],
+          Text('TAMAMLANAN', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          for (final c in _completed) _completedRow(context, c),
+          const SizedBox(height: LifeTokens.space5),
+          Wrap(
+            spacing: 8,
+            children: [
+              ChipAtom(
+                  label: '+ yeni hedef',
+                  accent: true,
+                  leading: Icons.add,
+                  onTap: () {}),
+              ChipAtom(label: 'arşiv', onTap: () {}),
+            ],
+          ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text("WEALTH PROJECTION",
-              style: TextStyle(
-                  color: Colors.purple,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2)),
-          const SizedBox(height: 4),
-          const Text("Financial Freedom Track",
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
-          const SizedBox(height: 24),
-          SizedBox(
-            height: 200,
-            child: LineChart(
-              LineChartData(
-                gridData: const FlGridData(show: false),
-                titlesData: const FlTitlesData(show: false),
-                borderData: FlBorderData(show: false),
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: const [
-                      FlSpot(0, 350),
-                      FlSpot(1, 400),
-                      FlSpot(2, 480),
-                      FlSpot(3, 580),
-                      FlSpot(4, 750),
-                      FlSpot(5, 1000)
-                    ],
-                    isCurved: true,
-                    color: Colors.purple,
-                    barWidth: 3,
-                    dotData: const FlDotData(show: false),
-                    belowBarData: BarAreaData(
-                        show: true,
-                        color: Colors.purple.withValues(alpha: 0.1)),
-                  ),
-                ],
-              ),
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('TOPLAM HEDEF İLERLEMESİ',
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 6),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text('%64', style: LifeType.numLarge(context)),
+            const SizedBox(width: 10),
+            Text(
+              '5 aktif hedef · ortalama',
+              style: LifeType.numCaption(context).copyWith(fontSize: 13),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _goalBlock(
+    BuildContext context,
+    (String, double, String, String, String) g,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(g.$1,
+                  style: LifeType.h2(context).copyWith(fontSize: 15)),
+            ),
+            Text('%${(g.$2 * 100).round()}',
+                style: LifeType.numInline(context).copyWith(fontSize: 14)),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: SizedBox(
+            height: 4,
+            child: Stack(
+              children: [
+                Container(color: LifeTokens.bgInset),
+                FractionallySizedBox(
+                  widthFactor: g.$2.clamp(0.0, 1.0).toDouble(),
+                  child: Container(color: LifeTokens.accent),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 16),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text("Est. Freedom Date:", style: TextStyle(color: Colors.grey)),
-              Text("August 2032",
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold, color: Colors.purple)),
-            ],
-          )
-        ],
-      ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Text(g.$3,
+                style: LifeType.numInline(context).copyWith(fontSize: 13)),
+            const SizedBox(width: 6),
+            Text(g.$4,
+                style: LifeType.numCaption(context).copyWith(fontSize: 12)),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(g.$5,
+            style: LifeType.caption(context).copyWith(
+              fontSize: 12,
+              color: LifeTokens.inkTertiary,
+            )),
+      ],
     );
   }
-}
 
-class _GoalCard extends StatelessWidget {
-  final FinancialGoal goal;
-
-  const _GoalCard({required this.goal});
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _completedRow(BuildContext context,
+      (String, String, String, String) c) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: LifeTokens.line)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(goal.name,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 16)),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text("${(goal.progress * 100).toStringAsFixed(0)}%",
-                    style: TextStyle(
-                        color: Colors.blue.shade800,
-                        fontWeight: FontWeight.bold)),
-              ),
-            ],
+          Container(
+            width: 34,
+            height: 34,
+            decoration: const BoxDecoration(
+              color: LifeTokens.success,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: const Icon(Icons.check, size: 16, color: LifeTokens.bgPrimary),
           ),
-          const SizedBox(height: 12),
-          LinearProgressIndicator(
-            value: goal.progress,
-            backgroundColor: Colors.blue.shade50,
-            color: Colors.blue,
-            borderRadius: BorderRadius.circular(4),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(c.$1,
+                    style: LifeType.body(context).copyWith(fontSize: 14)),
+                const SizedBox(height: 2),
+                Text(c.$2,
+                    style: LifeType.caption(context).copyWith(fontSize: 12)),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text("Target: ₺${(goal.targetAmount / 1000).toStringAsFixed(0)}K",
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
-              Text("Save ₺${goal.monthlyContribution.toStringAsFixed(0)}/mo",
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 12)),
+              Text(c.$3,
+                  style: LifeType.numInline(context).copyWith(fontSize: 14)),
+              const SizedBox(height: 2),
+              Text(c.$4,
+                  style: LifeType.numCaption(context).copyWith(fontSize: 11)),
             ],
           ),
         ],

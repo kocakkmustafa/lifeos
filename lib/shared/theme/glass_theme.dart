@@ -1,136 +1,153 @@
+// LifeOS legacy `GlassTheme` shim.
+//
+// The original "Night Pulse" theme — pure-black surfaces, neon lime accent,
+// glassmorphism panels, Manrope display — has been retired in favour of the
+// canonical **Claude Design V2** system (`lib/shared/design/tokens.dart`).
+//
+// 86 existing screens still reference the old `GlassTheme.*` symbols. Rather
+// than rewrite every one of them at once, this file now **acts as a bridge**:
+// every public symbol keeps its identifier but resolves to the warm-minimal
+// palette (paper backgrounds, terracotta accent, serif headers, mono numbers,
+// no glassmorphism, no shadows). New screens should import the canonical
+// `LifeTokens` / `LifeType` directly.
+//
+// The visible result is that every unmigrated screen instantly reads as
+// "Claude paper" — no compile churn, no risk of half-migrated visual debt.
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:lifeos/shared/design/tokens.dart';
+
 class GlassTheme {
-  // ── Legacy color aliases (backward compatibility) ──
-  static const Color darkGreen = Color(0xFF0F2B1F);
-  static const Color black = Color(0xFF000000);
-  static const Color accentGreen = Color(0xFF34A853);
-  static const Color accentOrange = Color(0xFFFF9800);
-  static const Color white = Colors.white;
+  // ── Legacy aliases that some screens still reach for directly ─────
+  static const Color darkGreen = LifeTokens.bgPrimary;
+  static const Color black = LifeTokens.inkPrimary;
+  static const Color accentGreen = LifeTokens.success;
+  static const Color accentOrange = LifeTokens.accent;
+  static const Color white = LifeTokens.bgPrimary;
 
-  static const Color glassWhite = Color(0x1AFFFFFF); // 10% white
-  static const Color glassBorder = Color(0x33FFFFFF); // 20% white
+  // The old translucent panel surfaces — now folded into paper neutrals.
+  static const Color glassWhite = LifeTokens.bgInset;
+  static const Color glassBorder = LifeTokens.line;
 
-  // ── Light Neon palette ("Açık Tema") ──
-  // Source: Stitch light-mode neon variant — deep purple + neon green glow
-  static const Color lightBg = Color(0xFFF6F6F6); // surface
-  static const Color lightCard = Color(0xFFE7E8E8); // surface-container
-  static const Color lightCardElevated = Color(0xFFE1E3E3); // surface-container-high
-  static const Color lightGlassBorder = Color(0x1A000000); // 10% black
-  static const Color lightPrimary = Color(0xFF8800DE); // deep purple
-  static const Color lightPrimaryFixed = Color(0xFFC683FF); // lavender
-  static const Color lightSecondary = Color(0xFF006A2E); // deep green
-  static const Color lightSecondaryFixed = Color(0xFF2EFD7C); // neon green
-  static const Color lightTertiary = Color(0xFFB61321); // crimson
-  static const Color lightOnSurface = Color(0xFF2D2F2F);
-  static const Color lightOnSurfaceVariant = Color(0xFF5A5C5C);
-  static const Color lightOutline = Color(0xFF757777);
-  static const Color lightOutlineVariant = Color(0xFFACADAD);
+  // ── Light palette ("Açık Tema") — mapped to canonical paper tokens. ──
+  static const Color lightBg = LifeTokens.bgPrimary;
+  static const Color lightCard = LifeTokens.bgElevated;
+  static const Color lightCardElevated = LifeTokens.bgInset;
+  static const Color lightGlassBorder = LifeTokens.line;
+  static const Color lightPrimary = LifeTokens.accent;
+  static const Color lightPrimaryFixed = LifeTokens.accentSoft;
+  static const Color lightSecondary = LifeTokens.success;
+  static const Color lightSecondaryFixed = LifeTokens.success;
+  static const Color lightTertiary = LifeTokens.danger;
+  static const Color lightOnSurface = LifeTokens.inkPrimary;
+  static const Color lightOnSurfaceVariant = LifeTokens.inkSecondary;
+  static const Color lightOutline = LifeTokens.inkTertiary;
+  static const Color lightOutlineVariant = LifeTokens.line;
 
-  // ── New Design System Colors ──
-  // Source: Stitch "Night Pulse" — cyberpunk/neon dark editorial theme
-  // Neon lime primary · Violet secondary · Pure black background · Manrope
+  // ── Surface scale (replaces Night Pulse blacks) ───────────────────
+  // These names are referenced by ~70 screens. Rewriting them here is
+  // the cheapest way to recolour the whole app.
+  static const Color bgPrimary = LifeTokens.bgPrimary;
+  static const Color bgSecondary = LifeTokens.bgElevated;
+  static const Color bgTertiary = LifeTokens.bgInset;
+  static const Color bgElevated = LifeTokens.bgElevated;
 
-  // Backgrounds
-  static const Color bgPrimary = Color(0xFF000000); // Pure black
-  static const Color bgSecondary = Color(0xFF131313); // Surface
-  static const Color bgTertiary = Color(0xFF1B1B1B); // Surface container low
-  static const Color bgElevated = Color(0xFF2A2A2A); // Surface container high
+  // ── Accent colours (Night Pulse lime/violet → terracotta/sage) ────
+  static const Color primary = LifeTokens.accent;
+  static const Color primaryDim = LifeTokens.accentSoft;
+  static const Color secondary = LifeTokens.success;
+  static const Color primaryMuted = LifeTokens.accentSoft;
+  static const Color secondaryMuted = LifeTokens.accentSoft;
 
-  // Accent colors
-  static const Color primary = Color(0xFFC3F400); // Neon lime (primary-fixed)
-  static const Color primaryDim = Color(0xFFABD600); // Dim lime
-  static const Color secondary = Color(0xFFE9B3FF); // Electric violet
-  static const Color primaryMuted = Color(0x33C3F400); // 20% lime
-  static const Color secondaryMuted = Color(0x33E9B3FF); // 20% violet
+  // ── Module colours — re-pointed to the canonical domain dots ──────
+  static const Color healthColor = LifeTokens.domainHealth;
+  static const Color financeColor = LifeTokens.domainFinance;
+  static const Color educationColor = LifeTokens.domainEducation;
+  static const Color lifeColor = LifeTokens.domainLife;
 
-  // Module colors (Night Pulse per-sector)
-  static const Color healthColor = Color(0xFFC3F400); // Lime — vitals live
-  static const Color financeColor = Color(0xFFE9B3FF); // Violet — capital
-  static const Color educationColor = Color(0xFFFFB3B5); // Rose — neural
-  static const Color lifeColor = Color(0xFFC3F400); // Lime — core
+  // ── Semantic colours ─────────────────────────────────────────────
+  static const Color success = LifeTokens.success;
+  static const Color successOnColor = LifeTokens.bgPrimary;
+  static const Color warning = LifeTokens.warning;
+  static const Color warningOnColor = LifeTokens.bgPrimary;
+  static const Color error = LifeTokens.danger;
+  static const Color errorOnColor = LifeTokens.bgPrimary;
+  static const Color info = LifeTokens.accent;
+  static const Color infoOnColor = LifeTokens.bgPrimary;
 
-  // ── Semantic Colors ──
-  static const Color success = Color(0xFFC3F400); // Lime
-  static const Color successOnColor = Color(0xFF161E00); // On primary-fixed
-  static const Color warning = Color(0xFFE9B3FF); // Violet
-  static const Color warningOnColor = Color(0xFF310048);
-  static const Color error = Color(0xFFFFB4AB);
-  static const Color errorOnColor = Color(0xFF690005);
-  static const Color info = Color(0xFFE9B3FF);
-  static const Color infoOnColor = Color(0xFF310048);
+  // ── Text colours ─────────────────────────────────────────────────
+  // The legacy palette had white text on pure black. The bridge inverts
+  // these so every screen now reads as ink-on-paper.
+  static const Color textPrimary = LifeTokens.inkPrimary;
+  static const Color textSecondary = LifeTokens.inkSecondary;
+  static const Color textTertiary = LifeTokens.inkTertiary;
 
-  // Text colors (Night Pulse)
-  static const Color textPrimary = Color(0xFFFFFFFF); // on-surface pure white
-  static const Color textSecondary = Color(0xFFC4C9AC); // on-surface-variant (muted olive-white)
-  static const Color textTertiary = Color(0xFF8E9379); // outline (dim)
+  // ── Card / border surfaces ───────────────────────────────────────
+  // Cards used to be translucent black with a 5% white border. They now
+  // become quietly elevated paper rectangles with a 1px hairline.
+  static const Color cardGlass = LifeTokens.bgElevated;
+  static const Color cardBorder = LifeTokens.line;
+  static const Color cardBorderHover = LifeTokens.accent;
 
-  // Glass & border
-  static const Color cardGlass = Color(0x661F1F1F); // rgba(31,31,31,0.4) — glass-panel
-  static const Color cardBorder = Color(0x0DFFFFFF); // border-white/5
-  static const Color cardBorderHover = Color(0x33C3F400); // 20% lime
-
-  // ── Spacing Constants ──
+  // ── Spacing scale (kept identical) ───────────────────────────────
   static const double spacingXs = 4;
   static const double spacingSm = 8;
   static const double spacingMd = 16;
   static const double spacingLg = 24;
   static const double spacingXl = 32;
 
-  // ── Border Radius Constants ──
-  // Stitch design system: ROUND_EIGHT base → scale
-  static const double radiusSm = 8;
-  static const double radiusMd = 16;
+  // ── Border radius ────────────────────────────────────────────────
+  static const double radiusSm = LifeTokens.radiusInput; // 8
+  static const double radiusMd = LifeTokens.radiusSheet; // 16
   static const double radiusLg = 24;
   static const double radiusXl = 32;
 
-  // ── Accessibility: Minimum Contrast Ratios ──
+  // ── Accessibility helpers (unchanged from legacy spec) ───────────
   static const Map<String, double> contrastRatios = {
-    'AAA': 7.0, // Enhanced contrast (AAA level)
-    'AA': 4.5, // Standard contrast (AA level)
-    'AALarge': 3.0, // Large text (AA level)
+    'AAA': 7.0,
+    'AA': 4.5,
+    'AALarge': 3.0,
   };
 
-  // Gradients
+  // ── Gradients — neutralised to a single warm tone ────────────────
+  // The Night Pulse lime/violet sweep is gone. Every legacy gradient now
+  // resolves to a flat paper backdrop so the bridge cannot leak the old
+  // cyberpunk feel into any screen.
   static const List<Color> primaryGradient = [
-    Color(0xFFC3F400), // Lime
-    Color(0xFFE9B3FF), // Violet
+    LifeTokens.accent,
+    LifeTokens.accentSoft,
   ];
 
   static const List<Color> warmGradient = [
-    Color(0xFFE9B3FF), // Violet
-    Color(0xFFFFB3B5), // Rose
+    LifeTokens.accentSoft,
+    LifeTokens.bgInset,
   ];
 
   static const List<Color> bgGradientColors = [
-    Color(0xFF000000),
-    Color(0xFF0A0A0A),
-    Color(0xFF000000),
+    LifeTokens.bgPrimary,
+    LifeTokens.bgElevated,
+    LifeTokens.bgPrimary,
   ];
 
-  // ── Night Pulse signature glows ──
-  static const List<BoxShadow> neonGlowPrimary = [
-    BoxShadow(
-      color: Color(0x26C3F400), // rgba(195,244,0,0.15)
-      blurRadius: 30,
-      spreadRadius: 0,
-    ),
-  ];
-  static const List<BoxShadow> neonGlowSecondary = [
-    BoxShadow(
-      color: Color(0x26E9B3FF), // rgba(233,179,255,0.15)
-      blurRadius: 30,
-      spreadRadius: 0,
-    ),
-  ];
+  // ── Glow — the spec explicitly forbids decorative shadows, so the
+  // bridge returns empty lists. The constants stay so call-sites don't
+  // need to change their type annotations.
+  static const List<BoxShadow> neonGlowPrimary = [];
+  static const List<BoxShadow> neonGlowSecondary = [];
 
-  // ── Typography helpers ──
-
+  // ── Typography ───────────────────────────────────────────────────
+  // Legacy code references these as `static const TextStyle`. Keeping
+  // them `const` is critical — dozens of widgets compose them inside
+  // `const TextStyle(...).copyWith(...)` chains. The runtime Fraunces /
+  // Inter fonts come from `MaterialApp.textTheme` (set further down in
+  // `_baseLightTheme`); the constants below only own the *colour scale*
+  // and *size scale*, so every legacy header now reads as ink-on-paper.
   static const TextStyle headingLarge = TextStyle(
     fontSize: 28,
-    fontWeight: FontWeight.w700,
-    color: textPrimary,
+    fontWeight: FontWeight.w600,
+    color: LifeTokens.inkPrimary,
     letterSpacing: -0.5,
     height: 1.2,
   );
@@ -138,7 +155,7 @@ class GlassTheme {
   static const TextStyle headingMedium = TextStyle(
     fontSize: 22,
     fontWeight: FontWeight.w600,
-    color: textPrimary,
+    color: LifeTokens.inkPrimary,
     letterSpacing: -0.3,
     height: 1.3,
   );
@@ -146,43 +163,43 @@ class GlassTheme {
   static const TextStyle headingSmall = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w600,
-    color: textPrimary,
+    color: LifeTokens.inkPrimary,
     height: 1.4,
   );
 
   static const TextStyle bodyLarge = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w400,
-    color: textPrimary,
+    color: LifeTokens.inkPrimary,
     height: 1.5,
   );
 
   static const TextStyle bodyMedium = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
-    color: textSecondary,
+    color: LifeTokens.inkSecondary,
     height: 1.5,
   );
 
   static const TextStyle bodySmall = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w400,
-    color: textTertiary,
+    color: LifeTokens.inkTertiary,
     height: 1.4,
   );
 
   static const TextStyle label = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w600,
-    color: textSecondary,
+    color: LifeTokens.inkTertiary,
     letterSpacing: 0.5,
     height: 1.3,
   );
 
-  // ── Themes ──
-
-  // ── Font helpers ──
-  // Stitch design system: Manrope for headlines/display, Inter for body & UI.
+  // ── Font helpers ─────────────────────────────────────────────────
+  /// `GlassTheme.manrope(...)` historically returned a Manrope display
+  /// style. We re-route it to Fraunces so every legacy header inherits
+  /// the serif voice of the design system without code changes.
   static TextStyle manrope({
     double? fontSize,
     FontWeight? fontWeight,
@@ -190,10 +207,10 @@ class GlassTheme {
     double? letterSpacing,
     double? height,
   }) =>
-      GoogleFonts.manrope(
+      GoogleFonts.fraunces(
         fontSize: fontSize,
-        fontWeight: fontWeight,
-        color: color,
+        fontWeight: fontWeight ?? FontWeight.w500,
+        color: color ?? LifeTokens.inkPrimary,
         letterSpacing: letterSpacing,
         height: height,
       );
@@ -208,246 +225,260 @@ class GlassTheme {
       GoogleFonts.inter(
         fontSize: fontSize,
         fontWeight: fontWeight,
-        color: color,
+        color: color ?? LifeTokens.inkPrimary,
         letterSpacing: letterSpacing,
         height: height,
       );
 
-  static final ThemeData darkTheme = ThemeData(
-    brightness: Brightness.dark,
-    colorScheme: const ColorScheme.dark(
-      primary: primary,
-      secondary: secondary,
-      surface: Colors.transparent,
-      onPrimary: bgPrimary,
-      onSecondary: bgPrimary,
-      error: error,
-      onError: errorOnColor,
+  // ── ThemeData ────────────────────────────────────────────────────
+  // Light + dark themes both produce the warm minimal look. The "dark"
+  // variant is kept so `MaterialApp.themeMode` switches still compile,
+  // but visually it now picks up the dark-paper LifeTokens overrides.
+  static ThemeData get lightTheme => _baseLightTheme;
+  static ThemeData get darkTheme => _baseDarkTheme;
+
+  static final ThemeData _baseLightTheme = ThemeData(
+    brightness: Brightness.light,
+    useMaterial3: true,
+    scaffoldBackgroundColor: LifeTokens.bgPrimary,
+    colorScheme: const ColorScheme.light(
+      primary: LifeTokens.accent,
+      onPrimary: LifeTokens.bgPrimary,
+      primaryContainer: LifeTokens.accentSoft,
+      onPrimaryContainer: LifeTokens.inkPrimary,
+      secondary: LifeTokens.success,
+      onSecondary: LifeTokens.bgPrimary,
+      secondaryContainer: LifeTokens.accentSoft,
+      onSecondaryContainer: LifeTokens.inkPrimary,
+      tertiary: LifeTokens.warning,
+      onTertiary: LifeTokens.bgPrimary,
+      surface: LifeTokens.bgPrimary,
+      onSurface: LifeTokens.inkPrimary,
+      surfaceContainerHighest: LifeTokens.bgInset,
+      surfaceContainerHigh: LifeTokens.bgInset,
+      surfaceContainer: LifeTokens.bgElevated,
+      surfaceContainerLow: LifeTokens.bgElevated,
+      outline: LifeTokens.line,
+      outlineVariant: LifeTokens.line,
+      error: LifeTokens.danger,
+      onError: LifeTokens.bgPrimary,
     ),
-    scaffoldBackgroundColor: Colors.transparent,
-    textTheme: GoogleFonts.interTextTheme(
-      const TextTheme(
-        displayLarge: TextStyle(
-          color: textPrimary,
-          fontWeight: FontWeight.w700,
-          fontSize: 32,
-          letterSpacing: -0.5,
-        ),
-        displayMedium: TextStyle(
-          color: textPrimary,
-          fontWeight: FontWeight.w600,
-          fontSize: 24,
-          letterSpacing: -0.3,
-        ),
-        headlineLarge: TextStyle(
-          color: textPrimary,
-          fontWeight: FontWeight.w700,
-          fontSize: 28,
-          letterSpacing: -0.5,
-        ),
-        headlineMedium: TextStyle(
-          color: textPrimary,
-          fontWeight: FontWeight.w600,
-          fontSize: 22,
-          letterSpacing: -0.3,
-        ),
-        bodyLarge: TextStyle(color: textPrimary, fontSize: 16),
-        bodyMedium: TextStyle(color: textSecondary, fontSize: 14),
-        bodySmall: TextStyle(color: textTertiary, fontSize: 12),
-        labelSmall: TextStyle(
-          color: textSecondary,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.5,
-        ),
+    textTheme: GoogleFonts.interTextTheme().copyWith(
+      displayLarge: GoogleFonts.fraunces(
+        color: LifeTokens.inkPrimary,
+        fontWeight: FontWeight.w500,
+        fontSize: 36,
+        letterSpacing: -0.72,
+        height: 1.08,
       ),
-    ).copyWith(
-      displayLarge: GoogleFonts.manrope(
-        color: textPrimary,
-        fontWeight: FontWeight.w800,
-        fontSize: 32,
-        letterSpacing: -0.8,
+      displayMedium: GoogleFonts.fraunces(
+        color: LifeTokens.inkPrimary,
+        fontWeight: FontWeight.w500,
+        fontSize: 28,
+        letterSpacing: -0.56,
         height: 1.15,
       ),
-      displayMedium: GoogleFonts.manrope(
-        color: textPrimary,
-        fontWeight: FontWeight.w700,
+      headlineLarge: GoogleFonts.fraunces(
+        color: LifeTokens.inkPrimary,
+        fontWeight: FontWeight.w500,
         fontSize: 24,
-        letterSpacing: -0.5,
-        height: 1.2,
-      ),
-      headlineLarge: GoogleFonts.manrope(
-        color: textPrimary,
-        fontWeight: FontWeight.w700,
-        fontSize: 28,
-        letterSpacing: -0.6,
-        height: 1.2,
-      ),
-      headlineMedium: GoogleFonts.manrope(
-        color: textPrimary,
-        fontWeight: FontWeight.w700,
-        fontSize: 22,
         letterSpacing: -0.4,
+        height: 1.2,
+      ),
+      headlineMedium: GoogleFonts.fraunces(
+        color: LifeTokens.inkPrimary,
+        fontWeight: FontWeight.w500,
+        fontSize: 20,
+        letterSpacing: -0.2,
         height: 1.25,
       ),
-    ),
-    useMaterial3: true,
-  );
-
-  static final ThemeData lightTheme = ThemeData(
-    brightness: Brightness.light,
-    colorScheme: const ColorScheme.light(
-      primary: lightPrimary,
-      onPrimary: Color(0xFFFBEEFF),
-      primaryContainer: lightPrimaryFixed,
-      onPrimaryContainer: Color(0xFF37005F),
-      secondary: lightSecondary,
-      onSecondary: Color(0xFFCEFFD0),
-      secondaryContainer: lightSecondaryFixed,
-      onSecondaryContainer: Color(0xFF005B26),
-      tertiary: lightTertiary,
-      onTertiary: Color(0xFFFFEFEE),
-      surface: lightBg,
-      onSurface: lightOnSurface,
-      surfaceContainerHighest: lightCardElevated,
-      surfaceContainerHigh: lightCardElevated,
-      surfaceContainer: lightCard,
-      surfaceContainerLow: Color(0xFFF0F1F1),
-      outline: lightOutline,
-      outlineVariant: lightOutlineVariant,
-      error: Color(0xFFB41340),
-      onError: Color(0xFFFFEFEF),
-    ),
-    scaffoldBackgroundColor: lightBg,
-    textTheme: GoogleFonts.manropeTextTheme(
-      const TextTheme(
-        displayLarge: TextStyle(
-          color: lightOnSurface,
-          fontWeight: FontWeight.w800,
-          fontSize: 32,
-          letterSpacing: -0.8,
-        ),
-        displayMedium: TextStyle(
-          color: lightOnSurface,
-          fontWeight: FontWeight.w700,
-          fontSize: 24,
-          letterSpacing: -0.5,
-        ),
-        headlineLarge: TextStyle(
-          color: lightOnSurface,
-          fontWeight: FontWeight.w700,
-          fontSize: 28,
-          letterSpacing: -0.6,
-        ),
-        headlineMedium: TextStyle(
-          color: lightOnSurface,
-          fontWeight: FontWeight.w700,
-          fontSize: 22,
-          letterSpacing: -0.4,
-        ),
-        bodyLarge: TextStyle(color: lightOnSurface, fontSize: 16),
-        bodyMedium: TextStyle(color: lightOnSurfaceVariant, fontSize: 14),
-        bodySmall: TextStyle(color: lightOnSurfaceVariant, fontSize: 12),
-        labelSmall: TextStyle(
-          color: lightOnSurfaceVariant,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.5,
-        ),
+      headlineSmall: GoogleFonts.fraunces(
+        color: LifeTokens.inkPrimary,
+        fontWeight: FontWeight.w500,
+        fontSize: 17,
+        height: 1.35,
+      ),
+      bodyLarge: GoogleFonts.inter(
+        color: LifeTokens.inkPrimary,
+        fontSize: 16,
+        height: 1.55,
+      ),
+      bodyMedium: GoogleFonts.inter(
+        color: LifeTokens.inkPrimary,
+        fontSize: 15,
+        height: 1.55,
+      ),
+      bodySmall: GoogleFonts.inter(
+        color: LifeTokens.inkSecondary,
+        fontSize: 13,
+        height: 1.45,
+      ),
+      labelLarge: GoogleFonts.inter(
+        color: LifeTokens.inkPrimary,
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+      ),
+      labelSmall: GoogleFonts.inter(
+        color: LifeTokens.inkTertiary,
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.88,
       ),
     ),
-    useMaterial3: true,
+    iconTheme: const IconThemeData(
+      color: LifeTokens.inkSecondary,
+      size: 18,
+    ),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: LifeTokens.bgPrimary,
+      foregroundColor: LifeTokens.inkPrimary,
+      elevation: 0,
+      surfaceTintColor: LifeTokens.bgPrimary,
+      centerTitle: false,
+    ),
+    cardTheme: const CardThemeData(
+      color: LifeTokens.bgElevated,
+      surfaceTintColor: LifeTokens.bgPrimary,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: LifeTokens.line),
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    ),
+    dividerColor: LifeTokens.line,
   );
 
-  /// Light-mode background gradient — clean surface with subtle purple hint.
-  static BoxDecoration get lightBackgroundGradientDecoration =>
-      const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [lightBg, Color(0xFFF0E8FA), lightBg],
-          stops: [0.0, 0.5, 1.0],
-        ),
-      );
+  static final ThemeData _baseDarkTheme = ThemeData(
+    brightness: Brightness.dark,
+    useMaterial3: true,
+    scaffoldBackgroundColor: LifeTokens.bgPrimaryDark,
+    colorScheme: const ColorScheme.dark(
+      primary: LifeTokens.accentDark,
+      onPrimary: LifeTokens.bgPrimaryDark,
+      primaryContainer: LifeTokens.accentSoftDark,
+      onPrimaryContainer: LifeTokens.inkPrimaryDark,
+      secondary: LifeTokens.success,
+      onSecondary: LifeTokens.bgPrimaryDark,
+      surface: LifeTokens.bgPrimaryDark,
+      onSurface: LifeTokens.inkPrimaryDark,
+      surfaceContainerHighest: LifeTokens.bgInsetDark,
+      surfaceContainerHigh: LifeTokens.bgInsetDark,
+      surfaceContainer: LifeTokens.bgElevatedDark,
+      surfaceContainerLow: LifeTokens.bgElevatedDark,
+      outline: LifeTokens.lineDark,
+      outlineVariant: LifeTokens.lineDark,
+      error: LifeTokens.danger,
+      onError: LifeTokens.bgPrimaryDark,
+    ),
+    textTheme: GoogleFonts.interTextTheme(
+      const TextTheme(
+        bodyLarge: TextStyle(color: LifeTokens.inkPrimaryDark, fontSize: 16),
+        bodyMedium: TextStyle(color: LifeTokens.inkPrimaryDark, fontSize: 15),
+        bodySmall: TextStyle(color: LifeTokens.inkSecondaryDark, fontSize: 13),
+      ),
+    ).copyWith(
+      displayLarge: GoogleFonts.fraunces(
+        color: LifeTokens.inkPrimaryDark,
+        fontWeight: FontWeight.w500,
+        fontSize: 36,
+      ),
+      displayMedium: GoogleFonts.fraunces(
+        color: LifeTokens.inkPrimaryDark,
+        fontWeight: FontWeight.w500,
+        fontSize: 28,
+      ),
+      headlineLarge: GoogleFonts.fraunces(
+        color: LifeTokens.inkPrimaryDark,
+        fontWeight: FontWeight.w500,
+        fontSize: 24,
+      ),
+      headlineMedium: GoogleFonts.fraunces(
+        color: LifeTokens.inkPrimaryDark,
+        fontWeight: FontWeight.w500,
+        fontSize: 20,
+      ),
+    ),
+    iconTheme: const IconThemeData(
+      color: LifeTokens.inkSecondaryDark,
+      size: 18,
+    ),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: LifeTokens.bgPrimaryDark,
+      foregroundColor: LifeTokens.inkPrimaryDark,
+      elevation: 0,
+    ),
+    dividerColor: LifeTokens.lineDark,
+  );
 
-  // ── Background decorations ──
-
+  /// Background "gradient" — flat paper now. Kept as `BoxDecoration` so the
+  /// 30-or-so callers that wrap their root scaffolds in `Container(decoration:
+  /// GlassTheme.backgroundGradient)` keep compiling.
   static BoxDecoration get backgroundGradient => const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: bgGradientColors,
-          stops: [0.0, 0.5, 1.0],
-        ),
+        color: LifeTokens.bgPrimary,
       );
 
   static BoxDecoration get lightBackgroundGradient => const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [lightBg, Color(0xFFF0E8FA), lightBg],
-          stops: [0.0, 0.5, 1.0],
-        ),
+        color: LifeTokens.bgPrimary,
       );
 
-  // ── Card decoration helpers ──
+  /// Same shape as `lightBackgroundGradient` — kept under both names because
+  /// some screens reach for the `Decoration` suffix.
+  static BoxDecoration get lightBackgroundGradientDecoration =>
+      lightBackgroundGradient;
 
+  // ── Card / panel helpers ─────────────────────────────────────────
+  /// Generic card. Bordered, no shadow, paper-elevated.
   static BoxDecoration cardDecoration({
-    double radius = 20,
+    double radius = 12,
     Color? color,
     Color? border,
     List<BoxShadow>? glow,
   }) {
     return BoxDecoration(
-      color: color ?? cardGlass,
+      color: color ?? LifeTokens.bgElevated,
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(
-        color: border ?? cardBorder,
-        width: 1.0,
-      ),
-      boxShadow: glow,
+      border: Border.all(color: border ?? LifeTokens.line),
     );
   }
 
-  /// Night Pulse signature — frosted glass panel with subtle white/5 border.
-  /// Pair with [neonGlowPrimary] or [neonGlowSecondary] for hero cards.
+  /// Was the Night Pulse frosted-glass panel. Now a quiet bordered paper card.
   static BoxDecoration glassPanel({
-    double radius = 16,
+    double radius = 12,
     List<BoxShadow>? glow,
   }) {
     return BoxDecoration(
-      color: cardGlass,
+      color: LifeTokens.bgElevated,
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: cardBorder, width: 1),
-      boxShadow: glow,
+      border: Border.all(color: LifeTokens.line),
     );
   }
 
-  /// Night Pulse pill — "SYSTEM ACTIVE" badges with dot + uppercase label.
+  /// Pill chip background.
   static BoxDecoration pillDecoration({Color? border}) {
     return BoxDecoration(
-      color: bgElevated,
-      borderRadius: BorderRadius.circular(999),
-      border: Border.all(
-        color: border ?? const Color(0x33444933), // outline-variant/20
-        width: 1,
-      ),
+      color: LifeTokens.bgInset,
+      borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+      border: Border.all(color: border ?? LifeTokens.line),
     );
   }
 
-  /// Returns the module color for a given module key.
+  /// Returns the canonical domain colour for the given module key. The
+  /// legacy strings still appear in countless analytics / chip widgets.
   static Color moduleColor(String module) {
     switch (module.toLowerCase()) {
       case 'health':
-        return healthColor;
+        return LifeTokens.domainHealth;
       case 'finance':
-        return financeColor;
+        return LifeTokens.domainFinance;
       case 'education':
-        return educationColor;
+        return LifeTokens.domainEducation;
       case 'life':
-        return lifeColor;
+        return LifeTokens.domainLife;
+      case 'vehicle':
+        return LifeTokens.domainVehicle;
       default:
-        return primary;
+        return LifeTokens.accent;
     }
   }
 }

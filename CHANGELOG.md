@@ -6,6 +6,59 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standardına day
 ve sürümleme [Semantic Versioning](https://semver.org/spec/v2.0.0.html) kurallarını
 takip eder.
 
+## [1.4.0] — 2026-05-13
+
+### Added
+
+- **GlassTheme → LifeTokens bridge** (`lib/shared/theme/glass_theme.dart`).
+  Every public symbol (`bgPrimary`, `primary`, `accentOrange`, `textPrimary`,
+  `cardGlass`, `manrope()`, `lightTheme`, `darkTheme`, ...) now resolves
+  to the canonical Claude Design V2 palette in `lib/shared/design/tokens.dart`.
+  86 unmigrated screens inherit the warm-paper look (off-white surfaces,
+  terracotta accent, three-tier ink, no glassmorphism) without any
+  per-file rewrite. `neonGlowPrimary` / `neonGlowSecondary` collapse to
+  empty `BoxShadow` lists so legacy glow callers compile but render flat.
+  ThemeData now sets Fraunces (display) + Inter (body) at the
+  `MaterialApp` level — legacy `const TextStyle` constants keep their
+  identifiers, point at `LifeTokens.ink*`, and inherit the new fonts from
+  the surrounding theme.
+
+- **Finance Details (4 screens)** — 1:1 ports of `Finance Details.html`:
+  - `/finance/portfolio` — big mono net worth, 30-day Sparkline (CustomPaint),
+    italic AI line, 5-segment allocation bar + legend, 5 holdings (USD /
+    EUR / Altın / BTC / BIST), 2×2 monthly summary grid.
+  - `/finance/budget` — month header with 85% progress, AI line, 8
+    category track-bars (Yemek over limit → danger tint), 3 recurring
+    auto-debits.
+  - `/finance/goals` — overall %, AI line, 5 goal cards with ETA,
+    completed-goals strip.
+  - `/finance/quick-entry` — 3-segment Gider/Gelir/Transfer, giant
+    Fraunces amount display with blinking accent cursor, 4 field rows,
+    AI category suggestion, 4×2 category grid, 3×4 numpad, ink-primary
+    "İşlemi kaydet" CTA.
+
+- **Detail Flow modals** (`lib/shared/design/detail_flow_sheets.dart`):
+  four `Future<T?> showLife*Sheet(context)` functions for the
+  conversational modal flows.
+  - `showLifeWorkoutSheet` — gradient hero with live timer + 12-bar
+    pulse, exercise blocks with `set#/weight/reps/done` rows, rest
+    timer, "Sonraki sete geç" + ghost "Sonlandır" CTAs.
+  - `showLifeTransactionSheet` — bridges to `/finance/quick-entry` so
+    there is one canonical entry form.
+  - `showLifePomodoroSheet` — 240px CustomPaint ring timer, current
+    task card, 4-dot session tracker, primary Başlat/Duraklat + ghost
+    Mola/Sıfırla.
+  - `showLifeMoodSheet` — Fraunces prompt, 5 mood faces with `bgInset
+    → domainLife` selected state, 12 tag pills, multiline reason
+    textarea, italic AI journal note.
+
+### Removed
+
+- 7 legacy `_screen.legacy.bak` files (Today/Home + 5 domain) — cleaned
+  up from the v1.3 cutover.
+
+---
+
 ## [1.3.0] — 2026-05-13
 
 ### Added — Claude Design V2 (warm-minimal, paper-feel)
