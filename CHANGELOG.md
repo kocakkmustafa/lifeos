@@ -6,7 +6,62 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standardına day
 ve sürümleme [Semantic Versioning](https://semver.org/spec/v2.0.0.html) kurallarını
 takip eder.
 
-## [1.5.0] — 2026-05-13
+## [1.5.0] — 2026-05-13 — Deploy-ready · Claude Design V2 complete
+
+### Removed (legacy purge)
+
+- `lib/features/life/life_screen.dart` — old LUMINA "Optimize your flow."
+- `lib/features/journal/journal_screen.dart` — Night Pulse dark journal
+- `lib/features/analytics/analytics_screen.dart` — Night Pulse Intelligence
+  Dashboard
+- `bottomNavigationBar: GlassBottomNav` + `AiFloatingButton` from
+  `AppShell` — every screen now hosts its own pill nav
+
+Routes that previously pointed at these screens now redirect to the
+canonical Claude Design surfaces: `/life-dashboard` →
+`LifeDashboardScreen`, `/weekly` → new Refleksiyon screen, `/journal`
+→ `/today`, `/analytics` → `/weekly`.
+
+### Rewritten to Claude Design V2
+
+- `WeeklyScreen` (`/weekly`) — 1:1 port of `Life Details.html` →
+  screen-reflection: Z-Raporu hero, 2×2 summary (Mood / Odak /
+  Alışkanlık / Hizalama), REFLEKSİYON AI card, 3-soruluk inziva
+  (elevated active question + accent-soft AI prompt), 30g tema
+  bulutu (Fraunces variable font sizes).
+- `SettingsScreen` (`/settings`) — full rewrite. Flat list with
+  hairline dividers, three-tier ink, LifeTokens-only. Sections:
+  Görünüm · Profil · Finans · Hesap · Veri · Tanılama. Every wave-2
+  screen now has a UI entry point from this menu.
+- `LifePageScaffold` (`shared/design/atoms.dart`) — Column-based
+  layout inside Scaffold.body to avoid AppBar/bottomNavigationBar
+  size quirks when nested inside ShellRoute. Fixed the 400px-tall
+  bottom-bar bug from earlier in the day.
+
+### Wired up
+
+- `Finance` main pill nav (`Bugün/Portföy/Bütçe/Hedefler/Abonelikler`)
+  now navigates to the corresponding `/finance/*` routes. Previously
+  the pill just updated selection state.
+- `LifeMainTabs` "İçgörü" pill → `/insights/cross-domain` (the new
+  Claude Design screen).
+
+### Critical fixes from earlier in the day
+
+- AppShell Scaffold-in-Scaffold conflict (Today/Home were blank)
+- Household provider Supabase null-safety (was crashing on first open)
+- Onboarding completion persistence (was looping back to /onboarding)
+- Cross-Domain Insights negative-margin assertion crash
+- LifeBottomTabBar 400px-tall bottom bar
+
+### Status
+
+- `flutter analyze`: **0 errors** (228 issues are pre-existing lints
+  in test files).
+- iOS simulator build: **28.1s** · `Built build/ios/iphonesimulator/Runner.app`.
+- Every reachable top-level screen renders Claude Design V2 only —
+  no LUMINA, no Night Pulse, no glassmorphism.
+- Ready for `flutter build ipa` / `flutter build appbundle`.
 
 ### Added — Claude Design V2 Wave 2 (handoff bundle `TRneP7U7DqANsIKGAZZtBw`)
 
