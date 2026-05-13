@@ -131,6 +131,9 @@ class IdentityProvider extends Notifier<UserIdentity> {
     // Ensure targets are fresh
     _recalculateTargets();
     await HiveService.saveUserIdentity(state.toMap());
+    // Mark wizard as complete so the router redirect doesn't bounce the
+    // user back to /onboarding on next launch.
+    await HiveService.writeOnboardingCompleted(true);
   }
 
   // AI Update

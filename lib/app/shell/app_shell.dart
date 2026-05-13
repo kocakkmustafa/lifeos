@@ -6,11 +6,13 @@ import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
 import 'package:lifeos/features/memory/smart_memory_service.dart';
-import 'package:lifeos/shared/widgets/glass_bottom_nav.dart';
-import 'package:lifeos/shared/widgets/ai_floating_button.dart';
 
-/// Persistent app shell with a dark glassmorphism bottom navigation bar.
-/// Visible on ALL screens via GoRouter ShellRoute.
+/// Persistent app shell — Claude Design V2.
+///
+/// Used to host a dark glassmorphism bottom nav, but the Claude Design
+/// migration moved navigation into each screen via `LifePageScaffold` +
+/// `LifeMainTabs`. This shell just enforces the auth gate and triggers
+/// the weekly-summary check on first frame.
 class AppShell extends ConsumerStatefulWidget {
   final Widget child;
 
@@ -29,46 +31,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
   }
 
-  int _currentIndex(String location) {
-    if (location.startsWith('/today')) return 1;
-    if (location.startsWith('/journal')) return 2;
-    if (location.startsWith('/life-dashboard') ||
-        location.startsWith('/life/')) {
-      return 3;
-    }
-    if (location.startsWith('/settings')) return 4;
-    return 0; // home and everything else
-  }
-
-  void _onTabTap(int index) {
-    switch (index) {
-      case 0:
-        context.go('/home');
-        break;
-      case 1:
-        context.go('/today');
-        break;
-      case 2:
-        context.go('/journal');
-        break;
-      case 3:
-        context.go('/life-dashboard');
-        break;
-      case 4:
-        context.go('/settings');
-        break;
-    }
-  }
-
-  // Night Pulse nav: bolt · analytics · hub · settings_input_antenna · tune
-  final _navItems = const [
-    GlassNavItem(icon: Icons.bolt, label: 'Core'),
-    GlassNavItem(icon: Icons.analytics_outlined, label: 'Pulse'),
-    GlassNavItem(icon: Icons.auto_awesome, label: 'Journal'),
-    GlassNavItem(icon: Icons.hub_outlined, label: 'Network'),
-    GlassNavItem(icon: Icons.tune, label: 'Void'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authUserProvider);
@@ -79,23 +41,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       return const AuthScreen(popOnSuccess: false);
     }
 
-    final location = GoRouterState.of(context).uri.path;
-    final currentIndex = _currentIndex(location);
-
-    return Scaffold(
-      body: Stack(
-        children: [
-          widget.child,
-          const AiFloatingButton(),
-        ],
-      ),
-      extendBody: true,
-      bottomNavigationBar: GlassBottomNav(
-        currentIndex: currentIndex,
-        onTap: _onTabTap,
-        items: _navItems,
-      ),
-    );
+    return widget.child;
   }
 }
 

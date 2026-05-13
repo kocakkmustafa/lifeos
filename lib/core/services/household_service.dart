@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/domain/household/household_models.dart';
 import 'package:lifeos/domain/household/invite_code_generator.dart';
 
@@ -124,13 +125,25 @@ class HouseholdService {
 }
 
 /// Riverpod surface. Callers `ref.read` this to interact with households.
-final householdServiceProvider = Provider<HouseholdService>((ref) {
-  final client = Supabase.instance.client;
-  return HouseholdService(client);
+///
+/// Returns `null` when Supabase isn't initialised (local-first / offline
+/// mode). Household sharing is a Plus+ feature and Supabase isn't
+/// required for the rest of the app to run.
+final householdServiceProvider = Provider<HouseholdService?>((ref) {
+  if (!SupabaseConfig.isConfigured) return null;
+  try {
+    final client = Supabase.instance.client;
+    return HouseholdService(client);
+  } catch (_) {
+    // Supabase.initialize hasn't been called yet (e.g. local-only build).
+    return null;
+  }
 });
 
 /// Stream-like future provider that surfaces every household the current
-/// user belongs to.
+/// user belongs to. Returns an empty list when Supabase isn't configured.
 final myHouseholdsProvider = FutureProvider<List<Household>>((ref) {
-  return ref.read(householdServiceProvider).myHouseholds();
+  final service = ref.read(householdServiceProvider);
+  if (service == null) return Future.value(const []);
+  return service.myHouseholds();
 });

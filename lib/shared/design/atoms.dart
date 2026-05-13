@@ -869,12 +869,7 @@ class LifeBottomTabBar extends StatelessWidget {
         color: LifeTokens.bgPrimary,
         border: Border(top: BorderSide(color: LifeTokens.line)),
       ),
-      padding: EdgeInsets.fromLTRB(
-        0,
-        8,
-        0,
-        MediaQuery.of(context).padding.bottom + 4,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: items.map((it) {
           final active = it.id == selectedId;
@@ -974,11 +969,20 @@ class LifePageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Column-based layout avoids Scaffold's quirky AppBar/bottomNavigationBar
+    // sizing when nested inside a ShellRoute. Top + body + bottom render at
+    // their intrinsic sizes inside a single SafeArea.
     return Scaffold(
       backgroundColor: LifeTokens.bgPrimary,
-      appBar: topBar,
-      body: SafeArea(top: topBar == null, child: child),
-      bottomNavigationBar: bottomBar,
+      body: SafeArea(
+        child: Column(
+          children: [
+            if (topBar != null) topBar!,
+            Expanded(child: child),
+            if (bottomBar != null) bottomBar!,
+          ],
+        ),
+      ),
       floatingActionButton: floatingAction,
     );
   }

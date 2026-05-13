@@ -53,10 +53,15 @@ class HouseholdScreen extends ConsumerWidget {
   }
 
   Future<void> _createHousehold(BuildContext context, WidgetRef ref) async {
+    final service = ref.read(householdServiceProvider);
+    if (service == null) {
+      _showSupabaseOffline(context);
+      return;
+    }
     final name = await _askText(context, title: 'Hane oluştur', hint: 'Ev');
     if (name == null) return;
     try {
-      await ref.read(householdServiceProvider).create(name: name);
+      await service.create(name: name);
       ref.invalidate(myHouseholdsProvider);
     } catch (e) {
       if (!context.mounted) return;
@@ -65,10 +70,15 @@ class HouseholdScreen extends ConsumerWidget {
   }
 
   Future<void> _joinByCode(BuildContext context, WidgetRef ref) async {
+    final service = ref.read(householdServiceProvider);
+    if (service == null) {
+      _showSupabaseOffline(context);
+      return;
+    }
     final code = await _askText(context, title: 'Kodla katıl', hint: 'XXX-XXXX');
     if (code == null) return;
     try {
-      await ref.read(householdServiceProvider).joinByCode(code.toUpperCase());
+      await service.joinByCode(code.toUpperCase());
       ref.invalidate(myHouseholdsProvider);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -78,6 +88,16 @@ class HouseholdScreen extends ConsumerWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
     }
+  }
+
+  void _showSupabaseOffline(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Hane paylaşımı için önce bir hesap aç — Ayarlar → Hesap.',
+        ),
+      ),
+    );
   }
 
   Future<String?> _askText(
@@ -225,10 +245,16 @@ class _HouseholdDetailViewState extends ConsumerState<_HouseholdDetailView> {
       _loading = true;
       _error = null;
     });
+    final service = ref.read(householdServiceProvider);
+    if (service == null) {
+      setState(() {
+        _members = const [];
+        _loading = false;
+      });
+      return;
+    }
     try {
-      final members = await ref
-          .read(householdServiceProvider)
-          .members(widget.household.id);
+      final members = await service.members(widget.household.id);
       if (!mounted) return;
       setState(() {
         _members = members;
@@ -244,11 +270,11 @@ class _HouseholdDetailViewState extends ConsumerState<_HouseholdDetailView> {
   }
 
   Future<void> _generateInvite() async {
+    final service = ref.read(householdServiceProvider);
+    if (service == null) return;
     setState(() => _generatingInvite = true);
     try {
-      final invite = await ref
-          .read(householdServiceProvider)
-          .createInvite(widget.household.id);
+      final invite = await service.createInvite(widget.household.id);
       if (!mounted) return;
       setState(() => _inviteCode = invite.code);
     } catch (e) {

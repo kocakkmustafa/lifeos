@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -100,6 +101,7 @@ class _CrossDomainInsightsScreenState extends State<CrossDomainInsightsScreen> {
         leftLabel: 'Insights · Cross-domain',
         sync: SyncStatus.synced,
       ),
+      bottomBar: const LifeMainTabs(activeId: 'insights'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
@@ -208,7 +210,7 @@ class _InsightRow extends StatelessWidget {
         horizontal: expanded ? 12 : 0,
       ),
       margin: expanded
-          ? const EdgeInsets.symmetric(vertical: 8, horizontal: -10)
+          ? const EdgeInsets.symmetric(vertical: 8)
           : EdgeInsets.zero,
       decoration: BoxDecoration(
         color: expanded ? LifeTokens.bgElevated : null,

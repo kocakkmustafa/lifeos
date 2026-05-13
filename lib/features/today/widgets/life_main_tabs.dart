@@ -22,7 +22,7 @@ class LifeMainTabs extends StatelessWidget {
           case 'home':
             context.go('/home');
           case 'insights':
-            context.go('/weekly');
+            context.go('/insights/cross-domain');
           case 'me':
             context.go('/settings');
         }
