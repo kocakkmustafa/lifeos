@@ -20,13 +20,13 @@ import 'package:lifeos/features/trackers/trackers_screen.dart';
 import 'package:lifeos/features/trackers/tracker_detail_screen.dart';
 import 'package:lifeos/app/shell/app_shell.dart';
 import 'package:lifeos/features/home/home_screen.dart';
-import 'package:lifeos/features/journal/journal_screen.dart';
+// Legacy journal_screen.dart removed; /journal now redirects to /today.
 import 'package:lifeos/features/calendar/calendar_page.dart';
 import 'package:lifeos/features/lifecenter/presentation/screens/lifecenter_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.dart';
 import 'package:lifeos/features/routines/routine_templates_screen.dart';
-import 'package:lifeos/features/analytics/analytics_screen.dart';
+// Legacy analytics_screen.dart removed; /analytics now redirects to /weekly.
 import 'package:lifeos/features/ai_companion/ai_companion_screen.dart';
 import 'package:lifeos/features/onboarding/screens/persona_selection_screen.dart';
 import 'package:lifeos/features/onboarding/screens/medical_disclaimer_screen.dart';
@@ -122,7 +122,7 @@ final router = GoRouter(
         // ── Main tabs ──────────────────────────────────────────
         GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
         GoRoute(path: '/today', builder: (_, __) => const TodayScreen()),
-        GoRoute(path: '/journal', builder: (_, __) => const JournalScreen()),
+        GoRoute(path: '/journal', redirect: (_, __) => '/today'),
 
         // ── Imported route groups ──────────────────────────────
         ...healthRoutes,
@@ -190,10 +190,8 @@ final router = GoRouter(
             path: '/routines/templates',
             builder: (_, __) => const RoutineTemplatesScreen()),
 
-        // ── Analytics (Intelligence Dashboard) ─────────────
-        GoRoute(
-            path: '/analytics',
-            builder: (_, __) => const AnalyticsScreen()),
+        // ── Analytics (legacy) → redirects to Weekly Summary
+        GoRoute(path: '/analytics', redirect: (_, __) => '/weekly'),
 
         // ── AI Companion — chat with on-device Gemma assistant ──
         GoRoute(

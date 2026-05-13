@@ -1,6 +1,5 @@
 import 'package:go_router/go_router.dart';
-import 'package:lifeos/features/life/life_screen.dart';
-import 'package:lifeos/features/journal/journal_screen.dart';
+import 'package:lifeos/features/life/life_dashboard_screen.dart';
 import 'package:lifeos/features/insights/insights_page.dart';
 import 'package:lifeos/features/paywall/paywall_sheet.dart';
 import 'package:lifeos/features/domains/domain_module_screen.dart';
@@ -20,7 +19,7 @@ final List<RouteBase> lifeRoutes = [
   // ── Life — canonical route ────────────────────────────
   GoRoute(
     path: '/life-dashboard',
-    builder: (_, __) => const LifeScreen(),
+    builder: (_, __) => const LifeDashboardScreen(),
   ),
   GoRoute(path: '/life', redirect: (_, __) => '/life-dashboard'),
   GoRoute(path: '/life-center', redirect: (_, __) => '/life-dashboard'),
@@ -28,9 +27,10 @@ final List<RouteBase> lifeRoutes = [
     path: '/life/goals/new',
     builder: (_, __) => const GoalSettingScreen(),
   ),
+  // Journal — redirected to Today; legacy screen removed.
   GoRoute(
     path: '/life/journal',
-    builder: (_, __) => const JournalScreen(),
+    redirect: (_, __) => '/today',
   ),
   GoRoute(
     path: '/life/daily-summary',

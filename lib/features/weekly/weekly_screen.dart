@@ -1,186 +1,310 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import 'package:lifeos/features/weekly/presentation/weekly_provider.dart';
-import 'package:lifeos/core/utils/date_keys.dart';
-import 'package:lifeos/core/utils/icon_resolver.dart';
+import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
+/// `/weekly` — Claude Design V2 Refleksiyon / Z-Raporu.
+///
+/// 1:1 port of `Life Details.html` → screen-reflection. Hero "Bu haftanın
+/// özü" with 4 summary cards (Mood / Odak / Alışkanlık / Hizalama),
+/// REFLEKSİYON · YAPAY ZEKA AI card, 3-soruluk inziva blocks
+/// (with elevated highlight on active question), 30g tema bulutu with
+/// Fraunces variable font sizes, action chips.
 class WeeklyScreen extends ConsumerWidget {
   const WeeklyScreen({super.key});
 
+  static const _summary = <_SummaryCard>[
+    _SummaryCard(
+      label: 'Mood ortalama',
+      value: '7.4',
+      delta: '+0.6',
+      detail: 'geçen hafta 6.8',
+      isPositive: true,
+    ),
+    _SummaryCard(
+      label: 'Odak saati',
+      value: '18.5',
+      unit: 'sa',
+      detail: '+3.2 sa · zirvende',
+    ),
+    _SummaryCard(
+      label: 'Alışkanlık',
+      value: '%82',
+      detail: '35/43 · −%4',
+    ),
+    _SummaryCard(
+      label: 'Hizalama',
+      value: '7.2',
+      detail: '+0.3 · sosyal düşük',
+    ),
+  ];
+
+  static const _themes = <_ThemeWord>[
+    _ThemeWord('odak', 22, LifeTokens.inkPrimary),
+    _ThemeWord('öğrenme', 18, LifeTokens.inkSecondary),
+    _ThemeWord('uyku', 26, LifeTokens.inkPrimary),
+    _ThemeWord('trafik', 14, LifeTokens.inkTertiary),
+    _ThemeWord('sosyal', 20, LifeTokens.inkSecondary, italic: true),
+    _ThemeWord('yorgunluk', 16, LifeTokens.inkSecondary),
+    _ThemeWord('akşam', 24, LifeTokens.accent, italic: true),
+    _ThemeWord('para', 13, LifeTokens.inkTertiary),
+    _ThemeWord('yürüyüş', 18, LifeTokens.inkSecondary),
+    _ThemeWord('aile', 15, LifeTokens.inkTertiary),
+    _ThemeWord('kitap', 17, LifeTokens.inkSecondary),
+    _ThemeWord('spor', 12, LifeTokens.inkTertiary),
+  ];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final summary = ref.watch(weeklySummaryProvider);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Weekly Summary'),
-        leading: Navigator.of(context).canPop()
-            ? BackButton(onPressed: () => Navigator.of(context).maybePop())
-            : null,
+    return LifePageScaffold(
+      topBar: const LifeTopBar(
+        leftLabel: 'Yaşam · Refleksiyon',
+        sync: SyncStatus.synced,
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      bottomBar: const LifeMainTabs(activeId: 'insights'),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('Last 7 days', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 12),
-          ...summary.categories.map((category) => Column(
+          Text('Z-Raporu', style: LifeType.h1(context).copyWith(fontSize: 24)),
+          const SizedBox(height: 10),
+          Text('BU HAFTANIN ÖZÜ', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space3),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 1.5,
+            children: _summary.map((c) => _summaryTile(context, c)).toList(),
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          const AiCard(
+            roleTag: 'REFLEKSİYON · YAPAY ZEKA',
+            body:
+                '"Bu hafta odak ve mood tarafında en güçlü 4 haftandasın. Sosyal ihmali ve uykuyu erteleme dürtün — buradan başlayalım mı?"',
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('3 SORULUK İNZİVA', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          _refBlock(
+            context,
+            label: 'soru 1',
+            question: '"Bu hafta seni en çok besleyen tek an neydi?"',
+            answer:
+                '"Cumartesi sabah Beyoğlu\'nda yürüyüş, sonra Marquez başlamak. İçim doldu — uzun zamandır olmamıştı."',
+          ),
+          _refBlock(
+            context,
+            label: 'soru 2',
+            question: '"Hangi paterni gördün ama henüz değiştirmedin?"',
+            answer:
+                '"Akşam yemeğini hep 21\'den sonraya bırakıyorum. Sonra uyku da kayıyor. Niyet ediyorum ama ortam değişmiyor."',
+          ),
+          _refBlock(
+            context,
+            label: 'soru 3',
+            question: '"Önümüzdeki hafta için tek bir kasıtlı seçim?"',
+            answer: '— bekleniyor —',
+            pendingAnswer: true,
+            aiPrompt:
+                '"Sosyal" alanı alttan ikinci. Ailenle planlı bir akşam yemeği bu açığı tek hamlede kapatabilir.',
+            aiFollowup: 'Yarın akşam için davet açayım mı?',
+            elevated: true,
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('TEMA BULUTLARI (SON 30G)',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space3),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: _themes.map((t) => _themeWord(context, t)).toList(),
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          Wrap(
+            spacing: 8,
+            children: [
+              FilledButton(
+                onPressed: () {},
+                style: FilledButton.styleFrom(
+                  backgroundColor: LifeTokens.accent,
+                  foregroundColor: LifeTokens.bgPrimary,
+                  shape: const StadiumBorder(),
+                ),
+                child: const Text('Haftalık raporu kaydet'),
+              ),
+              OutlinedButton(
+                onPressed: () {},
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: LifeTokens.inkSecondary,
+                  side: const BorderSide(color: LifeTokens.line),
+                  shape: const StadiumBorder(),
+                ),
+                child: const Text('Geçmiş raporlar (28)'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _summaryTile(BuildContext context, _SummaryCard c) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        border: Border.all(color: LifeTokens.line),
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(c.label.toUpperCase(),
+              style: LifeType.sectionLabel(context).copyWith(fontSize: 10)),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(c.value,
+                  style: LifeType.numLarge(context)
+                      .copyWith(fontSize: 22, height: 1)),
+              if (c.unit != null) ...[
+                const SizedBox(width: 4),
+                Text(c.unit!,
+                    style: LifeType.numCaption(context).copyWith(
+                      fontSize: 12,
+                      color: LifeTokens.inkTertiary,
+                    )),
+              ],
+              if (c.delta != null) ...[
+                const SizedBox(width: 6),
+                Text(c.delta!,
+                    style: LifeType.numCaption(context).copyWith(
+                      fontSize: 13,
+                      color: c.isPositive
+                          ? LifeTokens.success
+                          : LifeTokens.inkSecondary,
+                    )),
+              ],
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(c.detail,
+              style: LifeType.numCaption(context).copyWith(fontSize: 11)),
+        ],
+      ),
+    );
+  }
+
+  Widget _refBlock(
+    BuildContext context, {
+    required String label,
+    required String question,
+    required String answer,
+    bool pendingAnswer = false,
+    bool elevated = false,
+    String? aiPrompt,
+    String? aiFollowup,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: elevated ? LifeTokens.bgElevated : Colors.transparent,
+        border: Border.all(color: LifeTokens.line),
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label,
+              style: LifeType.sectionLabel(context).copyWith(fontSize: 10)),
+          const SizedBox(height: 8),
+          Text(question,
+              style: LifeType.aiVoice(context).copyWith(fontSize: 15)),
+          const SizedBox(height: 8),
+          Text(answer,
+              style: LifeType.body(context).copyWith(
+                fontSize: 14,
+                color: pendingAnswer
+                    ? LifeTokens.inkTertiary
+                    : LifeTokens.inkSecondary,
+                fontStyle:
+                    pendingAnswer ? FontStyle.normal : FontStyle.italic,
+              )),
+          if (aiPrompt != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              decoration: BoxDecoration(
+                color: LifeTokens.accentSoft,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _stat(
-                    category.category.title,
-                    category.count,
-                    category.bestStreak,
-                    colorHex: category.category.colorHex,
-                    iconCodePoint: category.category.iconCodePoint,
-                    iconFontFamily: category.category.iconFontFamily,
-                  ),
-                  _bar(
-                    category.valuesNewestToOldest,
-                    colorHex: category.category.colorHex,
-                  ),
+                  Text(aiPrompt,
+                      style: LifeType.aiVoice(context).copyWith(
+                        fontSize: 13,
+                        color: LifeTokens.inkPrimary,
+                      )),
+                  if (aiFollowup != null) ...[
+                    const SizedBox(height: 6),
+                    Text(aiFollowup,
+                        style: LifeType.body(context).copyWith(
+                          fontSize: 13,
+                          color: LifeTokens.inkSecondary,
+                        )),
+                  ],
                 ],
-              )),
-          const SizedBox(height: 20),
-          Card(
-            color: Colors.amberAccent,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                '📉 Weakest focus this week: ${summary.weakestLabel}',
-                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text('Daily breakdown',
-              style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          ...summary.days.map((d) => Card(
-                child: ListTile(
-                  title: Text(_formatDateLabel(d.dateKey)),
-                  subtitle: Wrap(
-                    spacing: 10,
-                    runSpacing: 6,
-                    children: summary.categories
-                        .map((c) => _badge(
-                              c.category.title,
-                              d.completedByCategoryId[c.category.id] ?? false,
-                              d.valueByCategoryId[c.category.id] ?? 0.0,
-                              c.category.unit,
-                              c.category.colorHex,
-                            ))
-                        .toList(),
-                  ),
-                  onTap: () => _openEdit(context, d.dateKey),
-                  onLongPress: () => _openEdit(context, d.dateKey),
-                ),
-              )),
+          ],
         ],
       ),
     );
   }
 
-  Widget _stat(
-    String label,
-    int count,
-    int bestStreak, {
-    required String colorHex,
-    required int iconCodePoint,
-    required String iconFontFamily,
-  }) {
-    final _ = iconFontFamily;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 12,
-            backgroundColor: _parseColor(colorHex),
-            child: Icon(
-              iconFromCodePoint(iconCodePoint),
-              size: 14,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            '$label: $count / 7  •  best streak: $bestStreak',
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-        ],
+  Widget _themeWord(BuildContext context, _ThemeWord t) {
+    return Text(
+      t.word,
+      style: TextStyle(
+        fontFamily: 'Fraunces',
+        fontSize: t.size,
+        color: t.color,
+        fontStyle: t.italic ? FontStyle.italic : FontStyle.normal,
+        height: 1.1,
       ),
     );
   }
+}
 
-  // values: newest -> oldest
-  Widget _bar(List<bool> valuesNewestToOldest, {required String colorHex}) {
-    final valuesOldestToNewest = valuesNewestToOldest.reversed.toList();
+class _SummaryCard {
+  final String label;
+  final String value;
+  final String? unit;
+  final String? delta;
+  final String detail;
+  final bool isPositive;
+  const _SummaryCard({
+    required this.label,
+    required this.value,
+    this.unit,
+    this.delta,
+    required this.detail,
+    this.isPositive = false,
+  });
+}
 
-    return Row(
-      children: valuesOldestToNewest
-          .map((v) => Expanded(
-                child: Container(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: v ? _parseColor(colorHex) : Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ))
-          .toList(),
-    );
-  }
-
-  Widget _badge(
-    String label,
-    bool ok,
-    double value,
-    String unit,
-    String colorHex,
-  ) {
-    final valueLabel = _formatValue(value, unit, ok);
-    return Chip(
-      label: Text('$label: $valueLabel ${ok ? "✅" : "—"}'),
-      backgroundColor: ok ? _parseColor(colorHex).withValues(alpha: 0.2) : null,
-    );
-  }
-
-  void _openEdit(BuildContext context, String dateKey) {
-    context.push('/log/edit?date=$dateKey');
-  }
-
-  Color _parseColor(String hex) {
-    final normalized = hex.replaceAll('#', '');
-    final value = int.parse('FF$normalized', radix: 16);
-    return Color(value);
-  }
-
-  String _formatDateLabel(String dateKey) {
-    final dt = dateFromKey(dateKey);
-    final dayNames = {
-      1: 'Pazartesi',
-      2: 'Salı',
-      3: 'Çarşamba',
-      4: 'Perşembe',
-      5: 'Cuma',
-      6: 'Cumartesi',
-      7: 'Pazar',
-    };
-    String two(int v) => v.toString().padLeft(2, '0');
-    final date = '${two(dt.day)}.${two(dt.month)}.${dt.year}';
-    final name = dayNames[dt.weekday] ?? '';
-    return '$date ($name)';
-  }
-
-  String _formatValue(double value, String unit, bool ok) {
-    if (!ok && value == 0) return '—';
-    final display = value == value.roundToDouble()
-        ? value.toInt().toString()
-        : value.toStringAsFixed(2);
-    return unit.isEmpty ? display : '$display $unit';
-  }
+class _ThemeWord {
+  final String word;
+  final double size;
+  final Color color;
+  final bool italic;
+  const _ThemeWord(this.word, this.size, this.color, {this.italic = false});
 }

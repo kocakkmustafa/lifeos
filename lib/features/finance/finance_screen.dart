@@ -58,7 +58,25 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
           PillNav(
             items: _pills,
             selectedIndex: _pill,
-            onChanged: (i) => setState(() => _pill = i),
+            onChanged: (i) {
+              setState(() => _pill = i);
+              // Wire pill nav to deep routes.
+              switch (i) {
+                case 1:
+                  context.push('/finance/portfolio');
+                case 2:
+                  context.push('/finance/budget');
+                case 3:
+                  context.push('/finance/goals');
+                case 4:
+                  context.push('/finance/subscriptions');
+                case 5:
+                  // Haberler — not yet implemented.
+                  break;
+                default:
+                  break;
+              }
+            },
           ),
           const SizedBox(height: LifeTokens.space4),
           ..._timeline(),
