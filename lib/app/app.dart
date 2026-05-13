@@ -5,7 +5,6 @@ import 'dart:async';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/sync_service.dart';
-import 'package:lifeos/core/services/theme_mode_provider.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
@@ -70,15 +69,16 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
           return const SafeRecoveryScreen();
         }
 
-        final themeMode = ref.watch(themeModeProvider);
-
+        // Claude Design V2 is light-only (warm paper). User-selected
+        // theme mode is ignored at the MaterialApp level so the entire
+        // app always renders the warm-paper Claude surface.
         return MaterialApp.router(
           title: 'LifeOS',
           debugShowCheckedModeBanner: false,
           routerConfig: router,
-          themeMode: themeMode,
+          themeMode: ThemeMode.light,
           theme: GlassTheme.lightTheme,
-          darkTheme: GlassTheme.darkTheme,
+          darkTheme: GlassTheme.lightTheme,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) =>

@@ -110,59 +110,93 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: Center(
+      backgroundColor: const Color(0xFFFAF9F6), // bgPrimary warm paper
+      body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.security_update_warning,
-                  color: Colors.amber, size: 80),
-              const SizedBox(height: 24),
+              const SizedBox(height: 48),
               const Text(
-                'Security Shield Notice',
+                'GÜVENLİK UYARISI',
                 style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold),
+                  fontFamily: 'Inter',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.08 * 11,
+                  color: Color(0xFFA84A3A), // danger
+                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
+              const Text(
+                'Veritabanı açılamadı.',
+                style: TextStyle(
+                  fontFamily: 'Fraunces',
+                  fontSize: 28,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF1F1E1B), // inkPrimary
+                  height: 1.1,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(height: 14),
               Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade900,
-                  borderRadius: BorderRadius.circular(12),
+                padding: const EdgeInsets.only(left: 14),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    left: BorderSide(color: Color(0xFFA84A3A), width: 2),
+                  ),
                 ),
                 child: Text(
                   _errorMessage,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70),
+                  style: const TextStyle(
+                    fontFamily: 'Fraunces',
+                    fontStyle: FontStyle.italic,
+                    fontSize: 14,
+                    color: Color(0xFF5C5A53), // inkSecondary
+                    height: 1.5,
+                  ),
                 ),
               ),
               const SizedBox(height: 32),
               if (_isWiping)
-                const CircularProgressIndicator()
-              else
-                ...[
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: widget.onRetry,
-                      style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16)),
-                      child: const Text('Retry Connection'),
-                    ),
+                const Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor:
+                        AlwaysStoppedAnimation<Color>(Color(0xFFC86B3C)),
                   ),
-                  const SizedBox(height: 16),
-                  TextButton(
+                )
+              else ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: widget.onRetry,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFFC86B3C), // accent
+                      foregroundColor: const Color(0xFFFAF9F6),
+                      minimumSize: const Size.fromHeight(48),
+                      shape: const StadiumBorder(),
+                    ),
+                    child: const Text('Tekrar dene'),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
                     onPressed: _handleReset,
-                    child: const Text(
-                      'Reset Local Data (Destructive)',
-                      style: TextStyle(color: Colors.redAccent),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFA84A3A),
+                      side: const BorderSide(color: Color(0xFFE2DFD7)),
+                      minimumSize: const Size.fromHeight(48),
+                      shape: const StadiumBorder(),
                     ),
+                    child: const Text('Yerel veriyi sıfırla (yıkıcı)'),
                   ),
-                ],
+                ),
+              ],
             ],
           ),
         ),

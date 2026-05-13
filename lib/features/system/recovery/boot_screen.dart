@@ -91,40 +91,96 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         _status == DbBootStatus.migrating) {
       final isMigrating = _status == DbBootStatus.migrating;
       return Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(color: Colors.deepPurple),
-              const SizedBox(height: 24),
-              Text(
-                isMigrating
-                    ? 'Upgrading Database...'
-                    : 'Securing Environment...',
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              if (isMigrating) ...[
-                const SizedBox(height: 12),
-                Text(
-                  _migrationMessage,
-                  style: const TextStyle(color: Colors.white38, fontSize: 13),
-                ),
-                const SizedBox(height: 8),
+        backgroundColor: const Color(0xFFFAF9F6), // LifeTokens.bgPrimary
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 const Text(
-                  'Please do not close the app.',
+                  'LifeOS',
                   style: TextStyle(
-                    color: Colors.amber,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontFamily: 'Fraunces',
+                    fontSize: 32,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF1F1E1B), // inkPrimary
+                    height: 1.1,
                   ),
                 ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.only(left: 14),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      left: BorderSide(
+                          color: Color(0xFFC86B3C), width: 2), // accent
+                    ),
+                  ),
+                  child: Text(
+                    isMigrating
+                        ? '"Veritabanı güncelleniyor. Birkaç saniye sürebilir."'
+                        : '"Defteri hazırlıyorum…"',
+                    style: const TextStyle(
+                      fontFamily: 'Fraunces',
+                      fontStyle: FontStyle.italic,
+                      fontSize: 16,
+                      color: Color(0xFF5C5A53), // inkSecondary
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+                Row(
+                  children: [
+                    const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          Color(0xFFC86B3C), // accent terracotta
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      isMigrating
+                          ? 'Veritabanı yükseltiliyor…'
+                          : 'Güvenlik hazırlığı…',
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 13,
+                        color: Color(0xFF8A887F), // inkTertiary
+                      ),
+                    ),
+                  ],
+                ),
+                if (isMigrating) ...[
+                  const SizedBox(height: 18),
+                  Text(
+                    _migrationMessage,
+                    style: const TextStyle(
+                      fontFamily: 'JetBrainsMono',
+                      fontSize: 12,
+                      color: Color(0xFF8A887F),
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Lütfen uygulamayı kapatma.',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFFB88A3E), // warning amber
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       );
