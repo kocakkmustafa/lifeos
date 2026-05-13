@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
 import 'package:lifeos/features/education/domain/entities/education_badge.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class EducationBadgesCard extends ConsumerWidget {
   const EducationBadgesCard({super.key});
@@ -10,53 +11,53 @@ class EducationBadgesCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final badgesAsync = ref.watch(educationBadgesProvider);
 
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const Row(
-              children: [
-                Icon(Icons.military_tech, color: Color(0xFFB88A3E), size: 28),
-                SizedBox(width: 8),
-                Text(
-                  "Achievements",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F1E1B),
-                  ),
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.military_tech,
+                  color: LifeTokens.warning, size: 18),
+              const SizedBox(width: 8),
+              Text('BAŞARILAR',
+                  style: LifeType.sectionLabel(context)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          badgesAsync.when(
+            loading: () => const Center(
+                child: CircularProgressIndicator(
+                    color: LifeTokens.accent)),
+            error: (e, s) => Text('Hata: $e',
+                style: LifeType.body(context)
+                    .copyWith(color: LifeTokens.danger)),
+            data: (badges) {
+              return GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.8,
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            badgesAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, s) =>
-                  Text("Error: $e", style: const TextStyle(color: Color(0xFFA84A3A))),
-              data: (badges) {
-                return GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    mainAxisSpacing: 16,
-                    crossAxisSpacing: 16,
-                    childAspectRatio: 0.8,
-                  ),
-                  itemCount: badges.length,
-                  itemBuilder: (context, index) {
-                    final badge = badges[index];
-                    return _BadgeItem(badge: badge);
-                  },
-                );
-              },
-            ),
-          ],
-        ),
+                itemCount: badges.length,
+                itemBuilder: (context, index) {
+                  final badge = badges[index];
+                  return _BadgeItem(badge: badge);
+                },
+              );
+            },
+          ),
+        ],
       ),
     );
   }
@@ -69,8 +70,9 @@ class _BadgeItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = badge.isUnlocked ? badge.color : LifeTokens.inkTertiary;
     return Tooltip(
-      message: "${badge.name}\n${badge.description}",
+      message: '${badge.name}\n${badge.description}',
       triggerMode: TooltipTriggerMode.tap,
       child: Column(
         children: [
@@ -79,26 +81,21 @@ class _BadgeItem extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: badge.isUnlocked
-                  ? badge.color.withValues(alpha: 0.1)
-                  : Color(0xFF8A887F),
-              border: Border.all(
-                color: badge.isUnlocked ? badge.color : Color(0xFF8A887F),
-                width: 2,
-              ),
+                  ? color.withValues(alpha: 0.12)
+                  : LifeTokens.bgPrimary,
+              border: Border.all(color: color, width: 1.5),
             ),
-            child: Icon(
-              badge.icon,
-              color: badge.isUnlocked ? badge.color : Color(0xFF8A887F),
-              size: 24,
-            ),
+            child: Icon(badge.icon, color: color, size: 22),
           ),
           const SizedBox(height: 8),
           Text(
             badge.name,
-            style: TextStyle(
+            style: LifeType.caption(context).copyWith(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: badge.isUnlocked ? Color(0xFF1F1E1B) : Color(0xFF8A887F),
+              color: badge.isUnlocked
+                  ? LifeTokens.inkPrimary
+                  : LifeTokens.inkTertiary,
             ),
             textAlign: TextAlign.center,
             maxLines: 2,

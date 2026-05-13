@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/logic/sleep_metrics_calculator.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
+/// `/today/health/sleep` — Claude Design V2.
 class SleepFrontScreen extends ConsumerStatefulWidget {
   const SleepFrontScreen({super.key});
 
@@ -50,73 +53,62 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
     final entries = ref.watch(healthEntriesProvider(date));
     final m = _metrics;
 
-    // Check if already saved today
     final existingTst = entries
         .where((e) => e.trackerType == TrackerTypes.sleepTstMin)
         .toList();
     final hasSaved = existingTst.isNotEmpty || _saved;
 
     return GlassScreenScaffold(
-      title: 'Sleep Analysis',
+      title: 'Uyku',
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          // Summary metrics row
           if (m != null)
             GlassSection(
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _metricColumn('TST', '${m.tstHours.toStringAsFixed(1)}h',
-                      Color(0xFF5A6B8E)),
-                  _metricColumn('TIB', '${m.tibHours.toStringAsFixed(1)}h',
-                      Color(0xFF8E6BA0)),
-                  _metricColumn(
+                  _metric(context, 'TST',
+                      '${m.tstHours.toStringAsFixed(1)}s'),
+                  _metric(context, 'TIB',
+                      '${m.tibHours.toStringAsFixed(1)}s'),
+                  _metric(
+                      context,
                       'SE%',
                       '${m.sleepEfficiencyPct.toStringAsFixed(1)}%',
-                      _seColor(m.sleepEfficiencyPct)),
-                  _metricColumn(
-                      'WASO', '${m.wasoMinutes.toInt()}m', Color(0xFFB88A3E)),
+                      color: _seColor(m.sleepEfficiencyPct)),
+                  _metric(
+                      context, 'WASO', '${m.wasoMinutes.toInt()}d'),
                 ],
               ),
             ),
           const SizedBox(height: 16),
-
-          // Input section
           GlassSection(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Manual Sleep Entry',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16)),
-                const SizedBox(height: 16),
-
-                // Bedtime
-                _timePickerRow('Bed Time', _bedtime, (t) {
+                Text('MANUEL UYKU GİRİŞİ',
+                    style: LifeType.sectionLabel(context)),
+                const SizedBox(height: 12),
+                _timePickerRow(context, 'Yatış saati', _bedtime, (t) {
                   setState(() => _bedtime = t);
                   _recompute();
                 }),
-                const SizedBox(height: 12),
-
-                // Wake time
-                _timePickerRow('Wake Time', _waketime, (t) {
+                const SizedBox(height: 10),
+                _timePickerRow(context, 'Kalkış saati', _waketime, (t) {
                   setState(() => _waketime = t);
                   _recompute();
                 }),
                 const SizedBox(height: 16),
-
-                // SOL slider
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Sleep Onset Latency (SOL)',
-                        style: TextStyle(color: Color(0xFF5C5A53), fontSize: 13)),
-                    Text('${_solMinutes.toInt()} min',
-                        style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.bold)),
+                    Text('Uykuya geçiş (SOL)',
+                        style: LifeType.caption(context).copyWith(
+                            color: LifeTokens.inkSecondary, fontSize: 13)),
+                    Text('${_solMinutes.toInt()} dk',
+                        style: LifeType.numCaption(context)
+                            .copyWith(fontWeight: FontWeight.w600)),
                   ],
                 ),
                 Slider(
@@ -124,22 +116,22 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                   min: 0,
                   max: 120,
                   divisions: 24,
-                  activeColor: Color(0xFF5A6B8E),
+                  activeColor: LifeTokens.accent,
+                  inactiveColor: LifeTokens.line,
                   onChanged: (v) {
                     setState(() => _solMinutes = v);
                     _recompute();
                   },
                 ),
-
-                // WASO slider
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('WASO (awake during night)',
-                        style: TextStyle(color: Color(0xFF5C5A53), fontSize: 13)),
-                    Text('${_wasoMinutes.toInt()} min',
-                        style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.bold)),
+                    Text('Gece uyanma (WASO)',
+                        style: LifeType.caption(context).copyWith(
+                            color: LifeTokens.inkSecondary, fontSize: 13)),
+                    Text('${_wasoMinutes.toInt()} dk',
+                        style: LifeType.numCaption(context)
+                            .copyWith(fontWeight: FontWeight.w600)),
                   ],
                 ),
                 Slider(
@@ -147,7 +139,8 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                   min: 0,
                   max: 120,
                   divisions: 24,
-                  activeColor: Color(0xFF8E6BA0),
+                  activeColor: LifeTokens.accent,
+                  inactiveColor: LifeTokens.line,
                   onChanged: (v) {
                     setState(() => _wasoMinutes = v);
                     _recompute();
@@ -157,50 +150,41 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
             ),
           ),
           const SizedBox(height: 16),
-
-          // Save button
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: hasSaved ? Colors.white24 : Color(0xFF5A6B8E),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                backgroundColor:
+                    hasSaved ? LifeTokens.bgInset : LifeTokens.accent,
+                foregroundColor:
+                    hasSaved ? LifeTokens.inkSecondary : LifeTokens.bgPrimary,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
+                    borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: hasSaved ? null : _saveSleep,
               child: Text(
-                hasSaved ? 'Saved' : 'Save Sleep Data',
-                style:
-                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                hasSaved ? 'Kaydedildi' : 'Uyku verisini kaydet',
+                style: LifeType.body(context)
+                    .copyWith(fontWeight: FontWeight.w600),
               ),
             ),
           ),
           const SizedBox(height: 16),
-
-          // How computed
           if (m != null)
             HowComputedSection(
               explanation: SleepMetricsCalculator.explainComputation(m),
             ),
           const SizedBox(height: 16),
-
-          // 7-day trend placeholder
           GlassSection(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('7-Day Trend',
-                    style: TextStyle(
-                        color: Color(0xFF5C5A53),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14)),
+                Text('SON 7 GÜN',
+                    style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
-                SizedBox(
-                  height: 80,
-                  child: _buildMiniTrend(date),
-                ),
+                SizedBox(height: 80, child: _buildMiniTrend(date)),
               ],
             ),
           ),
@@ -209,56 +193,48 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
     );
   }
 
-  Widget _metricColumn(String label, String value, Color color) {
+  Widget _metric(BuildContext context, String label, String value,
+      {Color? color}) {
     return Column(
       children: [
         Text(value,
-            style: TextStyle(
-                color: color, fontSize: 22, fontWeight: FontWeight.bold)),
+            style: LifeType.numLarge(context).copyWith(
+              fontSize: 22,
+              color: color ?? LifeTokens.inkPrimary,
+            )),
         const SizedBox(height: 4),
-        Text(label,
-            style: const TextStyle(color: Color(0xFF8A887F), fontSize: 11)),
+        Text(label, style: LifeType.caption(context).copyWith(fontSize: 11)),
       ],
     );
   }
 
-  Widget _timePickerRow(
-      String label, TimeOfDay time, ValueChanged<TimeOfDay> onChanged) {
+  Widget _timePickerRow(BuildContext context, String label, TimeOfDay time,
+      ValueChanged<TimeOfDay> onChanged) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label,
-            style: const TextStyle(color: Color(0xFF5C5A53), fontSize: 14)),
+            style: LifeType.body(context).copyWith(
+                color: LifeTokens.inkSecondary, fontSize: 14)),
         GestureDetector(
           onTap: () async {
             final picked = await showTimePicker(
               context: context,
               initialTime: time,
-              builder: (ctx, child) => Theme(
-                data: ThemeData.dark().copyWith(
-                  colorScheme: const ColorScheme.dark(
-                    primary: Color(0xFF5A6B8E),
-                    surface: Color(0xFF1A1D24),
-                  ),
-                ),
-                child: child!,
-              ),
             );
             if (picked != null) onChanged(picked);
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Color(0xFFE2DFD7)),
+              color: LifeTokens.bgInset,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: LifeTokens.line),
             ),
             child: Text(
               time.format(context),
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16),
+              style: LifeType.numCaption(context)
+                  .copyWith(fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -267,9 +243,9 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
   }
 
   Color _seColor(double se) {
-    if (se >= 85) return Color(0xFF6B8E5A);
-    if (se >= 75) return Color(0xFFB88A3E);
-    return Color(0xFFA84A3A);
+    if (se >= 85) return LifeTokens.success;
+    if (se >= 75) return LifeTokens.warning;
+    return LifeTokens.danger;
   }
 
   Widget _buildMiniTrend(DateTime date) {
@@ -279,11 +255,10 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
     final trendEntries =
         repo.listEntriesByDateRange(start, end, TrackerTypes.sleepTstMin);
 
-    // Group by day
     final dayValues = <int, double>{};
     for (final e in trendEntries) {
       final day = e.date.day;
-      dayValues[day] = e.value; // Use latest per day
+      dayValues[day] = e.value;
     }
 
     return Row(
@@ -299,21 +274,23 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             Container(
-              width: 24,
+              width: 22,
               height: barHeight,
               decoration: BoxDecoration(
                 color: isToday
-                    ? Color(0xFF5A6B8E)
-                    : Color(0xFF5A6B8E).withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(6),
+                    ? LifeTokens.accent
+                    : LifeTokens.accent.withValues(alpha: 0.30),
+                borderRadius: BorderRadius.circular(4),
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d.weekday - 1],
-              style: TextStyle(
-                color: isToday ? Colors.white : Color(0xFF8A887F),
+              ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][d.weekday - 1],
+              style: LifeType.caption(context).copyWith(
                 fontSize: 9,
+                color: isToday
+                    ? LifeTokens.inkPrimary
+                    : LifeTokens.inkTertiary,
               ),
             ),
           ],
@@ -325,11 +302,8 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
   Future<void> _saveSleep() async {
     final m = _metrics;
     if (m == null) return;
-
     final date = ref.read(todayDateProvider);
     final notifier = ref.read(healthEntriesProvider(date).notifier);
-
-    // Persist all sleep metrics
     await notifier.addEntry(DailyEntry(
       date: date,
       trackerType: TrackerTypes.sleepTstMin,
@@ -364,7 +338,6 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
         source: EntrySources.manual,
       ));
     }
-
     setState(() => _saved = true);
   }
 }

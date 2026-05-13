@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class CardioProgramScreen extends ConsumerStatefulWidget {
   const CardioProgramScreen({super.key});
@@ -28,36 +29,34 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
     final vm = ref.watch(cardioProgramVMProvider(date));
 
     return GlassScreenScaffold(
-      title: 'Cardio Program',
+      title: 'Kardiyo',
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           // Overview
           GlassSection(
             child: Row(
               children: [
-                const Icon(Icons.directions_run,
-                    color: Color(0xFF5A6B8E), size: 24),
+                Icon(Icons.directions_run,
+                    color: LifeTokens.accent, size: 24),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(vm.programName,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold)),
+                          style: LifeType.numInline(context).copyWith(
+                              fontSize: 18, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       Text(
-                        '${vm.loggedMinutes} / ${vm.targetMinutes} min',
-                        style: const TextStyle(
-                            color: Color(0xFF5A6B8E), fontSize: 13),
+                        '${vm.loggedMinutes} / ${vm.targetMinutes} dk',
+                        style: LifeType.caption(context).copyWith(
+                            color: LifeTokens.accent, fontSize: 13),
                       ),
                     ],
                   ),
                 ),
-                _ring(vm.progress),
+                _ring(context, vm.progress),
               ],
             ),
           ),
@@ -78,8 +77,9 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                           sessionDone
                               ? Icons.check_circle
                               : Icons.radio_button_unchecked,
-                          color:
-                              sessionDone ? Color(0xFF5A6B8E) : Color(0xFF8A887F),
+                          color: sessionDone
+                              ? LifeTokens.accent
+                              : LifeTokens.inkTertiary,
                           size: 20,
                         ),
                         const SizedBox(width: 12),
@@ -88,20 +88,20 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(session.name,
-                                  style: const TextStyle(
-                                      color: Colors.white,
+                                  style: LifeType.body(context).copyWith(
                                       fontWeight: FontWeight.w600)),
                               if (session.zone != null)
                                 Text(session.zone!,
-                                    style: const TextStyle(
-                                        color: Color(0xFF8A887F), fontSize: 11)),
+                                    style: LifeType.caption(context).copyWith(
+                                        fontSize: 11,
+                                        color: LifeTokens.inkTertiary)),
                             ],
                           ),
                         ),
                         Text(
-                          '${session.loggedMinutes} / ${session.targetMinutes} min',
-                          style: const TextStyle(
-                              color: Color(0xFF8A887F), fontSize: 12),
+                          '${session.loggedMinutes} / ${session.targetMinutes} dk',
+                          style: LifeType.numCaption(context)
+                              .copyWith(fontSize: 12),
                         ),
                       ],
                     ),
@@ -112,8 +112,8 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: _quickButton(
-                            '+$min min',
-                            Color(0xFF5A6B8E),
+                            context,
+                            '+$min dk',
                             () => _logMinutes(
                                 session.id, session.name, min.toDouble()),
                           ),
@@ -135,21 +135,24 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                   child: TextField(
                     controller: _durationController,
                     keyboardType: TextInputType.number,
-                    style: const TextStyle(color: Colors.white),
+                    style: LifeType.numInline(context),
                     decoration: InputDecoration(
-                      hintText: 'Custom minutes',
-                      hintStyle:
-                          TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                      hintText: 'Özel dakika',
+                      hintStyle: LifeType.body(context)
+                          .copyWith(color: LifeTokens.inkTertiary),
                       border: InputBorder.none,
                     ),
                   ),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF5A6B8E),
-                    foregroundColor: Colors.white,
+                    backgroundColor: LifeTokens.accent,
+                    foregroundColor: LifeTokens.bgPrimary,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 14, horizontal: 16),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(10)),
                   ),
                   onPressed: () {
                     final min = double.tryParse(_durationController.text) ?? 0;
@@ -158,7 +161,10 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                       _durationController.clear();
                     }
                   },
-                  child: const Text('Log'),
+                  child: Text('Kaydet',
+                      style: LifeType.body(context).copyWith(
+                          color: LifeTokens.bgPrimary,
+                          fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -186,7 +192,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
         );
   }
 
-  Widget _ring(double progress) {
+  Widget _ring(BuildContext context, double progress) {
     return SizedBox(
       width: 48,
       height: 48,
@@ -195,33 +201,33 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
         children: [
           CircularProgressIndicator(
             value: progress,
-            backgroundColor: Colors.white10,
-            color: Color(0xFF5A6B8E),
+            backgroundColor: LifeTokens.line,
+            color: LifeTokens.accent,
             strokeWidth: 4,
           ),
           Text('${(progress * 100).toInt()}%',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold)),
+              style: LifeType.numCaption(context).copyWith(
+                  fontSize: 11, fontWeight: FontWeight.w600)),
         ],
       ),
     );
   }
 
-  Widget _quickButton(String label, Color color, VoidCallback onTap) {
+  Widget _quickButton(BuildContext context, String label, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
+          color: LifeTokens.bgInset,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
+          border: Border.all(color: LifeTokens.line),
         ),
         child: Text(label,
-            style: TextStyle(
-                color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+            style: LifeType.numCaption(context).copyWith(
+                color: LifeTokens.accent,
+                fontSize: 12,
+                fontWeight: FontWeight.w600)),
       ),
     );
   }

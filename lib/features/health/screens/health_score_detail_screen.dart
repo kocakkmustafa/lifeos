@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:lifeos/features/health/models/health_score_models.dart';
 import 'package:lifeos/features/health/providers/health_engine_provider.dart';
-import 'package:lifeos/features/health/providers/health_provider.dart'; // for selectedDateProvider
+import 'package:lifeos/features/health/providers/health_provider.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class HealthScoreDetailScreen extends ConsumerWidget {
   final HealthScoreResult? scoreResult;
@@ -11,9 +14,7 @@ class HealthScoreDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // If passed via navigation extra, use it. Otherwise fetch today's selected date.
     final selectedDate = ref.watch(selectedDateProvider);
-    // Normalize date to ensure cache hits (strip time)
     final date =
         DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
 
@@ -21,81 +22,84 @@ class HealthScoreDetailScreen extends ConsumerWidget {
         scoreResult ?? ref.watch(healthScoreEngineProvider(date)).valueOrNull;
 
     if (result == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Health Wellness Score')),
-        body: const Center(child: CircularProgressIndicator()),
+      return const LifePageScaffold(
+        topBar: LifeTopBar(leftLabel: 'Sağlık · Wellness Skoru'),
+        child: Center(
+            child: CircularProgressIndicator(color: LifeTokens.accent)),
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Wellness Score Breakdown'),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+    return LifePageScaffold(
+      topBar: const LifeTopBar(leftLabel: 'Sağlık · Wellness Skoru'),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header Score
+            Text('Wellness Skoru',
+                style: LifeType.h1(context).copyWith(fontSize: 24)),
+            const SizedBox(height: 4),
+            Text('Günlük hazır olma durumu', style: LifeType.caption(context)),
+            const SizedBox(height: LifeTokens.space5),
+
+            // Üst skor
             Center(
               child: Column(
                 children: [
                   Text(
                     result.overallScore.toInt().toString(),
-                    style: TextStyle(
-                      fontSize: 72,
-                      fontWeight: FontWeight.bold,
+                    style: LifeType.numLarge(context).copyWith(
+                      fontSize: 64,
+                      fontWeight: FontWeight.w600,
                       color: _getScoreColor(result.overallScore),
                     ),
                   ),
-                  const Text('Overall Wellness\n(Daily Readiness)',
+                  Text('Toplam Wellness',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF8A887F))),
+                      style: LifeType.caption(context)),
                 ],
               ),
             ),
             const SizedBox(height: 24),
 
-            // Confidence Warning
+            // Düşük güven uyarısı
             if (result.confidence < 0.8)
               Container(
                 padding: const EdgeInsets.all(12),
-                margin: const EdgeInsets.only(bottom: 24),
+                margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                  color: Color(0xFFEADFCF),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Color(0xFFE2DFD7)),
+                  color: LifeTokens.warning.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                  border: Border.all(
+                      color: LifeTokens.warning.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
                     const Icon(Icons.warning_amber_rounded,
-                        color: Color(0xFFB88A3E)),
+                        color: LifeTokens.warning),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Low Confidence (${(result.confidence * 100).toInt()}%). Some data is missing (Sleep, HRV, or Activity).',
-                        style: TextStyle(color: Color(0xFF1F1E1B)),
+                        'Düşük güven (${(result.confidence * 100).toInt()}%). Bazı veriler eksik (Uyku, HRV veya Aktivite).',
+                        style: LifeType.body(context).copyWith(fontSize: 13),
                       ),
                     ),
                   ],
                 ),
               ),
 
-            const Text(
-              'Domain Breakdown',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
+            Text('ALAN DAĞILIMI', style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 12),
 
-            ...result.breakdown.map((item) => _buildBreakdownCard(item)),
+            ...result.breakdown.map((item) => _buildBreakdownCard(context, item)),
 
             const SizedBox(height: 24),
-            const Center(
+            Center(
               child: Padding(
-                padding: EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(16.0),
                 child: Text(
-                  'Informational only; not medical advice.',
-                  style: TextStyle(color: Color(0xFF8A887F), fontSize: 12),
+                  'Bilgi amaçlıdır; tıbbi tavsiye değildir.',
+                  style: LifeType.caption(context).copyWith(fontSize: 12),
                 ),
               ),
             ),
@@ -105,87 +109,90 @@ class HealthScoreDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildBreakdownCard(ScoreBreakdownItem item) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  item.domain,
-                  style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.bold),
+  Widget _buildBreakdownCard(BuildContext context, ScoreBreakdownItem item) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                item.domain,
+                style: LifeType.h2(context).copyWith(fontSize: 17),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                decoration: BoxDecoration(
+                  color: _getScoreColor(item.score0to100)
+                      .withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: _getScoreColor(item.score0to100).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    item.score0to100.toInt().toString(),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: _getScoreColor(item.score0to100),
-                    ),
+                child: Text(
+                  item.score0to100.toInt().toString(),
+                  style: LifeType.numInline(context).copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: _getScoreColor(item.score0to100),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              item.summary,
-              style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
-            ),
-            const Divider(height: 24),
-            const Text('Factors:',
-                style: TextStyle(fontSize: 12, color: Color(0xFF8A887F))),
-            ...item.reasons.map((r) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.arrow_right,
-                          size: 16, color: Color(0xFF8A887F)),
-                      Expanded(
-                          child: Text(r, style: const TextStyle(fontSize: 14))),
-                    ],
-                  ),
-                )),
-            const SizedBox(height: 12),
-            if (item.nextActions.isNotEmpty) ...[
-              const Text('Suggestion:',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF8A887F))),
-              const SizedBox(height: 4),
-              ...item.nextActions.map((a) => Row(
-                    children: [
-                      Icon(Icons.lightbulb_outline,
-                          size: 16, color: Color(0xFF5A6B8E)),
-                      const SizedBox(width: 8),
-                      Expanded(
-                          child: Text(a,
-                              style: const TextStyle(
-                                  fontSize: 14, fontStyle: FontStyle.italic))),
-                    ],
-                  )),
+              ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            item.summary,
+            style: LifeType.body(context).copyWith(fontSize: 14),
+          ),
+          const Divider(height: 24, color: LifeTokens.line),
+          Text('Faktörler', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 6),
+          ...item.reasons.map((r) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  children: [
+                    const Icon(Icons.arrow_right,
+                        size: 16, color: LifeTokens.inkTertiary),
+                    Expanded(
+                        child: Text(r,
+                            style: LifeType.body(context)
+                                .copyWith(fontSize: 13))),
+                  ],
+                ),
+              )),
+          const SizedBox(height: 12),
+          if (item.nextActions.isNotEmpty) ...[
+            Text('Öneri', style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 6),
+            ...item.nextActions.map((a) => Row(
+                  children: [
+                    const Icon(Icons.lightbulb_outline,
+                        size: 16, color: LifeTokens.accent),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(a,
+                          style: LifeType.body(context).copyWith(
+                              fontSize: 13, fontStyle: FontStyle.italic)),
+                    ),
+                  ],
+                )),
           ],
-        ),
+        ],
       ),
     );
   }
 
   Color _getScoreColor(double score) {
-    if (score >= 80) return Color(0xFF6B8E5A);
-    if (score >= 50) return Color(0xFFC86B3C);
-    return Color(0xFFA84A3A);
+    if (score >= 80) return LifeTokens.success;
+    if (score >= 50) return LifeTokens.accent;
+    return LifeTokens.danger;
   }
 }

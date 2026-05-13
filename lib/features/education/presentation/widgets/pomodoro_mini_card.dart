@@ -1,22 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:lifeos/features/education/presentation/screens/pomodoro_screen.dart';
-import 'package:lifeos/shared/widgets/glass_card.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Compact Pomodoro card for the Today / Education dashboard.
 ///
 /// Shows today's completed sessions and total focus minutes.
 /// Taps through to the full [PomodoroScreen].
 class PomodoroMiniCard extends StatelessWidget {
-  /// Number of Pomodoro sessions completed today.
   final int completedSessions;
-
-  /// Total focus minutes logged today.
   final int focusMinutes;
-
-  /// Whether a Pomodoro timer is currently active.
   final bool isTimerActive;
-
-  /// Remaining seconds on the current active timer (if any).
   final int remainingSeconds;
 
   const PomodoroMiniCard({
@@ -29,79 +22,80 @@ class PomodoroMiniCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
+    return InkWell(
       onTap: () {
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const PomodoroScreen()),
         );
       },
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          // Tomato icon with pulse when active
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isTimerActive
-                  ? const Color(0xFFFF6B6B).withValues(alpha: 0.2)
-                  : Colors.white.withValues(alpha: 0.06),
-              border: Border.all(
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: LifeTokens.bgInset,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: LifeTokens.line),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
                 color: isTimerActive
-                    ? const Color(0xFFFF6B6B).withValues(alpha: 0.5)
-                    : Colors.white.withValues(alpha: 0.08),
-              ),
-            ),
-            child: Center(
-              child: Text(
-                isTimerActive ? '⏱' : '🍅',
-                style: const TextStyle(fontSize: 18),
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          // Info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (isTimerActive)
-                  Text(
-                    'Aktif — ${_formatRemaining(remainingSeconds)}',
-                    style: const TextStyle(
-                      color: Color(0xFFFF6B6B),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  )
-                else
-                  Text(
-                    'Pomodoro',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                const SizedBox(height: 2),
-                Text(
-                  'Bugun: $completedSessions oturum ($focusMinutes dk)',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    fontSize: 11,
-                  ),
+                    ? LifeTokens.accent.withValues(alpha: 0.12)
+                    : LifeTokens.bgPrimary,
+                border: Border.all(
+                  color: isTimerActive
+                      ? LifeTokens.accent
+                      : LifeTokens.line,
                 ),
-              ],
+              ),
+              child: Center(
+                child: Text(
+                  isTimerActive ? '⏱' : '🍅',
+                  style: const TextStyle(fontSize: 18),
+                ),
+              ),
             ),
-          ),
-          // Arrow
-          Icon(
-            Icons.chevron_right_rounded,
-            color: Colors.white.withValues(alpha: 0.3),
-            size: 20,
-          ),
-        ],
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (isTimerActive)
+                    Text(
+                      'Aktif — ${_formatRemaining(remainingSeconds)}',
+                      style: LifeType.body(context).copyWith(
+                        color: LifeTokens.accent,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    )
+                  else
+                    Text(
+                      'Pomodoro',
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Bugün: $completedSessions oturum ($focusMinutes dk)',
+                    style: LifeType.caption(context).copyWith(fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: LifeTokens.inkTertiary,
+              size: 18,
+            ),
+          ],
+        ),
       ),
     );
   }

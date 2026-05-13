@@ -6,6 +6,8 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class LogEditScreen extends ConsumerWidget {
   const LogEditScreen({super.key, required this.dateKey});
@@ -21,14 +23,9 @@ class LogEditScreen extends ConsumerWidget {
       entriesByCategory.putIfAbsent(entry.categoryId, () => []).add(entry);
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Edit Log'),
-        leading: Navigator.of(context).canPop()
-            ? BackButton(onPressed: () => Navigator.of(context).maybePop())
-            : null,
-      ),
-      body: _EditForm(
+    return LifePageScaffold(
+      topBar: const LifeTopBar(leftLabel: 'Log · Düzenle'),
+      child: _EditForm(
         key: ValueKey(dateKey),
         dateKey: dateKey,
         categories: categories,
@@ -105,20 +102,36 @@ class _EditFormState extends ConsumerState<_EditForm> {
             .toList();
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
         Text(
-          'Daily Check-in',
-          style: Theme.of(context).textTheme.titleLarge,
+          'Günlük Check-in',
+          style: LifeType.h1(context).copyWith(fontSize: 24),
         ),
         const SizedBox(height: 6),
-        Text(title, style: Theme.of(context).textTheme.bodyMedium),
+        Text(title, style: LifeType.caption(context)),
         const SizedBox(height: 16),
         TextField(
           controller: _searchController,
-          decoration: const InputDecoration(
-            labelText: 'Search categories',
-            prefixIcon: Icon(Icons.search),
+          style: LifeType.body(context),
+          decoration: InputDecoration(
+            hintText: 'Kategori ara',
+            hintStyle: LifeType.body(context)
+                .copyWith(color: LifeTokens.inkTertiary),
+            prefixIcon: const Icon(Icons.search,
+                color: LifeTokens.inkTertiary, size: 18),
+            filled: true,
+            fillColor: LifeTokens.bgInset,
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: LifeTokens.line)),
+            enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: LifeTokens.line)),
+            focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                    color: LifeTokens.accent, width: 1.5)),
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -128,31 +141,26 @@ class _EditFormState extends ConsumerState<_EditForm> {
               category.valueType == CategoryValueType.scale) {
             final list = widget.entriesByCategory[category.id] ?? const [];
             final value = list.isEmpty ? 0.0 : list.last.value;
-            return Card(
+            return _tileCard(
               key: ValueKey(category.id),
-              child: ListTile(
-                title: Text(category.title),
-                subtitle: Text(list.isEmpty
-                    ? 'No value yet'
-                    : '$value ${category.unit} • ${list.length} entries'),
-                trailing: const Icon(Icons.add),
-                onTap: () => category.valueType == CategoryValueType.scale
-                    ? _openScaleDialog(category, value)
-                    : _openNumericDialog(category, value),
-              ),
+              title: category.title,
+              subtitle: list.isEmpty
+                  ? 'Henüz değer yok'
+                  : '$value ${category.unit} • ${list.length} kayıt',
+              onTap: () => category.valueType == CategoryValueType.scale
+                  ? _openScaleDialog(category, value)
+                  : _openNumericDialog(category, value),
             );
           }
           if (category.valueType == CategoryValueType.text) {
             final list = widget.entriesByCategory[category.id] ?? const [];
-            return Card(
+            return _tileCard(
               key: ValueKey(category.id),
-              child: ListTile(
-                title: Text(category.title),
-                subtitle: Text(
-                    list.isEmpty ? 'No entries yet' : '${list.length} entries'),
-                trailing: const Icon(Icons.add),
-                onTap: () => _openTextDialog(category),
-              ),
+              title: category.title,
+              subtitle: list.isEmpty
+                  ? 'Henüz kayıt yok'
+                  : '${list.length} kayıt',
+              onTap: () => _openTextDialog(category),
             );
           }
           return _toggle(
@@ -163,7 +171,15 @@ class _EditFormState extends ConsumerState<_EditForm> {
           );
         }),
         const SizedBox(height: 20),
-        FilledButton(
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: LifeTokens.accent,
+            foregroundColor: LifeTokens.bgPrimary,
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10)),
+          ),
           onPressed: () async {
             for (final category in widget.categories) {
               if (category.valueType == CategoryValueType.numeric ||
@@ -188,7 +204,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
             }
             widget.onSave();
           },
-          child: const Text('Save'),
+          child: const Text('Kaydet'),
         ),
       ],
     );
@@ -200,12 +216,47 @@ class _EditFormState extends ConsumerState<_EditForm> {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
-    return Card(
+    return Container(
       key: key,
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
       child: SwitchListTile(
-        title: Text(title),
+        title: Text(title,
+            style: LifeType.body(context).copyWith(
+                fontWeight: FontWeight.w600, fontSize: 14)),
         value: value,
+        activeThumbColor: LifeTokens.accent,
         onChanged: onChanged,
+      ),
+    );
+  }
+
+  Widget _tileCard({
+    required Key key,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      key: key,
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: ListTile(
+        title: Text(title,
+            style: LifeType.body(context).copyWith(
+                fontWeight: FontWeight.w600, fontSize: 14)),
+        subtitle: Text(subtitle, style: LifeType.caption(context)),
+        trailing:
+            const Icon(Icons.add, color: LifeTokens.inkTertiary, size: 18),
+        onTap: onTap,
       ),
     );
   }
@@ -224,16 +275,20 @@ class _EditFormState extends ConsumerState<_EditForm> {
             signed: true,
             decimal: true,
           ),
-          decoration: InputDecoration(labelText: 'Value (${category.unit})'),
+          decoration: InputDecoration(labelText: 'Değer (${category.unit})'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('İptal'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: LifeTokens.accent,
+              foregroundColor: LifeTokens.bgPrimary,
+            ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
+            child: const Text('Kaydet'),
           ),
         ],
       ),
@@ -266,20 +321,25 @@ class _EditFormState extends ConsumerState<_EditForm> {
                 max: category.scaleMax ?? 10,
                 divisions: 20,
                 label: scaleValue.toStringAsFixed(1),
+                activeColor: LifeTokens.accent,
                 onChanged: (v) => setState(() => scaleValue = v),
               ),
-              Text('Value: ${scaleValue.toStringAsFixed(1)} ${category.unit}'),
+              Text('Değer: ${scaleValue.toStringAsFixed(1)} ${category.unit}'),
             ],
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('İptal'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: LifeTokens.accent,
+              foregroundColor: LifeTokens.bgPrimary,
+            ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
+            child: const Text('Kaydet'),
           ),
         ],
       ),
@@ -304,16 +364,20 @@ class _EditFormState extends ConsumerState<_EditForm> {
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.text,
-          decoration: const InputDecoration(labelText: 'Text'),
+          decoration: const InputDecoration(labelText: 'Metin'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('İptal'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: LifeTokens.accent,
+              foregroundColor: LifeTokens.bgPrimary,
+            ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
+            child: const Text('Kaydet'),
           ),
         ],
       ),

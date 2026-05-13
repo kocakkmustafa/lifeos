@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:lifeos/features/health/models/health_models.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
+/// `/health/nutrition` — Claude Design V2.
+///
+/// Hero: serif başlık + italic AI line. Kalori/makro özet kartı,
+/// öğün timeline'ı, AI koç içgörüsü, analiz uyarısı.
 class DietDetailScreen extends ConsumerWidget {
   const DietDetailScreen({super.key});
 
@@ -11,130 +18,138 @@ class DietDetailScreen extends ConsumerWidget {
     final date = ref.watch(selectedDateProvider);
     final nutritionAsync = ref.watch(nutritionProgressProvider(date));
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Nutrition')),
-      body: nutritionAsync.when(
-        data: (data) => SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildMacroSummary(data),
-              const SizedBox(height: 24),
-              const Text('Meal Timeline',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              // Placeholder for meals
-              const Card(
-                  child: ListTile(
-                      title: Text('Breakfast'),
-                      subtitle: Text('Oatmeal & Eggs'))),
-              const Card(
-                  child: ListTile(
-                      title: Text('Lunch'), subtitle: Text('Chicken Salad'))),
-              const SizedBox(height: 24),
-              const Text('AI Nutrition Advisor',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Card(
-                color: Color(0xFF5A6B8E),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.auto_awesome, color: Color(0xFF5A6B8E)),
-                          SizedBox(width: 8),
-                          Text('Coach Insight',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF5A6B8E))),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Based on your high activity level today (Fitness: Good), consider increasing your carbohydrate intake at dinner to replenish glycogen stores. A serving of quinoa or sweet potato would be optimal.',
-                        style: TextStyle(color: Color(0xFF5A6B8E)),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-              const Text('Analysis',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const Card(
-                color: Color(0xFFC86B3C),
-                child: Padding(
-                  padding: EdgeInsets.all(12.0),
-                  child: Row(
-                    children: [
-                      Icon(Icons.warning_amber_rounded, color: Colors.white),
-                      SizedBox(width: 8),
-                      Expanded(
-                          child: Text(
-                              'Low protein intake detected. Consider a protein shake.',
-                              style: TextStyle(color: Colors.white))),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+    return LifePageScaffold(
+      topBar: const LifeTopBar(
+        leftLabel: 'Sağlık · Beslenme',
+        sync: SyncStatus.synced,
       ),
-    );
-  }
-
-  Widget _buildMacroSummary(NutritionProgressModel data) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
+      child: nutritionAsync.when(
+        data: (data) => ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Calories', style: TextStyle(fontSize: 16)),
-                Text('${data.caloriesConsumed} / ${data.calorieTarget}',
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value:
-                  (data.caloriesConsumed / data.calorieTarget).clamp(0.0, 1.0),
-              color: Color(0xFF6B8E5A),
-              backgroundColor: Color(0xFF6B8E5A).withValues(alpha: 0.1),
-            ),
+            Text('GÜNLÜK BESLENME',
+                style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 6),
+            Text('Bugünün dengesi.',
+                style: LifeType.h1(context).copyWith(fontSize: 24)),
             const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildMacroItem('Protein', data.proteinConsumed,
-                    data.proteinTarget, Color(0xFFA84A3A)),
-                _buildMacroItem('Carbs', data.carbsConsumed, data.carbsTarget,
-                    Color(0xFFB88A3E)),
-                _buildMacroItem(
-                    'Fats', data.fatConsumed, data.fatTarget, Color(0xFF5A6B8E)),
-              ],
+            _macroSummary(context, data),
+            const SizedBox(height: LifeTokens.space5),
+            Text('ÖĞÜN TİMELINE',
+                style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 10),
+            const TimelineRow(
+              time: '08:00',
+              title: 'Kahvaltı',
+              detail: 'Yulaf & yumurta',
+              trailing: '+580 kcal',
+            ),
+            const TimelineRow(
+              time: '12:30',
+              title: 'Öğle yemeği',
+              detail: 'Tavuk salata',
+              trailing: '+640 kcal',
+              showBottomBorder: true,
+            ),
+            const SizedBox(height: LifeTokens.space5),
+            const AiCard(
+              roleTag: 'AI KOÇ',
+              body:
+                  '"Aktif gün — akşam karbonhidratı arttır. Kinoa ya da tatlı patates ideal olur."',
+            ),
+            const SizedBox(height: LifeTokens.space5),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: LifeTokens.accent.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                    color: LifeTokens.accent.withValues(alpha: 0.30)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.warning_amber_rounded,
+                      color: LifeTokens.accent, size: 18),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Düşük protein alımı — bir protein shake düşünebilirsin.',
+                      style: LifeType.body(context),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: LifeTokens.accent),
+        ),
+        error: (e, _) => Center(
+          child: Text('Hata: $e',
+              style: LifeType.body(context).copyWith(color: LifeTokens.danger)),
+        ),
       ),
     );
   }
 
-  Widget _buildMacroItem(String label, int current, int target, Color color) {
+  Widget _macroSummary(BuildContext context, NutritionProgressModel data) {
+    final progress =
+        (data.caloriesConsumed / data.calorieTarget).clamp(0.0, 1.0);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Kalori', style: LifeType.body(context)),
+              Text('${data.caloriesConsumed} / ${data.calorieTarget}',
+                  style: LifeType.numCaption(context)
+                      .copyWith(fontWeight: FontWeight.w600)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 4,
+              color: LifeTokens.success,
+              backgroundColor: LifeTokens.line,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _macroItem(context, 'Protein',
+                  data.proteinConsumed, data.proteinTarget),
+              _macroItem(context, 'Karb',
+                  data.carbsConsumed, data.carbsTarget),
+              _macroItem(context, 'Yağ',
+                  data.fatConsumed, data.fatTarget),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _macroItem(
+      BuildContext context, String label, int current, int target) {
     return Column(
       children: [
         Text('$current/$target g',
-            style: TextStyle(fontWeight: FontWeight.bold, color: color)),
-        Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF8A887F))),
+            style: LifeType.numCaption(context)
+                .copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 2),
+        Text(label, style: LifeType.caption(context)),
       ],
     );
   }

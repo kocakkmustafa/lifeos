@@ -46,6 +46,11 @@ final List<RouteBase> educationRoutes = [
       path: '/education/analytics',
       builder: (_, __) => const EducationAnalyticsScreen()),
 
+  // ── Quarterly Plan (redirect to life feature) ──────────
+  GoRoute(
+      path: '/education/quarterly-plan',
+      redirect: (_, __) => '/life/quarterly-plan'),
+
   // ── Today > Education front screens ────────────────────
   GoRoute(
     path: '/today/education/task/:id',

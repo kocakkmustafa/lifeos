@@ -1,7 +1,6 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class MoodTrackerScreen extends StatefulWidget {
   const MoodTrackerScreen({super.key});
@@ -57,12 +56,12 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
     'Iyi',
     'Cok Iyi',
   ];
-  static final _moodColors = [
-    GlassTheme.error,
-    const Color(0xFFFF9F43),
-    GlassTheme.warning,
-    GlassTheme.success,
-    GlassTheme.primary,
+  static const _moodColors = [
+    LifeTokens.danger,
+    LifeTokens.warning,
+    LifeTokens.inkTertiary,
+    LifeTokens.success,
+    LifeTokens.accent,
   ];
 
   // Mock 7-day trend data
@@ -98,243 +97,210 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Color(0xFF5C5A53), size: 20),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          'Ruh Hali Takibi',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
+    return GlassScreenScaffold(
+      title: 'Ruh hâli takibi',
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        children: [
+          // 7-day trend mini chart
+          _buildTrendChart(context),
+          const SizedBox(height: 20),
+
+          // Mood selector
+          _buildMoodSelector(context),
+          const SizedBox(height: 16),
+
+          // Energy level
+          GlassSection(
+            child: _buildSlider(
+              context: context,
+              label: 'Enerji seviyesi',
+              value: _energyLevel,
+              min: 1,
+              max: 10,
+              divisions: 9,
+              activeColor: LifeTokens.accent,
+              onChanged: (v) => setState(() => _energyLevel = v),
+            ),
           ),
-        ),
-        centerTitle: true,
-      ),
-      body: MarbleBackground(
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              // 7-day trend mini chart
-              _buildTrendChart(),
-              const SizedBox(height: 20),
+          const SizedBox(height: 12),
 
-              // Mood selector
-              _buildMoodSelector(),
-              const SizedBox(height: 16),
+          // Anxiety level
+          GlassSection(
+            child: _buildSlider(
+              context: context,
+              label: 'Kaygı seviyesi',
+              value: _anxietyLevel,
+              min: 1,
+              max: 10,
+              divisions: 9,
+              activeColor: _anxietyLevel > 7
+                  ? LifeTokens.danger
+                  : _anxietyLevel > 4
+                      ? LifeTokens.warning
+                      : LifeTokens.success,
+              onChanged: (v) => setState(() => _anxietyLevel = v),
+            ),
+          ),
+          const SizedBox(height: 16),
 
-              // Energy level
-              _buildGlassSection(
-                child: _buildSlider(
-                  label: 'Enerji Seviyesi',
-                  value: _energyLevel,
-                  min: 1,
-                  max: 10,
-                  divisions: 9,
-                  activeColor: GlassTheme.primary,
-                  onChanged: (v) => setState(() => _energyLevel = v),
+          // Emotion tags
+          GlassSection(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('DUYGULAR',
+                    style: LifeType.sectionLabel(context)),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _emotions
+                      .map((e) => _buildChip(
+                            context: context,
+                            label: e,
+                            selected: _selectedEmotions.contains(e),
+                            onTap: () => setState(() {
+                              if (_selectedEmotions.contains(e)) {
+                                _selectedEmotions.remove(e);
+                              } else {
+                                _selectedEmotions.add(e);
+                              }
+                            }),
+                            color: _emotionColor(e),
+                          ))
+                      .toList(),
                 ),
-              ),
-              const SizedBox(height: 12),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
 
-              // Anxiety level
-              _buildGlassSection(
-                child: _buildSlider(
-                  label: 'Kaygi Seviyesi',
-                  value: _anxietyLevel,
-                  min: 1,
-                  max: 10,
-                  divisions: 9,
-                  activeColor: _anxietyLevel > 7
-                      ? GlassTheme.error
-                      : _anxietyLevel > 4
-                          ? GlassTheme.warning
-                          : GlassTheme.success,
-                  onChanged: (v) => setState(() => _anxietyLevel = v),
+          // Stress triggers
+          GlassSection(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('STRES KAYNAKLARI',
+                    style: LifeType.sectionLabel(context)),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _triggers
+                      .map((t) => _buildChip(
+                            context: context,
+                            label: t,
+                            selected: _selectedTriggers.contains(t),
+                            onTap: () => setState(() {
+                              if (_selectedTriggers.contains(t)) {
+                                _selectedTriggers.remove(t);
+                              } else {
+                                _selectedTriggers.add(t);
+                              }
+                            }),
+                            color: LifeTokens.accent,
+                          ))
+                      .toList(),
                 ),
-              ),
-              const SizedBox(height: 16),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
 
-              // Emotion tags
-              _buildGlassSection(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Duygular',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15)),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: _emotions
-                          .map((e) => _buildChip(
-                                label: e,
-                                selected: _selectedEmotions.contains(e),
-                                onTap: () => setState(() {
-                                  if (_selectedEmotions.contains(e)) {
-                                    _selectedEmotions.remove(e);
-                                  } else {
-                                    _selectedEmotions.add(e);
-                                  }
-                                }),
-                                color: _emotionColor(e),
-                              ))
-                          .toList(),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Stress triggers
-              _buildGlassSection(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Stres Kaynaklari',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15)),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: _triggers
-                          .map((t) => _buildChip(
-                                label: t,
-                                selected: _selectedTriggers.contains(t),
-                                onTap: () => setState(() {
-                                  if (_selectedTriggers.contains(t)) {
-                                    _selectedTriggers.remove(t);
-                                  } else {
-                                    _selectedTriggers.add(t);
-                                  }
-                                }),
-                                color: GlassTheme.secondary,
-                              ))
-                          .toList(),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Gratitude note
-              _buildGlassSection(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Bugun neye minnettar hissediyorsun?',
-                        style: TextStyle(
-                            color: Color(0xFF5C5A53),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14)),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _gratitudeController,
-                      maxLines: 2,
-                      style:
-                          const TextStyle(color: Colors.white, fontSize: 14),
-                      decoration: InputDecoration(
-                        hintText: 'Minnet notun...',
-                        hintStyle: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.2)),
-                        border: InputBorder.none,
-                        isDense: true,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Journal note
-              _buildGlassSection(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Gunluk Notu',
-                        style: TextStyle(
-                            color: Color(0xFF5C5A53),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14)),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _journalController,
-                      maxLines: 4,
-                      style:
-                          const TextStyle(color: Colors.white, fontSize: 14),
-                      decoration: InputDecoration(
-                        hintText: 'Bugun nasil gecti...',
-                        hintStyle: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.2)),
-                        border: InputBorder.none,
-                        isDense: true,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Save button with animation
-              ScaleTransition(
-                scale: _saveScaleAnim,
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _saved
-                          ? GlassTheme.success
-                          : _moodColors[_selectedMood - 1],
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16)),
-                      elevation: _saved ? 0 : 4,
-                    ),
-                    onPressed: _saved ? null : _save,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (_saved)
-                          const Icon(Icons.check_circle, size: 20)
-                        else
-                          const Icon(Icons.save_outlined, size: 20),
-                        const SizedBox(width: 8),
-                        Text(
-                          _saved ? 'Kaydedildi!' : 'Kaydet',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 16),
-                        ),
-                      ],
-                    ),
+          // Gratitude note
+          GlassSection(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('BUGÜN NEYE MİNNETTARSIN?',
+                    style: LifeType.sectionLabel(context)),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _gratitudeController,
+                  maxLines: 2,
+                  style: LifeType.body(context),
+                  decoration: InputDecoration(
+                    hintText: 'Minnet notun...',
+                    hintStyle: LifeType.body(context)
+                        .copyWith(color: LifeTokens.inkTertiary),
+                    border: InputBorder.none,
+                    isDense: true,
                   ),
                 ),
-              ),
-              const SizedBox(height: 32),
-            ],
+              ],
+            ),
           ),
-        ),
+          const SizedBox(height: 12),
+
+          // Journal note
+          GlassSection(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('GÜNLÜK NOTU',
+                    style: LifeType.sectionLabel(context)),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _journalController,
+                  maxLines: 4,
+                  style: LifeType.body(context),
+                  decoration: InputDecoration(
+                    hintText: 'Bugün nasıl geçti...',
+                    hintStyle: LifeType.body(context)
+                        .copyWith(color: LifeTokens.inkTertiary),
+                    border: InputBorder.none,
+                    isDense: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Save button with animation
+          ScaleTransition(
+            scale: _saveScaleAnim,
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      _saved ? LifeTokens.bgInset : LifeTokens.accent,
+                  foregroundColor:
+                      _saved ? LifeTokens.inkSecondary : LifeTokens.bgPrimary,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
+                ),
+                onPressed: _saved ? null : _save,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (_saved)
+                      const Icon(Icons.check_circle, size: 20)
+                    else
+                      const Icon(Icons.save_outlined, size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      _saved ? 'Kaydedildi' : 'Kaydet',
+                      style: LifeType.body(context)
+                          .copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 32),
+        ],
       ),
     );
   }
 
-  Widget _buildTrendChart() {
-    final days = ['Pzt', 'Sal', 'Car', 'Per', 'Cum', 'Cmt', 'Paz'];
+  Widget _buildTrendChart(BuildContext context) {
+    final days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
     // Align to today
     final today = DateTime.now().weekday; // 1=Mon
     final reorderedDays = <String>[];
@@ -345,15 +311,12 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
       reorderedData.add(_trendData[i]);
     }
 
-    return _buildGlassSection(
+    return GlassSection(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Son 7 Gun',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15)),
+          Text('SON 7 GÜN',
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 16),
           SizedBox(
             height: 80,
@@ -366,7 +329,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                 final barHeight =
                     val > 0 ? (val / 5 * 56).clamp(8.0, 56.0) : 8.0;
                 final color =
-                    val > 0 ? _moodColors[val - 1] : Colors.white10;
+                    val > 0 ? _moodColors[val - 1] : LifeTokens.line;
                 return Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -375,26 +338,25 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                           style: const TextStyle(fontSize: 14)),
                     const SizedBox(height: 4),
                     Container(
-                      width: 28,
+                      width: 22,
                       height: barHeight,
                       decoration: BoxDecoration(
                         color: isToday
                             ? color
-                            : color.withValues(alpha: val > 0 ? 0.6 : 0.15),
-                        borderRadius: BorderRadius.circular(8),
-                        border: isToday
-                            ? Border.all(color: Colors.white24, width: 1)
-                            : null,
+                            : color.withValues(alpha: val > 0 ? 0.5 : 1.0),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       reorderedDays[i],
-                      style: TextStyle(
-                        color: isToday ? Colors.white : Color(0xFF8A887F),
+                      style: LifeType.caption(context).copyWith(
+                        color: isToday
+                            ? LifeTokens.inkPrimary
+                            : LifeTokens.inkTertiary,
                         fontSize: 10,
                         fontWeight:
-                            isToday ? FontWeight.bold : FontWeight.normal,
+                            isToday ? FontWeight.w600 : FontWeight.w400,
                       ),
                     ),
                   ],
@@ -407,16 +369,13 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
     );
   }
 
-  Widget _buildMoodSelector() {
-    return _buildGlassSection(
+  Widget _buildMoodSelector(BuildContext context) {
+    return GlassSection(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Bugun nasil hissediyorsun?',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15)),
+          Text('BUGÜN NASIL HİSSEDİYORSUN?',
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -430,9 +389,9 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? _moodColors[i].withValues(alpha: 0.2)
+                        ? _moodColors[i].withValues(alpha: 0.15)
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(10),
                     border: isSelected
                         ? Border.all(color: _moodColors[i], width: 2)
                         : Border.all(color: Colors.transparent, width: 2),
@@ -448,14 +407,14 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                       const SizedBox(height: 4),
                       Text(
                         _moodLabels[i],
-                        style: TextStyle(
+                        style: LifeType.caption(context).copyWith(
                           color: isSelected
                               ? _moodColors[i]
-                              : Color(0xFF8A887F),
+                              : LifeTokens.inkTertiary,
                           fontSize: 10,
                           fontWeight: isSelected
-                              ? FontWeight.bold
-                              : FontWeight.normal,
+                              ? FontWeight.w600
+                              : FontWeight.w400,
                         ),
                       ),
                     ],
@@ -470,6 +429,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
   }
 
   Widget _buildSlider({
+    required BuildContext context,
     required String label,
     required double value,
     required double min,
@@ -485,22 +445,20 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(label,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15)),
+                style: LifeType.body(context).copyWith(
+                    fontSize: 15, fontWeight: FontWeight.w600)),
             Container(
               padding:
                   const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: activeColor.withValues(alpha: 0.15),
+                color: activeColor.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 '${value.toInt()}/10',
-                style: TextStyle(
+                style: LifeType.numCaption(context).copyWith(
                     color: activeColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 13),
               ),
             ),
@@ -510,7 +468,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
         SliderTheme(
           data: SliderThemeData(
             activeTrackColor: activeColor,
-            inactiveTrackColor: Colors.white10,
+            inactiveTrackColor: LifeTokens.line,
             thumbColor: activeColor,
             overlayColor: activeColor.withValues(alpha: 0.15),
             trackHeight: 4,
@@ -528,6 +486,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
   }
 
   Widget _buildChip({
+    required BuildContext context,
     required String label,
     required bool selected,
     required VoidCallback onTap,
@@ -539,41 +498,22 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? color.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.05),
+          color: selected
+              ? color.withValues(alpha: 0.15)
+              : LifeTokens.bgInset,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? color : Colors.white.withValues(alpha: 0.1),
+            color: selected ? color : LifeTokens.line,
             width: 1,
           ),
         ),
         child: Text(
           label,
-          style: TextStyle(
-            color: selected ? color : Color(0xFF8A887F),
-            fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+          style: LifeType.caption(context).copyWith(
+            color: selected ? color : LifeTokens.inkSecondary,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             fontSize: 13,
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGlassSection({required Widget child}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF3F1EC).withValues(alpha: 0.6),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
-              width: 1,
-            ),
-          ),
-          child: child,
         ),
       ),
     );
@@ -583,24 +523,24 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
     switch (emotion) {
       case 'Mutlu':
       case 'Neseli':
-        return GlassTheme.success;
+        return LifeTokens.success;
       case 'Huzurlu':
       case 'Minnettar':
-        return GlassTheme.primary;
+        return LifeTokens.accent;
       case 'Motive':
       case 'Odakli':
-        return GlassTheme.info;
+        return LifeTokens.accent;
       case 'Endiseli':
       case 'Kaygili':
-        return GlassTheme.warning;
+        return LifeTokens.warning;
       case 'Stresli':
       case 'Sinirli':
-        return GlassTheme.error;
+        return LifeTokens.danger;
       case 'Yorgun':
       case 'Uzgun':
-        return GlassTheme.lifeColor;
+        return LifeTokens.domainLife;
       default:
-        return GlassTheme.textSecondary;
+        return LifeTokens.inkSecondary;
     }
   }
 
@@ -611,10 +551,12 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
     setState(() => _saved = true);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Ruh halin kaydedildi'),
-        backgroundColor: GlassTheme.success,
+        content: Text('Ruh hâlin kaydedildi',
+            style: LifeType.body(context)
+                .copyWith(color: LifeTokens.bgPrimary)),
+        backgroundColor: LifeTokens.success,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }

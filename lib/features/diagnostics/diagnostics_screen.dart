@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
 import 'package:lifeos/features/common/state_view.dart';
-import 'package:lifeos/features/common/back_fab.dart';
 import 'package:lifeos/features/diagnostics/presentation/diagnostics_provider.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class DiagnosticsScreen extends ConsumerWidget {
   const DiagnosticsScreen({super.key});
@@ -12,21 +13,28 @@ class DiagnosticsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(diagnosticsProvider);
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Diagnostics'),
-        leading: Navigator.of(context).canPop()
-            ? BackButton(onPressed: () => Navigator.of(context).maybePop())
-            : null,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+    return LifePageScaffold(
+      topBar: const LifeTopBar(leftLabel: 'Ayar · Tanılama'),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          const Text(
-            'This file contains technical info and recent logs to help troubleshoot issues.',
-          ),
+          Text('Tanılama',
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 12),
-          FilledButton(
+          Text(
+            'Bu dosya teknik bilgiyi ve son log\'ları içerir; sorun giderme için kullanılır.',
+            style: LifeType.body(context),
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: LifeTokens.accent,
+              foregroundColor: LifeTokens.bgPrimary,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
+            ),
             onPressed: state.isBusy
                 ? null
                 : () async {
@@ -36,59 +44,70 @@ class DiagnosticsScreen extends ConsumerWidget {
                     if (!context.mounted) return;
                     if (path == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Export failed')),
+                        const SnackBar(content: Text('Dışa aktarma başarısız')),
                       );
                       return;
                     }
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Diagnostics exported')),
+                      const SnackBar(content: Text('Tanılama dışa aktarıldı')),
                     );
                   },
-            child: Text(state.isBusy ? 'Generating...' : 'Generate & Export'),
+            child: Text(state.isBusy ? 'Üretiliyor...' : 'Oluştur ve Dışa Aktar'),
           ),
           if (state.lastPath != null) ...[
             const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Last generated',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                border: Border.all(color: LifeTokens.line),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Son üretilen',
+                    style: LifeType.sectionLabel(context),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(state.lastPath!,
+                      style: LifeType.numCaption(context).copyWith(
+                        fontSize: 12,
+                        color: LifeTokens.inkSecondary,
+                      )),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: LifeTokens.inkSecondary,
+                      side: const BorderSide(color: LifeTokens.line),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10)),
                     ),
-                    const SizedBox(height: 6),
-                    Text(state.lastPath!),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        Clipboard.setData(
-                          ClipboardData(text: state.lastPath!),
-                        );
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Path copied')),
-                        );
-                      },
-                      icon: const Icon(Icons.copy),
-                      label: const Text('Copy path'),
-                    ),
-                  ],
-                ),
+                    onPressed: () {
+                      Clipboard.setData(
+                        ClipboardData(text: state.lastPath!),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Yol kopyalandı')),
+                      );
+                    },
+                    icon: const Icon(Icons.copy, size: 16),
+                    label: const Text('Yolu kopyala'),
+                  ),
+                ],
               ),
             ),
           ],
           if (state.error != null) ...[
             const SizedBox(height: 8),
             StateView.error(
-              title: 'Export failed',
+              title: 'Dışa aktarma başarısız',
               message: state.error!,
             ),
           ],
         ],
       ),
-      floatingActionButton: const AppBackFab(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
     );
   }
 }

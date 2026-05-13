@@ -71,8 +71,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
                 case 4:
                   context.push('/finance/subscriptions');
                 case 5:
-                  // Haberler — not yet implemented.
-                  break;
+                  context.push('/finance/news');
                 default:
                   break;
               }

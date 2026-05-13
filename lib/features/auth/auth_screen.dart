@@ -136,7 +136,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       backgroundColor: LifeTokens.bgPrimary,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(32, 56, 32, 36),
+          padding: const EdgeInsets.fromLTRB(32, 14, 32, 36),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: MediaQuery.of(context).size.height - 92,
@@ -145,6 +145,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (Navigator.of(context).canPop())
+                    InkWell(
+                      onTap: () => Navigator.of(context).maybePop(),
+                      borderRadius: BorderRadius.circular(20),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 4, vertical: 6),
+                        child: Icon(Icons.arrow_back_ios_new,
+                            size: 16, color: LifeTokens.inkPrimary),
+                      ),
+                    ),
+                  const SizedBox(height: 28),
                   // Hero
                   Text(
                     'LifeOS\'a\nhoş geldin.',

@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/plan_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class MedsFrontScreen extends ConsumerWidget {
   const MedsFrontScreen({super.key});
@@ -44,37 +45,35 @@ class MedsFrontScreen extends ConsumerWidget {
     }
 
     return GlassScreenScaffold(
-      title: 'Meds & Supplements',
+      title: 'İlaç ve Takviye',
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           // Overview
           GlassSection(
             child: Row(
               children: [
-                const Icon(Icons.medication,
-                    color: Color(0xFF6B8E5A), size: 24),
+                Icon(Icons.medication,
+                    color: LifeTokens.accent, size: 24),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('$totalTaken / ${plan.totalScheduledDoses} Taken',
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold)),
+                      Text('$totalTaken / ${plan.totalScheduledDoses} Alındı',
+                          style: LifeType.numInline(context).copyWith(
+                              fontSize: 18, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       if (missing.isNotEmpty)
                         Text(
-                          '${missing.length} remaining',
-                          style: const TextStyle(
-                              color: Color(0xFFB88A3E), fontSize: 12),
+                          '${missing.length} kaldı',
+                          style: LifeType.caption(context).copyWith(
+                              color: LifeTokens.warning, fontSize: 12),
                         ),
                     ],
                   ),
                 ),
-                _ring(totalTaken, plan.totalScheduledDoses),
+                _ring(context, totalTaken, plan.totalScheduledDoses),
               ],
             ),
           ),
@@ -82,7 +81,7 @@ class MedsFrontScreen extends ConsumerWidget {
 
           // Medications section
           if (plan.medications.isNotEmpty) ...[
-            _groupHeader('Medications', Icons.local_pharmacy),
+            _groupHeader(context, 'İLAÇLAR', Icons.local_pharmacy),
             ...plan.medications.map((med) => _MedItemCard(
                   item: med,
                   takenTimes: takenMap[med.id] ?? [],
@@ -93,7 +92,7 @@ class MedsFrontScreen extends ConsumerWidget {
 
           // Supplements section
           if (plan.supplements.isNotEmpty) ...[
-            _groupHeader('Supplements', Icons.eco),
+            _groupHeader(context, 'TAKVİYELER', Icons.eco),
             ...plan.supplements.map((supp) => _MedItemCard(
                   item: supp,
                   takenTimes: takenMap[supp.id] ?? [],
@@ -110,14 +109,12 @@ class MedsFrontScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.warning_amber,
-                          color: Color(0xFFB88A3E), size: 20),
+                      Icon(Icons.warning_amber,
+                          color: LifeTokens.warning, size: 20),
                       const SizedBox(width: 8),
-                      Text('Missing Today (${missing.length})',
-                          style: const TextStyle(
-                              color: Color(0xFFB88A3E),
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14)),
+                      Text('EKSİK BUGÜN (${missing.length})',
+                          style: LifeType.sectionLabel(context).copyWith(
+                              color: LifeTokens.warning)),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -128,8 +125,8 @@ class MedsFrontScreen extends ConsumerWidget {
                             Container(
                               width: 8,
                               height: 8,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFB88A3E),
+                              decoration: BoxDecoration(
+                                color: LifeTokens.warning,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -137,14 +134,14 @@ class MedsFrontScreen extends ConsumerWidget {
                             Expanded(
                               child: Text(
                                 '${m.item.name}  @${m.scheduleTime}',
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 13),
+                                style: LifeType.body(context).copyWith(
+                                    fontSize: 13),
                               ),
                             ),
                             if (m.item.dosage != null)
                               Text(m.item.dosage!,
-                                  style: const TextStyle(
-                                      color: Color(0xFF8A887F), fontSize: 11)),
+                                  style: LifeType.numCaption(context)
+                                      .copyWith(fontSize: 11)),
                           ],
                         ),
                       )),
@@ -157,25 +154,20 @@ class MedsFrontScreen extends ConsumerWidget {
     );
   }
 
-  Widget _groupHeader(String title, IconData icon) {
+  Widget _groupHeader(BuildContext context, String title, IconData icon) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          Icon(icon, color: Color(0xFF8A887F), size: 16),
+          Icon(icon, color: LifeTokens.inkTertiary, size: 16),
           const SizedBox(width: 8),
-          Text(title,
-              style: const TextStyle(
-                  color: Color(0xFF8A887F),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
-                  letterSpacing: 1)),
+          Text(title, style: LifeType.sectionLabel(context)),
         ],
       ),
     );
   }
 
-  Widget _ring(int done, int total) {
+  Widget _ring(BuildContext context, int done, int total) {
     final progress = total > 0 ? done / total : 0.0;
     return SizedBox(
       width: 48,
@@ -185,15 +177,13 @@ class MedsFrontScreen extends ConsumerWidget {
         children: [
           CircularProgressIndicator(
             value: progress,
-            backgroundColor: Colors.white10,
-            color: Color(0xFF6B8E5A),
+            backgroundColor: LifeTokens.line,
+            color: LifeTokens.success,
             strokeWidth: 4,
           ),
           Text('${(progress * 100).toInt()}%',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold)),
+              style: LifeType.numCaption(context).copyWith(
+                  fontSize: 11, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -226,15 +216,15 @@ class _MedItemCard extends ConsumerWidget {
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: item.category == 'med'
-                        ? Color(0xFFA84A3A).withValues(alpha: 0.1)
-                        : Color(0xFF6B8E5A).withValues(alpha: 0.1),
+                        ? LifeTokens.danger.withValues(alpha: 0.10)
+                        : LifeTokens.success.withValues(alpha: 0.10),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     item.category == 'med' ? Icons.local_pharmacy : Icons.eco,
                     color: item.category == 'med'
-                        ? Color(0xFFA84A3A)
-                        : Color(0xFF6B8E5A),
+                        ? LifeTokens.danger
+                        : LifeTokens.success,
                     size: 18,
                   ),
                 ),
@@ -244,13 +234,12 @@ class _MedItemCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(item.name,
-                          style: const TextStyle(
-                              color: Colors.white,
+                          style: LifeType.body(context).copyWith(
                               fontWeight: FontWeight.w600)),
                       if (item.dosage != null)
                         Text(item.dosage!,
-                            style: const TextStyle(
-                                color: Color(0xFF8A887F), fontSize: 11)),
+                            style: LifeType.numCaption(context)
+                                .copyWith(fontSize: 11)),
                     ],
                   ),
                 ),
@@ -269,34 +258,39 @@ class _MedItemCard extends ConsumerWidget {
                         horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
                       color: isTaken
-                          ? Color(0xFF6B8E5A).withValues(alpha: 0.08)
-                          : Colors.white.withValues(alpha: 0.03),
+                          ? LifeTokens.success.withValues(alpha: 0.10)
+                          : LifeTokens.bgInset,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: isTaken
-                            ? Color(0xFF6B8E5A).withValues(alpha: 0.3)
-                            : Colors.white10,
+                            ? LifeTokens.success.withValues(alpha: 0.30)
+                            : LifeTokens.line,
                       ),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           isTaken ? Icons.check_circle : Icons.access_time,
-                          color: isTaken ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
+                          color: isTaken
+                              ? LifeTokens.success
+                              : LifeTokens.inkTertiary,
                           size: 18,
                         ),
                         const SizedBox(width: 10),
                         Text(schedTime,
-                            style: const TextStyle(
-                                color: Color(0xFF8A887F), fontSize: 13)),
+                            style: LifeType.numInline(context).copyWith(
+                                fontSize: 13,
+                                color: LifeTokens.inkSecondary)),
                         const Spacer(),
                         Text(
-                          isTaken ? 'Taken' : 'Tap to take',
-                          style: TextStyle(
-                            color: isTaken ? Color(0xFF6B8E5A) : Colors.white24,
+                          isTaken ? 'Alındı' : 'Almak için dokun',
+                          style: LifeType.caption(context).copyWith(
+                            color: isTaken
+                                ? LifeTokens.success
+                                : LifeTokens.inkTertiary,
                             fontSize: 12,
                             fontWeight:
-                                isTaken ? FontWeight.bold : FontWeight.normal,
+                                isTaken ? FontWeight.w600 : FontWeight.w400,
                           ),
                         ),
                       ],

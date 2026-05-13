@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class SkillMapCard extends ConsumerWidget {
   const SkillMapCard({super.key});
@@ -10,117 +11,124 @@ class SkillMapCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final skillsAsync = ref.watch(skillMetricsProvider);
 
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      color: const Color(0xFF1E1E24),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Row(
-                  children: [
-                    Icon(Icons.radar, color: Color(0xFF6B8E5A)),
-                    SizedBox(width: 8),
-                    Text(
-                      "Competency Radar",
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-                IconButton(
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (ctx) => AlertDialog(
-                          backgroundColor: const Color(0xFF1E1E24),
-                          title: const Text('Competency Radar',
-                              style: TextStyle(color: Colors.white)),
-                          content: const Text(
-                            'Scores are based on your activity difficulty, consistency, '
-                            'and focus discipline across all tracked subjects. '
-                            'Historical trends will be available in a future update.',
-                            style: TextStyle(color: Color(0xFF5C5A53)),
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(ctx),
-                              child: const Text('OK'),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.info_outline,
-                        color: Color(0xFF8A887F), size: 20)),
-              ],
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              height: 200,
-              child: skillsAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, s) => Center(
-                    child: Text("Error: $e",
-                        style: const TextStyle(color: Color(0xFFA84A3A)))),
-                data: (skills) {
-                  if (skills.isEmpty) {
-                    return const Center(
-                        child: Text("No skills analyzed yet.",
-                            style: TextStyle(color: Color(0xFF8A887F))));
-                  }
-                  return RadarChart(
-                    RadarChartData(
-                      dataSets: [
-                        RadarDataSet(
-                          fillColor: Color(0xFF6B8E5A).withValues(alpha: 0.2),
-                          borderColor: Color(0xFF6B8E5A),
-                          entryRadius: 2,
-                          dataEntries: skills
-                              .map((s) => RadarEntry(value: s.score))
-                              .toList(),
-                          borderWidth: 2,
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.radar,
+                      color: LifeTokens.inkSecondary, size: 18),
+                  const SizedBox(width: 8),
+                  Text('YETKİNLİK RADARI',
+                      style: LifeType.sectionLabel(context)),
+                ],
+              ),
+              InkWell(
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      backgroundColor: LifeTokens.bgPrimary,
+                      title: Text('Yetkinlik Radarı',
+                          style: LifeType.h2(ctx)),
+                      content: Text(
+                        'Puanlar, takip ettiğin tüm konulardaki etkinlik zorluğu, '
+                        'tutarlılık ve odak disiplinine dayanır. Tarihsel trendler '
+                        'gelecek güncellemede gelecek.',
+                        style: LifeType.caption(ctx),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          child: Text('Tamam',
+                              style: LifeType.body(ctx).copyWith(
+                                  color: LifeTokens.accent)),
                         ),
                       ],
-                      radarBackgroundColor: Colors.transparent,
-                      borderData: FlBorderData(show: false),
-                      radarBorderData:
-                          const BorderSide(color: Colors.transparent),
-                      titlePositionPercentageOffset: 0.2,
-                      titleTextStyle:
-                          const TextStyle(color: Color(0xFF5C5A53), fontSize: 10),
-                      getTitle: (index, angle) {
-                        if (index >= skills.length) {
-                          return const RadarChartTitle(text: "");
-                        }
-                        return RadarChartTitle(text: skills[index].skillName);
-                      },
-                      tickCount: 1,
-                      ticksTextStyle:
-                          const TextStyle(color: Colors.transparent),
-                      gridBorderData: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.1), width: 1),
                     ),
                   );
                 },
+                child: const Padding(
+                  padding: EdgeInsets.all(4),
+                  child: Icon(Icons.info_outline,
+                      color: LifeTokens.inkSecondary, size: 18),
+                ),
               ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 200,
+            child: skillsAsync.when(
+              loading: () => const Center(
+                  child: CircularProgressIndicator(
+                      color: LifeTokens.accent)),
+              error: (e, s) => Center(
+                  child: Text('Hata: $e',
+                      style: LifeType.body(context)
+                          .copyWith(color: LifeTokens.danger))),
+              data: (skills) {
+                if (skills.isEmpty) {
+                  return Center(
+                      child: Text('Henüz yetkinlik analizi yok.',
+                          style: LifeType.caption(context)));
+                }
+                return RadarChart(
+                  RadarChartData(
+                    dataSets: [
+                      RadarDataSet(
+                        fillColor:
+                            LifeTokens.accent.withValues(alpha: 0.2),
+                        borderColor: LifeTokens.accent,
+                        entryRadius: 2,
+                        dataEntries: skills
+                            .map((s) => RadarEntry(value: s.score))
+                            .toList(),
+                        borderWidth: 2,
+                      ),
+                    ],
+                    radarBackgroundColor: Colors.transparent,
+                    borderData: FlBorderData(show: false),
+                    radarBorderData: const BorderSide(
+                        color: Colors.transparent),
+                    titlePositionPercentageOffset: 0.2,
+                    titleTextStyle: LifeType.caption(context).copyWith(
+                        color: LifeTokens.inkSecondary, fontSize: 10),
+                    getTitle: (index, angle) {
+                      if (index >= skills.length) {
+                        return const RadarChartTitle(text: '');
+                      }
+                      return RadarChartTitle(
+                          text: skills[index].skillName);
+                    },
+                    tickCount: 1,
+                    ticksTextStyle:
+                        const TextStyle(color: Colors.transparent),
+                    gridBorderData: const BorderSide(
+                        color: LifeTokens.line, width: 1),
+                  ),
+                );
+              },
             ),
-            const SizedBox(height: 16),
-            const Text(
-              "Based on activity difficulty, consistency, and focus.",
-              style: TextStyle(
-                  color: Color(0xFF8A887F),
-                  fontSize: 11,
-                  fontStyle: FontStyle.italic),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Etkinlik zorluğu, tutarlılık ve odak temelinde.',
+            style: LifeType.caption(context).copyWith(
+                color: LifeTokens.inkTertiary,
+                fontStyle: FontStyle.italic,
+                fontSize: 11),
+          ),
+        ],
       ),
     );
   }

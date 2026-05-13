@@ -5,6 +5,8 @@ import 'package:lifeos/features/education/domain/providers/education_dashboard_p
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart' hide educationSettingsProvider;
 import 'package:lifeos/features/education/domain/services/education_analytics_service.dart';
 import 'package:lifeos/features/education/domain/services/education_paywall_service.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class TrackerDetailScreen extends ConsumerWidget {
   final String trackerId;
@@ -18,47 +20,53 @@ class TrackerDetailScreen extends ConsumerWidget {
     final isPro = settingsAsync.valueOrNull?.isPro ?? false;
 
     if (tracker == null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: const Center(child: Text("Tracker not found")),
+      return LifePageScaffold(
+        topBar: const LifeTopBar(leftLabel: 'Eğitim · Takipçi'),
+        child: Center(
+          child: Text('Takipçi bulunamadı.',
+              style: LifeType.body(context)
+                  .copyWith(color: LifeTokens.inkTertiary)),
+        ),
       );
     }
 
-    return Scaffold(
-      backgroundColor: Color(0xFF8A887F),
-      appBar: AppBar(
-        title: Text(tracker.title),
-        backgroundColor: Colors.white,
-        foregroundColor: Color(0xFF1F1E1B),
-        elevation: 0,
-        actions: [
-          IconButton(
-            onPressed: () {
-              // Edit tracker
-            },
-            icon: const Icon(Icons.edit),
+    return LifePageScaffold(
+      topBar: LifeTopBar(
+        leftLabel: 'Eğitim · ${tracker.title}',
+        trailing: [
+          InkWell(
+            onTap: () {},
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(Icons.edit,
+                  size: 18, color: LifeTokens.inkSecondary),
+            ),
           ),
-          IconButton(
-            onPressed: () {
-              // Archive
-            },
-            icon: const Icon(Icons.archive),
+          const SizedBox(width: 6),
+          InkWell(
+            onTap: () {},
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(Icons.archive_outlined,
+                  size: 18, color: LifeTokens.inkSecondary),
+            ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildProgressCard(tracker),
+            _buildProgressCard(context, tracker),
             const SizedBox(height: 16),
-            _buildGoalCard(tracker),
+            _buildGoalCard(context, tracker),
             const SizedBox(height: 16),
-            _buildHealthScoreCard(tracker, isPro, context), // Premium
+            _buildHealthScoreCard(context, tracker, isPro),
             const SizedBox(height: 16),
-            _buildForecastCard(tracker, isPro, context), // Premium
+            _buildForecastCard(context, tracker, isPro),
             const SizedBox(height: 16),
-            _buildAdaptiveSuggestion(tracker, isPro, context), // Premium logic
+            _buildAdaptiveSuggestion(context, tracker, isPro),
             const SizedBox(height: 24),
             _buildQuickActions(context),
           ],
@@ -67,106 +75,109 @@ class TrackerDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildProgressCard(EducationTracker t) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text("Current Progress",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                          "${t.progressWeeklyMinutes}m / ${t.goal.weeklyTargetMinutes}m",
-                          style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF5A6B8E))),
-                      const Text("This Week",
-                          style: TextStyle(color: Color(0xFF8A887F))),
-                    ],
-                  ),
-                ),
-                CircularProgressIndicator(
-                  value: t.completionRateWeekly.clamp(0.0, 1.0),
-                  backgroundColor: Color(0xFF8A887F),
-                  color: Color(0xFF5A6B8E),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            if (t.behindByMinutes > 0)
-              Text("Behind by ${t.behindByMinutes} min",
-                  style: const TextStyle(
-                      color: Color(0xFFA84A3A), fontWeight: FontWeight.w500))
-            else
-              const Text("On Track",
-                  style: TextStyle(
-                      color: Color(0xFF6B8E5A), fontWeight: FontWeight.w500)),
-          ],
-        ),
+  Widget _buildProgressCard(BuildContext context, EducationTracker t) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: LifeTokens.line),
       ),
-    );
-  }
-
-  Widget _buildGoalCard(EducationTracker t) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text("Goals",
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                Icon(Icons.flag_outlined, color: Color(0xFF8A887F)),
-              ],
-            ),
-            const Divider(),
-            _buildGoalRow("Weekly Target", "${t.goal.weeklyTargetMinutes} min"),
-            _buildGoalRow(
-                "Monthly Target", "${t.goal.monthlyTargetMinutes} min"),
-            if (t.goal.deadlineDate != null)
-              _buildGoalRow(
-                  "Deadline", t.goal.deadlineDate.toString().split(' ').first),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGoalRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: Color(0xFF1F1E1B))),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text('GÜNCEL İLERLEME', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${t.progressWeeklyMinutes}dk / ${t.goal.weeklyTargetMinutes}dk',
+                      style: LifeType.numLarge(context)
+                          .copyWith(fontSize: 24),
+                    ),
+                    const SizedBox(height: 4),
+                    Text('Bu hafta', style: LifeType.caption(context)),
+                  ],
+                ),
+              ),
+              SizedBox(
+                width: 36,
+                height: 36,
+                child: CircularProgressIndicator(
+                  value: t.completionRateWeekly.clamp(0.0, 1.0),
+                  backgroundColor: LifeTokens.line,
+                  color: LifeTokens.accent,
+                  strokeWidth: 4,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (t.behindByMinutes > 0)
+            Text('Hedefin ${t.behindByMinutes} dakika gerisinde',
+                style: LifeType.caption(context).copyWith(
+                    color: LifeTokens.danger,
+                    fontWeight: FontWeight.w500))
+          else
+            Text('Plan dahilinde',
+                style: LifeType.caption(context).copyWith(
+                    color: LifeTokens.success,
+                    fontWeight: FontWeight.w500)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGoalCard(BuildContext context, EducationTracker t) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('HEDEFLER', style: LifeType.sectionLabel(context)),
+              const Icon(Icons.flag_outlined,
+                  color: LifeTokens.inkTertiary, size: 16),
+            ],
+          ),
+          const SizedBox(height: 4),
+          MetricRow(
+            label: 'Haftalık hedef',
+            value: '${t.goal.weeklyTargetMinutes} dk',
+            showTopBorder: false,
+          ),
+          MetricRow(
+            label: 'Aylık hedef',
+            value: '${t.goal.monthlyTargetMinutes} dk',
+          ),
+          if (t.goal.deadlineDate != null)
+            MetricRow(
+              label: 'Son tarih',
+              value: t.goal.deadlineDate.toString().split(' ').first,
+            ),
         ],
       ),
     );
   }
 
   Widget _buildHealthScoreCard(
-      EducationTracker t, bool isPro, BuildContext context) {
-    // Real logic
-    final health = EducationAnalyticsService.computeTrackerHealth(
-        t, 7); // assuming 7 day active range for calculation context
+      BuildContext context, EducationTracker t, bool isPro) {
+    final health = EducationAnalyticsService.computeTrackerHealth(t, 7);
+
+    final scoreColor = health.score >= 80
+        ? LifeTokens.success
+        : (health.score >= 50 ? LifeTokens.accent : LifeTokens.danger);
 
     return GestureDetector(
       onTap: !isPro
@@ -174,91 +185,85 @@ class TrackerDetailScreen extends ConsumerWidget {
                 throw UnimplementedError();
               }).routeToPaywall(context, source: 'Health Score')
           : null,
-      child: Card(
-        elevation: 2,
-        color: Color(0xFF5A6B8E),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: LifeTokens.bgInset,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: LifeTokens.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.health_and_safety_outlined,
+                    color: LifeTokens.inkSecondary, size: 16),
+                const SizedBox(width: 8),
+                Text('TAKİPÇİ SAĞLIK PUANI',
+                    style: LifeType.sectionLabel(context)),
+                const Spacer(),
+                if (!isPro) EducationPaywallService.proBadge(),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (isPro) ...[
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Icon(Icons.health_and_safety, color: Color(0xFF5A6B8E)),
-                  const SizedBox(width: 8),
-                  const Text("Tracker Health Score",
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold, color: Color(0xFF5A6B8E))),
-                  const Spacer(),
-                  if (!isPro) EducationPaywallService.proBadge(),
+                  Text('Puan: ${health.score}/100',
+                      style: LifeType.body(context)
+                          .copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    health.label,
+                    style: LifeType.caption(context).copyWith(
+                        color: scoreColor,
+                        fontWeight: FontWeight.w600),
+                  ),
                 ],
               ),
-              const SizedBox(height: 12),
-              if (isPro) ...[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text("Score: ${health.score}/100",
-                        style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold)),
-                    Text(
-                      health.label,
-                      style: TextStyle(
-                          color: health.score >= 80
-                              ? Color(0xFF6B8E5A)
-                              : (health.score >= 50
-                                  ? Color(0xFFC86B3C)
-                                  : Color(0xFFA84A3A)),
-                          fontWeight: FontWeight.bold),
+              const SizedBox(height: 8),
+              if (health.reasons.isNotEmpty)
+                ...health.reasons.map((r) => Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text('• $r',
+                          style: LifeType.caption(context)),
+                    ))
+              else
+                Text('• Her şey harika görünüyor!',
+                    style: LifeType.caption(context)),
+            ] else ...[
+              Stack(
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Puan: 85/100',
+                          style: LifeType.body(context).copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: LifeTokens.inkTertiary)),
+                      Text('• Tutarlı kayıtlar...',
+                          style: LifeType.caption(context).copyWith(
+                              color: LifeTokens.inkTertiary)),
+                    ],
+                  ),
+                  const Positioned.fill(
+                    child: Center(
+                      child: Icon(Icons.lock,
+                          color: LifeTokens.inkSecondary, size: 28),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                if (health.reasons.isNotEmpty)
-                  ...health.reasons.map((r) =>
-                      Text("• $r", style: const TextStyle(fontSize: 12))),
-                if (health.reasons.isEmpty)
-                  const Text("• Everything looks great!",
-                      style: TextStyle(fontSize: 12)),
-              ] else ...[
-                // Locked state
-                const Stack(
-                  children: [
-                    ImageFiltered(
-                      imageFilter: ColorFilter.mode(
-                          Color(0xFF8A887F), BlendMode.srcATop),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text("Score: 85/100",
-                              style: TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.bold)),
-                          Text("• Consistent logs...",
-                              style: TextStyle(fontSize: 12)),
-                        ],
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: Center(
-                          child:
-                              Icon(Icons.lock, color: Color(0xFF5A6B8E), size: 32)),
-                    ),
-                  ],
-                ),
-              ]
-            ],
-          ),
+                  ),
+                ],
+              ),
+            ]
+          ],
         ),
       ),
     );
   }
 
   Widget _buildForecastCard(
-      EducationTracker t, bool isPro, BuildContext context) {
-    // Real logic
-    // We need history to calculate avgWeeklyMinutes properly.
-    // For now, using t.progressWeeklyMinutes as a proxy for "recent average" to simplify without async fetch here.
+      BuildContext context, EducationTracker t, bool isPro) {
     final forecast = EducationAnalyticsService.computeTrackerForecast(
         t, t.progressWeeklyMinutes.toDouble());
 
@@ -268,89 +273,94 @@ class TrackerDetailScreen extends ConsumerWidget {
                 throw UnimplementedError();
               }).routeToPaywall(context, source: 'Forecast')
           : null,
-      child: Card(
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: LifeTokens.bgInset,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: LifeTokens.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.show_chart,
+                    color: LifeTokens.inkSecondary, size: 16),
+                const SizedBox(width: 8),
+                Text('UZUN VADELİ TAHMİN',
+                    style: LifeType.sectionLabel(context)),
+                const Spacer(),
+                if (!isPro) EducationPaywallService.proBadge(),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (isPro)
+              Text(forecast.summary, style: LifeType.caption(context))
+            else
+              Stack(
                 children: [
-                  const Icon(Icons.show_chart, color: Color(0xFF8E6BA0)),
-                  const SizedBox(width: 8),
-                  const Text("Long-Term Forecast",
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                  const Spacer(),
-                  if (!isPro) EducationPaywallService.proBadge(),
+                  Text(
+                    'Mevcut tempoda (ort. 140dk/hafta), yıllık hedefinin ~%78\'ine ulaşacaksın.',
+                    style: LifeType.caption(context)
+                        .copyWith(color: LifeTokens.inkTertiary),
+                  ),
+                  const Positioned.fill(
+                    child: Center(
+                      child: Icon(Icons.lock,
+                          color: LifeTokens.inkSecondary, size: 28),
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 12),
-              if (isPro)
-                Text(forecast.summary,
-                    style: const TextStyle(fontSize: 13, height: 1.4))
-              else
-                const Stack(
-                  // Locked
-                  children: [
-                    Text(
-                        "At current pace (avg 140m/week), you will reach ~78% of your yearly goal.",
-                        style: TextStyle(
-                            fontSize: 13,
-                            height: 1.4,
-                            color: Colors.transparent,
-                            shadows: [
-                              Shadow(color: Color(0xFF8A887F), blurRadius: 10)
-                            ])),
-                    Positioned.fill(
-                      child: Center(
-                          child:
-                              Icon(Icons.lock, color: Color(0xFF8E6BA0), size: 32)),
-                    ),
-                  ],
-                ),
-            ],
-          ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildAdaptiveSuggestion(
-      EducationTracker t, bool isPro, BuildContext context) {
+      BuildContext context, EducationTracker t, bool isPro) {
     if (!isPro) {
-      return const SizedBox.shrink(); // Hide completely or show locked
+      return const SizedBox.shrink();
     }
-    // Mock logic for suggestion (real logic would need history trends)
     if (t.completionRateWeekly > 1.0) {
       return Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          border: Border.all(color: Color(0xFF5A6B8E)),
-          borderRadius: BorderRadius.circular(12),
-          color: Color(0xFF5A6B8E),
+          color: LifeTokens.accent.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(8),
+          border:
+              Border.all(color: LifeTokens.accent.withValues(alpha: 0.30)),
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.auto_awesome, color: Color(0xFF5A6B8E)),
-            const SizedBox(width: 12),
+            const Icon(Icons.auto_awesome,
+                color: LifeTokens.accent, size: 18),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text("Adaptive Goal Suggestion",
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                          color: Color(0xFF5A6B8E))),
+                  Text('Uyarlanabilir hedef önerisi',
+                      style: LifeType.body(context).copyWith(
+                          color: LifeTokens.accent,
+                          fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
                   Text(
-                      "You're crushing your weekly goal (${(t.completionRateWeekly * 100).toInt()}%)! Increase target by 10%?",
-                      style: const TextStyle(fontSize: 12)),
+                    'Haftalık hedefini eziyorsun (${(t.completionRateWeekly * 100).toInt()}%)! Hedefi %10 artıralım mı?',
+                    style: LifeType.caption(context),
+                  ),
                 ],
               ),
             ),
-            TextButton(onPressed: () {}, child: const Text("Apply")),
+            const SizedBox(width: 8),
+            LifeButton(
+              label: 'Uygula',
+              onPressed: () {},
+              style: LifeButtonStyle.ghost,
+            ),
           ],
         ),
       );
@@ -360,33 +370,18 @@ class TrackerDetailScreen extends ConsumerWidget {
 
   Widget _buildQuickActions(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: () {},
-            icon: const Icon(Icons.add_task),
-            label: const Text("Add to Tomorrow's Plan (+30m)"),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: Color(0xFF1F1E1B),
-              elevation: 1,
-            ),
-          ),
+        LifeButton(
+          label: 'Yarınki plana ekle (+30dk)',
+          onPressed: () {},
+          icon: Icons.add_task,
         ),
         const SizedBox(height: 8),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: () {},
-            icon: const Icon(Icons.schedule),
-            label: const Text("Add to Weekly Bundle"),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: Color(0xFF1F1E1B),
-              elevation: 1,
-            ),
-          ),
+        LifeButton.ghost(
+          label: 'Haftalık pakete ekle',
+          onPressed: () {},
+          icon: Icons.schedule,
         ),
       ],
     );

@@ -1,98 +1,74 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
-import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
-import 'package:lifeos/shared/widgets/glass_card.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class HabitsScreen extends ConsumerWidget {
   const HabitsScreen({super.key});
-
-  static const _accent = Color(0xFF6EE7B7); // emerald green
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(habitProvider);
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: MarbleBackground(
-        child: CustomScrollView(
-          slivers: [
-            SliverAppBar(
-              backgroundColor: Colors.transparent,
-              floating: true,
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF5C5A53)),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-              title: const Text(
-                'Habits',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.refresh, color: Color(0xFF8A887F)),
-                  onPressed: () =>
-                      ref.read(habitProvider.notifier).refresh(),
-                ),
-              ],
+    return LifePageScaffold(
+      topBar: LifeTopBar(
+        leftLabel: 'Yaşam · Alışkanlıklar',
+        trailing: [
+          InkWell(
+            onTap: () => ref.read(habitProvider.notifier).refresh(),
+            borderRadius: BorderRadius.circular(20),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(Icons.refresh,
+                  color: LifeTokens.inkTertiary, size: 18),
             ),
-
-            // ── Today Progress ─────────────────────────────────
-            SliverToBoxAdapter(
-              child: _TodayProgress(state: state),
-            ),
-
-            // ── Habit List ─────────────────────────────────────
-            if (state.isLoading)
-              const SliverFillRemaining(
-                child: Center(
-                  child: CircularProgressIndicator(color: _accent),
-                ),
-              )
-            else if (state.habits.isEmpty)
-              SliverFillRemaining(
-                child: Center(
+          ),
+        ],
+      ),
+      floatingAction: FloatingActionButton(
+        backgroundColor: LifeTokens.accent,
+        foregroundColor: LifeTokens.bgPrimary,
+        elevation: 0,
+        onPressed: () => _showAddHabitSheet(context, ref),
+        child: const Icon(Icons.add),
+      ),
+      child: state.isLoading
+          ? const Center(
+              child: CircularProgressIndicator(color: LifeTokens.accent),
+            )
+          : state.habits.isEmpty
+              ? Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.track_changes,
-                        size: 64,
-                        color: Colors.white.withValues(alpha: 0.2),
-                      ),
+                      const Icon(Icons.track_changes,
+                          size: 56, color: LifeTokens.inkTertiary),
                       const SizedBox(height: 16),
                       Text(
-                        'Henuz aliskanlik eklenmedi',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          fontSize: 16,
-                        ),
+                        'Henüz alışkanlık eklenmedi',
+                        style: LifeType.body(context),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Asagidaki + butonuna dokunarak baslayabilirsin',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.3),
-                          fontSize: 13,
-                        ),
+                        'Aşağıdaki + butonuna dokunarak başlayabilirsin',
+                        style: LifeType.caption(context),
                       ),
                     ],
                   ),
-                ),
-              )
-            else
-              SliverPadding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final habit = state.habits[index];
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+                  children: [
+                    Text('Alışkanlıklar',
+                        style:
+                            LifeType.h1(context).copyWith(fontSize: 24)),
+                    const SizedBox(height: LifeTokens.space4),
+                    _TodayProgress(state: state),
+                    const SizedBox(height: LifeTokens.space4),
+                    ...state.habits.map((habit) {
                       final isDone = state.todayStatus[habit.id] ?? false;
                       final stats = state.stats[habit.id];
                       return _HabitTile(
@@ -106,25 +82,9 @@ class HabitsScreen extends ConsumerWidget {
                             .read(habitProvider.notifier)
                             .deleteHabit(habit.id),
                       );
-                    },
-                    childCount: state.habits.length,
-                  ),
+                    }),
+                  ],
                 ),
-              ),
-
-            // Bottom padding for FAB
-            const SliverToBoxAdapter(
-              child: SizedBox(height: 100),
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: _accent,
-        foregroundColor: Color(0xFF1F1E1B),
-        onPressed: () => _showAddHabitSheet(context, ref),
-        child: const Icon(Icons.add),
-      ),
     );
   }
 
@@ -143,7 +103,7 @@ class HabitsScreen extends ConsumerWidget {
   }
 }
 
-// ─── Today Progress Header ──────────────────────────────────────
+// ─── Bugünün İlerlemesi ────────────────────────────────────────
 
 class _TodayProgress extends StatelessWidget {
   final HabitState state;
@@ -156,78 +116,72 @@ class _TodayProgress extends StatelessWidget {
     final total = state.totalActive;
     final progress = total > 0 ? completed / total : 0.0;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: GlassCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 52,
+            height: 52,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                // Circular progress ring
-                SizedBox(
-                  width: 56,
-                  height: 56,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      CircularProgressIndicator(
-                        value: progress,
-                        strokeWidth: 5,
-                        backgroundColor: Colors.white.withValues(alpha: 0.1),
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          progress >= 1.0
-                              ? HabitsScreen._accent
-                              : Colors.white.withValues(alpha: 0.8),
-                        ),
-                      ),
-                      Text(
-                        '${(progress * 100).round()}%',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                CircularProgressIndicator(
+                  value: progress,
+                  strokeWidth: 4,
+                  backgroundColor: LifeTokens.bgPrimary,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    progress >= 1.0
+                        ? LifeTokens.success
+                        : LifeTokens.accent,
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Bugun $completed/$total tamamlandi',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        progress >= 1.0
-                            ? 'Harika! Tum aliskanliklar tamam!'
-                            : 'Devam et, yaklasiyorsun!',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
+                Text(
+                  '${(progress * 100).round()}%',
+                  style: LifeType.numCaption(context).copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: LifeTokens.inkPrimary,
                   ),
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Bugün $completed/$total tamamlandı',
+                  style: LifeType.body(context).copyWith(
+                    color: LifeTokens.inkPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  progress >= 1.0
+                      ? 'Harika! Tüm alışkanlıklar tamam!'
+                      : 'Devam et, yaklaşıyorsun!',
+                  style: LifeType.caption(context),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-// ─── Habit Tile ─────────────────────────────────────────────────
+// ─── Alışkanlık Satırı ─────────────────────────────────────────
 
 class _HabitTile extends StatelessWidget {
   final Habit habit;
@@ -250,7 +204,7 @@ class _HabitTile extends StatelessWidget {
     final completionRate = stats?.completionRate ?? 0.0;
     final habitColor = habit.color != null
         ? Color(int.parse(habit.color!.replaceFirst('#', '0xFF')))
-        : HabitsScreen._accent;
+        : LifeTokens.accent;
 
     return Dismissible(
       key: ValueKey(habit.id),
@@ -260,137 +214,137 @@ class _HabitTile extends StatelessWidget {
         padding: const EdgeInsets.only(right: 24),
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
-          color: Color(0xFFA84A3A).withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(20),
+          color: LifeTokens.danger.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
         ),
-        child: const Icon(Icons.delete_outline, color: Color(0xFFA84A3A)),
+        child: const Icon(Icons.delete_outline, color: LifeTokens.danger),
       ),
       onDismissed: (_) => onDelete(),
-      child: GlassCard(
-        margin: const EdgeInsets.only(bottom: 10),
+      child: GestureDetector(
         onTap: onToggle,
-        child: Row(
-          children: [
-            // Checkbox circle
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isDone
-                    ? habitColor.withValues(alpha: 0.3)
-                    : Colors.white.withValues(alpha: 0.05),
-                border: Border.all(
-                  color: isDone
-                      ? habitColor
-                      : Colors.white.withValues(alpha: 0.2),
-                  width: 2,
-                ),
-              ),
-              child: isDone
-                  ? Icon(Icons.check, color: habitColor, size: 20)
-                  : null,
-            ),
-            const SizedBox(width: 14),
-
-            // Emoji
-            if (habit.icon != null) ...[
-              Text(habit.icon!, style: const TextStyle(fontSize: 24)),
-              const SizedBox(width: 10),
-            ],
-
-            // Name + streak
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    habit.name,
-                    style: TextStyle(
-                      color: isDone
-                          ? Colors.white.withValues(alpha: 0.5)
-                          : Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      decoration:
-                          isDone ? TextDecoration.lineThrough : null,
-                    ),
-                  ),
-                  if (habit.stackedAfter != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.link,
-                            size: 12,
-                            color: Colors.white.withValues(alpha: 0.3),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Stacked',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.3),
-                              fontSize: 11,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-
-            // Streak fire
-            if (streak > 0) ...[
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: LifeTokens.bgInset,
+            borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+            border: Border.all(color: LifeTokens.line),
+          ),
+          child: Row(
+            children: [
+              // Onay kutusu
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
-                  color: Color(0xFFC86B3C).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
+                  shape: BoxShape.circle,
+                  color: isDone
+                      ? habitColor.withValues(alpha: 0.2)
+                      : LifeTokens.bgPrimary,
+                  border: Border.all(
+                    color: isDone ? habitColor : LifeTokens.line,
+                    width: 1.5,
+                  ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                child: isDone
+                    ? Icon(Icons.check, color: habitColor, size: 18)
+                    : null,
+              ),
+              const SizedBox(width: 12),
+
+              // Emoji
+              if (habit.icon != null) ...[
+                Text(habit.icon!, style: const TextStyle(fontSize: 22)),
+                const SizedBox(width: 10),
+              ],
+
+              // İsim + bilgi
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('\u{1F525}', style: TextStyle(fontSize: 12)),
-                    const SizedBox(width: 3),
                     Text(
-                      '$streak',
-                      style: const TextStyle(
-                        color: Color(0xFFC86B3C),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                      habit.name,
+                      style: LifeType.body(context).copyWith(
+                        color: isDone
+                            ? LifeTokens.inkTertiary
+                            : LifeTokens.inkPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        decoration:
+                            isDone ? TextDecoration.lineThrough : null,
                       ),
                     ),
+                    if (habit.stackedAfter != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.link,
+                                size: 11, color: LifeTokens.inkTertiary),
+                            const SizedBox(width: 4),
+                            Text('Zincirli',
+                                style: LifeType.caption(context)
+                                    .copyWith(fontSize: 11)),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-            ],
 
-            // Mini completion ring
-            SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(
-                value: completionRate,
-                strokeWidth: 3,
-                backgroundColor: Colors.white.withValues(alpha: 0.08),
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  habitColor.withValues(alpha: 0.7),
+              // Streak
+              if (streak > 0) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: LifeTokens.accent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('\u{1F525}',
+                          style: TextStyle(fontSize: 12)),
+                      const SizedBox(width: 3),
+                      Text(
+                        '$streak',
+                        style: LifeType.numCaption(context).copyWith(
+                          color: LifeTokens.accent,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+
+              // Tamamlanma halkası
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  value: completionRate,
+                  strokeWidth: 2.5,
+                  backgroundColor: LifeTokens.bgPrimary,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    habitColor.withValues(alpha: 0.7),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-// ─── Add Habit Bottom Sheet ─────────────────────────────────────
+// ─── Alışkanlık Ekleme Sayfası ─────────────────────────────────
 
 class _AddHabitSheet extends StatefulWidget {
   final void Function(Habit habit) onAdd;
@@ -403,25 +357,25 @@ class _AddHabitSheet extends StatefulWidget {
 
 class _AddHabitSheetState extends State<_AddHabitSheet> {
   final _nameController = TextEditingController();
-  String _selectedEmoji = '\u{2705}'; // default checkmark
+  String _selectedEmoji = '\u{2705}';
   HabitFrequency _frequency = HabitFrequency.daily;
 
   static const _emojiOptions = [
-    '\u{2705}', // check
-    '\u{1F4AA}', // muscle
-    '\u{1F4D6}', // book
-    '\u{1F3C3}', // runner
-    '\u{1F9D8}', // meditation
-    '\u{1F4A7}', // water
-    '\u{1F34E}', // apple
-    '\u{1F4BB}', // laptop
-    '\u{1F3B5}', // music
-    '\u{270D}\u{FE0F}', // writing
-    '\u{1F6CC}', // sleep
-    '\u{1F9F9}', // broom (cleaning)
-    '\u{1F48A}', // pill (vitamins)
-    '\u{1F332}', // tree (nature)
-    '\u{1F4B0}', // money
+    '\u{2705}',
+    '\u{1F4AA}',
+    '\u{1F4D6}',
+    '\u{1F3C3}',
+    '\u{1F9D8}',
+    '\u{1F4A7}',
+    '\u{1F34E}',
+    '\u{1F4BB}',
+    '\u{1F3B5}',
+    '\u{270D}\u{FE0F}',
+    '\u{1F6CC}',
+    '\u{1F9F9}',
+    '\u{1F48A}',
+    '\u{1F332}',
+    '\u{1F4B0}',
   ];
 
   @override
@@ -435,82 +389,59 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
     final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(24, 20, 24, 20 + bottomPadding),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomPadding),
       decoration: const BoxDecoration(
-        color: Color(0xFF1A1D24),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        color: LifeTokens.bgPrimary,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(top: BorderSide(color: LifeTokens.line)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Handle bar
           Center(
             child: Container(
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: LifeTokens.inkTertiary.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
           const SizedBox(height: 20),
-
-          // Title
-          const Text(
-            'Yeni Aliskanlik',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+          Text(
+            'Yeni Alışkanlık',
+            style: LifeType.h2(context).copyWith(fontSize: 18),
           ),
           const SizedBox(height: 20),
-
-          // Name field
           TextField(
             controller: _nameController,
             autofocus: true,
-            style: const TextStyle(color: Colors.white, fontSize: 16),
+            style: LifeType.body(context),
             decoration: InputDecoration(
-              hintText: 'Aliskanlik adi...',
-              hintStyle: TextStyle(
-                color: Colors.white.withValues(alpha: 0.3),
-              ),
+              hintText: 'Alışkanlık adı...',
+              hintStyle: LifeType.body(context)
+                  .copyWith(color: LifeTokens.inkTertiary),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
+              fillColor: LifeTokens.bgInset,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.1),
-                ),
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: LifeTokens.line),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.1),
-                ),
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: LifeTokens.line),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(
-                  color: HabitsScreen._accent.withValues(alpha: 0.6),
-                ),
+                borderRadius: BorderRadius.circular(10),
+                borderSide:
+                    const BorderSide(color: LifeTokens.accent, width: 1.5),
               ),
             ),
           ),
           const SizedBox(height: 20),
-
-          // Emoji picker
-          Text(
-            'Ikon sec',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.6),
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+          Text('İkon seç', style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -521,17 +452,16 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
                 onTap: () => setState(() => _selectedEmoji = emoji),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  width: 44,
-                  height: 44,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? HabitsScreen._accent.withValues(alpha: 0.2)
-                        : Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(12),
+                        ? LifeTokens.accent.withValues(alpha: 0.12)
+                        : LifeTokens.bgInset,
+                    borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isSelected
-                          ? HabitsScreen._accent.withValues(alpha: 0.6)
-                          : Colors.white.withValues(alpha: 0.1),
+                      color:
+                          isSelected ? LifeTokens.accent : LifeTokens.line,
                       width: 1.5,
                     ),
                   ),
@@ -542,25 +472,16 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
             }).toList(),
           ),
           const SizedBox(height: 20),
-
-          // Frequency
-          Text(
-            'Siklik',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.6),
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+          Text('Sıklık', style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           Row(
             children: HabitFrequency.values.map((freq) {
               final isSelected = _frequency == freq;
               final label = switch (freq) {
-                HabitFrequency.daily => 'Her gun',
-                HabitFrequency.weekdays => 'Hafta ici',
+                HabitFrequency.daily => 'Her gün',
+                HabitFrequency.weekdays => 'Hafta içi',
                 HabitFrequency.weekends => 'Hafta sonu',
-                HabitFrequency.custom => 'Ozel',
+                HabitFrequency.custom => 'Özel',
               };
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -569,26 +490,24 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
+                        horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? HabitsScreen._accent.withValues(alpha: 0.2)
-                          : Colors.white.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(12),
+                          ? LifeTokens.accent.withValues(alpha: 0.12)
+                          : LifeTokens.bgInset,
+                      borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: isSelected
-                            ? HabitsScreen._accent.withValues(alpha: 0.6)
-                            : Colors.white.withValues(alpha: 0.1),
+                            ? LifeTokens.accent
+                            : LifeTokens.line,
                       ),
                     ),
                     child: Text(
                       label,
-                      style: TextStyle(
+                      style: LifeType.body(context).copyWith(
                         color: isSelected
-                            ? HabitsScreen._accent
-                            : Colors.white.withValues(alpha: 0.5),
+                            ? LifeTokens.accent
+                            : LifeTokens.inkSecondary,
                         fontSize: 13,
                         fontWeight:
                             isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -600,19 +519,17 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
             }).toList(),
           ),
           const SizedBox(height: 24),
-
-          // Add button
           SizedBox(
             width: double.infinity,
-            height: 52,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: HabitsScreen._accent,
-                foregroundColor: Color(0xFF1F1E1B),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                backgroundColor: LifeTokens.accent,
+                foregroundColor: LifeTokens.bgPrimary,
                 elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               onPressed: () {
                 final name = _nameController.text.trim();
@@ -625,11 +542,12 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
                   ),
                 );
               },
-              child: const Text(
-                'Aliskanlik Ekle',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+              child: Text(
+                'Alışkanlık Ekle',
+                style: LifeType.body(context).copyWith(
+                  color: LifeTokens.bgPrimary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

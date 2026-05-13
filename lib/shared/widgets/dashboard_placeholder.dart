@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:lifeos/shared/widgets/glass_card.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Placeholder types for dashboard empty/disabled states.
 enum PlaceholderType {
@@ -18,11 +18,7 @@ enum PlaceholderType {
   dataCorrupted,
 }
 
-/// Standardized placeholder widget for dashboard screens.
-///
-/// Provides consistent empty-state UX across all module dashboards.
-/// CTAs route to Today (for entry) or Settings (for setup) — never
-/// to an inline form.
+/// Standardized placeholder widget — Claude Design V2.
 class DashboardPlaceholder extends StatelessWidget {
   final PlaceholderType type;
   final String moduleName;
@@ -42,49 +38,51 @@ class DashboardPlaceholder extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: GlassCard(
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: LifeTokens.bgInset,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: LifeTokens.line),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 config.icon,
-                size: 48,
+                size: 40,
                 color: config.iconColor,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               Text(
                 config.title,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: LifeType.h2(context).copyWith(fontSize: 18),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 config.subtitle,
-                style: const TextStyle(
-                  color: Color(0xFF8A887F),
+                style: LifeType.body(context).copyWith(
+                  color: LifeTokens.inkTertiary,
                   fontSize: 14,
                 ),
                 textAlign: TextAlign.center,
               ),
               if (config.ctaLabel != null) ...[
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
                 FilledButton.icon(
                   onPressed: onAction ?? () => _defaultAction(context, type),
-                  icon: Icon(config.ctaIcon, size: 18),
+                  icon: Icon(config.ctaIcon, size: 16),
                   label: Text(config.ctaLabel!),
                   style: FilledButton.styleFrom(
-                    backgroundColor: Color(0xFFC86B3C),
-                    foregroundColor: Colors.white,
+                    backgroundColor: LifeTokens.accent,
+                    foregroundColor: LifeTokens.bgPrimary,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 12,
+                      horizontal: 18,
+                      vertical: 10,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                 ),
@@ -104,7 +102,7 @@ class DashboardPlaceholder extends StatelessWidget {
         context.go('/today');
       case PlaceholderType.logsNoSummariesYet:
       case PlaceholderType.dataCorrupted:
-        break; // No default navigation
+        break;
     }
   }
 
@@ -113,37 +111,37 @@ class DashboardPlaceholder extends StatelessWidget {
       case PlaceholderType.moduleDisabled:
         return _PlaceholderConfig(
           icon: Icons.toggle_off_outlined,
-          iconColor: Color(0xFF8A887F),
-          title: '$module is Disabled',
-          subtitle: 'Enable this module in Setup to start tracking.',
-          ctaLabel: 'Open Setup',
+          iconColor: LifeTokens.inkTertiary,
+          title: '$module devre dışı',
+          subtitle: 'Takip için Ayarlar > Profil\'den modülü aktifleştir.',
+          ctaLabel: 'Ayarlara git',
           ctaIcon: Icons.tune_rounded,
         );
       case PlaceholderType.noLogsYet:
         return _PlaceholderConfig(
           icon: Icons.note_add_outlined,
-          iconColor: Color(0xFFEADFCF),
-          title: 'No $module Data Yet',
-          subtitle: 'Start tracking in Today to see your analytics here.',
-          ctaLabel: 'Go to Today',
+          iconColor: LifeTokens.accent,
+          title: 'Henüz $module verisi yok',
+          subtitle: 'Bugün ekranında log atınca analitik burada görünür.',
+          ctaLabel: 'Bugün\'e git',
           ctaIcon: Icons.today_rounded,
         );
       case PlaceholderType.logsNoSummariesYet:
         return _PlaceholderConfig(
           icon: Icons.hourglass_empty_rounded,
-          iconColor: Color(0xFFB88A3E),
-          title: 'Building Your Insights',
+          iconColor: LifeTokens.warning,
+          title: 'İçgörüler hazırlanıyor',
           subtitle:
-              'Summaries will appear after a few days of tracking. Keep logging!',
+              'Birkaç günlük takipten sonra özetler burada belirir. Loglamaya devam!',
           ctaLabel: null,
           ctaIcon: null,
         );
       case PlaceholderType.dataCorrupted:
         return _PlaceholderConfig(
           icon: Icons.error_outline_rounded,
-          iconColor: Color(0xFFA84A3A),
-          title: 'Something Went Wrong',
-          subtitle: 'Unable to load $module data. Please try again later.',
+          iconColor: LifeTokens.danger,
+          title: 'Bir şeyler ters gitti',
+          subtitle: '$module verisi yüklenemedi. Lütfen sonra tekrar dene.',
           ctaLabel: null,
           ctaIcon: null,
         );

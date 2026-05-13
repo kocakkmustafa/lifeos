@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -18,14 +19,14 @@ class PortfolioScreen extends ConsumerStatefulWidget {
 }
 
 class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
-  int _pill = 1; // "Portfolio" selected
+  int _pill = 1; // "Portföy" selected
   static const _pills = [
     'Bugün',
-    'Portfolio',
+    'Portföy',
     'Bütçe',
     'Hedefler',
-    'İşlem',
-    'Raporlar',
+    'Abonelikler',
+    'Haberler',
   ];
 
   // 30-day trend, sourced from the design's stylised polyline.
@@ -61,7 +62,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   Widget build(BuildContext context) {
     return LifePageScaffold(
       topBar: const LifeTopBar(
-        leftLabel: 'Finans · Portfolio',
+        leftLabel: 'Finans · Portföy',
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
@@ -71,7 +72,23 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
           PillNav(
             items: _pills,
             selectedIndex: _pill,
-            onChanged: (i) => setState(() => _pill = i),
+            onChanged: (i) {
+              setState(() => _pill = i);
+              switch (i) {
+                case 0:
+                  context.go('/finance');
+                case 2:
+                  context.go('/finance/budget');
+                case 3:
+                  context.go('/finance/goals');
+                case 4:
+                  context.go('/finance/subscriptions');
+                case 5:
+                  context.go('/finance/news');
+                default:
+                  break;
+              }
+            },
           ),
           const SizedBox(height: LifeTokens.space5),
           _bigStat(context),

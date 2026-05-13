@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/domain/entities/education_plan.dart';
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
 import 'package:lifeos/features/education/presentation/widgets/plan_generator_sheet.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class TomorrowsPlanCard extends ConsumerWidget {
   const TomorrowsPlanCard({super.key});
@@ -11,150 +13,190 @@ class TomorrowsPlanCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final planAsync = ref.watch(tomorrowPlanProvider);
 
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Row(
-                  children: [
-                    Icon(Icons.next_plan_outlined, color: Color(0xFF5A6B8E)),
-                    SizedBox(width: 8),
-                    Text("Tomorrow's Plan",
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold)),
-                  ],
-                ),
-                IconButton(
-                  onPressed: () {
-                    showModalBottomSheet(
-                      context: context,
-                      useRootNavigator: true,
-                      builder: (_) => const PlanGeneratorSheet(),
-                      shape: const RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.vertical(top: Radius.circular(20))),
-                    );
-                  },
-                  icon: const Icon(Icons.bolt, size: 20),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            planAsync.when(
-              loading: () => const Center(
-                  child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: CircularProgressIndicator())),
-              error: (e, s) => Text("Error loading plan: $e"),
-              data: (plan) {
-                if (plan == null || plan.items.isEmpty) {
-                  return _buildEmptyState(context, ref);
-                }
-                return _buildPlanList(plan);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyState(BuildContext context, WidgetRef ref) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Color(0xFF5A6B8E),
-        borderRadius: BorderRadius.circular(12),
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "No plan for tomorrow yet.",
-            style: TextStyle(color: Color(0xFF5A6B8E), fontStyle: FontStyle.italic),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.next_plan_outlined,
+                      color: LifeTokens.inkSecondary, size: 18),
+                  const SizedBox(width: 8),
+                  Text('YARINKİ PLAN',
+                      style: LifeType.sectionLabel(context)),
+                ],
+              ),
+              InkWell(
+                onTap: () {
+                  showModalBottomSheet(
+                    context: context,
+                    useRootNavigator: true,
+                    builder: (_) => const PlanGeneratorSheet(),
+                    shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(
+                                LifeTokens.radiusSheet))),
+                  );
+                },
+                child: const Padding(
+                  padding: EdgeInsets.all(4),
+                  child: Icon(Icons.bolt,
+                      size: 18, color: LifeTokens.accent),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {
-                showModalBottomSheet(
-                  context: context,
-                  useRootNavigator: true,
-                  builder: (_) => const PlanGeneratorSheet(),
-                  shape: const RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.vertical(top: Radius.circular(20))),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF5A6B8E),
-                foregroundColor: Colors.white,
-              ),
-              child: const Text("Generate Smart Plan"),
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            "AI will budget your time based on deadlines and goals.",
-            style: TextStyle(fontSize: 10, color: Color(0xFF8A887F)),
+          planAsync.when(
+            loading: () => const Center(
+                child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: CircularProgressIndicator(
+                        color: LifeTokens.accent))),
+            error: (e, s) => Text('Plan yüklenemedi: $e',
+                style: LifeType.body(context)
+                    .copyWith(color: LifeTokens.danger)),
+            data: (plan) {
+              if (plan == null || plan.items.isEmpty) {
+                return _buildEmptyState(context, ref);
+              }
+              return _buildPlanList(context, plan);
+            },
           ),
         ],
       ),
     );
   }
 
-  Widget _buildPlanList(EducationPlan plan) {
+  Widget _buildEmptyState(BuildContext context, WidgetRef ref) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgPrimary,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Yarın için plan yok.',
+            textAlign: TextAlign.center,
+            style: LifeType.body(context).copyWith(
+                color: LifeTokens.inkSecondary,
+                fontStyle: FontStyle.italic),
+          ),
+          const SizedBox(height: 12),
+          LifeButton.accent(
+            label: 'Akıllı Plan Oluştur',
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                useRootNavigator: true,
+                builder: (_) => const PlanGeneratorSheet(),
+                shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(
+                            LifeTokens.radiusSheet))),
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'AI, hedeflere ve teslim tarihlerine göre zamanı bütçeleyecek.',
+            textAlign: TextAlign.center,
+            style: LifeType.caption(context).copyWith(fontSize: 11),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlanList(BuildContext context, EducationPlan plan) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (plan.focusMode != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8.0),
-            child: Chip(
-              label:
-                  Text("Focus: ${plan.focusMode.toString().split('.').last}"),
-              backgroundColor: Color(0xFF5A6B8E),
-              labelStyle: const TextStyle(fontSize: 11, color: Color(0xFF5A6B8E)),
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: LifeTokens.accent.withValues(alpha: 0.12),
+                borderRadius:
+                    BorderRadius.circular(LifeTokens.radiusPill),
+              ),
+              child: Text(
+                'Odak: ${plan.focusMode.toString().split('.').last}',
+                style: LifeType.caption(context).copyWith(
+                    fontSize: 11,
+                    color: LifeTokens.accent,
+                    fontWeight: FontWeight.w600),
+              ),
             ),
           ),
-        ...plan.items.map((item) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const CircleAvatar(
-                radius: 16,
-                backgroundColor: Color(0xFF8A887F),
-                child: Icon(Icons.school, size: 16, color: Colors.white),
+        ...plan.items.map((item) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: LifeTokens.bgPrimary,
+                      border: Border.all(color: LifeTokens.line),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(Icons.school,
+                        size: 14, color: LifeTokens.inkSecondary),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(item.title,
+                            style: LifeType.body(context).copyWith(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600)),
+                        Text('${item.plannedMinutes} dk',
+                            style: LifeType.numCaption(context)),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.check_circle_outline,
+                      color: LifeTokens.inkTertiary, size: 18),
+                ],
               ),
-              title: Text(item.title,
-                  style: const TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w600)),
-              subtitle: Text("${item.plannedMinutes} min",
-                  style: const TextStyle(fontSize: 12)),
-              trailing:
-                  const Icon(Icons.check_circle_outline, color: Color(0xFF8A887F)),
             )),
         const SizedBox(height: 8),
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: Color(0xFFEADFCF),
+            color: LifeTokens.accentSoft.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Color(0xFFEADFCF)),
+            border: Border.all(color: LifeTokens.line),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              Icon(Icons.lightbulb, size: 16, color: Color(0xFFB88A3E)),
-              SizedBox(width: 8),
+              const Icon(Icons.lightbulb_outline,
+                  size: 16, color: LifeTokens.warning),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  "Why? Focus mode set to 'Deadline First' prioritized the Algebra exam.",
-                  style: TextStyle(fontSize: 11, color: Color(0xFF1F1E1B)),
+                  'Neden? Odak modu "Teslim Önce" ayarlandığı için sınav önceliklendirildi.',
+                  style: LifeType.caption(context).copyWith(fontSize: 11),
                 ),
               ),
             ],

@@ -5,7 +5,8 @@ import 'package:lifeos/features/education/domain/entities/education_task_entity.
 import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
 import 'package:lifeos/features/education/domain/services/plan_suggestion_service.dart';
 import 'package:lifeos/features/education/data/models/education_plan_model.dart';
-
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Plan Generator: time budget, focus mode, include routine → suggested items → edit → save.
 class PlanGeneratorSheet extends ConsumerStatefulWidget {
@@ -68,168 +69,198 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E1E24),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: LifeTokens.bgPrimary,
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(LifeTokens.radiusSheet)),
       ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Plan Generator',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            Text('Time budget',
-                style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
-            Row(
+            Text('PLAN OLUŞTURUCU',
+                style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 6),
+            Text('Yarın için plan',
+                style: LifeType.h1(context).copyWith(fontSize: 20)),
+            const SizedBox(height: 16),
+            Text('Zaman bütçesi',
+                style:
+                    LifeType.caption(context).copyWith(fontSize: 12)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
               children: [30, 60, 90].map((m) {
                 final selected = _timeBudgetMinutes == m;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    label: Text('$m min'),
-                    selected: selected,
-                    onSelected: (_) => setState(() => _timeBudgetMinutes = m),
-                    selectedColor: Color(0xFF5A6B8E).withValues(alpha: 0.3),
-                    checkmarkColor: Color(0xFF5A6B8E),
-                  ),
+                return FilterChip(
+                  label: Text('$m dk'),
+                  selected: selected,
+                  onSelected: (_) =>
+                      setState(() => _timeBudgetMinutes = m),
+                  backgroundColor: LifeTokens.bgInset,
+                  selectedColor:
+                      LifeTokens.accent.withValues(alpha: 0.18),
+                  checkmarkColor: LifeTokens.accent,
+                  side: BorderSide(
+                      color: selected
+                          ? LifeTokens.accent
+                          : LifeTokens.line),
+                  labelStyle: LifeType.body(context).copyWith(
+                      fontSize: 13,
+                      color: selected
+                          ? LifeTokens.accent
+                          : LifeTokens.inkSecondary),
                 );
               }).toList(),
             ),
             const SizedBox(height: 12),
-            Text('Focus',
-                style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
-            Row(
+            Text('Odak',
+                style:
+                    LifeType.caption(context).copyWith(fontSize: 12)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
               children: PlanFocusMode.values.map((m) {
                 final selected = _focusMode == m;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    label: Text(_focusLabel(m)),
-                    selected: selected,
-                    onSelected: (_) => setState(() => _focusMode = m),
-                    selectedColor: Color(0xFF5A6B8E).withValues(alpha: 0.3),
-                    checkmarkColor: Color(0xFF5A6B8E),
-                  ),
+                return FilterChip(
+                  label: Text(_focusLabel(m)),
+                  selected: selected,
+                  onSelected: (_) => setState(() => _focusMode = m),
+                  backgroundColor: LifeTokens.bgInset,
+                  selectedColor:
+                      LifeTokens.accent.withValues(alpha: 0.18),
+                  checkmarkColor: LifeTokens.accent,
+                  side: BorderSide(
+                      color: selected
+                          ? LifeTokens.accent
+                          : LifeTokens.line),
+                  labelStyle: LifeType.body(context).copyWith(
+                      fontSize: 13,
+                      color: selected
+                          ? LifeTokens.accent
+                          : LifeTokens.inkSecondary),
                 );
               }).toList(),
             ),
             const SizedBox(height: 8),
             SwitchListTile(
-              title: Text('Include routine blocks',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.9))),
+              contentPadding: EdgeInsets.zero,
+              title: Text('Rutin bloklarını dahil et',
+                  style: LifeType.body(context).copyWith(fontSize: 14)),
               value: _includeRoutine,
               onChanged: (v) => setState(() => _includeRoutine = v),
-              activeThumbColor: Color(0xFF5A6B8E),
+              activeThumbColor: LifeTokens.accent,
             ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () => _generate(ref),
-                    icon: const Icon(Icons.auto_awesome, size: 18),
-                    label: const Text('Generate'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF5A6B8E),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
-                ),
-              ],
+            const SizedBox(height: 12),
+            LifeButton.accent(
+              label: 'Oluştur',
+              icon: Icons.auto_awesome,
+              onPressed: () => _generate(ref),
             ),
             if (_generated) ...[
               const SizedBox(height: 16),
               if (_lastReasons.isNotEmpty) ...[
-                ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  title: Text(
-                    'Why this plan?',
-                    style: TextStyle(
-                        color: Color(0xFF6B8E5A).withValues(alpha: 0.9),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600),
+                Theme(
+                  data: Theme.of(context).copyWith(
+                      dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    title: Text(
+                      'Neden bu plan?',
+                      style: LifeType.caption(context).copyWith(
+                          color: LifeTokens.success,
+                          fontWeight: FontWeight.w600),
+                    ),
+                    children: _lastReasons
+                        .map((r) => Padding(
+                              padding: const EdgeInsets.only(
+                                  left: 16, bottom: 4),
+                              child: Row(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  Text('• ',
+                                      style: LifeType.caption(context)
+                                          .copyWith(
+                                              color: LifeTokens.success)),
+                                  Expanded(
+                                      child: Text(r,
+                                          style: LifeType.caption(context))),
+                                ],
+                              ),
+                            ))
+                        .toList(),
                   ),
-                  children: _lastReasons
-                      .map((r) => Padding(
-                            padding: const EdgeInsets.only(left: 16, bottom: 6),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('• ',
-                                    style: TextStyle(
-                                        color: Color(0xFF6B8E5A)
-                                            .withValues(alpha: 0.7))),
-                                Expanded(
-                                    child: Text(r,
-                                        style: TextStyle(
-                                            color: Colors.white
-                                                .withValues(alpha: 0.8),
-                                            fontSize: 12))),
-                              ],
-                            ),
-                          ))
-                      .toList(),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
               ],
               Text(
-                'Total: ${_items.fold<int>(0, (s, i) => s + i.plannedMinutes)} min',
-                style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                'Toplam: ${_items.fold<int>(0, (s, i) => s + i.plannedMinutes)} dk',
+                style: LifeType.numCaption(context),
               ),
               const SizedBox(height: 8),
               ..._items.asMap().entries.map((e) {
                 final i = e.value;
-                return Card(
-                  color: Colors.white.withValues(alpha: 0.06),
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    title: Text(i.title,
-                        style:
-                            const TextStyle(color: Colors.white, fontSize: 13)),
-                    subtitle: Text('${i.plannedMinutes} min',
-                        style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
-                            fontSize: 11)),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: LifeTokens.bgInset,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
                       children: [
-                        IconButton(
-                          icon: const Icon(Icons.remove,
-                              color: Color(0xFF8A887F), size: 20),
-                          onPressed: () {
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(i.title,
+                                  style: LifeType.body(context).copyWith(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600)),
+                              Text('${i.plannedMinutes} dk',
+                                  style: LifeType.numCaption(context)),
+                            ],
+                          ),
+                        ),
+                        InkWell(
+                          onTap: () {
                             if (i.plannedMinutes > 15) {
                               setState(() => _items[e.key] = i.copyWith(
-                                  plannedMinutes: i.plannedMinutes - 15));
+                                  plannedMinutes:
+                                      i.plannedMinutes - 15));
                             }
                           },
+                          child: const Padding(
+                            padding: EdgeInsets.all(6),
+                            child: Icon(Icons.remove,
+                                color: LifeTokens.inkSecondary,
+                                size: 18),
+                          ),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.add,
-                              color: Color(0xFF8A887F), size: 20),
-                          onPressed: () {
+                        InkWell(
+                          onTap: () {
                             setState(() => _items[e.key] = i.copyWith(
                                 plannedMinutes: i.plannedMinutes + 15));
                           },
+                          child: const Padding(
+                            padding: EdgeInsets.all(6),
+                            child: Icon(Icons.add,
+                                color: LifeTokens.inkSecondary,
+                                size: 18),
+                          ),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline,
-                              color: Color(0xFFA84A3A), size: 20),
-                          onPressed: () =>
+                        InkWell(
+                          onTap: () =>
                               setState(() => _items.removeAt(e.key)),
+                          child: const Padding(
+                            padding: EdgeInsets.all(6),
+                            child: Icon(Icons.delete_outline,
+                                color: LifeTokens.danger, size: 18),
+                          ),
                         ),
                       ],
                     ),
@@ -237,19 +268,9 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                 );
               }),
               const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _items.isEmpty ? null : () => _save(ref),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF6B8E5A),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: const Text('Save plan for tomorrow'),
-                ),
+              LifeButton.accent(
+                label: 'Yarınki planı kaydet',
+                onPressed: _items.isEmpty ? null : () => _save(ref),
               ),
             ],
           ],
@@ -261,11 +282,11 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
   String _focusLabel(PlanFocusMode m) {
     switch (m) {
       case PlanFocusMode.balanced:
-        return 'Balanced';
+        return 'Dengeli';
       case PlanFocusMode.deadlineFirst:
-        return 'Deadline first';
+        return 'Teslim önce';
       case PlanFocusMode.goalFirst:
-        return 'Goal first';
+        return 'Hedef önce';
     }
   }
 }

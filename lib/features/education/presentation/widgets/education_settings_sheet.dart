@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/di/education_providers.dart';
 import 'package:lifeos/features/education/domain/entities/education_settings.dart';
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class EducationSettingsSheet extends ConsumerStatefulWidget {
   const EducationSettingsSheet({super.key});
@@ -14,11 +16,6 @@ class EducationSettingsSheet extends ConsumerStatefulWidget {
 
 class _EducationSettingsSheetState
     extends ConsumerState<EducationSettingsSheet> {
-  // Local state for optimistic updates or just watch provider
-  // Since provider is FutureProvider, we might need a controller/notifier to update it.
-  // We haven't implemented a SettingsNotifier yet, just a Repository.
-  // Let's implement a simple save logic here.
-
   bool _isSaving = false;
 
   @override
@@ -28,95 +25,145 @@ class _EducationSettingsSheetState
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        color: LifeTokens.bgPrimary,
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(LifeTokens.radiusSheet)),
       ),
       child: settingsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, s) => Text("Error: $e"),
+        loading: () => const Center(
+            child: CircularProgressIndicator(color: LifeTokens.accent)),
+        error: (e, s) => Text('Hata: $e',
+            style: LifeType.body(context)
+                .copyWith(color: LifeTokens.danger)),
         data: (settings) => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Text("Education Settings",
-                    style:
-                        TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close)),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('AYARLAR',
+                        style: LifeType.sectionLabel(context)),
+                    const SizedBox(height: 6),
+                    Text('Eğitim Ayarları',
+                        style:
+                            LifeType.h1(context).copyWith(fontSize: 20)),
+                  ],
+                ),
+                InkWell(
+                  onTap: () => Navigator.pop(context),
+                  child: const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: Icon(Icons.close,
+                        color: LifeTokens.inkSecondary, size: 20),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 24),
-
-            // Cloud Sync Section (Premium)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                    color: Color(0xFF5A6B8E),
-                    borderRadius: BorderRadius.circular(8)),
-                child: const Icon(Icons.cloud_sync, color: Color(0xFF5A6B8E)),
+            const SizedBox(height: 16),
+            // Cloud Sync
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(8),
               ),
-              title: const Text("Cloud Sync & Backup"),
-              subtitle: Text(settings.cloudSyncEnabled
-                  ? "Active (Last sync: Today)"
-                  : "Disabled"),
-              trailing: Switch(
-                value: settings.cloudSyncEnabled,
-                onChanged: (val) async {
-                  await _updateSettings(
-                      ref, settings.copyWith(cloudSyncEnabled: val));
-                },
-              ),
-            ),
-
-            const Divider(),
-
-            // Daily Goal Section
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                    color: Color(0xFFC86B3C),
-                    borderRadius: BorderRadius.circular(8)),
-                child: const Icon(Icons.timer, color: Color(0xFFC86B3C)),
-              ),
-              title: const Text("Daily Study Goal"),
-              subtitle: Text(
-                  "${settings.minimumDailyMinutesForStreak} minutes for streak"),
-              trailing: IconButton(
-                onPressed: () {
-                  // Show number picker dialog (omitted for brevity)
-                },
-                icon: const Icon(Icons.edit, size: 20),
+              child: Row(
+                children: [
+                  const Icon(Icons.cloud_sync_outlined,
+                      color: LifeTokens.inkSecondary, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Bulut yedek & sync',
+                            style: LifeType.body(context).copyWith(
+                                fontWeight: FontWeight.w600)),
+                        Text(
+                            settings.cloudSyncEnabled
+                                ? 'Aktif (son sync: bugün)'
+                                : 'Devre dışı',
+                            style: LifeType.caption(context)),
+                      ],
+                    ),
+                  ),
+                  Switch(
+                    value: settings.cloudSyncEnabled,
+                    onChanged: (val) async {
+                      await _updateSettings(
+                          ref, settings.copyWith(cloudSyncEnabled: val));
+                    },
+                    activeThumbColor: LifeTokens.accent,
+                  ),
+                ],
               ),
             ),
-
-            const Divider(),
-
-            // Debug / Tier Simulation
-            const Text("Developer / Debug",
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF8A887F))),
+            const SizedBox(height: 8),
+            // Daily Goal
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.timer_outlined,
+                      color: LifeTokens.inkSecondary, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Günlük çalışma hedefi',
+                            style: LifeType.body(context).copyWith(
+                                fontWeight: FontWeight.w600)),
+                        Text(
+                            'Seri için ${settings.minimumDailyMinutesForStreak} dakika',
+                            style: LifeType.caption(context)),
+                      ],
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () {},
+                    child: const Padding(
+                      padding: EdgeInsets.all(6),
+                      child: Icon(Icons.edit,
+                          color: LifeTokens.inkSecondary, size: 18),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: LifeTokens.space5),
+            Text('GELİŞTİRİCİ / DEBUG',
+                style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 8),
             SwitchListTile(
-              title: const Text("Simulate Premium (Pro)"),
+              contentPadding: EdgeInsets.zero,
+              title: Text('Premium simüle et (Pro)',
+                  style: LifeType.body(context)),
               value: settings.paywallTier == EducationPaywallTier.pro ||
                   settings.paywallTier == EducationPaywallTier.elite,
               onChanged: (val) async {
-                final newTier =
-                    val ? EducationPaywallTier.pro : EducationPaywallTier.free;
+                final newTier = val
+                    ? EducationPaywallTier.pro
+                    : EducationPaywallTier.free;
                 await _updateSettings(
                     ref, settings.copyWith(paywallTier: newTier));
               },
+              activeThumbColor: LifeTokens.accent,
             ),
-
-            const SizedBox(height: 24),
-            if (_isSaving) const LinearProgressIndicator(),
+            const SizedBox(height: 12),
+            if (_isSaving)
+              const LinearProgressIndicator(
+                  color: LifeTokens.accent,
+                  backgroundColor: LifeTokens.line),
           ],
         ),
       ),
@@ -128,7 +175,7 @@ class _EducationSettingsSheetState
     setState(() => _isSaving = true);
     final repo = ref.read(educationSettingsRepositoryProvider);
     await repo.save(newSettings);
-    ref.invalidate(educationSettingsProvider); // Refresh UI
-    setState(() => _isSaving = false);
+    ref.invalidate(educationSettingsProvider);
+    if (mounted) setState(() => _isSaving = false);
   }
 }

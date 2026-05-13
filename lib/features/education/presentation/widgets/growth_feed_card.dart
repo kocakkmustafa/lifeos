@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
 import 'package:lifeos/features/education/domain/entities/growth_recommendation.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class GrowthFeedCard extends ConsumerWidget {
   const GrowthFeedCard({super.key});
@@ -11,80 +13,73 @@ class GrowthFeedCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final feedAsync = ref.watch(growthFeedProvider);
 
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Row(
-                  children: [
-                    Icon(Icons.auto_awesome, color: Color(0xFF5A6B8E)),
-                    SizedBox(width: 8),
-                    Text(
-                      "Growth Feed",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1E1B),
-                      ),
-                    ),
-                  ],
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('GELİŞİM FEED\'İ',
+                  style: LifeType.sectionLabel(context)),
+              InkWell(
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                        content: Text(
+                            'Feed arşivi Premium ile kullanılabilir.')),
+                  );
+                },
+                child: const Padding(
+                  padding: EdgeInsets.all(4),
+                  child: Icon(Icons.arrow_forward,
+                      color: LifeTokens.inkSecondary, size: 16),
                 ),
-                IconButton(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Growth Feed archive available with Premium.')),
-                      );
-                    },
-                    icon: const Icon(Icons.arrow_forward,
-                        color: Color(0xFF8A887F), size: 20)),
-              ],
-            ),
-            const SizedBox(height: 16),
-            feedAsync.when(
-              loading: () => const Center(
-                  child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: CircularProgressIndicator())),
-              error: (e, s) => Text("Failed to load feed: $e",
-                  style: const TextStyle(color: Color(0xFFA84A3A))),
-              data: (feed) {
-                if (feed.isEmpty) {
-                  return _buildEmptyState();
-                }
-                return Column(
-                  children: feed
-                      .take(3)
-                      .map((item) => _RecommendationItem(item: item))
-                      .toList(),
-                );
-              },
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          feedAsync.when(
+            loading: () => const Center(
+                child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: CircularProgressIndicator(
+                        color: LifeTokens.accent))),
+            error: (e, s) => Text('Feed yüklenemedi: $e',
+                style: LifeType.body(context)
+                    .copyWith(color: LifeTokens.danger)),
+            data: (feed) {
+              if (feed.isEmpty) {
+                return _buildEmptyState(context);
+              }
+              return Column(
+                children: feed
+                    .take(3)
+                    .map((item) => _RecommendationItem(item: item))
+                    .toList(),
+              );
+            },
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildEmptyState() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Color(0xFF8A887F),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: const Center(
+  Widget _buildEmptyState(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Center(
         child: Text(
-          "Complete your Growth Profile to get personalized recommendations.",
+          'Kişisel öneriler için Gelişim Profilini tamamla.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Color(0xFF8A887F)),
+          style:
+              LifeType.caption(context).copyWith(color: LifeTokens.inkTertiary),
         ),
       ),
     );
@@ -106,66 +101,64 @@ class _RecommendationItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        border: Border.all(color: Color(0xFF8A887F)),
-        borderRadius: BorderRadius.circular(12),
+        color: LifeTokens.bgPrimary,
+        border: Border.all(color: LifeTokens.line),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          tilePadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           leading: _buildIcon(item.type),
           title: Text(
             item.title,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            style: LifeType.body(context).copyWith(
+                fontSize: 14, fontWeight: FontWeight.w600),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           subtitle: Padding(
-            padding: const EdgeInsets.only(top: 4.0),
+            padding: const EdgeInsets.only(top: 4),
             child: Row(
               children: [
-                _buildTag(item.reasonTag, Color(0xFF5A6B8E), Color(0xFF5A6B8E)),
+                _buildTag(context, item.reasonTag),
                 const SizedBox(width: 8),
                 Text(
-                  "${item.estimatedMinutes} min",
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF8A887F)),
+                  '${item.estimatedMinutes} dk',
+                  style: LifeType.numCaption(context),
                 ),
               ],
             ),
           ),
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Divider(),
-                  Text(
-                    item.description,
-                    style: const TextStyle(fontSize: 13, color: Color(0xFF1F1E1B)),
-                  ),
-                  const SizedBox(height: 12),
+                  const Divider(color: LifeTokens.line, height: 12),
+                  Text(item.description,
+                      style: LifeType.caption(context)),
+                  const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        "Source: ${item.sourceName}",
-                        style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF8A887F),
-                            fontStyle: FontStyle.italic),
-                      ),
-                      ElevatedButton(
-                        onPressed: _launchUrl,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Color(0xFF5A6B8E),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          visualDensity: VisualDensity.compact,
+                      Expanded(
+                        child: Text(
+                          'Kaynak: ${item.sourceName}',
+                          style: LifeType.caption(context).copyWith(
+                              fontStyle: FontStyle.italic,
+                              color: LifeTokens.inkTertiary),
                         ),
-                        child: const Text("Read Now"),
+                      ),
+                      const SizedBox(width: 8),
+                      LifeButton(
+                        label: 'Şimdi oku',
+                        style: LifeButtonStyle.accent,
+                        onPressed: _launchUrl,
                       ),
                     ],
                   ),
@@ -184,49 +177,51 @@ class _RecommendationItem extends StatelessWidget {
     switch (type) {
       case RecommendationType.article:
         icon = Icons.article;
-        color = Color(0xFF5A6B8E);
+        color = LifeTokens.accent;
         break;
       case RecommendationType.book:
         icon = Icons.menu_book;
-        color = Color(0xFFC86B3C);
+        color = LifeTokens.warning;
         break;
       case RecommendationType.research:
         icon = Icons.science;
-        color = Color(0xFF8E6BA0);
+        color = LifeTokens.domainLife;
         break;
       case RecommendationType.talk:
         icon = Icons.mic;
-        color = Color(0xFFA84A3A);
+        color = LifeTokens.danger;
         break;
       case RecommendationType.podcast:
         icon = Icons.headphones;
-        color = Color(0xFF6B8E5A);
+        color = LifeTokens.success;
         break;
       case RecommendationType.video:
         icon = Icons.play_circle_fill;
-        color = Color(0xFFA84A3A);
+        color = LifeTokens.danger;
         break;
     }
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Icon(icon, color: color, size: 20),
+      child: Icon(icon, color: color, size: 18),
     );
   }
 
-  Widget _buildTag(String text, Color bg, Color fg) {
+  Widget _buildTag(BuildContext context, String text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: bg,
+        color: LifeTokens.accent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(text,
-          style:
-              TextStyle(color: fg, fontSize: 10, fontWeight: FontWeight.bold)),
+          style: LifeType.caption(context).copyWith(
+              color: LifeTokens.accent,
+              fontSize: 10,
+              fontWeight: FontWeight.w700)),
     );
   }
 }

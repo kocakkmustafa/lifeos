@@ -1,35 +1,105 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lifeos/features/finance/providers/finance_provider.dart';
-import 'package:lifeos/features/finance/models/finance_models.dart';
+import 'package:go_router/go_router.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
-class NewsFeedScreen extends ConsumerWidget {
+import 'package:lifeos/features/finance/providers/finance_provider.dart';
+import 'package:lifeos/features/finance/models/finance_models.dart';
+import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// `/finance/news` — Claude Design V2.
+///
+/// Hero başlık + pill nav + AI yorumcu + haber kartları.
+class NewsFeedScreen extends ConsumerStatefulWidget {
   const NewsFeedScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NewsFeedScreen> createState() => _NewsFeedScreenState();
+}
+
+class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
+  int _pill = 5;
+  static const _pills = [
+    'Bugün',
+    'Portföy',
+    'Bütçe',
+    'Hedefler',
+    'Abonelikler',
+    'Haberler',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
     final newsAsync = ref.watch(marketNewsProvider);
 
-    return Scaffold(
-      backgroundColor: Color(0xFF8A887F),
-      appBar: AppBar(title: const Text("Market Intelligence")),
-      body: newsAsync.when(
-        data: (news) {
-          if (news.isEmpty) {
-            return const Center(child: Text('No news available'));
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: news.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 16),
-            itemBuilder: (context, index) {
-              return _NewsCard(news: news[index]);
-            },
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('Error: $err')),
+    return LifePageScaffold(
+      topBar: const LifeTopBar(
+        leftLabel: 'Finans · Haberler',
+        sync: SyncStatus.synced,
+      ),
+      bottomBar: const LifeMainTabs(activeId: 'home'),
+      child: newsAsync.when(
+        data: (news) => ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          children: [
+            PillNav(
+              items: _pills,
+              selectedIndex: _pill,
+              onChanged: (i) {
+                setState(() => _pill = i);
+                switch (i) {
+                  case 0:
+                    context.go('/finance');
+                  case 1:
+                    context.go('/finance/portfolio');
+                  case 2:
+                    context.go('/finance/budget');
+                  case 3:
+                    context.go('/finance/goals');
+                  case 4:
+                    context.go('/finance/subscriptions');
+                  default:
+                    break;
+                }
+              },
+            ),
+            const SizedBox(height: LifeTokens.space5),
+            Text('PİYASA ÖZETİ',
+                style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 6),
+            Text('Bugünün başlıkları.',
+                style: LifeType.h1(context).copyWith(fontSize: 24)),
+            const SizedBox(height: 16),
+            const AiCard(
+              roleTag: 'YORUMCU',
+              body:
+                  '"Bugünün ana teması: enflasyon — portföyünün %38\'i USD bazlı, korunaklı."',
+            ),
+            const SizedBox(height: LifeTokens.space5),
+            if (news.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(20),
+                alignment: Alignment.center,
+                child: Text('Haber yok.',
+                    style: LifeType.body(context)
+                        .copyWith(color: LifeTokens.inkTertiary)),
+              )
+            else
+              ...news.map((n) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _NewsCard(news: n),
+                  )),
+          ],
+        ),
+        loading: () => const Center(
+            child: CircularProgressIndicator(color: LifeTokens.accent)),
+        error: (err, _) => Center(
+          child: Text('Hata: $err',
+              style: LifeType.body(context)
+                  .copyWith(color: LifeTokens.danger)),
+        ),
       ),
     );
   }
@@ -43,11 +113,10 @@ class _NewsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Color(0xFF8A887F)),
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,52 +124,53 @@ class _NewsCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Color(0xFF8A887F),
-                  borderRadius: BorderRadius.circular(4),
+                  color: LifeTokens.inkPrimary,
+                  borderRadius: BorderRadius.circular(3),
                 ),
                 child: Text(news.source,
-                    style: TextStyle(
-                        color: Color(0xFF8A887F),
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold)),
+                    style: LifeType.caption(context).copyWith(
+                        color: LifeTokens.bgPrimary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700)),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               if (news.relatedAssetTicker.isNotEmpty)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Color(0xFF5A6B8E),
-                    borderRadius: BorderRadius.circular(4),
+                    color: LifeTokens.accent.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(3),
                   ),
                   child: Text(news.relatedAssetTicker,
-                      style: TextStyle(
-                          color: Color(0xFF5A6B8E),
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold)),
+                      style: LifeType.caption(context).copyWith(
+                          color: LifeTokens.accent,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700)),
                 ),
               const Spacer(),
               Text(
-                timeago.format(news.timestamp),
-                style: TextStyle(color: Color(0xFF8A887F), fontSize: 11),
+                timeago.format(news.timestamp, locale: 'tr'),
+                style: LifeType.caption(context).copyWith(fontSize: 11),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(
             news.headline,
-            style: const TextStyle(
-                fontWeight: FontWeight.w600, fontSize: 16, height: 1.3),
+            style: LifeType.body(context).copyWith(
+                fontWeight: FontWeight.w600, fontSize: 14, height: 1.3),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Row(
             children: [
               _SentimentTag(sentiment: news.sentiment),
               const Spacer(),
-              Icon(Icons.bookmark_border,
-                  color: Color(0xFF8A887F), size: 20),
+              const Icon(Icons.bookmark_border,
+                  color: LifeTokens.inkTertiary, size: 18),
             ],
           ),
         ],
@@ -116,35 +186,32 @@ class _SentimentTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color color;
-    String text;
-    IconData icon;
+    late final Color color;
+    late final String text;
+    late final IconData icon;
 
     switch (sentiment) {
       case NewsSentiment.positive:
-        color = Color(0xFF6B8E5A);
-        text = "Bullish";
+        color = LifeTokens.success;
+        text = 'Yükseliş';
         icon = Icons.trending_up;
-        break;
       case NewsSentiment.negative:
-        color = Color(0xFFA84A3A);
-        text = "Bearish";
+        color = LifeTokens.danger;
+        text = 'Düşüş';
         icon = Icons.trending_down;
-        break;
       case NewsSentiment.neutral:
-        color = Color(0xFF8A887F);
-        text = "Neutral";
+        color = LifeTokens.inkTertiary;
+        text = 'Nötr';
         icon = Icons.remove;
-        break;
     }
 
     return Row(
       children: [
-        Icon(icon, color: color, size: 16),
+        Icon(icon, color: color, size: 14),
         const SizedBox(width: 4),
         Text(text,
-            style: TextStyle(
-                color: color, fontWeight: FontWeight.bold, fontSize: 12)),
+            style: LifeType.caption(context).copyWith(
+                color: color, fontWeight: FontWeight.w700, fontSize: 11)),
       ],
     );
   }

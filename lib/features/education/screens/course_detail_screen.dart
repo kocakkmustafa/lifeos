@@ -4,6 +4,8 @@ import 'package:lifeos/features/education/models/education_models.dart';
 import 'package:lifeos/features/education/widgets/skill_tree/skill_tree_widget.dart';
 import 'package:lifeos/features/education/screens/lesson_detail_screen.dart';
 import 'package:lifeos/features/education/screens/focus_session_screen.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class CourseDetailScreen extends ConsumerWidget {
   final EducationCourse course;
@@ -12,16 +14,34 @@ class CourseDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: Text(course.title),
-        actions: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert)),
+    return LifePageScaffold(
+      topBar: LifeTopBar(
+        leftLabel: 'Eğitim · ${course.title}',
+        trailing: [
+          InkWell(
+            onTap: () {},
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(Icons.more_vert,
+                  size: 18, color: LifeTokens.inkSecondary),
+            ),
+          ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+      floatingAction: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => FocusSessionScreen(course: course)));
+        },
+        label: const Text('Çalış'),
+        icon: const Icon(Icons.play_arrow),
+        backgroundColor: LifeTokens.accent,
+        foregroundColor: LifeTokens.bgPrimary,
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -29,10 +49,12 @@ class CourseDetailScreen extends ConsumerWidget {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Color(0xFF5A6B8E),
-                    borderRadius: BorderRadius.circular(16),
+                    color: LifeTokens.bgInset,
+                    borderRadius:
+                        BorderRadius.circular(LifeTokens.radiusInput),
+                    border: Border.all(color: LifeTokens.line),
                   ),
                   child: Text(course.iconEmoji ?? '🎓',
                       style: const TextStyle(fontSize: 32)),
@@ -43,15 +65,18 @@ class CourseDetailScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(course.description,
-                          style: const TextStyle(color: Color(0xFF8A887F))),
+                          style: LifeType.caption(context)),
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          _buildTag(course.priority.name.toUpperCase(),
-                              Color(0xFFC86B3C)),
+                          _buildTag(context,
+                              course.priority.name.toUpperCase(),
+                              LifeTokens.accent),
                           const SizedBox(width: 8),
-                          _buildTag('${course.weeklyHoursTarget} hrs/week',
-                              Color(0xFF5A6B8E)),
+                          _buildTag(
+                              context,
+                              '${course.weeklyHoursTarget} saat/hafta',
+                              LifeTokens.inkSecondary),
                         ],
                       ),
                     ],
@@ -62,34 +87,37 @@ class CourseDetailScreen extends ConsumerWidget {
             const SizedBox(height: 24),
 
             // Progress
-            const Text("Course Progress",
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            Text('DERS İLERLEMESİ',
+                style: LifeType.sectionLabel(context)),
             const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: course.totalProgress,
-              minHeight: 8,
+            ClipRRect(
               borderRadius: BorderRadius.circular(4),
-              backgroundColor: Color(0xFF8A887F),
-              color: Color(0xFF5A6B8E),
+              child: LinearProgressIndicator(
+                value: course.totalProgress,
+                minHeight: 6,
+                backgroundColor: LifeTokens.line,
+                color: LifeTokens.accent,
+              ),
             ),
-            const SizedBox(height: 4),
-            Text('${(course.totalProgress * 100).toInt()}% Complete',
-                style: const TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
-            const SizedBox(height: 32),
+            const SizedBox(height: 6),
+            Text(
+                '${(course.totalProgress * 100).toInt()}% tamamlandı',
+                style: LifeType.numCaption(context)),
+            const SizedBox(height: 24),
 
             // Skill Tree
             SkillTreeWidget(nodes: course.skillTree),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
 
             // Modules list
-            const Text("Modules",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
+            Text('MODÜLLER',
+                style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 10),
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: course.modules.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 return _buildModuleCard(context, course.modules[index]);
               },
@@ -97,21 +125,10 @@ class CourseDetailScreen extends ConsumerWidget {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => FocusSessionScreen(course: course)));
-        },
-        label: const Text('Study Now'),
-        icon: const Icon(Icons.play_arrow),
-        backgroundColor: Color(0xFF5A6B8E),
-      ),
     );
   }
 
-  Widget _buildTag(String label, Color color) {
+  Widget _buildTag(BuildContext context, String label, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -119,38 +136,46 @@ class CourseDetailScreen extends ConsumerWidget {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(label,
-          style: TextStyle(
-              color: color, fontSize: 10, fontWeight: FontWeight.bold)),
+          style: LifeType.caption(context).copyWith(
+              color: color,
+              fontSize: 10,
+              fontWeight: FontWeight.w700)),
     );
   }
 
   Widget _buildModuleCard(BuildContext context, EducationModule module) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        border: Border.all(color: Color(0xFF8A887F)),
-        borderRadius: BorderRadius.circular(12),
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: LifeTokens.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              CircularProgressIndicator(
-                value: module.progress,
-                backgroundColor: Color(0xFF8A887F),
-                strokeWidth: 4,
+              SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  value: module.progress,
+                  backgroundColor: LifeTokens.line,
+                  color: LifeTokens.accent,
+                  strokeWidth: 3,
+                ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(module.title,
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                    Text('${module.lessons.length} lessons',
-                        style:
-                            const TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
+                        style: LifeType.body(context).copyWith(
+                            fontWeight: FontWeight.w600)),
+                    Text('${module.lessons.length} ders',
+                        style: LifeType.caption(context)),
                   ],
                 ),
               ),
@@ -158,27 +183,41 @@ class CourseDetailScreen extends ConsumerWidget {
           ),
           if (module.lessons.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Divider(),
-            ...module.lessons.map((lesson) => ListTile(
-                  title:
-                      Text(lesson.title, style: const TextStyle(fontSize: 14)),
-                  leading: Icon(
-                      lesson.isCompleted
-                          ? Icons.check_circle
-                          : Icons.play_circle_outline,
-                      color: lesson.isCompleted ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
-                      size: 20),
-                  trailing: const Icon(Icons.chevron_right,
-                      size: 16, color: Color(0xFF8A887F)),
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
+            const Divider(color: LifeTokens.line, height: 1),
+            const SizedBox(height: 4),
+            ...module.lessons.map((lesson) => InkWell(
                   onTap: () {
                     Navigator.push(
                         context,
                         MaterialPageRoute(
                             builder: (_) => LessonDetailScreen(
-                                lesson: lesson, courseTitle: course.title)));
+                                lesson: lesson,
+                                courseTitle: course.title)));
                   },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        Icon(
+                          lesson.isCompleted
+                              ? Icons.check_circle
+                              : Icons.play_circle_outline,
+                          color: lesson.isCompleted
+                              ? LifeTokens.success
+                              : LifeTokens.inkTertiary,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(lesson.title,
+                              style: LifeType.body(context).copyWith(
+                                  fontSize: 14)),
+                        ),
+                        const Icon(Icons.chevron_right,
+                            size: 16, color: LifeTokens.inkTertiary),
+                      ],
+                    ),
+                  ),
                 )),
           ]
         ],

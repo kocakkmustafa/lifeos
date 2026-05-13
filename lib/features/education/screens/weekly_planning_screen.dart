@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/providers/education_provider.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class WeeklyPlanningScreen extends ConsumerStatefulWidget {
   const WeeklyPlanningScreen({super.key});
@@ -11,15 +13,13 @@ class WeeklyPlanningScreen extends ConsumerStatefulWidget {
 }
 
 class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
-  final _targetHoursController = TextEditingController(text: "15");
+  final _targetHoursController = TextEditingController(text: '15');
   // Map courseId -> hours
   final Map<String, double> _courseAllocations = {};
 
   @override
   void initState() {
     super.initState();
-    // In a real app, we would load existing allocations.
-    // For now, we initialize with 0 or default logic in build/didChangeDependencies
   }
 
   @override
@@ -33,96 +33,121 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
     final state = ref.watch(educationProvider);
     final courses = state.courses;
 
-    // Initialize allocations if empty (one-time logic for now)
     if (_courseAllocations.isEmpty && courses.isNotEmpty) {
       for (var course in courses) {
         _courseAllocations[course.id] = course.weeklyHoursTarget;
       }
     }
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(title: const Text("Weekly Plan")),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+    return LifePageScaffold(
+      topBar: const LifeTopBar(leftLabel: 'Eğitim · Haftalık Plan'),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text("Set Your Target",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
+            Text('HAFTALIK HEDEF',
+                style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 6),
+            Text('Hedefini belirle.',
+                style: LifeType.h1(context).copyWith(fontSize: 24)),
+            const SizedBox(height: 16),
             TextField(
               controller: _targetHoursController,
               keyboardType: TextInputType.number,
+              style: LifeType.body(context),
               decoration: InputDecoration(
-                labelText: "Total Weekly Hours",
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                suffixText: "hrs",
+                labelText: 'Toplam haftalık saat',
+                labelStyle: LifeType.caption(context),
+                filled: true,
+                fillColor: LifeTokens.bgInset,
+                border: OutlineInputBorder(
+                  borderSide: const BorderSide(color: LifeTokens.line),
+                  borderRadius:
+                      BorderRadius.circular(LifeTokens.radiusInput),
+                ),
+                suffixText: 'sa',
               ),
             ),
-            const SizedBox(height: 32),
-            const Text("Allocate Time",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const Text("Distribute your target hours across active courses.",
-                style: TextStyle(color: Color(0xFF8A887F))),
-            const SizedBox(height: 16),
+            const SizedBox(height: LifeTokens.space5),
+            Text('ZAMAN AYIR',
+                style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 6),
+            Text('Hedef saatlerini aktif derslere dağıt.',
+                style: LifeType.caption(context)),
+            const SizedBox(height: 12),
             if (courses.isEmpty)
-              const Center(
-                  child: Text("No courses available to plan.",
-                      style: TextStyle(color: Color(0xFF8A887F)))),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Center(
+                  child: Text('Planlanacak ders yok.',
+                      style: LifeType.body(context).copyWith(
+                          color: LifeTokens.inkTertiary)),
+                ),
+              ),
             ...courses.map((course) {
               final allocated = _courseAllocations[course.id] ?? 0.0;
               return Padding(
-                padding: const EdgeInsets.only(bottom: 16.0),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: LifeTokens.bgInset,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
                             child: Text(course.title,
-                                style: const TextStyle(
+                                style: LifeType.body(context).copyWith(
                                     fontWeight: FontWeight.w600),
-                                overflow: TextOverflow.ellipsis)),
-                        Text("${allocated.toStringAsFixed(1)} hrs"),
-                      ],
-                    ),
-                    Slider(
-                      value: allocated,
-                      min: 0,
-                      max: 20,
-                      divisions: 40,
-                      label: allocated.toString(),
-                      onChanged: (val) {
-                        setState(() {
-                          _courseAllocations[course.id] = val;
-                        });
-                      },
-                    ),
-                  ],
+                                overflow: TextOverflow.ellipsis),
+                          ),
+                          Text('${allocated.toStringAsFixed(1)} sa',
+                              style: LifeType.numInline(context)
+                                  .copyWith(fontSize: 13)),
+                        ],
+                      ),
+                      SliderTheme(
+                        data: SliderTheme.of(context).copyWith(
+                          activeTrackColor: LifeTokens.accent,
+                          inactiveTrackColor: LifeTokens.line,
+                          thumbColor: LifeTokens.accent,
+                          overlayColor: LifeTokens.accent
+                              .withValues(alpha: 0.12),
+                          valueIndicatorColor: LifeTokens.inkPrimary,
+                        ),
+                        child: Slider(
+                          value: allocated,
+                          min: 0,
+                          max: 20,
+                          divisions: 40,
+                          label: allocated.toString(),
+                          onChanged: (val) {
+                            setState(() {
+                              _courseAllocations[course.id] = val;
+                            });
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             }),
-            const SizedBox(height: 40),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  ref.read(educationProvider.notifier).updateWeeklyPlan(_courseAllocations);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Plan Saved!")));
-                  Navigator.pop(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  backgroundColor: Color(0xFF5A6B8E),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                ),
-                child: const Text("Save Weekly Plan"),
-              ),
+            const SizedBox(height: 24),
+            LifeButton.accent(
+              label: 'Haftalık Planı Kaydet',
+              onPressed: () {
+                ref.read(educationProvider.notifier)
+                    .updateWeeklyPlan(_courseAllocations);
+                ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Plan kaydedildi!')));
+                Navigator.pop(context);
+              },
             ),
           ],
         ),

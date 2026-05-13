@@ -57,13 +57,13 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
               // Wire pill nav to deep routes (Biology sub-screens).
               switch (i) {
                 case 1:
-                  context.push('/health/training');
+                  context.push('/health/workout');
                 case 2:
                   context.push('/health/nutrition');
                 case 3:
-                  context.push('/health/sleep');
+                  context.push('/today/health/sleep');
                 case 4:
-                  context.push('/health/stress');
+                  context.push('/today/health/stress');
                 case 5:
                   context.push('/health/medications');
                 case 6:
