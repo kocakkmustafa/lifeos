@@ -1,20 +1,20 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 
-import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
-enum ElevationLevel {
-  low,
-  medium,
-  high,
-}
+/// `GlassCard` — Claude Design V2 alias.
+///
+/// Originally a glassmorphism BackdropFilter card. Now a flat warm-paper
+/// container with a hairline border. The class name is kept for binary
+/// compatibility with ~80 callers; behaviour is pure Claude Design.
+enum ElevationLevel { low, medium, high }
 
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry margin;
   final double borderRadius;
-  final double blur;
+  final double blur; // ignored — kept for source compat
   final Color baseColor;
   final Color borderColor;
   final VoidCallback? onTap;
@@ -26,63 +26,32 @@ class GlassCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.margin = EdgeInsets.zero,
-    this.borderRadius = GlassTheme.radiusLg,
-    this.blur = 8.0,
-    this.baseColor = GlassTheme.cardGlass,
-    this.borderColor = GlassTheme.cardBorder,
+    this.borderRadius = LifeTokens.radiusCard,
+    this.blur = 0,
+    this.baseColor = LifeTokens.bgElevated,
+    this.borderColor = LifeTokens.line,
     this.onTap,
     this.semanticLabel,
     this.elevation = ElevationLevel.medium,
   });
 
-  /// Get blur intensity based on elevation level
-  double _getBlurIntensity() {
-    switch (elevation) {
-      case ElevationLevel.low:
-        return 4.0;
-      case ElevationLevel.medium:
-        return 8.0;
-      case ElevationLevel.high:
-        return 12.0;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final effectiveBlur = _getBlurIntensity();
-
     Widget card = Container(
       margin: margin,
+      padding: padding,
       decoration: BoxDecoration(
         color: baseColor,
         borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(
-          color: borderColor,
-          width: 1.0,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: borderColor),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: effectiveBlur, sigmaY: effectiveBlur),
-          child: Padding(
-            padding: padding,
-            child: child,
-          ),
-        ),
-      ),
+      child: child,
     );
 
     if (onTap != null) {
-      card = GestureDetector(
+      card = InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(borderRadius),
         child: card,
       );
     }

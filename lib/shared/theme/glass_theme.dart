@@ -1,18 +1,12 @@
-// LifeOS legacy `GlassTheme` shim.
+// LifeOS `GlassTheme` — backward-compatibility alias for Claude Design V2.
 //
-// The original "Night Pulse" theme — pure-black surfaces, neon lime accent,
-// glassmorphism panels, Manrope display — has been retired in favour of the
-// canonical **Claude Design V2** system (`lib/shared/design/tokens.dart`).
+// Many screens were written against the old `GlassTheme.*` API. Rather
+// than rewrite every one at once, this file **acts as a bridge** so every
+// public symbol keeps its identifier but resolves to the warm-paper /
+// terracotta / serif / mono palette in `lib/shared/design/tokens.dart`.
 //
-// 86 existing screens still reference the old `GlassTheme.*` symbols. Rather
-// than rewrite every one of them at once, this file now **acts as a bridge**:
-// every public symbol keeps its identifier but resolves to the warm-minimal
-// palette (paper backgrounds, terracotta accent, serif headers, mono numbers,
-// no glassmorphism, no shadows). New screens should import the canonical
-// `LifeTokens` / `LifeType` directly.
-//
-// The visible result is that every unmigrated screen instantly reads as
-// "Claude paper" — no compile churn, no risk of half-migrated visual debt.
+// New code should import the canonical `LifeTokens` / `LifeType` directly.
+// The visible result is uniform Claude Design across the entire app.
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -46,15 +40,15 @@ class GlassTheme {
   static const Color lightOutline = LifeTokens.inkTertiary;
   static const Color lightOutlineVariant = LifeTokens.line;
 
-  // ── Surface scale (replaces Night Pulse blacks) ───────────────────
-  // These names are referenced by ~70 screens. Rewriting them here is
-  // the cheapest way to recolour the whole app.
+  // ── Surface scale ─────────────────────────────────────────────────
+  // These names are referenced by ~70 screens. Resolving them here lets
+  // every legacy caller pick up the warm-paper Claude Design palette.
   static const Color bgPrimary = LifeTokens.bgPrimary;
   static const Color bgSecondary = LifeTokens.bgElevated;
   static const Color bgTertiary = LifeTokens.bgInset;
   static const Color bgElevated = LifeTokens.bgElevated;
 
-  // ── Accent colours (Night Pulse lime/violet → terracotta/sage) ────
+  // ── Accent colours ────────────────────────────────────────────────
   static const Color primary = LifeTokens.accent;
   static const Color primaryDim = LifeTokens.accentSoft;
   static const Color secondary = LifeTokens.success;
@@ -111,10 +105,9 @@ class GlassTheme {
     'AALarge': 3.0,
   };
 
-  // ── Gradients — neutralised to a single warm tone ────────────────
-  // The Night Pulse lime/violet sweep is gone. Every legacy gradient now
-  // resolves to a flat paper backdrop so the bridge cannot leak the old
-  // cyberpunk feel into any screen.
+  // ── Gradients — flattened to warm-paper tones ────────────────────
+  // Every legacy gradient resolves to a flat warm backdrop so callers
+  // get the Claude Design surface even when they ask for a gradient.
   static const List<Color> primaryGradient = [
     LifeTokens.accent,
     LifeTokens.accentSoft,
@@ -442,7 +435,7 @@ class GlassTheme {
     );
   }
 
-  /// Was the Night Pulse frosted-glass panel. Now a quiet bordered paper card.
+  /// Quiet bordered paper card decoration used by legacy callers.
   static BoxDecoration glassPanel({
     double radius = 12,
     List<BoxShadow>? glow,

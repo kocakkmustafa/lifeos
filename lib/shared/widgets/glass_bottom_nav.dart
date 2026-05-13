@@ -1,11 +1,13 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 
-import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
-/// Night Pulse bottom navigation bar.
-/// Edge-to-edge, rounded-top (3rem), black/90 with backdrop blur, neon lime
-/// accent with drop shadow on the selected tab.
+/// `GlassBottomNav` — Claude Design V2 alias.
+///
+/// The legacy dark Night-Pulse nav was removed from AppShell, but the
+/// class itself is kept as a thin Claude Design bottom bar so any
+/// orphaned callers still compile and render warm-paper. Most call
+/// sites should migrate to `LifeMainTabs` (text-only pill nav).
 class GlassBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -20,102 +22,39 @@ class GlassBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(48)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          padding: EdgeInsets.only(
-            top: 12,
-            bottom: MediaQuery.of(context).padding.bottom + 8,
-            left: 16,
-            right: 16,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.9),
-            borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(48)),
-            border: const Border(
-              top: BorderSide(
-                color: Color(0x0DFFFFFF), // white/5
-                width: 1,
+    return Container(
+      padding: EdgeInsets.only(
+        top: 8,
+        bottom: MediaQuery.of(context).padding.bottom + 4,
+      ),
+      decoration: const BoxDecoration(
+        color: LifeTokens.bgPrimary,
+        border: Border(top: BorderSide(color: LifeTokens.line)),
+      ),
+      child: Row(
+        children: List.generate(items.length, (i) {
+          final on = i == currentIndex;
+          return Expanded(
+            child: InkWell(
+              onTap: () => onTap(i),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Center(
+                  child: Text(
+                    items[i].label,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+                      color: on
+                          ? LifeTokens.inkPrimary
+                          : LifeTokens.inkTertiary,
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(items.length, (index) {
-              final item = items[index];
-              final isSelected = currentIndex == index;
-              return _NavTab(
-                item: item,
-                isSelected: isSelected,
-                onTap: () => onTap(index),
-              );
-            }),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavTab extends StatelessWidget {
-  final GlassNavItem item;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _NavTab({
-    required this.item,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color =
-        isSelected ? GlassTheme.primary : const Color(0xFF525252); // neutral-600
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: SizedBox(
-        height: 48,
-        child: AnimatedScale(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-        scale: isSelected ? 1.1 : 1.0,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              decoration: isSelected
-                  ? const BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0xCCC3F400), // lime 80%
-                          blurRadius: 8,
-                          spreadRadius: 0,
-                        ),
-                      ],
-                    )
-                  : null,
-              child: Icon(item.icon, color: color, size: 24),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              item.label.toUpperCase(),
-              style: GlassTheme.manrope(
-                color: color,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.0,
-              ),
-            ),
-          ],
-        ),
-      ),
+          );
+        }),
       ),
     );
   }
@@ -123,10 +62,6 @@ class _NavTab extends StatelessWidget {
 
 class GlassNavItem {
   final String label;
-  final IconData icon;
-
-  const GlassNavItem({
-    required this.label,
-    required this.icon,
-  });
+  final IconData icon; // ignored — Claude Design is text-only
+  const GlassNavItem({required this.label, required this.icon});
 }
