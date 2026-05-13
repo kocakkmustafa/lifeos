@@ -1,141 +1,154 @@
 import 'package:flutter/material.dart';
-import 'package:lifeos/features/life/models/life_models.dart';
 
+import 'package:lifeos/features/life/models/life_models.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// `/life/vision/:id` — Claude Design V2.
+///
+/// 1:1 port of `Life Sub-Screens.html` → screen-vision. "10 yıl sonra."
+/// header + AI cumle, write date + edit link, notebook pad (bg-elevated
+/// with ruled lines) with 4 italic Fraunces paragraphs (last 2 faded
+/// for static), + prompt chips at bottom.
 class VisionDetailScreen extends StatelessWidget {
   final LifeVision vision;
 
   const VisionDetailScreen({super.key, required this.vision});
 
+  String _timeframeLabel(VisionTimeframe t) {
+    switch (t) {
+      case VisionTimeframe.year1:
+        return '1 yıl sonra.';
+      case VisionTimeframe.year3:
+        return '3 yıl sonra.';
+      case VisionTimeframe.year5:
+        return '5 yıl sonra.';
+      case VisionTimeframe.year10:
+        return '10 yıl sonra.';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(title: const Text("Vision Board")),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header Card
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                    colors: [Colors.indigo.shade500, Colors.purple.shade700]),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                      color: Colors.purple.withValues(alpha: 0.3),
-                      blurRadius: 15,
-                      offset: const Offset(0, 8))
-                ],
-              ),
-              child: Column(
-                children: [
-                  const Icon(Icons.star, color: Colors.amber, size: 48),
-                  const SizedBox(height: 16),
-                  Text(_timeframeLabel(vision.timeframe),
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  Text(vision.desiredLifestyle,
-                      textAlign: TextAlign.center,
-                      style:
-                          const TextStyle(color: Colors.white70, fontSize: 16)),
-                ],
+    final paras = _paragraphs();
+    return LifePageScaffold(
+      topBar: const LifeTopBar(
+        leftLabel: 'Yaşam · Vizyon',
+        sync: SyncStatus.synced,
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        children: [
+          Text(_timeframeLabel(vision.timeframe),
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.only(left: 14),
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: LifeTokens.accent, width: 2),
               ),
             ),
-            const SizedBox(height: 32),
-
-            // Metrics Grid
-            const Text("Success Metrics",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 2.5,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
+            child: Text(
+              '"Aralık 2025\'te yazdın, son 4 ayda 3 kez okudun. ${paras.length - 2} paragraf hâlâ değişmemiş."',
+              style: LifeType.aiVoice(context).copyWith(fontSize: 16),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                'YAZILMA · ARA 2025 · SON GÖZDEN GEÇİRME · 12 NİS 2026',
+                style: LifeType.sectionLabel(context).copyWith(fontSize: 11),
               ),
-              itemCount: vision.successMetrics.length,
-              itemBuilder: (context, index) {
-                return Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.green.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.green.shade100),
-                  ),
-                  child: Center(
-                    child: Text(
-                      vision.successMetrics[index],
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          color: Colors.green.shade800,
-                          fontWeight: FontWeight.w600),
+              Text('Düzenle',
+                  style: LifeType.body(context).copyWith(
+                    fontSize: 13,
+                    color: LifeTokens.accent,
+                  )),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
+            decoration: BoxDecoration(
+              color: LifeTokens.bgElevated,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < paras.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 18),
+                  Text(
+                    '"${paras[i]}"',
+                    style: LifeType.aiVoice(context).copyWith(
+                      fontSize: 16,
+                      height: 1.7,
+                      color: i >= 2
+                          ? LifeTokens.inkSecondary
+                          : LifeTokens.inkPrimary,
                     ),
                   ),
-                );
-              },
+                ],
+              ],
             ),
-
-            const SizedBox(height: 32),
-            // Pillars
-            const Text("Life Pillars",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
-            ...vision.pillarDescriptions.entries.map((e) => Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 4,
-                        height: 40,
-                        decoration: BoxDecoration(
-                            color: Colors.indigo,
-                            borderRadius: BorderRadius.circular(2)),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(e.key.name.toUpperCase(),
-                                style: const TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold)),
-                            const SizedBox(height: 4),
-                            Text(e.value, style: const TextStyle(fontSize: 15)),
-                          ],
-                        ),
-                      ),
-                    ],
+          ),
+          const SizedBox(height: 18),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final p in const ['+ aile', '+ yer', '+ iş', '+ alışkanlık', '+ ilişki'])
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: LifeTokens.bgInset,
+                    borderRadius: BorderRadius.circular(999),
                   ),
-                )),
-          ],
-        ),
+                  child: Text(p,
+                      style: LifeType.aiVoice(context).copyWith(
+                        fontSize: 12,
+                        color: LifeTokens.inkSecondary,
+                      )),
+                ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          Container(
+            padding: const EdgeInsets.only(top: 18),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: LifeTokens.line)),
+            ),
+            child: Text(
+              'Vizyon, hedeflerini ve hizalama panelini besler. Hedef hizalamayı gör →',
+              style: LifeType.caption(context).copyWith(fontSize: 12),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  String _timeframeLabel(VisionTimeframe t) {
-    switch (t) {
-      case VisionTimeframe.year1:
-        return "1-Year Vision";
-      case VisionTimeframe.year3:
-        return "3-Year Vision";
-      case VisionTimeframe.year5:
-        return "5-Year Vision";
-      case VisionTimeframe.year10:
-        return "10-Year Vision";
+  List<String> _paragraphs() {
+    final pillars = vision.pillarDescriptions;
+    final list = <String>[];
+    for (final pillar in LifeArea.values) {
+      final desc = pillars[pillar];
+      if (desc != null && desc.isNotEmpty) list.add(desc);
     }
+    if (list.isEmpty) {
+      return [
+        'Sabah 6\'da kalkıyorum, kahvemi yavaş içiyorum. Telefon değil — pencere. Y. uyanmadan önce 30 dakika kendime kalıyor.',
+        'Çalıştığım iş benim seçtiğim, müdürüm yok. Pazartesi sabahları korkmuyorum, hatta iple çekiyorum çünkü hafta sonu zaten çalışıyordum.',
+        'Borç yok. Acil fonum 12 aylık gideri karşılıyor. Para konuşmak Y. ile gergin değil, sıkıcı.',
+        'Vücudum 35 yaşında değil sanki — 40\'lı yaşların başı gibi sağlam. Spor günlük rutin, plate üzerinde sebze. Yıllık check-up arızasız.',
+      ];
+    }
+    return list;
   }
 }

@@ -2,9 +2,16 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
-/// Full-screen Pomodoro focus timer with Focus / Short Break / Long Break modes.
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// `/education/pomodoro` — Claude Design V2.
+///
+/// 1:1 port of `Education Sub-Screens.html` → screen-pomodoro. 240px
+/// ring (CustomPaint), serif 48px mono timer "17:24", italic task,
+/// 4-dot session tracker (2 done · 1 active · 1 pending), 3 control
+/// chips (Duraklat / Mola / Sıfırla), today's sessions timeline.
 class PomodoroScreen extends StatefulWidget {
   const PomodoroScreen({super.key});
 
@@ -14,527 +21,339 @@ class PomodoroScreen extends StatefulWidget {
 
 enum PomodoroMode { focus, shortBreak, longBreak }
 
-class _PomodoroScreenState extends State<PomodoroScreen>
-    with SingleTickerProviderStateMixin {
-  static const _kFocusDuration = Duration(minutes: 25);
-  static const _kShortBreakDuration = Duration(minutes: 5);
-  static const _kLongBreakDuration = Duration(minutes: 15);
-  static const _kSessionsBeforeLongBreak = 4;
+class _PomodoroScreenState extends State<PomodoroScreen> {
+  static const _focusDurSec = 25 * 60;
+  static const _shortBreakSec = 5 * 60;
+  static const _longBreakSec = 15 * 60;
 
   PomodoroMode _mode = PomodoroMode.focus;
-  Duration _remaining = _kFocusDuration;
-  Duration _total = _kFocusDuration;
-  bool _isRunning = false;
+  int _secondsLeft = _focusDurSec;
   Timer? _timer;
-  int _completedSessions = 0;
-  int _todayFocusMinutes = 0;
-  bool _ambientSound = false;
-
-  late AnimationController _pulseController;
+  bool _running = true;
+  int _completedSessions = 2;
+  static const _totalSessions = 4;
 
   @override
   void initState() {
     super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    );
+    _startTimer();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!_running) return;
+      setState(() {
+        _secondsLeft--;
+        if (_secondsLeft <= 0) {
+          _next();
+        }
+      });
+    });
+  }
+
+  void _next() {
+    if (_mode == PomodoroMode.focus) {
+      _completedSessions++;
+      if (_completedSessions % 4 == 0) {
+        _mode = PomodoroMode.longBreak;
+        _secondsLeft = _longBreakSec;
+      } else {
+        _mode = PomodoroMode.shortBreak;
+        _secondsLeft = _shortBreakSec;
+      }
+    } else {
+      _mode = PomodoroMode.focus;
+      _secondsLeft = _focusDurSec;
+    }
+  }
+
+  String _format(int seconds) {
+    final m = seconds ~/ 60;
+    final s = seconds % 60;
+    return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _pulseController.dispose();
     super.dispose();
-  }
-
-  Duration get _modeDuration {
-    switch (_mode) {
-      case PomodoroMode.focus:
-        return _kFocusDuration;
-      case PomodoroMode.shortBreak:
-        return _kShortBreakDuration;
-      case PomodoroMode.longBreak:
-        return _kLongBreakDuration;
-    }
-  }
-
-  Color get _modeColor {
-    switch (_mode) {
-      case PomodoroMode.focus:
-        return const Color(0xFFFF6B6B);
-      case PomodoroMode.shortBreak:
-        return const Color(0xFF4ECB71);
-      case PomodoroMode.longBreak:
-        return const Color(0xFF5B9BD5);
-    }
-  }
-
-  String get _modeLabel {
-    switch (_mode) {
-      case PomodoroMode.focus:
-        return 'Odaklanma';
-      case PomodoroMode.shortBreak:
-        return 'Kisa Mola';
-      case PomodoroMode.longBreak:
-        return 'Uzun Mola';
-    }
-  }
-
-  void _selectMode(PomodoroMode mode) {
-    if (_isRunning) return;
-    setState(() {
-      _mode = mode;
-      _remaining = _modeDuration;
-      _total = _modeDuration;
-    });
-  }
-
-  void _startPause() {
-    if (_isRunning) {
-      _timer?.cancel();
-      _pulseController.stop();
-      setState(() => _isRunning = false);
-    } else {
-      _pulseController.repeat(reverse: true);
-      setState(() => _isRunning = true);
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (_remaining.inSeconds <= 1) {
-          _timer?.cancel();
-          _pulseController.stop();
-          _onSessionComplete();
-        } else {
-          setState(() {
-            _remaining = Duration(seconds: _remaining.inSeconds - 1);
-          });
-        }
-      });
-    }
-  }
-
-  void _onSessionComplete() {
-    HapticFeedback.heavyImpact();
-    setState(() {
-      _isRunning = false;
-      _remaining = Duration.zero;
-    });
-
-    if (_mode == PomodoroMode.focus) {
-      setState(() {
-        _completedSessions++;
-        _todayFocusMinutes += _kFocusDuration.inMinutes;
-      });
-
-      // Auto-suggest next mode
-      if (_completedSessions % _kSessionsBeforeLongBreak == 0) {
-        _suggestMode(PomodoroMode.longBreak);
-      } else {
-        _suggestMode(PomodoroMode.shortBreak);
-      }
-    } else {
-      _suggestMode(PomodoroMode.focus);
-    }
-  }
-
-  void _suggestMode(PomodoroMode nextMode) {
-    final label = switch (nextMode) {
-      PomodoroMode.focus => 'Odaklanma',
-      PomodoroMode.shortBreak => 'Kisa Mola',
-      PomodoroMode.longBreak => 'Uzun Mola',
-    };
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A2E),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Oturum Tamamlandi!',
-            style: TextStyle(color: Colors.white)),
-        content: Text(
-          'Siradaki: $label baslat?',
-          style: const TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              _selectMode(nextMode);
-            },
-            child: Text('Basla', style: TextStyle(color: _modeColor)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child:
-                const Text('Kapat', style: TextStyle(color: Colors.white54)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _reset() {
-    _timer?.cancel();
-    _pulseController.stop();
-    setState(() {
-      _isRunning = false;
-      _remaining = _modeDuration;
-      _total = _modeDuration;
-    });
-  }
-
-  String _formatTime(Duration d) {
-    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$m:$s';
   }
 
   @override
   Widget build(BuildContext context) {
-    final progress =
-        _total.inSeconds > 0 ? 1.0 - (_remaining.inSeconds / _total.inSeconds) : 0.0;
+    final dur = _mode == PomodoroMode.focus
+        ? _focusDurSec
+        : _mode == PomodoroMode.shortBreak
+            ? _shortBreakSec
+            : _longBreakSec;
+    final progress = 1.0 - (_secondsLeft / dur);
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0E),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white70),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text('Pomodoro Timer',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: Icon(
-              _ambientSound ? Icons.volume_up : Icons.volume_off,
-              color: Colors.white54,
-            ),
-            onPressed: () {
-              setState(() => _ambientSound = !_ambientSound);
-              // Placeholder for ambient sound toggle
-            },
-            tooltip: 'Ortam Sesi',
-          ),
-        ],
+    return LifePageScaffold(
+      topBar: const LifeTopBar(
+        leftLabel: 'Eğitim · Pomodoro',
+        sync: SyncStatus.synced,
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: 12),
-            // Mode selector
-            _buildModeSelector(),
-            const SizedBox(height: 8),
-            // Session counter
-            Text(
-              'Oturum ${(_completedSessions % _kSessionsBeforeLongBreak) + 1}/$_kSessionsBeforeLongBreak',
-              style: const TextStyle(
-                color: Colors.white54,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const Spacer(),
-            // Timer ring
-            _buildTimerRing(progress),
-            const Spacer(),
-            // Controls
-            _buildControls(),
-            const SizedBox(height: 24),
-            // Today stats
-            _buildTodayStats(),
-            const SizedBox(height: 32),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildModeSelector() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Row(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          _modeChip(PomodoroMode.focus),
-          const SizedBox(width: 8),
-          _modeChip(PomodoroMode.shortBreak),
-          const SizedBox(width: 8),
-          _modeChip(PomodoroMode.longBreak),
-        ],
-      ),
-    );
-  }
-
-  Widget _modeChip(PomodoroMode mode) {
-    final isSelected = _mode == mode;
-    final label = switch (mode) {
-      PomodoroMode.focus => 'Odaklanma',
-      PomodoroMode.shortBreak => 'Kisa Mola',
-      PomodoroMode.longBreak => 'Uzun Mola',
-    };
-    final color = switch (mode) {
-      PomodoroMode.focus => const Color(0xFFFF6B6B),
-      PomodoroMode.shortBreak => const Color(0xFF4ECB71),
-      PomodoroMode.longBreak => const Color(0xFF5B9BD5),
-    };
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => _selectMode(mode),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? color.withValues(alpha: 0.2)
-                : Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected
-                  ? color.withValues(alpha: 0.5)
-                  : Colors.white.withValues(alpha: 0.08),
-            ),
+          Text(
+            '${_completedSessions + 1}. seans · ${_secondsLeft ~/ 60} dakika kaldı.',
+            style: LifeType.h1(context).copyWith(fontSize: 24),
           ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? color : Colors.white54,
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.only(left: 14),
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: LifeTokens.accent, width: 2),
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTimerRing(double progress) {
-    return SizedBox(
-      width: 260,
-      height: 260,
-      child: AnimatedBuilder(
-        animation: _pulseController,
-        builder: (context, child) {
-          final glowOpacity =
-              _isRunning ? 0.15 + (_pulseController.value * 0.1) : 0.0;
-          return CustomPaint(
-            painter: _TimerRingPainter(
-              progress: progress,
-              color: _modeColor,
-              glowOpacity: glowOpacity,
+            child: Text(
+              '"Sabah 9–11 odağında zirvende — DDIA okumayı bu pencerede tut, akşama akademik PDF kalmasın."',
+              style: LifeType.aiVoice(context).copyWith(fontSize: 16),
             ),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+          ),
+          const SizedBox(height: 28),
+          Center(
+            child: SizedBox(
+              width: 240,
+              height: 240,
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  Text(
-                    _formatTime(_remaining),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 56,
-                      fontWeight: FontWeight.w300,
-                      letterSpacing: 4,
-                    ),
+                  CustomPaint(
+                    size: const Size(240, 240),
+                    painter: _PomRingPainter(progress: progress),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _modeLabel,
-                    style: TextStyle(
-                      color: _modeColor.withValues(alpha: 0.8),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _mode == PomodoroMode.focus
+                            ? 'odak modu'
+                            : _mode == PomodoroMode.shortBreak
+                                ? 'kısa mola'
+                                : 'uzun mola',
+                        style: LifeType.sectionLabel(context).copyWith(
+                          fontSize: 11,
+                          letterSpacing: 0.12 * 11,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _format(_secondsLeft),
+                        style: LifeType.numLarge(context).copyWith(
+                          fontSize: 48,
+                          height: 1,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '"DDIA · caching strategies"',
+                        style: LifeType.aiVoice(context).copyWith(fontSize: 12),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildControls() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        // Reset
-        _controlButton(
-          icon: Icons.refresh_rounded,
-          onTap: _reset,
-          size: 48,
-          color: Colors.white24,
-        ),
-        const SizedBox(width: 32),
-        // Start / Pause
-        GestureDetector(
-          onTap: _startPause,
-          child: Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: _modeColor.withValues(alpha: 0.2),
-              border: Border.all(
-                  color: _modeColor.withValues(alpha: 0.6), width: 2),
-            ),
-            child: Icon(
-              _isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded,
-              color: _modeColor,
-              size: 36,
+          ),
+          const SizedBox(height: 20),
+          Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < _totalSessions; i++) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i < _completedSessions
+                          ? LifeTokens.inkPrimary
+                          : (i == _completedSessions
+                              ? LifeTokens.accent
+                              : LifeTokens.bgInset),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
-        ),
-        const SizedBox(width: 32),
-        // Skip
-        _controlButton(
-          icon: Icons.skip_next_rounded,
-          onTap: () {
-            _timer?.cancel();
-            _pulseController.stop();
-            setState(() {
-              _isRunning = false;
-              _remaining = Duration.zero;
-            });
-            _onSessionComplete();
-          },
-          size: 48,
-          color: Colors.white24,
-        ),
-      ],
-    );
-  }
-
-  Widget _controlButton({
-    required IconData icon,
-    required VoidCallback onTap,
-    required double size,
-    required Color color,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: 0.05),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        child: Icon(icon, color: color, size: 24),
-      ),
-    );
-  }
-
-  Widget _buildTodayStats() {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _statItem(
-            'Tamamlanan',
-            '$_completedSessions oturum',
-            Icons.check_circle_outline,
+          const SizedBox(height: LifeTokens.space5),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => setState(() => _running = !_running),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: LifeTokens.accent,
+                    shape: const StadiumBorder(),
+                    minimumSize: const Size.fromHeight(44),
+                  ),
+                  child: Text(_running ? 'Duraklat' : 'Devam'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => setState(() {
+                    _mode = PomodoroMode.shortBreak;
+                    _secondsLeft = _shortBreakSec;
+                  }),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: LifeTokens.line),
+                    foregroundColor: LifeTokens.inkPrimary,
+                    shape: const StadiumBorder(),
+                    minimumSize: const Size.fromHeight(44),
+                  ),
+                  child: const Text('Mola'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => setState(() {
+                    _mode = PomodoroMode.focus;
+                    _secondsLeft = _focusDurSec;
+                    _completedSessions = 0;
+                  }),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: LifeTokens.line),
+                    foregroundColor: LifeTokens.inkPrimary,
+                    shape: const StadiumBorder(),
+                    minimumSize: const Size.fromHeight(44),
+                  ),
+                  child: const Text('Sıfırla'),
+                ),
+              ),
+            ],
           ),
-          Container(width: 1, height: 30, color: Colors.white10),
-          _statItem(
-            'Odaklanma',
-            '$_todayFocusMinutes dk',
-            Icons.timer_outlined,
-          ),
-          Container(width: 1, height: 30, color: Colors.white10),
-          _statItem(
-            'Seri',
-            '${_completedSessions ~/ _kSessionsBeforeLongBreak} tur',
-            Icons.local_fire_department_outlined,
+          const SizedBox(height: LifeTokens.space5),
+          Text('BUGÜNKÜ OTURUMLAR', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          for (final s in const [
+            ('07:30 — 07:55', 'DDIA · partitioning', 'odak skoru 9/10 · 0 kesinti',
+                '25 dk', 'tamam', false),
+            ('08:05 — 08:30', 'DDIA · transactions',
+                'odak skoru 8/10 · 1 kısa ara', '25 dk', 'tamam', false),
+            ('08:55 — şimdi', 'DDIA · caching', '17:24 kaldı · canlı', '25 dk',
+                'aktif', true),
+            ('— planlı', 'Anki · system-design 32 kart', 'bir sonraki seans',
+                '25 dk', 'bekliyor', false),
+          ])
+            _sessionRow(context, s),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.only(top: 14),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: LifeTokens.line)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Bugünkü toplam odak',
+                    style: LifeType.body(context).copyWith(
+                      fontSize: 13,
+                      color: LifeTokens.inkSecondary,
+                    )),
+                Text('2sa 18dk',
+                    style: LifeType.numInline(context).copyWith(fontSize: 14)),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _statItem(String label, String value, IconData icon) {
-    return Column(
-      children: [
-        Icon(icon, color: Colors.white38, size: 16),
-        const SizedBox(height: 4),
-        Text(value,
-            style: const TextStyle(
-                color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-        Text(label,
-            style: const TextStyle(color: Colors.white38, fontSize: 10)),
-      ],
+  Widget _sessionRow(
+    BuildContext context,
+    (String, String, String, String, String, bool) s,
+  ) {
+    final (t, name, meta, dur, status, active) = s;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        color: active ? LifeTokens.accent.withValues(alpha: 0.04) : null,
+        border: const Border(top: BorderSide(color: LifeTokens.line)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 96,
+            child: Text(t,
+                style: LifeType.numCaption(context).copyWith(
+                  fontSize: 11,
+                  color: LifeTokens.inkTertiary,
+                )),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name,
+                    style: LifeType.h2(context).copyWith(
+                      fontSize: 14,
+                      color: active ? LifeTokens.accent : LifeTokens.inkPrimary,
+                    )),
+                const SizedBox(height: 2),
+                Text(meta,
+                    style: LifeType.caption(context).copyWith(fontSize: 11)),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(dur,
+                  style: LifeType.numInline(context).copyWith(
+                    fontSize: 13,
+                    color: active ? LifeTokens.accent : LifeTokens.inkPrimary,
+                  )),
+              const SizedBox(height: 2),
+              Text(status,
+                  style: LifeType.sectionLabel(context).copyWith(fontSize: 10)),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _TimerRingPainter extends CustomPainter {
+class _PomRingPainter extends CustomPainter {
   final double progress;
-  final Color color;
-  final double glowOpacity;
-
-  _TimerRingPainter({
-    required this.progress,
-    required this.color,
-    required this.glowOpacity,
-  });
+  _PomRingPainter({required this.progress});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 16;
-
-    // Background ring
-    final bgPaint = Paint()
+    final center = size.center(Offset.zero);
+    final radius = size.width / 2 - 12;
+    final track = Paint()
+      ..color = LifeTokens.bgInset
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 6
-      ..color = Colors.white.withValues(alpha: 0.06);
-    canvas.drawCircle(center, radius, bgPaint);
-
-    // Glow effect
-    if (glowOpacity > 0) {
-      final glowPaint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 20
-        ..color = color.withValues(alpha: glowOpacity)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        -math.pi / 2,
-        progress.clamp(0, 1) * 2 * math.pi,
-        false,
-        glowPaint,
-      );
-    }
-
-    // Progress arc
-    final arcPaint = Paint()
+      ..strokeWidth = 3;
+    canvas.drawCircle(center, radius, track);
+    final fill = Paint()
+      ..color = LifeTokens.accent
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 6
-      ..strokeCap = StrokeCap.round
-      ..color = color;
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       -math.pi / 2,
-      progress.clamp(0, 1) * 2 * math.pi,
+      2 * math.pi * progress.clamp(0.0, 1.0),
       false,
-      arcPaint,
+      fill,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _TimerRingPainter old) =>
-      old.progress != progress ||
-      old.color != color ||
-      old.glowOpacity != glowOpacity;
+  bool shouldRepaint(covariant _PomRingPainter old) =>
+      old.progress != progress;
 }

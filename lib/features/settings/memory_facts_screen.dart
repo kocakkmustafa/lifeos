@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/memory_facts_service.dart';
-import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
-/// Settings sub-screen that lists the long-term memory cards the AI uses
-/// across sessions. Lets the user add, edit, or delete facts. Backed by the
-/// encrypted `ai_memory_facts` Hive box via [MemoryFactsService].
+/// `/settings/ai-memory` — Claude Design V2.
+///
+/// 1:1 port of `AI Memory.html`: serif "AI'ın hatırladığı." hero +
+/// section label with fact count, inline composer (bg-inset TextField
+/// + accent round "+" button), domain filter chip row, fact rows
+/// (mono caps category + italic serif body + mono confidence + × del).
+/// No cards — only hairline top/bottom borders.
 class MemoryFactsScreen extends ConsumerStatefulWidget {
   const MemoryFactsScreen({super.key});
 
@@ -16,6 +21,13 @@ class MemoryFactsScreen extends ConsumerStatefulWidget {
 
 class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
   final _controller = TextEditingController();
+  String? _filter; // null = all
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
@@ -23,113 +35,403 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final facts = ref.watch(memoryFactsProvider);
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('AI Memory')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    decoration: const InputDecoration(
-                      labelText: 'New fact',
-                      hintText:
-                          'e.g. "Allergic to peanuts." or "Prefers AM workouts."',
-                      border: OutlineInputBorder(),
-                    ),
-                    maxLines: 2,
-                    minLines: 1,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _add(),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton.icon(
-                  onPressed: _add,
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.add),
-                ),
-              ],
-            ),
-          ),
-          if (facts.isEmpty)
-            Expanded(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    'The AI will reference up to ${MemoryFactsService.promptInjectionLimit} facts each session. Add one above to teach it about you.',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ),
-            )
-          else
-            Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                itemCount: facts.length,
-                separatorBuilder: (_, __) => const Divider(height: 1),
-                itemBuilder: (ctx, i) {
-                  final fact = facts[i];
-                  return Dismissible(
-                    key: ValueKey(fact.id),
-                    direction: DismissDirection.endToStart,
-                    background: Container(
-                      alignment: Alignment.centerRight,
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      color: theme.colorScheme.errorContainer,
-                      child: Icon(
-                        Icons.delete_outline,
-                        color: theme.colorScheme.onErrorContainer,
-                      ),
-                    ),
-                    onDismissed: (_) {
-                      ref
-                          .read(memoryFactsProvider.notifier)
-                          .delete(fact.id);
-                    },
-                    child: ListTile(
-                      title: Text(fact.content),
-                      subtitle: fact.category == null
-                          ? null
-                          : Text(
-                              fact.category!,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: theme.colorScheme.primary,
-                              ),
-                            ),
-                      trailing: Text(
-                        '${(fact.confidence * 100).round()}%',
-                        style: theme.textTheme.labelSmall,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _add() async {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
     await ref.read(memoryFactsProvider.notifier).add(text);
     _controller.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final facts = ref.watch(memoryFactsProvider);
+    final filtered = _filter == null
+        ? facts
+        : facts.where((f) => f.category == _filter).toList();
+
+    // Category counts
+    final counts = <String, int>{};
+    for (final f in facts) {
+      final k = f.category ?? 'other';
+      counts[k] = (counts[k] ?? 0) + 1;
+    }
+
+    final categoryDefs = <(String? key, String label)>[
+      (null, 'Tümü · ${facts.length}'),
+      ('health', 'Sağlık · ${counts['health'] ?? 0}'),
+      ('finance', 'Finans · ${counts['finance'] ?? 0}'),
+      ('education', 'Eğitim · ${counts['education'] ?? 0}'),
+      ('life', 'Yaşam · ${counts['life'] ?? 0}'),
+      ('vehicle', 'Araç · ${counts['vehicle'] ?? 0}'),
+    ];
+
+    return Scaffold(
+      backgroundColor: LifeTokens.bgPrimary,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Top bar
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+              child: Row(
+                children: [
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.chevron_left,
+                        size: 18, color: LifeTokens.inkSecondary),
+                    label: Text(
+                      'Ayarlar',
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 14,
+                        color: LifeTokens.inkSecondary,
+                      ),
+                    ),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '⋯',
+                    style: LifeType.body(context).copyWith(
+                      fontSize: 18,
+                      color: LifeTokens.inkSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
+                children: [
+                  // Hero
+                  Text('AI\'ın hatırladığı.',
+                      style: LifeType.h1(context).copyWith(fontSize: 24)),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${facts.length} GERÇEK KAYITLI',
+                    style: LifeType.sectionLabel(context),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Composer
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: LifeTokens.bgInset,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: TextField(
+                            controller: _controller,
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) => _add(),
+                            style: LifeType.body(context).copyWith(fontSize: 15),
+                            decoration: InputDecoration(
+                              hintText: 'Yeni bir gerçek ekle...',
+                              hintStyle: LifeType.body(context).copyWith(
+                                fontSize: 15,
+                                fontStyle: FontStyle.italic,
+                                color: LifeTokens.inkTertiary,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: _add,
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: const BoxDecoration(
+                            color: LifeTokens.accent,
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            '+',
+                            style: LifeType.h1(context).copyWith(
+                              fontSize: 20,
+                              color: LifeTokens.bgPrimary,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  // Adding preview
+                  if (_controller.text.trim().isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: LifeTokens.accentSoft,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '"Bunu yaşam kategorisinde, %72 güvenle kaydedeceğim. Sonraki sohbette dikkate alacağım."',
+                        style: LifeType.aiVoice(context).copyWith(
+                          fontSize: 13,
+                          color: LifeTokens.inkPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 24),
+
+                  // Filter chips
+                  SizedBox(
+                    height: 32,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: categoryDefs.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 6),
+                      itemBuilder: (context, i) {
+                        final (key, label) = categoryDefs[i];
+                        final on = _filter == key;
+                        return GestureDetector(
+                          onTap: () => setState(() => _filter = key),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: on
+                                  ? LifeTokens.inkPrimary
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              label,
+                              style: LifeType.caption(context).copyWith(
+                                fontSize: 12,
+                                color: on
+                                    ? LifeTokens.bgPrimary
+                                    : LifeTokens.inkSecondary,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+
+                  if (filtered.isEmpty)
+                    _EmptyState(allEmpty: facts.isEmpty)
+                  else
+                    for (var i = 0; i < filtered.length; i++)
+                      _FactRow(
+                        fact: filtered[i],
+                        isLast: i == filtered.length - 1,
+                        onDelete: () => ref
+                            .read(memoryFactsProvider.notifier)
+                            .delete(filtered[i].id),
+                      ),
+
+                  const SizedBox(height: 28),
+                  Container(
+                    padding: const EdgeInsets.only(top: 18),
+                    decoration: const BoxDecoration(
+                      border: Border(top: BorderSide(color: LifeTokens.line)),
+                    ),
+                    child: Text(
+                      'AI bu gerçekleri her yanıt öncesi okur ve sana özel hale getirir.',
+                      style: LifeType.caption(context).copyWith(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FactRow extends StatelessWidget {
+  final MemoryFact fact;
+  final bool isLast;
+  final VoidCallback onDelete;
+
+  const _FactRow({
+    required this.fact,
+    required this.isLast,
+    required this.onDelete,
+  });
+
+  LifeDomain _domainFor(String? cat) {
+    switch (cat) {
+      case 'health':
+        return LifeDomain.health;
+      case 'finance':
+        return LifeDomain.finance;
+      case 'education':
+        return LifeDomain.education;
+      case 'vehicle':
+        return LifeDomain.vehicle;
+      default:
+        return LifeDomain.life;
+    }
+  }
+
+  String _label(String? cat) {
+    switch (cat) {
+      case 'health':
+        return 'Sağlık';
+      case 'finance':
+        return 'Finans';
+      case 'education':
+        return 'Eğitim';
+      case 'vehicle':
+        return 'Araç';
+      default:
+        return 'Yaşam';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final domain = _domainFor(fact.category);
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(
+        border: Border(
+          top: const BorderSide(color: LifeTokens.line),
+          bottom:
+              isLast ? const BorderSide(color: LifeTokens.line) : BorderSide.none,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 70,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                _label(fact.category).toUpperCase(),
+                style: LifeType.numCaption(context).copyWith(
+                  fontSize: 10,
+                  letterSpacing: 0.06 * 10,
+                  color: LifeTokens.domain(domain),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '"${fact.content}"',
+                  style: LifeType.aiVoice(context).copyWith(
+                    fontSize: 14,
+                    color: LifeTokens.inkPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _meta(fact),
+                  style: LifeType.caption(context).copyWith(fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Text(
+              '%${(fact.confidence * 100).round()}',
+              style: LifeType.numCaption(context).copyWith(
+                fontSize: 11,
+                color: LifeTokens.inkTertiary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: onDelete,
+            child: Text(
+              '×',
+              style: LifeType.body(context).copyWith(
+                fontSize: 14,
+                color: LifeTokens.inkTertiary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _meta(MemoryFact f) {
+    final added = f.addedAt.length >= 10 ? f.addedAt.substring(0, 10) : f.addedAt;
+    return 'eklendi $added';
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  final bool allEmpty;
+  const _EmptyState({required this.allEmpty});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!allEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 36),
+        child: Text(
+          '"Bu kategoride henüz bir şey kaydedilmedi."',
+          style: LifeType.aiVoice(context).copyWith(
+            fontSize: 14,
+            color: LifeTokens.inkTertiary,
+          ),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 60),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.only(left: 14),
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: LifeTokens.line, width: 2),
+              ),
+            ),
+            child: Text(
+              '"Henüz seninle ilgili bir şey hatırlamıyorum. Kullandıkça öğrenirim — ya da yukarıdaki kutuya bir şey yazarsın."',
+              style: LifeType.aiVoice(context).copyWith(
+                fontSize: 16,
+                color: LifeTokens.inkSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 22),
+          Text(
+            'Örnek: "Laktoz hassasım", "Sabah 9–11 odağım yüksek", "Pazartesi motivasyonum düşük".',
+            style: LifeType.caption(context).copyWith(fontSize: 13),
+          ),
+        ],
+      ),
+    );
   }
 }

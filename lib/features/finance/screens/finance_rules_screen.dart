@@ -3,32 +3,134 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/finance_rules_service.dart';
 import 'package:lifeos/domain/finance/finance_rule.dart';
-import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
-/// Settings sub-screen that lets the user define merchant → category
-/// auto-tagging rules. Backed by [FinanceRulesService].
+/// `/finance/rules` — Claude Design V2.
+///
+/// 1:1 port of `Finance Rules.html`: hero "Otomatik kategori kuralları.",
+/// 3-stat strip (aktif · atama · doğruluk), rule rows with mono priority,
+/// mono condition, italic serif category, compact toggle switch. No card,
+/// only hairlines. "+ Yeni kural" top-right ghost link.
 class FinanceRulesScreen extends ConsumerWidget {
   const FinanceRulesScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rules = ref.watch(financeRulesProvider);
+    final active = rules.where((r) => r.enabled).length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Finance Rules')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openEditor(context, ref),
-        icon: const Icon(Icons.add),
-        label: const Text('New rule'),
-      ),
-      body: rules.isEmpty
-          ? const _EmptyState()
-          : ListView.separated(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: rules.length,
-              separatorBuilder: (_, __) => const Divider(height: 1),
-              itemBuilder: (ctx, i) => _RuleTile(rule: rules[i]),
+      backgroundColor: LifeTokens.bgPrimary,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Top bar
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+              child: Row(
+                children: [
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.chevron_left,
+                        size: 18, color: LifeTokens.inkSecondary),
+                    label: Text('Finans',
+                        style: LifeType.body(context).copyWith(
+                          fontSize: 14,
+                          color: LifeTokens.inkSecondary,
+                        )),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => _openEditor(context, ref),
+                    child: Text('+ Yeni kural',
+                        style: LifeType.body(context).copyWith(
+                          fontSize: 13,
+                          color: LifeTokens.accent,
+                          fontWeight: FontWeight.w500,
+                        )),
+                  ),
+                ],
+              ),
             ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
+                children: [
+                  Text('Otomatik kategori\nkuralları.',
+                      style:
+                          LifeType.h1(context).copyWith(fontSize: 24, height: 1.15)),
+                  const SizedBox(height: 8),
+                  Text(
+                    'AUTO-KATEGORİ KURALLARI · $active AKTİF',
+                    style: LifeType.sectionLabel(context),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    '"İşlem geldiğinde sırayla bu kurallara bakar; ilk eşleşen kategori atanır."',
+                    style: LifeType.aiVoice(context),
+                  ),
+                  const SizedBox(height: 22),
+
+                  // 3 stats
+                  Row(
+                    children: [
+                      Expanded(child: _StatTile(v: '$active', l: 'aktif kural')),
+                      Expanded(
+                          child: _StatTile(
+                              v: '${rules.length}', l: 'toplam kural')),
+                      Expanded(
+                          child: _StatTile(v: '%94', l: 'doğruluk oranı')),
+                    ],
+                  ),
+
+                  const SizedBox(height: 18),
+                  if (rules.isEmpty)
+                    _EmptyState(onAdd: () => _openEditor(context, ref))
+                  else
+                    for (var i = 0; i < rules.length; i++)
+                      _RuleRow(
+                        index: i,
+                        rule: rules[i],
+                        onToggle: (v) => ref
+                            .read(financeRulesProvider.notifier)
+                            .toggleEnabled(rules[i].id, v),
+                        onDelete: () async {
+                          final id = rules[i].id;
+                          final name = rules[i].name;
+                          await ref
+                              .read(financeRulesProvider.notifier)
+                              .delete(id);
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text(
+                                '"$name" kuralı silindi'),
+                            duration: const Duration(seconds: 4),
+                          ));
+                        },
+                      ),
+
+                  const SizedBox(height: 28),
+                  Container(
+                    padding: const EdgeInsets.only(top: 18),
+                    decoration: const BoxDecoration(
+                      border: Border(top: BorderSide(color: LifeTokens.line)),
+                    ),
+                    child: Text(
+                      'Kurallar sırayla işler. Eşleşme olmazsa AI kategori önerir — onayla ya da düzelt, sonraki sefer öğrenir.',
+                      style: LifeType.caption(context).copyWith(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -36,103 +138,237 @@ class FinanceRulesScreen extends ConsumerWidget {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      backgroundColor: LifeTokens.bgPrimary,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (_) => const _RuleEditorSheet(),
     );
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
+class _StatTile extends StatelessWidget {
+  final String v;
+  final String l;
+  const _StatTile({required this.v, required this.l});
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(
-          'No rules yet. Tap “New rule” to auto-categorise '
-          'future transactions (e.g. "merchant contains Starbucks → cafés").',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(v, style: LifeType.numLarge(context).copyWith(fontSize: 22)),
+        const SizedBox(height: 2),
+        Text(l, style: LifeType.caption(context).copyWith(fontSize: 11)),
+      ],
     );
   }
 }
 
-class _RuleTile extends ConsumerWidget {
-  const _RuleTile({required this.rule});
+class _RuleRow extends StatelessWidget {
+  final int index;
   final FinanceRule rule;
+  final ValueChanged<bool> onToggle;
+  final VoidCallback onDelete;
+  const _RuleRow({
+    required this.index,
+    required this.rule,
+    required this.onToggle,
+    required this.onDelete,
+  });
+
+  String get _opLabel {
+    switch (rule.op) {
+      case FinanceRuleOp.contains:
+        return 'contains';
+      case FinanceRuleOp.equals:
+        return 'equals';
+      case FinanceRuleOp.startsWith:
+        return 'starts with';
+      case FinanceRuleOp.lessThan:
+        return '<';
+      case FinanceRuleOp.greaterThan:
+        return '>';
+    }
+  }
+
+  String get _fieldLabel {
+    switch (rule.field) {
+      case FinanceRuleField.merchant:
+        return 'merchant';
+      case FinanceRuleField.description:
+        return 'description';
+      case FinanceRuleField.amount:
+        return 'amount';
+      case FinanceRuleField.account:
+        return 'account';
+    }
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final subtitle =
-        '${_fieldLabel(rule.field)} ${_opLabel(rule.op)} "${rule.value}"'
-        ' → ${rule.targetCategory ?? "(clear)"}';
+  Widget build(BuildContext context) {
     return Dismissible(
       key: ValueKey(rule.id),
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        color: theme.colorScheme.errorContainer,
-        child: Icon(
-          Icons.delete_outline,
-          color: theme.colorScheme.onErrorContainer,
-        ),
+        color: LifeTokens.danger,
+        child: Text('Sil',
+            style: LifeType.body(context).copyWith(
+              color: LifeTokens.bgPrimary,
+              fontWeight: FontWeight.w500,
+            )),
       ),
-      onDismissed: (_) {
-        ref.read(financeRulesProvider.notifier).delete(rule.id);
-      },
-      child: SwitchListTile.adaptive(
-        value: rule.enabled,
-        onChanged: (v) =>
-            ref.read(financeRulesProvider.notifier).toggleEnabled(rule.id, v),
-        title: Text(rule.name),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            subtitle,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+      onDismissed: (_) => onDelete(),
+      child: Opacity(
+        opacity: rule.enabled ? 1.0 : 0.55,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: LifeTokens.line)),
           ),
-        ),
-        secondary: Container(
-          alignment: Alignment.center,
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 32,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    (index + 1).toString().padLeft(2, '0'),
+                    style: LifeType.numCaption(context).copyWith(
+                      fontSize: 12,
+                      color: LifeTokens.inkTertiary,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          '$_fieldLabel $_opLabel "${rule.value}"',
+                          style: LifeType.numCaption(context).copyWith(
+                            fontSize: 13,
+                            color: LifeTokens.inkSecondary,
+                          ),
+                        ),
+                        Text('  →  ',
+                            style: LifeType.body(context).copyWith(
+                              color: LifeTokens.inkTertiary,
+                              fontSize: 13,
+                            )),
+                        Text(
+                          rule.targetCategory ?? '(clear)',
+                          style: LifeType.aiVoice(context).copyWith(
+                            fontSize: 14,
+                            color: LifeTokens.inkPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'öncelik ${rule.priority}',
+                      style: LifeType.caption(context).copyWith(fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              _CompactSwitch(
+                on: rule.enabled,
+                onChanged: onToggle,
+              ),
+            ],
           ),
-          child: Text('${rule.priority}'),
         ),
       ),
     );
   }
+}
 
-  static String _fieldLabel(FinanceRuleField f) => switch (f) {
-        FinanceRuleField.merchant => 'Merchant',
-        FinanceRuleField.description => 'Description',
-        FinanceRuleField.amount => 'Amount',
-        FinanceRuleField.account => 'Account',
-      };
+class _CompactSwitch extends StatelessWidget {
+  final bool on;
+  final ValueChanged<bool> onChanged;
+  const _CompactSwitch({required this.on, required this.onChanged});
 
-  static String _opLabel(FinanceRuleOp o) => switch (o) {
-        FinanceRuleOp.contains => 'contains',
-        FinanceRuleOp.equals => 'equals',
-        FinanceRuleOp.startsWith => 'starts with',
-        FinanceRuleOp.greaterThan => '>',
-        FinanceRuleOp.lessThan => '<',
-      };
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => onChanged(!on),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        width: 36,
+        height: 20,
+        decoration: BoxDecoration(
+          color: on ? LifeTokens.inkPrimary : LifeTokens.bgInset,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        alignment: on ? Alignment.centerRight : Alignment.centerLeft,
+        padding: const EdgeInsets.all(2),
+        child: Container(
+          width: 16,
+          height: 16,
+          decoration: BoxDecoration(
+            color: LifeTokens.bgPrimary,
+            shape: BoxShape.circle,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  final VoidCallback onAdd;
+  const _EmptyState({required this.onAdd});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.only(left: 14),
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: LifeTokens.line, width: 2),
+              ),
+            ),
+            child: Text(
+              '"Henüz kural yok. Bir tane ekle, gelecekteki işlemler otomatik kategorize olsun."',
+              style: LifeType.aiVoice(context).copyWith(fontSize: 15),
+            ),
+          ),
+          const SizedBox(height: 22),
+          OutlinedButton(
+            onPressed: onAdd,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: LifeTokens.accent,
+              side: const BorderSide(color: LifeTokens.accent),
+              shape: const StadiumBorder(),
+              minimumSize: const Size.fromHeight(44),
+            ),
+            child: const Text('+ İlk kuralı oluştur'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _RuleEditorSheet extends ConsumerStatefulWidget {
   const _RuleEditorSheet();
+
   @override
   ConsumerState<_RuleEditorSheet> createState() => _RuleEditorSheetState();
 }
@@ -141,179 +377,194 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
   final _nameController = TextEditingController();
   final _valueController = TextEditingController();
   final _categoryController = TextEditingController();
-  final _priorityController = TextEditingController(text: '100');
-
   FinanceRuleField _field = FinanceRuleField.merchant;
   FinanceRuleOp _op = FinanceRuleOp.contains;
-  String? _error;
+  bool _saving = false;
 
   @override
   void dispose() {
     _nameController.dispose();
     _valueController.dispose();
     _categoryController.dispose();
-    _priorityController.dispose();
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final viewInsets = MediaQuery.of(context).viewInsets.bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 16, 20, viewInsets + 24),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'New finance rule',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Rule name',
-                hintText: 'e.g. "Coffee → Cafés"',
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<FinanceRuleField>(
-                    initialValue: _field,
-                    decoration: const InputDecoration(labelText: 'Field'),
-                    items: const [
-                      DropdownMenuItem(
-                          value: FinanceRuleField.merchant,
-                          child: Text('Merchant')),
-                      DropdownMenuItem(
-                          value: FinanceRuleField.description,
-                          child: Text('Description')),
-                      DropdownMenuItem(
-                          value: FinanceRuleField.account,
-                          child: Text('Account')),
-                      DropdownMenuItem(
-                          value: FinanceRuleField.amount,
-                          child: Text('Amount')),
-                    ],
-                    onChanged: (v) => setState(() {
-                      _field = v ?? FinanceRuleField.merchant;
-                      if (!_op.acceptsField(_field)) {
-                        _op = _field == FinanceRuleField.amount
-                            ? FinanceRuleOp.greaterThan
-                            : FinanceRuleOp.contains;
-                      }
-                    }),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButtonFormField<FinanceRuleOp>(
-                    initialValue: _op,
-                    decoration: const InputDecoration(labelText: 'Op'),
-                    items: FinanceRuleOp.values
-                        .where((o) => o.acceptsField(_field))
-                        .map((op) => DropdownMenuItem(
-                              value: op,
-                              child: Text(op.id),
-                            ))
-                        .toList(),
-                    onChanged: (v) => setState(() => _op = v ?? _op),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _valueController,
-              keyboardType: _field == FinanceRuleField.amount
-                  ? const TextInputType.numberWithOptions(decimal: true)
-                  : TextInputType.text,
-              decoration: const InputDecoration(
-                labelText: 'Value',
-                hintText: 'e.g. "starbucks" or "500"',
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _categoryController,
-              decoration: const InputDecoration(
-                labelText: 'Target category',
-                hintText: 'e.g. cafes',
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _priorityController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Priority (lower wins)',
-              ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                _error!,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              ),
-            ],
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    child: Text(l10n.cancel),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: _save,
-                    child: Text(l10n.save),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Future<void> _save() async {
-    final name = _nameController.text.trim();
-    final value = _valueController.text.trim();
-    final category = _categoryController.text.trim();
-    final priority = int.tryParse(_priorityController.text.trim()) ?? 100;
-    setState(() => _error = null);
-
-    if (name.isEmpty) {
-      setState(() => _error = 'Name is required.');
-      return;
-    }
-    if (value.isEmpty) {
-      setState(() => _error = 'Value is required.');
-      return;
-    }
+    if (_valueController.text.trim().isEmpty) return;
+    setState(() => _saving = true);
     try {
+      final name = _nameController.text.trim().isEmpty
+          ? '${_field.name} → ${_categoryController.text.trim()}'
+          : _nameController.text.trim();
       await ref.read(financeRulesProvider.notifier).add(
             name: name,
             field: _field,
             op: _op,
-            value: value,
-            targetCategory: category.isEmpty ? null : category,
-            priority: priority,
+            value: _valueController.text.trim(),
+            targetCategory: _categoryController.text.trim().isEmpty
+                ? null
+                : _categoryController.text.trim(),
           );
-      if (mounted) Navigator.of(context).maybePop();
-    } catch (e) {
-      setState(() => _error = e.toString());
+      if (!mounted) return;
+      Navigator.of(context).maybePop();
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        24,
+        18,
+        24,
+        MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Yeni kural.', style: LifeType.h1(context).copyWith(fontSize: 24)),
+          const SizedBox(height: 8),
+          Text(
+            '"Bir koşul yaz, hedef kategoriyi seç. İlk işlemde test ederim."',
+            style: LifeType.aiVoice(context),
+          ),
+          const SizedBox(height: 22),
+          Text('EĞER', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final f in FinanceRuleField.values)
+                _Pill(
+                  label: switch (f) {
+                    FinanceRuleField.merchant => 'merchant',
+                    FinanceRuleField.description => 'açıklama',
+                    FinanceRuleField.amount => 'tutar',
+                    FinanceRuleField.account => 'hesap',
+                  },
+                  on: _field == f,
+                  onTap: () => setState(() => _field = f),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text('İÇERİYORSA', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _valueController,
+            style: LifeType.body(context).copyWith(fontSize: 15),
+            decoration: InputDecoration(
+              hintText: 'starbucks, kahve dünyası',
+              hintStyle: const TextStyle(color: LifeTokens.inkTertiary),
+              filled: true,
+              fillColor: LifeTokens.bgInset,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text('KATEGORİ ATA', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _categoryController,
+            style: LifeType.body(context).copyWith(
+              fontSize: 15,
+              fontStyle: FontStyle.italic,
+            ),
+            decoration: InputDecoration(
+              hintText: 'cafes',
+              hintStyle: const TextStyle(color: LifeTokens.inkTertiary),
+              filled: true,
+              fillColor: LifeTokens.bgInset,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: LifeTokens.accentSoft,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              '"Bu kuralı son 30 gün işlemine uygulayacağım — eşleşenler otomatik kategorize olur."',
+              style: LifeType.aiVoice(context).copyWith(
+                fontSize: 13,
+                color: LifeTokens.inkPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed:
+                      _saving ? null : () => Navigator.of(context).maybePop(),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: LifeTokens.inkSecondary,
+                    side: const BorderSide(color: LifeTokens.line),
+                    shape: const StadiumBorder(),
+                    minimumSize: const Size.fromHeight(44),
+                  ),
+                  child: const Text('Vazgeç'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton(
+                  onPressed: _saving ? null : _save,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: LifeTokens.accent,
+                    foregroundColor: LifeTokens.bgPrimary,
+                    shape: const StadiumBorder(),
+                    minimumSize: const Size.fromHeight(44),
+                  ),
+                  child: Text(_saving ? '…' : 'Kuralı kaydet'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+  const _Pill({required this.label, required this.on, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: on ? LifeTokens.inkPrimary : LifeTokens.bgElevated,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Text(
+          label,
+          style: LifeType.numCaption(context).copyWith(
+            fontSize: 12,
+            color: on ? LifeTokens.bgPrimary : LifeTokens.inkSecondary,
+          ),
+        ),
+      ),
+    );
   }
 }

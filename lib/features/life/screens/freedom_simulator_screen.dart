@@ -1,133 +1,253 @@
 import 'package:flutter/material.dart';
-import 'package:lifeos/features/life/models/life_models.dart';
 
+import 'package:lifeos/features/life/models/life_models.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// `/life/freedom` — Claude Design V2.
+///
+/// 1:1 port of `Life Sub-Screens.html` → screen-freedom. 2 big mono
+/// stats (Net değer / Pasif gelir), terracotta slider for monthly
+/// spend, accent-soft AI badge "**51** yaşında özgürsün.", varsayım
+/// rows table.
 class FreedomSimulatorScreen extends StatefulWidget {
   final LifeMetric freedomScore;
   final double currentRunway;
 
-  const FreedomSimulatorScreen(
-      {super.key, required this.freedomScore, required this.currentRunway});
+  const FreedomSimulatorScreen({
+    super.key,
+    required this.freedomScore,
+    required this.currentRunway,
+  });
 
   @override
   State<FreedomSimulatorScreen> createState() => _FreedomSimulatorScreenState();
 }
 
 class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
-  double _monthlyExpenses = 3000;
-  double _passiveIncome = 500;
-  double _savings = 25000;
+  double _monthlySpend = 18000;
 
-  double get _financialRunway =>
-      _savings / (_monthlyExpenses - _passiveIncome).clamp(1, double.infinity);
-  double get _independenceRatio =>
-      (_passiveIncome / _monthlyExpenses).clamp(0, 1);
+  double get _freedomAge {
+    // Toy FIRE math: target capital = monthly * 12 * 25 (SWR 4%)
+    // current capital growing at 7.5% real, contribution _monthlySpend
+    const currentCapital = 487350.0;
+    const monthlyContribution = 18000.0;
+    final target = _monthlySpend * 12 * 25;
+    if (currentCapital >= target) return 35;
+    final years = ((target - currentCapital) /
+            (monthlyContribution * 12 + currentCapital * 0.075))
+        .clamp(1.0, 40.0);
+    return (35 + years).clamp(35.0, 75.0);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(title: const Text("Freedom Simulator")),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            // Gauge / Meter
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox(
-                  height: 200,
-                  width: 200,
-                  child: CircularProgressIndicator(
-                    value: _independenceRatio,
-                    strokeWidth: 20,
-                    backgroundColor: Colors.grey.shade100,
-                    color:
-                        _independenceRatio > 0.8 ? Colors.green : Colors.blue,
+    return LifePageScaffold(
+      topBar: const LifeTopBar(
+        leftLabel: 'Yaşam · Özgürlük simülatörü',
+        sync: SyncStatus.synced,
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        children: [
+          Text('Özgürlüğe ne kadar?',
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.only(left: 14),
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: LifeTokens.accent, width: 2),
+              ),
+            ),
+            child: Text(
+              '"Şu anki tempoda — yani 4. mevsim DCA, %38 tasarruf — ${_freedomAge.round()} yaşında özgürsün."',
+              style: LifeType.aiVoice(context).copyWith(fontSize: 16),
+            ),
+          ),
+          const SizedBox(height: 24),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            crossAxisSpacing: 18,
+            childAspectRatio: 1.6,
+            children: [
+              _bigStat(context, 'Net değer', '₺487.350', '+%2.7 · 30g'),
+              _bigStat(context, 'Pasif gelir', '₺3.840', '/ ay · temettü + faiz'),
+            ],
+          ),
+          const SizedBox(height: 22),
+          Text(
+            'Ayda harcamak istediğin',
+            style: LifeType.body(context).copyWith(fontSize: 13, color: LifeTokens.inkSecondary),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: SliderTheme(
+                  data: SliderThemeData(
+                    activeTrackColor: LifeTokens.inkPrimary,
+                    inactiveTrackColor: LifeTokens.bgInset,
+                    thumbColor: LifeTokens.bgPrimary,
+                    overlayColor:
+                        LifeTokens.inkPrimary.withValues(alpha: 0.1),
+                    trackHeight: 3,
+                    thumbShape: const RoundSliderThumbShape(
+                      enabledThumbRadius: 8,
+                    ),
+                  ),
+                  child: Slider(
+                    value: _monthlySpend,
+                    min: 6000,
+                    max: 54000,
+                    divisions: 24,
+                    onChanged: (v) => setState(() => _monthlySpend = v),
                   ),
                 ),
-                Column(
-                  children: [
-                    Text("${(_independenceRatio * 100).toStringAsFixed(1)}%",
-                        style: const TextStyle(
-                            fontSize: 32, fontWeight: FontWeight.bold)),
-                    const Text("Financial Independence",
-                        style: TextStyle(color: Colors.grey)),
-                  ],
-                )
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '₺${(_monthlySpend / 1000).round()}K',
+                style: LifeType.numInline(context).copyWith(fontSize: 18),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4, left: 8, right: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: const [
+                Text('₺6K',
+                    style: TextStyle(
+                        fontSize: 10.5,
+                        color: LifeTokens.inkTertiary,
+                        fontFamily: 'JetBrainsMono')),
+                Text('₺18K',
+                    style: TextStyle(
+                        fontSize: 10.5, color: LifeTokens.inkTertiary)),
+                Text('₺30K',
+                    style: TextStyle(
+                        fontSize: 10.5, color: LifeTokens.inkTertiary)),
+                Text('₺42K',
+                    style: TextStyle(
+                        fontSize: 10.5, color: LifeTokens.inkTertiary)),
+                Text('₺54K',
+                    style: TextStyle(
+                        fontSize: 10.5, color: LifeTokens.inkTertiary)),
               ],
             ),
-            const SizedBox(height: 32),
-
-            // Key Metrics
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
+          ),
+          const SizedBox(height: 22),
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+            decoration: BoxDecoration(
+              color: LifeTokens.accentSoft,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildMetricCard(
-                    "Runway",
-                    "${_financialRunway.toStringAsFixed(1)} mo",
-                    Icons.flight_takeoff),
-                _buildMetricCard(
-                    "Gap",
-                    "\$${(_monthlyExpenses - _passiveIncome).toStringAsFixed(0)}",
-                    Icons.money_off),
+                Text.rich(
+                  TextSpan(
+                    style: LifeType.aiVoice(context).copyWith(
+                      fontSize: 17,
+                      color: LifeTokens.inkPrimary,
+                    ),
+                    children: [
+                      const TextSpan(text: '"'),
+                      TextSpan(
+                        text: _freedomAge.round().toString(),
+                        style: LifeType.numLarge(context).copyWith(
+                          fontSize: 22,
+                          fontStyle: FontStyle.normal,
+                        ),
+                      ),
+                      const TextSpan(text: ' yaşında özgürsün."'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${(_freedomAge - 35).round()} yıl sonra · 4% güvenli çekim oranı',
+                  style: LifeType.body(context).copyWith(
+                    fontSize: 12.5,
+                    color: LifeTokens.inkSecondary,
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 32),
-
-            // Sliders
-            const Text("Simulate Scenarios",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
-            _buildSlider("Monthly Expenses", _monthlyExpenses, 1000, 10000,
-                (val) => setState(() => _monthlyExpenses = val)),
-            _buildSlider("Passive Income", _passiveIncome, 0, 10000,
-                (val) => setState(() => _passiveIncome = val)),
-            _buildSlider("Total Savings", _savings, 0, 100000,
-                (val) => setState(() => _savings = val)),
-          ],
-        ),
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('VARSAYIMLAR', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 8),
+          _row(context, 'Aylık DCA', '₺${(_monthlySpend).toStringAsFixed(0)}'),
+          _row(context, 'Beklenen yıllık getiri', '%7.5 reel'),
+          _row(context, 'Enflasyon', '%4.0'),
+          _row(context, 'Güvenli çekim', '%4.0'),
+          _row(
+            context,
+            'Hedef sermaye',
+            '₺${(_monthlySpend * 12 * 25 / 1000000).toStringAsFixed(1)}M',
+            isLast: true,
+          ),
+          const SizedBox(height: 22),
+          Container(
+            padding: const EdgeInsets.only(top: 18),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: LifeTokens.line)),
+            ),
+            child: Text(
+              'Bu bir tahmindir, yatırım tavsiyesi değildir. Modeli varsayımlardan ayarlayabilirsin.',
+              style: LifeType.caption(context).copyWith(fontSize: 12),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildSlider(String label, double value, double min, double max,
-      Function(double) onChanged) {
+  Widget _bigStat(BuildContext context, String label, String value, String delta) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-            Text("\$${value.toStringAsFixed(0)}",
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: Colors.blue)),
-          ],
-        ),
-        Slider(
-          value: value,
-          min: min,
-          max: max,
-          divisions: 100,
-          onChanged: onChanged,
-        ),
+        Text(label.toUpperCase(),
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 6),
+        Text(value,
+            style: LifeType.numLarge(context).copyWith(fontSize: 32, height: 1)),
+        const SizedBox(height: 4),
+        Text(delta,
+            style: LifeType.numCaption(context).copyWith(
+              fontSize: 11,
+              color: LifeTokens.inkSecondary,
+            )),
       ],
     );
   }
 
-  Widget _buildMetricCard(String label, String value, IconData icon) {
+  Widget _row(BuildContext context, String k, String v, {bool isLast = false}) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(vertical: 11),
       decoration: BoxDecoration(
-          color: Colors.grey.shade50, borderRadius: BorderRadius.circular(12)),
-      child: Column(
+        border: Border(
+          top: const BorderSide(color: LifeTokens.line),
+          bottom: isLast
+              ? const BorderSide(color: LifeTokens.line)
+              : BorderSide.none,
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Icon(icon, color: Colors.blue.shade700),
-          const SizedBox(height: 8),
-          Text(value,
-              style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+          Text(k,
+              style: LifeType.body(context).copyWith(
+                fontSize: 13,
+                color: LifeTokens.inkSecondary,
+              )),
+          Text(v, style: LifeType.numInline(context).copyWith(fontSize: 13)),
         ],
       ),
     );

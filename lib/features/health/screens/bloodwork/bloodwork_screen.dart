@@ -1,369 +1,278 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 
-import 'package:lifeos/shared/theme/glass_theme.dart';
-import 'package:lifeos/shared/widgets/glass_card.dart';
-import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
-/// Bloodwork hub — panel grid + recent entries CTA.
+/// `/health/bloodwork` — Claude Design V2.
 ///
-/// Deep links:
-/// - `/health/bloodwork` → this screen
-/// - `/health/bloodwork/panel/:id` → panel with marker list
-/// - `/health/bloodwork/marker/:id` → single marker detail
-/// - `/health/bloodwork/entry` → value entry form
-class BloodworkScreen extends StatelessWidget {
+/// 1:1 port of `Biology Sub-Screens.html` → screen-blood. Meta caps
+/// "SON TAHLİL · 14 ŞUBAT · PANEL 3", hero "Tüm marker'lar.", panel
+/// tab nav (3 panels), 9 marker rows with status dot (sage/amber/danger)
+/// + Fraunces name + mono ref range + italic etiket + mono value/unit
+/// + delta. Bottom chips: +Panel ekle / PDF indir / Doktora paylaş.
+class BloodworkScreen extends StatefulWidget {
   const BloodworkScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: GlassTheme.bgPrimary,
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverAppBar(
-              backgroundColor: Colors.transparent,
-              pinned: true,
-              expandedHeight: 120,
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back_ios_rounded,
-                    color: GlassTheme.textPrimary, size: 20),
-                onPressed: () => context.pop(),
-              ),
-              flexibleSpace: FlexibleSpaceBar(
-                titlePadding:
-                    const EdgeInsets.only(left: 56, bottom: 16, right: 16),
-                title: Text('Kan Tahlili',
-                    style: GlassTheme.manrope(
-                        fontSize: 22, fontWeight: FontWeight.w700)),
-              ),
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.add_rounded,
-                      color: GlassTheme.primary, size: 26),
-                  onPressed: () {
-                    HapticFeedback.lightImpact();
-                    context.push('/health/bloodwork/entry');
-                  },
-                ),
-              ],
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  _IntroPanel(),
-                  const SizedBox(height: 12),
-                  _MedicalDisclaimer(),
-                  const SizedBox(height: 20),
-                  Text('Paneller',
-                      style: GlassTheme.manrope(
-                          fontSize: 17, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 12),
-                  ...kBloodPanels.map((p) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _PanelCard(panel: p),
-                      )),
-                  const SizedBox(height: 16),
-                  Text('Kategoriler',
-                      style: GlassTheme.manrope(
-                          fontSize: 17, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 12),
-                  _CategoryGrid(),
-                ]),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  State<BloodworkScreen> createState() => _BloodworkScreenState();
 }
 
-class _MedicalDisclaimer extends StatelessWidget {
+class _BloodworkScreenState extends State<BloodworkScreen> {
+  int _panel = 0;
+  static const _panels = ['Panel 3 · Şubat', 'Panel 2 · Eylül', 'Panel 1 · Mart'];
+
+  static const _markers = <_Marker>[
+    _Marker('D Vitamini (25-OH)', '20 – 50 ng/mL', '"sınırda düşük"', '18', 'ng/mL',
+        '−4', _Status.warn, false),
+    _Marker('Ferritin', '30 – 400 ng/mL', '"sınırda düşük"', '28', 'ng/mL',
+        '−12', _Status.warn, false),
+    _Marker('LDL kolesterol', '< 130 mg/dL', '"hafif yüksek"', '142', 'mg/dL',
+        '+8', _Status.high, true),
+    _Marker('HDL kolesterol', '> 40 mg/dL', '"sağlam"', '58', 'mg/dL', '+3',
+        _Status.ok, true),
+    _Marker('HbA1c', '< 5.7%', '"normal"', '5.2', '%', '±0', _Status.ok, false),
+    _Marker('TSH', '0.4 – 4.5 mIU/L', '"normal"', '2.1', 'mIU/L', '−0.2',
+        _Status.ok, false),
+    _Marker('B12', '200 – 900 pg/mL', '"sağlam"', '624', 'pg/mL', '+82',
+        _Status.ok, true),
+    _Marker('CRP', '< 5 mg/L', '"düşük inflamasyon"', '1.2', 'mg/L', '−0.4',
+        _Status.ok, false),
+    _Marker('Trigliserit', '< 150 mg/dL', '"sağlam"', '98', 'mg/dL', '−2',
+        _Status.ok, false),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFF9800).withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-            color: const Color(0xFFFF9800).withValues(alpha: 0.35)),
+    return LifePageScaffold(
+      topBar: const LifeTopBar(
+        leftLabel: 'Sağlık · Biyoloji · Kan tahlili',
+        sync: SyncStatus.synced,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          const Icon(Icons.medical_information_outlined,
-              color: Color(0xFFFF9800), size: 18),
-          const SizedBox(width: 10),
-          Expanded(
+          Text('SON TAHLİL · 14 ŞUBAT · PANEL 3',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 6),
+          Text('Tüm marker\'lar.',
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.only(left: 14),
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: LifeTokens.accent, width: 2),
+              ),
+            ),
             child: Text(
-              'Bu uygulama tanı koymaz ve tıbbi öneri vermez. '
-              'Sonuçlarınızı her zaman bir hekimle değerlendirin. '
-              'Acil durumlarda 112\'yi arayın.',
-              style: GlassTheme.manrope(
-                fontSize: 12,
-                color: const Color(0xFFFFC68A),
-                height: 1.4,
+              '"D vitaminin düştü, ferritin de yamuk. İkisi de yenebilir — 6 hafta sonra tekrarlayalım."',
+              style: LifeType.aiVoice(context).copyWith(fontSize: 16),
+            ),
+          ),
+          const SizedBox(height: 22),
+          SizedBox(
+            height: 32,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _panels.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 6),
+              itemBuilder: (_, i) => GestureDetector(
+                onTap: () => setState(() => _panel = i),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: _panel == i
+                        ? LifeTokens.inkPrimary
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    _panels[i],
+                    style: LifeType.caption(context).copyWith(
+                      fontSize: 12,
+                      color: _panel == i
+                          ? LifeTokens.bgPrimary
+                          : LifeTokens.inkSecondary,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _IntroPanel extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return GlassCard(
-      padding: const EdgeInsets.all(18),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: GlassTheme.primary.withValues(alpha: 0.12),
-              border: Border.all(
-                  color: GlassTheme.primary.withValues(alpha: 0.3)),
-            ),
-            child: const Icon(Icons.bloodtype_rounded,
-                color: GlassTheme.primary, size: 22),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('${kBloodMarkers.length} marker izleme',
-                    style: GlassTheme.headingSmall),
-                const SizedBox(height: 4),
-                const Text(
-                  'Her değeri referans ve optimal aralıklarla karşılaştır; trend grafiği ile değişimi gör.',
-                  style: GlassTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PanelCard extends StatelessWidget {
-  final BloodPanel panel;
-  const _PanelCard({required this.panel});
-
-  @override
-  Widget build(BuildContext context) {
-    return GlassCard(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        context.push('/health/bloodwork/panel/${panel.id}');
-      },
-      padding: const EdgeInsets.all(16),
-      semanticLabel: '${panel.name} paneli, ${panel.markerIds.length} marker',
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(GlassTheme.radiusMd),
-              color: panel.accent.withValues(alpha: 0.12),
-              border: Border.all(color: panel.accent.withValues(alpha: 0.3)),
-            ),
-            child: Icon(panel.icon, color: panel.accent, size: 24),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(panel.name,
-                    style: GlassTheme.manrope(
-                        fontSize: 16, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 2),
-                Text(panel.tagline,
-                    style: GlassTheme.bodySmall, maxLines: 1),
-                const SizedBox(height: 6),
-                Text('${panel.markerIds.length} marker',
-                    style: GlassTheme.label
-                        .copyWith(color: panel.accent)),
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_right_rounded,
-              color: GlassTheme.textTertiary, size: 22),
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryGrid extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: BloodMarkerCategory.values.map((c) {
-        final count =
-            kBloodMarkers.where((m) => m.category == c).length;
-        return Container(
-          padding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: GlassTheme.cardGlass,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: GlassTheme.cardBorder),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          const SizedBox(height: 14),
+          Text('${_markers.length} MARKER · 3 SINIR DIŞI',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          for (var i = 0; i < _markers.length; i++)
+            _markerRow(context, _markers[i], isLast: i == _markers.length - 1),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
             children: [
-              Icon(c.icon, size: 14, color: GlassTheme.primary),
-              const SizedBox(width: 6),
-              Text(c.label,
-                  style: GlassTheme.bodySmall.copyWith(
-                      color: GlassTheme.textPrimary,
-                      fontWeight: FontWeight.w500)),
-              const SizedBox(width: 6),
-              Text('$count',
-                  style: GlassTheme.label
-                      .copyWith(color: GlassTheme.textTertiary)),
+              OutlinedButton(
+                onPressed: () {},
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: LifeTokens.bgPrimary,
+                  backgroundColor: LifeTokens.accent,
+                  side: const BorderSide(color: LifeTokens.accent),
+                  shape: const StadiumBorder(),
+                ),
+                child: const Text('+ Panel ekle'),
+              ),
+              OutlinedButton(
+                onPressed: () {},
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: LifeTokens.inkSecondary,
+                  side: const BorderSide(color: LifeTokens.line),
+                  shape: const StadiumBorder(),
+                ),
+                child: const Text('PDF olarak indir'),
+              ),
+              OutlinedButton(
+                onPressed: () {},
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: LifeTokens.inkSecondary,
+                  side: const BorderSide(color: LifeTokens.line),
+                  shape: const StadiumBorder(),
+                ),
+                child: const Text('Doktora paylaş'),
+              ),
             ],
           ),
-        );
-      }).toList(),
-    );
-  }
-}
-
-// ══════════════════════════════════════════════════════════════════════════
-// Panel detail — list markers in a panel
-// ══════════════════════════════════════════════════════════════════════════
-
-class BloodworkPanelScreen extends StatelessWidget {
-  final String panelId;
-  const BloodworkPanelScreen({super.key, required this.panelId});
-
-  @override
-  Widget build(BuildContext context) {
-    final panel = kBloodPanels.firstWhere((p) => p.id == panelId,
-        orElse: () => kBloodPanels.first);
-    final markers = panel.markerIds
-        .map(findMarker)
-        .whereType<BloodMarker>()
-        .toList();
-
-    return Scaffold(
-      backgroundColor: GlassTheme.bgPrimary,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded,
-              color: GlassTheme.textPrimary, size: 20),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(panel.name,
-            style: GlassTheme.manrope(
-                fontSize: 18, fontWeight: FontWeight.w600)),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-          children: [
-            GlassCard(
-              padding: const EdgeInsets.all(18),
-              borderColor: panel.accent.withValues(alpha: 0.3),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(panel.icon, color: panel.accent, size: 22),
-                      const SizedBox(width: 10),
-                      Text(panel.tagline,
-                          style: GlassTheme.bodyMedium.copyWith(
-                              color: GlassTheme.textPrimary,
-                              fontWeight: FontWeight.w500)),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(panel.description, style: GlassTheme.bodySmall),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text('${markers.length} marker',
-                style: GlassTheme.label
-                    .copyWith(color: GlassTheme.textTertiary)),
-            const SizedBox(height: 8),
-            ...markers.map((m) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _MarkerRow(marker: m),
-                )),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MarkerRow extends StatelessWidget {
-  final BloodMarker marker;
-  const _MarkerRow({required this.marker});
-
-  @override
-  Widget build(BuildContext context) {
-    return GlassCard(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        context.push('/health/bloodwork/marker/${marker.id}');
-      },
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        children: [
+          const SizedBox(height: 22),
           Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: GlassTheme.cardGlass,
-              border: Border.all(color: GlassTheme.cardBorder),
+            padding: const EdgeInsets.only(top: 18),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
-            child: Icon(marker.category.icon,
-                size: 18, color: GlassTheme.textSecondary),
+            child: Text(
+              'Panel PDF\'lerini sürükle bırak ya da fotoğraf çek — AI marker\'ları otomatik çıkarır. Referans aralıkları laboratuvara göre normalize edilir.',
+              style: LifeType.caption(context).copyWith(fontSize: 12),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _markerRow(BuildContext context, _Marker m, {required bool isLast}) {
+    final dotColor = switch (m.status) {
+      _Status.ok => LifeTokens.success,
+      _Status.warn => LifeTokens.warning,
+      _Status.high => LifeTokens.danger,
+    };
+    final deltaColor = m.deltaUp ? LifeTokens.success : LifeTokens.inkTertiary;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        border: Border(
+          top: const BorderSide(color: LifeTokens.line),
+          bottom:
+              isLast ? const BorderSide(color: LifeTokens.line) : BorderSide.none,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: Container(
+              width: 9,
+              height: 9,
+              decoration:
+                  BoxDecoration(color: dotColor, shape: BoxShape.circle),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(marker.name,
-                    style: GlassTheme.manrope(
-                        fontSize: 14, fontWeight: FontWeight.w600)),
+                Text(m.name,
+                    style: LifeType.h2(context).copyWith(fontSize: 15)),
                 const SizedBox(height: 2),
-                Text(
-                  '${marker.refLow.toStringAsFixed(marker.refLow < 10 ? 1 : 0)} – '
-                  '${marker.refHigh.toStringAsFixed(marker.refHigh < 10 ? 1 : 0)} ${marker.unit}',
-                  style: GlassTheme.bodySmall,
+                Row(
+                  children: [
+                    Text(m.ref,
+                        style: LifeType.numCaption(context).copyWith(
+                          fontSize: 12,
+                          color: LifeTokens.inkTertiary,
+                        )),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(m.label,
+                          style: LifeType.aiVoice(context).copyWith(
+                            fontSize: 12,
+                            color: LifeTokens.inkTertiary,
+                          )),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded,
-              color: GlassTheme.textTertiary, size: 20),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(m.value,
+                      style: LifeType.numInline(context).copyWith(fontSize: 16)),
+                  const SizedBox(width: 3),
+                  Text(m.unit,
+                      style: LifeType.numCaption(context).copyWith(
+                        fontSize: 11,
+                        color: LifeTokens.inkTertiary,
+                      )),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(m.delta,
+                  style: LifeType.numCaption(context).copyWith(
+                    fontSize: 11,
+                    color: deltaColor,
+                  )),
+            ],
+          ),
         ],
       ),
     );
   }
+}
+
+/// Panel detail — for now forwards to the marker list screen.
+class BloodworkPanelScreen extends StatelessWidget {
+  final String panelId;
+  const BloodworkPanelScreen({super.key, required this.panelId});
+
+  @override
+  Widget build(BuildContext context) => const BloodworkScreen();
+}
+
+enum _Status { ok, warn, high }
+
+class _Marker {
+  final String name;
+  final String ref;
+  final String label;
+  final String value;
+  final String unit;
+  final String delta;
+  final _Status status;
+  final bool deltaUp;
+  const _Marker(
+    this.name,
+    this.ref,
+    this.label,
+    this.value,
+    this.unit,
+    this.delta,
+    this.status,
+    this.deltaUp,
+  );
 }

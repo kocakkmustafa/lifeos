@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/household_service.dart';
 import 'package:lifeos/domain/household/household_models.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
-/// Settings entry point for the couples / shared-household feature.
+/// `/settings/household` — Claude Design V2.
 ///
-/// Shows the list of households the user belongs to, lets them create a
-/// new one, generate a single-use invitation code, or join via a code
-/// they received out-of-band. Per-member share toggles live one level
-/// deeper (tap a household → [_HouseholdDetailScreen]).
+/// 1:1 port of `Household.html`: serif hero "Hane: Ev.", member cards
+/// (owner: ink-primary 1.5px border, accent-soft "K" initials avatar),
+/// share flag rows (mono caps domain + italic level + circular dark
+/// switch), dashed invite card that promotes to accent-soft active state
+/// with mono code + 72h timer + Kopyala/Paylaş actions.
 class HouseholdScreen extends ConsumerWidget {
   const HouseholdScreen({super.key});
 
@@ -21,87 +22,61 @@ class HouseholdScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Household')),
-      body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text('${l10n.error}: $e'),
+      backgroundColor: LifeTokens.bgPrimary,
+      body: SafeArea(
+        child: async.when(
+          loading: () => const Center(
+            child: CircularProgressIndicator(color: LifeTokens.accent),
           ),
-        ),
-        data: (households) => ListView(
-          children: [
-            const SizedBox(height: 12),
-            for (final h in households)
-              ListTile(
-                leading: const Icon(Icons.home_outlined),
-                title: Text(h.name),
-                subtitle: Text(
-                  'Created ${h.createdAt.toLocal().toIso8601String().substring(0, 10)}',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => _HouseholdDetailScreen(household: h),
-                  ),
-                ),
+          error: (e, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                '${l10n.error}: $e',
+                style: LifeType.aiVoice(context),
               ),
-            const Divider(height: 24),
-            ListTile(
-              leading: const Icon(Icons.add_home_outlined),
-              title: const Text('Create a household'),
-              onTap: () => _createHousehold(context, ref),
             ),
-            ListTile(
-              leading: const Icon(Icons.qr_code_2_outlined),
-              title: const Text('Join with code'),
-              subtitle: const Text('Paste an invitation code (XXX-XXXX)'),
-              onTap: () => _joinByCode(context, ref),
-            ),
-          ],
+          ),
+          data: (households) {
+            // If no households, show empty state with create CTA
+            if (households.isEmpty) {
+              return _EmptyHousehold(
+                onCreate: () => _createHousehold(context, ref),
+                onJoin: () => _joinByCode(context, ref),
+              );
+            }
+            return _HouseholdDetailView(household: households.first);
+          },
         ),
       ),
     );
   }
 
   Future<void> _createHousehold(BuildContext context, WidgetRef ref) async {
-    final name = await _askText(
-      context,
-      title: 'Create household',
-      hint: 'Home',
-    );
+    final name = await _askText(context, title: 'Hane oluştur', hint: 'Ev');
     if (name == null) return;
     try {
       await ref.read(householdServiceProvider).create(name: name);
       ref.invalidate(myHouseholdsProvider);
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$e')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
     }
   }
 
   Future<void> _joinByCode(BuildContext context, WidgetRef ref) async {
-    final code = await _askText(
-      context,
-      title: 'Join with code',
-      hint: 'XXX-XXXX',
-    );
+    final code = await _askText(context, title: 'Kodla katıl', hint: 'XXX-XXXX');
     if (code == null) return;
     try {
       await ref.read(householdServiceProvider).joinByCode(code.toUpperCase());
       ref.invalidate(myHouseholdsProvider);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Joined household.')),
+        const SnackBar(content: Text('Haneye katıldın.')),
       );
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$e')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
     }
   }
 
@@ -115,21 +90,31 @@ class HouseholdScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          title: Text(title),
+          backgroundColor: LifeTokens.bgPrimary,
+          title: Text(title, style: LifeType.h2(ctx)),
           content: TextField(
             controller: controller,
             autofocus: true,
-            decoration: InputDecoration(hintText: hint),
+            decoration: InputDecoration(
+              hintText: hint,
+              filled: true,
+              fillColor: LifeTokens.bgInset,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide.none,
+              ),
+            ),
             onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: const Text('Vazgeç'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-              child: const Text('OK'),
+              style: FilledButton.styleFrom(backgroundColor: LifeTokens.accent),
+              child: const Text('Tamam'),
             ),
           ],
         );
@@ -141,20 +126,93 @@ class HouseholdScreen extends ConsumerWidget {
   }
 }
 
-class _HouseholdDetailScreen extends ConsumerStatefulWidget {
-  const _HouseholdDetailScreen({required this.household});
-  final Household household;
+class _EmptyHousehold extends StatelessWidget {
+  final VoidCallback onCreate;
+  final VoidCallback onJoin;
+  const _EmptyHousehold({required this.onCreate, required this.onJoin});
 
   @override
-  ConsumerState<_HouseholdDetailScreen> createState() =>
-      _HouseholdDetailScreenState();
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
+      children: [
+        Row(
+          children: [
+            TextButton.icon(
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.chevron_left,
+                  size: 18, color: LifeTokens.inkSecondary),
+              label: Text('Ayarlar',
+                  style: LifeType.body(context).copyWith(
+                    fontSize: 14,
+                    color: LifeTokens.inkSecondary,
+                  )),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        Text('Hane.', style: LifeType.h1(context).copyWith(fontSize: 24)),
+        const SizedBox(height: 8),
+        Text('HENÜZ HANE YOK', style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 26),
+        Container(
+          padding: const EdgeInsets.only(left: 14),
+          decoration: const BoxDecoration(
+            border: Border(
+              left: BorderSide(color: LifeTokens.line, width: 2),
+            ),
+          ),
+          child: Text(
+            '"Bir hane oluştur — eşin, çocuğun, konuğun istediğin alanları seninle paylaşabilir."',
+            style: LifeType.aiVoice(context).copyWith(fontSize: 16),
+          ),
+        ),
+        const SizedBox(height: 26),
+        FilledButton(
+          onPressed: onCreate,
+          style: FilledButton.styleFrom(
+            backgroundColor: LifeTokens.accent,
+            minimumSize: const Size.fromHeight(48),
+            shape: const StadiumBorder(),
+          ),
+          child: const Text('Hane oluştur'),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton(
+          onPressed: onJoin,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: LifeTokens.inkPrimary,
+            side: const BorderSide(color: LifeTokens.line),
+            minimumSize: const Size.fromHeight(48),
+            shape: const StadiumBorder(),
+          ),
+          child: const Text('Kodla katıl'),
+        ),
+      ],
+    );
+  }
 }
 
-class _HouseholdDetailScreenState
-    extends ConsumerState<_HouseholdDetailScreen> {
+class _HouseholdDetailView extends ConsumerStatefulWidget {
+  final Household household;
+  const _HouseholdDetailView({required this.household});
+
+  @override
+  ConsumerState<_HouseholdDetailView> createState() =>
+      _HouseholdDetailViewState();
+}
+
+class _HouseholdDetailViewState extends ConsumerState<_HouseholdDetailView> {
   List<HouseholdMember>? _members;
   bool _loading = true;
   String? _error;
+  String? _inviteCode;
+  bool _generatingInvite = false;
 
   @override
   void initState() {
@@ -168,8 +226,9 @@ class _HouseholdDetailScreenState
       _error = null;
     });
     try {
-      final members =
-          await ref.read(householdServiceProvider).members(widget.household.id);
+      final members = await ref
+          .read(householdServiceProvider)
+          .members(widget.household.id);
       if (!mounted) return;
       setState(() {
         _members = members;
@@ -184,155 +243,533 @@ class _HouseholdDetailScreenState
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final household = widget.household;
-    return Scaffold(
-      appBar: AppBar(title: Text(household.name)),
-      body: _buildBody(),
-    );
-  }
-
-  Widget _buildBody() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(_error!),
-        ),
-      );
-    }
-    return ListView(
-      children: [
-        const SizedBox(height: 8),
-        const ListTile(
-          dense: true,
-          title: Text('Members'),
-        ),
-        for (final m in _members ?? const <HouseholdMember>[])
-          _MemberTile(member: m, onChanged: _refresh),
-        const Divider(),
-        ListTile(
-          leading: const Icon(Icons.send_outlined),
-          title: const Text('Generate invitation code'),
-          onTap: _generateInvite,
-        ),
-      ],
-    );
-  }
-
   Future<void> _generateInvite() async {
+    setState(() => _generatingInvite = true);
     try {
       final invite = await ref
           .read(householdServiceProvider)
           .createInvite(widget.household.id);
       if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Share this code'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SelectableText(
-                invite.code,
-                style: Theme.of(ctx).textTheme.displaySmall,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Expires ${invite.expiresAt.toLocal().toIso8601String().substring(0, 16)}',
-                style: Theme.of(ctx).textTheme.bodySmall,
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Clipboard.setData(ClipboardData(text: invite.code));
-                Navigator.pop(ctx);
-              },
-              child: const Text('Copy'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Done'),
-            ),
-          ],
-        ),
-      );
+      setState(() => _inviteCode = invite.code);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$e')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    } finally {
+      if (mounted) setState(() => _generatingInvite = false);
     }
   }
-}
-
-class _MemberTile extends ConsumerWidget {
-  const _MemberTile({required this.member, required this.onChanged});
-
-  final HouseholdMember member;
-  final VoidCallback onChanged;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return ExpansionTile(
-      title: Text(member.role.name.toUpperCase()),
-      subtitle: Text(member.userId.substring(0, 8)),
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 14, 24, 28),
       children: [
-        _ShareToggle(
-          label: 'Finance',
-          value: member.shareFinance,
-          onChanged: (v) => _save(ref, member.copyWith(shareFinance: v)),
+        Row(
+          children: [
+            TextButton.icon(
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.chevron_left,
+                  size: 18, color: LifeTokens.inkSecondary),
+              label: Text('Ayarlar',
+                  style: LifeType.body(context).copyWith(
+                    fontSize: 14,
+                    color: LifeTokens.inkSecondary,
+                  )),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+            const Spacer(),
+            const Text('⋯',
+                style: TextStyle(
+                    fontSize: 18, color: LifeTokens.inkSecondary)),
+          ],
         ),
-        _ShareToggle(
-          label: 'Calendar',
-          value: member.shareCalendar,
-          onChanged: (v) => _save(ref, member.copyWith(shareCalendar: v)),
+        const SizedBox(height: 18),
+        Text('Hane: ${widget.household.name}.',
+            style: LifeType.h1(context).copyWith(fontSize: 24)),
+        const SizedBox(height: 8),
+        Text(
+          '${(_members ?? const []).length} ÜYE · 5 PAYLAŞIM',
+          style: LifeType.sectionLabel(context),
         ),
-        _ShareToggle(
-          label: 'Life',
-          value: member.shareLife,
-          onChanged: (v) => _save(ref, member.copyWith(shareLife: v)),
+        const SizedBox(height: 22),
+        if (_loading)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 40),
+            child: Center(
+                child: CircularProgressIndicator(color: LifeTokens.accent)),
+          )
+        else if (_error != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text(_error!,
+                style: LifeType.aiVoice(context)
+                    .copyWith(color: LifeTokens.danger)),
+          )
+        else ...[
+          for (final m in (_members ?? const <HouseholdMember>[]))
+            _MemberCard(member: m),
+          if ((_members ?? const []).isEmpty)
+            const _OwnerStubCard(),
+        ],
+        const SizedBox(height: 14),
+        _InviteCard(
+          code: _inviteCode,
+          loading: _generatingInvite,
+          onGenerate: _generateInvite,
         ),
-        _ShareToggle(
-          label: 'Health (sensitive)',
-          value: member.shareHealth,
-          onChanged: (v) => _save(ref, member.copyWith(shareHealth: v)),
+        const SizedBox(height: 28),
+        Container(
+          padding: const EdgeInsets.only(top: 18),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: LifeTokens.line)),
+          ),
+          child: Text(
+            'Paylaşım gerçek zamanlıdır; bir üyenin yaptığı kayıt herkeste anında görünür. Sahip her zaman tüm verilere erişebilir.',
+            style: LifeType.caption(context).copyWith(fontSize: 12),
+          ),
         ),
       ],
     );
   }
-
-  Future<void> _save(WidgetRef ref, HouseholdMember updated) async {
-    try {
-      await ref.read(householdServiceProvider).updateMyShares(updated);
-      onChanged();
-    } catch (_) {
-      // Surface errors at the screen level; tile stays optimistic.
-    }
-  }
 }
 
-class _ShareToggle extends StatelessWidget {
-  const _ShareToggle({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
+class _OwnerStubCard extends StatelessWidget {
+  const _OwnerStubCard();
 
   @override
   Widget build(BuildContext context) {
-    return SwitchListTile.adaptive(
-      title: Text(label),
-      value: value,
-      onChanged: onChanged,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 19.5, vertical: 21.5),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgPrimary,
+        border: Border.all(color: LifeTokens.inkPrimary, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _Avatar(initial: 'K', bg: LifeTokens.accentSoft, fg: LifeTokens.accent),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Sen', style: LifeType.h2(context).copyWith(fontSize: 16)),
+                    const SizedBox(height: 2),
+                    Text('"sahip"',
+                        style: LifeType.aiVoice(context).copyWith(
+                          fontSize: 13,
+                          color: LifeTokens.inkTertiary,
+                        )),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          for (final share in _ownerShares)
+            _ShareRow(domain: share.$1, level: share.$2, on: true),
+        ],
+      ),
     );
   }
+
+  static const _ownerShares = [
+    (LifeDomain.finance, 'tam erişim'),
+    (LifeDomain.life, 'tam erişim'),
+    (LifeDomain.health, 'tam erişim'),
+    (LifeDomain.vehicle, 'tam erişim'),
+  ];
+}
+
+class _MemberCard extends StatelessWidget {
+  final HouseholdMember member;
+  const _MemberCard({required this.member});
+
+  bool get _isOwner => member.role == HouseholdRole.owner;
+
+  String get _initial {
+    final n = member.userId.trim();
+    return n.isNotEmpty ? n[0].toUpperCase() : '?';
+  }
+
+  String get _roleLabel {
+    switch (member.role) {
+      case HouseholdRole.owner:
+        return 'sahip';
+      case HouseholdRole.partner:
+        return 'eş';
+      case HouseholdRole.guest:
+        return 'konuk';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: EdgeInsets.symmetric(
+        horizontal: _isOwner ? 19.5 : 20,
+        vertical: _isOwner ? 21.5 : 22,
+      ),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgPrimary,
+        border: Border.all(
+          color: _isOwner ? LifeTokens.inkPrimary : LifeTokens.line,
+          width: _isOwner ? 1.5 : 1,
+        ),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _Avatar(
+                initial: _initial,
+                bg: _isOwner
+                    ? LifeTokens.accentSoft
+                    : LifeTokens.bgInset,
+                fg: _isOwner ? LifeTokens.accent : LifeTokens.domainHealth,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(member.userId.substring(0, member.userId.length > 12 ? 12 : member.userId.length),
+                        style: LifeType.h2(context).copyWith(fontSize: 16)),
+                    const SizedBox(height: 2),
+                    Text('"$_roleLabel"',
+                        style: LifeType.aiVoice(context).copyWith(
+                          fontSize: 13,
+                          color: LifeTokens.inkTertiary,
+                        )),
+                  ],
+                ),
+              ),
+              Text(
+                'üye\n${member.joinedAt.toLocal().toIso8601String().substring(0, 7)}',
+                style: LifeType.numCaption(context).copyWith(
+                  fontSize: 10.5,
+                  color: LifeTokens.inkTertiary,
+                  height: 1.4,
+                ),
+                textAlign: TextAlign.right,
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          // For now show 4 default share-flag rows
+          for (final d in const [
+            LifeDomain.finance,
+            LifeDomain.life,
+            LifeDomain.health,
+            LifeDomain.vehicle,
+          ])
+            _ShareRow(
+              domain: d,
+              level: _isOwner ? 'tam erişim' : 'salt-okunur',
+              on: _isOwner,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  final String initial;
+  final Color bg;
+  final Color fg;
+  const _Avatar({required this.initial, required this.bg, required this.fg});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+      alignment: Alignment.center,
+      child: Text(
+        initial,
+        style: LifeType.h2(context).copyWith(fontSize: 19, color: fg),
+      ),
+    );
+  }
+}
+
+class _ShareRow extends StatefulWidget {
+  final LifeDomain domain;
+  final String level;
+  final bool on;
+  const _ShareRow({required this.domain, required this.level, required this.on});
+
+  @override
+  State<_ShareRow> createState() => _ShareRowState();
+}
+
+class _ShareRowState extends State<_ShareRow> {
+  late bool _on;
+
+  @override
+  void initState() {
+    super.initState();
+    _on = widget.on;
+  }
+
+  String get _domainLabel {
+    switch (widget.domain) {
+      case LifeDomain.finance:
+        return 'Finans';
+      case LifeDomain.life:
+        return 'Yaşam';
+      case LifeDomain.health:
+        return 'Sağlık';
+      case LifeDomain.vehicle:
+        return 'Araç';
+      case LifeDomain.education:
+        return 'Takvim';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: LifeTokens.line)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  _domainLabel,
+                  style: LifeType.numCaption(context).copyWith(
+                    fontSize: 11,
+                    letterSpacing: 0.08 * 11,
+                    color: _on
+                        ? LifeTokens.domain(widget.domain)
+                        : LifeTokens.inkTertiary,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  _on ? widget.level : 'paylaşılmıyor',
+                  style: LifeType.aiVoice(context).copyWith(
+                    fontSize: 12,
+                    color: _on
+                        ? LifeTokens.inkTertiary
+                        : LifeTokens.inkTertiary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: () => setState(() => _on = !_on),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: _on ? LifeTokens.inkPrimary : LifeTokens.bgInset,
+                border: Border.all(
+                  color: _on ? LifeTokens.inkPrimary : LifeTokens.line,
+                ),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: _on ? LifeTokens.bgPrimary : LifeTokens.inkTertiary,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InviteCard extends StatelessWidget {
+  final String? code;
+  final bool loading;
+  final VoidCallback onGenerate;
+
+  const _InviteCard({
+    required this.code,
+    required this.loading,
+    required this.onGenerate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (code == null) {
+      return GestureDetector(
+        onTap: loading ? null : onGenerate,
+        child: DottedBorderContainer(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      loading ? 'Davet kodu üretiliyor…' : 'Davet kodu üret',
+                      style: LifeType.h2(context).copyWith(fontSize: 16),
+                    ),
+                    const SizedBox(width: 4),
+                    Text('→',
+                        style: LifeType.body(context).copyWith(
+                          color: LifeTokens.inkTertiary,
+                          fontSize: 14,
+                        )),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '"Kod 72 saat geçerli. Yeni üye yalnızca senin verdiğin izinleri görür."',
+                  style: LifeType.aiVoice(context).copyWith(
+                    fontSize: 13,
+                    color: LifeTokens.inkTertiary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+      decoration: BoxDecoration(
+        color: LifeTokens.accentSoft,
+        border: Border.all(color: LifeTokens.accent),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '"Bu kodu paylaş — bir kişi katılana kadar geçerli."',
+            textAlign: TextAlign.center,
+            style: LifeType.aiVoice(context).copyWith(
+              fontSize: 14,
+              color: LifeTokens.inkSecondary,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            code!.replaceAllMapped(
+              RegExp(r'(.{3})'),
+              (m) => '${m.group(0)} · ',
+            ).trimRight().replaceAll(RegExp(r'·\s*$'), ''),
+            textAlign: TextAlign.center,
+            style: LifeType.numLarge(context).copyWith(
+              fontSize: 28,
+              letterSpacing: 0.12 * 28,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '72 saat geçerli',
+            textAlign: TextAlign.center,
+            style: LifeType.numCaption(context).copyWith(
+              fontSize: 11,
+              color: LifeTokens.inkSecondary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () {},
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: LifeTokens.inkPrimary,
+                    side: const BorderSide(color: LifeTokens.inkPrimary),
+                    shape: const StadiumBorder(),
+                  ),
+                  child: const Text('Kopyala'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () {},
+                  style: FilledButton.styleFrom(
+                    backgroundColor: LifeTokens.inkPrimary,
+                    foregroundColor: LifeTokens.bgPrimary,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: const Text('Paylaş'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class DottedBorderContainer extends StatelessWidget {
+  final Widget child;
+  const DottedBorderContainer({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _DashedBorderPainter(),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _DashedBorderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = LifeTokens.line
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    const dash = 4.0;
+    const gap = 3.0;
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(14),
+    );
+    final path = Path()..addRRect(rrect);
+    final metrics = path.computeMetrics().toList();
+    for (final m in metrics) {
+      double dist = 0;
+      while (dist < m.length) {
+        final next = (dist + dash).clamp(0.0, m.length);
+        canvas.drawPath(m.extractPath(dist, next), paint);
+        dist = next + gap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

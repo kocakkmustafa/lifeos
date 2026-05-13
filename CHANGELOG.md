@@ -6,6 +6,78 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standardına day
 ve sürümleme [Semantic Versioning](https://semver.org/spec/v2.0.0.html) kurallarını
 takip eder.
 
+## [1.5.0] — 2026-05-13
+
+### Added — Claude Design V2 Wave 2 (handoff bundle `TRneP7U7DqANsIKGAZZtBw`)
+
+11 new screens ported 1:1 from the second Claude Design package. All
+follow the same warm-paper / terracotta / Fraunces+Inter+JetBrains-Mono
+system — no legacy `GlassTheme` styling, no cards, hairline dividers,
+mono numbers with tabular figures, three-tier ink.
+
+- **Cross-Domain Insights** (`/insights/cross-domain`) — Hero "Bu ay
+  çapraz örüntü." + italic AI lede, filter chip row, 6 insight rows
+  with vertical dual domain-dot column, mono `0.74` confidence on the
+  right, expandable bg-elevated detail with paragraph + 2 sparklines
+  + 3 action links.
+- **Auth** (`/auth`) — Serif 36px hero, 2-tab segment control, bg-inset
+  fields, terracotta pill CTA, single-line SSO (no icons), hairline
+  italic error quote.
+- **Paywall** (`/paywall`) — 3-segment period toggle (Aylık · Yıllık
+  %25 · Ömür Boyu), 3 tier cards (Free / Plus / Pro) with Pro
+  "ÖNERİLEN" terracotta border, mono 32px prices, ghost Restore link.
+  StoreKit2/Play Billing flow preserved.
+- **Mentor Persona** (`/settings/mentor-persona`) — 3 vertical persona
+  cards (Sakin Koç sage · Sert Koç amber · Stoik Bilge plum) with
+  domain dot, radio, and italic quote samples.
+- **AI Memory** (`/settings/ai-memory`) — Inline composer with accent
+  round "+" button + accent-soft confidence preview, 6-pill domain
+  filter, fact rows with mono caps category + italic body + mono % +
+  ghost ×. Hooked to `memoryFactsProvider`.
+- **Subscriptions** (`/finance/subscriptions`) — ₺487/ay hero,
+  4-segment allocation bar, 5 active + 2 unused subs, accent-soft
+  "₺1.668/yıl tasarruf" callout.
+- **Household** (`/settings/household`) — Owner card (1.5px ink border,
+  accent-soft initials), share-flag rows with 28px circular dark
+  switches, dashed→accent-soft invite card with mono 28px code + 72h
+  timer + Kopyala/Paylaş.
+- **Finance Rules** (`/finance/rules`) — Hero + 3-stat strip, rule
+  rows with mono priority + mono condition + italic category +
+  compact toggle, swipe-to-delete with undo snackbar. New rule sheet
+  with field pills + accent-soft live preview.
+- **Life Sub-Screens (5)**:
+  - `/life/breathing` — 240px ring (CustomPaint), mono `4` phase
+    counter, 4-pattern grid (Box/Sakin/Denge/Uzun).
+  - `/life/gratitude` — italic placeholder, 3 numbered Fraunces
+    textareas, persisted via `SharedPreferences`.
+  - `/life/freedom-simulator` — 2 big mono stats, terracotta slider,
+    accent-soft FIRE-age badge, FIRE assumption table.
+  - `/life/vision` — Ruled notebook pad (bg-elevated) with 4 italic
+    Fraunces paragraphs (last 2 faded), + prompt chips.
+  - `/life/character` — 8.2/10 ortalama, 6 trait rows with 4-segment
+    track + italic Fraunces meta.
+- **Education Sub-Screens (2)**:
+  - `/education/pomodoro` — 240px ring, serif 48px mono "17:24",
+    4-dot session tracker, today's sessions timeline.
+  - `/education/analytics` — 3 KPI, 30-day 15×2 heatmap (5 grayscale
+    + accent today outline), 24-bar hour-of-day histogram with peak
+    hours inked, 5-subject distribution.
+- **Biology Sub-Screens (3)**:
+  - `/health/bloodwork` — Panel tabs + 9 marker rows with status dot
+    (sage/amber/danger) + serif name + mono ref + italic etiket + mono
+    value/unit + delta.
+  - `/health/body-measurements` — 4-KPI grid each with mini sparkline,
+    90g kilo trendi area chart, last-5 ölçüm table.
+  - `/health/vitals` — 4 vital rows (HRV/RHR/SpO₂/Solunum) each with
+    mono big value + 7g sparkline + italic AI caption.
+
+### Changed
+
+- All 11 screens above previously used the legacy `GlassTheme` palette
+  or partial Claude Design overrides; they now reference `LifeTokens` /
+  `LifeType` exclusively. No glassmorphism, no Material `Card` widgets,
+  no icon-decorated lists — only hairlines and typography.
+
 ## [1.4.0] — 2026-05-13
 
 ### Added

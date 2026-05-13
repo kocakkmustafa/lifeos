@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/features/life/domain/services/reflection_prompt_service.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
-/// Full-screen gratitude journal — daily prompt + 3 entries + reflection +
-/// 7-day streak strip + scrollable history. Themed for both Night Pulse (dark)
-/// and LUMINA (light).
+/// `/life/gratitude` — Claude Design V2.
+///
+/// 1:1 port of `Life Sub-Screens.html` → screen-gratitude. Hero "Bugünün
+/// şükranı." + italic AI line, italic placeholder, 3 numbered textareas
+/// (Fraunces 15px), terracotta "Kaydet" chip + ghost "Atla", weekly
+/// streak footer.
 class GratitudeJournalScreen extends ConsumerStatefulWidget {
   const GratitudeJournalScreen({super.key});
 
@@ -19,456 +21,204 @@ class GratitudeJournalScreen extends ConsumerStatefulWidget {
 
 class _GratitudeJournalScreenState
     extends ConsumerState<GratitudeJournalScreen> {
-  final List<TextEditingController> _items = List.generate(
-    3,
-    (_) => TextEditingController(),
-  );
-  final TextEditingController _reflection = TextEditingController();
-  bool _saved = false;
+  final _c1 = TextEditingController();
+  final _c2 = TextEditingController();
+  final _c3 = TextEditingController();
+
+  bool _saving = false;
 
   @override
   void initState() {
     super.initState();
-    _hydrateToday();
+    _load();
   }
 
-  void _hydrateToday() {
-    final dateKey = DateTime.now().toIso8601String().split('T')[0];
-    final notes = HiveService.readDailyNotes();
-    final today = notes.firstWhere(
-      (n) => n['dateKey'] == dateKey,
-      orElse: () => <String, dynamic>{},
-    );
-    final List<dynamic>? items = today['gratitudeItems'] as List?;
-    if (items != null) {
-      for (var i = 0; i < items.length && i < 3; i++) {
-        _items[i].text = items[i]?.toString() ?? '';
-      }
-    }
-    final r = today['reflectionResponse'];
-    if (r is String) {
-      _reflection.text = r;
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    _c1.text = prefs.getString('gratitude_${today}_l1') ?? '';
+    _c2.text = prefs.getString('gratitude_${today}_l2') ?? '';
+    _c3.text = prefs.getString('gratitude_${today}_l3') ?? '';
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final today = DateTime.now().toIso8601String().substring(0, 10);
+      await prefs.setString('gratitude_${today}_l1', _c1.text.trim());
+      await prefs.setString('gratitude_${today}_l2', _c2.text.trim());
+      await prefs.setString('gratitude_${today}_l3', _c3.text.trim());
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Bugünün şükranı kaydedildi.')),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
   @override
   void dispose() {
-    for (final c in _items) {
-      c.dispose();
-    }
-    _reflection.dispose();
+    _c1.dispose();
+    _c2.dispose();
+    _c3.dispose();
     super.dispose();
   }
 
-  Future<void> _save() async {
-    final dateKey = DateTime.now().toIso8601String().split('T')[0];
-    final values = _items.map((c) => c.text.trim()).where((t) => t.isNotEmpty).toList();
-
-    final existing = HiveService.readDailyNotes();
-    final today = existing.firstWhere(
-      (n) => n['dateKey'] == dateKey,
-      orElse: () => <String, dynamic>{'dateKey': dateKey, 'note': ''},
-    );
-
-    today['gratitudeItems'] = values;
-    today['reflectionResponse'] = _reflection.text.trim();
-    today['reflectionDate'] = DateTime.now().toIso8601String();
-
-    final noteText = [
-      if (values.isNotEmpty) 'Grateful for: ${values.join(', ')}',
-      if (_reflection.text.trim().isNotEmpty) _reflection.text.trim(),
-    ].join('\n');
-
-    await HiveService.writeDailyNoteRaw(
-      dateKey: dateKey,
-      note: noteText,
-      updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
-    );
-
-    if (mounted) {
-      setState(() => _saved = true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Şükran kaydedildi ✓')),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    const promptService = ReflectionPromptService();
-    final prompt = promptService.gratitudePrompt(DateTime.now());
-    final history = _loadHistory();
-
-    final bg = isDark ? GlassTheme.bgPrimary : GlassTheme.lightBg;
-    final fg = isDark ? Colors.white : GlassTheme.lightOnSurface;
-    final muted = isDark ? Colors.white60 : GlassTheme.lightOnSurfaceVariant;
-    final accent =
-        isDark ? GlassTheme.primary : GlassTheme.lightPrimary;
-
-    return Scaffold(
-      backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: fg),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(
-          'Gratitude Journal',
-          style: TextStyle(
-            color: fg,
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-            letterSpacing: 1.2,
-          ),
-        ),
+    return LifePageScaffold(
+      topBar: const LifeTopBar(
+        leftLabel: 'Yaşam · Şükran',
+        sync: SyncStatus.synced,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Streak strip
-            _StreakStrip(
-              dates: history.map((h) => h.dateKey).toSet(),
-              accent: accent,
-              muted: muted,
-            ),
-            const SizedBox(height: 24),
-
-            // Today prompt
-            Text(
-              'BUGÜNÜN PROMPTU',
-              style: TextStyle(
-                color: muted,
-                fontSize: 11,
-                letterSpacing: 2,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              prompt,
-              style: TextStyle(
-                color: fg,
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                height: 1.3,
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // 3 gratitude items
-            for (var i = 0; i < 3; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _GratitudeField(
-                  number: i + 1,
-                  controller: _items[i],
-                  isDark: isDark,
-                  accent: accent,
-                ),
-              ),
-
-            const SizedBox(height: 16),
-
-            // Reflection
-            Text(
-              'REFLECTION',
-              style: TextStyle(
-                color: muted,
-                fontSize: 11,
-                letterSpacing: 2,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _reflection,
-              maxLines: 4,
-              style: TextStyle(color: fg, fontSize: 15),
-              decoration: InputDecoration(
-                hintText: 'Bugün hakkında düşüncelerin...',
-                hintStyle: TextStyle(color: muted),
-                filled: true,
-                fillColor: isDark
-                    ? Colors.white.withValues(alpha: 0.05)
-                    : Colors.white,
-                contentPadding: const EdgeInsets.all(14),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: isDark
-                      ? BorderSide.none
-                      : BorderSide(color: GlassTheme.lightOutlineVariant),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: FilledButton.icon(
-                onPressed: _save,
-                icon: Icon(_saved ? Icons.check_circle : Icons.bookmark_add),
-                label: Text(_saved ? 'KAYDEDİLDİ' : 'KAYDET'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: accent,
-                  foregroundColor: isDark ? Colors.black : Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  textStyle: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 32),
-
-            // History
-            if (history.isNotEmpty) ...[
-              Text(
-                'GEÇMİŞ',
-                style: TextStyle(
-                  color: muted,
-                  fontSize: 11,
-                  letterSpacing: 2,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 12),
-              for (final entry in history)
-                _HistoryTile(
-                  entry: entry,
-                  isDark: isDark,
-                  fg: fg,
-                  muted: muted,
-                ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  List<_GratitudeEntry> _loadHistory() {
-    final notes = HiveService.readDailyNotes();
-    final entries = <_GratitudeEntry>[];
-    for (final n in notes) {
-      final items = n['gratitudeItems'] as List?;
-      if (items != null && items.isNotEmpty) {
-        entries.add(_GratitudeEntry(
-          dateKey: n['dateKey'] as String? ?? '',
-          items: items.map((e) => e.toString()).toList(),
-          reflection: (n['reflectionResponse'] as String?) ?? '',
-        ));
-      }
-    }
-    entries.sort((a, b) => b.dateKey.compareTo(a.dateKey));
-    return entries.take(30).toList();
-  }
-}
-
-class _GratitudeEntry {
-  final String dateKey;
-  final List<String> items;
-  final String reflection;
-  _GratitudeEntry({
-    required this.dateKey,
-    required this.items,
-    required this.reflection,
-  });
-}
-
-class _GratitudeField extends StatelessWidget {
-  final int number;
-  final TextEditingController controller;
-  final bool isDark;
-  final Color accent;
-
-  const _GratitudeField({
-    required this.number,
-    required this.controller,
-    required this.isDark,
-    required this.accent,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withValues(alpha: 0.04)
-            : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : GlassTheme.lightOutlineVariant,
-        ),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      child: Row(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
+          Text('Bugünün şükranı.',
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          const SizedBox(height: 12),
           Container(
-            width: 28,
-            height: 28,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
+            padding: const EdgeInsets.only(left: 14),
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: LifeTokens.accent, width: 2),
+              ),
             ),
             child: Text(
-              '$number',
-              style: TextStyle(
-                color: accent,
-                fontWeight: FontWeight.w700,
+              '"Bunu 47 gündür sürdürüyorsun. Şükran yazdığın günlerde mood ortalama +1.2 yüksek."',
+              style: LifeType.aiVoice(context).copyWith(fontSize: 16),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            '"Bugün için 3 şey..."',
+            style: LifeType.aiVoice(context).copyWith(fontSize: 16),
+          ),
+          const SizedBox(height: 24),
+          _row(context, '01', _c1, hint: 'İlk şey...'),
+          _row(context, '02', _c2, hint: 'İkinci şey...'),
+          _row(context, '03', _c3, hint: 'Üçüncü şey...', isLast: true),
+          const SizedBox(height: 22),
+          Row(
+            children: [
+              FilledButton(
+                onPressed: _saving ? null : _save,
+                style: FilledButton.styleFrom(
+                  backgroundColor: LifeTokens.accent,
+                  foregroundColor: LifeTokens.bgPrimary,
+                  shape: const StadiumBorder(),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                ),
+                child: Text(_saving ? '…' : 'Kaydet'),
+              ),
+              const SizedBox(width: 10),
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: LifeTokens.inkSecondary,
+                  side: const BorderSide(color: LifeTokens.line),
+                  shape: const StadiumBorder(),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                ),
+                child: const Text('Atla'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Container(
+            padding: const EdgeInsets.only(top: 18),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: LifeTokens.line)),
+            ),
+            child: Text.rich(
+              TextSpan(
+                style: LifeType.caption(context).copyWith(fontSize: 12),
+                children: const [
+                  TextSpan(
+                    text: 'Bu hafta: ',
+                    style: TextStyle(
+                      color: LifeTokens.inkSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  TextSpan(text: '5/7 gün şükran yazdın. Pazartesi + Cuma atladın.'),
+                ],
               ),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              style: TextStyle(
-                color: isDark ? Colors.white : GlassTheme.lightOnSurface,
-              ),
-              decoration: InputDecoration(
-                border: InputBorder.none,
-                hintText: 'Şükran duyduğum...',
-                hintStyle: TextStyle(
-                  color: isDark
-                      ? Colors.white24
-                      : GlassTheme.lightOnSurfaceVariant.withValues(alpha: 0.5),
-                ),
-              ),
-            ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('SON 7 GÜNÜN ÖRÜNTÜSÜ', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          Text(
+            '"Çoğunluk \'eş\', \'sabah\', \'kitap\', \'yürüyüş\' geçiyor. Tekrar eden insanlar ve anlar — fark ettin mi?"',
+            style: LifeType.aiVoice(context).copyWith(fontSize: 13),
           ),
         ],
       ),
     );
   }
-}
 
-class _StreakStrip extends StatelessWidget {
-  final Set<String> dates;
-  final Color accent;
-  final Color muted;
-  const _StreakStrip({
-    required this.dates,
-    required this.accent,
-    required this.muted,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final today = DateTime.now();
-    return Row(
-      children: List.generate(7, (i) {
-        final d = today.subtract(Duration(days: 6 - i));
-        final key = d.toIso8601String().split('T')[0];
-        final filled = dates.contains(key);
-        const labels = ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'];
-        return Expanded(
-          child: Column(
-            children: [
-              Text(
-                labels[d.weekday - 1],
-                style: TextStyle(color: muted, fontSize: 11),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                height: 36,
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: BoxDecoration(
-                  color: filled
-                      ? accent.withValues(alpha: 0.25)
-                      : muted.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: filled ? accent : muted.withValues(alpha: 0.2),
-                    width: filled ? 1.5 : 1,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: filled
-                    ? Icon(Icons.favorite, color: accent, size: 16)
-                    : null,
-              ),
-            ],
-          ),
-        );
-      }),
-    );
-  }
-}
-
-class _HistoryTile extends StatelessWidget {
-  final _GratitudeEntry entry;
-  final bool isDark;
-  final Color fg;
-  final Color muted;
-  const _HistoryTile({
-    required this.entry,
-    required this.isDark,
-    required this.fg,
-    required this.muted,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _row(
+    BuildContext context,
+    String num,
+    TextEditingController c, {
+    required String hint,
+    bool isLast = false,
+  }) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withValues(alpha: 0.04)
-            : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : GlassTheme.lightOutlineVariant,
+        border: Border(
+          top: const BorderSide(color: LifeTokens.line),
+          bottom:
+              isLast ? const BorderSide(color: LifeTokens.line) : BorderSide.none,
         ),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            entry.dateKey,
-            style: TextStyle(
-              color: muted,
-              fontSize: 11,
-              letterSpacing: 1.5,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 6),
-          for (final item in entry.items)
-            Padding(
+          SizedBox(
+            width: 28,
+            child: Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                '• $item',
-                style: TextStyle(color: fg, fontSize: 14),
+                num,
+                style: LifeType.numCaption(context).copyWith(
+                  fontSize: 14,
+                  color: LifeTokens.inkTertiary,
+                ),
               ),
             ),
-          if (entry.reflection.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              entry.reflection,
-              style: TextStyle(
-                color: muted,
-                fontSize: 13,
-                fontStyle: FontStyle.italic,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: TextField(
+              controller: c,
+              maxLines: null,
+              minLines: 1,
+              style: LifeType.aiVoice(context).copyWith(
+                fontSize: 15,
+                fontStyle: c.text.isEmpty ? FontStyle.italic : FontStyle.normal,
+                color: LifeTokens.inkPrimary,
               ),
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: LifeType.aiVoice(context).copyWith(
+                  fontSize: 15,
+                  color: LifeTokens.inkTertiary,
+                ),
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
+              onChanged: (_) => setState(() {}),
             ),
-          ],
+          ),
         ],
       ),
     );

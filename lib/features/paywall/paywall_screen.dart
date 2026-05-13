@@ -3,18 +3,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
-/// Full-screen paywall presenting the three subscription tiers (Free, Plus,
-/// Pro) and handling the StoreKit / Play Billing purchase flow.
+/// Push the full-screen paywall as a modal route.
+Future<void> showPaywall(
+  BuildContext context, {
+  SubscriptionTier highlight = SubscriptionTier.pro,
+  String? contextLabel,
+}) async {
+  await Navigator.of(context, rootNavigator: true).push(
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => PaywallScreen(
+        highlightTier: highlight,
+        contextLabel: contextLabel,
+      ),
+    ),
+  );
+}
+
+/// `/paywall` — Claude Design V2.
 ///
-/// Routing:
-///   - From feature gates: pushed as a modal full-screen route via
-///     `Navigator.of(context, rootNavigator: true).push(...)`
-///   - From settings: same, with [highlightTier] preselected
-///
-/// Restoration: the "Restore Purchases" link calls
-/// `SubscriptionService.restorePurchases()` which is required by App Store
-/// Review Guideline 3.1.1.
+/// 1:1 port of `Paywall.html`: serif hero "Premium ile derinleş." + italic
+/// AI lede, 3-segment period toggle pill, 3 tier cards (Free/Plus/Pro)
+/// with Pro accent border + "ÖNERİLEN" badge, mono prices, restore
+/// top-right ghost, hairline KVKK disclaimer.
 class PaywallScreen extends ConsumerStatefulWidget {
   const PaywallScreen({
     super.key,
@@ -22,11 +35,7 @@ class PaywallScreen extends ConsumerStatefulWidget {
     this.contextLabel,
   });
 
-  /// Which tier to highlight by default (Pro = recommended).
   final SubscriptionTier highlightTier;
-
-  /// Optional context label shown above the title — e.g. "AI Companion için"
-  /// when the paywall was triggered by a Pro-only feature.
   final String? contextLabel;
 
   @override
@@ -49,206 +58,285 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final productsAsync = ref.watch(subscriptionProductsProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.of(context).maybePop(),
-          tooltip: l10n.close,
-        ),
-        actions: [
-          TextButton(
-            onPressed: _restorePurchases,
-            child: Text(l10n.restorePurchases),
-          ),
-        ],
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
+      backgroundColor: LifeTokens.bgPrimary,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (widget.contextLabel != null) ...[
-                Text(
-                  widget.contextLabel!.toUpperCase(),
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    letterSpacing: 1.4,
+        child: Column(
+          children: [
+            // Top bar: close · restore
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 12, 4),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: Text(
+                      '✕',
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 18,
+                        color: LifeTokens.inkTertiary,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-              ],
-              Text(
-                'LifeOS Premium',
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.premiumTagline,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 24),
-              _PeriodToggle(
-                selected: _selectedPeriod,
-                onChanged: (p) => setState(() => _selectedPeriod = p),
-              ),
-              const SizedBox(height: 20),
-              productsAsync.when(
-                loading: () => const Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 48),
-                    child: CircularProgressIndicator(),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: _isPurchasing ? null : _restorePurchases,
+                    style: TextButton.styleFrom(
+                      foregroundColor: LifeTokens.inkSecondary,
+                      textStyle: LifeType.body(context).copyWith(fontSize: 13),
+                    ),
+                    child: Text(l10n.restorePurchases),
                   ),
-                ),
-                error: (e, _) => _ErrorBanner(
-                  message: '${l10n.productsLoadError} $e',
-                ),
-                data: (products) => _buildTierCards(theme, products),
+                ],
               ),
-              const SizedBox(height: 16),
-              if (_errorMessage != null)
-                _ErrorBanner(message: _errorMessage!),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: FilledButton(
-                  onPressed: _isPurchasing ? null : _onContinue,
-                  child: _isPurchasing
-                      ? const SizedBox(
-                          height: 22,
-                          width: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+                children: [
+                  if (widget.contextLabel != null) ...[
+                    Text(
+                      widget.contextLabel!.toUpperCase(),
+                      style: LifeType.sectionLabel(context),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  // Hero
+                  Text(
+                    'Premium ile\nderinleş.',
+                    style: LifeType.h1(context).copyWith(
+                      fontSize: 28,
+                      height: 1.1,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.only(left: 12),
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        left: BorderSide(
+                            color: LifeTokens.accent, width: 2),
+                      ),
+                    ),
+                    child: Text(
+                      '"Çoklu-ajan koçluk · proaktif uyarılar · sınırsız tracker."',
+                      style: LifeType.aiVoice(context),
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+
+                  // Period toggle
+                  _PeriodToggle(
+                    selected: _selectedPeriod,
+                    onChanged: (p) => setState(() => _selectedPeriod = p),
+                  ),
+                  const SizedBox(height: 22),
+
+                  productsAsync.when(
+                    loading: () => const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 48),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: LifeTokens.accent,
+                        ),
+                      ),
+                    ),
+                    error: (e, _) => _ErrorBanner(
+                        message: '${l10n.productsLoadError} $e'),
+                    data: (products) => _buildTiers(products),
+                  ),
+                  const SizedBox(height: 16),
+                  if (_errorMessage != null)
+                    _ErrorBanner(message: _errorMessage!),
+                  const SizedBox(height: 24),
+
+                  // Disclaimer
+                  Container(
+                    padding: const EdgeInsets.only(top: 18),
+                    decoration: const BoxDecoration(
+                      border: Border(
+                          top: BorderSide(color: LifeTokens.line)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('BİLGİLENDİRME',
+                            style: LifeType.sectionLabel(context)),
+                        const SizedBox(height: 8),
+                        Text.rich(
+                          TextSpan(
+                            style: LifeType.caption(context).copyWith(
+                              fontSize: 11.5,
+                              height: 1.6,
+                              color: LifeTokens.inkTertiary,
+                            ),
+                            children: [
+                              TextSpan(
+                                text: _selectedPeriod ==
+                                        SubscriptionPeriod.lifetime
+                                    ? 'Ömür boyu lisans, tek seferlik ödemedir; otomatik yenilenmez. Hesap aktif olduğu sürece tüm gelecek güncellemeler dahildir. '
+                                    : 'Abonelik, dönem sonunda otomatik yenilenir; istediğin an iptal edebilirsin. Ödeme App Store / Google Play üzerinden alınır. ',
+                              ),
+                              const TextSpan(
+                                text: 'Cayma hakkı',
+                                style: TextStyle(
+                                  color: LifeTokens.inkSecondary,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                              const TextSpan(text: ' · '),
+                              const TextSpan(
+                                text: 'Kullanım koşulları',
+                                style: TextStyle(
+                                  color: LifeTokens.inkSecondary,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                              const TextSpan(text: ' · '),
+                              const TextSpan(
+                                text: 'KVKK aydınlatma',
+                                style: TextStyle(
+                                  color: LifeTokens.inkSecondary,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                              const TextSpan(text: '.'),
+                            ],
                           ),
-                        )
-                      : Text(_selectedTier == SubscriptionTier.free
-                          ? l10n.continueFree
-                          : l10n.startSubscription),
-                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              const _FinePrint(),
-              const SizedBox(height: 16),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildTierCards(
-    ThemeData theme,
-    List<SubscriptionProduct> products,
-  ) {
-    final plusProduct = _findProduct(products, SubscriptionTier.plus);
-    final proProduct = _findProduct(products, SubscriptionTier.pro);
-
+  Widget _buildTiers(List<SubscriptionProduct> products) {
+    final plus = _findProduct(products, SubscriptionTier.plus);
+    final pro = _findProduct(products, SubscriptionTier.pro);
     return Column(
       children: [
         _TierCard(
-          tier: SubscriptionTier.free,
           title: 'Free',
-          subtitle: 'Temel takip ve günlük rutinler.',
-          price: 'Ücretsiz',
+          tagline: '"Defteri tanı."',
+          priceParts: const _PriceParts(free: true),
           features: const [
-            'Sağlık, finans, eğitim, yaşam ve araç modülleri',
-            '5 aktif rutine kadar takip',
-            'Haftalık özet (manuel)',
-            'Tek alan içgörüleri',
+            ('5 alan, temel takip', false, false),
+            ('3 tracker · günlük log', false, false),
+            ('Haftalık tek AI cümle', false, false),
+            ('7 günlük geçmiş', true, false),
           ],
-          isSelected: _selectedTier == SubscriptionTier.free,
-          isHighlighted: false,
-          onTap: () => setState(() => _selectedTier = SubscriptionTier.free),
+          ctaLabel: 'Mevcut planın',
+          ctaMuted: true,
+          recommended: false,
+          onTap: () =>
+              setState(() => _selectedTier = SubscriptionTier.free),
+          onCta: () => Navigator.of(context).maybePop(),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         _TierCard(
-          tier: SubscriptionTier.plus,
           title: 'Plus',
-          subtitle: 'Çapraz alan içgörüleri ve AI günlük analizi.',
-          price: plusProduct?.price ?? _fallbackPrice(SubscriptionTier.plus),
-          period: _selectedPeriod,
+          tagline: '"Defteri besle."',
+          priceParts:
+              _priceParts(plus?.price, SubscriptionTier.plus),
           features: const [
-            'Free özelliklerinin tamamı',
-            'AI günlük (Z-Raporu) analizi',
-            'Çapraz alan korelasyon içgörüleri',
-            'HealthKit / Health Connect senkronizasyonu',
-            'Sınırsız tracker',
-            'Aylık derinlemesine rapor',
-            'Özel temalar',
+            ('Sınırsız tracker · 5 alan', false, false),
+            ('Günlük AI içgörü · 4 ajan', false, false),
+            ('Sınırsız geçmiş + arama', false, false),
+            ('iCloud / Drive yedek', false, false),
+            ('Banka senkronizasyonu · 2 hesap', false, false),
           ],
-          isSelected: _selectedTier == SubscriptionTier.plus,
-          isHighlighted: false,
-          onTap: () => setState(() => _selectedTier = SubscriptionTier.plus),
+          ctaLabel: _selectedPeriod == SubscriptionPeriod.lifetime
+              ? 'Plus · ömür boyu'
+              : 'Plus\'a geç',
+          ctaMuted: false,
+          recommended: false,
+          onTap: () =>
+              setState(() => _selectedTier = SubscriptionTier.plus),
+          onCta: _isPurchasing ? null : _onContinuePlus,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         _TierCard(
-          tier: SubscriptionTier.pro,
           title: 'Pro',
-          subtitle: 'AI Mentor: koç, diyetisyen, psikolog ve finans danışmanı.',
-          price: proProduct?.price ?? _fallbackPrice(SubscriptionTier.pro),
-          period: _selectedPeriod,
+          tagline: '"Defter konuşsun."',
+          priceParts: _priceParts(pro?.price, SubscriptionTier.pro),
           features: const [
-            'Plus özelliklerinin tamamı',
-            'AI Companion (sesli Z-Raporu)',
-            'Çoklu-ajan koçluk (Coach, Diyetisyen, Psikolog, Finans)',
-            'Proaktif uyarılar (HRV düşüşü, bütçe aşımı, ruh hali)',
-            'Gelişmiş analitik & nedensel zincir analizi',
-            'PDF/CSV dışa aktarım',
-            'Bulut senkronizasyonu (çoklu cihaz)',
-            'Öncelikli destek',
+            ('Plus\'taki her şey', false, true),
+            ('Çoklu-ajan koçluk · sınırsız sohbet', false, false),
+            ('Proaktif uyarılar · korelasyon motoru', false, false),
+            ('Sınırsız banka + OBD-II + wearable', false, false),
+            ('Aile paylaşımı · 5 üyeye kadar', false, false),
           ],
-          isSelected: _selectedTier == SubscriptionTier.pro,
-          isHighlighted: true,
-          onTap: () => setState(() => _selectedTier = SubscriptionTier.pro),
+          ctaLabel: _selectedPeriod == SubscriptionPeriod.lifetime
+              ? 'Pro · ömür boyu · ${pro?.price ?? '₺2.999'}'
+              : 'Pro\'ya geç · ${pro?.price ?? _fallbackPrice(SubscriptionTier.pro)}',
+          ctaMuted: false,
+          recommended: true,
+          onTap: () =>
+              setState(() => _selectedTier = SubscriptionTier.pro),
+          onCta: _isPurchasing ? null : _onContinuePro,
         ),
       ],
     );
   }
 
+  _PriceParts _priceParts(String? raw, SubscriptionTier tier) {
+    final p = raw ?? _fallbackPrice(tier);
+    final period = _selectedPeriod;
+    final periodLabel = switch (period) {
+      SubscriptionPeriod.lifetime => '· tek seferlik',
+      SubscriptionPeriod.yearly => '/yıl',
+      SubscriptionPeriod.monthly => '/ay',
+    };
+    final strike = period == SubscriptionPeriod.yearly
+        ? (tier == SubscriptionTier.pro ? '₺1.199' : '₺599')
+        : null;
+    return _PriceParts(amount: p, periodLabel: periodLabel, strike: strike);
+  }
+
   SubscriptionProduct? _findProduct(
-    List<SubscriptionProduct> products,
-    SubscriptionTier tier,
-  ) {
+      List<SubscriptionProduct> products, SubscriptionTier tier) {
     return products.cast<SubscriptionProduct?>().firstWhere(
           (p) => p?.tier == tier && p?.period == _selectedPeriod,
           orElse: () => null,
         );
   }
 
-  /// Display-only fallback when the store hasn't returned product metadata
-  /// yet (e.g. during the first cold start or in offline mode).
   String _fallbackPrice(SubscriptionTier tier) {
     if (tier == SubscriptionTier.pro) {
       return switch (_selectedPeriod) {
-        SubscriptionPeriod.lifetime => '₺1499',
-        SubscriptionPeriod.yearly => '₺899/yıl',
-        SubscriptionPeriod.monthly => '₺99/ay',
+        SubscriptionPeriod.lifetime => '₺2.999',
+        SubscriptionPeriod.yearly => '₺899',
+        SubscriptionPeriod.monthly => '₺99',
       };
     }
     return switch (_selectedPeriod) {
-      SubscriptionPeriod.lifetime => '₺799',
-      SubscriptionPeriod.yearly => '₺499/yıl',
-      SubscriptionPeriod.monthly => '₺49/ay',
+      SubscriptionPeriod.lifetime => '₺1.499',
+      SubscriptionPeriod.yearly => '₺449',
+      SubscriptionPeriod.monthly => '₺49',
     };
   }
 
+  Future<void> _onContinuePlus() async {
+    setState(() => _selectedTier = SubscriptionTier.plus);
+    await _onContinue();
+  }
+
+  Future<void> _onContinuePro() async {
+    setState(() => _selectedTier = SubscriptionTier.pro);
+    await _onContinue();
+  }
+
   Future<void> _onContinue() async {
-    setState(() {
-      _errorMessage = null;
-    });
+    setState(() => _errorMessage = null);
 
     if (_selectedTier == SubscriptionTier.free) {
       if (mounted) Navigator.of(context).maybePop();
@@ -268,9 +356,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     }
 
     setState(() => _isPurchasing = true);
-    final result = await ref
-        .read(subscriptionServiceProvider)
-        .purchase(product);
+    final result =
+        await ref.read(subscriptionServiceProvider).purchase(product);
     if (!mounted) return;
     setState(() => _isPurchasing = false);
 
@@ -282,11 +369,11 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         );
         Navigator.of(context).maybePop();
       case PurchaseCancelled():
-        // User cancelled — no-op (do not surface an error).
         break;
       case PurchasePending():
         setState(() {
-          _errorMessage = 'Satın alma onay bekliyor. Onaylandığında bilgilendirileceksin.';
+          _errorMessage =
+              'Satın alma onay bekliyor. Onaylandığında bilgilendirileceksin.';
         });
       case PurchaseError():
         setState(() => _errorMessage = result.message);
@@ -314,278 +401,278 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   }
 }
 
-class _PeriodToggle extends StatelessWidget {
-  const _PeriodToggle({required this.selected, required this.onChanged});
+class _PriceParts {
+  final String? amount;
+  final String? periodLabel;
+  final String? strike;
+  final bool free;
+  const _PriceParts({
+    this.amount,
+    this.periodLabel,
+    this.strike,
+    this.free = false,
+  });
+}
 
+class _PeriodToggle extends StatelessWidget {
   final SubscriptionPeriod selected;
   final ValueChanged<SubscriptionPeriod> onChanged;
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      padding: const EdgeInsets.all(4),
-      child: Row(
-        children: [
-          Expanded(
-            child: _PeriodOption(
-              label: 'Aylık',
-              isSelected: selected == SubscriptionPeriod.monthly,
-              onTap: () => onChanged(SubscriptionPeriod.monthly),
-            ),
+  const _PeriodToggle({required this.selected, required this.onChanged});
+
+  Widget _opt(BuildContext c, SubscriptionPeriod p, String label,
+      {String? disc}) {
+    final on = selected == p;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => onChanged(p),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
+          decoration: BoxDecoration(
+            color: on ? LifeTokens.inkPrimary : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
           ),
-          Expanded(
-            child: _PeriodOption(
-              label: 'Yıllık',
-              badge: '%25',
-              isSelected: selected == SubscriptionPeriod.yearly,
-              onTap: () => onChanged(SubscriptionPeriod.yearly),
-            ),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                label,
+                style: LifeType.body(c).copyWith(
+                  fontSize: 12.5,
+                  color: on ? LifeTokens.bgPrimary : LifeTokens.inkSecondary,
+                ),
+              ),
+              if (disc != null) ...[
+                const SizedBox(width: 4),
+                Text(
+                  disc,
+                  style: LifeType.numCaption(c).copyWith(
+                    fontSize: 10.5,
+                    color: on
+                        ? LifeTokens.bgPrimary.withValues(alpha: 0.7)
+                        : LifeTokens.inkTertiary,
+                  ),
+                ),
+              ],
+            ],
           ),
-          Expanded(
-            child: _PeriodOption(
-              label: l10n.lifetimeAccess,
-              badge: l10n.oneTimePayment,
-              isSelected: selected == SubscriptionPeriod.lifetime,
-              onTap: () => onChanged(SubscriptionPeriod.lifetime),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
-}
-
-class _PeriodOption extends StatelessWidget {
-  const _PeriodOption({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-    this.badge,
-  });
-
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final String? badge;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? theme.colorScheme.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: isSelected
-                    ? theme.colorScheme.onPrimary
-                    : theme.colorScheme.onSurface,
-              ),
-            ),
-            if (badge != null) ...[
-              const SizedBox(height: 2),
-              Text(
-                badge!,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: isSelected
-                      ? theme.colorScheme.onPrimary.withValues(alpha: 0.85)
-                      : theme.colorScheme.primary,
-                ),
-              ),
-            ],
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgElevated,
+        border: Border.all(color: LifeTokens.line),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        children: [
+          _opt(context, SubscriptionPeriod.monthly, 'Aylık'),
+          _opt(context, SubscriptionPeriod.yearly, 'Yıllık', disc: '%25'),
+          _opt(context, SubscriptionPeriod.lifetime, 'Ömür Boyu'),
+        ],
       ),
     );
   }
 }
 
 class _TierCard extends StatelessWidget {
-  const _TierCard({
-    required this.tier,
-    required this.title,
-    required this.subtitle,
-    required this.price,
-    required this.features,
-    required this.isSelected,
-    required this.isHighlighted,
-    required this.onTap,
-    this.period,
-  });
-
-  final SubscriptionTier tier;
   final String title;
-  final String subtitle;
-  final String price;
-  final SubscriptionPeriod? period;
-  final List<String> features;
-  final bool isSelected;
-  final bool isHighlighted;
+  final String tagline;
+  final _PriceParts priceParts;
+  final List<(String, bool muted, bool bold)> features;
+  final String ctaLabel;
+  final bool ctaMuted;
+  final bool recommended;
   final VoidCallback onTap;
+  final VoidCallback? onCta;
+
+  const _TierCard({
+    required this.title,
+    required this.tagline,
+    required this.priceParts,
+    required this.features,
+    required this.ctaLabel,
+    required this.ctaMuted,
+    required this.recommended,
+    required this.onTap,
+    required this.onCta,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final borderColor = isSelected
-        ? theme.colorScheme.primary
-        : theme.colorScheme.outlineVariant;
-    final periodSuffix = period == SubscriptionPeriod.yearly
-        ? '/yıl'
-        : period == SubscriptionPeriod.monthly
-            ? '/ay'
-            : '';
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: borderColor, width: isSelected ? 2 : 1),
-          ),
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              title,
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            if (isHighlighted) ...[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.primary,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                  'En Popüler',
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: theme.colorScheme.onPrimary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          subtitle,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            padding: EdgeInsets.symmetric(
+                horizontal: recommended ? 19.5 : 20,
+                vertical: recommended ? 21.5 : 22),
+            decoration: BoxDecoration(
+              color: LifeTokens.bgPrimary,
+              border: Border.all(
+                color: recommended ? LifeTokens.accent : LifeTokens.line,
+                width: recommended ? 1.5 : 1,
+              ),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: LifeType.h2(context).copyWith(fontSize: 18)),
+                const SizedBox(height: 4),
+                Text(tagline,
+                    style: LifeType.aiVoice(context).copyWith(
+                      fontSize: 13,
+                      color: LifeTokens.inkTertiary,
+                    )),
+                const SizedBox(height: 16),
+                if (priceParts.free)
+                  Text('Ücretsiz',
+                      style: LifeType.h1(context).copyWith(
+                        fontSize: 22,
+                        color: LifeTokens.inkSecondary,
+                      ))
+                else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
                     children: [
+                      Text('₺',
+                          style: LifeType.numCaption(context).copyWith(
+                            fontSize: 14,
+                            color: LifeTokens.inkTertiary,
+                          )),
+                      const SizedBox(width: 2),
                       Text(
-                        price,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                        (priceParts.amount ?? '').replaceAll('₺', ''),
+                        style: LifeType.numLarge(context).copyWith(fontSize: 32),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        priceParts.periodLabel ?? '',
+                        style: LifeType.numCaption(context).copyWith(
+                          fontSize: 13,
+                          color: LifeTokens.inkTertiary,
                         ),
                       ),
-                      if (periodSuffix.isNotEmpty)
+                      if (priceParts.strike != null) ...[
+                        const SizedBox(width: 6),
                         Text(
-                          periodSuffix.replaceAll('/', ''),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              ...features.map((f) => Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.check_circle,
-                          size: 18,
-                          color: theme.colorScheme.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            f,
-                            style: theme.textTheme.bodyMedium,
+                          priceParts.strike!,
+                          style: LifeType.numCaption(context).copyWith(
+                            fontSize: 12,
+                            color: LifeTokens.inkTertiary,
+                            decoration: TextDecoration.lineThrough,
                           ),
                         ),
                       ],
-                    ),
-                  )),
-            ],
+                    ],
+                  ),
+                const SizedBox(height: 16),
+                for (final f in features) _featureRow(context, f),
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  height: 44,
+                  child: ctaMuted
+                      ? Container(
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: LifeTokens.line),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            ctaLabel,
+                            style: LifeType.body(context).copyWith(
+                              fontSize: 14,
+                              color: LifeTokens.inkTertiary,
+                            ),
+                          ),
+                        )
+                      : FilledButton(
+                          onPressed: onCta,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: recommended
+                                ? LifeTokens.accent
+                                : Colors.transparent,
+                            foregroundColor: recommended
+                                ? LifeTokens.bgPrimary
+                                : LifeTokens.inkPrimary,
+                            side: recommended
+                                ? null
+                                : const BorderSide(color: LifeTokens.line),
+                            shape: const StadiumBorder(),
+                            textStyle: LifeType.body(context).copyWith(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          child: Text(ctaLabel),
+                        ),
+                ),
+              ],
+            ),
           ),
-        ),
+          if (recommended)
+            Positioned(
+              top: -8,
+              left: 20,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                  color: LifeTokens.accent,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  'ÖNERİLEN',
+                  style: LifeType.sectionLabel(context).copyWith(
+                    fontSize: 9.5,
+                    color: LifeTokens.bgPrimary,
+                    letterSpacing: 0.1 * 9.5,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
-}
 
-class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.errorContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
+  Widget _featureRow(BuildContext c, (String, bool, bool) f) {
+    final (text, muted, bold) = f;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.error_outline, color: theme.colorScheme.error, size: 20),
-          const SizedBox(width: 8),
+          Container(
+            margin: const EdgeInsets.only(top: 12),
+            width: 8,
+            height: 1,
+            color: muted ? LifeTokens.line : LifeTokens.inkTertiary,
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
-              message,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onErrorContainer,
+              text,
+              style: LifeType.body(c).copyWith(
+                fontSize: 14,
+                color: muted
+                    ? LifeTokens.inkTertiary
+                    : (bold ? LifeTokens.inkPrimary : LifeTokens.inkSecondary),
+                fontWeight: bold ? FontWeight.w500 : FontWeight.w400,
               ),
             ),
           ),
@@ -595,40 +682,27 @@ class _ErrorBanner extends StatelessWidget {
   }
 }
 
-class _FinePrint extends StatelessWidget {
-  const _FinePrint();
+class _ErrorBanner extends StatelessWidget {
+  final String message;
+  const _ErrorBanner({required this.message});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Text(
-      'Abonelikler otomatik yenilenir. Yenileme döneminden 24 saat öncesine '
-      'kadar Apple/Google hesabından iptal edebilirsin. Apple ID veya Google '
-      'hesabından ücretlendirme onaylanır. Detaylar için Gizlilik Politikası '
-      've Kullanım Koşulları sayfalarına göz at.',
-      style: theme.textTheme.bodySmall?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      margin: const EdgeInsets.only(top: 4),
+      decoration: const BoxDecoration(
+        border: Border(
+          left: BorderSide(color: LifeTokens.danger, width: 2),
+        ),
       ),
-      textAlign: TextAlign.center,
+      child: Text(
+        message,
+        style: LifeType.aiVoice(context).copyWith(
+          fontSize: 13.5,
+          color: LifeTokens.inkSecondary,
+        ),
+      ),
     );
   }
-}
-
-/// Convenience helper to launch the paywall as a modal full-screen route.
-/// Returns true when the user successfully purchased a tier.
-Future<bool> showPaywall(
-  BuildContext context, {
-  SubscriptionTier highlight = SubscriptionTier.pro,
-  String? contextLabel,
-}) async {
-  final result = await Navigator.of(context, rootNavigator: true).push<bool>(
-    MaterialPageRoute(
-      fullscreenDialog: true,
-      builder: (_) => PaywallScreen(
-        highlightTier: highlight,
-        contextLabel: contextLabel,
-      ),
-    ),
-  );
-  return result ?? false;
 }

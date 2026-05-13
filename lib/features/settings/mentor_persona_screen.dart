@@ -2,68 +2,246 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/mentor_persona_service.dart';
-import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
-/// Settings sub-screen that lets the user pick which coaching tone the AI
-/// Companion / Z-Report should use. Selection is persisted via
-/// [MentorPersonaService] in the encrypted Hive secure-settings box.
+/// `/settings/mentor-persona` — Claude Design V2.
+///
+/// 1:1 port of `Mentor Persona.html`: 3 vertical persona cards (Sakin
+/// Koç / Sert Koç / Stoik Bilge), each with a domain dot (sage/amber/
+/// plum), name, italic sample quote with 2px hairline. Selected card
+/// gets 1.5px terracotta border + accent-soft fill + filled radio.
 class MentorPersonaScreen extends ConsumerWidget {
   const MentorPersonaScreen({super.key});
 
+  static const _personas = <_PersonaInfo>[
+    _PersonaInfo(
+      id: MentorPersona.calm,
+      name: 'Sakin Koç',
+      color: LifeTokens.success,
+      samples: [
+        '"Dün az uyumuşsun. Bugün kendine biraz alan ver, sert antrenmanı yarına bırakalım."',
+        '"Bunu yaparsan dünden iyi olursun. Acelen yok."',
+      ],
+    ),
+    _PersonaInfo(
+      id: MentorPersona.tough,
+      name: 'Sert Koç',
+      color: LifeTokens.warning,
+      samples: [
+        '"3 gündür antrenman atlıyorsun. Bahane değil, ayakkabıyı giy."',
+        '"Hedefin 80 kg\'a inmek mi, yoksa söylemek mi? Karar ver."',
+      ],
+    ),
+    _PersonaInfo(
+      id: MentorPersona.stoic,
+      name: 'Stoik Bilge',
+      color: LifeTokens.domainLife,
+      samples: [
+        '"Uyku elinde olan bir şey değildi. Bugün elinde olan şeye bak."',
+        '"Disiplin, kendine verdiğin sözleri tutmaktır. Bir sözüne dön."',
+      ],
+    ),
+  ];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
     final current = ref.watch(mentorPersonaProvider);
-    final theme = Theme.of(context);
-
-    final options = <(MentorPersona, String, String)>[
-      (
-        MentorPersona.calm,
-        l10n.mentorCalm,
-        'Warm, empathetic, encouragement-first.',
-      ),
-      (
-        MentorPersona.tough,
-        l10n.mentorTough,
-        'Direct, accountability-driven, no-nonsense.',
-      ),
-      (
-        MentorPersona.stoic,
-        l10n.mentorStoic,
-        'Reflective, virtue-framed, Stoic philosophy.',
-      ),
-    ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.mentorPersona)),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        children: [
-          for (final option in options)
-            RadioListTile<MentorPersona>(
-              value: option.$1,
-              groupValue: current,
-              onChanged: (value) {
-                if (value == null) return;
-                ref.read(mentorPersonaProvider.notifier).select(value);
-              },
-              title: Text(
-                option.$2,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+      backgroundColor: LifeTokens.bgPrimary,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Top bar
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+              child: Row(
+                children: [
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.chevron_left,
+                        size: 18, color: LifeTokens.inkSecondary),
+                    label: Text(
+                      'Ayarlar',
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 14,
+                        color: LifeTokens.inkSecondary,
+                      ),
+                    ),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    'Kaydet',
+                    style: LifeType.body(context).copyWith(
+                      fontSize: 13,
+                      color: LifeTokens.accent,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  option.$3,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(28, 12, 28, 28),
+                children: [
+                  Text('MENTOR PERSONA',
+                      style: LifeType.sectionLabel(context)),
+                  const SizedBox(height: 14),
+                  Text(
+                    '"Bir tonu seç. AI tüm cevaplarını bu sesle verecek."',
+                    style: LifeType.aiVoice(context).copyWith(fontSize: 16),
+                  ),
+                  const SizedBox(height: 28),
+                  for (final p in _personas) ...[
+                    _PersonaCard(
+                      info: p,
+                      selected: current == p.id,
+                      onTap: () => ref
+                          .read(mentorPersonaProvider.notifier)
+                          .select(p.id),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.only(top: 18),
+                    decoration: const BoxDecoration(
+                      border: Border(top: BorderSide(color: LifeTokens.line)),
+                    ),
+                    child: Text(
+                      'Persona, AI\'nın günlük cümlelerinde, refleksiyon sorularında ve Z-rapor özetlerinde belirleyici olur. Sohbet sırasında istediğin an değiştirebilirsin.',
+                      style: LifeType.caption(context).copyWith(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PersonaInfo {
+  final MentorPersona id;
+  final String name;
+  final Color color;
+  final List<String> samples;
+  const _PersonaInfo({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.samples,
+  });
+}
+
+class _PersonaCard extends StatelessWidget {
+  final _PersonaInfo info;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _PersonaCard({
+    required this.info,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: EdgeInsets.symmetric(
+            horizontal: selected ? 19.5 : 20, vertical: selected ? 21.5 : 22),
+        decoration: BoxDecoration(
+          color: selected ? LifeTokens.accentSoft : LifeTokens.bgPrimary,
+          border: Border.all(
+            color: selected ? LifeTokens.accent : LifeTokens.line,
+            width: selected ? 1.5 : 1,
+          ),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration:
+                      BoxDecoration(color: info.color, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(info.name,
+                      style: LifeType.h2(context).copyWith(fontSize: 18)),
+                ),
+                Container(
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: selected
+                          ? LifeTokens.accent
+                          : LifeTokens.inkTertiary,
+                      width: 1.5,
+                    ),
+                    color: selected ? LifeTokens.bgPrimary : Colors.transparent,
+                  ),
+                  alignment: Alignment.center,
+                  child: selected
+                      ? Container(
+                          width: 10,
+                          height: 10,
+                          decoration: const BoxDecoration(
+                            color: LifeTokens.accent,
+                            shape: BoxShape.circle,
+                          ),
+                        )
+                      : null,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            for (var i = 0; i < info.samples.length; i++) ...[
+              if (i > 0) const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(left: 22),
+                child: Container(
+                  padding: const EdgeInsets.only(left: 14),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      left: BorderSide(
+                        color: selected ? LifeTokens.accent : LifeTokens.line,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                  child: Text(
+                    info.samples[i],
+                    style: LifeType.aiVoice(context).copyWith(
+                      fontSize: 14,
+                      color: selected
+                          ? LifeTokens.inkPrimary
+                          : LifeTokens.inkSecondary,
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+            ],
+          ],
+        ),
       ),
     );
   }

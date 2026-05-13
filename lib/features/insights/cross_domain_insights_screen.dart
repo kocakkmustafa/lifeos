@@ -1,416 +1,455 @@
 import 'package:flutter/material.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
-import 'package:lifeos/shared/widgets/ai_micro_tip.dart';
 
-/// Cross-domain insights screen showing AI-generated correlations
-/// across Health, Finance, Education, and Life modules.
-class CrossDomainInsightsScreen extends StatelessWidget {
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// `/insights/cross-domain` — Claude Design V2.
+///
+/// 1:1 port of `Cross-Domain Insights.html`. Hero with serif H1 + italic
+/// AI lede, filter chip row, then 6 insight rows with vertical dual
+/// domain-dots, italic Fraunces body and mono confidence right-aligned.
+/// Tapping a row expands it into a bg-elevated card with detail
+/// paragraph + 2 sparklines + 3 actions.
+class CrossDomainInsightsScreen extends StatefulWidget {
   const CrossDomainInsightsScreen({super.key});
 
-  static final _insights = <_Insight>[
-    const _Insight(
-      title: 'Uyku & Stres & Harcama',
-      description:
-          'Uyku < 6 saat olan gunlerde stres %40 artis, harcama %25 fazla.',
-      strength: 0.82,
-      domains: ['health', 'finance'],
-      period: 'Son 30 gun',
-      trend: _Trend.negative,
+  @override
+  State<CrossDomainInsightsScreen> createState() =>
+      _CrossDomainInsightsScreenState();
+}
+
+class _CrossDomainInsightsScreenState extends State<CrossDomainInsightsScreen> {
+  static const _filters = [
+    'Tümü · 6',
+    'Sağlık × Finans',
+    'Sağlık × Eğitim',
+    'Yaşam × Sağlık',
+    'Güçlü > 0.7',
+  ];
+
+  static const _insights = <_Insight>[
+    _Insight(
+      tag: 'UYKU × HARCAMA',
+      body:
+          '"Uyku 6 saatin altında olduğun günlerde haftalık harcama %12 artıyor."',
+      confidence: 0.74,
+      left: LifeDomain.health,
+      right: LifeDomain.finance,
+      detail:
+          '"Son 90 günde 22 gece uykun 6 saatin altındaydı. O haftaların gider ortalaman ₺6.420, normal haftaların ₺5.730. Fark çoğunlukla akşam yemeği dışarıda ve online alışveriş kalemlerinden."',
+      leftLabel: 'UYKU · 14 GÜN',
+      leftValue: '5h 42m',
+      leftSpark: [
+        16, 12, 18, 14, 22, 20, 18, 24, 20, 22, 18, 24, 22
+      ],
+      leftColor: LifeTokens.domainHealth,
+      rightLabel: 'HAFTALIK GİDER',
+      rightValue: '₺6.420',
+      rightSpark: [22, 24, 18, 20, 12, 14, 18, 10, 14, 12, 16, 8, 10],
+      rightColor: LifeTokens.domainFinance,
     ),
-    const _Insight(
-      title: 'Egzersiz & Odaklanma',
-      description: 'Egzersiz gunlerinde odaklanma suresi %30 daha uzun.',
-      strength: 0.74,
-      domains: ['health', 'education'],
-      period: 'Son 30 gun',
-      trend: _Trend.positive,
+    _Insight(
+      tag: 'UYKU × ODAK',
+      body:
+          '"7+ saat uyuduğun günlerde pomodoro tamamlanma oranın %22 daha yüksek."',
+      confidence: 0.81,
+      left: LifeDomain.health,
+      right: LifeDomain.education,
     ),
-    const _Insight(
-      title: 'Meditasyon & Uyku Kalitesi',
-      description:
-          'Meditasyon yapilan gunlerde uyku kalitesi %20 iyilesme.',
-      strength: 0.68,
-      domains: ['health', 'life'],
-      period: 'Son 14 gun',
-      trend: _Trend.positive,
+    _Insight(
+      tag: 'JOURNAL × MOOD',
+      body:
+          '"Şükran yazdığın günleri 2 gün izleyen mood ortalaman +1.4 daha yüksek."',
+      confidence: 0.69,
+      left: LifeDomain.life,
+      right: LifeDomain.health,
     ),
-    const _Insight(
-      title: 'Sosyal Etkinlik & Motivasyon',
-      description:
-          'Sosyal etkinlik sonrasi 2 gun icerisinde gorev tamamlama %35 artis.',
-      strength: 0.61,
-      domains: ['life', 'education'],
-      period: 'Son 30 gun',
-      trend: _Trend.positive,
+    _Insight(
+      tag: 'BÜTÇE × MOOD',
+      body:
+          '"Yemek-dışarıda kategorin sınırı aştığı haftalarda mood -0.8 sapıyor."',
+      confidence: 0.62,
+      left: LifeDomain.finance,
+      right: LifeDomain.life,
     ),
-    const _Insight(
-      title: 'Kahve & Uyku Gecikmesi',
-      description:
-          'Saat 15:00 sonrasi kafein tuketimi uykuya dalma suresini 23 dk uzatiyor.',
-      strength: 0.77,
-      domains: ['health'],
-      period: 'Son 60 gun',
-      trend: _Trend.negative,
+    _Insight(
+      tag: 'HRV × SÜRÜŞ',
+      body:
+          '"HRV ortalamanın altında olduğu sabahlar sürüş skorun -0.6 düşüyor."',
+      confidence: 0.71,
+      left: LifeDomain.health,
+      right: LifeDomain.vehicle,
+    ),
+    _Insight(
+      tag: 'ODAK × VİZYON',
+      body:
+          '"Vizyonunu okuduğun haftalarda derin çalışma saatin +3.2 sa artıyor."',
+      confidence: 0.58,
+      left: LifeDomain.education,
+      right: LifeDomain.life,
     ),
   ];
 
+  int _filter = 0;
+  int? _expanded;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: GlassTheme.backgroundGradient,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: const Text('Capraz Alan Analizleri',
-              style: GlassTheme.headingMedium),
-        ),
-        body: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          children: [
-            // -- Header explanation section --
-            _buildHeaderSection(),
-            const SizedBox(height: 16),
-
-            // -- AI micro tip --
-            const AiMicroTip(
-              message:
-                  'Verilerini ne kadar cok girersen, korelasyonlar o kadar guclu olur!',
-              module: 'education',
-            ),
-            const SizedBox(height: 20),
-
-            // -- Summary stats row --
-            _buildStatsRow(),
-            const SizedBox(height: 20),
-
-            // -- Insight cards --
-            ..._insights.asMap().entries.map(
-                  (e) => _buildInsightCard(e.value, e.key),
-                ),
-            const SizedBox(height: 32),
-          ],
-        ),
+    return LifePageScaffold(
+      topBar: const LifeTopBar(
+        leftLabel: 'Insights · Cross-domain',
+        sync: SyncStatus.synced,
       ),
-    );
-  }
-
-  Widget _buildHeaderSection() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            GlassTheme.primary.withValues(alpha: 0.08),
-            GlassTheme.info.withValues(alpha: 0.06),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: GlassTheme.primary.withValues(alpha: 0.15),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient:
-                      LinearGradient(colors: GlassTheme.primaryGradient),
-                ),
-                child: const Icon(Icons.hub_rounded,
-                    size: 16, color: Colors.white),
+          // Hero
+          Text('Bu ay çapraz örüntü.', style: LifeType.h1(context)),
+          const SizedBox(height: LifeTokens.space3),
+          Container(
+            padding: const EdgeInsets.only(left: 12),
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: LifeTokens.accent, width: 2),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Yapay Zeka Destekli Capraz Analiz',
-                  style: GlassTheme.headingSmall.copyWith(fontSize: 15),
-                ),
-              ),
-            ],
+            ),
+            child: Text(
+              '"6 ilişki yakaladım — 4\'ü güçlü, 2\'si zayıf işaret. Hangisine bakmak istersin?"',
+              style: LifeType.aiVoice(context),
+            ),
           ),
-          const SizedBox(height: 12),
-          Text(
-            'Saglik, finans, egitim ve yasam verileriniz arasindaki gizli baglantilari kesfediyoruz. '
-            'Ne kadar cok veri girerseniz, korelasyonlar o kadar anlamli olur.',
-            style: GlassTheme.bodyMedium.copyWith(
-              color: GlassTheme.textSecondary,
-              height: 1.6,
+          const SizedBox(height: LifeTokens.space5),
+
+          // Filter chips
+          SizedBox(
+            height: 32,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _filters.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 6),
+              itemBuilder: (context, i) => GestureDetector(
+                onTap: () => setState(() => _filter = i),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: _filter == i
+                        ? LifeTokens.inkPrimary
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    _filters[i],
+                    style: LifeType.caption(context).copyWith(
+                      fontSize: 12,
+                      color: _filter == i
+                          ? LifeTokens.bgPrimary
+                          : LifeTokens.inkSecondary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: LifeTokens.space4),
+          Text('SON 90 GÜN', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+
+          // Insight rows
+          for (var i = 0; i < _insights.length; i++)
+            _InsightRow(
+              insight: _insights[i],
+              expanded: _expanded == i,
+              isLast: i == _insights.length - 1,
+              onTap: () => setState(
+                () => _expanded = _expanded == i ? null : i,
+              ),
+            ),
+
+          const SizedBox(height: LifeTokens.space5),
+          Container(
+            padding: const EdgeInsets.only(top: 18),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: LifeTokens.line)),
+            ),
+            child: Text(
+              'Örüntüler 90 günlük korelasyon. Güç > 0.7 sağlam · 0.5-0.7 olası · < 0.5 zayıf. Nedensellik ima etmez — birlikte değişen sinyallerdir.',
+              style: LifeType.caption(context).copyWith(fontSize: 12),
             ),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildStatsRow() {
-    return Row(
-      children: [
-        _buildStatPill(
-            '${_insights.length}', 'Korelasyon', GlassTheme.primary),
-        const SizedBox(width: 10),
-        _buildStatPill(
-          '${_insights.where((i) => i.trend == _Trend.positive).length}',
-          'Pozitif',
-          GlassTheme.success,
-        ),
-        const SizedBox(width: 10),
-        _buildStatPill(
-          '${_insights.where((i) => i.trend == _Trend.negative).length}',
-          'Negatif',
-          GlassTheme.error,
-        ),
-      ],
-    );
-  }
+class _InsightRow extends StatelessWidget {
+  final _Insight insight;
+  final bool expanded;
+  final bool isLast;
+  final VoidCallback onTap;
 
-  Widget _buildStatPill(String value, String label, Color color) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.2)),
-        ),
-        child: Column(
-          children: [
-            Text(
-              value,
-              style: GlassTheme.headingSmall.copyWith(
-                color: color,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
+  const _InsightRow({
+    required this.insight,
+    required this.expanded,
+    required this.isLast,
+    required this.onTap,
+  });
+
+  Color _domainColor(LifeDomain d) => LifeTokens.domain(d);
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Container(
+      padding: EdgeInsets.symmetric(
+        vertical: 16,
+        horizontal: expanded ? 12 : 0,
+      ),
+      margin: expanded
+          ? const EdgeInsets.symmetric(vertical: 8, horizontal: -10)
+          : EdgeInsets.zero,
+      decoration: BoxDecoration(
+        color: expanded ? LifeTokens.bgElevated : null,
+        borderRadius:
+            expanded ? BorderRadius.circular(12) : BorderRadius.zero,
+        border: expanded
+            ? null
+            : Border(
+                top: const BorderSide(color: LifeTokens.line),
+                bottom: isLast
+                    ? const BorderSide(color: LifeTokens.line)
+                    : BorderSide.none,
               ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: GlassTheme.bodySmall.copyWith(
-                color: color.withValues(alpha: 0.8),
-                fontSize: 11,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Dual domain dots + link
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: _domainColor(insight.left),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    Container(
+                      width: 1,
+                      height: 8,
+                      color: LifeTokens.inkTertiary.withValues(alpha: 0.4),
+                    ),
+                    Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: _domainColor(insight.right),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(insight.tag,
+                        style: LifeType.sectionLabel(context).copyWith(
+                          fontSize: 10,
+                        )),
+                    const SizedBox(height: 6),
+                    Text(insight.body, style: LifeType.aiVoice(context)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      insight.confidence.toStringAsFixed(2),
+                      style: LifeType.numInline(context).copyWith(fontSize: 13),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'GÜÇ',
+                      style: LifeType.sectionLabel(context).copyWith(
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (expanded && insight.detail != null) ...[
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.only(left: 23),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    insight.detail!,
+                    style: LifeType.body(context).copyWith(
+                      fontFamily: 'Fraunces',
+                      fontSize: 13.5,
+                      height: 1.6,
+                      color: LifeTokens.inkSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _ChartCard(
+                          label: insight.leftLabel ?? '',
+                          value: insight.leftValue ?? '',
+                          spark: insight.leftSpark ?? const [],
+                          color: insight.leftColor ?? LifeTokens.domainHealth,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _ChartCard(
+                          label: insight.rightLabel ?? '',
+                          value: insight.rightValue ?? '',
+                          spark: insight.rightSpark ?? const [],
+                          color: insight.rightColor ?? LifeTokens.domainFinance,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Text(
+                        'Detaylı veriyi gör →',
+                        style: LifeType.caption(context).copyWith(
+                          fontSize: 12,
+                          color: LifeTokens.accent,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Text(
+                        'Bu örüntüyü hatırla →',
+                        style: LifeType.caption(context).copyWith(
+                          fontSize: 12,
+                          color: LifeTokens.accent,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        'Yanlış · gizle',
+                        style: LifeType.caption(context).copyWith(
+                          fontSize: 12,
+                          color: LifeTokens.inkTertiary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],
-        ),
+        ],
       ),
     );
-  }
 
-  Widget _buildInsightCard(_Insight insight, int index) {
-    // Determine gradient border colors based on domains
-    final gradientColors = insight.domains.length >= 2
-        ? [
-            GlassTheme.moduleColor(insight.domains[0]),
-            GlassTheme.moduleColor(insight.domains[1]),
-          ]
-        : [
-            GlassTheme.moduleColor(insight.domains[0]),
-            GlassTheme.moduleColor(insight.domains[0]).withValues(alpha: 0.4),
-          ];
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.0, end: 1.0),
-      duration: Duration(milliseconds: 400 + index * 80),
-      curve: Curves.easeOut,
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Transform.translate(
-            offset: Offset(0, 16 * (1 - value)),
-            child: child,
-          ),
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          gradient: LinearGradient(
-            colors: [
-              gradientColors[0].withValues(alpha: 0.25),
-              gradientColors[1].withValues(alpha: 0.25),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        padding: const EdgeInsets.all(1.5), // gradient border width
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: GlassTheme.bgSecondary,
-            borderRadius: BorderRadius.circular(17),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // -- Header: title + trend icon --
-              Row(
-                children: [
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: (insight.trend == _Trend.positive
-                              ? GlassTheme.success
-                              : GlassTheme.error)
-                          .withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      insight.trend == _Trend.positive
-                          ? Icons.trending_up_rounded
-                          : Icons.trending_down_rounded,
-                      color: insight.trend == _Trend.positive
-                          ? GlassTheme.success
-                          : GlassTheme.error,
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child:
-                        Text(insight.title, style: GlassTheme.headingSmall),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              // -- Description --
-              Text(
-                insight.description,
-                style: GlassTheme.bodyMedium
-                    .copyWith(color: GlassTheme.textPrimary, height: 1.55),
-              ),
-              const SizedBox(height: 16),
-
-              // -- Correlation strength bar --
-              Row(
-                children: [
-                  const Text('Korelasyon', style: GlassTheme.label),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: insight.strength,
-                        minHeight: 6,
-                        backgroundColor: GlassTheme.bgElevated,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          _strengthColor(insight.strength),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: _strengthColor(insight.strength)
-                          .withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      '%${(insight.strength * 100).round()}',
-                      style: GlassTheme.bodySmall.copyWith(
-                        color: _strengthColor(insight.strength),
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-
-              // -- Domain pills + period --
-              Row(
-                children: [
-                  ...insight.domains.map((d) => Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: _buildDomainPill(d),
-                      )),
-                  const Spacer(),
-                  const Icon(Icons.schedule_rounded,
-                      size: 12, color: GlassTheme.textTertiary),
-                  const SizedBox(width: 4),
-                  Text(insight.period, style: GlassTheme.bodySmall),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: row,
     );
-  }
-
-  Widget _buildDomainPill(String domain) {
-    final color = GlassTheme.moduleColor(domain);
-    final label = _domainLabel(domain);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        label,
-        style: GlassTheme.bodySmall.copyWith(
-            color: color, fontWeight: FontWeight.w600, fontSize: 11),
-      ),
-    );
-  }
-
-  static String _domainLabel(String key) {
-    switch (key) {
-      case 'health':
-        return 'Saglik';
-      case 'finance':
-        return 'Finans';
-      case 'education':
-        return 'Egitim';
-      case 'life':
-        return 'Yasam';
-      default:
-        return key;
-    }
-  }
-
-  static Color _strengthColor(double v) {
-    if (v >= 0.7) return GlassTheme.success;
-    if (v >= 0.4) return GlassTheme.warning;
-    return GlassTheme.error;
   }
 }
 
-enum _Trend { positive, negative }
+class _ChartCard extends StatelessWidget {
+  final String label;
+  final String value;
+  final List<double> spark;
+  final Color color;
+
+  const _ChartCard({
+    required this.label,
+    required this.value,
+    required this.spark,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgPrimary,
+        border: Border.all(color: LifeTokens.line),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label,
+              style: LifeType.sectionLabel(context).copyWith(fontSize: 10)),
+          const SizedBox(height: 4),
+          Text(value, style: LifeType.numInline(context).copyWith(fontSize: 14)),
+          const SizedBox(height: 6),
+          if (spark.isNotEmpty)
+            Sparkline(
+              values: spark,
+              color: color,
+              height: 32,
+              strokeWidth: 1.4,
+            ),
+        ],
+      ),
+    );
+  }
+}
 
 class _Insight {
-  final String title;
-  final String description;
-  final double strength;
-  final List<String> domains;
-  final String period;
-  final _Trend trend;
+  final String tag;
+  final String body;
+  final double confidence;
+  final LifeDomain left;
+  final LifeDomain right;
+  final String? detail;
+  final String? leftLabel;
+  final String? leftValue;
+  final List<double>? leftSpark;
+  final Color? leftColor;
+  final String? rightLabel;
+  final String? rightValue;
+  final List<double>? rightSpark;
+  final Color? rightColor;
 
   const _Insight({
-    required this.title,
-    required this.description,
-    required this.strength,
-    required this.domains,
-    required this.period,
-    required this.trend,
+    required this.tag,
+    required this.body,
+    required this.confidence,
+    required this.left,
+    required this.right,
+    this.detail,
+    this.leftLabel,
+    this.leftValue,
+    this.leftSpark,
+    this.leftColor,
+    this.rightLabel,
+    this.rightValue,
+    this.rightSpark,
+    this.rightColor,
   });
 }

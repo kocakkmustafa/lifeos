@@ -1,290 +1,148 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
 
-class BodyMeasurementsScreen extends StatefulWidget {
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// `/health/body-measurements` — Claude Design V2.
+///
+/// 1:1 port of `Biology Sub-Screens.html` → screen-body. Meta "SON
+/// ÖLÇÜM · BU SABAH 07:14", hero "Vücut takibi.", 4-KPI grid (Kilo/Bel/
+/// Yağ%/Kas%) each with mini sparkline + mono 28px + sage delta.
+/// 90g kilo trendi area chart, "SON 5 ÖLÇÜM" table.
+class BodyMeasurementsScreen extends StatelessWidget {
   const BodyMeasurementsScreen({super.key});
 
-  @override
-  State<BodyMeasurementsScreen> createState() => _BodyMeasurementsScreenState();
-}
-
-class _BodyMeasurementsScreenState extends State<BodyMeasurementsScreen> {
-  final _weightController = TextEditingController();
-  final _muscleController = TextEditingController();
-  final _waistController = TextEditingController();
-  final _hipController = TextEditingController();
-  final _chestController = TextEditingController();
-
-  double _bodyFatPct = 20.0;
-  DateTime _selectedDate = DateTime.now();
-  bool _saved = false;
-
-  // Mock history data
-  static final List<_MeasurementEntry> _history = [
-    _MeasurementEntry(
-      date: DateTime.now().subtract(const Duration(days: 7)),
-      weight: 78.5,
-      bodyFat: 18.2,
-      muscle: 35.0,
-      waist: 82.0,
-      hip: 96.0,
-      chest: 100.0,
-      bmi: 24.1,
-    ),
-    _MeasurementEntry(
-      date: DateTime.now().subtract(const Duration(days: 14)),
-      weight: 79.0,
-      bodyFat: 18.8,
-      muscle: 34.5,
-      waist: 83.0,
-      hip: 97.0,
-      chest: 100.5,
-      bmi: 24.3,
-    ),
-    _MeasurementEntry(
-      date: DateTime.now().subtract(const Duration(days: 21)),
-      weight: 79.8,
-      bodyFat: 19.5,
-      muscle: 34.0,
-      waist: 84.0,
-      hip: 97.5,
-      chest: 101.0,
-      bmi: 24.5,
-    ),
-    _MeasurementEntry(
-      date: DateTime.now().subtract(const Duration(days: 30)),
-      weight: 80.2,
-      bodyFat: 20.0,
-      muscle: 33.8,
-      waist: 85.0,
-      hip: 98.0,
-      chest: 101.0,
-      bmi: 24.7,
-    ),
+  static const _kpis = <_Kpi>[
+    _Kpi(label: 'Kilo', value: '76.4', unit: 'kg', delta: '−2.4 · 90g',
+        spark: [10, 12, 11, 14, 16, 17, 18, 20, 22]),
+    _Kpi(label: 'Bel', value: '82.5', unit: 'cm', delta: '−1.5 · 90g',
+        spark: [8, 10, 12, 14, 15, 16, 17, 19, 21]),
+    _Kpi(label: 'Yağ %', value: '18.2', unit: '%', delta: '−1.8 · 90g',
+        spark: [8, 12, 11, 14, 15, 16, 17, 19, 21]),
+    _Kpi(label: 'Kas %', value: '42.8', unit: '%', delta: '+1.2 · 90g',
+        spark: [22, 20, 18, 17, 15, 13, 11, 10, 8]),
   ];
 
-  double? get _bmi {
-    final w = double.tryParse(_weightController.text);
-    if (w == null || w <= 0) return null;
-    // Assume height 1.80m for demo — in production this comes from profile
-    const height = 1.80;
-    return w / (height * height);
-  }
-
-  String _bmiCategory(double bmi) {
-    if (bmi < 18.5) return 'Zayif';
-    if (bmi < 25) return 'Normal';
-    if (bmi < 30) return 'Fazla Kilolu';
-    return 'Obez';
-  }
-
-  Color _bmiColor(double bmi) {
-    if (bmi < 18.5) return GlassTheme.info;
-    if (bmi < 25) return GlassTheme.success;
-    if (bmi < 30) return GlassTheme.warning;
-    return GlassTheme.error;
-  }
-
-  @override
-  void dispose() {
-    _weightController.dispose();
-    _muscleController.dispose();
-    _waistController.dispose();
-    _hipController.dispose();
-    _chestController.dispose();
-    super.dispose();
-  }
+  static const _measurements = [
+    ('13 May', '76.4 kg · %18.2 · %42.8'),
+    ('06 May', '76.8 kg · %18.5 · %42.6'),
+    ('29 Nis', '77.2 kg · %18.6 · %42.4'),
+    ('22 Nis', '77.8 kg · %19.0 · %42.0'),
+    ('15 Nis', '78.2 kg · %19.4 · %41.8'),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return GlassScreenScaffold(
-      title: 'Vucut Olculeri',
+    return LifePageScaffold(
+      topBar: const LifeTopBar(
+        leftLabel: 'Sağlık · Vücut',
+        sync: SyncStatus.synced,
+      ),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          // BMI display
-          if (_bmi != null) ...[
-            _buildBmiCard(_bmi!),
-            const SizedBox(height: 16),
-          ],
-
-          // Date selector
-          GlassSection(
-            child: GestureDetector(
-              onTap: _pickDate,
+          Text('SON ÖLÇÜM · BU SABAH 07:14',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 6),
+          Text('Vücut takibi.',
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.only(left: 14),
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: LifeTokens.accent, width: 2),
+              ),
+            ),
+            child: Text(
+              '"Kilo 90g\'da -2.4kg, bel 1.5cm daha ince. Yağ + kas kompozisyonu sağlıklı dağılım."',
+              style: LifeType.aiVoice(context).copyWith(fontSize: 16),
+            ),
+          ),
+          const SizedBox(height: 22),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 1.5,
+            children: [
+              for (final k in _kpis) _kpiCard(context, k),
+            ],
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('KİLO TRENDİ · 90 GÜN', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          Sparkline(
+            values: const [
+              15, 18, 16, 22, 20, 28, 26, 32, 30, 38,
+              42, 40, 46, 50, 48, 54, 58, 56, 60,
+            ],
+            color: LifeTokens.success,
+            height: 80,
+            strokeWidth: 1.6,
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('90g önce · 78.8 kg',
+                  style: LifeType.numCaption(context).copyWith(
+                    fontSize: 11,
+                    color: LifeTokens.inkTertiary,
+                  )),
+              Text('bugün · 76.4 kg',
+                  style: LifeType.numCaption(context).copyWith(
+                    fontSize: 11,
+                    color: LifeTokens.inkPrimary,
+                  )),
+            ],
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('SON 5 ÖLÇÜM', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 8),
+          for (final m in _measurements)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: LifeTokens.line)),
+              ),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Icon(Icons.calendar_today,
-                      color: GlassTheme.primary, size: 20),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Tarih: ${_selectedDate.day.toString().padLeft(2, '0')}.${_selectedDate.month.toString().padLeft(2, '0')}.${_selectedDate.year}',
-                    style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w500),
-                  ),
-                  const Spacer(),
-                  const Icon(Icons.chevron_right,
-                      color: Colors.white38, size: 20),
+                  Text(m.$1,
+                      style: LifeType.numCaption(context).copyWith(
+                        fontSize: 12.5,
+                        color: LifeTokens.inkTertiary,
+                      )),
+                  Text(m.$2,
+                      style: LifeType.numInline(context).copyWith(fontSize: 12.5)),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-
-          // Measurements form
-          GlassSection(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Olcumler',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                _buildNumberInput(
-                  controller: _weightController,
-                  label: 'Kilo (kg)',
-                  icon: Icons.monitor_weight_outlined,
-                  decimal: true,
-                  onChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: 16),
-                _buildSliderInput(
-                  label: 'Vucut Yag Orani (%)',
-                  value: _bodyFatPct,
-                  min: 5,
-                  max: 50,
-                  divisions: 90,
-                  suffix: '%',
-                  onChanged: (v) => setState(() => _bodyFatPct = v),
-                ),
-                const SizedBox(height: 16),
-                _buildNumberInput(
-                  controller: _muscleController,
-                  label: 'Kas Kutlesi (kg)',
-                  icon: Icons.fitness_center,
-                ),
-                const SizedBox(height: 16),
-                _buildNumberInput(
-                  controller: _waistController,
-                  label: 'Bel Cevresi (cm)',
-                  icon: Icons.straighten,
-                ),
-                const SizedBox(height: 16),
-                _buildNumberInput(
-                  controller: _hipController,
-                  label: 'Kalca Cevresi (cm)',
-                  icon: Icons.straighten,
-                ),
-                const SizedBox(height: 16),
-                _buildNumberInput(
-                  controller: _chestController,
-                  label: 'Gogus Cevresi (cm)',
-                  icon: Icons.straighten,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Save button
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    _saved ? Colors.white24 : GlassTheme.primary,
-                foregroundColor: _saved ? Colors.white54 : Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-              ),
-              onPressed: _saved ? null : _save,
-              child: Text(
-                _saved ? 'Kaydedildi' : 'Kaydet',
-                style:
-                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // History section
-          GlassSection(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Gecmis Olcumler',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ..._history.map(_buildHistoryTile),
-              ],
-            ),
-          ),
-          const SizedBox(height: 32),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBmiCard(double bmi) {
-    final color = _bmiColor(bmi);
-    final category = _bmiCategory(bmi);
-    return GlassSection(
-      child: Row(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: color, width: 3),
-            ),
-            child: Center(
-              child: Text(
-                bmi.toStringAsFixed(1),
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
             children: [
-              const Text('BMI (Vucut Kitle Indeksi)',
-                  style: TextStyle(color: Colors.white70, fontSize: 12)),
-              const SizedBox(height: 4),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: color, width: 1),
+              OutlinedButton(
+                onPressed: () {},
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: LifeTokens.bgPrimary,
+                  backgroundColor: LifeTokens.accent,
+                  side: const BorderSide(color: LifeTokens.accent),
+                  shape: const StadiumBorder(),
                 ),
-                child: Text(
-                  category,
-                  style: TextStyle(
-                      color: color,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13),
+                child: const Text('+ Yeni ölçüm'),
+              ),
+              OutlinedButton(
+                onPressed: () {},
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: LifeTokens.inkSecondary,
+                  side: const BorderSide(color: LifeTokens.line),
+                  shape: const StadiumBorder(),
                 ),
+                child: const Text('Akıllı tartıdan al'),
               ),
             ],
           ),
@@ -293,211 +151,66 @@ class _BodyMeasurementsScreenState extends State<BodyMeasurementsScreen> {
     );
   }
 
-  Widget _buildNumberInput({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    bool decimal = false,
-    ValueChanged<String>? onChanged,
-  }) {
-    return Row(
-      children: [
-        Icon(icon, color: GlassTheme.primary, size: 20),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(label,
-              style: const TextStyle(color: Colors.white70, fontSize: 14)),
-        ),
-        SizedBox(
-          width: 100,
-          child: TextField(
-            controller: controller,
-            keyboardType:
-                TextInputType.numberWithOptions(decimal: decimal),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(
-                  RegExp(decimal ? r'[\d.]' : r'\d')),
-            ],
-            style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.w600),
-            textAlign: TextAlign.right,
-            decoration: InputDecoration(
-              hintText: '0',
-              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.2)),
-              border: InputBorder.none,
-              isDense: true,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            ),
-            onChanged: onChanged,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSliderInput({
-    required String label,
-    required double value,
-    required double min,
-    required double max,
-    required int divisions,
-    required String suffix,
-    required ValueChanged<double> onChanged,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label,
-                style: const TextStyle(color: Colors.white70, fontSize: 14)),
-            Text(
-              '${value.toStringAsFixed(1)}$suffix',
-              style: const TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        SliderTheme(
-          data: SliderThemeData(
-            activeTrackColor: GlassTheme.primary,
-            inactiveTrackColor: Colors.white10,
-            thumbColor: GlassTheme.primary,
-            overlayColor: GlassTheme.primary.withValues(alpha: 0.15),
-            trackHeight: 4,
-          ),
-          child: Slider(
-            value: value,
-            min: min,
-            max: max,
-            divisions: divisions,
-            onChanged: onChanged,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildHistoryTile(_MeasurementEntry entry) {
-    final dateStr =
-        '${entry.date.day.toString().padLeft(2, '0')}.${entry.date.month.toString().padLeft(2, '0')}.${entry.date.year}';
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(dateStr,
-                    style: const TextStyle(
-                        color: Colors.white70,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13)),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: _bmiColor(entry.bmi).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    'BMI ${entry.bmi.toStringAsFixed(1)}',
-                    style: TextStyle(
-                        color: _bmiColor(entry.bmi),
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 16,
-              runSpacing: 4,
-              children: [
-                _historyChip('Kilo', '${entry.weight} kg'),
-                _historyChip('Yag', '${entry.bodyFat}%'),
-                _historyChip('Kas', '${entry.muscle} kg'),
-                _historyChip('Bel', '${entry.waist} cm'),
-                _historyChip('Kalca', '${entry.hip} cm'),
-                _historyChip('Gogus', '${entry.chest} cm'),
-              ],
-            ),
-          ],
-        ),
+  Widget _kpiCard(BuildContext context, _Kpi k) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        border: Border.all(color: LifeTokens.line),
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
       ),
-    );
-  }
-
-  Widget _historyChip(String label, String value) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text('$label: ',
-            style: const TextStyle(color: Colors.white38, fontSize: 11)),
-        Text(value,
-            style: const TextStyle(
-                color: Colors.white70,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(k.label.toUpperCase(),
+              style: LifeType.sectionLabel(context).copyWith(fontSize: 10)),
+          const SizedBox(height: 6),
+          Sparkline(
+            values: k.spark.map((e) => e.toDouble()).toList(),
+            color: LifeTokens.success,
+            height: 24,
+            strokeWidth: 1.4,
+          ),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(k.value,
+                  style: LifeType.numLarge(context).copyWith(
+                    fontSize: 28,
+                    height: 1,
+                  )),
+              const SizedBox(width: 4),
+              Text(k.unit,
+                  style: LifeType.numCaption(context).copyWith(
+                    fontSize: 12,
+                    color: LifeTokens.inkTertiary,
+                  )),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(k.delta,
+              style: LifeType.numCaption(context).copyWith(
                 fontSize: 11,
-                fontWeight: FontWeight.w600)),
-      ],
-    );
-  }
-
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-    );
-    if (picked != null) {
-      setState(() => _selectedDate = picked);
-    }
-  }
-
-  void _save() {
-    setState(() => _saved = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Olcumler kaydedildi'),
-        backgroundColor: GlassTheme.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                color: LifeTokens.success,
+              )),
+        ],
       ),
     );
   }
 }
 
-class _MeasurementEntry {
-  final DateTime date;
-  final double weight;
-  final double bodyFat;
-  final double muscle;
-  final double waist;
-  final double hip;
-  final double chest;
-  final double bmi;
-
-  const _MeasurementEntry({
-    required this.date,
-    required this.weight,
-    required this.bodyFat,
-    required this.muscle,
-    required this.waist,
-    required this.hip,
-    required this.chest,
-    required this.bmi,
+class _Kpi {
+  final String label;
+  final String value;
+  final String unit;
+  final String delta;
+  final List<int> spark;
+  const _Kpi({
+    required this.label,
+    required this.value,
+    required this.unit,
+    required this.delta,
+    required this.spark,
   });
 }
