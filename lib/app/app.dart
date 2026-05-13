@@ -14,6 +14,7 @@ import 'package:lifeos/app/router.dart';
 
 import 'package:lifeos/core/error/global_error_notifier.dart';
 import 'package:lifeos/features/system/presentation/safe_recovery_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class LifeOSApp extends ConsumerStatefulWidget {
   const LifeOSApp({super.key});
@@ -78,6 +79,8 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
           themeMode: themeMode,
           theme: GlassTheme.lightTheme,
           darkTheme: GlassTheme.darkTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) =>
               BootScreen(child: child ?? const SizedBox.shrink()),
         );

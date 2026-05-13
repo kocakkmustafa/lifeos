@@ -2,11 +2,29 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import 'package:lifeos/core/models/identity_models.dart';
 import 'package:lifeos/core/providers/identity_provider.dart';
-import 'package:lifeos/features/onboarding/widgets/picker_widgets.dart';
+import 'package:lifeos/features/onboarding/widgets/claude_design.dart';
+import 'package:lifeos/features/onboarding/widgets/dosed_tag_input.dart';
+import 'package:lifeos/features/onboarding/widgets/numeric_field.dart';
 import 'package:lifeos/features/onboarding/widgets/tag_input.dart';
 
+/// Five-step onboarding flow.
+///
+/// Rewritten end-to-end against the Claude Design V2 spec:
+/// warm paper background, serif headings, mono numerics, terracotta accent
+/// only on CTAs. No glassmorphism, no shadow-heavy cards.
+///
+/// Pickers, sliders, and tag entry get a deliberate make-over:
+///   * `NumericField` replaces the cramped Cupertino wheel rulers — gives the
+///     user a wide slider, +/- buttons, direct text input, and a kg ↔ lb /
+///     cm ↔ ft unit toggle.
+///   * `DosedTagInput` captures medication and supplement dose + frequency
+///     (e.g. "Vitamin D · 1000 IU · daily").
+///   * The sleep step uses `Expanded` columns for bedtime / wake-up so
+///     `CupertinoDatePicker` is properly constrained — no more
+///     `RIGHT OVERFLOWED` red banner.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -17,6 +35,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentStep = 0;
+  static const int _stepCount = 5;
 
   @override
   void dispose() {
@@ -26,127 +45,36 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Watch the state (UserIdentity)
     final identity = ref.watch(identityProvider);
-
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: ClaudeDesign.bgPrimary,
       body: SafeArea(
         child: Column(
           children: [
-            // Header with Progress
-            Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-              child: Column(
-                children: [
-                  LinearProgressIndicator(
-                    value: (_currentStep + 1) / 5,
-                    backgroundColor: Colors.grey.shade100,
-                    color: CupertinoColors.activeBlue,
-                    minHeight: 6,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Step ${_currentStep + 1} of 5',
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
+            _ProgressHeader(step: _currentStep, total: _stepCount),
             Expanded(
               child: PageView(
                 controller: _pageController,
                 physics: const NeverScrollableScrollPhysics(),
                 onPageChanged: (i) => setState(() => _currentStep = i),
                 children: [
-                  _buildBiometricsStep(identity),
-                  _buildHealthStep(identity),
-                  _buildFitnessStep(identity),
-                  _buildSleepStep(identity),
-                  _buildGoalStep(identity),
+                  _BiometricsStep(identity: identity, ref: ref),
+                  _HealthStep(identity: identity, ref: ref),
+                  _MotionStep(identity: identity, ref: ref),
+                  _RechargeStep(identity: identity, ref: ref),
+                  _NorthStarStep(identity: identity, ref: ref),
                 ],
               ),
             ),
-
-            _buildFooter(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // Step 1: Biometrics (The Actor)
-  Widget _buildBiometricsStep(UserIdentity identity) {
-    return _stepWrapper(
-      title: 'The Actor',
-      subtitle: 'Your biometrics are the baseline for Gemini\'s calculations.',
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            const SizedBox(height: 12),
-            // Gender Segmented Control
-            CupertinoSlidingSegmentedControl<String>(
-              groupValue: identity.biometrics.gender,
-              children: const {
-                'Male': Text('Male'),
-                'Female': Text('Female'),
-              },
-              onValueChanged: (v) =>
-                  ref.read(identityProvider.notifier).setBiometrics(gender: v),
-            ),
-            const SizedBox(height: 28),
-
-            // Height Ruler
-            Text('HEIGHT',
-                style:
-                    TextStyle(color: Colors.grey.shade500, letterSpacing: 1.2)),
-            const SizedBox(height: 8),
-            RulerPicker(
-              value: identity.biometrics.height,
-              min: 100,
-              max: 250,
-              unit: 'cm',
-              onChanged: (v) =>
-                  ref.read(identityProvider.notifier).setBiometrics(height: v),
-            ),
-
-            const SizedBox(height: 28),
-
-            // Weight Ruler
-            Text('WEIGHT',
-                style:
-                    TextStyle(color: Colors.grey.shade500, letterSpacing: 1.2)),
-            const SizedBox(height: 8),
-            RulerPicker(
-              value: identity.biometrics.weight,
-              min: 30,
-              max: 200,
-              unit: 'kg',
-              onChanged: (v) =>
-                  ref.read(identityProvider.notifier).setBiometrics(weight: v),
-            ),
-
-            const SizedBox(height: 28),
-            // Age Slider (Simple)
-            Text('AGE: ${identity.biometrics.age}',
-                style: TextStyle(
-                    color: Colors.grey.shade500,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.bold)),
-            Slider(
-              value: identity.biometrics.age.toDouble(),
-              min: 10,
-              max: 100,
-              activeColor: CupertinoColors.activeBlue,
-              onChanged: (v) => ref
-                  .read(identityProvider.notifier)
-                  .setBiometrics(age: v.toInt()),
+            _Footer(
+              currentStep: _currentStep,
+              totalSteps: _stepCount,
+              onBack: _currentStep == 0
+                  ? null
+                  : () => _pageController.previousPage(
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOut),
+              onNext: () => _handleNext(),
             ),
           ],
         ),
@@ -154,164 +82,464 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  // Step 2: Health (The Engine)
-  Widget _buildHealthStep(UserIdentity identity) {
-    return _stepWrapper(
-      title: 'The Engine',
-      subtitle: 'Tell us about your internal machinery.',
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            TagInput(
-              label: 'Medical Conditions',
-              tags: identity.health.conditions,
-              onChanged: (tags) =>
-                  ref.read(identityProvider.notifier).updateHealth(conds: tags),
-            ),
-            const SizedBox(height: 20),
-            TagInput(
-              label: 'Active Medications',
-              tags: identity.health.medications,
-              onChanged: (tags) =>
-                  ref.read(identityProvider.notifier).updateHealth(meds: tags),
-            ),
-            const SizedBox(height: 20),
-            TagInput(
-              label: 'Supplements',
-              tags: identity.health.supplements,
-              onChanged: (tags) =>
-                  ref.read(identityProvider.notifier).updateHealth(supps: tags),
-            ),
-            const SizedBox(height: 20),
-            TagInput(
-              label: 'Allergies',
-              tags: identity.health.allergies,
-              onChanged: (tags) =>
-                  ref.read(identityProvider.notifier).updateHealth(alls: tags),
-            ),
-          ],
-        ),
-      ),
-    );
+  Future<void> _handleNext() async {
+    if (_currentStep < _stepCount - 1) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+      return;
+    }
+    await ref.read(identityProvider.notifier).saveIdentity();
+    if (!mounted) return;
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/today');
+    }
   }
+}
 
-  // Step 3: Fitness (The Motion)
-  Widget _buildFitnessStep(UserIdentity identity) {
-    return _stepWrapper(
-      title: 'The Motion',
-      subtitle: 'Define your activity baseline.',
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            DropdownButtonFormField<ActivityLevel>(
-              initialValue: identity.fitness.activityLevel,
-              decoration: const InputDecoration(
-                labelText: 'Activity Level',
-                border: OutlineInputBorder(),
-              ),
-              items: ActivityLevel.values
-                  .map((e) => DropdownMenuItem(
-                        value: e,
-                        child: Text(e.name
-                            .replaceAll('ActivityLevel.', '')
-                            .replaceAllMapped(RegExp(r'([A-Z])'),
-                                (match) => ' ${match.group(0)}')
-                            .trim()),
-                      ))
-                  .toList(),
-              onChanged: (v) =>
-                  ref.read(identityProvider.notifier).setFitness(level: v),
-            ),
-            const SizedBox(height: 30),
-            const Text('Workout Days',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              children: List.generate(7, (index) {
-                final day = index + 1;
-                final isSelected = identity.fitness.workoutDays.contains(day);
-                final dayName = ['M', 'T', 'W', 'T', 'F', 'S', 'S'][index];
-                return ChoiceChip(
-                  label: Text(dayName),
-                  selected: isSelected,
-                  selectedColor: CupertinoColors.activeBlue,
-                  labelStyle: TextStyle(
-                      color: isSelected ? Colors.white : Colors.black),
-                  onSelected: (selected) {
-                    final current =
-                        List<int>.from(identity.fitness.workoutDays);
-                    if (selected) {
-                      current.add(day);
-                    } else {
-                      current.remove(day);
-                    }
-                    current.sort();
-                    ref
-                        .read(identityProvider.notifier)
-                        .setFitness(days: current, workouts: current.length);
-                  },
-                );
-              }),
-            ),
-            const SizedBox(height: 30),
-            const Text('Preferences',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          ],
-        ),
-      ),
-    );
-  }
+// ── Layout helpers ──────────────────────────────────────────────────
 
-  // Step 4: Sleep (The Recharge)
-  Widget _buildSleepStep(UserIdentity identity) {
-    return _stepWrapper(
-      title: 'The Recharge',
-      subtitle: 'Quality sleep is the foundation of performance.',
+class _ProgressHeader extends StatelessWidget {
+  final int step;
+  final int total;
+  const _ProgressHeader({required this.step, required this.total});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
       child: Column(
         children: [
-          const SizedBox(height: 20),
-          const Text('Target Sleep Duration',
-              style: TextStyle(color: Colors.grey)),
-          Text('${identity.sleep.targetSleepHours.toStringAsFixed(1)} hrs',
-              style:
-                  const TextStyle(fontSize: 40, fontWeight: FontWeight.bold)),
-          Slider(
-            value: identity.sleep.targetSleepHours,
-            min: 4,
-            max: 12,
-            divisions: 16,
-            onChanged: (v) =>
-                ref.read(identityProvider.notifier).setSleep(target: v),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: (step + 1) / total,
+              backgroundColor: ClaudeDesign.bgInset,
+              color: ClaudeDesign.accent,
+              minHeight: 4,
+            ),
           ),
-          const SizedBox(height: 40),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              Column(
-                children: [
-                  const Text('Bedtime',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 10),
-                  TimeWheelPicker(
-                    time: identity.sleep.typicalBedtime,
-                    onTimeChanged: (t) =>
-                        ref.read(identityProvider.notifier).setSleep(bed: t),
-                  ),
-                ],
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.center,
+            child: Text(
+              'STEP ${step + 1} OF $total',
+              style: ClaudeDesign.sectionLabel(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StepShell extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final Widget child;
+
+  const _StepShell({
+    required this.title,
+    required this.subtitle,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: ClaudeDesign.h1(context)),
+          const SizedBox(height: 8),
+          Text(subtitle, style: ClaudeDesign.caption(context)),
+          const SizedBox(height: 28),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _Footer extends StatelessWidget {
+  final int currentStep;
+  final int totalSteps;
+  final VoidCallback? onBack;
+  final VoidCallback onNext;
+
+  const _Footer({
+    required this.currentStep,
+    required this.totalSteps,
+    required this.onBack,
+    required this.onNext,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isLast = currentStep == totalSteps - 1;
+    return Container(
+      decoration: const BoxDecoration(
+        color: ClaudeDesign.bgPrimary,
+        border: Border(top: BorderSide(color: ClaudeDesign.line)),
+      ),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          TextButton(
+            onPressed: onBack,
+            style: TextButton.styleFrom(
+              foregroundColor: ClaudeDesign.inkSecondary,
+              minimumSize: const Size(72, 48),
+            ),
+            child: Text(onBack == null ? '' : 'Back'),
+          ),
+          FilledButton(
+            onPressed: onNext,
+            style: FilledButton.styleFrom(
+              backgroundColor: ClaudeDesign.accent,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(160, 52),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
-              Column(
-                children: [
-                  const Text('Wake Up',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 10),
-                  TimeWheelPicker(
-                    time: identity.sleep.typicalWakeTime,
-                    onTimeChanged: (t) =>
-                        ref.read(identityProvider.notifier).setSleep(wake: t),
+              textStyle: const TextStyle(
+                  fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+            child: Text(isLast ? 'Initialize LifeOS' : 'Continue'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Step 1 · The Actor (biometrics) ─────────────────────────────────
+
+class _BiometricsStep extends StatelessWidget {
+  final UserIdentity identity;
+  final WidgetRef ref;
+  const _BiometricsStep({required this.identity, required this.ref});
+
+  @override
+  Widget build(BuildContext context) {
+    final bio = identity.biometrics;
+    return _StepShell(
+      title: 'The Actor',
+      subtitle:
+          'Your biometrics are the baseline for every metric LifeOS computes.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('GENDER', style: ClaudeDesign.sectionLabel(context)),
+          const SizedBox(height: 10),
+          CupertinoSlidingSegmentedControl<String>(
+            groupValue: bio.gender,
+            backgroundColor: ClaudeDesign.bgInset,
+            thumbColor: ClaudeDesign.bgPrimary,
+            children: {
+              'Male': _segLabel(context, 'Male'),
+              'Female': _segLabel(context, 'Female'),
+            },
+            onValueChanged: (v) {
+              if (v != null) {
+                ref.read(identityProvider.notifier).setBiometrics(gender: v);
+              }
+            },
+          ),
+          const SizedBox(height: 28),
+          NumericField(
+            label: 'Age',
+            value: bio.age.toDouble(),
+            units: [
+              NumericUnit.identity(
+                label: 'years',
+                min: 13,
+                max: 100,
+                step: 1,
+              ),
+            ],
+            onChanged: (v) => ref
+                .read(identityProvider.notifier)
+                .setBiometrics(age: v.round()),
+          ),
+          const SizedBox(height: 28),
+          NumericField(
+            label: 'Height',
+            value: bio.height,
+            units: [
+              NumericUnit.identity(
+                label: 'cm',
+                min: 120,
+                max: 230,
+                step: 1,
+                decimals: 0,
+              ),
+              NumericUnit(
+                label: 'ft',
+                fromCanonical: (cm) => cm / 30.48,
+                toCanonical: (ft) => ft * 30.48,
+                min: 3.9,
+                max: 7.5,
+                step: 0.1,
+                decimals: 1,
+              ),
+            ],
+            onChanged: (v) =>
+                ref.read(identityProvider.notifier).setBiometrics(height: v),
+          ),
+          const SizedBox(height: 28),
+          NumericField(
+            label: 'Weight',
+            value: bio.weight,
+            units: [
+              NumericUnit.identity(
+                label: 'kg',
+                min: 30,
+                max: 200,
+                step: 0.1,
+                decimals: 1,
+              ),
+              NumericUnit(
+                label: 'lb',
+                fromCanonical: (kg) => kg * 2.20462,
+                toCanonical: (lb) => lb / 2.20462,
+                min: 66,
+                max: 440,
+                step: 0.5,
+                decimals: 1,
+              ),
+            ],
+            onChanged: (v) =>
+                ref.read(identityProvider.notifier).setBiometrics(weight: v),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _segLabel(BuildContext context, String text) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Text(text, style: ClaudeDesign.body(context)),
+      );
+}
+
+// ── Step 2 · The Engine (medical / meds / supplements) ──────────────
+
+class _HealthStep extends StatelessWidget {
+  final UserIdentity identity;
+  final WidgetRef ref;
+  const _HealthStep({required this.identity, required this.ref});
+
+  @override
+  Widget build(BuildContext context) {
+    final health = identity.health;
+    final notifier = ref.read(identityProvider.notifier);
+    return _StepShell(
+      title: 'The Engine',
+      subtitle:
+          'Active conditions, medications, and supplements — used to keep AI '
+          'advice safe and tailored.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TagInput(
+            label: 'Medical conditions',
+            tags: health.conditions,
+            hint: 'e.g. asthma, hypertension',
+            onChanged: (t) => notifier.updateHealth(conds: t),
+          ),
+          const SizedBox(height: 24),
+          DosedTagInput(
+            label: 'Active medications',
+            tags: health.medications,
+            namePlaceholder: 'Medication name',
+            dosePlaceholder: 'Dose (e.g. 10 mg)',
+            frequencyPlaceholder: 'Frequency (e.g. 1×/day)',
+            onChanged: (t) => notifier.updateHealth(meds: t),
+          ),
+          const SizedBox(height: 24),
+          DosedTagInput(
+            label: 'Supplements',
+            tags: health.supplements,
+            namePlaceholder: 'Supplement name',
+            dosePlaceholder: 'Dose (e.g. 1000 IU)',
+            frequencyPlaceholder: 'Frequency (e.g. daily)',
+            onChanged: (t) => notifier.updateHealth(supps: t),
+          ),
+          const SizedBox(height: 24),
+          TagInput(
+            label: 'Allergies',
+            tags: health.allergies,
+            hint: 'e.g. peanuts, penicillin',
+            onChanged: (t) => notifier.updateHealth(alls: t),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Step 3 · The Motion (activity + workout days) ──────────────────
+
+class _MotionStep extends ConsumerWidget {
+  final UserIdentity identity;
+  // Kept for parity with siblings; provider is read off the WidgetRef Riverpod gives us.
+  // ignore: unused_element_parameter
+  final WidgetRef ref;
+  const _MotionStep({required this.identity, required this.ref});
+
+  static const _activityLabels = {
+    ActivityLevel.sedentary: ('Sedentary', 'Desk work, mostly seated.'),
+    ActivityLevel.lightlyActive: ('Lightly active', '1–3 light sessions/week.'),
+    ActivityLevel.moderatelyActive:
+        ('Moderately active', '3–5 moderate sessions/week.'),
+    ActivityLevel.veryActive: ('Very active', '6+ intense sessions/week.'),
+    ActivityLevel.superActive:
+        ('Super active', 'Athlete / physical job.'),
+  };
+
+  static const _dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+  @override
+  Widget build(BuildContext context, WidgetRef widgetRef) {
+    final fitness = identity.fitness;
+    final notifier = widgetRef.read(identityProvider.notifier);
+    return _StepShell(
+      title: 'The Motion',
+      subtitle:
+          'Set your activity baseline and the days you reliably train.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('ACTIVITY LEVEL', style: ClaudeDesign.sectionLabel(context)),
+          const SizedBox(height: 10),
+          ..._activityLabels.entries.map((entry) {
+            final selected = fitness.activityLevel == entry.key;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _ChoiceRow(
+                title: entry.value.$1,
+                subtitle: entry.value.$2,
+                selected: selected,
+                onTap: () => notifier.setFitness(level: entry.key),
+              ),
+            );
+          }),
+          const SizedBox(height: 24),
+          Text('WORKOUT DAYS', style: ClaudeDesign.sectionLabel(context)),
+          const SizedBox(height: 10),
+          Row(
+            children: List<Widget>.generate(7, (i) {
+              final day = i + 1;
+              final isSelected = fitness.workoutDays.contains(day);
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: GestureDetector(
+                    onTap: () {
+                      final next = List<int>.from(fitness.workoutDays);
+                      if (isSelected) {
+                        next.remove(day);
+                      } else {
+                        next.add(day);
+                      }
+                      next.sort();
+                      notifier.setFitness(
+                          days: next, workouts: next.length);
+                    },
+                    child: Container(
+                      height: 44,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? ClaudeDesign.accentSoft
+                            : ClaudeDesign.bgElevated,
+                        border: Border.all(
+                          color: isSelected
+                              ? ClaudeDesign.accent
+                              : ClaudeDesign.line,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        _dayLabels[i],
+                        style: ClaudeDesign.body(context).copyWith(
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? ClaudeDesign.accent
+                              : ClaudeDesign.inkPrimary,
+                        ),
+                      ),
+                    ),
                   ),
-                ],
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Step 4 · The Recharge (sleep) ──────────────────────────────────
+
+class _RechargeStep extends StatelessWidget {
+  final UserIdentity identity;
+  final WidgetRef ref;
+  const _RechargeStep({required this.identity, required this.ref});
+
+  @override
+  Widget build(BuildContext context) {
+    final sleep = identity.sleep;
+    final notifier = ref.read(identityProvider.notifier);
+    return _StepShell(
+      title: 'The Recharge',
+      subtitle: 'Quality sleep is the foundation of every other metric.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NumericField(
+            label: 'Target sleep duration',
+            value: sleep.targetSleepHours,
+            units: [
+              NumericUnit.identity(
+                label: 'hrs',
+                min: 4,
+                max: 12,
+                step: 0.25,
+                decimals: 2,
+              ),
+            ],
+            onChanged: (v) => notifier.setSleep(target: v),
+          ),
+          const SizedBox(height: 28),
+          Text('SCHEDULE', style: ClaudeDesign.sectionLabel(context)),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _TimeColumn(
+                  label: 'Bedtime',
+                  time: sleep.typicalBedtime,
+                  onChanged: (t) => notifier.setSleep(bed: t),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _TimeColumn(
+                  label: 'Wake up',
+                  time: sleep.typicalWakeTime,
+                  onChanged: (t) => notifier.setSleep(wake: t),
+                ),
               ),
             ],
           ),
@@ -319,166 +547,138 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
     );
   }
+}
 
-  // Step 5: Goal (The North Star)
-  Widget _buildGoalStep(UserIdentity identity) {
-    // Need BMR and TDEE dynamically.
-    // UserIdentity doesn't carry them directly in Hive model, but we can helper calc them or use calculatedTargets
-    // ACTUALLY, calculatedTargets has dailyCalories.
-    // BMR/TDEE are derived.
-    final bmr = identity.biometrics.calculateBMR();
-    final tdee = bmr * identity.fitness.activityFactor;
+class _TimeColumn extends StatelessWidget {
+  final String label;
+  final String time;
+  final ValueChanged<String> onChanged;
+  const _TimeColumn({
+    required this.label,
+    required this.time,
+    required this.onChanged,
+  });
 
-    return _stepWrapper(
-      title: 'The North Star',
-      subtitle: 'Where do you want to go?',
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            ...GoalType.values.map((g) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12.0),
-                  child: Card(
-                    elevation: identity.fitness.goalType == g ? 4 : 0,
-                    color: identity.fitness.goalType == g
-                        ? Colors.blue.shade50
-                        : Colors.grey.shade50,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: identity.fitness.goalType == g
-                          ? const BorderSide(color: Colors.blue, width: 2)
-                          : BorderSide.none,
-                    ),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.all(16),
-                      title: Text(g.name.toUpperCase(),
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 18)),
-                      subtitle: Text(_getGoalDescription(g)),
-                      trailing: identity.fitness.goalType == g
-                          ? const Icon(Icons.check_circle,
-                              color: Colors.blue, size: 30)
-                          : null,
-                      onTap: () => ref
-                          .read(identityProvider.notifier)
-                          .setFitness(goal: g),
-                    ),
-                  ),
-                )),
-            const SizedBox(height: 32),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                children: [
-                  const Text('YOUR DAILY FUEL',
-                      style:
-                          TextStyle(color: Colors.white70, letterSpacing: 2)),
-                  const SizedBox(height: 10),
-                  Text(
-                    '${identity.calculatedTargets.dailyCalories} kcal',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 42,
-                        fontWeight: FontWeight.bold),
-                  ),
-                  const Divider(color: Colors.white24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _statItem('BMR', '${bmr.round()}'),
-                      _statItem('TDEE', '${tdee.round()}'),
-                    ],
-                  )
-                ],
-              ),
-            ),
-          ],
-        ),
+  @override
+  Widget build(BuildContext context) {
+    final parts = time.split(':');
+    final h = parts.isNotEmpty ? int.tryParse(parts[0]) ?? 23 : 23;
+    final m = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+    return Container(
+      decoration: BoxDecoration(
+        color: ClaudeDesign.bgElevated,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ClaudeDesign.line),
       ),
-    );
-  }
-
-  Widget _statItem(String label, String value) {
-    return Column(
-      children: [
-        Text(label,
-            style: const TextStyle(color: Colors.white70, fontSize: 12)),
-        Text(value,
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold)),
-      ],
-    );
-  }
-
-  String _getGoalDescription(GoalType type) {
-    switch (type) {
-      case GoalType.lose:
-        return 'Deficit for fat loss while preserving muscle.';
-      case GoalType.gain:
-        return 'Surplus for maximum muscle hypertrophy.';
-      case GoalType.maintain:
-        return 'Performance optimization and maintenance.';
-    }
-  }
-
-  Widget _stepWrapper(
-      {required String title,
-      required String subtitle,
-      required Widget child}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style: const TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: -1)),
-          const SizedBox(height: 8),
-          Text(subtitle,
-              style: const TextStyle(color: Colors.grey, fontSize: 16)),
-          const SizedBox(height: 20),
-          Expanded(child: child),
+          Text(label.toUpperCase(),
+              style: ClaudeDesign.sectionLabel(context)),
+          const SizedBox(height: 4),
+          Text(
+            '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}',
+            style: ClaudeDesign.numericLarge(context).copyWith(fontSize: 28),
+          ),
+          SizedBox(
+            height: 110,
+            child: CupertinoDatePicker(
+              mode: CupertinoDatePickerMode.time,
+              initialDateTime: DateTime(2024, 1, 1, h, m),
+              use24hFormat: true,
+              minuteInterval: 5,
+              onDateTimeChanged: (dt) {
+                final hh = dt.hour.toString().padLeft(2, '0');
+                final mm = dt.minute.toString().padLeft(2, '0');
+                onChanged('$hh:$mm');
+              },
+            ),
+          ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildFooter() {
-    return Padding(
-      padding: const EdgeInsets.all(24.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+// ── Step 5 · The North Star (goal + fuel preview) ──────────────────
+
+class _NorthStarStep extends StatelessWidget {
+  final UserIdentity identity;
+  final WidgetRef ref;
+  const _NorthStarStep({required this.identity, required this.ref});
+
+  static const _goalCopy = {
+    GoalType.lose: (
+      'Lose',
+      'Sustained caloric deficit while preserving lean mass.'
+    ),
+    GoalType.maintain: (
+      'Maintain',
+      'Steady weight, focus on performance and recovery.'
+    ),
+    GoalType.gain: (
+      'Gain',
+      'Surplus aimed at muscle hypertrophy.'
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final bmr = identity.biometrics.calculateBMR();
+    final tdee = bmr * identity.fitness.activityFactor;
+    final notifier = ref.read(identityProvider.notifier);
+
+    return _StepShell(
+      title: 'The North Star',
+      subtitle: 'Pick your direction. We will compute the rest.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_currentStep > 0)
-            TextButton(
-              onPressed: () => _pageController.previousPage(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.ease),
-              child: const Text('Back',
-                  style: TextStyle(fontSize: 16, color: Colors.grey)),
-            )
-          else
-            const SizedBox(width: 60),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: CupertinoColors.activeBlue,
-              foregroundColor: Colors.white,
-              minimumSize: const Size(140, 56),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
-              elevation: 4,
+          ..._goalCopy.entries.map((entry) {
+            final selected = identity.fitness.goalType == entry.key;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _ChoiceRow(
+                title: entry.value.$1,
+                subtitle: entry.value.$2,
+                selected: selected,
+                onTap: () => notifier.setFitness(goal: entry.key),
+              ),
+            );
+          }),
+          const SizedBox(height: 24),
+          Container(
+            decoration: BoxDecoration(
+              color: ClaudeDesign.inkPrimary,
+              borderRadius: BorderRadius.circular(16),
             ),
-            onPressed: _handleNext,
-            child: Text(
-              _currentStep == 4 ? 'Initialize LifeOS' : 'Next',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'YOUR DAILY FUEL',
+                  style: ClaudeDesign.sectionLabel(context)
+                      .copyWith(color: Colors.white70),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${identity.calculatedTargets.dailyCalories} kcal',
+                  style: ClaudeDesign.numericLarge(context)
+                      .copyWith(color: Colors.white, fontSize: 38),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _kpi(context, 'BMR', bmr.round().toString()),
+                    _kpi(context, 'TDEE', tdee.round().toString()),
+                    _kpi(context, 'PROTEIN',
+                        '${identity.calculatedTargets.proteinGrams} g'),
+                  ],
+                )
+              ],
             ),
           ),
         ],
@@ -486,20 +686,80 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Future<void> _handleNext() async {
-    if (_currentStep < 4) {
-      _pageController.nextPage(
-          duration: const Duration(milliseconds: 300), curve: Curves.ease);
-    } else {
-      // Finalize
-      await ref.read(identityProvider.notifier).saveIdentity();
-      if (mounted) {
-        if (context.canPop()) {
-          context.pop();
-        } else {
-          context.go('/today');
-        }
-      }
-    }
+  Widget _kpi(BuildContext context, String label, String value) {
+    return Column(
+      children: [
+        Text(label,
+            style: ClaudeDesign.sectionLabel(context)
+                .copyWith(color: Colors.white70)),
+        const SizedBox(height: 4),
+        Text(value,
+            style: ClaudeDesign.numericInline(context)
+                .copyWith(color: Colors.white, fontSize: 18)),
+      ],
+    );
+  }
+}
+
+// ── Shared bits ────────────────────────────────────────────────────
+
+class _ChoiceRow extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+  const _ChoiceRow({
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? ClaudeDesign.accentSoft : ClaudeDesign.bgElevated,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? ClaudeDesign.accent : ClaudeDesign.line,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: ClaudeDesign.body(context)
+                          .copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: ClaudeDesign.caption(context)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Icon(
+                selected
+                    ? Icons.check_circle
+                    : Icons.radio_button_unchecked,
+                color: selected
+                    ? ClaudeDesign.accent
+                    : ClaudeDesign.inkTertiary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -6,6 +6,56 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standardına day
 ve sürümleme [Semantic Versioning](https://semver.org/spec/v2.0.0.html) kurallarını
 takip eder.
 
+## [1.3.0] — 2026-05-13
+
+### Added — Claude Design V2 (warm-minimal, paper-feel)
+
+- **Design tokens** (`lib/shared/design/tokens.dart`) ported 1:1 from the
+  Claude Design V2 handoff bundle: warm off-white paper surfaces, three-tier
+  ink scale, single terracotta accent (`#C86B3C`), sage / amber / muted-red
+  status colors, and the five domain dots (health · finance · education ·
+  life · vehicle). Typography helpers (`LifeType`) wire Fraunces serif for
+  headers, Inter for body, JetBrains Mono (tabular-nums) for every number.
+- **Atom library** (`lib/shared/design/atoms.dart`) — production-ready Flutter
+  ports of the 12 atoms in `Design System.html`:
+  `PillNav`, `SyncBadge`, `DomainDot`, `MetricRow`, `ProgressLine`,
+  `TimelineRow`, `AiCard`, `RitualCheckbox`, `EmptyState`, `ChipAtom`,
+  `LifeButton` (primary / accent / ghost), and `Sparkline` (CustomPaint).
+  Shell widgets: `LifeTopBar`, `LifeBottomTabBar`, `LifePageScaffold`.
+- **`/today` rewritten** against `Main Flow.html` → screen-today. Greeting
+  hero · italic AI coach line · ritual strip · 5 domain rows · quick-entry
+  chips · mood slider · journal + AI reflection · Z-Raporu CTA. Zero
+  glassmorphism, zero `GlassTheme`.
+- **`/home` rewritten** against screen-home. Five life-domain rows, each
+  with a thin italic AI line, mono metrics, and a hairline sparkline.
+- **5 domain main screens rewritten** (`/health`, `/finance`, `/education`,
+  `/life-dashboard`, `/vehicle`) to the **tabs + günlük plan** template:
+  domain-specific hero (readiness ring · net-worth allocation bar · weekly
+  study pills · alignment axis · vehicle KPI grid), italic AI coach line,
+  `PillNav`, saatlik plan timeline, quick-add chip CTA. Footer uses the
+  new four-tab `LifeBottomTabBar` (Bugün · Alanlar · İçgörü · Ben) — no
+  decorative icons.
+- **Onboarding refactor** (carried over from v1.2): kanonik
+  `ClaudeDesign` shim now forwards to `LifeTokens`/`LifeType` so the
+  existing onboarding screens speak the same design language as the new
+  Main Flow.
+
+### Removed
+
+- 7 legacy domain `*_screen.dart` files (`today`, `home`, `health`,
+  `finance`, `education`, `life-dashboard`, `vehicle`) totalling
+  ~10,600 lines were retired. Their replacements are 200–400 lines each.
+- `lib/features/onboarding/widgets/picker_widgets.dart` (already deleted
+  in the v1.0.1 cleanup but rolled forward here for completeness).
+
+### Notes
+
+- The 22 domain *detail* screens, 4 detail flow modals (workout /
+  transaction / pomodoro / mood), and the legacy `GlassTheme` → `LifeTokens`
+  bridge for non-migrated screens will land in a follow-up session.
+
+---
+
 ## [1.2.0] — 2026-05-12
 
 ### Added
