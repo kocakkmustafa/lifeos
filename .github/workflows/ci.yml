@@ -66,7 +66,7 @@ jobs:
       - name: Build app bundle (release)
         run: flutter build appbundle --release
       - name: Upload AAB artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lifeos-release-aab
           path: build/app/outputs/bundle/release/app-release.aab
