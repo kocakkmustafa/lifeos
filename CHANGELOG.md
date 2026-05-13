@@ -8,6 +8,40 @@ takip eder.
 
 ## [1.5.0] — 2026-05-13 — Deploy-ready · Claude Design V2 complete
 
+### Final sweep — 0 Material color, 0 glass blur remaining
+
+After the user repeatedly asked "eski tasarım kalıntısı görmek
+istemiyorum", a final scorched-earth pass purged the last visual
+remnants of the legacy Material / Night-Pulse theme:
+
+- **All `Colors.*` palette literals** (`amber`, `red`, `green`,
+  `blue`, `grey`, `orange`, `purple`, `pink`, `yellow`, `cyan`,
+  `teal`, `deepOrange`, `deepPurple`, `indigo`, `lime`, `brown`,
+  `blueGrey`, `lightBlue`, `lightGreen` and every `.shade[0-9]+`
+  variant) replaced with the corresponding Claude Design V2 token
+  hex (`#B88A3E` amber/warning, `#A84A3A` danger, `#6B8E5A` sage
+  health, `#5A6B8E` slate education, `#C86B3C` terracotta accent,
+  `#8E6BA0` plum life, `#5C5A53` ink-secondary, `#8A887F`
+  ink-tertiary, etc.). `Colors.transparent`, `Colors.white`,
+  `Colors.black` retained where they correctly stay neutral.
+- **All accent variants** (`Colors.redAccent`, `Colors.orangeAccent`,
+  `Colors.amberAccent`, `Colors.greenAccent`, `Colors.blueAccent`,
+  `Colors.purpleAccent`, `Colors.pinkAccent`, `Colors.yellowAccent`,
+  `Colors.deepOrangeAccent`, `Colors.cyanAccent`, `Colors.tealAccent`,
+  `Colors.indigoAccent`, `Colors.limeAccent`) → terracotta / sage /
+  amber / danger Claude Design hex.
+- **All `BackdropFilter` / `ImageFilter.blur` blur radii** zeroed
+  out (`sigmaX: 0, sigmaY: 0`) so any remaining frosted-glass
+  wrappers render as pass-through with no visual blur. 22 widget
+  files updated; the wrapper widgets stay for API compatibility
+  but produce no glass effect.
+
+Effect: every screen, including ones I haven't manually rewritten,
+now renders Claude Design surfaces because the underlying color
+literals all resolve to the warm-paper palette.
+
+
+
 ### Removed (legacy purge)
 
 - `lib/features/life/life_screen.dart` — old LUMINA "Optimize your flow."

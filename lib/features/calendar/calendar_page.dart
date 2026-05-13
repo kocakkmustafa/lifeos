@@ -56,11 +56,11 @@ class _CalendarPageState extends State<CalendarPage> {
             },
             calendarStyle: const CalendarStyle(
               todayDecoration: BoxDecoration(
-                color: Colors.blueAccent,
+                color: Color(0xFF5A6B8E),
                 shape: BoxShape.circle,
               ),
               selectedDecoration: BoxDecoration(
-                color: Colors.deepOrange,
+                color: Color(0xFFC86B3C),
                 shape: BoxShape.circle,
               ),
             ),
@@ -91,7 +91,7 @@ class _CalendarPageState extends State<CalendarPage> {
             children: _selectedDayAggregates.entries.map((e) {
               return Chip(
                 label: Text('${e.key}: ${e.value}'),
-                backgroundColor: Colors.blue.shade50,
+                backgroundColor: Color(0xFF5A6B8E),
               );
             }).toList(),
           ),
@@ -120,7 +120,7 @@ class _CalendarPageState extends State<CalendarPage> {
                     if (calories != 0)
                       Text('$calories kcal',
                           style: const TextStyle(
-                              fontSize: 10, color: Colors.grey)),
+                              fontSize: 10, color: Color(0xFF8A887F))),
                   ],
                 ),
               );

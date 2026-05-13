@@ -85,7 +85,7 @@ class ActionPlanWidget extends ConsumerWidget {
                 child: Text(
                   'Unable to load impact estimates',
                   style: TextStyle(
-                      color: Colors.redAccent.withValues(alpha: 0.8),
+                      color: Color(0xFFA84A3A).withValues(alpha: 0.8),
                       fontSize: 12),
                 ),
               ),
@@ -158,7 +158,7 @@ class _ActionPlanCardState extends State<_ActionPlanCard> {
     final isLowConfidence =
         e.confidence < ImpactConfidenceCalculator.lowConfidenceThreshold;
     final deltaColor =
-        e.expectedDeltaIndex >= 0 ? Colors.greenAccent : Colors.orangeAccent;
+        e.expectedDeltaIndex >= 0 ? Color(0xFF6B8E5A) : Color(0xFFC86B3C);
 
     return GestureDetector(
       onTap: () => setState(() => _expanded = !_expanded),
@@ -330,7 +330,7 @@ class _ConfidenceChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
         color: isLow
-            ? Colors.orangeAccent.withValues(alpha: 0.12)
+            ? Color(0xFFC86B3C).withValues(alpha: 0.12)
             : Colors.white.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(6),
       ),
@@ -339,7 +339,7 @@ class _ConfidenceChip extends StatelessWidget {
             ? 'Low confidence'
             : '${(confidence * 100).toStringAsFixed(0)}% conf',
         style: TextStyle(
-          color: isLow ? Colors.orangeAccent : Color(0xFF5C5A53),
+          color: isLow ? Color(0xFFC86B3C) : Color(0xFF5C5A53),
           fontSize: 9,
           fontWeight: FontWeight.w500,
         ),

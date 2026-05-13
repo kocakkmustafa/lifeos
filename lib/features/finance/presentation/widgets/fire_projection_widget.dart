@@ -48,7 +48,7 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -62,7 +62,7 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                       children: [
                         const Text('FIRE PROJECTION',
                             style: TextStyle(
-                                color: Colors.orangeAccent,
+                                color: Color(0xFFC86B3C),
                                 fontSize: 10,
                                 letterSpacing: 1.2,
                                 fontWeight: FontWeight.bold)),
@@ -94,13 +94,13 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                            color: Colors.orangeAccent.withValues(alpha: 0.5),
+                            color: Color(0xFFC86B3C).withValues(alpha: 0.5),
                             width: 3),
                       ),
                       child: Text(
                         '${widget.projection.percentComplete.toStringAsFixed(0)}%',
                         style: const TextStyle(
-                            color: Colors.orangeAccent,
+                            color: Color(0xFFC86B3C),
                             fontWeight: FontWeight.bold,
                             fontSize: 12),
                       ),
@@ -152,11 +152,11 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                                   p.projectedValue * (_returnRate / 6.0)))
                               .toList(), // Adjust curve height mock
                           isCurved: true,
-                          color: Colors.orangeAccent,
+                          color: Color(0xFFC86B3C),
                           barWidth: 3,
                           belowBarData: BarAreaData(
                             show: true,
-                            color: Colors.orangeAccent.withValues(alpha: 0.1),
+                            color: Color(0xFFC86B3C).withValues(alpha: 0.1),
                           ),
                           dotData: const FlDotData(show: false),
                         ),
@@ -228,7 +228,7 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                   min: 4,
                   max: 8,
                   divisions: 2,
-                  activeColor: Colors.orangeAccent,
+                  activeColor: Color(0xFFC86B3C),
                   inactiveColor: Colors.white10,
                   label: '${_returnRate.toInt()}% Return',
                   onChanged: (val) => _updateProjection(val),

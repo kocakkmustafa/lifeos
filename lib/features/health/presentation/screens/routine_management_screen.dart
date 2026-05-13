@@ -47,7 +47,7 @@ class RoutineManagementScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
                         state.error!,
-                        style: const TextStyle(color: Colors.redAccent),
+                        style: const TextStyle(color: Color(0xFFA84A3A)),
                       ),
                     ),
                   if (state.isLoading)
@@ -270,7 +270,7 @@ class _RoutineTile extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(Icons.delete_outline,
-                    color: Colors.redAccent, size: 20),
+                    color: Color(0xFFA84A3A), size: 20),
                 onPressed: onDelete,
               ),
             ],

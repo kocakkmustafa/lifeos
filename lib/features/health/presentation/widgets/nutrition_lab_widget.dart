@@ -21,7 +21,7 @@ class NutritionLabWidget extends ConsumerWidget {
           const GlassCardHeader(
             title: 'Metabolic & Nutrition Lab',
             icon: Icons.restaurant_rounded,
-            accentColor: Colors.greenAccent,
+            accentColor: Color(0xFF6B8E5A),
             trailing:
                 Icon(Icons.chevron_right, color: Colors.white24, size: 20),
           ),
@@ -31,9 +31,9 @@ class NutritionLabWidget extends ConsumerWidget {
           aggAsync.when(
             data: (agg) => _DailyNutritionView(agg: agg),
             loading: () =>
-                const LinearProgressIndicator(color: Colors.greenAccent),
+                const LinearProgressIndicator(color: Color(0xFF6B8E5A)),
             error: (_, __) =>
-                const Text('Error', style: TextStyle(color: Colors.redAccent)),
+                const Text('Error', style: TextStyle(color: Color(0xFFA84A3A))),
           ),
           const SizedBox(height: 12),
 
@@ -44,17 +44,17 @@ class NutritionLabWidget extends ConsumerWidget {
                 return Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.greenAccent.withValues(alpha: 0.06),
+                    color: Color(0xFF6B8E5A).withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Row(
                     children: [
                       Icon(Icons.check_circle,
-                          color: Colors.greenAccent, size: 14),
+                          color: Color(0xFF6B8E5A), size: 14),
                       SizedBox(width: 6),
                       Text('No nutrient deficiencies detected',
                           style: TextStyle(
-                              color: Colors.greenAccent, fontSize: 11)),
+                              color: Color(0xFF6B8E5A), fontSize: 11)),
                     ],
                   ),
                 );
@@ -94,22 +94,22 @@ class _DailyNutritionView extends StatelessWidget {
           children: [
             Expanded(
                 child: _MacroTile('Calories', agg.totalCalories.toString(),
-                    'kcal', Colors.orangeAccent)),
+                    'kcal', Color(0xFFC86B3C))),
             const SizedBox(width: 6),
             Expanded(
                 child: _MacroTile(
                     'Protein',
                     agg.totalProteinG.toStringAsFixed(0),
                     'g',
-                    Colors.redAccent)),
+                    Color(0xFFA84A3A))),
             const SizedBox(width: 6),
             Expanded(
                 child: _MacroTile('Carbs', agg.totalCarbsG.toStringAsFixed(0),
-                    'g', Colors.blueAccent)),
+                    'g', Color(0xFF5A6B8E))),
             const SizedBox(width: 6),
             Expanded(
                 child: _MacroTile('Fat', agg.totalFatG.toStringAsFixed(0), 'g',
-                    Colors.purpleAccent)),
+                    Color(0xFF8E6BA0))),
           ],
         ),
         const SizedBox(height: 8),
@@ -118,7 +118,7 @@ class _DailyNutritionView extends StatelessWidget {
           children: [
             Expanded(
                 child: _MacroTile('Fiber', agg.totalFiberG.toStringAsFixed(0),
-                    'g', Colors.greenAccent)),
+                    'g', Color(0xFF6B8E5A))),
             const SizedBox(width: 6),
             Expanded(
                 child: _MacroTile(
@@ -129,7 +129,7 @@ class _DailyNutritionView extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
                 child: _MacroTile(
-                    'Meals', agg.mealCount.toString(), '', Colors.amberAccent)),
+                    'Meals', agg.mealCount.toString(), '', Color(0xFFB88A3E))),
             const SizedBox(width: 6),
             Expanded(
               child: _MacroTile(
@@ -137,8 +137,8 @@ class _DailyNutritionView extends StatelessWidget {
                 agg.foodQualityScore.toStringAsFixed(0),
                 '/100',
                 agg.foodQualityScore >= 70
-                    ? Colors.greenAccent
-                    : Colors.orangeAccent,
+                    ? Color(0xFF6B8E5A)
+                    : Color(0xFFC86B3C),
               ),
             ),
           ],
@@ -210,7 +210,7 @@ class _AlertRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color =
-        alert.severity == 'critical' ? Colors.redAccent : Colors.amberAccent;
+        alert.severity == 'critical' ? Color(0xFFA84A3A) : Color(0xFFB88A3E);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(

@@ -15,7 +15,7 @@ class MedsModal extends ConsumerWidget {
       child: summaryAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) =>
-            Text("Error: $err", style: const TextStyle(color: Colors.red)),
+            Text("Error: $err", style: const TextStyle(color: Color(0xFFA84A3A))),
         data: (summary) {
           final health = summary.health;
           return Column(

@@ -53,14 +53,14 @@ class _MedicationDetailScreenState extends ConsumerState<MedicationDetailScreen>
               padding: const EdgeInsets.all(12),
               margin: const EdgeInsets.only(bottom: 24),
               decoration: BoxDecoration(
-                color: Colors.red.shade50,
+                color: Color(0xFFA84A3A),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.red.shade200),
+                border: Border.all(color: Color(0xFFA84A3A)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.warning_amber_rounded, color: Colors.red.shade700),
+                  Icon(Icons.warning_amber_rounded, color: Color(0xFFA84A3A)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -70,13 +70,13 @@ class _MedicationDetailScreenState extends ConsumerState<MedicationDetailScreen>
                           'Interaction Warning',
                           style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: Colors.red.shade900),
+                              color: Color(0xFFA84A3A)),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'Potential interaction detected between Magnesium and Antibiotics if taken within 2 hours.',
                           style: TextStyle(
-                              color: Colors.red.shade800, fontSize: 13),
+                              color: Color(0xFFA84A3A), fontSize: 13),
                         ),
                       ],
                     ),
@@ -108,13 +108,13 @@ class _MedicationDetailScreenState extends ConsumerState<MedicationDetailScreen>
       child: ListTile(
         leading: Icon(
           med.type == 'supplement' ? Icons.spa : Icons.medication,
-          color: isTaken ? Colors.green : Colors.grey,
+          color: isTaken ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
         ),
         title: Text(
           med.name,
           style: TextStyle(
             decoration: isTaken ? TextDecoration.lineThrough : null,
-            color: isTaken ? Colors.grey : Colors.black,
+            color: isTaken ? Color(0xFF8A887F) : Colors.black,
           ),
         ),
         subtitle: Text(med.dosage),
@@ -171,7 +171,7 @@ class _MedicationDetailScreenState extends ConsumerState<MedicationDetailScreen>
                     }
                   }
                 },
-          activeColor: Colors.green,
+          activeColor: Color(0xFF6B8E5A),
         ),
       ),
     );

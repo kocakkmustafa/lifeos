@@ -44,7 +44,7 @@ class _EnergyCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.06),
@@ -134,7 +134,7 @@ class _EnergyCard extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 2),
                             child: Icon(
                               Icons.lightbulb_outline_rounded,
-                              color: Colors.amber.withValues(alpha: 0.6),
+                              color: Color(0xFFB88A3E).withValues(alpha: 0.6),
                               size: 14,
                             ),
                           ),
@@ -334,7 +334,7 @@ class _EnergyCardShimmer extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
           child: Container(
             height: 300,
             decoration: BoxDecoration(

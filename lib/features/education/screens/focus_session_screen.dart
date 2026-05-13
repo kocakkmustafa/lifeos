@@ -87,7 +87,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
             const SizedBox(height: 16),
             const Text("Productivity Score: 8/10",
                 style: TextStyle(
-                    fontWeight: FontWeight.bold, color: Colors.green)),
+                    fontWeight: FontWeight.bold, color: Color(0xFF6B8E5A))),
           ],
         ),
         actions: [
@@ -120,7 +120,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
               Navigator.pop(context);
               Navigator.pop(context); // Exit screen
             },
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: Color(0xFFA84A3A)),
             child: const Text("Quit"),
           ),
         ],
@@ -169,7 +169,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                     strokeWidth: 12,
                     backgroundColor: Colors.white10,
                     valueColor: const AlwaysStoppedAnimation<Color>(
-                        Colors.indigoAccent),
+                        Color(0xFF5A6B8E)),
                     strokeCap: StrokeCap.round,
                   ),
                 ),
@@ -214,7 +214,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                 IconButton(
                   onPressed: _stopSession,
                   icon: const Icon(Icons.stop_circle_outlined,
-                      size: 48, color: Colors.redAccent),
+                      size: 48, color: Color(0xFFA84A3A)),
                 ),
                 const SizedBox(width: 48),
                 GestureDetector(

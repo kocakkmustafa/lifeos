@@ -98,13 +98,13 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         task.estimatedDurationMin != null
                             ? '${task.estimatedDurationMin} min est.'
                             : 'No estimate',
-                        Colors.blueAccent,
+                        Color(0xFF5A6B8E),
                       ),
                       const SizedBox(width: 12),
                       _infoChip(
                         Icons.check_circle_outline,
                         isCompleted ? 'Completed' : 'In Progress',
-                        isCompleted ? Colors.greenAccent : Colors.orangeAccent,
+                        isCompleted ? Color(0xFF6B8E5A) : Color(0xFFC86B3C),
                       ),
                     ],
                   ),
@@ -143,8 +143,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         '${_sliderValue.toInt()}%',
                         style: TextStyle(
                           color: _sliderValue >= 100
-                              ? Colors.greenAccent
-                              : Colors.blueAccent,
+                              ? Color(0xFF6B8E5A)
+                              : Color(0xFF5A6B8E),
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -155,13 +155,13 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   SliderTheme(
                     data: SliderThemeData(
                       activeTrackColor: _sliderValue >= 100
-                          ? Colors.greenAccent
-                          : Colors.blueAccent,
+                          ? Color(0xFF6B8E5A)
+                          : Color(0xFF5A6B8E),
                       inactiveTrackColor: Colors.white10,
                       thumbColor: _sliderValue >= 100
-                          ? Colors.greenAccent
-                          : Colors.blueAccent,
-                      overlayColor: Colors.blueAccent.withValues(alpha: 0.15),
+                          ? Color(0xFF6B8E5A)
+                          : Color(0xFF5A6B8E),
+                      overlayColor: Color(0xFF5A6B8E).withValues(alpha: 0.15),
                       trackHeight: 6,
                     ),
                     child: Slider(
@@ -206,7 +206,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                             hintStyle: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.3)),
                             prefixIcon: const Icon(Icons.timer,
-                                color: Colors.blueAccent, size: 20),
+                                color: Color(0xFF5A6B8E), size: 20),
                             filled: true,
                             fillColor: Colors.white.withValues(alpha: 0.05),
                             border: OutlineInputBorder(
@@ -236,14 +236,14 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       label: const Text('Add Work Session'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor:
-                            Colors.blueAccent.withValues(alpha: 0.2),
-                        foregroundColor: Colors.blueAccent,
+                            Color(0xFF5A6B8E).withValues(alpha: 0.2),
+                        foregroundColor: Color(0xFF5A6B8E),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         side: BorderSide(
-                          color: Colors.blueAccent.withValues(alpha: 0.3),
+                          color: Color(0xFF5A6B8E).withValues(alpha: 0.3),
                         ),
                       ),
                     ),
@@ -263,14 +263,14 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   label: const Text('Mark Completed',
                       style: TextStyle(fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.greenAccent.withValues(alpha: 0.15),
-                    foregroundColor: Colors.greenAccent,
+                    backgroundColor: Color(0xFF6B8E5A).withValues(alpha: 0.15),
+                    foregroundColor: Color(0xFF6B8E5A),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     side: BorderSide(
-                      color: Colors.greenAccent.withValues(alpha: 0.3),
+                      color: Color(0xFF6B8E5A).withValues(alpha: 0.3),
                     ),
                   ),
                 ),
@@ -280,22 +280,22 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.greenAccent.withValues(alpha: 0.08),
+                  color: Color(0xFF6B8E5A).withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                      color: Colors.greenAccent.withValues(alpha: 0.2)),
+                      color: Color(0xFF6B8E5A).withValues(alpha: 0.2)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.check_circle,
-                        color: Colors.greenAccent.withValues(alpha: 0.8),
+                        color: Color(0xFF6B8E5A).withValues(alpha: 0.8),
                         size: 20),
                     const SizedBox(width: 8),
                     const Text(
                       'Task Completed',
                       style: TextStyle(
-                        color: Colors.greenAccent,
+                        color: Color(0xFF6B8E5A),
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
                       ),
@@ -378,7 +378,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           children: [
             Icon(
               entry.completed ? Icons.check_circle : Icons.edit_note,
-              color: entry.completed ? Colors.greenAccent : Colors.blueAccent,
+              color: entry.completed ? Color(0xFF6B8E5A) : Color(0xFF5A6B8E),
               size: 16,
             ),
             const SizedBox(width: 10),
@@ -435,7 +435,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           'Logged ${minutes}min at ${_sliderValue.toInt()}%',
           style: const TextStyle(color: Colors.white),
         ),
-        backgroundColor: Colors.blueAccent.withValues(alpha: 0.8),
+        backgroundColor: Color(0xFF5A6B8E).withValues(alpha: 0.8),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         duration: const Duration(seconds: 2),
@@ -468,7 +468,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       SnackBar(
         content: const Text('Task completed!',
             style: TextStyle(color: Colors.white)),
-        backgroundColor: Colors.greenAccent.withValues(alpha: 0.8),
+        backgroundColor: Color(0xFF6B8E5A).withValues(alpha: 0.8),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         duration: const Duration(seconds: 2),

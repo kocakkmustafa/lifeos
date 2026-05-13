@@ -214,7 +214,7 @@ class BudgetOverviewWidget extends StatelessWidget {
                         a.spent.toStringAsFixed(0),
                         style: TextStyle(
                           color:
-                              a.isOverBudget ? Colors.redAccent : Color(0xFF8A887F),
+                              a.isOverBudget ? Color(0xFFA84A3A) : Color(0xFF8A887F),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -243,7 +243,7 @@ class _AllocationBar extends StatelessWidget {
     final progress =
         a.allocated > 0 ? (a.spent / a.allocated).clamp(0.0, 1.5) : 0.0;
     final barColor = a.isOverBudget
-        ? Colors.redAccent
+        ? Color(0xFFA84A3A)
         : progress > 0.8
             ? const Color(0xFFFF9800)
             : const Color(0xFF4ECB71);
@@ -282,7 +282,7 @@ class _AllocationBar extends StatelessWidget {
               Text(
                 '${a.spent.toStringAsFixed(0)} / ${a.allocated.toStringAsFixed(0)}',
                 style: TextStyle(
-                  color: a.isOverBudget ? Colors.redAccent : Color(0xFF8A887F),
+                  color: a.isOverBudget ? Color(0xFFA84A3A) : Color(0xFF8A887F),
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
@@ -305,12 +305,12 @@ class _AllocationBar extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(Icons.warning_amber_rounded,
-                      color: Colors.redAccent, size: 10),
+                      color: Color(0xFFA84A3A), size: 10),
                   const SizedBox(width: 4),
                   Text(
                     'Butce asimi: ${a.remaining.abs().toStringAsFixed(0)}',
                     style:
-                        const TextStyle(color: Colors.redAccent, fontSize: 10),
+                        const TextStyle(color: Color(0xFFA84A3A), fontSize: 10),
                   ),
                 ],
               ),

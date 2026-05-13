@@ -49,7 +49,7 @@ class EducationHistoryScreen extends ConsumerWidget {
                 Text("Consistency Heatmap",
                     style: TextStyle(fontWeight: FontWeight.bold)),
                 Text("Last 90 Days",
-                    style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF8A887F))),
               ],
             ),
             const SizedBox(height: 16),
@@ -64,7 +64,7 @@ class EducationHistoryScreen extends ConsumerWidget {
                   height: 12,
                   decoration: BoxDecoration(
                     color:
-                        Colors.green.withValues(alpha: 0.1 + (intensity * 0.9)),
+                        Color(0xFF6B8E5A).withValues(alpha: 0.1 + (intensity * 0.9)),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 );
@@ -82,8 +82,8 @@ class EducationHistoryScreen extends ConsumerWidget {
       title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(duration),
       trailing: metGoal
-          ? const Icon(Icons.check_circle, color: Colors.green)
-          : const Icon(Icons.warning, color: Colors.amber),
+          ? const Icon(Icons.check_circle, color: Color(0xFF6B8E5A))
+          : const Icon(Icons.warning, color: Color(0xFFB88A3E)),
     );
   }
 }

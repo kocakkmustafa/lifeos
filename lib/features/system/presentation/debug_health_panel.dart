@@ -57,7 +57,7 @@ class _DebugHealthPanelState extends ConsumerState<DebugHealthPanel> {
           title: const Text('Integrity Status'),
           trailing: Icon(
             _report!.isHealthy ? Icons.check_circle : Icons.error,
-            color: _report!.isHealthy ? Colors.green : Colors.red,
+            color: _report!.isHealthy ? Color(0xFF6B8E5A) : Color(0xFFA84A3A),
           ),
           subtitle: Text('Result: ${_report!.integrityResult}'),
         ),
@@ -89,7 +89,7 @@ class _DebugHealthPanelState extends ConsumerState<DebugHealthPanel> {
           trailing: _isLoading ? const CircularProgressIndicator() : null,
         ),
         ListTile(
-          leading: const Icon(Icons.delete_forever, color: Colors.red),
+          leading: const Icon(Icons.delete_forever, color: Color(0xFFA84A3A)),
           title: const Text('Trigger Secure Wipe'),
           onTap: () => SecureWipeService.wipeAllData(),
         ),
@@ -103,7 +103,7 @@ class _DebugHealthPanelState extends ConsumerState<DebugHealthPanel> {
       children: [
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text('Chaos Simulation (Dev Only)', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.orange)),
+          child: Text('Chaos Simulation (Dev Only)', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFC86B3C))),
         ),
         ListTile(
           leading: const Icon(Icons.bug_report),

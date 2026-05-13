@@ -29,7 +29,7 @@ class DeadlineRadarHeader extends StatelessWidget {
         Row(
           children: [
             Icon(Icons.schedule,
-                size: 14, color: Colors.orangeAccent.withValues(alpha: 0.9)),
+                size: 14, color: Color(0xFFC86B3C).withValues(alpha: 0.9)),
             const SizedBox(width: 6),
             Text(
               'Deadline Radar',
@@ -48,10 +48,10 @@ class DeadlineRadarHeader extends StatelessWidget {
           final days =
               due.difference(DateTime(now.year, now.month, now.day)).inDays;
           final color = t.riskLevelComputed == TaskRiskLevel.red
-              ? Colors.redAccent
+              ? Color(0xFFA84A3A)
               : t.riskLevelComputed == TaskRiskLevel.yellow
-                  ? Colors.amberAccent
-                  : Colors.greenAccent;
+                  ? Color(0xFFB88A3E)
+                  : Color(0xFF6B8E5A);
 
           final riskPct = showRiskPercent && trackers.isNotEmpty
               ? EducationAnalyticsService.taskRiskPercent(

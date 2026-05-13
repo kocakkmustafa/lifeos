@@ -103,7 +103,7 @@ class EfficientFrontierWidget extends StatelessWidget {
                   horizontalLines: [
                     HorizontalLine(
                       y: portfolioSpot.y,
-                      color: Colors.orangeAccent.withValues(alpha: 0.3),
+                      color: Color(0xFFC86B3C).withValues(alpha: 0.3),
                       strokeWidth: 1,
                       dashArray: [4, 4],
                     ),
@@ -111,7 +111,7 @@ class EfficientFrontierWidget extends StatelessWidget {
                   verticalLines: [
                     VerticalLine(
                       x: portfolioSpot.x,
-                      color: Colors.orangeAccent.withValues(alpha: 0.3),
+                      color: Color(0xFFC86B3C).withValues(alpha: 0.3),
                       strokeWidth: 1,
                       dashArray: [4, 4],
                     ),
@@ -139,21 +139,21 @@ class EfficientFrontierWidget extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.orangeAccent.withValues(alpha: 0.06),
+              color: Color(0xFFC86B3C).withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                  color: Colors.orangeAccent.withValues(alpha: 0.15)),
+                  color: Color(0xFFC86B3C).withValues(alpha: 0.15)),
             ),
             child: Row(
               children: [
                 const Icon(Icons.my_location,
-                    color: Colors.orangeAccent, size: 14),
+                    color: Color(0xFFC86B3C), size: 14),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Your Portfolio: Risk ${portfolioSpot.x.toStringAsFixed(1)}% · Return ${portfolioSpot.y.toStringAsFixed(1)}%',
                     style: const TextStyle(
-                        color: Colors.orangeAccent, fontSize: 10),
+                        color: Color(0xFFC86B3C), fontSize: 10),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

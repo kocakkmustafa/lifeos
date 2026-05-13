@@ -103,7 +103,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
         actions: [
           TextButton(
             onPressed: () => context.go('/life-dashboard'),
-            child: const Text('Skip', style: TextStyle(color: Colors.grey)),
+            child: const Text('Skip', style: TextStyle(color: Color(0xFF8A887F))),
           ),
         ],
       ),
@@ -167,7 +167,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             decoration: InputDecoration(
               hintText:
                   'e.g. A disciplined, financially independent creator who lives on their own terms.',
-              hintStyle: TextStyle(color: Colors.grey.shade600),
+              hintStyle: TextStyle(color: Color(0xFF8A887F)),
               filled: true,
               fillColor: _surfaceColor,
               border: OutlineInputBorder(
@@ -313,13 +313,13 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                           if (g.measurableTarget.isNotEmpty)
                             Text(g.measurableTarget,
                                 style: TextStyle(
-                                    color: Colors.grey.shade500, fontSize: 12)),
+                                    color: Color(0xFF8A887F), fontSize: 12)),
                         ],
                       ),
                     ),
                     IconButton(
                       icon:
-                          const Icon(Icons.close, color: Colors.grey, size: 18),
+                          const Icon(Icons.close, color: Color(0xFF8A887F), size: 18),
                       onPressed: () => notifier.removeGoal(g.id),
                     ),
                   ],
@@ -369,7 +369,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Horizon',
-                    labelStyle: TextStyle(color: Colors.grey.shade500),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                     filled: true,
                     fillColor: _bgColor,
                     border: OutlineInputBorder(
@@ -388,7 +388,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Title',
-                    labelStyle: TextStyle(color: Colors.grey.shade500),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                     filled: true,
                     fillColor: _bgColor,
                     border: OutlineInputBorder(
@@ -403,8 +403,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                   decoration: InputDecoration(
                     labelText: 'Measurable Target',
                     hintText: 'e.g. \$100k net worth',
-                    hintStyle: TextStyle(color: Colors.grey.shade700),
-                    labelStyle: TextStyle(color: Colors.grey.shade500),
+                    hintStyle: TextStyle(color: Color(0xFF8A887F)),
+                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
                     filled: true,
                     fillColor: _bgColor,
                     border: OutlineInputBorder(
@@ -419,7 +419,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             TextButton(
                 onPressed: () => Navigator.pop(ctx),
                 child:
-                    const Text('Cancel', style: TextStyle(color: Colors.grey))),
+                    const Text('Cancel', style: TextStyle(color: Color(0xFF8A887F)))),
             FilledButton(
               onPressed: () {
                 if (_goalTitleCtrl.text.isNotEmpty) {
@@ -460,7 +460,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
               hintText: 'e.g. Build financial independence through my startup',
-              hintStyle: TextStyle(color: Colors.grey.shade700),
+              hintStyle: TextStyle(color: Color(0xFF8A887F)),
               filled: true,
               fillColor: _surfaceColor,
               border: OutlineInputBorder(
@@ -480,7 +480,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
               hintText: 'e.g. Stop procrastinating on deep work sessions',
-              hintStyle: TextStyle(color: Colors.grey.shade700),
+              hintStyle: TextStyle(color: Color(0xFF8A887F)),
               filled: true,
               fillColor: _surfaceColor,
               border: OutlineInputBorder(
@@ -537,7 +537,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Text(state.error!,
-                  style: const TextStyle(color: Colors.redAccent)),
+                  style: const TextStyle(color: Color(0xFFA84A3A))),
             ),
         ],
       ),
@@ -594,7 +594,7 @@ class _WizardPage extends StatelessWidget {
                   fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Text(subtitle,
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 15)),
+              style: TextStyle(color: Color(0xFF8A887F), fontSize: 15)),
           const SizedBox(height: 28),
           Expanded(child: SingleChildScrollView(child: content)),
           SizedBox(

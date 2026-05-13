@@ -18,7 +18,7 @@ class FinancialHealthWidget extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -70,7 +70,7 @@ class FinancialHealthWidget extends StatelessWidget {
                   value: healthScore.savingsRate,
                   target: '> 20%',
                   max: 50, // 50% max for visual scaling
-                  color: Colors.blueAccent,
+                  color: Color(0xFF5A6B8E),
                 ),
                 const SizedBox(height: 16),
                 _MetricRow(
@@ -79,7 +79,7 @@ class FinancialHealthWidget extends StatelessWidget {
                   target: '3-6 Mo',
                   max: 12,
                   unit: 'Mo',
-                  color: Colors.greenAccent,
+                  color: Color(0xFF6B8E5A),
                 ),
                 const SizedBox(height: 16),
                 _MetricRow(
@@ -89,7 +89,7 @@ class FinancialHealthWidget extends StatelessWidget {
                   target: '< 30%',
                   max: 100,
                   isInverse: true, // Lower is better
-                  color: Colors.orangeAccent,
+                  color: Color(0xFFC86B3C),
                 ),
                 const SizedBox(height: 16),
                 _MetricRow(
@@ -97,7 +97,7 @@ class FinancialHealthWidget extends StatelessWidget {
                   value: healthScore.diversificationScore,
                   target: 'High',
                   max: 100,
-                  color: Colors.purpleAccent,
+                  color: Color(0xFF8E6BA0),
                 ),
                 if (healthScore.suggestions.isNotEmpty) ...[
                   const SizedBox(height: 24),
@@ -117,7 +117,7 @@ class FinancialHealthWidget extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Icon(Icons.info_outline,
-                                size: 16, color: Colors.blueGrey),
+                                size: 16, color: Color(0xFF8A887F)),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -139,9 +139,9 @@ class FinancialHealthWidget extends StatelessWidget {
   }
 
   Color _getScoreColor(double score) {
-    if (score >= 80) return Colors.green;
-    if (score >= 50) return Colors.orange;
-    return Colors.red;
+    if (score >= 80) return Color(0xFF6B8E5A);
+    if (score >= 50) return Color(0xFFC86B3C);
+    return Color(0xFFA84A3A);
   }
 }
 

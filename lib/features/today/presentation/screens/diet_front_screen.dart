@@ -48,7 +48,7 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
                             fontWeight: FontWeight.bold)),
                     Text('${(vm.progress * 100).toInt()}%',
                         style: const TextStyle(
-                            color: Colors.greenAccent, fontSize: 14)),
+                            color: Color(0xFF6B8E5A), fontSize: 14)),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -117,7 +117,7 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
                     const SizedBox(width: 8),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.greenAccent,
+                        backgroundColor: Color(0xFF6B8E5A),
                         foregroundColor: Colors.black,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12)),
@@ -151,12 +151,12 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
             height: 10,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Colors.greenAccent, Color(0xFF6B8E5A)],
+                colors: [Color(0xFF6B8E5A), Color(0xFF6B8E5A)],
               ),
               borderRadius: BorderRadius.circular(5),
               boxShadow: [
                 BoxShadow(
-                    color: Colors.greenAccent.withValues(alpha: 0.4),
+                    color: Color(0xFF6B8E5A).withValues(alpha: 0.4),
                     blurRadius: 8),
               ],
             ),
@@ -225,7 +225,7 @@ class _MealGroup extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Icon(_icon, color: Colors.greenAccent, size: 20),
+                Icon(_icon, color: Color(0xFF6B8E5A), size: 20),
                 const SizedBox(width: 8),
                 Text(mealGroup.mealName,
                     style: const TextStyle(
@@ -250,12 +250,12 @@ class _MealGroup extends ConsumerWidget {
                         horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
                       color: isEaten
-                          ? Colors.greenAccent.withValues(alpha: 0.08)
+                          ? Color(0xFF6B8E5A).withValues(alpha: 0.08)
                           : Colors.white.withValues(alpha: 0.03),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isEaten
-                            ? Colors.greenAccent.withValues(alpha: 0.3)
+                            ? Color(0xFF6B8E5A).withValues(alpha: 0.3)
                             : Colors.transparent,
                       ),
                     ),
@@ -265,7 +265,7 @@ class _MealGroup extends ConsumerWidget {
                           isEaten
                               ? Icons.check_box
                               : Icons.check_box_outline_blank,
-                          color: isEaten ? Colors.greenAccent : Color(0xFF8A887F),
+                          color: isEaten ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
                           size: 20,
                         ),
                         const SizedBox(width: 12),

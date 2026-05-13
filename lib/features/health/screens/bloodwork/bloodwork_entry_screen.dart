@@ -96,7 +96,7 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
     if (_parsedValue == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(l10n.invalidNumber),
-        backgroundColor: Colors.red,
+        backgroundColor: Color(0xFFA84A3A),
       ));
       return;
     }
@@ -114,7 +114,7 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('${l10n.error}: $e'),
-        backgroundColor: Colors.red,
+        backgroundColor: Color(0xFFA84A3A),
       ));
       return;
     }

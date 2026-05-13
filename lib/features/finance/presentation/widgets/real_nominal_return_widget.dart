@@ -50,7 +50,7 @@ class RealNominalReturnWidget extends StatelessWidget {
                 child: _ReturnCard(
                   label: 'Nominal CAGR',
                   value: '${nominalCAGR.toStringAsFixed(1)}%',
-                  color: Colors.blueAccent,
+                  color: Color(0xFF5A6B8E),
                   icon: Icons.trending_up,
                 ),
               ),
@@ -59,7 +59,7 @@ class RealNominalReturnWidget extends StatelessWidget {
                 child: _ReturnCard(
                   label: 'Real CAGR',
                   value: '${realCAGR.toStringAsFixed(1)}%',
-                  color: realCAGR >= 0 ? Colors.greenAccent : Colors.redAccent,
+                  color: realCAGR >= 0 ? Color(0xFF6B8E5A) : Color(0xFFA84A3A),
                   icon: Icons.show_chart,
                 ),
               ),
@@ -70,18 +70,18 @@ class RealNominalReturnWidget extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.pinkAccent.withValues(alpha: 0.06),
+              color: Color(0xFFC86B3C).withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: [
                 const Icon(Icons.local_fire_department,
-                    color: Colors.pinkAccent, size: 14),
+                    color: Color(0xFFC86B3C), size: 14),
                 const SizedBox(width: 8),
                 Text(
                   'Inflation erodes ${erosion.toStringAsFixed(1)}% annually',
                   style:
-                      const TextStyle(color: Colors.pinkAccent, fontSize: 10),
+                      const TextStyle(color: Color(0xFFC86B3C), fontSize: 10),
                 ),
                 const Spacer(),
                 Text(

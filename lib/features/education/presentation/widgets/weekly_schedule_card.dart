@@ -31,7 +31,7 @@ class WeeklyScheduleCard extends ConsumerWidget {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.calendar_view_week, color: Colors.indigo),
+                    Icon(Icons.calendar_view_week, color: Color(0xFF5A6B8E)),
                     SizedBox(width: 8),
                     Text("Weekly Schedule",
                         style: TextStyle(
@@ -75,19 +75,19 @@ class WeeklyScheduleCard extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
+        color: Color(0xFF8A887F),
         borderRadius: BorderRadius.circular(12),
         border:
-            Border.all(color: Colors.grey.shade300, style: BorderStyle.solid),
+            Border.all(color: Color(0xFF8A887F), style: BorderStyle.solid),
       ),
       child: const Column(
         children: [
-          Icon(Icons.edit_calendar, color: Colors.grey, size: 32),
+          Icon(Icons.edit_calendar, color: Color(0xFF8A887F), size: 32),
           SizedBox(height: 8),
           Text("No routine template set.",
               style: TextStyle(fontWeight: FontWeight.w600)),
           Text("Create a weekly schedule to auto-generate plans.",
-              style: TextStyle(fontSize: 12, color: Colors.grey)),
+              style: TextStyle(fontSize: 12, color: Color(0xFF8A887F))),
         ],
       ),
     );
@@ -113,7 +113,7 @@ class WeeklyScheduleCard extends ConsumerWidget {
             padding: EdgeInsets.only(bottom: 12.0),
             child: Text("No routine blocks for today.",
                 style:
-                    TextStyle(color: Colors.grey, fontStyle: FontStyle.italic)),
+                    TextStyle(color: Color(0xFF8A887F), fontStyle: FontStyle.italic)),
           )
         else
           ...todayBlocks.map((b) => ListTile(
@@ -122,20 +122,20 @@ class WeeklyScheduleCard extends ConsumerWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.indigo.shade100,
+                    color: Color(0xFF5A6B8E),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(b.startTime,
                       style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: Colors.indigo)),
+                          color: Color(0xFF5A6B8E))),
                 ),
                 title: Text(b.title, style: const TextStyle(fontSize: 14)),
                 subtitle: Text(b.blockType.toString().split('.').last,
                     style: const TextStyle(fontSize: 10)),
                 trailing: const Icon(Icons.arrow_forward_ios,
-                    size: 12, color: Colors.grey),
+                    size: 12, color: Color(0xFF8A887F)),
               )),
 
         const Divider(),
@@ -155,13 +155,13 @@ class WeeklyScheduleCard extends ConsumerWidget {
                         fontSize: 10,
                         fontWeight:
                             isToday ? FontWeight.bold : FontWeight.normal,
-                        color: isToday ? Colors.indigo : Colors.grey)),
+                        color: isToday ? Color(0xFF5A6B8E) : Color(0xFF8A887F))),
                 const SizedBox(height: 4),
                 CircleAvatar(
                   radius: 4,
                   backgroundColor: hasBlocks
-                      ? (isToday ? Colors.indigo : Colors.indigo.shade200)
-                      : Colors.grey.shade200,
+                      ? (isToday ? Color(0xFF5A6B8E) : Color(0xFF5A6B8E))
+                      : Color(0xFF8A887F),
                 )
               ],
             );

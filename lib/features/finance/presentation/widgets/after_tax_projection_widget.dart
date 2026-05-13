@@ -48,21 +48,21 @@ class AfterTaxProjectionWidget extends StatelessWidget {
                 child: _SummaryTile(
                     'Gross Return',
                     '${(grossReturn * 100).toStringAsFixed(1)}%',
-                    Colors.blueAccent),
+                    Color(0xFF5A6B8E)),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _SummaryTile(
                     'Net Return',
                     '${(netReturn * 100).toStringAsFixed(1)}%',
-                    Colors.greenAccent),
+                    Color(0xFF6B8E5A)),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _SummaryTile(
                     'Tax Drag',
                     '-${(taxDrag * 100).toStringAsFixed(1)}%',
-                    Colors.redAccent),
+                    Color(0xFFA84A3A)),
               ),
             ],
           ),
@@ -100,7 +100,7 @@ class AfterTaxProjectionWidget extends StatelessWidget {
                         value: tax,
                         backgroundColor: Colors.white.withValues(alpha: 0.06),
                         valueColor: AlwaysStoppedAnimation(
-                            Colors.redAccent.withValues(alpha: 0.6)),
+                            Color(0xFFA84A3A).withValues(alpha: 0.6)),
                         minHeight: 5,
                       ),
                     ),

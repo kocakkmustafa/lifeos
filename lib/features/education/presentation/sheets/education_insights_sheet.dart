@@ -77,7 +77,7 @@ class EducationInsightsSheet extends ConsumerWidget {
                               Text(
                                 'Top: ${a.topTrackerByMinutes!.title}',
                                 style: TextStyle(
-                                    color: Colors.greenAccent
+                                    color: Color(0xFF6B8E5A)
                                         .withValues(alpha: 0.9),
                                     fontSize: 13),
                               ),
@@ -86,7 +86,7 @@ class EducationInsightsSheet extends ConsumerWidget {
                               Text(
                                 'Behind: ${a.behindTrackers.first.title} (${a.behindTrackers.first.behindByMinutes}m)',
                                 style: TextStyle(
-                                    color: Colors.orangeAccent
+                                    color: Color(0xFFC86B3C)
                                         .withValues(alpha: 0.9),
                                     fontSize: 13),
                               ),
@@ -135,12 +135,12 @@ class EducationInsightsSheet extends ConsumerWidget {
                             onPressed: () =>
                                 _showStudyCoach(context, ref, a, c),
                             icon: const Icon(Icons.school,
-                                size: 18, color: Colors.purpleAccent),
+                                size: 18, color: Color(0xFF8E6BA0)),
                             label: const Text('Study Coach',
-                                style: TextStyle(color: Colors.purpleAccent)),
+                                style: TextStyle(color: Color(0xFF8E6BA0))),
                             style: OutlinedButton.styleFrom(
                               side:
-                                  const BorderSide(color: Colors.purpleAccent),
+                                  const BorderSide(color: Color(0xFF8E6BA0)),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12)),
                             ),
@@ -155,7 +155,7 @@ class EducationInsightsSheet extends ConsumerWidget {
               loading: () => const Center(
                   child: CircularProgressIndicator(color: Colors.white24)),
               error: (e, _) => Text('Error: $e',
-                  style: const TextStyle(color: Colors.redAccent)),
+                  style: const TextStyle(color: Color(0xFFA84A3A))),
             );
           },
           loading: () => const Padding(
@@ -166,7 +166,7 @@ class EducationInsightsSheet extends ConsumerWidget {
           error: (e, _) => Padding(
             padding: const EdgeInsets.all(16),
             child: Text('Error: $e',
-                style: const TextStyle(color: Colors.redAccent)),
+                style: const TextStyle(color: Color(0xFFA84A3A))),
           ),
         ),
       ),
@@ -369,7 +369,7 @@ class _WeeklyReviewContent extends ConsumerWidget {
                     child: Text(
                         'Issue: ${a.behindTrackers.first.title} is ${a.behindTrackers.first.behindByMinutes}m behind.',
                         style: TextStyle(
-                            color: Colors.orangeAccent.withValues(alpha: 0.9),
+                            color: Color(0xFFC86B3C).withValues(alpha: 0.9),
                             fontSize: 13)),
                   ),
                 const SizedBox(height: 16),
@@ -451,7 +451,7 @@ class _StudyCoachContent extends StatelessWidget {
             const SizedBox(height: 20),
             const Text('What went well',
                 style: TextStyle(
-                    color: Colors.greenAccent,
+                    color: Color(0xFF6B8E5A),
                     fontSize: 14,
                     fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
@@ -464,7 +464,7 @@ class _StudyCoachContent extends StatelessWidget {
             const SizedBox(height: 16),
             const Text('What to fix',
                 style: TextStyle(
-                    color: Colors.orangeAccent,
+                    color: Color(0xFFC86B3C),
                     fontSize: 14,
                     fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),

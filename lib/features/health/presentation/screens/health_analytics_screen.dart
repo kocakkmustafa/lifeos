@@ -62,7 +62,7 @@ class HealthAnalyticsScreen extends ConsumerWidget {
                   const GlassCardHeader(
                     title: 'Performance Analysis',
                     icon: Icons.trending_down,
-                    accentColor: Colors.orangeAccent,
+                    accentColor: Color(0xFFC86B3C),
                   ),
                   const SizedBox(height: 12),
                   insightsAsync.when(
@@ -76,7 +76,7 @@ class HealthAnalyticsScreen extends ConsumerWidget {
                       if (training.isEmpty) {
                         return const Text('No performance issues detected',
                             style: TextStyle(
-                                color: Colors.greenAccent, fontSize: 12));
+                                color: Color(0xFF6B8E5A), fontSize: 12));
                       }
                       return Column(
                         children: training
@@ -89,9 +89,9 @@ class HealthAnalyticsScreen extends ConsumerWidget {
                       );
                     },
                     loading: () => const CircularProgressIndicator(
-                        color: Colors.orangeAccent),
+                        color: Color(0xFFC86B3C)),
                     error: (_, __) => const Text('Error',
-                        style: TextStyle(color: Colors.redAccent)),
+                        style: TextStyle(color: Color(0xFFA84A3A))),
                   ),
                 ],
               ),
@@ -106,7 +106,7 @@ class HealthAnalyticsScreen extends ConsumerWidget {
                   const GlassCardHeader(
                     title: 'Deficiency Detection',
                     icon: Icons.science,
-                    accentColor: Colors.pinkAccent,
+                    accentColor: Color(0xFFC86B3C),
                   ),
                   const SizedBox(height: 12),
                   insightsAsync.when(
@@ -119,7 +119,7 @@ class HealthAnalyticsScreen extends ConsumerWidget {
                       if (nutrition.isEmpty) {
                         return const Text('No deficiencies detected',
                             style: TextStyle(
-                                color: Colors.greenAccent, fontSize: 12));
+                                color: Color(0xFF6B8E5A), fontSize: 12));
                       }
                       return Column(
                         children: nutrition
@@ -132,9 +132,9 @@ class HealthAnalyticsScreen extends ConsumerWidget {
                       );
                     },
                     loading: () => const CircularProgressIndicator(
-                        color: Colors.pinkAccent),
+                        color: Color(0xFFC86B3C)),
                     error: (_, __) => const Text('Error',
-                        style: TextStyle(color: Colors.redAccent)),
+                        style: TextStyle(color: Color(0xFFA84A3A))),
                   ),
                 ],
               ),
@@ -149,7 +149,7 @@ class HealthAnalyticsScreen extends ConsumerWidget {
                   const GlassCardHeader(
                     title: 'Injury Prediction',
                     icon: Icons.health_and_safety,
-                    accentColor: Colors.redAccent,
+                    accentColor: Color(0xFFA84A3A),
                   ),
                   const SizedBox(height: 12),
                   _InjuryPredictionPanel(),
@@ -232,11 +232,11 @@ class _CorrelationGrid extends StatelessWidget {
   }
 
   Color _corrColor(double r) {
-    if (r >= 0.5) return Colors.greenAccent.withValues(alpha: 0.3);
-    if (r >= 0.2) return Colors.greenAccent.withValues(alpha: 0.15);
+    if (r >= 0.5) return Color(0xFF6B8E5A).withValues(alpha: 0.3);
+    if (r >= 0.2) return Color(0xFF6B8E5A).withValues(alpha: 0.15);
     if (r >= -0.2) return Colors.white.withValues(alpha: 0.04);
-    if (r >= -0.5) return Colors.redAccent.withValues(alpha: 0.15);
-    return Colors.redAccent.withValues(alpha: 0.3);
+    if (r >= -0.5) return Color(0xFFA84A3A).withValues(alpha: 0.15);
+    return Color(0xFFA84A3A).withValues(alpha: 0.3);
   }
 }
 
@@ -278,13 +278,13 @@ class _AnalysisRow extends StatelessWidget {
   Color _severityColor(InsightSeverity severity) {
     switch (severity) {
       case InsightSeverity.alert:
-        return Colors.redAccent;
+        return Color(0xFFA84A3A);
       case InsightSeverity.warning:
-        return Colors.amberAccent;
+        return Color(0xFFB88A3E);
       case InsightSeverity.nudge:
         return Color(0xFF6B8E5A);
       case InsightSeverity.info:
-        return Colors.blueGrey;
+        return Color(0xFF8A887F);
     }
   }
 }
@@ -295,12 +295,12 @@ class _InjuryPredictionPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.greenAccent.withValues(alpha: 0.06),
+        color: Color(0xFF6B8E5A).withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         children: [
-          const Icon(Icons.shield, color: Colors.greenAccent, size: 20),
+          const Icon(Icons.shield, color: Color(0xFF6B8E5A), size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -308,7 +308,7 @@ class _InjuryPredictionPanel extends StatelessWidget {
               children: [
                 const Text('Injury Risk: Low',
                     style: TextStyle(
-                        color: Colors.greenAccent,
+                        color: Color(0xFF6B8E5A),
                         fontSize: 12,
                         fontWeight: FontWeight.w600)),
                 Text(

@@ -98,8 +98,8 @@ class _WeeklyTimeAllocationSheetState
                       _totalMinutes = m;
                       _computed = false;
                     }),
-                    selectedColor: Colors.purpleAccent.withValues(alpha: 0.3),
-                    checkmarkColor: Colors.purpleAccent,
+                    selectedColor: Color(0xFF8E6BA0).withValues(alpha: 0.3),
+                    checkmarkColor: Color(0xFF8E6BA0),
                   ),
                 );
               }).toList(),
@@ -110,7 +110,7 @@ class _WeeklyTimeAllocationSheetState
               icon: const Icon(Icons.auto_awesome, size: 18),
               label: const Text('Distribute automatically'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purpleAccent,
+                backgroundColor: Color(0xFF8E6BA0),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
@@ -138,7 +138,7 @@ class _WeeklyTimeAllocationSheetState
                               color: Colors.white, fontSize: 14)),
                       trailing: Text('${e.value} min',
                           style: const TextStyle(
-                              color: Colors.purpleAccent,
+                              color: Color(0xFF8E6BA0),
                               fontWeight: FontWeight.w600)),
                     );
                   }).toList();

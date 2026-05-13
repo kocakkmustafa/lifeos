@@ -31,7 +31,7 @@ class TasksAssignmentsCard extends ConsumerWidget {
                         style: TextStyle(
                             fontSize: 18, fontWeight: FontWeight.bold)),
                     Text("Next 3 Tasks",
-                        style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        style: TextStyle(fontSize: 12, color: Color(0xFF8A887F))),
                   ],
                 ),
                 TextButton.icon(
@@ -61,7 +61,7 @@ class TasksAssignmentsCard extends ConsumerWidget {
                   return const Padding(
                     padding: EdgeInsets.all(12),
                     child: Text("No upcoming deadlines. You're clear!",
-                        style: TextStyle(color: Colors.grey)),
+                        style: TextStyle(color: Color(0xFF8A887F))),
                   );
                 }
                 return Column(
@@ -88,13 +88,13 @@ class _TaskRow extends StatelessWidget {
     Color riskColor;
     switch (risk) {
       case TaskRiskLevel.red:
-        riskColor = Colors.red;
+        riskColor = Color(0xFFA84A3A);
         break;
       case TaskRiskLevel.yellow:
-        riskColor = Colors.amber;
+        riskColor = Color(0xFFB88A3E);
         break;
       case TaskRiskLevel.green:
-        riskColor = Colors.green;
+        riskColor = Color(0xFF6B8E5A);
         break;
     }
 
@@ -107,7 +107,7 @@ class _TaskRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: Color(0xFF8A887F)),
         boxShadow: [
           BoxShadow(
               color: Colors.black.withValues(alpha: 0.03),
@@ -151,7 +151,7 @@ class _TaskRow extends StatelessWidget {
                           if (risk == TaskRiskLevel.red)
                             const Text("Risk: 85%",
                                 style: TextStyle(
-                                    color: Colors.red,
+                                    color: Color(0xFFA84A3A),
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold)),
                         ],
@@ -160,17 +160,17 @@ class _TaskRow extends StatelessWidget {
                       Row(
                         children: [
                           Icon(Icons.access_time,
-                              size: 12, color: Colors.grey.shade600),
+                              size: 12, color: Color(0xFF8A887F)),
                           const SizedBox(width: 4),
                           Text(dueStr,
                               style: TextStyle(
-                                  color: Colors.grey.shade600, fontSize: 12)),
+                                  color: Color(0xFF8A887F), fontSize: 12)),
                           const Spacer(),
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: Colors.grey.shade100,
+                              color: Color(0xFF8A887F),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(

@@ -23,7 +23,7 @@ class RebalanceSuggestionWidget extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -114,8 +114,8 @@ class RebalanceSuggestionWidget extends StatelessWidget {
                               color: isBalanced
                                   ? Color(0xFF8A887F)
                                   : (deviation > 0
-                                      ? Colors.redAccent
-                                      : Colors.greenAccent),
+                                      ? Color(0xFFA84A3A)
+                                      : Color(0xFF6B8E5A)),
                             ),
                           ),
                         ),
@@ -138,17 +138,17 @@ class RebalanceSuggestionWidget extends StatelessWidget {
   Color _getColorForAsset(AssetType type) {
     switch (type) {
       case AssetType.stock:
-        return Colors.blue;
+        return Color(0xFF5A6B8E);
       case AssetType.crypto:
-        return Colors.orange;
+        return Color(0xFFC86B3C);
       case AssetType.etf:
-        return Colors.purple;
+        return Color(0xFF8E6BA0);
       case AssetType.cash:
-        return Colors.green;
+        return Color(0xFF6B8E5A);
       case AssetType.realEstate:
-        return Colors.brown;
+        return Color(0xFF5C5A53);
       default:
-        return Colors.grey;
+        return Color(0xFF8A887F);
     }
   }
 }

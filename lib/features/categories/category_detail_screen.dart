@@ -416,7 +416,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.grey.withValues(alpha: 0.08),
+        color: Color(0xFF8A887F).withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(

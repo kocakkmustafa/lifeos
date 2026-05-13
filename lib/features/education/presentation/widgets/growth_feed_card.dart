@@ -25,7 +25,7 @@ class GrowthFeedCard extends ConsumerWidget {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.auto_awesome, color: Colors.indigoAccent),
+                    Icon(Icons.auto_awesome, color: Color(0xFF5A6B8E)),
                     SizedBox(width: 8),
                     Text(
                       "Growth Feed",
@@ -44,7 +44,7 @@ class GrowthFeedCard extends ConsumerWidget {
                       );
                     },
                     icon: const Icon(Icons.arrow_forward,
-                        color: Colors.grey, size: 20)),
+                        color: Color(0xFF8A887F), size: 20)),
               ],
             ),
             const SizedBox(height: 16),
@@ -54,7 +54,7 @@ class GrowthFeedCard extends ConsumerWidget {
                       padding: EdgeInsets.all(16),
                       child: CircularProgressIndicator())),
               error: (e, s) => Text("Failed to load feed: $e",
-                  style: const TextStyle(color: Colors.red)),
+                  style: const TextStyle(color: Color(0xFFA84A3A))),
               data: (feed) {
                 if (feed.isEmpty) {
                   return _buildEmptyState();
@@ -77,14 +77,14 @@ class GrowthFeedCard extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
+        color: Color(0xFF8A887F),
         borderRadius: BorderRadius.circular(12),
       ),
       child: const Center(
         child: Text(
           "Complete your Growth Profile to get personalized recommendations.",
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.grey),
+          style: TextStyle(color: Color(0xFF8A887F)),
         ),
       ),
     );
@@ -108,7 +108,7 @@ class _RecommendationItem extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: Color(0xFF8A887F)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Theme(
@@ -126,11 +126,11 @@ class _RecommendationItem extends StatelessWidget {
             padding: const EdgeInsets.only(top: 4.0),
             child: Row(
               children: [
-                _buildTag(item.reasonTag, Colors.indigo.shade50, Colors.indigo),
+                _buildTag(item.reasonTag, Color(0xFF5A6B8E), Color(0xFF5A6B8E)),
                 const SizedBox(width: 8),
                 Text(
                   "${item.estimatedMinutes} min",
-                  style: const TextStyle(fontSize: 11, color: Colors.grey),
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF8A887F)),
                 ),
               ],
             ),
@@ -154,13 +154,13 @@ class _RecommendationItem extends StatelessWidget {
                         "Source: ${item.sourceName}",
                         style: const TextStyle(
                             fontSize: 11,
-                            color: Colors.grey,
+                            color: Color(0xFF8A887F),
                             fontStyle: FontStyle.italic),
                       ),
                       ElevatedButton(
                         onPressed: _launchUrl,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.indigo,
+                          backgroundColor: Color(0xFF5A6B8E),
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           visualDensity: VisualDensity.compact,
@@ -184,27 +184,27 @@ class _RecommendationItem extends StatelessWidget {
     switch (type) {
       case RecommendationType.article:
         icon = Icons.article;
-        color = Colors.blue;
+        color = Color(0xFF5A6B8E);
         break;
       case RecommendationType.book:
         icon = Icons.menu_book;
-        color = Colors.orange;
+        color = Color(0xFFC86B3C);
         break;
       case RecommendationType.research:
         icon = Icons.science;
-        color = Colors.purple;
+        color = Color(0xFF8E6BA0);
         break;
       case RecommendationType.talk:
         icon = Icons.mic;
-        color = Colors.red;
+        color = Color(0xFFA84A3A);
         break;
       case RecommendationType.podcast:
         icon = Icons.headphones;
-        color = Colors.teal;
+        color = Color(0xFF6B8E5A);
         break;
       case RecommendationType.video:
         icon = Icons.play_circle_fill;
-        color = Colors.redAccent;
+        color = Color(0xFFA84A3A);
         break;
     }
     return Container(

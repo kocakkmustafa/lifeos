@@ -36,11 +36,11 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
   Color get _accentColor {
     switch (widget.entryType) {
       case FinanceEntryType.income:
-        return Colors.greenAccent;
+        return Color(0xFF6B8E5A);
       case FinanceEntryType.expense:
-        return Colors.redAccent;
+        return Color(0xFFA84A3A);
       case FinanceEntryType.savings:
-        return Colors.blueAccent;
+        return Color(0xFF5A6B8E);
       default:
         return Colors.white;
     }
@@ -202,12 +202,12 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                               horizontal: 12, vertical: 10),
                           decoration: BoxDecoration(
                             color: selected
-                                ? Colors.blueAccent.withValues(alpha: 0.12)
+                                ? Color(0xFF5A6B8E).withValues(alpha: 0.12)
                                 : Colors.white.withValues(alpha: 0.03),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: selected
-                                  ? Colors.blueAccent.withValues(alpha: 0.3)
+                                  ? Color(0xFF5A6B8E).withValues(alpha: 0.3)
                                   : Colors.white.withValues(alpha: 0.08),
                             ),
                           ),
@@ -217,7 +217,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                               Text(asset.name,
                                   style: TextStyle(
                                       color: selected
-                                          ? Colors.blueAccent
+                                          ? Color(0xFF5A6B8E)
                                           : Color(0xFF5C5A53),
                                       fontSize: 13)),
                               Text('₺${asset.currentValue.toStringAsFixed(0)}',
@@ -332,7 +332,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Enter a valid amount'),
-          backgroundColor: Colors.redAccent.withValues(alpha: 0.8),
+          backgroundColor: Color(0xFFA84A3A).withValues(alpha: 0.8),
           behavior: SnackBarBehavior.floating,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

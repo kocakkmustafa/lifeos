@@ -12,7 +12,7 @@ class NewsFeedScreen extends ConsumerWidget {
     final newsAsync = ref.watch(marketNewsProvider);
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: Color(0xFF8A887F),
       appBar: AppBar(title: const Text("Market Intelligence")),
       body: newsAsync.when(
         data: (news) {
@@ -47,7 +47,7 @@ class _NewsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: Color(0xFF8A887F)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,12 +57,12 @@ class _NewsCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
+                  color: Color(0xFF8A887F),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(news.source,
                     style: TextStyle(
-                        color: Colors.grey.shade700,
+                        color: Color(0xFF8A887F),
                         fontSize: 11,
                         fontWeight: FontWeight.bold)),
               ),
@@ -72,19 +72,19 @@ class _NewsCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
+                    color: Color(0xFF5A6B8E),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(news.relatedAssetTicker,
                       style: TextStyle(
-                          color: Colors.blue.shade800,
+                          color: Color(0xFF5A6B8E),
                           fontSize: 11,
                           fontWeight: FontWeight.bold)),
                 ),
               const Spacer(),
               Text(
                 timeago.format(news.timestamp),
-                style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
+                style: TextStyle(color: Color(0xFF8A887F), fontSize: 11),
               ),
             ],
           ),
@@ -100,7 +100,7 @@ class _NewsCard extends StatelessWidget {
               _SentimentTag(sentiment: news.sentiment),
               const Spacer(),
               Icon(Icons.bookmark_border,
-                  color: Colors.grey.shade400, size: 20),
+                  color: Color(0xFF8A887F), size: 20),
             ],
           ),
         ],
@@ -122,17 +122,17 @@ class _SentimentTag extends StatelessWidget {
 
     switch (sentiment) {
       case NewsSentiment.positive:
-        color = Colors.green;
+        color = Color(0xFF6B8E5A);
         text = "Bullish";
         icon = Icons.trending_up;
         break;
       case NewsSentiment.negative:
-        color = Colors.red;
+        color = Color(0xFFA84A3A);
         text = "Bearish";
         icon = Icons.trending_down;
         break;
       case NewsSentiment.neutral:
-        color = Colors.grey;
+        color = Color(0xFF8A887F);
         text = "Neutral";
         icon = Icons.remove;
         break;

@@ -95,7 +95,7 @@ class ModulePlanPage extends ConsumerWidget {
                       onPressed: () => _editGoal(context, notifier, g),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.red),
+                      icon: const Icon(Icons.delete, color: Color(0xFFA84A3A)),
                       onPressed: () => notifier.deleteGoal(g),
                     ),
                   ],
@@ -213,7 +213,7 @@ class _WeekPicker extends StatelessWidget {
               radius: 16,
               backgroundColor: isSelected
                   ? Theme.of(context).primaryColor
-                  : Colors.grey.shade300,
+                  : Color(0xFF8A887F),
               child: Text(days[i],
                   style: TextStyle(
                       color: isSelected ? Colors.white : Colors.black,

@@ -49,13 +49,13 @@ class ConsistencyHeatmapWidget extends StatelessWidget {
             Color color;
             if (mins >= minMinutesForActive) {
               if (intensity >= 0.75) {
-                color = Colors.greenAccent;
+                color = Color(0xFF6B8E5A);
               } else if (intensity >= 0.5) {
-                color = Colors.greenAccent.withValues(alpha: 0.7);
+                color = Color(0xFF6B8E5A).withValues(alpha: 0.7);
               } else if (intensity >= 0.25) {
-                color = Colors.greenAccent.withValues(alpha: 0.4);
+                color = Color(0xFF6B8E5A).withValues(alpha: 0.4);
               } else {
-                color = Colors.greenAccent.withValues(alpha: 0.2);
+                color = Color(0xFF6B8E5A).withValues(alpha: 0.2);
               }
             } else {
               color = Colors.white.withValues(alpha: 0.08);

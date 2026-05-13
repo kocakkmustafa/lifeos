@@ -20,9 +20,9 @@ class ProjectDetailScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.blue.shade50,
+                color: Color(0xFF5A6B8E),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.blue.shade100),
+                border: Border.all(color: Color(0xFF5A6B8E)),
               ),
               child: Row(
                 children: [
@@ -33,7 +33,7 @@ class ProjectDetailScreen extends StatelessWidget {
                           value: project.progress,
                           strokeWidth: 8,
                           backgroundColor: Colors.white,
-                          color: Colors.blue),
+                          color: Color(0xFF5A6B8E)),
                       Text("${(project.progress * 100).toInt()}%",
                           style: const TextStyle(
                               fontWeight: FontWeight.bold, fontSize: 12)),
@@ -45,7 +45,7 @@ class ProjectDetailScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text("Status",
-                            style: TextStyle(color: Colors.grey, fontSize: 12)),
+                            style: TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
                         Text(project.isCompleted ? "Completed" : "In Progress",
                             style: const TextStyle(
                                 fontWeight: FontWeight.bold, fontSize: 16)),
@@ -53,7 +53,7 @@ class ProjectDetailScreen extends StatelessWidget {
                           Text(
                               "Deadline: ${project.deadline!.toString().split(' ')[0]}",
                               style: TextStyle(
-                                  color: Colors.blue.shade800, fontSize: 12)),
+                                  color: Color(0xFF5A6B8E), fontSize: 12)),
                       ],
                     ),
                   ),
@@ -97,11 +97,11 @@ class ProjectDetailScreen extends StatelessWidget {
   Widget _buildMilestone(bool isDone, String title) {
     return ListTile(
       leading: Icon(isDone ? Icons.check_circle : Icons.radio_button_unchecked,
-          color: isDone ? Colors.green : Colors.grey),
+          color: isDone ? Color(0xFF6B8E5A) : Color(0xFF8A887F)),
       title: Text(title,
           style: TextStyle(
               decoration: isDone ? TextDecoration.lineThrough : null,
-              color: isDone ? Colors.grey : Color(0xFF1F1E1B))),
+              color: isDone ? Color(0xFF8A887F) : Color(0xFF1F1E1B))),
       dense: true,
     );
   }

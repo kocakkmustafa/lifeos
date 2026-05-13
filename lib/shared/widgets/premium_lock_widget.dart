@@ -21,7 +21,7 @@ class PremiumLockWidget extends StatelessWidget {
       children: [
         // Content (Blurred)
         ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+          imageFilter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
           child: IgnorePointer(
             ignoring: true,
             child: Opacity(
@@ -59,7 +59,7 @@ class PremiumLockWidget extends StatelessWidget {
                   color: Colors.black.withValues(alpha: 0.8),
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(
-                      color: Colors.amber.withValues(alpha: 0.5), width: 1),
+                      color: Color(0xFFB88A3E).withValues(alpha: 0.5), width: 1),
                   boxShadow: [
                     BoxShadow(
                         color: Colors.black.withValues(alpha: 0.3),
@@ -70,7 +70,7 @@ class PremiumLockWidget extends StatelessWidget {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.lock_outline, color: Colors.amber, size: 20),
+                    Icon(Icons.lock_outline, color: Color(0xFFB88A3E), size: 20),
                     SizedBox(width: 8),
                     Text(
                       'Upgrade to Unlock',

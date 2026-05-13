@@ -95,12 +95,12 @@ class _RoutineTemplateEditorScreenState
                     margin:
                         const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                     decoration: BoxDecoration(
-                      color: isSelected ? Colors.indigo : Colors.white,
+                      color: isSelected ? Color(0xFF5A6B8E) : Colors.white,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                           color: isSelected
-                              ? Colors.indigo
-                              : Colors.grey.shade300),
+                              ? Color(0xFF5A6B8E)
+                              : Color(0xFF8A887F)),
                     ),
                     alignment: Alignment.center,
                     child: Text(
@@ -123,7 +123,7 @@ class _RoutineTemplateEditorScreenState
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Icon(Icons.calendar_today,
-                            size: 48, color: Colors.grey),
+                            size: 48, color: Color(0xFF8A887F)),
                         const SizedBox(height: 16),
                         const Text("No blocks for this day"),
                         TextButton(

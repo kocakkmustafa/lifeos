@@ -22,9 +22,9 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
   static const _surfaceColor = Color(0xFF1A1D24);
 
   static const _moduleColors = {
-    'health': Colors.redAccent,
-    'education': Colors.blueAccent,
-    'finance': Colors.greenAccent,
+    'health': Color(0xFFA84A3A),
+    'education': Color(0xFF5A6B8E),
+    'finance': Color(0xFF6B8E5A),
     'life': Color(0xFFA159D7),
   };
 
@@ -410,7 +410,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: m.isCompleted
-              ? Colors.greenAccent.withValues(alpha: 0.15)
+              ? Color(0xFF6B8E5A).withValues(alpha: 0.15)
               : isCurrent
                   ? _accent.withValues(alpha: 0.15)
                   : const Color(0xFF2A2D35),
@@ -427,13 +427,13 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   ? Icons.check_circle
                   : Icons.radio_button_unchecked,
               size: 12,
-              color: m.isCompleted ? Colors.greenAccent : Color(0xFF8A887F),
+              color: m.isCompleted ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
             ),
             const SizedBox(width: 4),
             Text(
               'H${m.weekNumber}: ${m.task}',
               style: TextStyle(
-                color: m.isCompleted ? Colors.greenAccent : Color(0xFF8A887F),
+                color: m.isCompleted ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
                 fontSize: 11,
                 decoration:
                     m.isCompleted ? TextDecoration.lineThrough : null,
@@ -557,7 +557,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                                           : Icons.circle_outlined,
                                       size: 14,
                                       color: tm.isCompleted
-                                          ? Colors.greenAccent
+                                          ? Color(0xFF6B8E5A)
                                           : color.withValues(alpha: 0.6),
                                     ),
                                     const SizedBox(width: 6),
@@ -893,7 +893,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 Navigator.pop(ctx);
               },
               child:
-                  const Text('Sil', style: TextStyle(color: Colors.redAccent))),
+                  const Text('Sil', style: TextStyle(color: Color(0xFFA84A3A)))),
         ],
       ),
     );
@@ -920,7 +920,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 Navigator.pop(ctx);
               },
               child:
-                  const Text('Sil', style: TextStyle(color: Colors.redAccent))),
+                  const Text('Sil', style: TextStyle(color: Color(0xFFA84A3A)))),
         ],
       ),
     );
@@ -944,7 +944,7 @@ class _GlassCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: child,

@@ -11,7 +11,7 @@ class SkillTreeWidget extends StatelessWidget {
     if (nodes.isEmpty) {
       return const Center(
           child: Text("No skills mapped yet.",
-              style: TextStyle(color: Colors.grey)));
+              style: TextStyle(color: Color(0xFF8A887F))));
     }
 
     return Column(
@@ -46,7 +46,7 @@ class SkillTreeWidget extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-              color: isLocked ? Colors.grey.shade300 : color.withValues(alpha: 0.5)),
+              color: isLocked ? Color(0xFF8A887F) : color.withValues(alpha: 0.5)),
           boxShadow: [
             if (!isLocked)
               BoxShadow(
@@ -61,12 +61,12 @@ class SkillTreeWidget extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: isLocked ? Colors.grey.shade200 : color.withValues(alpha: 0.1),
+                color: isLocked ? Color(0xFF8A887F) : color.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 isLocked ? Icons.lock : _getMasteryIcon(node.masteryLevel),
-                color: isLocked ? Colors.grey : color,
+                color: isLocked ? Color(0xFF8A887F) : color,
                 size: 20,
               ),
             ),
@@ -78,7 +78,7 @@ class SkillTreeWidget extends StatelessWidget {
                   Text(node.title,
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                   Text(node.description,
-                      style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                      style: const TextStyle(fontSize: 12, color: Color(0xFF8A887F))),
                 ],
               ),
             ),
@@ -114,15 +114,15 @@ class SkillTreeWidget extends StatelessWidget {
   Color _getMasteryColor(SkillMasteryLevel level) {
     switch (level) {
       case SkillMasteryLevel.novice:
-        return Colors.grey;
+        return Color(0xFF8A887F);
       case SkillMasteryLevel.beginner:
-        return Colors.blue;
+        return Color(0xFF5A6B8E);
       case SkillMasteryLevel.competent:
-        return Colors.green;
+        return Color(0xFF6B8E5A);
       case SkillMasteryLevel.proficient:
-        return Colors.orange;
+        return Color(0xFFC86B3C);
       case SkillMasteryLevel.expert:
-        return Colors.purple;
+        return Color(0xFF8E6BA0);
     }
   }
 

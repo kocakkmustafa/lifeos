@@ -52,13 +52,13 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                   const SizedBox(height: 16),
                   // Score breakdown
                   _buildScoreRow('Education', alignment.educationScore,
-                      Colors.orangeAccent),
+                      Color(0xFFC86B3C)),
                   _buildScoreRow(
-                      'Health', alignment.healthScore, Colors.greenAccent),
+                      'Health', alignment.healthScore, Color(0xFF6B8E5A)),
                   _buildScoreRow(
-                      'Finance', alignment.financeScore, Colors.blueAccent),
+                      'Finance', alignment.financeScore, Color(0xFF5A6B8E)),
                   _buildScoreRow('Life Center', alignment.lifeCenterScore,
-                      Colors.purpleAccent),
+                      Color(0xFF8E6BA0)),
                   _buildScoreRow(
                       'Sleep', alignment.sleepScore, Color(0xFF6B8E5A)),
                   const SizedBox(height: 12),
@@ -71,7 +71,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                     child: Row(
                       children: [
                         const Icon(Icons.auto_awesome,
-                            color: Colors.purpleAccent, size: 16),
+                            color: Color(0xFF8E6BA0), size: 16),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -144,12 +144,12 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                               horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
                             color: selected
-                                ? Colors.purpleAccent.withValues(alpha: 0.15)
+                                ? Color(0xFF8E6BA0).withValues(alpha: 0.15)
                                 : Colors.white.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: selected
-                                  ? Colors.purpleAccent.withValues(alpha: 0.4)
+                                  ? Color(0xFF8E6BA0).withValues(alpha: 0.4)
                                   : Colors.white.withValues(alpha: 0.1),
                             ),
                           ),
@@ -157,7 +157,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                             LifeCenterCategories.label(cat),
                             style: TextStyle(
                               color: selected
-                                  ? Colors.purpleAccent
+                                  ? Color(0xFF8E6BA0)
                                   : Color(0xFF8A887F),
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
@@ -177,13 +177,13 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                       label: const Text('Add Entry'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor:
-                            Colors.purpleAccent.withValues(alpha: 0.2),
-                        foregroundColor: Colors.purpleAccent,
+                            Color(0xFF8E6BA0).withValues(alpha: 0.2),
+                        foregroundColor: Color(0xFF8E6BA0),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14)),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         side: BorderSide(
-                            color: Colors.purpleAccent.withValues(alpha: 0.3)),
+                            color: Color(0xFF8E6BA0).withValues(alpha: 0.3)),
                       ),
                     ),
                   ),
@@ -274,7 +274,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(Icons.check_circle_outline,
-                color: Colors.purpleAccent.withValues(alpha: 0.6), size: 16),
+                color: Color(0xFF8E6BA0).withValues(alpha: 0.6), size: 16),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -287,7 +287,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                     Text(
                       LifeCenterCategories.label(entry.category!),
                       style: const TextStyle(
-                          color: Colors.purpleAccent, fontSize: 10),
+                          color: Color(0xFF8E6BA0), fontSize: 10),
                     ),
                 ],
               ),
@@ -306,7 +306,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Write something about your progress'),
-          backgroundColor: Colors.redAccent.withValues(alpha: 0.8),
+          backgroundColor: Color(0xFFA84A3A).withValues(alpha: 0.8),
           behavior: SnackBarBehavior.floating,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -381,9 +381,9 @@ class _AlignmentRing extends StatelessWidget {
   }
 
   Color _scoreColor(int s) {
-    if (s >= 80) return Colors.greenAccent;
-    if (s >= 60) return Colors.blueAccent;
-    if (s >= 40) return Colors.orangeAccent;
-    return Colors.redAccent;
+    if (s >= 80) return Color(0xFF6B8E5A);
+    if (s >= 60) return Color(0xFF5A6B8E);
+    if (s >= 40) return Color(0xFFC86B3C);
+    return Color(0xFFA84A3A);
   }
 }

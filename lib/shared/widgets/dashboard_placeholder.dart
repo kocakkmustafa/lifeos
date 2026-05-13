@@ -131,7 +131,7 @@ class DashboardPlaceholder extends StatelessWidget {
       case PlaceholderType.logsNoSummariesYet:
         return _PlaceholderConfig(
           icon: Icons.hourglass_empty_rounded,
-          iconColor: Colors.amber.shade300,
+          iconColor: Color(0xFFB88A3E),
           title: 'Building Your Insights',
           subtitle:
               'Summaries will appear after a few days of tracking. Keep logging!',
@@ -141,7 +141,7 @@ class DashboardPlaceholder extends StatelessWidget {
       case PlaceholderType.dataCorrupted:
         return _PlaceholderConfig(
           icon: Icons.error_outline_rounded,
-          iconColor: Colors.redAccent,
+          iconColor: Color(0xFFA84A3A),
           title: 'Something Went Wrong',
           subtitle: 'Unable to load $module data. Please try again later.',
           ctaLabel: null,

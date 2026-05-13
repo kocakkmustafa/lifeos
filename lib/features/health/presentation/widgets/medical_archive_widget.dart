@@ -24,7 +24,7 @@ class MedicalArchiveWidget extends ConsumerWidget {
           const GlassCardHeader(
             title: 'Biology & Medical Archive',
             icon: Icons.biotech_rounded,
-            accentColor: Colors.pinkAccent,
+            accentColor: Color(0xFFC86B3C),
             trailing:
                 Icon(Icons.chevron_right, color: Colors.white24, size: 20),
           ),
@@ -53,9 +53,9 @@ class MedicalArchiveWidget extends ConsumerWidget {
               );
             },
             loading: () =>
-                const LinearProgressIndicator(color: Colors.pinkAccent),
+                const LinearProgressIndicator(color: Color(0xFFC86B3C)),
             error: (_, __) =>
-                const Text('Error', style: TextStyle(color: Colors.redAccent)),
+                const Text('Error', style: TextStyle(color: Color(0xFFA84A3A))),
           ),
           const SizedBox(height: 10),
 
@@ -101,7 +101,7 @@ class _BloodTestRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final abnormal = test.abnormalCount;
-    final color = abnormal == 0 ? Colors.greenAccent : Colors.amberAccent;
+    final color = abnormal == 0 ? Color(0xFF6B8E5A) : Color(0xFFB88A3E);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
@@ -166,7 +166,7 @@ class _DocumentVaultBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.folder_special, color: Colors.amber, size: 16),
+          const Icon(Icons.folder_special, color: Color(0xFFB88A3E), size: 16),
           const SizedBox(width: 8),
           Text(
             'Document Vault: $count files',
@@ -175,11 +175,11 @@ class _DocumentVaultBar extends StatelessWidget {
           ),
           const Spacer(),
           Icon(Icons.lock,
-              color: Colors.greenAccent.withValues(alpha: 0.5), size: 14),
+              color: Color(0xFF6B8E5A).withValues(alpha: 0.5), size: 14),
           const SizedBox(width: 4),
           Text('Encrypted',
               style: TextStyle(
-                  color: Colors.greenAccent.withValues(alpha: 0.5),
+                  color: Color(0xFF6B8E5A).withValues(alpha: 0.5),
                   fontSize: 9)),
         ],
       ),
@@ -204,7 +204,7 @@ class _CategoryChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Colors.pinkAccent, size: 12),
+          Icon(icon, color: Color(0xFFC86B3C), size: 12),
           const SizedBox(width: 4),
           Text(label,
               style: const TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
@@ -223,10 +223,10 @@ class _InflammationWatchSection extends StatelessWidget {
     if (trend.crpValues.isEmpty) return const SizedBox.shrink();
 
     final color = trend.spikeDetected
-        ? Colors.redAccent
+        ? Color(0xFFA84A3A)
         : trend.trendDirection == TrendDirection.worsening
-            ? Colors.amberAccent
-            : Colors.greenAccent;
+            ? Color(0xFFB88A3E)
+            : Color(0xFF6B8E5A);
 
     return Container(
       padding: const EdgeInsets.all(10),

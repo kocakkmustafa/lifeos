@@ -47,14 +47,14 @@ class TrainingManagementScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
                         state.error!,
-                        style: const TextStyle(color: Colors.redAccent),
+                        style: const TextStyle(color: Color(0xFFA84A3A)),
                       ),
                     ),
                   if (state.isLoading)
                     const Center(
                         child: Padding(
                       padding: EdgeInsets.all(24),
-                      child: CircularProgressIndicator(color: Colors.redAccent),
+                      child: CircularProgressIndicator(color: Color(0xFFA84A3A)),
                     ))
                   else
                     ...state.programs.map((p) => _ProgramTile(
@@ -67,13 +67,13 @@ class TrainingManagementScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () => _showProgramForm(context, ref, null),
-                    icon: const Icon(Icons.add, color: Colors.redAccent),
+                    icon: const Icon(Icons.add, color: Color(0xFFA84A3A)),
                     label: const Text(
                       'Add program',
-                      style: TextStyle(color: Colors.redAccent),
+                      style: TextStyle(color: Color(0xFFA84A3A)),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Colors.redAccent),
+                      side: const BorderSide(color: Color(0xFFA84A3A)),
                     ),
                   ),
                 ],
@@ -204,7 +204,7 @@ class TrainingManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: active,
                       onChanged: (v) => setState(() => active = v ?? true),
-                      activeColor: Colors.redAccent,
+                      activeColor: Color(0xFFA84A3A),
                     ),
                     const Text('Active',
                         style: TextStyle(color: Color(0xFF5C5A53))),
@@ -295,7 +295,7 @@ class _ProgramTile extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(Icons.delete_outline,
-                    color: Colors.redAccent, size: 20),
+                    color: Color(0xFFA84A3A), size: 20),
                 onPressed: onDelete,
               ),
             ],

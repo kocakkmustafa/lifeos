@@ -47,7 +47,7 @@ class MedsManagementScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
                         state.error!,
-                        style: const TextStyle(color: Colors.redAccent),
+                        style: const TextStyle(color: Color(0xFFA84A3A)),
                       ),
                     ),
                   if (state.isLoading)
@@ -55,7 +55,7 @@ class MedsManagementScreen extends ConsumerWidget {
                         child: Padding(
                       padding: EdgeInsets.all(24),
                       child: CircularProgressIndicator(
-                          color: Colors.deepOrangeAccent),
+                          color: Color(0xFFC86B3C)),
                     ))
                   else
                     ...state.items.map((m) => _MedTile(
@@ -68,13 +68,13 @@ class MedsManagementScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () => _showMedForm(context, ref, null),
-                    icon: const Icon(Icons.add, color: Colors.deepOrangeAccent),
+                    icon: const Icon(Icons.add, color: Color(0xFFC86B3C)),
                     label: const Text(
                       'Add medication / supplement',
-                      style: TextStyle(color: Colors.deepOrangeAccent),
+                      style: TextStyle(color: Color(0xFFC86B3C)),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Colors.deepOrangeAccent),
+                      side: const BorderSide(color: Color(0xFFC86B3C)),
                     ),
                   ),
                 ],
@@ -174,7 +174,7 @@ class MedsManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: active,
                       onChanged: (v) => setState(() => active = v ?? true),
-                      activeColor: Colors.deepOrangeAccent,
+                      activeColor: Color(0xFFC86B3C),
                     ),
                     const Text('Active',
                         style: TextStyle(color: Color(0xFF5C5A53))),
@@ -242,7 +242,7 @@ class _MedTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSupplement = med.type == 'supplement';
-    final color = isSupplement ? Color(0xFF6B8E5A) : Colors.deepOrangeAccent;
+    final color = isSupplement ? Color(0xFF6B8E5A) : Color(0xFFC86B3C);
 
     return GlassHealthCard(
       margin: const EdgeInsets.only(bottom: 8),
@@ -273,7 +273,7 @@ class _MedTile extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(Icons.delete_outline,
-                    color: Colors.redAccent, size: 20),
+                    color: Color(0xFFA84A3A), size: 20),
                 onPressed: onDelete,
               ),
             ],

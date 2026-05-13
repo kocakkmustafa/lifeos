@@ -25,7 +25,7 @@ class TrackerDetailScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: Color(0xFF8A887F),
       appBar: AppBar(
         title: Text(tracker.title),
         backgroundColor: Colors.white,
@@ -90,16 +90,16 @@ class TrackerDetailScreen extends ConsumerWidget {
                           style: const TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
-                              color: Colors.indigo)),
+                              color: Color(0xFF5A6B8E))),
                       const Text("This Week",
-                          style: TextStyle(color: Colors.grey)),
+                          style: TextStyle(color: Color(0xFF8A887F))),
                     ],
                   ),
                 ),
                 CircularProgressIndicator(
                   value: t.completionRateWeekly.clamp(0.0, 1.0),
-                  backgroundColor: Colors.grey.shade200,
-                  color: Colors.indigo,
+                  backgroundColor: Color(0xFF8A887F),
+                  color: Color(0xFF5A6B8E),
                 ),
               ],
             ),
@@ -107,11 +107,11 @@ class TrackerDetailScreen extends ConsumerWidget {
             if (t.behindByMinutes > 0)
               Text("Behind by ${t.behindByMinutes} min",
                   style: const TextStyle(
-                      color: Colors.red, fontWeight: FontWeight.w500))
+                      color: Color(0xFFA84A3A), fontWeight: FontWeight.w500))
             else
               const Text("On Track",
                   style: TextStyle(
-                      color: Colors.green, fontWeight: FontWeight.w500)),
+                      color: Color(0xFF6B8E5A), fontWeight: FontWeight.w500)),
           ],
         ),
       ),
@@ -133,7 +133,7 @@ class TrackerDetailScreen extends ConsumerWidget {
                 const Text("Goals",
                     style:
                         TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                Icon(Icons.flag_outlined, color: Colors.grey.shade600),
+                Icon(Icons.flag_outlined, color: Color(0xFF8A887F)),
               ],
             ),
             const Divider(),
@@ -176,7 +176,7 @@ class TrackerDetailScreen extends ConsumerWidget {
           : null,
       child: Card(
         elevation: 2,
-        color: Colors.indigo.shade50,
+        color: Color(0xFF5A6B8E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -185,11 +185,11 @@ class TrackerDetailScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.health_and_safety, color: Colors.indigo),
+                  const Icon(Icons.health_and_safety, color: Color(0xFF5A6B8E)),
                   const SizedBox(width: 8),
                   const Text("Tracker Health Score",
                       style: TextStyle(
-                          fontWeight: FontWeight.bold, color: Colors.indigo)),
+                          fontWeight: FontWeight.bold, color: Color(0xFF5A6B8E))),
                   const Spacer(),
                   if (!isPro) EducationPaywallService.proBadge(),
                 ],
@@ -206,10 +206,10 @@ class TrackerDetailScreen extends ConsumerWidget {
                       health.label,
                       style: TextStyle(
                           color: health.score >= 80
-                              ? Colors.green
+                              ? Color(0xFF6B8E5A)
                               : (health.score >= 50
-                                  ? Colors.orange
-                                  : Colors.red),
+                                  ? Color(0xFFC86B3C)
+                                  : Color(0xFFA84A3A)),
                           fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -227,7 +227,7 @@ class TrackerDetailScreen extends ConsumerWidget {
                   children: [
                     ImageFiltered(
                       imageFilter: ColorFilter.mode(
-                          Colors.grey, BlendMode.srcATop),
+                          Color(0xFF8A887F), BlendMode.srcATop),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -242,7 +242,7 @@ class TrackerDetailScreen extends ConsumerWidget {
                     Positioned.fill(
                       child: Center(
                           child:
-                              Icon(Icons.lock, color: Colors.indigo, size: 32)),
+                              Icon(Icons.lock, color: Color(0xFF5A6B8E), size: 32)),
                     ),
                   ],
                 ),
@@ -278,7 +278,7 @@ class TrackerDetailScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.show_chart, color: Colors.purple),
+                  const Icon(Icons.show_chart, color: Color(0xFF8E6BA0)),
                   const SizedBox(width: 8),
                   const Text("Long-Term Forecast",
                       style: TextStyle(fontWeight: FontWeight.bold)),
@@ -301,12 +301,12 @@ class TrackerDetailScreen extends ConsumerWidget {
                             height: 1.4,
                             color: Colors.transparent,
                             shadows: [
-                              Shadow(color: Colors.grey, blurRadius: 10)
+                              Shadow(color: Color(0xFF8A887F), blurRadius: 10)
                             ])),
                     Positioned.fill(
                       child: Center(
                           child:
-                              Icon(Icons.lock, color: Colors.purple, size: 32)),
+                              Icon(Icons.lock, color: Color(0xFF8E6BA0), size: 32)),
                     ),
                   ],
                 ),
@@ -327,13 +327,13 @@ class TrackerDetailScreen extends ConsumerWidget {
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          border: Border.all(color: Colors.blue.shade200),
+          border: Border.all(color: Color(0xFF5A6B8E)),
           borderRadius: BorderRadius.circular(12),
-          color: Colors.blue.shade50,
+          color: Color(0xFF5A6B8E),
         ),
         child: Row(
           children: [
-            const Icon(Icons.auto_awesome, color: Colors.blue),
+            const Icon(Icons.auto_awesome, color: Color(0xFF5A6B8E)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -343,7 +343,7 @@ class TrackerDetailScreen extends ConsumerWidget {
                       style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
-                          color: Colors.blue)),
+                          color: Color(0xFF5A6B8E))),
                   Text(
                       "You're crushing your weekly goal (${(t.completionRateWeekly * 100).toInt()}%)! Increase target by 10%?",
                       style: const TextStyle(fontSize: 12)),

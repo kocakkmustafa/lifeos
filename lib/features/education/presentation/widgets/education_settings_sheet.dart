@@ -57,9 +57,9 @@ class _EducationSettingsSheetState
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
+                    color: Color(0xFF5A6B8E),
                     borderRadius: BorderRadius.circular(8)),
-                child: const Icon(Icons.cloud_sync, color: Colors.blue),
+                child: const Icon(Icons.cloud_sync, color: Color(0xFF5A6B8E)),
               ),
               title: const Text("Cloud Sync & Backup"),
               subtitle: Text(settings.cloudSyncEnabled
@@ -82,9 +82,9 @@ class _EducationSettingsSheetState
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                    color: Colors.orange.shade50,
+                    color: Color(0xFFC86B3C),
                     borderRadius: BorderRadius.circular(8)),
-                child: const Icon(Icons.timer, color: Colors.orange),
+                child: const Icon(Icons.timer, color: Color(0xFFC86B3C)),
               ),
               title: const Text("Daily Study Goal"),
               subtitle: Text(
@@ -102,7 +102,7 @@ class _EducationSettingsSheetState
             // Debug / Tier Simulation
             const Text("Developer / Debug",
                 style:
-                    TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+                    TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF8A887F))),
             SwitchListTile(
               title: const Text("Simulate Premium (Pro)"),
               value: settings.paywallTier == EducationPaywallTier.pro ||

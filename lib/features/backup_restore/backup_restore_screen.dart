@@ -233,7 +233,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
 
   Widget _previewCard(BackupPreview preview) {
     return Card(
-      color: Colors.blueGrey.withValues(alpha: 0.06),
+      color: Color(0xFF8A887F).withValues(alpha: 0.06),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -260,7 +260,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.orange.withValues(alpha: 0.15),
+        color: Color(0xFFC86B3C).withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(

@@ -38,7 +38,7 @@ class BiologyDetailScreen extends ConsumerWidget {
                 subtitle: Text('Oct 15, 2025'),
                 trailing: Text('Normal',
                     style: TextStyle(
-                        color: Colors.green, fontWeight: FontWeight.bold)),
+                        color: Color(0xFF6B8E5A), fontWeight: FontWeight.bold)),
               ),
             ),
 
@@ -86,19 +86,19 @@ class BiologyDetailScreen extends ConsumerWidget {
     switch (vital.type) {
       case HealthMetricType.heartRate:
         icon = Icons.favorite;
-        color = Colors.red;
+        color = Color(0xFFA84A3A);
         break;
       case HealthMetricType.bloodOxygen:
         icon = Icons.air;
-        color = Colors.blueAccent;
+        color = Color(0xFF5A6B8E);
         break;
       case HealthMetricType.bodyTemp:
         icon = Icons.thermostat;
-        color = Colors.orange;
+        color = Color(0xFFC86B3C);
         break;
       default:
         icon = Icons.monitor_heart;
-        color = Colors.grey;
+        color = Color(0xFF8A887F);
     }
 
     return Card(
@@ -117,7 +117,7 @@ class BiologyDetailScreen extends ConsumerWidget {
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(width: 4),
-            Text(vital.unit, style: const TextStyle(color: Colors.grey)),
+            Text(vital.unit, style: const TextStyle(color: Color(0xFF8A887F))),
           ],
         ),
       ),
@@ -156,13 +156,13 @@ class BiologyDetailScreen extends ConsumerWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Colors.orange.withValues(alpha: 0.2),
+                    color: Color(0xFFC86B3C).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     warning,
                     style: const TextStyle(
-                        color: Colors.orange,
+                        color: Color(0xFFC86B3C),
                         fontSize: 10,
                         fontWeight: FontWeight.bold),
                   ),
@@ -171,7 +171,7 @@ class BiologyDetailScreen extends ConsumerWidget {
               const SizedBox(width: 8),
               Icon(
                 isNormal ? Icons.check_circle : Icons.warning,
-                color: isNormal ? Colors.green : Colors.orange,
+                color: isNormal ? Color(0xFF6B8E5A) : Color(0xFFC86B3C),
                 size: 16,
               ),
             ],

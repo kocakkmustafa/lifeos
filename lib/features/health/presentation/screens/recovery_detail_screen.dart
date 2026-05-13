@@ -28,7 +28,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.add_circle_outline,
-                color: Colors.indigoAccent),
+                color: Color(0xFF5A6B8E)),
             onPressed: () =>
                 Navigator.of(context).pushNamed('/today/health/sleep'),
             tooltip: 'Log Sleep Data',
@@ -43,15 +43,15 @@ class RecoveryDetailScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.indigoAccent.withValues(alpha: 0.08),
+                color: Color(0xFF5A6B8E).withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                    color: Colors.indigoAccent.withValues(alpha: 0.15)),
+                    color: Color(0xFF5A6B8E).withValues(alpha: 0.15)),
               ),
               child: Row(
                 children: [
                   const Icon(Icons.info_outline,
-                      color: Colors.indigoAccent, size: 18),
+                      color: Color(0xFF5A6B8E), size: 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -72,7 +72,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
               data: (vm) => _SleepDurationCard(vm: vm),
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (_, __) => const Text('Error loading sleep data',
-                  style: TextStyle(color: Colors.redAccent)),
+                  style: TextStyle(color: Color(0xFFA84A3A))),
             ),
             const SizedBox(height: 12),
 
@@ -105,7 +105,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
                 title: 'Resting Heart Rate Baseline',
                 vm: vm,
                 unit: 'bpm',
-                color: Colors.pinkAccent,
+                color: Color(0xFFC86B3C),
                 note:
                     'Elevated RHR above personal baseline may indicate incomplete recovery.',
               ),
@@ -123,7 +123,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
                     const GlassCardHeader(
                       title: 'Readiness Score',
                       icon: Icons.flash_on,
-                      accentColor: Colors.amberAccent,
+                      accentColor: Color(0xFFB88A3E),
                     ),
                     const SizedBox(height: 12),
                     Center(
@@ -131,8 +131,8 @@ class RecoveryDetailScreen extends ConsumerWidget {
                         result.readinessScore.toStringAsFixed(0),
                         style: TextStyle(
                           color: result.readinessScore >= 70
-                              ? Colors.greenAccent
-                              : Colors.amberAccent,
+                              ? Color(0xFF6B8E5A)
+                              : Color(0xFFB88A3E),
                           fontSize: 48,
                           fontWeight: FontWeight.w800,
                         ),
@@ -190,7 +190,7 @@ class _SleepDurationCard extends StatelessWidget {
           const GlassCardHeader(
             title: 'Sleep Duration',
             icon: Icons.bedtime,
-            accentColor: Colors.indigoAccent,
+            accentColor: Color(0xFF5A6B8E),
           ),
           const SizedBox(height: 12),
           Row(
@@ -204,7 +204,7 @@ class _SleepDurationCard extends StatelessWidget {
               Text(
                 vm.meetsAASM ? 'Meets AASM' : 'Below AASM (7h+)',
                 style: TextStyle(
-                  color: vm.meetsAASM ? Colors.greenAccent : Colors.amberAccent,
+                  color: vm.meetsAASM ? Color(0xFF6B8E5A) : Color(0xFFB88A3E),
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
@@ -233,8 +233,8 @@ class _SleepDurationCard extends StatelessWidget {
                           height: 40 * ratio,
                           decoration: BoxDecoration(
                             color: h >= 7
-                                ? Colors.indigoAccent
-                                : Colors.amberAccent.withValues(alpha: 0.6),
+                                ? Color(0xFF5A6B8E)
+                                : Color(0xFFB88A3E).withValues(alpha: 0.6),
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -258,10 +258,10 @@ class _SleepDebtCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = debtHours > 5
-        ? Colors.redAccent
+        ? Color(0xFFA84A3A)
         : debtHours > 2
-            ? Colors.amberAccent
-            : Colors.greenAccent;
+            ? Color(0xFFB88A3E)
+            : Color(0xFF6B8E5A);
 
     return GlassHealthCard(
       child: Row(

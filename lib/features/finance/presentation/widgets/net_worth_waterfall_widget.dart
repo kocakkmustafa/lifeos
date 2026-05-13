@@ -69,11 +69,11 @@ class NetWorthWaterfallWidget extends ConsumerWidget {
               width: 24,
               borderRadius: BorderRadius.circular(4),
               color: seg.type == _SegmentType.positive
-                  ? Colors.greenAccent.withValues(alpha: 0.7)
+                  ? Color(0xFF6B8E5A).withValues(alpha: 0.7)
                   : seg.type == _SegmentType.negative
-                      ? Colors.redAccent.withValues(alpha: 0.7)
+                      ? Color(0xFFA84A3A).withValues(alpha: 0.7)
                       : seg.type == _SegmentType.total
-                          ? Colors.blueAccent.withValues(alpha: 0.7)
+                          ? Color(0xFF5A6B8E).withValues(alpha: 0.7)
                           : Colors.white.withValues(alpha: 0.15),
             ),
           ],
@@ -201,9 +201,9 @@ class NetWorthWaterfallWidget extends ConsumerWidget {
                   'Net Flow',
                   income - expenses - debtPayments + investmentGains,
                   (income - expenses - debtPayments + investmentGains) >= 0
-                      ? Colors.greenAccent
-                      : Colors.redAccent),
-              _SummaryItem('End', endNetWorth, Colors.blueAccent),
+                      ? Color(0xFF6B8E5A)
+                      : Color(0xFFA84A3A)),
+              _SummaryItem('End', endNetWorth, Color(0xFF5A6B8E)),
             ],
           ),
         ],

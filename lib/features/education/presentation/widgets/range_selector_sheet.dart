@@ -84,12 +84,12 @@ class RangeSelectorSheet extends ConsumerWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(color: Color(0xFF8A887F)),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               children: [
-                const Icon(Icons.calendar_month, size: 16, color: Colors.grey),
+                const Icon(Icons.calendar_month, size: 16, color: Color(0xFF8A887F)),
                 const SizedBox(width: 8),
                 Text(
                   _rangeLabel(state),

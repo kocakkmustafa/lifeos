@@ -45,7 +45,7 @@ class HealthIndexWidget extends ConsumerWidget {
               child: Text(
                 'Unable to calculate health index: $e',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.redAccent, fontSize: 13),
+                style: const TextStyle(color: Color(0xFFA84A3A), fontSize: 13),
               ),
             ),
           ),
@@ -130,26 +130,26 @@ class HealthIndexWidget extends ConsumerWidget {
   }
 
   static const List<Color> _ringColors = [
-    Colors.redAccent,
-    Colors.orangeAccent,
-    Colors.blueAccent,
-    Colors.greenAccent,
-    Colors.purpleAccent,
+    Color(0xFFA84A3A),
+    Color(0xFFC86B3C),
+    Color(0xFF5A6B8E),
+    Color(0xFF6B8E5A),
+    Color(0xFF8E6BA0),
     Color(0xFF6B8E5A),
   ];
 
   static Color _dimensionColor(HealthDimension dim) {
     switch (dim) {
       case HealthDimension.fitness:
-        return Colors.redAccent;
+        return Color(0xFFA84A3A);
       case HealthDimension.strength:
-        return Colors.orangeAccent;
+        return Color(0xFFC86B3C);
       case HealthDimension.sleep:
-        return Colors.blueAccent;
+        return Color(0xFF5A6B8E);
       case HealthDimension.nutrition:
-        return Colors.greenAccent;
+        return Color(0xFF6B8E5A);
       case HealthDimension.stress:
-        return Colors.purpleAccent;
+        return Color(0xFF8E6BA0);
       case HealthDimension.cardiometabolic:
         return Color(0xFF6B8E5A);
     }
@@ -174,10 +174,10 @@ class HealthIndexWidget extends ConsumerWidget {
 }
 
 Color _indexColor(double index) {
-  if (index >= 80) return Colors.greenAccent;
+  if (index >= 80) return Color(0xFF6B8E5A);
   if (index >= 60) return Color(0xFF6B8E5A);
-  if (index >= 40) return Colors.orangeAccent;
-  return Colors.redAccent;
+  if (index >= 40) return Color(0xFFC86B3C);
+  return Color(0xFFA84A3A);
 }
 
 class _ScoreBanner extends StatelessWidget {
@@ -263,10 +263,10 @@ class _ConfidenceIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = confidence >= 0.7
-        ? Colors.greenAccent
+        ? Color(0xFF6B8E5A)
         : confidence >= 0.4
-            ? Colors.amberAccent
-            : Colors.redAccent;
+            ? Color(0xFFB88A3E)
+            : Color(0xFFA84A3A);
     return Container(
       width: 30,
       height: 4,
@@ -328,7 +328,7 @@ class _ModChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isNeg = value < 0;
-    final color = isNeg ? Colors.amberAccent : Colors.greenAccent;
+    final color = isNeg ? Color(0xFFB88A3E) : Color(0xFF6B8E5A);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
@@ -635,7 +635,7 @@ class _ExplainSectionState extends State<_ExplainSection> {
               margin: const EdgeInsets.only(bottom: 6),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.greenAccent.withValues(alpha: 0.04),
+                color: Color(0xFF6B8E5A).withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
@@ -643,7 +643,7 @@ class _ExplainSectionState extends State<_ExplainSection> {
                 children: [
                   Text('Suggested Actions',
                       style: TextStyle(
-                          color: Colors.greenAccent.withValues(alpha: 0.8),
+                          color: Color(0xFF6B8E5A).withValues(alpha: 0.8),
                           fontSize: 11,
                           fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
@@ -654,7 +654,7 @@ class _ExplainSectionState extends State<_ExplainSection> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Icon(Icons.arrow_right,
-                                    color: Colors.greenAccent, size: 14),
+                                    color: Color(0xFF6B8E5A), size: 14),
                                 Expanded(
                                   child: Text(a,
                                       style: TextStyle(
@@ -682,10 +682,10 @@ class _ConfidenceBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final pct = (confidence * 100).toStringAsFixed(0);
     final color = confidence >= 0.7
-        ? Colors.greenAccent
+        ? Color(0xFF6B8E5A)
         : confidence >= 0.4
-            ? Colors.amberAccent
-            : Colors.redAccent;
+            ? Color(0xFFB88A3E)
+            : Color(0xFFA84A3A);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
       decoration: BoxDecoration(
@@ -738,10 +738,10 @@ class _DataQualityCard extends StatelessWidget {
               backgroundColor: Colors.white.withValues(alpha: 0.05),
               valueColor: AlwaysStoppedAnimation(
                 quality.averageConfidence >= 0.7
-                    ? Colors.greenAccent
+                    ? Color(0xFF6B8E5A)
                     : quality.averageConfidence >= 0.4
-                        ? Colors.amberAccent
-                        : Colors.redAccent,
+                        ? Color(0xFFB88A3E)
+                        : Color(0xFFA84A3A),
               ),
               minHeight: 4,
             ),

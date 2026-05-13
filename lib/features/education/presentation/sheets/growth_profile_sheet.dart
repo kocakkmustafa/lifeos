@@ -90,7 +90,7 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
             const SizedBox(height: 8),
             const Text(
               "Personalize your learning engine.",
-              style: TextStyle(color: Colors.grey, fontSize: 13),
+              style: TextStyle(color: Color(0xFF8A887F), fontSize: 13),
             ),
             const SizedBox(height: 24),
 
@@ -129,7 +129,7 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
               child: ElevatedButton(
                 onPressed: _save,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.indigoAccent,
+                  backgroundColor: Color(0xFF5A6B8E),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(

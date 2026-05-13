@@ -24,7 +24,7 @@ class TomorrowsPlanCard extends ConsumerWidget {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.next_plan_outlined, color: Colors.indigo),
+                    Icon(Icons.next_plan_outlined, color: Color(0xFF5A6B8E)),
                     SizedBox(width: 8),
                     Text("Tomorrow's Plan",
                         style: TextStyle(
@@ -70,14 +70,14 @@ class TomorrowsPlanCard extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.indigo.shade50,
+        color: Color(0xFF5A6B8E),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         children: [
           const Text(
             "No plan for tomorrow yet.",
-            style: TextStyle(color: Colors.indigo, fontStyle: FontStyle.italic),
+            style: TextStyle(color: Color(0xFF5A6B8E), fontStyle: FontStyle.italic),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -94,7 +94,7 @@ class TomorrowsPlanCard extends ConsumerWidget {
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.indigo,
+                backgroundColor: Color(0xFF5A6B8E),
                 foregroundColor: Colors.white,
               ),
               child: const Text("Generate Smart Plan"),
@@ -103,7 +103,7 @@ class TomorrowsPlanCard extends ConsumerWidget {
           const SizedBox(height: 8),
           const Text(
             "AI will budget your time based on deadlines and goals.",
-            style: TextStyle(fontSize: 10, color: Colors.grey),
+            style: TextStyle(fontSize: 10, color: Color(0xFF8A887F)),
           ),
         ],
       ),
@@ -120,15 +120,15 @@ class TomorrowsPlanCard extends ConsumerWidget {
             child: Chip(
               label:
                   Text("Focus: ${plan.focusMode.toString().split('.').last}"),
-              backgroundColor: Colors.indigo.shade50,
-              labelStyle: const TextStyle(fontSize: 11, color: Colors.indigo),
+              backgroundColor: Color(0xFF5A6B8E),
+              labelStyle: const TextStyle(fontSize: 11, color: Color(0xFF5A6B8E)),
             ),
           ),
         ...plan.items.map((item) => ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const CircleAvatar(
                 radius: 16,
-                backgroundColor: Colors.grey,
+                backgroundColor: Color(0xFF8A887F),
                 child: Icon(Icons.school, size: 16, color: Colors.white),
               ),
               title: Text(item.title,
@@ -137,19 +137,19 @@ class TomorrowsPlanCard extends ConsumerWidget {
               subtitle: Text("${item.plannedMinutes} min",
                   style: const TextStyle(fontSize: 12)),
               trailing:
-                  const Icon(Icons.check_circle_outline, color: Colors.grey),
+                  const Icon(Icons.check_circle_outline, color: Color(0xFF8A887F)),
             )),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.amber.shade50,
+            color: Color(0xFFEADFCF),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.amber.shade100),
+            border: Border.all(color: Color(0xFFEADFCF)),
           ),
           child: const Row(
             children: [
-              Icon(Icons.lightbulb, size: 16, color: Colors.amber),
+              Icon(Icons.lightbulb, size: 16, color: Color(0xFFB88A3E)),
               SizedBox(width: 8),
               Expanded(
                 child: Text(

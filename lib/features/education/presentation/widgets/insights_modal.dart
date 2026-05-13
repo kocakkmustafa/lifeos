@@ -56,7 +56,7 @@ class InsightsModal extends ConsumerWidget {
                     },
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      backgroundColor: Colors.indigo,
+                      backgroundColor: Color(0xFF5A6B8E),
                     ),
                     child: const Text("View Full Weekly Review (Premium)"),
                   ),
@@ -81,7 +81,7 @@ class InsightsModal extends ConsumerWidget {
       children: [
         Text(label,
             style: const TextStyle(
-                fontSize: 16, fontWeight: FontWeight.w600, color: Colors.grey)),
+                fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF8A887F))),
         const SizedBox(height: 12),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -89,11 +89,11 @@ class InsightsModal extends ConsumerWidget {
             _statItem(
                 "Total Study", metrics.totalHoursFormatted, Color(0xFF1F1E1B)),
             _statItem(
-                "Tasks Done", "${metrics.tasksCompletedInRange}", Colors.green),
+                "Tasks Done", "${metrics.tasksCompletedInRange}", Color(0xFF6B8E5A)),
             _statItem(
                 "Completion",
                 "${(metrics.goalCompletionRate * 100).toInt()}%",
-                Colors.indigo),
+                Color(0xFF5A6B8E)),
           ],
         ),
       ],
@@ -107,7 +107,7 @@ class InsightsModal extends ConsumerWidget {
         Text(value,
             style: TextStyle(
                 fontSize: 20, fontWeight: FontWeight.bold, color: color)),
-        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+        Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF8A887F))),
       ],
     );
   }
@@ -116,7 +116,7 @@ class InsightsModal extends ConsumerWidget {
     if (metrics.deadlineRadar.isEmpty) {
       return const Row(
         children: [
-          Icon(Icons.check_circle, color: Colors.green),
+          Icon(Icons.check_circle, color: Color(0xFF6B8E5A)),
           SizedBox(width: 12),
           Text("No immediate deadline risks.",
               style: TextStyle(fontWeight: FontWeight.w600)),
@@ -128,11 +128,11 @@ class InsightsModal extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-          color: Colors.red.shade50, borderRadius: BorderRadius.circular(8)),
+          color: Color(0xFFA84A3A), borderRadius: BorderRadius.circular(8)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.warning_amber, color: Colors.red),
+          const Icon(Icons.warning_amber, color: Color(0xFFA84A3A)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -140,7 +140,7 @@ class InsightsModal extends ConsumerWidget {
               children: [
                 const Text("Deadline Risk Alert",
                     style: TextStyle(
-                        fontWeight: FontWeight.bold, color: Colors.red)),
+                        fontWeight: FontWeight.bold, color: Color(0xFFA84A3A))),
                 const SizedBox(height: 4),
                 Text(
                     "Task '${next.title}' is due soon. You are currently behind on this subject.",
@@ -150,7 +150,7 @@ class InsightsModal extends ConsumerWidget {
                     style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Colors.red)),
+                        color: Color(0xFFA84A3A))),
               ],
             ),
           ),
@@ -165,7 +165,7 @@ class InsightsModal extends ConsumerWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.psychology, color: Colors.purple),
+            const Icon(Icons.psychology, color: Color(0xFF8E6BA0)),
             const SizedBox(width: 8),
             const Text("Study Coach",
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
@@ -173,7 +173,7 @@ class InsightsModal extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                  color: Colors.purple,
+                  color: Color(0xFF8E6BA0),
                   borderRadius: BorderRadius.circular(12)),
               child: const Text("PREMIUM",
                   style: TextStyle(

@@ -16,9 +16,9 @@ class QuarterlyPlanCard extends ConsumerWidget {
   static const _surfaceColor = Color(0xFF1A1D24);
 
   static const _moduleColors = {
-    'health': Colors.redAccent,
-    'education': Colors.blueAccent,
-    'finance': Colors.greenAccent,
+    'health': Color(0xFFA84A3A),
+    'education': Color(0xFF5A6B8E),
+    'finance': Color(0xFF6B8E5A),
     'life': Color(0xFFA159D7),
   };
 
@@ -52,7 +52,7 @@ class QuarterlyPlanCard extends ConsumerWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(

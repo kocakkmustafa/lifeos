@@ -14,7 +14,7 @@ class SleepModal extends ConsumerWidget {
       child: summaryAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) =>
-            Text("Error: $err", style: const TextStyle(color: Colors.red)),
+            Text("Error: $err", style: const TextStyle(color: Color(0xFFA84A3A))),
         data: (summary) {
           final health = summary.health;
           return Column(
@@ -34,8 +34,8 @@ class SleepModal extends ConsumerWidget {
                     : "Below Target (${health.sleepDuration.effective(0.0)}h)",
                 style: TextStyle(
                     color: health.sleepTargetMet
-                        ? Colors.blueAccent
-                        : Colors.orangeAccent,
+                        ? Color(0xFF5A6B8E)
+                        : Color(0xFFC86B3C),
                     fontSize: 13),
               ),
               const SizedBox(height: 24),
@@ -60,7 +60,7 @@ class SleepModal extends ConsumerWidget {
                       min: 0,
                       max: 12,
                       divisions: 24, // 30 min increments
-                      activeColor: Colors.blueAccent,
+                      activeColor: Color(0xFF5A6B8E),
                       onChanged: (val) {
                         ref
                             .read(dailySummaryProvider.notifier)
@@ -90,7 +90,7 @@ class SleepModal extends ConsumerWidget {
                       value: health.sleepQualityScore.toDouble(),
                       min: 0,
                       max: 100,
-                      activeColor: Colors.purpleAccent,
+                      activeColor: Color(0xFF8E6BA0),
                       onChanged: (val) {
                         ref.read(dailySummaryProvider.notifier).updateSleep(
                             health.sleepDuration.effective(0.0), val.toInt());
@@ -119,17 +119,17 @@ class SleepModal extends ConsumerWidget {
                     Expanded(
                         flex: 20,
                         child: Container(
-                            color: Colors.indigoAccent
+                            color: Color(0xFF5A6B8E)
                                 .withValues(alpha: 0.5))), // Deep
                     Expanded(
                         flex: 25,
                         child: Container(
-                            color: Colors.purpleAccent
+                            color: Color(0xFF8E6BA0)
                                 .withValues(alpha: 0.5))), // REM
                     Expanded(
                         flex: 55,
                         child: Container(
-                            color: Colors.blueAccent
+                            color: Color(0xFF5A6B8E)
                                 .withValues(alpha: 0.2))), // Light
                   ],
                 ),
@@ -140,12 +140,12 @@ class SleepModal extends ConsumerWidget {
                 children: [
                   Text("Deep (20%)",
                       style:
-                          TextStyle(color: Colors.indigoAccent, fontSize: 11)),
+                          TextStyle(color: Color(0xFF5A6B8E), fontSize: 11)),
                   Text("REM (25%)",
                       style:
-                          TextStyle(color: Colors.purpleAccent, fontSize: 11)),
+                          TextStyle(color: Color(0xFF8E6BA0), fontSize: 11)),
                   Text("Light (55%)",
-                      style: TextStyle(color: Colors.blueAccent, fontSize: 11)),
+                      style: TextStyle(color: Color(0xFF5A6B8E), fontSize: 11)),
                 ],
               ),
 
@@ -154,15 +154,15 @@ class SleepModal extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.blueAccent.withValues(alpha: 0.1),
+                  color: Color(0xFF5A6B8E).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                      color: Colors.blueAccent.withValues(alpha: 0.3)),
+                      color: Color(0xFF5A6B8E).withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
                     const Icon(Icons.auto_awesome,
-                        color: Colors.blueAccent, size: 20),
+                        color: Color(0xFF5A6B8E), size: 20),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -170,7 +170,7 @@ class SleepModal extends ConsumerWidget {
                             ? "Increase deep sleep by avoiding screens 60min before bed."
                             : "Optimal sleep duration achieved. Maintain consistency.",
                         style: const TextStyle(
-                            color: Colors.blueAccent, fontSize: 12),
+                            color: Color(0xFF5A6B8E), fontSize: 12),
                       ),
                     ),
                   ],

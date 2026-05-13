@@ -29,7 +29,7 @@ class MacroSensitivityWidget extends ConsumerWidget {
           ),
         ),
         error: (e, _) => Text('Error: $e',
-            style: const TextStyle(color: Colors.redAccent, fontSize: 10)),
+            style: const TextStyle(color: Color(0xFFA84A3A), fontSize: 10)),
       ),
     );
   }
@@ -96,7 +96,7 @@ class MacroSensitivityWidget extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              const Icon(Icons.public, color: Colors.blueAccent, size: 14),
+              const Icon(Icons.public, color: Color(0xFF5A6B8E), size: 14),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -147,9 +147,9 @@ class _SensBar extends StatelessWidget {
     final absVal = value.abs();
     final Color color;
     if (absVal > 0.5) {
-      color = Colors.redAccent;
+      color = Color(0xFFA84A3A);
     } else if (absVal > 0.2) {
-      color = Colors.orangeAccent;
+      color = Color(0xFFC86B3C);
     } else {
       color = Color(0xFF6B8E5A);
     }

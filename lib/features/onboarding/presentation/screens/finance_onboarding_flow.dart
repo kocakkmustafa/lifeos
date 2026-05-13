@@ -71,7 +71,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
         actions: [
           TextButton(
             onPressed: () => context.go('/finance'),
-            child: const Text('Skip', style: TextStyle(color: Colors.grey)),
+            child: const Text('Skip', style: TextStyle(color: Color(0xFF8A887F))),
           ),
         ],
       ),
@@ -198,7 +198,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text('Daily Net Budget',
-                      style: TextStyle(color: Colors.grey)),
+                      style: TextStyle(color: Color(0xFF8A887F))),
                   Text('\$${state.dailyNetBudget.toStringAsFixed(2)}',
                       style: const TextStyle(
                           color: _accentColor,
@@ -318,11 +318,11 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
                                 fontWeight: FontWeight.bold)),
                         if (a.currentValue != null)
                           Text('\$${a.currentValue!.toStringAsFixed(2)}',
-                              style: const TextStyle(color: Colors.grey)),
+                              style: const TextStyle(color: Color(0xFF8A887F))),
                       ],
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, color: Colors.redAccent),
+                      icon: const Icon(Icons.close, color: Color(0xFFA84A3A)),
                       onPressed: () => notifier.removeAsset(a.id),
                     ),
                   ],
@@ -444,7 +444,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
             Padding(
               padding: const EdgeInsets.only(bottom: 16.0),
               child: Text(state.error!,
-                  style: const TextStyle(color: Colors.redAccent)),
+                  style: const TextStyle(color: Color(0xFFA84A3A))),
             ),
           _buildSummaryRow('Income Type', state.incomeType.toUpperCase()),
           _buildSummaryRow('Pay Frequency', state.payFrequency),
@@ -502,7 +502,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
       style: const TextStyle(color: Colors.white, fontSize: 20),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.grey),
+        labelStyle: const TextStyle(color: Color(0xFF8A887F)),
         prefixText: prefix,
         prefixStyle: const TextStyle(color: _accentColor, fontSize: 20),
         filled: true,
@@ -523,7 +523,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 15)),
+          Text(label, style: const TextStyle(color: Color(0xFF8A887F), fontSize: 15)),
           Text(value,
               style: const TextStyle(
                   color: Colors.white,
@@ -553,7 +553,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 labelText: 'Type',
-                labelStyle: const TextStyle(color: Colors.grey),
+                labelStyle: const TextStyle(color: Color(0xFF8A887F)),
                 filled: true,
                 fillColor: _bgColor,
                 border: OutlineInputBorder(
@@ -571,7 +571,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 labelText: 'Name (optional)',
-                labelStyle: const TextStyle(color: Colors.grey),
+                labelStyle: const TextStyle(color: Color(0xFF8A887F)),
                 filled: true,
                 fillColor: _bgColor,
                 border: OutlineInputBorder(
@@ -587,7 +587,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 labelText: 'Current Value (\$)',
-                labelStyle: const TextStyle(color: Colors.grey),
+                labelStyle: const TextStyle(color: Color(0xFF8A887F)),
                 filled: true,
                 fillColor: _bgColor,
                 border: OutlineInputBorder(
@@ -602,7 +602,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
           TextButton(
               onPressed: () => Navigator.pop(ctx),
               child:
-                  const Text('Cancel', style: TextStyle(color: Colors.grey))),
+                  const Text('Cancel', style: TextStyle(color: Color(0xFF8A887F)))),
           TextButton(
             onPressed: () {
               final val = double.tryParse(valueStr);
@@ -652,7 +652,7 @@ class _WizardPage extends StatelessWidget {
                   fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Text(subtitle,
-              style: const TextStyle(color: Colors.grey, fontSize: 16)),
+              style: const TextStyle(color: Color(0xFF8A887F), fontSize: 16)),
           const SizedBox(height: 32),
           Expanded(child: SingleChildScrollView(child: child)),
           const SizedBox(height: 16),

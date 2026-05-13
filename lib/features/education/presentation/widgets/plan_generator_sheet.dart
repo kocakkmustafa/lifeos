@@ -32,7 +32,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
           const Text("Generate Smart Plan",
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
-          const Text("For Tomorrow", style: TextStyle(color: Colors.grey)),
+          const Text("For Tomorrow", style: TextStyle(color: Color(0xFF8A887F))),
           const SizedBox(height: 24),
           Text("Time Budget: ${_timeBudget}m",
               style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -71,7 +71,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
             child: ElevatedButton.icon(
               onPressed: _isGenerating ? null : _generate,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.indigo,
+                backgroundColor: Color(0xFF5A6B8E),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),

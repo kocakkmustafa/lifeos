@@ -85,9 +85,9 @@ class _ActivityList extends StatelessWidget {
     if (activities.isEmpty) {
       return Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(emptyIcon, size: 56, color: Colors.grey),
+        Icon(emptyIcon, size: 56, color: Color(0xFF8A887F)),
         const SizedBox(height: 12),
-        Text(emptyLabel, style: const TextStyle(color: Colors.grey))
+        Text(emptyLabel, style: const TextStyle(color: Color(0xFF8A887F)))
       ]));
     }
     return ListView.separated(

@@ -58,7 +58,7 @@ class FitnessDetailScreen extends ConsumerWidget {
         title: Text(data.workoutPlanName ?? 'No workout plan'),
         subtitle: Text('${data.activeMinutes} active minutes'),
         trailing: data.workoutCompleted
-            ? const Icon(Icons.check_circle, color: Colors.green)
+            ? const Icon(Icons.check_circle, color: Color(0xFF6B8E5A))
             : const Icon(Icons.circle_outlined),
       ),
     );
@@ -85,7 +85,7 @@ class FitnessDetailScreen extends ConsumerWidget {
       children: [
         Text(value,
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        Text(label, style: const TextStyle(color: Colors.grey)),
+        Text(label, style: const TextStyle(color: Color(0xFF8A887F))),
       ],
     );
   }

@@ -208,15 +208,15 @@ class HealthLogsScreen extends ConsumerWidget {
     String label;
     switch (level) {
       case HealthLogLevel.error:
-        color = Colors.red;
+        color = Color(0xFFA84A3A);
         label = 'ERROR';
         break;
       case HealthLogLevel.warn:
-        color = Colors.orange;
+        color = Color(0xFFC86B3C);
         label = 'WARN';
         break;
       case HealthLogLevel.info:
-        color = Colors.blue;
+        color = Color(0xFF5A6B8E);
         label = 'INFO';
         break;
     }

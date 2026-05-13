@@ -57,7 +57,7 @@ class _WealthCommandCardState extends State<WealthCommandCard> {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: IntrinsicHeight(
@@ -71,7 +71,7 @@ class _WealthCommandCardState extends State<WealthCommandCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text('Total Net Worth',
-                            style: TextStyle(color: Colors.grey, fontSize: 13)),
+                            style: TextStyle(color: Color(0xFF8A887F), fontSize: 13)),
                         const SizedBox(height: 4),
                         Text(
                           widget.formattedNetWorth,
@@ -105,12 +105,12 @@ class _WealthCommandCardState extends State<WealthCommandCard> {
                         _StatRow(
                             label: 'Assets',
                             formattedValue: widget.formattedAssets,
-                            color: Colors.greenAccent),
+                            color: Color(0xFF6B8E5A)),
                         const SizedBox(height: 8),
                         _StatRow(
                             label: 'Liabilities',
                             formattedValue: widget.formattedLiabilities,
-                            color: Colors.redAccent),
+                            color: Color(0xFFA84A3A)),
                       ],
                     ),
                   ),
@@ -158,7 +158,7 @@ class _WealthCommandCardState extends State<WealthCommandCard> {
                                   tf,
                                   style: TextStyle(
                                     color: isSelected
-                                        ? Colors.blueAccent
+                                        ? Color(0xFF5A6B8E)
                                         : Color(0xFF8A887F),
                                     fontSize: 10,
                                     fontWeight: isSelected
@@ -191,7 +191,7 @@ class _WealthCommandCardState extends State<WealthCommandCard> {
                                           const FlSpot(4, 2)
                                         ],
                                   isCurved: true,
-                                  color: Colors.blueAccent,
+                                  color: Color(0xFF5A6B8E),
                                   barWidth: 2,
                                   isStrokeCapRound: true,
                                   dotData: const FlDotData(show: false),
@@ -217,24 +217,24 @@ class _WealthCommandCardState extends State<WealthCommandCard> {
     if (widget.allocation.isEmpty) {
       return [
         PieChartSectionData(
-            color: Colors.grey, value: 100, radius: 10, showTitle: false)
+            color: Color(0xFF8A887F), value: 100, radius: 10, showTitle: false)
       ];
     }
 
     // Assign colors to asset types
     final colors = {
-      AssetType.stock: Colors.blue,
-      AssetType.crypto: Colors.orange,
-      AssetType.etf: Colors.purple,
-      AssetType.cash: Colors.green,
-      AssetType.realEstate: Colors.brown,
-      AssetType.gold: Colors.amber,
-      AssetType.other: Colors.grey,
+      AssetType.stock: Color(0xFF5A6B8E),
+      AssetType.crypto: Color(0xFFC86B3C),
+      AssetType.etf: Color(0xFF8E6BA0),
+      AssetType.cash: Color(0xFF6B8E5A),
+      AssetType.realEstate: Color(0xFF5C5A53),
+      AssetType.gold: Color(0xFFB88A3E),
+      AssetType.other: Color(0xFF8A887F),
     };
 
     return widget.allocation.entries.map((entry) {
       return PieChartSectionData(
-        color: colors[entry.key] ?? Colors.grey,
+        color: colors[entry.key] ?? Color(0xFF8A887F),
         value: entry.value,
         radius: 12,
         showTitle: false,
@@ -260,7 +260,7 @@ class _ChangeIndicator extends StatelessWidget {
         Text(
           formattedPercent,
           style: TextStyle(
-            color: isPositive ? Colors.greenAccent : Colors.redAccent,
+            color: isPositive ? Color(0xFF6B8E5A) : Color(0xFFA84A3A),
             fontSize: 12,
             fontWeight: FontWeight.bold,
           ),

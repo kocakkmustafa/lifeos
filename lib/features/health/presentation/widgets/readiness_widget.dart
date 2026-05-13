@@ -44,7 +44,7 @@ class _ReadinessCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.06),
@@ -308,7 +308,7 @@ class _ReadinessCardShimmer extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
           child: Container(
             height: 260,
             decoration: BoxDecoration(

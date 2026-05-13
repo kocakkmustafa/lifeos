@@ -60,10 +60,10 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
   Widget _buildResult() {
     final interpretation = PSS10Result.interpret(_total!);
     final color = _total! <= 13
-        ? Colors.greenAccent
+        ? Color(0xFF6B8E5A)
         : _total! <= 26
-            ? Colors.amberAccent
-            : Colors.redAccent;
+            ? Color(0xFFB88A3E)
+            : Color(0xFFA84A3A);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -73,7 +73,7 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
             child: Column(
               children: [
                 const Icon(Icons.check_circle,
-                    color: Colors.greenAccent, size: 48),
+                    color: Color(0xFF6B8E5A), size: 48),
                 const SizedBox(height: 12),
                 Text('Your PSS-10 Score',
                     style: TextStyle(
@@ -115,8 +115,8 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                     onPressed: () => Navigator.pop(context),
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
-                          Colors.purpleAccent.withValues(alpha: 0.2),
-                      foregroundColor: Colors.purpleAccent,
+                          Color(0xFF8E6BA0).withValues(alpha: 0.2),
+                      foregroundColor: Color(0xFF8E6BA0),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
                     ),
@@ -148,7 +148,7 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
         LinearProgressIndicator(
           value: _responses.where((r) => r != null).length / 10,
           backgroundColor: Colors.white10,
-          valueColor: const AlwaysStoppedAnimation<Color>(Colors.purpleAccent),
+          valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF8E6BA0)),
         ),
         Expanded(
           child: SingleChildScrollView(
@@ -181,7 +181,7 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: _responses[index] != null
-                            ? Colors.purpleAccent.withValues(alpha: 0.2)
+                            ? Color(0xFF8E6BA0).withValues(alpha: 0.2)
                             : Colors.white.withValues(alpha: 0.06),
                       ),
                     ),
@@ -194,7 +194,7 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                             Text(
                               '${index + 1}.',
                               style: TextStyle(
-                                  color: Colors.purpleAccent
+                                  color: Color(0xFF8E6BA0)
                                       .withValues(alpha: 0.7),
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold),
@@ -234,13 +234,13 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                                     horizontal: 10, vertical: 6),
                                 decoration: BoxDecoration(
                                   color: selected
-                                      ? Colors.purpleAccent
+                                      ? Color(0xFF8E6BA0)
                                           .withValues(alpha: 0.25)
                                       : Colors.white.withValues(alpha: 0.04),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: selected
-                                        ? Colors.purpleAccent
+                                        ? Color(0xFF8E6BA0)
                                             .withValues(alpha: 0.4)
                                         : Colors.white.withValues(alpha: 0.08),
                                   ),
@@ -249,7 +249,7 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                                   PSS10Questions.options[optIdx],
                                   style: TextStyle(
                                     color: selected
-                                        ? Colors.purpleAccent
+                                        ? Color(0xFF8E6BA0)
                                         : Colors.white.withValues(alpha: 0.6),
                                     fontSize: 11,
                                     fontWeight: selected
@@ -272,8 +272,8 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
                     onPressed: _allAnswered ? _submit : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
-                          Colors.purpleAccent.withValues(alpha: 0.3),
-                      foregroundColor: Colors.purpleAccent,
+                          Color(0xFF8E6BA0).withValues(alpha: 0.3),
+                      foregroundColor: Color(0xFF8E6BA0),
                       disabledBackgroundColor: Colors.white10,
                       disabledForegroundColor: Colors.white24,
                       padding: const EdgeInsets.symmetric(vertical: 14),

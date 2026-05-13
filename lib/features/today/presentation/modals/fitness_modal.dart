@@ -14,7 +14,7 @@ class FitnessModal extends ConsumerWidget {
       child: summaryAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) =>
-            Text("Error: $err", style: const TextStyle(color: Colors.red)),
+            Text("Error: $err", style: const TextStyle(color: Color(0xFFA84A3A))),
         data: (summary) {
           final health = summary.health;
           return Column(
@@ -65,7 +65,7 @@ class FitnessModal extends ConsumerWidget {
                           style: const TextStyle(
                               color: Color(0xFF8A887F), fontSize: 12)),
                       value: exercise.isCompleted,
-                      activeColor: Colors.orangeAccent,
+                      activeColor: Color(0xFFC86B3C),
                       checkColor: Colors.black,
                       onChanged: (_) {
                         ref
@@ -105,7 +105,7 @@ class FitnessModal extends ConsumerWidget {
                               color: Colors.white,
                               fontWeight: FontWeight.bold)),
                       IconButton(
-                        icon: const Icon(Icons.add, color: Colors.greenAccent),
+                        icon: const Icon(Icons.add, color: Color(0xFF6B8E5A)),
                         onPressed: () => ref
                             .read(dailySummaryProvider.notifier)
                             .updateCardio((health.cardioDurationMinutes + 5)
@@ -151,11 +151,11 @@ class FitnessModal extends ConsumerWidget {
           CircularProgressIndicator(
             value: progress,
             backgroundColor: Colors.white10,
-            color: Colors.orangeAccent,
+            color: Color(0xFFC86B3C),
             strokeWidth: 4,
           ),
           if (progress == 1.0)
-            const Icon(Icons.check, color: Colors.orangeAccent, size: 20)
+            const Icon(Icons.check, color: Color(0xFFC86B3C), size: 20)
           else
             Text("${(progress * 100).toInt()}",
                 style: const TextStyle(

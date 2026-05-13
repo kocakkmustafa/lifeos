@@ -30,7 +30,7 @@ class PortfolioStabilityWidget extends ConsumerWidget {
           ),
         ),
         error: (e, _) => Text('Error: $e',
-            style: const TextStyle(color: Colors.redAccent, fontSize: 10)),
+            style: const TextStyle(color: Color(0xFFA84A3A), fontSize: 10)),
       ),
     );
   }
@@ -114,10 +114,10 @@ class PortfolioStabilityWidget extends ConsumerWidget {
   }
 
   Color _scoreColor(double s) {
-    if (s >= 80) return Colors.greenAccent;
+    if (s >= 80) return Color(0xFF6B8E5A);
     if (s >= 60) return Color(0xFF6B8E5A);
-    if (s >= 40) return Colors.orangeAccent;
-    return Colors.redAccent;
+    if (s >= 40) return Color(0xFFC86B3C);
+    return Color(0xFFA84A3A);
   }
 
   String _scoreLabel(double s) {
@@ -138,10 +138,10 @@ class _ComponentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = value >= 70
-        ? Colors.greenAccent
+        ? Color(0xFF6B8E5A)
         : value >= 40
-            ? Colors.orangeAccent
-            : Colors.redAccent;
+            ? Color(0xFFC86B3C)
+            : Color(0xFFA84A3A);
     return Row(
       children: [
         SizedBox(

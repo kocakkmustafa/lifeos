@@ -18,7 +18,7 @@ class HeroSummaryCard extends ConsumerWidget {
     return Card(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      color: Colors.indigo.shade900, // Dark premium look
+      color: Color(0xFF5A6B8E), // Dark premium look
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: metricsAsync.when(
@@ -59,12 +59,12 @@ class HeroSummaryCard extends ConsumerWidget {
                   _buildMetricPill(
                     metrics.formattedGoalCompletion,
                     Icons.flag,
-                    Colors.blueAccent,
+                    Color(0xFF5A6B8E),
                   ),
                   _buildMetricPill(
                     metrics.formattedTasksRatio,
                     Icons.check_circle_outline,
-                    Colors.greenAccent,
+                    Color(0xFF6B8E5A),
                   ),
                 ],
               ),
@@ -95,7 +95,7 @@ class HeroSummaryCard extends ConsumerWidget {
                     label: const Text("Plan"),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: Colors.indigo.shade900,
+                      foregroundColor: Color(0xFF5A6B8E),
                       textStyle: const TextStyle(fontWeight: FontWeight.bold),
                       visualDensity: VisualDensity.compact,
                     ),

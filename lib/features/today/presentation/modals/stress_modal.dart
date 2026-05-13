@@ -14,7 +14,7 @@ class StressModal extends ConsumerWidget {
       child: summaryAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) =>
-            Text("Error: $err", style: const TextStyle(color: Colors.red)),
+            Text("Error: $err", style: const TextStyle(color: Color(0xFFA84A3A))),
         data: (summary) {
           final health = summary.health;
 
@@ -141,7 +141,7 @@ class StressModal extends ConsumerWidget {
           ),
           Text("+$impact",
               style: TextStyle(
-                  color: impact > 0 ? Colors.redAccent : Colors.white24,
+                  color: impact > 0 ? Color(0xFFA84A3A) : Colors.white24,
                   fontWeight: FontWeight.bold)),
         ],
       ),
@@ -176,8 +176,8 @@ class StressModal extends ConsumerWidget {
   }
 
   Color _getScoreColor(int score) {
-    if (score < 40) return Colors.greenAccent;
-    if (score < 70) return Colors.orangeAccent;
-    return Colors.redAccent;
+    if (score < 40) return Color(0xFF6B8E5A);
+    if (score < 70) return Color(0xFFC86B3C);
+    return Color(0xFFA84A3A);
   }
 }

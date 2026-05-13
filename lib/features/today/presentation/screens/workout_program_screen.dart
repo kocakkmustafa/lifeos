@@ -38,7 +38,7 @@ class WorkoutProgramScreen extends ConsumerWidget {
                   child: Row(
                     children: [
                       const Icon(Icons.fitness_center,
-                          color: Colors.orangeAccent, size: 24),
+                          color: Color(0xFFC86B3C), size: 24),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -53,7 +53,7 @@ class WorkoutProgramScreen extends ConsumerWidget {
                             Text(
                               '${completedKeys.length}/${plan.totalSets} sets completed',
                               style: const TextStyle(
-                                  color: Colors.orangeAccent, fontSize: 13),
+                                  color: Color(0xFFC86B3C), fontSize: 13),
                             ),
                           ],
                         ),
@@ -86,7 +86,7 @@ class WorkoutProgramScreen extends ConsumerWidget {
           CircularProgressIndicator(
             value: progress,
             backgroundColor: Colors.white10,
-            color: Colors.orangeAccent,
+            color: Color(0xFFC86B3C),
             strokeWidth: 4,
           ),
           Text('${(progress * 100).toInt()}%',
@@ -137,7 +137,7 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
                 children: [
                   Icon(
                     allDone ? Icons.check_circle : Icons.radio_button_unchecked,
-                    color: allDone ? Colors.orangeAccent : Color(0xFF8A887F),
+                    color: allDone ? Color(0xFFC86B3C) : Color(0xFF8A887F),
                     size: 20,
                   ),
                   const SizedBox(width: 12),
@@ -247,12 +247,12 @@ class _SetRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: isDone
-                ? Colors.orangeAccent.withValues(alpha: 0.1)
+                ? Color(0xFFC86B3C).withValues(alpha: 0.1)
                 : Colors.white.withValues(alpha: 0.03),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isDone
-                  ? Colors.orangeAccent.withValues(alpha: 0.3)
+                  ? Color(0xFFC86B3C).withValues(alpha: 0.3)
                   : Colors.transparent,
             ),
           ),
@@ -260,7 +260,7 @@ class _SetRow extends StatelessWidget {
             children: [
               Icon(
                 isDone ? Icons.check_box : Icons.check_box_outline_blank,
-                color: isDone ? Colors.orangeAccent : Color(0xFF8A887F),
+                color: isDone ? Color(0xFFC86B3C) : Color(0xFF8A887F),
                 size: 20,
               ),
               const SizedBox(width: 12),

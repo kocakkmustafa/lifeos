@@ -20,7 +20,7 @@ class MedicationManagerWidget extends ConsumerWidget {
           const GlassCardHeader(
             title: 'Medications & Supplements',
             icon: Icons.medication_rounded,
-            accentColor: Colors.deepOrangeAccent,
+            accentColor: Color(0xFFC86B3C),
             trailing:
                 Icon(Icons.chevron_right, color: Colors.white24, size: 20),
           ),
@@ -39,9 +39,9 @@ class MedicationManagerWidget extends ConsumerWidget {
               );
             },
             loading: () =>
-                const LinearProgressIndicator(color: Colors.deepOrangeAccent),
+                const LinearProgressIndicator(color: Color(0xFFC86B3C)),
             error: (_, __) =>
-                const Text('Error', style: TextStyle(color: Colors.redAccent)),
+                const Text('Error', style: TextStyle(color: Color(0xFFA84A3A))),
           ),
         ],
       ),
@@ -56,7 +56,7 @@ class _MedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSupplement = med.category == 'supplement';
-    final color = isSupplement ? Color(0xFF6B8E5A) : Colors.deepOrangeAccent;
+    final color = isSupplement ? Color(0xFF6B8E5A) : Color(0xFFC86B3C);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
@@ -100,7 +100,7 @@ class _MedCard extends StatelessWidget {
                       i < med.effectivenessRating!
                           ? Icons.star
                           : Icons.star_border,
-                      color: Colors.amberAccent,
+                      color: Color(0xFFB88A3E),
                       size: 10,
                     )),
             const SizedBox(width: 6),
@@ -109,12 +109,12 @@ class _MedCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               decoration: BoxDecoration(
-                color: Colors.purpleAccent.withValues(alpha: 0.15),
+                color: Color(0xFF8E6BA0).withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: const Text('CYCLE',
                   style: TextStyle(
-                      color: Colors.purpleAccent,
+                      color: Color(0xFF8E6BA0),
                       fontSize: 8,
                       fontWeight: FontWeight.bold)),
             ),

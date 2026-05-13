@@ -17,13 +17,13 @@ class PortfolioEntropyWidget extends StatelessWidget {
     final Color color;
     final String label;
     if (efficiency >= 80) {
-      color = Colors.greenAccent;
+      color = Color(0xFF6B8E5A);
       label = 'Well Diversified';
     } else if (efficiency >= 50) {
-      color = Colors.orangeAccent;
+      color = Color(0xFFC86B3C);
       label = 'Moderate';
     } else {
-      color = Colors.redAccent;
+      color = Color(0xFFA84A3A);
       label = 'Concentrated';
     }
 

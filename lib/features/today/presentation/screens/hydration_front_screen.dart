@@ -48,7 +48,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                 Text(
                   'of ${vm.targetMl} ml',
                   style:
-                      const TextStyle(color: Colors.blueAccent, fontSize: 14),
+                      const TextStyle(color: Color(0xFF5A6B8E), fontSize: 14),
                 ),
                 const SizedBox(height: 16),
                 // Progress bar
@@ -67,12 +67,12 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                         height: 12,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Colors.blueAccent, Color(0xFF6B8E5A)],
+                            colors: [Color(0xFF5A6B8E), Color(0xFF6B8E5A)],
                           ),
                           borderRadius: BorderRadius.circular(6),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.blueAccent.withValues(alpha: 0.4),
+                              color: Color(0xFF5A6B8E).withValues(alpha: 0.4),
                               blurRadius: 10,
                             ),
                           ],
@@ -129,7 +129,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                     ),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blueAccent,
+                        backgroundColor: Color(0xFF5A6B8E),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12)),
@@ -196,17 +196,17 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         decoration: BoxDecoration(
-          color: Colors.blueAccent.withValues(alpha: 0.1),
+          color: Color(0xFF5A6B8E).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.3)),
+          border: Border.all(color: Color(0xFF5A6B8E).withValues(alpha: 0.3)),
         ),
         child: Column(
           children: [
-            Icon(icon, color: Colors.blueAccent, size: 24),
+            Icon(icon, color: Color(0xFF5A6B8E), size: 24),
             const SizedBox(height: 6),
             Text('+$ml ml',
                 style: const TextStyle(
-                    color: Colors.blueAccent,
+                    color: Color(0xFF5A6B8E),
                     fontSize: 13,
                     fontWeight: FontWeight.bold)),
           ],
@@ -248,7 +248,7 @@ class _EntryRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          const Icon(Icons.water_drop, color: Colors.blueAccent, size: 16),
+          const Icon(Icons.water_drop, color: Color(0xFF5A6B8E), size: 16),
           const SizedBox(width: 10),
           Text('+${entry.value.toInt()} ml',
               style: const TextStyle(

@@ -38,7 +38,7 @@ class ComparisonView extends StatelessWidget {
               child: analysis == null
                   ? const Center(
                       child: Text('Analyzing photo...',
-                          style: TextStyle(color: Colors.grey)))
+                          style: TextStyle(color: Color(0xFF8A887F))))
                   : SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,7 +46,7 @@ class ComparisonView extends StatelessWidget {
                           Row(
                             children: [
                               const Icon(Icons.auto_awesome,
-                                  color: Colors.amber),
+                                  color: Color(0xFFB88A3E)),
                               const SizedBox(width: 8),
                               const Text('AI Analysis',
                                   style: TextStyle(
@@ -57,12 +57,12 @@ class ComparisonView extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
-                                    color: Colors.blue.shade50,
+                                    color: Color(0xFF5A6B8E),
                                     borderRadius: BorderRadius.circular(8)),
                                 child: Text(
                                     'Est. Body Fat: ${analysis.bodyFatEstimate.toStringAsFixed(1)}%',
                                     style: const TextStyle(
-                                        color: Colors.blue,
+                                        color: Color(0xFF5A6B8E),
                                         fontWeight: FontWeight.bold)),
                               ),
                             ],
@@ -80,7 +80,7 @@ class ComparisonView extends StatelessWidget {
                                 child: Row(
                                   children: [
                                     const Icon(Icons.check_circle,
-                                        size: 16, color: Colors.green),
+                                        size: 16, color: Color(0xFF6B8E5A)),
                                     const SizedBox(width: 8),
                                     Text(c),
                                   ],
@@ -96,7 +96,7 @@ class ComparisonView extends StatelessWidget {
                               return Chip(
                                 label: Text(
                                     '${e.key.name}: ${e.value.toStringAsFixed(1)}'),
-                                backgroundColor: Colors.grey.shade100,
+                                backgroundColor: Color(0xFF8A887F),
                               );
                             }).toList(),
                           ),
@@ -123,8 +123,8 @@ class ComparisonView extends StatelessWidget {
                 width: 100,
                 child: LinearProgressIndicator(
                   value: score / 10,
-                  backgroundColor: Colors.grey.shade200,
-                  color: score > 7 ? Colors.green : Colors.orange,
+                  backgroundColor: Color(0xFF8A887F),
+                  color: score > 7 ? Color(0xFF6B8E5A) : Color(0xFFC86B3C),
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),

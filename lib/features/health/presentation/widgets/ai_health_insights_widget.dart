@@ -21,7 +21,7 @@ class AIHealthInsightsWidget extends ConsumerWidget {
           const GlassCardHeader(
             title: 'Health Insights',
             icon: Icons.auto_awesome,
-            accentColor: Colors.amberAccent,
+            accentColor: Color(0xFFB88A3E),
             trailing: _DisclaimerBadge(),
           ),
           const SizedBox(height: 12),
@@ -31,17 +31,17 @@ class AIHealthInsightsWidget extends ConsumerWidget {
                 return Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.greenAccent.withValues(alpha: 0.06),
+                    color: Color(0xFF6B8E5A).withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Row(
                     children: [
                       Icon(Icons.check_circle,
-                          color: Colors.greenAccent, size: 16),
+                          color: Color(0xFF6B8E5A), size: 16),
                       SizedBox(width: 8),
                       Text('All looking good! No concerns detected.',
                           style: TextStyle(
-                              color: Colors.greenAccent, fontSize: 12)),
+                              color: Color(0xFF6B8E5A), fontSize: 12)),
                     ],
                   ),
                 );
@@ -53,9 +53,9 @@ class AIHealthInsightsWidget extends ConsumerWidget {
               );
             },
             loading: () =>
-                const LinearProgressIndicator(color: Colors.amberAccent),
+                const LinearProgressIndicator(color: Color(0xFFB88A3E)),
             error: (_, __) => const Text('Error generating insights',
-                style: TextStyle(color: Colors.redAccent)),
+                style: TextStyle(color: Color(0xFFA84A3A))),
           ),
         ],
       ),
@@ -73,13 +73,13 @@ class _DisclaimerBadge extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: Colors.amberAccent.withValues(alpha: 0.1),
+          color: Color(0xFFB88A3E).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           'Non-diagnostic',
           style: TextStyle(
-              color: Colors.amberAccent.withValues(alpha: 0.7),
+              color: Color(0xFFB88A3E).withValues(alpha: 0.7),
               fontSize: 8,
               fontWeight: FontWeight.w600),
         ),
@@ -238,13 +238,13 @@ class _InsightCardState extends State<_InsightCard> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.redAccent.withValues(alpha: 0.06),
+                    color: Color(0xFFA84A3A).withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     insight.disclaimer!,
                     style: TextStyle(
-                        color: Colors.redAccent.withValues(alpha: 0.7),
+                        color: Color(0xFFA84A3A).withValues(alpha: 0.7),
                         fontSize: 9,
                         fontStyle: FontStyle.italic),
                   ),
@@ -260,13 +260,13 @@ class _InsightCardState extends State<_InsightCard> {
   Color _severityColor(InsightSeverity severity) {
     switch (severity) {
       case InsightSeverity.alert:
-        return Colors.redAccent;
+        return Color(0xFFA84A3A);
       case InsightSeverity.warning:
-        return Colors.amberAccent;
+        return Color(0xFFB88A3E);
       case InsightSeverity.nudge:
         return Color(0xFF6B8E5A);
       case InsightSeverity.info:
-        return Colors.blueGrey;
+        return Color(0xFF8A887F);
     }
   }
 

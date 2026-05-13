@@ -7,11 +7,11 @@ class HealthTimelineWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     // Mock data for prototype - in real app would aggregate from logs/providers
     final events = [
-      _Event('07:30', 'Morning Vitamins', Icons.medication, Colors.orange),
-      _Event('08:00', 'Breakfast: Oatmeal', Icons.restaurant, Colors.green),
-      _Event('09:30', 'Workout: Upper Body', Icons.fitness_center, Colors.red),
-      _Event('12:00', 'Lunch: Salad', Icons.restaurant, Colors.green),
-      _Event('14:00', 'Water: 500ml', Icons.local_drink, Colors.blue),
+      _Event('07:30', 'Morning Vitamins', Icons.medication, Color(0xFFC86B3C)),
+      _Event('08:00', 'Breakfast: Oatmeal', Icons.restaurant, Color(0xFF6B8E5A)),
+      _Event('09:30', 'Workout: Upper Body', Icons.fitness_center, Color(0xFFA84A3A)),
+      _Event('12:00', 'Lunch: Salad', Icons.restaurant, Color(0xFF6B8E5A)),
+      _Event('14:00', 'Water: 500ml', Icons.local_drink, Color(0xFF5A6B8E)),
     ];
 
     return Column(

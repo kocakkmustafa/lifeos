@@ -45,20 +45,20 @@ class StressTestButton extends ConsumerWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: Colors.redAccent.withValues(alpha: 0.08),
+                    color: Color(0xFFA84A3A).withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                        color: Colors.redAccent.withValues(alpha: 0.2)),
+                        color: Color(0xFFA84A3A).withValues(alpha: 0.2)),
                   ),
                   child: const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.bolt, color: Colors.redAccent, size: 18),
+                      Icon(Icons.bolt, color: Color(0xFFA84A3A), size: 18),
                       SizedBox(width: 8),
                       Text(
                         'Simulate Crisis',
                         style: TextStyle(
-                          color: Colors.redAccent,
+                          color: Color(0xFFA84A3A),
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                         ),
@@ -104,7 +104,7 @@ class StressTestButton extends ConsumerWidget {
                   const SizedBox(height: 16),
                   const Row(
                     children: [
-                      Icon(Icons.bolt, color: Colors.redAccent, size: 20),
+                      Icon(Icons.bolt, color: Color(0xFFA84A3A), size: 20),
                       SizedBox(width: 8),
                       Text(
                         'Crisis Simulation Results',
@@ -134,12 +134,12 @@ class StressTestButton extends ConsumerWidget {
                           ),
                           loading: () => const Center(
                             child: CircularProgressIndicator(
-                                color: Colors.redAccent, strokeWidth: 2),
+                                color: Color(0xFFA84A3A), strokeWidth: 2),
                           ),
                           error: (err, _) => Center(
                             child: Text('Error: $err',
                                 style:
-                                    const TextStyle(color: Colors.redAccent)),
+                                    const TextStyle(color: Color(0xFFA84A3A))),
                           ),
                         );
                       },
@@ -189,13 +189,13 @@ class _ScenarioCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: Colors.redAccent.withValues(alpha: 0.15),
+                  color: Color(0xFFA84A3A).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   '${result.shockPercent.toStringAsFixed(0)}%',
                   style: const TextStyle(
-                    color: Colors.redAccent,
+                    color: Color(0xFFA84A3A),
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -211,10 +211,10 @@ class _ScenarioCard extends StatelessWidget {
                       '\$${_fmt(result.portfolioAfter)}', Color(0xFF5C5A53))),
               Expanded(
                   child: _ResultMetric('Loss',
-                      '-\$${_fmt(result.portfolioLoss)}', Colors.redAccent)),
+                      '-\$${_fmt(result.portfolioLoss)}', Color(0xFFA84A3A))),
               Expanded(
                   child: _ResultMetric('FIRE Shift',
-                      '+${result.fireDateShiftYears}y', Colors.orangeAccent)),
+                      '+${result.fireDateShiftYears}y', Color(0xFFC86B3C))),
               Expanded(
                   child: _ResultMetric(
                       'Risk After',
@@ -228,9 +228,9 @@ class _ScenarioCard extends StatelessWidget {
   }
 
   Color _riskColor(double score) {
-    if (score < 30) return Colors.greenAccent;
-    if (score < 60) return Colors.orangeAccent;
-    return Colors.redAccent;
+    if (score < 30) return Color(0xFF6B8E5A);
+    if (score < 60) return Color(0xFFC86B3C);
+    return Color(0xFFA84A3A);
   }
 
   String _fmt(double v) {

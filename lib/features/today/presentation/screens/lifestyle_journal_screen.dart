@@ -436,9 +436,9 @@ class _LifestyleJournalScreenState
   }
 
   Color _stressColor(int level) {
-    if (level <= 3) return Colors.greenAccent;
-    if (level <= 6) return Colors.amberAccent;
-    return Colors.redAccent;
+    if (level <= 3) return Color(0xFF6B8E5A);
+    if (level <= 6) return Color(0xFFB88A3E);
+    return Color(0xFFA84A3A);
   }
 
   Future<void> _save() async {

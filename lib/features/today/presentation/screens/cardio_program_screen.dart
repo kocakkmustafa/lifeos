@@ -37,7 +37,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
             child: Row(
               children: [
                 const Icon(Icons.directions_run,
-                    color: Colors.blueAccent, size: 24),
+                    color: Color(0xFF5A6B8E), size: 24),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -52,7 +52,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                       Text(
                         '${vm.loggedMinutes} / ${vm.targetMinutes} min',
                         style: const TextStyle(
-                            color: Colors.blueAccent, fontSize: 13),
+                            color: Color(0xFF5A6B8E), fontSize: 13),
                       ),
                     ],
                   ),
@@ -79,7 +79,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                               ? Icons.check_circle
                               : Icons.radio_button_unchecked,
                           color:
-                              sessionDone ? Colors.blueAccent : Color(0xFF8A887F),
+                              sessionDone ? Color(0xFF5A6B8E) : Color(0xFF8A887F),
                           size: 20,
                         ),
                         const SizedBox(width: 12),
@@ -113,7 +113,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                           padding: const EdgeInsets.only(right: 8),
                           child: _quickButton(
                             '+$min min',
-                            Colors.blueAccent,
+                            Color(0xFF5A6B8E),
                             () => _logMinutes(
                                 session.id, session.name, min.toDouble()),
                           ),
@@ -146,7 +146,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blueAccent,
+                    backgroundColor: Color(0xFF5A6B8E),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
@@ -196,7 +196,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
           CircularProgressIndicator(
             value: progress,
             backgroundColor: Colors.white10,
-            color: Colors.blueAccent,
+            color: Color(0xFF5A6B8E),
             strokeWidth: 4,
           ),
           Text('${(progress * 100).toInt()}%',

@@ -39,19 +39,19 @@ class StressCognitiveWidget extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.purpleAccent.withValues(alpha: 0.06),
+                color: Color(0xFF8E6BA0).withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 children: [
                   const Icon(Icons.edit_note,
-                      color: Colors.purpleAccent, size: 16),
+                      color: Color(0xFF8E6BA0), size: 16),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       'Complete PSS-10 for accurate stress scoring',
                       style: TextStyle(
-                          color: Colors.purpleAccent.withValues(alpha: 0.8),
+                          color: Color(0xFF8E6BA0).withValues(alpha: 0.8),
                           fontSize: 11),
                     ),
                   ),
@@ -69,7 +69,7 @@ class StressCognitiveWidget extends ConsumerWidget {
                   value: dailyStress.isNotEmpty
                       ? '${(dailyStress.last).toStringAsFixed(0)}/10'
                       : '--',
-                  color: Colors.orangeAccent,
+                  color: Color(0xFFC86B3C),
                 ),
               ),
               const SizedBox(width: 6),
@@ -88,7 +88,7 @@ class StressCognitiveWidget extends ConsumerWidget {
                       return const _QuickMetric(
                         label: 'Mood',
                         value: '--',
-                        color: Colors.grey,
+                        color: Color(0xFF8A887F),
                       );
                     }
                     return _QuickMetric(
@@ -100,12 +100,12 @@ class StressCognitiveWidget extends ConsumerWidget {
                   loading: () => const _QuickMetric(
                     label: 'Mood',
                     value: '...',
-                    color: Colors.grey,
+                    color: Color(0xFF8A887F),
                   ),
                   error: (_, __) => const _QuickMetric(
                     label: 'Mood',
                     value: '--',
-                    color: Colors.grey,
+                    color: Color(0xFF8A887F),
                   ),
                 ),
               ),
@@ -144,13 +144,13 @@ class StressCognitiveWidget extends ConsumerWidget {
   Color _moodColor(MoodLevel mood) {
     switch (mood) {
       case MoodLevel.terrible:
-        return Colors.redAccent;
+        return Color(0xFFA84A3A);
       case MoodLevel.bad:
-        return Colors.orangeAccent;
+        return Color(0xFFC86B3C);
       case MoodLevel.neutral:
-        return Colors.grey;
+        return Color(0xFF8A887F);
       case MoodLevel.good:
-        return Colors.greenAccent;
+        return Color(0xFF6B8E5A);
       case MoodLevel.great:
         return Color(0xFF6B8E5A);
     }
@@ -164,10 +164,10 @@ class _PSS10SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = result.totalScore <= 13
-        ? Colors.greenAccent
+        ? Color(0xFF6B8E5A)
         : result.totalScore <= 26
-            ? Colors.amberAccent
-            : Colors.redAccent;
+            ? Color(0xFFB88A3E)
+            : Color(0xFFA84A3A);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

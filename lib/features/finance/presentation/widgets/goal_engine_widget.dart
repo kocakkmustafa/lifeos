@@ -24,7 +24,7 @@ class GoalEngineWidget extends ConsumerWidget {
         children: [
           const Row(
             children: [
-              Icon(Icons.flag_outlined, color: Colors.amber, size: 14),
+              Icon(Icons.flag_outlined, color: Color(0xFFB88A3E), size: 14),
               SizedBox(width: 8),
               Text(
                 'MULTI-GOAL CAPITAL ENGINE',
@@ -120,12 +120,12 @@ class _GoalCard extends StatelessWidget {
                   Row(
                     children: [
                       const Icon(Icons.warning_amber_rounded,
-                          color: Colors.orangeAccent, size: 10),
+                          color: Color(0xFFC86B3C), size: 10),
                       const SizedBox(width: 4),
                       Text(
                         'Shortfall: \$${goal.shortfallStr} · Need \$${goal.requiredMonthlyStr}/mo',
                         style: const TextStyle(
-                            color: Colors.orangeAccent, fontSize: 9),
+                            color: Color(0xFFC86B3C), fontSize: 9),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -143,11 +143,11 @@ class _GoalCard extends StatelessWidget {
   Color _getStatusColor(String colorKey) {
     switch (colorKey) {
       case 'green':
-        return Colors.greenAccent;
+        return Color(0xFF6B8E5A);
       case 'orange':
-        return Colors.orangeAccent;
+        return Color(0xFFC86B3C);
       default:
-        return Colors.redAccent;
+        return Color(0xFFA84A3A);
     }
   }
 

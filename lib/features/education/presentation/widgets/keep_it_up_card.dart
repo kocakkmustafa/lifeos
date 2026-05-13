@@ -23,7 +23,7 @@ class KeepItUpCard extends ConsumerWidget {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.local_fire_department, color: Colors.orange),
+                    Icon(Icons.local_fire_department, color: Color(0xFFC86B3C)),
                     SizedBox(width: 8),
                     Text("Keep it up!",
                         style: TextStyle(
@@ -44,20 +44,20 @@ class KeepItUpCard extends ConsumerWidget {
             metricsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, s) => Text("Error loading stats: $e",
-                  style: const TextStyle(color: Colors.red)),
+                  style: const TextStyle(color: Color(0xFFA84A3A))),
               data: (metrics) => Column(
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       _buildStat("Current Streak",
-                          "${metrics.currentStreakDays} days", Colors.orange),
+                          "${metrics.currentStreakDays} days", Color(0xFFC86B3C)),
                       _buildStat("Best Streak",
-                          "${metrics.bestStreakDays} days", Colors.redAccent),
+                          "${metrics.bestStreakDays} days", Color(0xFFA84A3A)),
                       _buildStat(
                           "Consistency",
                           "${(metrics.consistencyPercent).toStringAsFixed(0)}%",
-                          Colors.blue),
+                          Color(0xFF5A6B8E)),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -65,7 +65,7 @@ class KeepItUpCard extends ConsumerWidget {
                   Container(
                     height: 60,
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade50,
+                      color: Color(0xFF8A887F),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
@@ -76,7 +76,7 @@ class KeepItUpCard extends ConsumerWidget {
                           width: 12,
                           height: 12,
                           decoration: BoxDecoration(
-                            color: Colors.green
+                            color: Color(0xFF6B8E5A)
                                 .withValues(alpha: (i % 5 + 1) * 0.2),
                             borderRadius: BorderRadius.circular(2),
                           ),
@@ -88,7 +88,7 @@ class KeepItUpCard extends ConsumerWidget {
                   const Align(
                     alignment: Alignment.centerRight,
                     child: Text("Last 14 Days",
-                        style: TextStyle(fontSize: 10, color: Colors.grey)),
+                        style: TextStyle(fontSize: 10, color: Color(0xFF8A887F))),
                   ),
                 ],
               ),
@@ -105,7 +105,7 @@ class KeepItUpCard extends ConsumerWidget {
         Text(value,
             style: TextStyle(
                 fontSize: 18, fontWeight: FontWeight.bold, color: color)),
-        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+        Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF8A887F))),
       ],
     );
   }

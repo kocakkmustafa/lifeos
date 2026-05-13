@@ -29,7 +29,7 @@ class CrisisElasticityWidget extends ConsumerWidget {
           ),
         ),
         error: (e, _) => Text('Error: $e',
-            style: const TextStyle(color: Colors.redAccent, fontSize: 10)),
+            style: const TextStyle(color: Color(0xFFA84A3A), fontSize: 10)),
       ),
     );
   }
@@ -54,7 +54,7 @@ class CrisisElasticityWidget extends ConsumerWidget {
               child: _RecoveryCard(
                 dropPercent: 20,
                 years: result.recoveryYears20,
-                color: Colors.orangeAccent,
+                color: Color(0xFFC86B3C),
               ),
             ),
             const SizedBox(width: 10),
@@ -62,7 +62,7 @@ class CrisisElasticityWidget extends ConsumerWidget {
               child: _RecoveryCard(
                 dropPercent: 40,
                 years: result.recoveryYears40,
-                color: Colors.redAccent,
+                color: Color(0xFFA84A3A),
               ),
             ),
           ],

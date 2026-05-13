@@ -48,7 +48,7 @@ class RoutineSystemWidget extends ConsumerWidget {
                   _ComplianceBar(
                     label: 'Weekly',
                     percent: routine.weeklyCompliancePercent,
-                    color: Colors.purpleAccent,
+                    color: Color(0xFF8E6BA0),
                   ),
                   const SizedBox(height: 14),
 
@@ -92,7 +92,7 @@ class RoutineSystemWidget extends ConsumerWidget {
             loading: () =>
                 const LinearProgressIndicator(color: Color(0xFF6B8E5A)),
             error: (e, _) => Text('Error: $e',
-                style: const TextStyle(color: Colors.redAccent)),
+                style: const TextStyle(color: Color(0xFFA84A3A))),
           ),
 
           // Heatmap (from range data)
@@ -159,12 +159,12 @@ class _RoutineChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: done
-            ? Colors.greenAccent.withValues(alpha: 0.12)
+            ? Color(0xFF6B8E5A).withValues(alpha: 0.12)
             : Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: done
-              ? Colors.greenAccent.withValues(alpha: 0.3)
+              ? Color(0xFF6B8E5A).withValues(alpha: 0.3)
               : Colors.white.withValues(alpha: 0.08),
         ),
       ),
@@ -176,7 +176,7 @@ class _RoutineChip extends StatelessWidget {
           Text(
             item.name,
             style: TextStyle(
-              color: done ? Colors.greenAccent : Color(0xFF8A887F),
+              color: done ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
               fontSize: 10,
               fontWeight: FontWeight.w500,
               decoration: done ? TextDecoration.lineThrough : null,
@@ -187,7 +187,7 @@ class _RoutineChip extends StatelessWidget {
             Text(
               '${item.currentStreak}d',
               style: const TextStyle(
-                  color: Colors.amberAccent,
+                  color: Color(0xFFB88A3E),
                   fontSize: 9,
                   fontWeight: FontWeight.bold),
             ),
@@ -239,9 +239,9 @@ class _StreakHeatmap extends StatelessWidget {
   }
 
   Color _heatColor(double pct) {
-    if (pct >= 80) return Colors.greenAccent.withValues(alpha: 0.6);
+    if (pct >= 80) return Color(0xFF6B8E5A).withValues(alpha: 0.6);
     if (pct >= 50) return Color(0xFF6B8E5A).withValues(alpha: 0.4);
-    if (pct >= 20) return Colors.orangeAccent.withValues(alpha: 0.3);
+    if (pct >= 20) return Color(0xFFC86B3C).withValues(alpha: 0.3);
     return Colors.white.withValues(alpha: 0.04);
   }
 }

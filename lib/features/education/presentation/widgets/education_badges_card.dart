@@ -20,7 +20,7 @@ class EducationBadgesCard extends ConsumerWidget {
           children: [
             const Row(
               children: [
-                Icon(Icons.military_tech, color: Colors.amberAccent, size: 28),
+                Icon(Icons.military_tech, color: Color(0xFFB88A3E), size: 28),
                 SizedBox(width: 8),
                 Text(
                   "Achievements",
@@ -36,7 +36,7 @@ class EducationBadgesCard extends ConsumerWidget {
             badgesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, s) =>
-                  Text("Error: $e", style: const TextStyle(color: Colors.red)),
+                  Text("Error: $e", style: const TextStyle(color: Color(0xFFA84A3A))),
               data: (badges) {
                 return GridView.builder(
                   shrinkWrap: true,
@@ -80,15 +80,15 @@ class _BadgeItem extends StatelessWidget {
               shape: BoxShape.circle,
               color: badge.isUnlocked
                   ? badge.color.withValues(alpha: 0.1)
-                  : Colors.grey.shade100,
+                  : Color(0xFF8A887F),
               border: Border.all(
-                color: badge.isUnlocked ? badge.color : Colors.grey.shade300,
+                color: badge.isUnlocked ? badge.color : Color(0xFF8A887F),
                 width: 2,
               ),
             ),
             child: Icon(
               badge.icon,
-              color: badge.isUnlocked ? badge.color : Colors.grey.shade400,
+              color: badge.isUnlocked ? badge.color : Color(0xFF8A887F),
               size: 24,
             ),
           ),
@@ -98,7 +98,7 @@ class _BadgeItem extends StatelessWidget {
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: badge.isUnlocked ? Color(0xFF1F1E1B) : Colors.grey,
+              color: badge.isUnlocked ? Color(0xFF1F1E1B) : Color(0xFF8A887F),
             ),
             textAlign: TextAlign.center,
             maxLines: 2,

@@ -69,7 +69,7 @@ class MedsFrontScreen extends ConsumerWidget {
                         Text(
                           '${missing.length} remaining',
                           style: const TextStyle(
-                              color: Colors.amberAccent, fontSize: 12),
+                              color: Color(0xFFB88A3E), fontSize: 12),
                         ),
                     ],
                   ),
@@ -111,11 +111,11 @@ class MedsFrontScreen extends ConsumerWidget {
                   Row(
                     children: [
                       const Icon(Icons.warning_amber,
-                          color: Colors.amberAccent, size: 20),
+                          color: Color(0xFFB88A3E), size: 20),
                       const SizedBox(width: 8),
                       Text('Missing Today (${missing.length})',
                           style: const TextStyle(
-                              color: Colors.amberAccent,
+                              color: Color(0xFFB88A3E),
                               fontWeight: FontWeight.bold,
                               fontSize: 14)),
                     ],
@@ -129,7 +129,7 @@ class MedsFrontScreen extends ConsumerWidget {
                               width: 8,
                               height: 8,
                               decoration: const BoxDecoration(
-                                color: Colors.amberAccent,
+                                color: Color(0xFFB88A3E),
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -226,14 +226,14 @@ class _MedItemCard extends ConsumerWidget {
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: item.category == 'med'
-                        ? Colors.redAccent.withValues(alpha: 0.1)
+                        ? Color(0xFFA84A3A).withValues(alpha: 0.1)
                         : Color(0xFF6B8E5A).withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     item.category == 'med' ? Icons.local_pharmacy : Icons.eco,
                     color: item.category == 'med'
-                        ? Colors.redAccent
+                        ? Color(0xFFA84A3A)
                         : Color(0xFF6B8E5A),
                     size: 18,
                   ),

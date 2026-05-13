@@ -562,7 +562,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(

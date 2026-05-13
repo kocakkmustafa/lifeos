@@ -18,13 +18,13 @@ class ConcentrationRiskWidget extends StatelessWidget {
     Color levelColor;
     if (hhi < 0.15) {
       level = 'Low Concentration';
-      levelColor = Colors.greenAccent;
+      levelColor = Color(0xFF6B8E5A);
     } else if (hhi < 0.25) {
       level = 'Moderate';
-      levelColor = Colors.orangeAccent;
+      levelColor = Color(0xFFC86B3C);
     } else {
       level = 'High Concentration';
-      levelColor = Colors.redAccent;
+      levelColor = Color(0xFFA84A3A);
     }
 
     return Container(
@@ -94,21 +94,21 @@ class ConcentrationRiskWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.redAccent.withValues(alpha: 0.06),
+                color: Color(0xFFA84A3A).withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(10),
                 border:
-                    Border.all(color: Colors.redAccent.withValues(alpha: 0.12)),
+                    Border.all(color: Color(0xFFA84A3A).withValues(alpha: 0.12)),
               ),
               child: Row(
                 children: [
                   const Icon(Icons.warning_amber_rounded,
-                      color: Colors.redAccent, size: 14),
+                      color: Color(0xFFA84A3A), size: 14),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Single asset exceeds 35% — consider diversifying to reduce idiosyncratic risk.',
                       style: TextStyle(
-                        color: Colors.redAccent.withValues(alpha: 0.8),
+                        color: Color(0xFFA84A3A).withValues(alpha: 0.8),
                         fontSize: 10,
                       ),
                     ),

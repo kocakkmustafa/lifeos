@@ -92,21 +92,21 @@ class PortfolioEvolutionGraph extends ConsumerWidget {
             children: [
               _ToggleChip(
                 label: 'Portfolio',
-                color: Colors.blueAccent,
+                color: Color(0xFF5A6B8E),
                 isActive: visibleLines.contains('portfolio'),
                 onTap: () => _toggle(ref, 'portfolio'),
               ),
               const SizedBox(width: 8),
               _ToggleChip(
                 label: 'Income',
-                color: Colors.greenAccent,
+                color: Color(0xFF6B8E5A),
                 isActive: visibleLines.contains('income'),
                 onTap: () => _toggle(ref, 'income'),
               ),
               const SizedBox(width: 8),
               _ToggleChip(
                 label: 'Debt',
-                color: Colors.redAccent,
+                color: Color(0xFFA84A3A),
                 isActive: visibleLines.contains('debt'),
                 onTap: () => _toggle(ref, 'debt'),
               ),
@@ -132,17 +132,17 @@ class PortfolioEvolutionGraph extends ConsumerWidget {
                   if (visibleLines.contains('portfolio'))
                     _lineBar(
                       _sliceData(portfolioGrowth, dataLength),
-                      Colors.blueAccent,
+                      Color(0xFF5A6B8E),
                     ),
                   if (visibleLines.contains('income'))
                     _lineBar(
                       _sliceData(incomeRatioTrend, dataLength),
-                      Colors.greenAccent,
+                      Color(0xFF6B8E5A),
                     ),
                   if (visibleLines.contains('debt'))
                     _lineBar(
                       _sliceData(debtRatioTrend, dataLength),
-                      Colors.redAccent,
+                      Color(0xFFA84A3A),
                     ),
                 ],
               ),

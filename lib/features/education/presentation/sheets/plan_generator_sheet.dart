@@ -98,8 +98,8 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                     label: Text('$m min'),
                     selected: selected,
                     onSelected: (_) => setState(() => _timeBudgetMinutes = m),
-                    selectedColor: Colors.indigoAccent.withValues(alpha: 0.3),
-                    checkmarkColor: Colors.indigoAccent,
+                    selectedColor: Color(0xFF5A6B8E).withValues(alpha: 0.3),
+                    checkmarkColor: Color(0xFF5A6B8E),
                   ),
                 );
               }).toList(),
@@ -117,8 +117,8 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                     label: Text(_focusLabel(m)),
                     selected: selected,
                     onSelected: (_) => setState(() => _focusMode = m),
-                    selectedColor: Colors.indigoAccent.withValues(alpha: 0.3),
-                    checkmarkColor: Colors.indigoAccent,
+                    selectedColor: Color(0xFF5A6B8E).withValues(alpha: 0.3),
+                    checkmarkColor: Color(0xFF5A6B8E),
                   ),
                 );
               }).toList(),
@@ -129,7 +129,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.9))),
               value: _includeRoutine,
               onChanged: (v) => setState(() => _includeRoutine = v),
-              activeThumbColor: Colors.indigoAccent,
+              activeThumbColor: Color(0xFF5A6B8E),
             ),
             const SizedBox(height: 16),
             Row(
@@ -140,7 +140,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                     icon: const Icon(Icons.auto_awesome, size: 18),
                     label: const Text('Generate'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.indigoAccent,
+                      backgroundColor: Color(0xFF5A6B8E),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -227,7 +227,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                         ),
                         IconButton(
                           icon: const Icon(Icons.delete_outline,
-                              color: Colors.redAccent, size: 20),
+                              color: Color(0xFFA84A3A), size: 20),
                           onPressed: () =>
                               setState(() => _items.removeAt(e.key)),
                         ),
@@ -242,7 +242,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                 child: ElevatedButton(
                   onPressed: _items.isEmpty ? null : () => _save(ref),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
+                    backgroundColor: Color(0xFF6B8E5A),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(

@@ -36,7 +36,7 @@ class BehavioralInsightsWidget extends ConsumerWidget {
               ),
               const Spacer(),
               Icon(Icons.psychology_outlined,
-                  color: Colors.purpleAccent.withValues(alpha: 0.5), size: 16),
+                  color: Color(0xFF8E6BA0).withValues(alpha: 0.5), size: 16),
             ],
           ),
           const SizedBox(height: 12),
@@ -80,10 +80,10 @@ class BehavioralInsightsWidget extends ConsumerWidget {
                           height: 6,
                           decoration: BoxDecoration(
                             color: isWarning
-                                ? Colors.orangeAccent
+                                ? Color(0xFFC86B3C)
                                 : isPositive
-                                    ? Colors.greenAccent
-                                    : Colors.purpleAccent,
+                                    ? Color(0xFF6B8E5A)
+                                    : Color(0xFF8E6BA0),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -111,7 +111,7 @@ class BehavioralInsightsWidget extends ConsumerWidget {
                       color: Color(0xFFE2DFD7), strokeWidth: 2)),
             ),
             error: (err, _) => Text('Error: $err',
-                style: const TextStyle(color: Colors.redAccent, fontSize: 10)),
+                style: const TextStyle(color: Color(0xFFA84A3A), fontSize: 10)),
           ),
         ],
       ),

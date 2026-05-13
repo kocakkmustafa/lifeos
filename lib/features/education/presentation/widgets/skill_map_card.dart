@@ -58,7 +58,7 @@ class SkillMapCard extends ConsumerWidget {
                       );
                     },
                     icon: const Icon(Icons.info_outline,
-                        color: Colors.grey, size: 20)),
+                        color: Color(0xFF8A887F), size: 20)),
               ],
             ),
             const SizedBox(height: 24),
@@ -68,12 +68,12 @@ class SkillMapCard extends ConsumerWidget {
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, s) => Center(
                     child: Text("Error: $e",
-                        style: const TextStyle(color: Colors.red))),
+                        style: const TextStyle(color: Color(0xFFA84A3A)))),
                 data: (skills) {
                   if (skills.isEmpty) {
                     return const Center(
                         child: Text("No skills analyzed yet.",
-                            style: TextStyle(color: Colors.grey)));
+                            style: TextStyle(color: Color(0xFF8A887F))));
                   }
                   return RadarChart(
                     RadarChartData(
@@ -115,7 +115,7 @@ class SkillMapCard extends ConsumerWidget {
             const Text(
               "Based on activity difficulty, consistency, and focus.",
               style: TextStyle(
-                  color: Colors.grey,
+                  color: Color(0xFF8A887F),
                   fontSize: 11,
                   fontStyle: FontStyle.italic),
             ),

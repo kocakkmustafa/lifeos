@@ -429,14 +429,14 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
   }
 
   Color _scoreColor(int score) {
-    if (score < 30) return Colors.greenAccent;
-    if (score < 60) return Colors.amberAccent;
-    return Colors.redAccent;
+    if (score < 30) return Color(0xFF6B8E5A);
+    if (score < 60) return Color(0xFFB88A3E);
+    return Color(0xFFA84A3A);
   }
 
   Color _factorColor(double norm) {
-    if (norm < 0.3) return Colors.greenAccent;
-    if (norm < 0.6) return Colors.amberAccent;
-    return Colors.redAccent;
+    if (norm < 0.3) return Color(0xFF6B8E5A);
+    if (norm < 0.6) return Color(0xFFB88A3E);
+    return Color(0xFFA84A3A);
   }
 }

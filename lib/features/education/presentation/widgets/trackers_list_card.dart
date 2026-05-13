@@ -142,7 +142,7 @@ class _TrackerRow extends StatelessWidget {
                   const SizedBox(height: 6),
                   LinearProgressIndicator(
                     value: completion.clamp(0.0, 1.0),
-                    backgroundColor: Colors.grey.shade200,
+                    backgroundColor: Color(0xFFE2DFD7),
                     color: _colorForTag(tracker.colorTag),
                     minHeight: 6,
                     borderRadius: BorderRadius.circular(3),
@@ -153,13 +153,13 @@ class _TrackerRow extends StatelessWidget {
                       if (isBehind)
                         Text("Behind ${behind}m",
                             style: const TextStyle(
-                                color: Colors.red, fontSize: 11))
+                                color: Color(0xFFA84A3A), fontSize: 11))
                       else if (isAhead)
                         const Text("Ahead",
-                            style: TextStyle(color: Colors.green, fontSize: 11))
+                            style: TextStyle(color: Color(0xFF6B8E5A), fontSize: 11))
                       else
                         const Text("On Track",
-                            style: TextStyle(color: Colors.grey, fontSize: 11)),
+                            style: TextStyle(color: Color(0xFF8A887F), fontSize: 11)),
 
                       const Spacer(),
                       // Health Score Badge (Premium)
@@ -167,19 +167,19 @@ class _TrackerRow extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.amber.withValues(alpha: 0.2),
+                          color: Color(0xFFB88A3E).withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text("Health: ${tracker.healthScore}",
                             style: const TextStyle(
-                                fontSize: 10, color: Colors.deepOrange)),
+                                fontSize: 10, color: Color(0xFFC86B3C))),
                       ),
                     ],
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Colors.grey),
+            const Icon(Icons.chevron_right, color: Color(0xFF8A887F)),
           ],
         ),
       ),
@@ -206,27 +206,27 @@ class _TrackerRow extends StatelessWidget {
         break;
     }
     return CircleAvatar(
-      backgroundColor: Colors.indigo.shade50,
-      child: Icon(icon, color: Colors.indigo, size: 20),
+      backgroundColor: Color(0xFF5A6B8E),
+      child: Icon(icon, color: Color(0xFF5A6B8E), size: 20),
     );
   }
 
   Color _colorForTag(TrackerColorTag? tag) {
     switch (tag) {
       case TrackerColorTag.blue:
-        return Colors.blue;
+        return Color(0xFF5A6B8E);
       case TrackerColorTag.green:
-        return Colors.green;
+        return Color(0xFF6B8E5A);
       case TrackerColorTag.orange:
-        return Colors.orange;
+        return Color(0xFFC86B3C);
       case TrackerColorTag.purple:
-        return Colors.purple;
+        return Color(0xFF8E6BA0);
       case TrackerColorTag.red:
-        return Colors.red;
+        return Color(0xFFA84A3A);
       case TrackerColorTag.teal:
-        return Colors.teal;
+        return Color(0xFF6B8E5A);
       default:
-        return Colors.indigo;
+        return Color(0xFF5A6B8E);
     }
   }
 }

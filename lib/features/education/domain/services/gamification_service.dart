@@ -10,35 +10,35 @@ class GamificationService {
         name: "Momentum",
         description: "3 Day Streak",
         icon: Icons.local_fire_department,
-        color: Colors.orange),
+        color: Color(0xFFC86B3C)),
     const EducationBadge(
         id: 'streak_7',
         type: BadgeType.streak_7,
         name: "Unstoppable",
         description: "7 Day Streak",
         icon: Icons.whatshot,
-        color: Colors.redAccent),
+        color: Color(0xFFA84A3A)),
     const EducationBadge(
         id: 'scholar_10h',
         type: BadgeType.scholar_10h,
         name: "Scholar",
         description: "10 Hours Total",
         icon: Icons.school,
-        color: Colors.blue),
+        color: Color(0xFF5A6B8E)),
     const EducationBadge(
         id: 'focus_master',
         type: BadgeType.focus_master,
         name: "Deep Work",
         description: "5 High Focus Sessions",
         icon: Icons.psychology,
-        color: Colors.purple),
+        color: Color(0xFF8E6BA0)),
     const EducationBadge(
         id: 'weekend_warrior',
         type: BadgeType.weekend_warrior,
         name: "Weekend Warrior",
         description: "Study on Sat & Sun",
         icon: Icons.weekend,
-        color: Colors.green),
+        color: Color(0xFF6B8E5A)),
   ];
 
   /// Check logs and return list of all badges with valid unlocked status

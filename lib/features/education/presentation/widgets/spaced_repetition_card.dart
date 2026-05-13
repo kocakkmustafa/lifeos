@@ -148,7 +148,7 @@ class _SpacedRepetitionReviewCardState
   Widget _responseButtons() {
     return Row(
       children: [
-        _responseButton('Again', Colors.redAccent, ReviewResponse.again),
+        _responseButton('Again', Color(0xFFA84A3A), ReviewResponse.again),
         const SizedBox(width: 8),
         _responseButton('Hard', GlassTheme.accentOrange, ReviewResponse.hard),
         const SizedBox(width: 8),

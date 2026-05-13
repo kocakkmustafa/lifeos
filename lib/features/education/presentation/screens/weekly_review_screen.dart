@@ -10,7 +10,7 @@ class WeeklyReviewScreen extends ConsumerWidget {
     final metricsAsync = ref.watch(educationMetricsProvider);
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: Color(0xFF8A887F),
       appBar: AppBar(
         title: const Text("Weekly Review"),
         backgroundColor: Colors.white,
@@ -34,19 +34,19 @@ class WeeklyReviewScreen extends ConsumerWidget {
           // Calculate Mock "Grade"
           final score = (metrics.goalCompletionRate * 100).toInt();
           String grade = 'F';
-          Color gradeColor = Colors.red;
+          Color gradeColor = Color(0xFFA84A3A);
           if (score >= 90) {
             grade = 'A';
-            gradeColor = Colors.green;
+            gradeColor = Color(0xFF6B8E5A);
           } else if (score >= 80) {
             grade = 'B';
-            gradeColor = Colors.blue;
+            gradeColor = Color(0xFF5A6B8E);
           } else if (score >= 70) {
             grade = 'C';
-            gradeColor = Colors.orange;
+            gradeColor = Color(0xFFC86B3C);
           } else if (score >= 60) {
             grade = 'D';
-            gradeColor = Colors.amber;
+            gradeColor = Color(0xFFB88A3E);
           }
 
           return SingleChildScrollView(
@@ -68,7 +68,7 @@ class WeeklyReviewScreen extends ConsumerWidget {
                                 letterSpacing: 1.5,
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.grey)),
+                                color: Color(0xFF8A887F))),
                         const SizedBox(height: 16),
                         Container(
                           width: 100,
@@ -90,7 +90,7 @@ class WeeklyReviewScreen extends ConsumerWidget {
                                 fontSize: 20, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 8),
                         Text("You completed $score% of your goals this week.",
-                            style: const TextStyle(color: Colors.grey)),
+                            style: const TextStyle(color: Color(0xFF8A887F))),
                       ],
                     ),
                   ),
@@ -126,10 +126,10 @@ class WeeklyReviewScreen extends ConsumerWidget {
                         ],
                       ),
                       trailing: ratio >= 1.0
-                          ? const Icon(Icons.star, color: Colors.amber)
+                          ? const Icon(Icons.star, color: Color(0xFFB88A3E))
                           : ratio < 0.5
                               ? const Icon(Icons.warning_amber,
-                                  color: Colors.red)
+                                  color: Color(0xFFA84A3A))
                               : null,
                     ),
                   );
@@ -138,7 +138,7 @@ class WeeklyReviewScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
                 // AI Coach / Next Week Focus
                 Card(
-                  color: Colors.indigo.shade900,
+                  color: Color(0xFF5A6B8E),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16)),
                   child: Padding(
@@ -169,7 +169,7 @@ class WeeklyReviewScreen extends ConsumerWidget {
                           },
                           style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              foregroundColor: Colors.indigo),
+                              foregroundColor: Color(0xFF5A6B8E)),
                           child: const Text("Auto-Adjust Goals"),
                         ),
                       ],

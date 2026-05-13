@@ -31,7 +31,7 @@ class CourseDetailScreen extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.indigo.shade50,
+                    color: Color(0xFF5A6B8E),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(course.iconEmoji ?? '🎓',
@@ -43,15 +43,15 @@ class CourseDetailScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(course.description,
-                          style: const TextStyle(color: Colors.grey)),
+                          style: const TextStyle(color: Color(0xFF8A887F))),
                       const SizedBox(height: 8),
                       Row(
                         children: [
                           _buildTag(course.priority.name.toUpperCase(),
-                              Colors.orange),
+                              Color(0xFFC86B3C)),
                           const SizedBox(width: 8),
                           _buildTag('${course.weeklyHoursTarget} hrs/week',
-                              Colors.blue),
+                              Color(0xFF5A6B8E)),
                         ],
                       ),
                     ],
@@ -69,12 +69,12 @@ class CourseDetailScreen extends ConsumerWidget {
               value: course.totalProgress,
               minHeight: 8,
               borderRadius: BorderRadius.circular(4),
-              backgroundColor: Colors.grey.shade100,
-              color: Colors.indigo,
+              backgroundColor: Color(0xFF8A887F),
+              color: Color(0xFF5A6B8E),
             ),
             const SizedBox(height: 4),
             Text('${(course.totalProgress * 100).toInt()}% Complete',
-                style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                style: const TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
             const SizedBox(height: 32),
 
             // Skill Tree
@@ -106,7 +106,7 @@ class CourseDetailScreen extends ConsumerWidget {
         },
         label: const Text('Study Now'),
         icon: const Icon(Icons.play_arrow),
-        backgroundColor: Colors.indigo,
+        backgroundColor: Color(0xFF5A6B8E),
       ),
     );
   }
@@ -128,7 +128,7 @@ class CourseDetailScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: Color(0xFF8A887F)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -138,7 +138,7 @@ class CourseDetailScreen extends ConsumerWidget {
             children: [
               CircularProgressIndicator(
                 value: module.progress,
-                backgroundColor: Colors.grey.shade100,
+                backgroundColor: Color(0xFF8A887F),
                 strokeWidth: 4,
               ),
               const SizedBox(width: 16),
@@ -150,7 +150,7 @@ class CourseDetailScreen extends ConsumerWidget {
                         style: const TextStyle(fontWeight: FontWeight.bold)),
                     Text('${module.lessons.length} lessons',
                         style:
-                            const TextStyle(color: Colors.grey, fontSize: 12)),
+                            const TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
                   ],
                 ),
               ),
@@ -166,10 +166,10 @@ class CourseDetailScreen extends ConsumerWidget {
                       lesson.isCompleted
                           ? Icons.check_circle
                           : Icons.play_circle_outline,
-                      color: lesson.isCompleted ? Colors.green : Colors.grey,
+                      color: lesson.isCompleted ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
                       size: 20),
                   trailing: const Icon(Icons.chevron_right,
-                      size: 16, color: Colors.grey),
+                      size: 16, color: Color(0xFF8A887F)),
                   contentPadding: EdgeInsets.zero,
                   dense: true,
                   onTap: () {

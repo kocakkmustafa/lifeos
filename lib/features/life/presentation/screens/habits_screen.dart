@@ -260,10 +260,10 @@ class _HabitTile extends StatelessWidget {
         padding: const EdgeInsets.only(right: 24),
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
-          color: Colors.redAccent.withValues(alpha: 0.3),
+          color: Color(0xFFA84A3A).withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(20),
         ),
-        child: const Icon(Icons.delete_outline, color: Colors.redAccent),
+        child: const Icon(Icons.delete_outline, color: Color(0xFFA84A3A)),
       ),
       onDismissed: (_) => onDelete(),
       child: GlassCard(
@@ -348,7 +348,7 @@ class _HabitTile extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.15),
+                  color: Color(0xFFC86B3C).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
@@ -359,7 +359,7 @@ class _HabitTile extends StatelessWidget {
                     Text(
                       '$streak',
                       style: const TextStyle(
-                        color: Colors.orange,
+                        color: Color(0xFFC86B3C),
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),

@@ -29,12 +29,12 @@ class MetricCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.05),
+            color: Color(0xFF8A887F).withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
         ],
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Color(0xFF8A887F)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,7 +47,7 @@ class MetricCard extends StatelessWidget {
               if (subtitle != null)
                 Text(
                   subtitle!,
-                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                  style: TextStyle(color: Color(0xFF8A887F), fontSize: 12),
                 ),
             ],
           ),
@@ -58,7 +58,7 @@ class MetricCard extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  color: Colors.grey,
+                  color: Color(0xFF8A887F),
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
@@ -80,7 +80,7 @@ class MetricCard extends StatelessWidget {
                   Text(
                     unit,
                     style: TextStyle(
-                      color: Colors.grey[600],
+                      color: Color(0xFF5C5A53),
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),

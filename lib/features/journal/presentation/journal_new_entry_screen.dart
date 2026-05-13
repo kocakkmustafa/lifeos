@@ -331,7 +331,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
       case 'negative':
         return GlassTheme.accentOrange;
       default:
-        return Colors.blueAccent;
+        return Color(0xFF5A6B8E);
     }
   }
 
@@ -348,7 +348,7 @@ class _JournalNewEntryScreenState extends ConsumerState<JournalNewEntryScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: _isListening ? _stopListening : _startListening,
         backgroundColor: _isListening
-            ? Colors.redAccent
+            ? Color(0xFFA84A3A)
             : GlassTheme.glassWhite.withValues(alpha: 0.2),
         elevation: 0,
         child: Icon(_isListening ? Icons.stop : Icons.mic, color: Colors.white),

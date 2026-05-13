@@ -22,7 +22,7 @@ class TrainingCenterWidget extends ConsumerWidget {
           const GlassCardHeader(
             title: 'Training & Performance',
             icon: Icons.fitness_center_rounded,
-            accentColor: Colors.redAccent,
+            accentColor: Color(0xFFA84A3A),
             trailing:
                 Icon(Icons.chevron_right, color: Colors.white24, size: 20),
           ),
@@ -32,9 +32,9 @@ class TrainingCenterWidget extends ConsumerWidget {
           volumeAsync.when(
             data: (vol) => _VolumeSection(volume: vol),
             loading: () =>
-                const LinearProgressIndicator(color: Colors.redAccent),
+                const LinearProgressIndicator(color: Color(0xFFA84A3A)),
             error: (_, __) => const Text('Error loading volume',
-                style: TextStyle(color: Colors.redAccent)),
+                style: TextStyle(color: Color(0xFFA84A3A))),
           ),
           const SizedBox(height: 12),
 
@@ -65,7 +65,7 @@ class TrainingCenterWidget extends ConsumerWidget {
                         child: Row(
                           children: [
                             const Icon(Icons.emoji_events,
-                                color: Colors.amberAccent, size: 14),
+                                color: Color(0xFFB88A3E), size: 14),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
@@ -78,7 +78,7 @@ class TrainingCenterWidget extends ConsumerWidget {
                             Text(
                               '${pr.weight.toStringAsFixed(1)} kg x ${pr.reps}',
                               style: const TextStyle(
-                                  color: Colors.amberAccent,
+                                  color: Color(0xFFB88A3E),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600),
                             ),
@@ -116,19 +116,19 @@ class _VolumeSection extends StatelessWidget {
             child: _VolTile(
                 'Volume',
                 '${(volume.totalVolume / 1000).toStringAsFixed(1)}k kg',
-                Colors.redAccent)),
+                Color(0xFFA84A3A))),
         const SizedBox(width: 8),
         Expanded(
             child:
-                _VolTile('Sets', '${volume.totalSets}', Colors.orangeAccent)),
+                _VolTile('Sets', '${volume.totalSets}', Color(0xFFC86B3C))),
         const SizedBox(width: 8),
         Expanded(
             child: _VolTile(
-                'Sessions', '${volume.sessionCount}', Colors.blueAccent)),
+                'Sessions', '${volume.sessionCount}', Color(0xFF5A6B8E))),
         const SizedBox(width: 8),
         Expanded(
             child: _VolTile('Cardio', '${volume.totalCardioMinutes} min',
-                Colors.greenAccent)),
+                Color(0xFF6B8E5A))),
       ],
     );
   }
@@ -170,10 +170,10 @@ class _OvertrainingBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = risk.level == 'High'
-        ? Colors.redAccent
+        ? Color(0xFFA84A3A)
         : risk.level == 'Moderate'
-            ? Colors.amberAccent
-            : Colors.greenAccent;
+            ? Color(0xFFB88A3E)
+            : Color(0xFF6B8E5A);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

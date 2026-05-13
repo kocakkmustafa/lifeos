@@ -246,7 +246,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
       onTap: onTap,
       child: Chip(
         label: Text(label),
-        backgroundColor: selected ? null : Colors.grey.shade200,
+        backgroundColor: selected ? null : Color(0xFF8A887F),
       ),
     );
   }

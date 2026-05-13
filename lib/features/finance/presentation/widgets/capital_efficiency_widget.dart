@@ -117,15 +117,15 @@ class CapitalEfficiencyWidget extends ConsumerWidget {
                   color: Color(0xFFE2DFD7), strokeWidth: 2)),
         ),
         error: (err, _) => Text('Error: $err',
-            style: const TextStyle(color: Colors.redAccent, fontSize: 10)),
+            style: const TextStyle(color: Color(0xFFA84A3A), fontSize: 10)),
       ),
     );
   }
 
   Color _scoreColor(double score) {
-    if (score >= 70) return Colors.greenAccent;
-    if (score >= 45) return Colors.orangeAccent;
-    return Colors.redAccent;
+    if (score >= 70) return Color(0xFF6B8E5A);
+    if (score >= 45) return Color(0xFFC86B3C);
+    return Color(0xFFA84A3A);
   }
 }
 
@@ -154,10 +154,10 @@ class _ComponentBar extends StatelessWidget {
               backgroundColor: Colors.white.withValues(alpha: 0.04),
               valueColor: AlwaysStoppedAnimation<Color>(
                 value >= 70
-                    ? Colors.greenAccent.withValues(alpha: 0.7)
+                    ? Color(0xFF6B8E5A).withValues(alpha: 0.7)
                     : value >= 40
-                        ? Colors.orangeAccent.withValues(alpha: 0.7)
-                        : Colors.redAccent.withValues(alpha: 0.7),
+                        ? Color(0xFFC86B3C).withValues(alpha: 0.7)
+                        : Color(0xFFA84A3A).withValues(alpha: 0.7),
               ),
               minHeight: 4,
             ),

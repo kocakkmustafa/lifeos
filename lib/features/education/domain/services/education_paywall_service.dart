@@ -31,18 +31,18 @@ class EducationPaywallService {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: Colors.amber.withValues(alpha: 0.2),
+          color: Color(0xFFB88A3E).withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
+          border: Border.all(color: Color(0xFFB88A3E).withValues(alpha: 0.5)),
         ),
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.lock, size: 14, color: Colors.amber),
+            Icon(Icons.lock, size: 14, color: Color(0xFFB88A3E)),
             SizedBox(width: 4),
             Text('Pro',
                 style: TextStyle(
-                    color: Colors.amber,
+                    color: Color(0xFFB88A3E),
                     fontSize: 11,
                     fontWeight: FontWeight.w600)),
           ],

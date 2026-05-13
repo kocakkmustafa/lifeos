@@ -45,15 +45,15 @@ class LessonDetailScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.access_time, size: 16, color: Colors.grey),
+                const Icon(Icons.access_time, size: 16, color: Color(0xFF8A887F)),
                 const SizedBox(width: 4),
                 Text('${lesson.duration.inMinutes} min',
-                    style: const TextStyle(color: Colors.grey)),
+                    style: const TextStyle(color: Color(0xFF8A887F))),
                 const SizedBox(width: 16),
                 if (lesson.isCompleted)
                   const Chip(
                       label: Text("Completed"),
-                      backgroundColor: Colors.greenAccent)
+                      backgroundColor: Color(0xFF6B8E5A))
               ],
             ),
             const SizedBox(height: 24),
@@ -63,13 +63,13 @@ class LessonDetailScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.indigo.shade50,
+                color: Color(0xFF5A6B8E),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 lesson.contentSummary ??
                     "No summary available yet. Start the lesson to generate insights.",
-                style: TextStyle(color: Colors.indigo.shade900, height: 1.5),
+                style: TextStyle(color: Color(0xFF5A6B8E), height: 1.5),
               ),
             ),
           ],

@@ -371,7 +371,7 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (state.error != null)
-            Text(state.error!, style: const TextStyle(color: Colors.red)),
+            Text(state.error!, style: const TextStyle(color: Color(0xFFA84A3A))),
           Text('BMR: ${state.bmr?.toStringAsFixed(0)} kcal'),
           Text('TDEE: ${state.tdee?.toStringAsFixed(0)} kcal'),
           const Divider(),
@@ -425,7 +425,7 @@ class _WizardPage extends StatelessWidget {
               style: Theme.of(context)
                   .textTheme
                   .titleMedium
-                  ?.copyWith(color: Colors.grey)),
+                  ?.copyWith(color: Color(0xFF8A887F))),
           const SizedBox(height: 32),
           Expanded(child: SingleChildScrollView(child: child)),
           const SizedBox(height: 16),

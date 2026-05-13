@@ -98,7 +98,7 @@ class _EnvelopeRow extends StatelessWidget {
               Text(
                 '${remaining.toStringAsFixed(0)} left',
                 style: TextStyle(
-                  color: isOverBudget ? Colors.redAccent : Color(0xFF5C5A53),
+                  color: isOverBudget ? Color(0xFFA84A3A) : Color(0xFF5C5A53),
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -113,7 +113,7 @@ class _EnvelopeRow extends StatelessWidget {
               backgroundColor: Colors.white10,
               valueColor: AlwaysStoppedAnimation(
                 isOverBudget
-                    ? Colors.redAccent
+                    ? Color(0xFFA84A3A)
                     : progress > 0.8
                         ? GlassTheme.accentOrange
                         : GlassTheme.accentGreen,
@@ -127,7 +127,7 @@ class _EnvelopeRow extends StatelessWidget {
               child: Text(
                 'Over budget by ${remaining.abs().toStringAsFixed(0)}',
                 style: const TextStyle(
-                    color: Colors.redAccent, fontSize: 10),
+                    color: Color(0xFFA84A3A), fontSize: 10),
               ),
             ),
         ],

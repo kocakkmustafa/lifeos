@@ -39,7 +39,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
           children: [
             Text(
               'This will PERMANENTLY delete all your local health, finance, and personal data.',
-              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+              style: TextStyle(color: Color(0xFFA84A3A), fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 12),
             Text('This action cannot be undone.'),
@@ -53,7 +53,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red, foregroundColor: Colors.white),
+                backgroundColor: Color(0xFFA84A3A), foregroundColor: Colors.white),
             child: const Text('RESET EVERYTHING'),
           ),
         ],

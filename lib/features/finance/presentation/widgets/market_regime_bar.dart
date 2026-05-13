@@ -79,19 +79,19 @@ class MarketRegimeBar extends ConsumerWidget {
     switch (regime) {
       case MarketRegime.expansion:
         return const _RegimeConfig(
-          color: Colors.greenAccent,
+          color: Color(0xFF6B8E5A),
           label: 'Expansion',
           description: 'Risk-On',
         );
       case MarketRegime.stress:
         return const _RegimeConfig(
-          color: Colors.redAccent,
+          color: Color(0xFFA84A3A),
           label: 'Stress',
           description: 'Risk-Off',
         );
       case MarketRegime.neutral:
         return const _RegimeConfig(
-          color: Colors.yellow,
+          color: Color(0xFFB88A3E),
           label: 'Neutral',
           description: 'Balanced',
         );

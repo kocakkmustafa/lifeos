@@ -29,7 +29,7 @@ class CashflowEfficiencyWidget extends ConsumerWidget {
                 value: '${eff.cashDragPercent.toStringAsFixed(2)}%',
                 subtitle: 'Annual opportunity cost',
                 color: eff.cashDragPercent > 1
-                    ? Colors.orangeAccent
+                    ? Color(0xFFC86B3C)
                     : Color(0xFF6B8E5A),
               ),
             ),
@@ -42,10 +42,10 @@ class CashflowEfficiencyWidget extends ConsumerWidget {
                 value: '${eff.runwayMonths.toStringAsFixed(1)} mo',
                 subtitle: 'Liquid / Monthly expenses',
                 color: eff.runwayMonths >= 6
-                    ? Colors.greenAccent
+                    ? Color(0xFF6B8E5A)
                     : eff.runwayMonths >= 3
-                        ? Colors.amber
-                        : Colors.redAccent,
+                        ? Color(0xFFB88A3E)
+                        : Color(0xFFA84A3A),
               ),
             ),
           ],

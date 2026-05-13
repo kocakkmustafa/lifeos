@@ -58,17 +58,17 @@ class PhotoTimelineWidget extends StatelessWidget {
       child: Container(
         width: 100,
         decoration: BoxDecoration(
-          color: Colors.grey.shade100,
+          color: Color(0xFF8A887F),
           borderRadius: BorderRadius.circular(12),
           border:
-              Border.all(color: Colors.grey.shade300, style: BorderStyle.solid),
+              Border.all(color: Color(0xFF8A887F), style: BorderStyle.solid),
         ),
         child: const Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add_a_photo, color: Colors.grey),
+            Icon(Icons.add_a_photo, color: Color(0xFF8A887F)),
             SizedBox(height: 4),
-            Text('Log', style: TextStyle(color: Colors.grey)),
+            Text('Log', style: TextStyle(color: Color(0xFF8A887F))),
           ],
         ),
       ),
@@ -124,7 +124,7 @@ class PhotoTimelineWidget extends StatelessWidget {
               const Positioned(
                 top: 4,
                 right: 4,
-                child: Icon(Icons.auto_awesome, color: Colors.amber, size: 16),
+                child: Icon(Icons.auto_awesome, color: Color(0xFFB88A3E), size: 16),
               ),
           ],
         ),

@@ -50,7 +50,7 @@ class HealthScoreDetailScreen extends ConsumerWidget {
                   ),
                   const Text('Overall Wellness\n(Daily Readiness)',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey)),
+                      style: TextStyle(color: Color(0xFF8A887F))),
                 ],
               ),
             ),
@@ -62,19 +62,19 @@ class HealthScoreDetailScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(12),
                 margin: const EdgeInsets.only(bottom: 24),
                 decoration: BoxDecoration(
-                  color: Colors.amber.shade50,
+                  color: Color(0xFFEADFCF),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.amber.shade200),
+                  border: Border.all(color: Color(0xFFE2DFD7)),
                 ),
                 child: Row(
                   children: [
                     const Icon(Icons.warning_amber_rounded,
-                        color: Colors.amber),
+                        color: Color(0xFFB88A3E)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         'Low Confidence (${(result.confidence * 100).toInt()}%). Some data is missing (Sleep, HRV, or Activity).',
-                        style: TextStyle(color: Colors.amber.shade900),
+                        style: TextStyle(color: Color(0xFF1F1E1B)),
                       ),
                     ),
                   ],
@@ -95,7 +95,7 @@ class HealthScoreDetailScreen extends ConsumerWidget {
                 padding: EdgeInsets.all(16.0),
                 child: Text(
                   'Informational only; not medical advice.',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                  style: TextStyle(color: Color(0xFF8A887F), fontSize: 12),
                 ),
               ),
             ),
@@ -148,13 +148,13 @@ class HealthScoreDetailScreen extends ConsumerWidget {
             ),
             const Divider(height: 24),
             const Text('Factors:',
-                style: TextStyle(fontSize: 12, color: Colors.grey)),
+                style: TextStyle(fontSize: 12, color: Color(0xFF8A887F))),
             ...item.reasons.map((r) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Row(
                     children: [
                       const Icon(Icons.arrow_right,
-                          size: 16, color: Colors.grey),
+                          size: 16, color: Color(0xFF8A887F)),
                       Expanded(
                           child: Text(r, style: const TextStyle(fontSize: 14))),
                     ],
@@ -163,12 +163,12 @@ class HealthScoreDetailScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             if (item.nextActions.isNotEmpty) ...[
               const Text('Suggestion:',
-                  style: TextStyle(fontSize: 12, color: Colors.grey)),
+                  style: TextStyle(fontSize: 12, color: Color(0xFF8A887F))),
               const SizedBox(height: 4),
               ...item.nextActions.map((a) => Row(
                     children: [
                       Icon(Icons.lightbulb_outline,
-                          size: 16, color: Colors.blue.shade300),
+                          size: 16, color: Color(0xFF5A6B8E)),
                       const SizedBox(width: 8),
                       Expanded(
                           child: Text(a,
@@ -184,8 +184,8 @@ class HealthScoreDetailScreen extends ConsumerWidget {
   }
 
   Color _getScoreColor(double score) {
-    if (score >= 80) return Colors.green;
-    if (score >= 50) return Colors.orange;
-    return Colors.red;
+    if (score >= 80) return Color(0xFF6B8E5A);
+    if (score >= 50) return Color(0xFFC86B3C);
+    return Color(0xFFA84A3A);
   }
 }

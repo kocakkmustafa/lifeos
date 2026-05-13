@@ -68,15 +68,15 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   _metricColumn('TST', '${m.tstHours.toStringAsFixed(1)}h',
-                      Colors.blueAccent),
+                      Color(0xFF5A6B8E)),
                   _metricColumn('TIB', '${m.tibHours.toStringAsFixed(1)}h',
-                      Colors.purpleAccent),
+                      Color(0xFF8E6BA0)),
                   _metricColumn(
                       'SE%',
                       '${m.sleepEfficiencyPct.toStringAsFixed(1)}%',
                       _seColor(m.sleepEfficiencyPct)),
                   _metricColumn(
-                      'WASO', '${m.wasoMinutes.toInt()}m', Colors.amberAccent),
+                      'WASO', '${m.wasoMinutes.toInt()}m', Color(0xFFB88A3E)),
                 ],
               ),
             ),
@@ -124,7 +124,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                   min: 0,
                   max: 120,
                   divisions: 24,
-                  activeColor: Colors.blueAccent,
+                  activeColor: Color(0xFF5A6B8E),
                   onChanged: (v) {
                     setState(() => _solMinutes = v);
                     _recompute();
@@ -147,7 +147,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                   min: 0,
                   max: 120,
                   divisions: 24,
-                  activeColor: Colors.purpleAccent,
+                  activeColor: Color(0xFF8E6BA0),
                   onChanged: (v) {
                     setState(() => _wasoMinutes = v);
                     _recompute();
@@ -163,7 +163,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
             width: double.infinity,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: hasSaved ? Colors.white24 : Colors.blueAccent,
+                backgroundColor: hasSaved ? Colors.white24 : Color(0xFF5A6B8E),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
@@ -237,7 +237,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
               builder: (ctx, child) => Theme(
                 data: ThemeData.dark().copyWith(
                   colorScheme: const ColorScheme.dark(
-                    primary: Colors.blueAccent,
+                    primary: Color(0xFF5A6B8E),
                     surface: Color(0xFF1A1D24),
                   ),
                 ),
@@ -267,9 +267,9 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
   }
 
   Color _seColor(double se) {
-    if (se >= 85) return Colors.greenAccent;
-    if (se >= 75) return Colors.amberAccent;
-    return Colors.redAccent;
+    if (se >= 85) return Color(0xFF6B8E5A);
+    if (se >= 75) return Color(0xFFB88A3E);
+    return Color(0xFFA84A3A);
   }
 
   Widget _buildMiniTrend(DateTime date) {
@@ -303,8 +303,8 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
               height: barHeight,
               decoration: BoxDecoration(
                 color: isToday
-                    ? Colors.blueAccent
-                    : Colors.blueAccent.withValues(alpha: 0.3),
+                    ? Color(0xFF5A6B8E)
+                    : Color(0xFF5A6B8E).withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(6),
               ),
             ),

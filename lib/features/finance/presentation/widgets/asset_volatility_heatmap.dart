@@ -91,8 +91,8 @@ class _AssetVolatilityHeatmapState extends State<AssetVolatilityHeatmap> {
                               '${dailyChange >= 0 ? "+" : ""}${dailyChange.toStringAsFixed(1)}%',
                               style: TextStyle(
                                 color: dailyChange >= 0
-                                    ? Colors.greenAccent
-                                    : Colors.redAccent,
+                                    ? Color(0xFF6B8E5A)
+                                    : Color(0xFFA84A3A),
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -136,11 +136,11 @@ class _AssetVolatilityHeatmapState extends State<AssetVolatilityHeatmap> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _LegendDot(color: Colors.green.shade700, label: 'Low'),
+                _LegendDot(color: Color(0xFF6B8E5A), label: 'Low'),
                 const SizedBox(width: 12),
-                _LegendDot(color: Colors.yellow.shade700, label: 'Med'),
+                _LegendDot(color: Color(0xFFB88A3E), label: 'Med'),
                 const SizedBox(width: 12),
-                _LegendDot(color: Colors.red.shade700, label: 'High'),
+                _LegendDot(color: Color(0xFFA84A3A), label: 'High'),
               ],
             ),
           ],
@@ -173,9 +173,9 @@ class _AssetVolatilityHeatmapState extends State<AssetVolatilityHeatmap> {
   }
 
   Color _heatColor(double vol) {
-    if (vol < 0.10) return Colors.green.shade700;
-    if (vol < 0.20) return Colors.yellow.shade700;
-    return Colors.red.shade700;
+    if (vol < 0.10) return Color(0xFF6B8E5A);
+    if (vol < 0.20) return Color(0xFFB88A3E);
+    return Color(0xFFA84A3A);
   }
 
   void _showDetail(

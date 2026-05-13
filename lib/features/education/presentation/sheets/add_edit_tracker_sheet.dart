@@ -75,7 +75,7 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Title is required'), backgroundColor: Colors.orange),
+            content: Text('Title is required'), backgroundColor: Color(0xFFC86B3C)),
       );
       return;
     }
@@ -266,7 +266,7 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                     TextButton(
                       onPressed: () => setState(() => _deadline = null),
                       child: const Text('Clear',
-                          style: TextStyle(color: Colors.redAccent)),
+                          style: TextStyle(color: Color(0xFFA84A3A))),
                     ),
                   TextButton(
                     onPressed: () async {
@@ -305,8 +305,8 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                     label: Text(p.name),
                     selected: selected,
                     onSelected: (_) => setState(() => _priority = p),
-                    selectedColor: Colors.indigoAccent.withValues(alpha: 0.3),
-                    checkmarkColor: Colors.indigoAccent,
+                    selectedColor: Color(0xFF5A6B8E).withValues(alpha: 0.3),
+                    checkmarkColor: Color(0xFF5A6B8E),
                   ),
                 );
               }).toList(),
@@ -347,7 +347,7 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
               child: ElevatedButton(
                 onPressed: _save,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.indigoAccent,
+                  backgroundColor: Color(0xFF5A6B8E),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(

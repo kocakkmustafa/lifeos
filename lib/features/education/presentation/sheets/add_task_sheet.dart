@@ -32,7 +32,7 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Title is required'), backgroundColor: Colors.orange),
+            content: Text('Title is required'), backgroundColor: Color(0xFFC86B3C)),
       );
       return;
     }
@@ -131,8 +131,8 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                     label: Text(p.name),
                     selected: selected,
                     onSelected: (_) => setState(() => _priority = p),
-                    selectedColor: Colors.orangeAccent.withValues(alpha: 0.3),
-                    checkmarkColor: Colors.orangeAccent,
+                    selectedColor: Color(0xFFC86B3C).withValues(alpha: 0.3),
+                    checkmarkColor: Color(0xFFC86B3C),
                   ),
                 );
               }).toList(),
@@ -197,7 +197,7 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
               child: ElevatedButton(
                 onPressed: _save,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orangeAccent,
+                  backgroundColor: Color(0xFFC86B3C),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(

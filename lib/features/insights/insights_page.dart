@@ -88,7 +88,7 @@ class _InsightsPageState extends State<InsightsPage> {
           if (_insights.isEmpty)
             const Center(
                 child: Text('No weekly summaries yet.',
-                    style: TextStyle(color: Colors.grey)))
+                    style: TextStyle(color: Color(0xFF8A887F))))
           else
             ..._insights.map(_buildInsightCard),
         ],
@@ -163,7 +163,7 @@ class _InsightsPageState extends State<InsightsPage> {
                 sideTitles: SideTitles(showTitles: true, interval: 5)),
           ),
           borderData: FlBorderData(
-              show: true, border: Border.all(color: Colors.grey.shade300)),
+              show: true, border: Border.all(color: Color(0xFF8A887F))),
           minX: 0,
           maxX: 29,
           minY: 0,
@@ -171,12 +171,12 @@ class _InsightsPageState extends State<InsightsPage> {
             LineChartBarData(
               spots: spots,
               isCurved: true,
-              color: Colors.blueAccent,
+              color: Color(0xFF5A6B8E),
               barWidth: 3,
               isStrokeCapRound: true,
               dotData: FlDotData(show: spots.length < 10),
               belowBarData: BarAreaData(
-                  show: true, color: Colors.blueAccent.withValues(alpha: 0.1)),
+                  show: true, color: Color(0xFF5A6B8E).withValues(alpha: 0.1)),
             ),
           ],
         ),
@@ -197,7 +197,7 @@ class _InsightsPageState extends State<InsightsPage> {
     if (healthNotes.isEmpty) return const SizedBox.shrink();
 
     return Card(
-      color: Colors.green.shade50,
+      color: Color(0xFF6B8E5A),
       margin: const EdgeInsets.symmetric(vertical: 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
@@ -206,19 +206,19 @@ class _InsightsPageState extends State<InsightsPage> {
           children: [
             Row(
               children: [
-                Icon(Icons.health_and_safety, color: Colors.green.shade800),
+                Icon(Icons.health_and_safety, color: Color(0xFF6B8E5A)),
                 const SizedBox(width: 8),
                 Text('Monthly Health Status',
                     style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.green.shade900)),
+                        color: Color(0xFF6B8E5A))),
               ],
             ),
             const SizedBox(height: 8),
             Text(
               healthNotes,
-              style: TextStyle(color: Colors.green.shade900, height: 1.4),
+              style: TextStyle(color: Color(0xFF6B8E5A), height: 1.4),
             ),
           ],
         ),
@@ -248,13 +248,13 @@ class _InsightsPageState extends State<InsightsPage> {
                 Text(
                   'Week of $startDate',
                   style: const TextStyle(
-                      fontWeight: FontWeight.bold, color: Colors.grey),
+                      fontWeight: FontWeight.bold, color: Color(0xFF8A887F)),
                 ),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
+                    color: Color(0xFF5A6B8E),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -263,7 +263,7 @@ class _InsightsPageState extends State<InsightsPage> {
                         'Mood: $mood',
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: Colors.blue.shade700,
+                            color: Color(0xFF5A6B8E),
                             fontSize: 12),
                       ),
                       const SizedBox(width: 8),
@@ -271,7 +271,7 @@ class _InsightsPageState extends State<InsightsPage> {
                         'Energy: ${insight['energy_level'] ?? '-'}',
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: Colors.orange.shade700,
+                            color: Color(0xFFC86B3C),
                             fontSize: 12),
                       ),
                     ],
@@ -288,7 +288,7 @@ class _InsightsPageState extends State<InsightsPage> {
             if (note.isNotEmpty) ...[
               Text('Health: $note',
                   style: TextStyle(
-                      color: Colors.green.shade700,
+                      color: Color(0xFF6B8E5A),
                       fontStyle: FontStyle.italic)),
               const SizedBox(height: 8),
             ],

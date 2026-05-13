@@ -19,7 +19,7 @@ class RiskMeterWidget extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -45,9 +45,9 @@ class RiskMeterWidget extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                         gradient: const LinearGradient(
                           colors: [
-                            Colors.greenAccent,
-                            Colors.yellowAccent,
-                            Colors.redAccent
+                            Color(0xFF6B8E5A),
+                            Color(0xFFB88A3E),
+                            Color(0xFFA84A3A)
                           ],
                           stops: [0.3, 0.6, 1.0],
                         ),
@@ -71,7 +71,7 @@ class RiskMeterWidget extends StatelessWidget {
                                 offset: const Offset(0, 2)),
                           ],
                           border:
-                              Border.all(color: Colors.grey.shade300, width: 2),
+                              Border.all(color: Color(0xFF8A887F), width: 2),
                         ),
                       ),
                     ),
@@ -145,13 +145,13 @@ class _RiskLabel extends StatelessWidget {
 
     if (score < 30) {
       label = 'Conservative';
-      color = Colors.greenAccent;
+      color = Color(0xFF6B8E5A);
     } else if (score < 60) {
       label = 'Moderate';
-      color = Colors.orangeAccent;
+      color = Color(0xFFC86B3C);
     } else {
       label = 'Aggressive';
-      color = Colors.redAccent;
+      color = Color(0xFFA84A3A);
     }
 
     return Container(

@@ -27,7 +27,7 @@ class StressMindScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.add_circle_outline,
-                color: Colors.purpleAccent),
+                color: Color(0xFF8E6BA0)),
             onPressed: () =>
                 Navigator.of(context).pushNamed('/today/health/stress'),
             tooltip: 'Log Stress Data',
@@ -47,7 +47,7 @@ class StressMindScreen extends ConsumerWidget {
                   const GlassCardHeader(
                     title: 'PSS-10 Stress Assessment',
                     icon: Icons.psychology,
-                    accentColor: Colors.purpleAccent,
+                    accentColor: Color(0xFF8E6BA0),
                   ),
                   const SizedBox(height: 12),
                   if (vm.pss10 != null) ...[
@@ -63,10 +63,10 @@ class StressMindScreen extends ConsumerWidget {
                       PSS10Result.interpret(vm.pss10!.totalScore),
                       style: TextStyle(
                         color: vm.pss10!.totalScore <= 13
-                            ? Colors.greenAccent
+                            ? Color(0xFF6B8E5A)
                             : vm.pss10!.totalScore <= 26
-                                ? Colors.amberAccent
-                                : Colors.redAccent,
+                                ? Color(0xFFB88A3E)
+                                : Color(0xFFA84A3A),
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -95,8 +95,8 @@ class StressMindScreen extends ConsumerWidget {
                           Text(vm.pss10 != null ? 'Retake PSS-10' : 'Take PSS-10'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor:
-                            Colors.purpleAccent.withValues(alpha: 0.2),
-                        foregroundColor: Colors.purpleAccent,
+                            Color(0xFF8E6BA0).withValues(alpha: 0.2),
+                        foregroundColor: Color(0xFF8E6BA0),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12)),
                       ),
@@ -123,7 +123,7 @@ class StressMindScreen extends ConsumerWidget {
                   const GlassCardHeader(
                     title: 'Daily Stress Log',
                     icon: Icons.speed,
-                    accentColor: Colors.orangeAccent,
+                    accentColor: Color(0xFFC86B3C),
                   ),
                   const SizedBox(height: 12),
                   _DailyStressSlider(
@@ -224,7 +224,7 @@ class StressMindScreen extends ConsumerWidget {
                         const GlassCardHeader(
                           title: 'Mood & Cognitive',
                           icon: Icons.emoji_emotions,
-                          accentColor: Colors.amberAccent,
+                          accentColor: Color(0xFFB88A3E),
                         ),
                         const SizedBox(height: 12),
                         Text(
@@ -252,7 +252,7 @@ class StressMindScreen extends ConsumerWidget {
                   const GlassCardHeader(
                     title: 'Correlation Insights',
                     icon: Icons.insights,
-                    accentColor: Colors.blueAccent,
+                    accentColor: Color(0xFF5A6B8E),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -314,7 +314,7 @@ class _DailyStressSliderState extends State<_DailyStressSlider> {
                 min: 0,
                 max: 10,
                 divisions: 10,
-                activeColor: Colors.orangeAccent,
+                activeColor: Color(0xFFC86B3C),
                 inactiveColor: Color(0xFFE2DFD7),
                 label: _value.round().toString(),
                 onChanged: (v) => setState(() => _value = v),
@@ -328,8 +328,8 @@ class _DailyStressSliderState extends State<_DailyStressSlider> {
         ElevatedButton(
           onPressed: () => widget.onAdd(_value),
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.orangeAccent.withValues(alpha: 0.2),
-            foregroundColor: Colors.orangeAccent,
+            backgroundColor: Color(0xFFC86B3C).withValues(alpha: 0.2),
+            foregroundColor: Color(0xFFC86B3C),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -353,7 +353,7 @@ class _MoodSummaryCard extends StatelessWidget {
           const GlassCardHeader(
             title: 'Mood Summary',
             icon: Icons.emoji_emotions,
-            accentColor: Colors.amberAccent,
+            accentColor: Color(0xFFB88A3E),
           ),
           const SizedBox(height: 12),
           Text(

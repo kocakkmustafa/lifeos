@@ -47,7 +47,7 @@ class NutritionManagementScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
                         state.error!,
-                        style: const TextStyle(color: Colors.redAccent),
+                        style: const TextStyle(color: Color(0xFFA84A3A)),
                       ),
                     ),
                   if (state.isLoading)
@@ -55,7 +55,7 @@ class NutritionManagementScreen extends ConsumerWidget {
                         child: Padding(
                       padding: EdgeInsets.all(24),
                       child:
-                          CircularProgressIndicator(color: Colors.greenAccent),
+                          CircularProgressIndicator(color: Color(0xFF6B8E5A)),
                     ))
                   else
                     ...state.plans.map((p) => _PlanTile(
@@ -68,13 +68,13 @@ class NutritionManagementScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () => _showPlanForm(context, ref, null),
-                    icon: const Icon(Icons.add, color: Colors.greenAccent),
+                    icon: const Icon(Icons.add, color: Color(0xFF6B8E5A)),
                     label: const Text(
                       'Add plan',
-                      style: TextStyle(color: Colors.greenAccent),
+                      style: TextStyle(color: Color(0xFF6B8E5A)),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Colors.greenAccent),
+                      side: const BorderSide(color: Color(0xFF6B8E5A)),
                     ),
                   ),
                 ],
@@ -207,7 +207,7 @@ class NutritionManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: active,
                       onChanged: (v) => setState(() => active = v ?? true),
-                      activeColor: Colors.greenAccent,
+                      activeColor: Color(0xFF6B8E5A),
                     ),
                     const Text('Active',
                         style: TextStyle(color: Color(0xFF5C5A53))),
@@ -305,7 +305,7 @@ class _PlanTile extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(Icons.delete_outline,
-                    color: Colors.redAccent, size: 20),
+                    color: Color(0xFFA84A3A), size: 20),
                 onPressed: onDelete,
               ),
             ],

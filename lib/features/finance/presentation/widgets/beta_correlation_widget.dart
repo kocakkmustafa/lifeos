@@ -173,10 +173,10 @@ class BetaCorrelationWidget extends StatelessWidget {
   }
 
   Color _betaColor(double b) {
-    if (b > 1.2) return Colors.redAccent;
-    if (b > 0.8) return Colors.orangeAccent;
+    if (b > 1.2) return Color(0xFFA84A3A);
+    if (b > 0.8) return Color(0xFFC86B3C);
     if (b > 0.4) return Color(0xFF6B8E5A);
-    return Colors.greenAccent;
+    return Color(0xFF6B8E5A);
   }
 
   String _betaLabel(double b) {
@@ -194,9 +194,9 @@ class _BetaBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = beta > 1.2
-        ? Colors.redAccent
+        ? Color(0xFFA84A3A)
         : beta > 0.8
-            ? Colors.orangeAccent
+            ? Color(0xFFC86B3C)
             : Color(0xFF6B8E5A);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -220,13 +220,13 @@ class _CorrCell extends StatelessWidget {
   Widget build(BuildContext context) {
     Color cellColor;
     if (value >= 0.7) {
-      cellColor = Colors.redAccent;
+      cellColor = Color(0xFFA84A3A);
     } else if (value >= 0.3) {
-      cellColor = Colors.orangeAccent;
+      cellColor = Color(0xFFC86B3C);
     } else if (value >= -0.1) {
       cellColor = Color(0xFF6B8E5A);
     } else {
-      cellColor = Colors.greenAccent;
+      cellColor = Color(0xFF6B8E5A);
     }
 
     return Container(

@@ -30,7 +30,7 @@ class TimelineItem extends StatelessWidget {
       child: Text(
         DateFormat('HH:mm').format(metric.timestamp),
         style: TextStyle(
-          color: Colors.grey[500],
+          color: Color(0xFF8A887F),
           fontWeight: FontWeight.w500,
           fontSize: 13,
         ),
@@ -60,7 +60,7 @@ class TimelineItem extends StatelessWidget {
         Container(
           width: 2,
           height: 40,
-          color: Colors.grey[200],
+          color: Color(0xFFE2DFD7),
         ),
       ],
     );
@@ -70,12 +70,12 @@ class TimelineItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.grey[50], // Very light grey
+        color: Color(0xFFF3F1EC), // Very light grey
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          Icon(_getIconForType(metric.type), size: 20, color: Colors.grey[700]),
+          Icon(_getIconForType(metric.type), size: 20, color: Color(0xFF1F1E1B)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -88,7 +88,7 @@ class TimelineItem extends StatelessWidget {
                 ),
                 Text(
                   '${metric.value} ${metric.unit}',
-                  style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                  style: TextStyle(color: Color(0xFF5C5A53), fontSize: 13),
                 ),
               ],
             ),
@@ -101,15 +101,15 @@ class TimelineItem extends StatelessWidget {
   Color _getColorForType(HealthMetricType type) {
     switch (type) {
       case HealthMetricType.heartRate:
-        return Colors.red;
+        return Color(0xFFA84A3A);
       case HealthMetricType.bloodOxygen:
-        return Colors.blue;
+        return Color(0xFF5A6B8E);
       case HealthMetricType.activeMinutes:
-        return Colors.orange;
+        return Color(0xFFC86B3C);
       case HealthMetricType.sleepDuration:
         return Color(0xFFC86B3C);
       default:
-        return Colors.teal;
+        return Color(0xFF6B8E5A);
     }
   }
 
