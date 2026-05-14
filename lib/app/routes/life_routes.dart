@@ -17,7 +17,9 @@ import 'package:lifeos/features/life/screens/meditation_programs_screen.dart';
 import 'package:lifeos/features/life/screens/character_detail_screen.dart';
 import 'package:lifeos/features/life/screens/vision_detail_screen.dart';
 import 'package:lifeos/features/life/screens/freedom_simulator_screen.dart';
+import 'package:lifeos/features/life/screens/project_detail_screen.dart';
 import 'package:lifeos/features/life/models/life_models.dart';
+import 'package:lifeos/features/today/presentation/screens/lifestyle_journal_screen.dart';
 
 final List<RouteBase> lifeRoutes = [
   // ── Life — canonical route ────────────────────────────
@@ -126,6 +128,25 @@ final List<RouteBase> lifeRoutes = [
       currentRunway: 18,
     ),
   ),
+
+  // ── Project detail ───────────────────────────────
+  GoRoute(
+    path: '/life/project',
+    builder: (_, __) => ProjectDetailScreen(
+      project: LifeProject(
+        id: 'default',
+        title: 'Acil fon · 6 ay gider',
+        category: ProjectCategory.financial,
+        progress: 0.72,
+        milestones: const ['₺50k', '₺100k', '₺162k', '₺225k'],
+      ),
+    ),
+  ),
+
+  // ── Lifestyle journal ────────────────────────────
+  GoRoute(
+      path: '/life/lifestyle-journal',
+      builder: (_, __) => const LifestyleJournalScreen()),
 ];
 
 /// Tiny helper to inline-build screens that need a constructed model.

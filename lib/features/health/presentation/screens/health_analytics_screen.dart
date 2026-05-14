@@ -16,13 +16,13 @@ class HealthAnalyticsScreen extends ConsumerWidget {
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text(
-          'Health Analytics',
+          'Sağlık Analitiği',
           style: TextStyle(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+              color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600, fontSize: 17),
         ),
-        backgroundColor: Colors.transparent,
+        backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: Color(0xFF1F1E1B), size: 18),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),

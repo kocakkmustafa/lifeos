@@ -26,11 +26,11 @@ class HealthTimelineScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        title: const Text('Health Timeline',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
+        title: const Text('Sağlık Zaman Çizelgesi',
+            style: TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600)),
+        backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: Color(0xFF1F1E1B), size: 18),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

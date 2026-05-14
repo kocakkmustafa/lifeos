@@ -19,12 +19,12 @@ class NutritionManagementScreen extends ConsumerWidget {
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text(
-          'Metabolic & Nutrition Lab',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          'Beslenme Laboratuvarı',
+          style: TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600),
         ),
-        backgroundColor: Colors.transparent,
+        backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: Color(0xFF1F1E1B), size: 18),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/health'),

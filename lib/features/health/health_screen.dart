@@ -87,7 +87,64 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
               onTap: () => context.push('/quick-add'),
             ),
           ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('YÖNETİM MERKEZİ', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          _hubRow(context, 'Antrenman programları',
+              'Plan, set, ilerleme', '/health/training/manage'),
+          _hubRow(context, 'Beslenme planları',
+              'Makro hedefleri, öğün şablonları', '/health/nutrition/manage'),
+          _hubRow(context, 'İlaç & supplement',
+              'Aktif rejim ve etkileşimler', '/health/meds/manage'),
+          _hubRow(context, 'Rutinler',
+              'Sabah / akşam protokolleri', '/health/routines/manage'),
+          _hubRow(context, 'Sağlık zaman çizelgesi',
+              'Olaylar, milestone, geçmiş', '/health/timeline'),
+          _hubRow(context, 'Toparlanma analizi',
+              'HRV, uyku, stres yükü', '/health/recovery'),
+          _hubRow(context, 'Stres analitiği',
+              'NASA-TLX, frekans, kümeler', '/health/stress-analytics'),
+          _hubRow(context, 'PSS-10 ölçeği',
+              '10 soru · algılanan stres', '/health/pss10'),
+          _hubRow(context, 'Sağlık entegrasyonları',
+              'Apple Health / Watch / Fit', '/health/connect',
+              isLast: true),
         ],
+      ),
+    );
+  }
+
+  Widget _hubRow(BuildContext context, String title, String sub, String route,
+      {bool isLast = false}) {
+    return InkWell(
+      onTap: () => context.push(route),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isLast ? Colors.transparent : LifeTokens.line,
+            ),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: LifeType.body(context)
+                          .copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(sub, style: LifeType.caption(context)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right,
+                color: LifeTokens.inkTertiary, size: 18),
+          ],
+        ),
       ),
     );
   }
