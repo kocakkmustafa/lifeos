@@ -1,0 +1,277 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lifeos/features/templates/data/template_registry.dart';
+import 'package:lifeos/features/templates/models/preset_template.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// `/templates/library` veya `/templates/library/<domain>` — hazır şablon
+/// kütüphanesi.
+///
+/// Tüm domain'lerden 60+ uzman tarafından tasarlanmış şablon. Antrenman
+/// programları, beslenme planları, alışkanlık çerçeveleri, meditasyon,
+/// finans stratejileri, araç bakım takvimleri, hedef çerçeveleri.
+class TemplateLibraryScreen extends StatefulWidget {
+  /// Eğer belirli bir domain ile başlatılırsa filtreli açılır.
+  final TemplateDomain? initialDomain;
+
+  const TemplateLibraryScreen({super.key, this.initialDomain});
+
+  @override
+  State<TemplateLibraryScreen> createState() => _TemplateLibraryScreenState();
+}
+
+class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
+  TemplateDomain? _selectedDomain;
+  String _searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDomain = widget.initialDomain;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final templates = _filteredTemplates();
+
+    return LifePageScaffold(
+      topBar: LifeTopBar(
+        leftLabel: _selectedDomain != null
+            ? 'Şablonlar · ${_selectedDomain!.label}'
+            : 'Şablon Kütüphanesi',
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        children: [
+          // Hero header
+          Text(
+            'Hazır Şablonlar',
+            style: LifeType.h1(context).copyWith(fontSize: 26),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${TemplateRegistry.all.length} uzman tasarımı · seç → özelleştir → kullan',
+            style: LifeType.caption(context),
+          ),
+          const SizedBox(height: LifeTokens.space5),
+
+          // Search
+          TextField(
+            decoration: InputDecoration(
+              hintText: 'Şablon ara...',
+              hintStyle: LifeType.body(context)
+                  .copyWith(color: LifeTokens.inkTertiary),
+              prefixIcon: const Icon(Icons.search,
+                  color: LifeTokens.inkTertiary, size: 18),
+              filled: true,
+              fillColor: LifeTokens.bgInset,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: LifeTokens.line),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: LifeTokens.line),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                    color: LifeTokens.accent, width: 1.5),
+              ),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            ),
+            style: LifeType.body(context),
+            onChanged: (v) => setState(() => _searchQuery = v),
+          ),
+          const SizedBox(height: LifeTokens.space4),
+
+          // Domain filter chips
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _domainChip(null, 'Tümü'),
+              for (final domain in TemplateDomain.values)
+                _domainChip(domain, domain.label),
+            ],
+          ),
+          const SizedBox(height: LifeTokens.space5),
+
+          // Results header
+          Text(
+            '${templates.length} şablon',
+            style: LifeType.sectionLabel(context),
+          ),
+          const SizedBox(height: LifeTokens.space2),
+
+          // Template list
+          if (templates.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                child: Column(
+                  children: [
+                    Icon(Icons.search_off,
+                        color: LifeTokens.inkTertiary, size: 32),
+                    const SizedBox(height: 8),
+                    Text('Eşleşen şablon yok',
+                        style: LifeType.body(context)
+                            .copyWith(color: LifeTokens.inkTertiary)),
+                  ],
+                ),
+              ),
+            )
+          else
+            for (final t in templates) _templateCard(context, t),
+        ],
+      ),
+    );
+  }
+
+  Widget _domainChip(TemplateDomain? domain, String label) {
+    final isSelected = _selectedDomain == domain;
+    return InkWell(
+      onTap: () => setState(() => _selectedDomain = domain),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? LifeTokens.inkPrimary : LifeTokens.bgInset,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? LifeTokens.inkPrimary : LifeTokens.line,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (domain != null)
+              Icon(
+                domain.icon,
+                size: 14,
+                color: isSelected
+                    ? LifeTokens.bgPrimary
+                    : LifeTokens.inkSecondary,
+              ),
+            if (domain != null) const SizedBox(width: 6),
+            Text(
+              label,
+              style: LifeType.caption(context).copyWith(
+                fontSize: 12,
+                color: isSelected
+                    ? LifeTokens.bgPrimary
+                    : LifeTokens.inkSecondary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _templateCard(BuildContext context, PresetTemplate t) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: InkWell(
+        onTap: () => context.push('/templates/preview/${t.id}'),
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: LifeTokens.bgInset,
+            borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+            border: Border.all(color: LifeTokens.line),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(t.icon, size: 18, color: LifeTokens.accent),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      t.title,
+                      style: LifeType.body(context)
+                          .copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  _difficultyBadge(t.difficulty),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                t.subtitle,
+                style: LifeType.caption(context),
+              ),
+              if (t.duration != null) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(Icons.schedule,
+                        size: 12, color: LifeTokens.inkTertiary),
+                    const SizedBox(width: 4),
+                    Text(
+                      t.duration!,
+                      style: LifeType.caption(context)
+                          .copyWith(fontSize: 11),
+                    ),
+                    const SizedBox(width: 12),
+                    Icon(Icons.format_list_bulleted,
+                        size: 12, color: LifeTokens.inkTertiary),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${t.items.length} adım',
+                      style: LifeType.caption(context)
+                          .copyWith(fontSize: 11),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _difficultyBadge(TemplateDifficulty d) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: d.color.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        d.label,
+        style: LifeType.caption(context).copyWith(
+          fontSize: 10,
+          color: d.color,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
+  List<PresetTemplate> _filteredTemplates() {
+    var list = _selectedDomain == null
+        ? TemplateRegistry.all
+        : TemplateRegistry.byDomain(_selectedDomain!);
+
+    if (_searchQuery.isNotEmpty) {
+      final q = _searchQuery.toLowerCase();
+      list = list
+          .where((t) =>
+              t.title.toLowerCase().contains(q) ||
+              t.subtitle.toLowerCase().contains(q) ||
+              t.description.toLowerCase().contains(q))
+          .toList();
+    }
+
+    return list;
+  }
+}

@@ -89,7 +89,57 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
               onTap: () => context.push('/finance/quick-entry'),
             ),
           ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('FİNANS ŞABLONLARI',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          _hubRow(context, 'Bütçe sistemleri',
+              '50/30/20, Zero-based, Envelope · 4 sistem',
+              '/templates/library/budget'),
+          _hubRow(context, 'Yatırım stratejileri',
+              'DCA, 3-Fund, 60/40, All Weather, FIRE',
+              '/templates/library/investment'),
+          _hubRow(context, 'Borç ödeme planları',
+              'Snowball, Avalanche, Birleştirme',
+              '/templates/library/debt'),
+          _hubRow(context, 'Tüm şablonlar', 'Detaylı kütüphane',
+              '/templates/library', isLast: true),
         ],
+      ),
+    );
+  }
+
+  Widget _hubRow(BuildContext context, String title, String sub, String route,
+      {bool isLast = false}) {
+    return InkWell(
+      onTap: () => context.push(route),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isLast ? Colors.transparent : LifeTokens.line,
+            ),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: LifeType.body(context)
+                          .copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(sub, style: LifeType.caption(context)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right,
+                color: LifeTokens.inkTertiary, size: 18),
+          ],
+        ),
       ),
     );
   }

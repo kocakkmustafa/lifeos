@@ -92,7 +92,56 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen> {
               ),
             ],
           ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('BAKIM ŞABLONLARI', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          _hubRow(context, 'Servis takvimi',
+              '10K/20K/40K/60K km · standart',
+              '/templates/library/vehicle'),
+          _hubRow(context, 'Yakıt tipine göre',
+              'Benzinli, dizel, hybrid/EV özel',
+              '/templates/library/vehicle'),
+          _hubRow(context, 'Sezonluk hazırlık',
+              'Kış (Ekim) · Yaz (Mart)',
+              '/templates/library/vehicle'),
+          _hubRow(context, 'Tüm şablonlar', 'Detaylı kütüphane',
+              '/templates/library', isLast: true),
         ],
+      ),
+    );
+  }
+
+  Widget _hubRow(BuildContext context, String title, String sub, String route,
+      {bool isLast = false}) {
+    return InkWell(
+      onTap: () => context.push(route),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isLast ? Colors.transparent : LifeTokens.line,
+            ),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: LifeType.body(context)
+                          .copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(sub, style: LifeType.caption(context)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right,
+                color: LifeTokens.inkTertiary, size: 18),
+          ],
+        ),
       ),
     );
   }
