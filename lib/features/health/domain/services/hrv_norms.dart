@@ -9,6 +9,7 @@
 ///   standards of measurement, physiological interpretation, and clinical use.
 /// - Shaffer, F., & Ginsberg, J. P. (2018). An Overview of Heart Rate Variability
 ///   Metrics and Norms. Frontiers in Public Health, 5, 258.
+library;
 
 enum Gender { male, female }
 

@@ -34,8 +34,8 @@ class SleepModal extends ConsumerWidget {
                     : "Below Target (${health.sleepDuration.effective(0.0)}h)",
                 style: TextStyle(
                     color: health.sleepTargetMet
-                        ? Color(0xFF5A6B8E)
-                        : Color(0xFFC86B3C),
+                        ? const Color(0xFF5A6B8E)
+                        : const Color(0xFFC86B3C),
                     fontSize: 13),
               ),
               const SizedBox(height: 24),
@@ -60,7 +60,7 @@ class SleepModal extends ConsumerWidget {
                       min: 0,
                       max: 12,
                       divisions: 24, // 30 min increments
-                      activeColor: Color(0xFF5A6B8E),
+                      activeColor: const Color(0xFF5A6B8E),
                       onChanged: (val) {
                         ref
                             .read(dailySummaryProvider.notifier)
@@ -90,7 +90,7 @@ class SleepModal extends ConsumerWidget {
                       value: health.sleepQualityScore.toDouble(),
                       min: 0,
                       max: 100,
-                      activeColor: Color(0xFF8E6BA0),
+                      activeColor: const Color(0xFF8E6BA0),
                       onChanged: (val) {
                         ref.read(dailySummaryProvider.notifier).updateSleep(
                             health.sleepDuration.effective(0.0), val.toInt());
@@ -119,17 +119,17 @@ class SleepModal extends ConsumerWidget {
                     Expanded(
                         flex: 20,
                         child: Container(
-                            color: Color(0xFF5A6B8E)
+                            color: const Color(0xFF5A6B8E)
                                 .withValues(alpha: 0.5))), // Deep
                     Expanded(
                         flex: 25,
                         child: Container(
-                            color: Color(0xFF8E6BA0)
+                            color: const Color(0xFF8E6BA0)
                                 .withValues(alpha: 0.5))), // REM
                     Expanded(
                         flex: 55,
                         child: Container(
-                            color: Color(0xFF5A6B8E)
+                            color: const Color(0xFF5A6B8E)
                                 .withValues(alpha: 0.2))), // Light
                   ],
                 ),
@@ -154,10 +154,10 @@ class SleepModal extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Color(0xFF5A6B8E).withValues(alpha: 0.1),
+                  color: const Color(0xFF5A6B8E).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                      color: Color(0xFF5A6B8E).withValues(alpha: 0.3)),
+                      color: const Color(0xFF5A6B8E).withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [

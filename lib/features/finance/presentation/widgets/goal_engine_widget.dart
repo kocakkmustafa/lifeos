@@ -90,7 +90,7 @@ class _GoalCard extends StatelessWidget {
                 Row(
                   children: [
                     Icon(_categoryIcon(goal.categoryIconKey),
-                        color: Color(0xFF8A887F), size: 12),
+                        color: const Color(0xFF8A887F), size: 12),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -143,11 +143,11 @@ class _GoalCard extends StatelessWidget {
   Color _getStatusColor(String colorKey) {
     switch (colorKey) {
       case 'green':
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       case 'orange':
-        return Color(0xFFC86B3C);
+        return const Color(0xFFC86B3C);
       default:
-        return Color(0xFFA84A3A);
+        return const Color(0xFFA84A3A);
     }
   }
 

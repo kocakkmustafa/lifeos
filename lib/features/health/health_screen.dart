@@ -180,9 +180,9 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           ),
         ),
         const SizedBox(width: 24),
-        Expanded(
+        const Expanded(
           child: Column(
-            children: const [
+            children: [
               MetricRow(
                 label: 'Uyku',
                 value: '7s 12d',

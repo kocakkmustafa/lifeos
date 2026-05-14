@@ -7,6 +7,7 @@
 ///
 /// DISCLAIMER: This is a non-diagnostic health awareness tool.
 /// It does not replace clinical risk calculators or medical assessment.
+library;
 
 /// Risk categories.
 enum CardiometabolicRiskCategory { low, moderate, elevated }

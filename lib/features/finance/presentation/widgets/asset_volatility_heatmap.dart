@@ -43,7 +43,7 @@ class _AssetVolatilityHeatmapState extends State<AssetVolatilityHeatmap> {
                 const Spacer(),
                 Icon(
                   _expanded ? Icons.expand_less : Icons.expand_more,
-                  color: Color(0xFF8A887F),
+                  color: const Color(0xFF8A887F),
                   size: 18,
                 ),
               ],
@@ -91,8 +91,8 @@ class _AssetVolatilityHeatmapState extends State<AssetVolatilityHeatmap> {
                               '${dailyChange >= 0 ? "+" : ""}${dailyChange.toStringAsFixed(1)}%',
                               style: TextStyle(
                                 color: dailyChange >= 0
-                                    ? Color(0xFF6B8E5A)
-                                    : Color(0xFFA84A3A),
+                                    ? const Color(0xFF6B8E5A)
+                                    : const Color(0xFFA84A3A),
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -133,13 +133,13 @@ class _AssetVolatilityHeatmapState extends State<AssetVolatilityHeatmap> {
             ),
             const SizedBox(height: 8),
             // Legend
-            Row(
+            const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _LegendDot(color: Color(0xFF6B8E5A), label: 'Low'),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 _LegendDot(color: Color(0xFFB88A3E), label: 'Med'),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 _LegendDot(color: Color(0xFFA84A3A), label: 'High'),
               ],
             ),
@@ -173,9 +173,9 @@ class _AssetVolatilityHeatmapState extends State<AssetVolatilityHeatmap> {
   }
 
   Color _heatColor(double vol) {
-    if (vol < 0.10) return Color(0xFF6B8E5A);
-    if (vol < 0.20) return Color(0xFFB88A3E);
-    return Color(0xFFA84A3A);
+    if (vol < 0.10) return const Color(0xFF6B8E5A);
+    if (vol < 0.20) return const Color(0xFFB88A3E);
+    return const Color(0xFFA84A3A);
   }
 
   void _showDetail(

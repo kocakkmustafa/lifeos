@@ -221,7 +221,7 @@ class _LifestyleJournalScreenState
               children: [
                 Row(
                   children: [
-                    Icon(Icons.edit_note,
+                    const Icon(Icons.edit_note,
                         color: LifeTokens.inkTertiary, size: 20),
                     const SizedBox(width: 8),
                     Text(
@@ -245,11 +245,11 @@ class _LifestyleJournalScreenState
                     contentPadding: const EdgeInsets.all(12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: LifeTokens.line),
+                      borderSide: const BorderSide(color: LifeTokens.line),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: LifeTokens.line),
+                      borderSide: const BorderSide(color: LifeTokens.line),
                     ),
                   ),
                   onChanged: (v) =>

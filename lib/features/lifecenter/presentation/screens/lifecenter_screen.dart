@@ -67,7 +67,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.auto_awesome,
+                        const Icon(Icons.auto_awesome,
                             color: LifeTokens.domainLife, size: 16),
                         const SizedBox(width: 8),
                         Expanded(
@@ -110,11 +110,11 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                       fillColor: LifeTokens.bgInset,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: LifeTokens.line),
+                        borderSide: const BorderSide(color: LifeTokens.line),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: LifeTokens.line),
+                        borderSide: const BorderSide(color: LifeTokens.line),
                       ),
                     ),
                   ),
@@ -260,7 +260,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.check_circle_outline,
+            const Icon(Icons.check_circle_outline,
                 color: LifeTokens.domainLife, size: 16),
             const SizedBox(width: 10),
             Expanded(

@@ -47,12 +47,12 @@ class BasicFinancialMetricsWidget extends StatelessWidget {
                         label: 'Savings Rate',
                         value: '${savingsRate.toStringAsFixed(1)}%',
                         icon: Icons.savings_outlined,
-                        color: Color(0xFF5A6B8E)),
+                        color: const Color(0xFF5A6B8E)),
                     _MetricItem(
                         label: 'Liquidity',
                         value: '${liquidityMonths.toStringAsFixed(1)} Mo',
                         icon: Icons.water_drop_outlined,
-                        color: Color(0xFF6B8E5A)),
+                        color: const Color(0xFF6B8E5A)),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -65,7 +65,7 @@ class BasicFinancialMetricsWidget extends StatelessWidget {
                         label: 'Debt/Asset',
                         value: '${(debtAssetRatio * 100).toStringAsFixed(1)}%',
                         icon: Icons.account_balance_wallet_outlined,
-                        color: Color(0xFFC86B3C)),
+                        color: const Color(0xFFC86B3C)),
                     _MetricItem(
                         label: 'Risk Level',
                         value: _getRiskLabel(riskScore),
@@ -88,9 +88,9 @@ class BasicFinancialMetricsWidget extends StatelessWidget {
   }
 
   Color _getRiskColor(double score) {
-    if (score < 30) return Color(0xFF6B8E5A);
-    if (score < 60) return Color(0xFFC86B3C);
-    return Color(0xFFA84A3A);
+    if (score < 30) return const Color(0xFF6B8E5A);
+    if (score < 60) return const Color(0xFFC86B3C);
+    return const Color(0xFFA84A3A);
   }
 }
 

@@ -1,4 +1,5 @@
 /// Validated questionnaire result storage.
+library;
 
 /// PSS-10 (Perceived Stress Scale) result.
 ///

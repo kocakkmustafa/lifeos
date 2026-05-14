@@ -1,6 +1,7 @@
 /// Data models for the AI Entry Hook pipeline.
 ///
 /// Flow: JournalInput → AiParseService → AiParseResult → AiEntryApplyService
+library;
 
 // ── Input ─────────────────────────────────────────────────────────────
 

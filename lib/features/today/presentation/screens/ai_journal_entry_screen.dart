@@ -167,8 +167,8 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
                           ? const Color(0xFF34A853)
                           : _statusMessage!.startsWith('⚠️') ||
                                   _statusMessage!.startsWith('❌')
-                              ? Color(0xFFA84A3A)
-                              : Color(0xFF8A887F),
+                              ? const Color(0xFFA84A3A)
+                              : const Color(0xFF8A887F),
                       fontSize: 13,
                     ),
                     textAlign: TextAlign.center,

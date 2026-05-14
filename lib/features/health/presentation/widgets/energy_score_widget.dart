@@ -134,7 +134,7 @@ class _EnergyCard extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 2),
                             child: Icon(
                               Icons.lightbulb_outline_rounded,
-                              color: Color(0xFFB88A3E).withValues(alpha: 0.6),
+                              color: const Color(0xFFB88A3E).withValues(alpha: 0.6),
                               size: 14,
                             ),
                           ),

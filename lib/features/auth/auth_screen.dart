@@ -202,18 +202,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   // Password field
                   _Field(
                     label: 'ŞİFRE',
-                    child: TextField(
-                      key: const Key('auth_password'),
-                      controller: _passwordController,
-                      obscureText: true,
-                      style: LifeType.body(context).copyWith(fontSize: 15),
-                      decoration: _inputDecoration(
-                        _mode == AuthMode.signUp
-                            ? 'en az 8 karakter'
-                            : '••••••••',
-                        error: _error != null,
-                      ),
-                    ),
                     trailing: _mode == AuthMode.signIn
                         ? GestureDetector(
                             onTap: () {},
@@ -226,6 +214,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             ),
                           )
                         : null,
+                    child: TextField(
+                      key: const Key('auth_password'),
+                      controller: _passwordController,
+                      obscureText: true,
+                      style: LifeType.body(context).copyWith(fontSize: 15),
+                      decoration: _inputDecoration(
+                        _mode == AuthMode.signUp
+                            ? 'en az 8 karakter'
+                            : '••••••••',
+                        error: _error != null,
+                      ),
+                    ),
                   ),
 
                   if (showValidation) ...[

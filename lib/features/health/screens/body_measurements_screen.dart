@@ -74,8 +74,8 @@ class BodyMeasurementsScreen extends StatelessWidget {
           const SizedBox(height: LifeTokens.space5),
           Text('KİLO TRENDİ · 90 GÜN', style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
-          Sparkline(
-            values: const [
+          const Sparkline(
+            values: [
               15, 18, 16, 22, 20, 28, 26, 32, 30, 38,
               42, 40, 46, 50, 48, 54, 58, 56, 60,
             ],

@@ -206,7 +206,7 @@ class TrainingManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: active,
                       onChanged: (v) => setState(() => active = v ?? true),
-                      activeColor: Color(0xFFA84A3A),
+                      activeColor: const Color(0xFFA84A3A),
                     ),
                     const Text('Active',
                         style: TextStyle(color: Color(0xFF5C5A53))),

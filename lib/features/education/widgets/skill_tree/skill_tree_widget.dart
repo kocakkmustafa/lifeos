@@ -46,7 +46,7 @@ class SkillTreeWidget extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-              color: isLocked ? Color(0xFF8A887F) : color.withValues(alpha: 0.5)),
+              color: isLocked ? const Color(0xFF8A887F) : color.withValues(alpha: 0.5)),
           boxShadow: [
             if (!isLocked)
               BoxShadow(
@@ -61,12 +61,12 @@ class SkillTreeWidget extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: isLocked ? Color(0xFF8A887F) : color.withValues(alpha: 0.1),
+                color: isLocked ? const Color(0xFF8A887F) : color.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 isLocked ? Icons.lock : _getMasteryIcon(node.masteryLevel),
-                color: isLocked ? Color(0xFF8A887F) : color,
+                color: isLocked ? const Color(0xFF8A887F) : color,
                 size: 20,
               ),
             ),
@@ -114,15 +114,15 @@ class SkillTreeWidget extends StatelessWidget {
   Color _getMasteryColor(SkillMasteryLevel level) {
     switch (level) {
       case SkillMasteryLevel.novice:
-        return Color(0xFF8A887F);
+        return const Color(0xFF8A887F);
       case SkillMasteryLevel.beginner:
-        return Color(0xFF5A6B8E);
+        return const Color(0xFF5A6B8E);
       case SkillMasteryLevel.competent:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       case SkillMasteryLevel.proficient:
-        return Color(0xFFC86B3C);
+        return const Color(0xFFC86B3C);
       case SkillMasteryLevel.expert:
-        return Color(0xFF8E6BA0);
+        return const Color(0xFF8E6BA0);
     }
   }
 

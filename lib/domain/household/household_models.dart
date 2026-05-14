@@ -1,6 +1,7 @@
 /// Domain models for the couples / shared-household feature. Plain Dart —
 /// no Supabase or Flutter dependency — so they can be unit-tested without
 /// network access.
+library;
 
 enum HouseholdRole { owner, partner, guest }
 

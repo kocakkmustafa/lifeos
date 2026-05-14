@@ -199,17 +199,17 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                             hintText: 'Dakika',
                             hintStyle: LifeType.body(context)
                                 .copyWith(color: LifeTokens.inkTertiary),
-                            prefixIcon: Icon(Icons.timer,
+                            prefixIcon: const Icon(Icons.timer,
                                 color: LifeTokens.accent, size: 20),
                             filled: true,
                             fillColor: LifeTokens.bgInset,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(color: LifeTokens.line),
+                              borderSide: const BorderSide(color: LifeTokens.line),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(color: LifeTokens.line),
+                              borderSide: const BorderSide(color: LifeTokens.line),
                             ),
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 14),
@@ -284,7 +284,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.check_circle,
+                    const Icon(Icons.check_circle,
                         color: LifeTokens.success, size: 20),
                     const SizedBox(width: 8),
                     Text(
@@ -423,7 +423,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          '${minutes} dk · %${_sliderValue.toInt()} kaydedildi',
+          '$minutes dk · %${_sliderValue.toInt()} kaydedildi',
           style: LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
         ),
         backgroundColor: LifeTokens.accent,

@@ -69,7 +69,7 @@ class RebalanceSuggestionWidget extends StatelessWidget {
                                     // Background/Target marker
                                     Container(
                                       decoration: BoxDecoration(
-                                        color: Color(0xFFE2DFD7),
+                                        color: const Color(0xFFE2DFD7),
                                         borderRadius: BorderRadius.circular(3),
                                       ),
                                     ),
@@ -112,10 +112,10 @@ class RebalanceSuggestionWidget extends StatelessWidget {
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: isBalanced
-                                  ? Color(0xFF8A887F)
+                                  ? const Color(0xFF8A887F)
                                   : (deviation > 0
-                                      ? Color(0xFFA84A3A)
-                                      : Color(0xFF6B8E5A)),
+                                      ? const Color(0xFFA84A3A)
+                                      : const Color(0xFF6B8E5A)),
                             ),
                           ),
                         ),
@@ -138,17 +138,17 @@ class RebalanceSuggestionWidget extends StatelessWidget {
   Color _getColorForAsset(AssetType type) {
     switch (type) {
       case AssetType.stock:
-        return Color(0xFF5A6B8E);
+        return const Color(0xFF5A6B8E);
       case AssetType.crypto:
-        return Color(0xFFC86B3C);
+        return const Color(0xFFC86B3C);
       case AssetType.etf:
-        return Color(0xFF8E6BA0);
+        return const Color(0xFF8E6BA0);
       case AssetType.cash:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       case AssetType.realEstate:
-        return Color(0xFF5C5A53);
+        return const Color(0xFF5C5A53);
       default:
-        return Color(0xFF8A887F);
+        return const Color(0xFF8A887F);
     }
   }
 }

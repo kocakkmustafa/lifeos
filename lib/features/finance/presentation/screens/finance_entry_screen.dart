@@ -146,11 +146,11 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                       fillColor: LifeTokens.bgInset,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: LifeTokens.line),
+                        borderSide: const BorderSide(color: LifeTokens.line),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: LifeTokens.line),
+                        borderSide: const BorderSide(color: LifeTokens.line),
                       ),
                     ),
                   ),
@@ -255,11 +255,11 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                       fillColor: LifeTokens.bgInset,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: LifeTokens.line),
+                        borderSide: const BorderSide(color: LifeTokens.line),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: LifeTokens.line),
+                        borderSide: const BorderSide(color: LifeTokens.line),
                       ),
                     ),
                   ),

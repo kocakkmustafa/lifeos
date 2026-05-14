@@ -144,7 +144,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isDark ? GlassTheme.bgPrimary : GlassTheme.lightBg;
     final fg = isDark ? Colors.white : GlassTheme.lightOnSurface;
-    final muted = isDark ? Color(0xFF8A887F) : GlassTheme.lightOnSurfaceVariant;
+    final muted = isDark ? const Color(0xFF8A887F) : GlassTheme.lightOnSurfaceVariant;
     final accent = isDark ? GlassTheme.primary : GlassTheme.lightPrimary;
 
     return Scaffold(

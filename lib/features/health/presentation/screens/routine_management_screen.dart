@@ -169,7 +169,7 @@ class RoutineManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: reminder,
                       onChanged: (v) => setState(() => reminder = v ?? false),
-                      activeColor: Color(0xFF6B8E5A),
+                      activeColor: const Color(0xFF6B8E5A),
                     ),
                     const Text('Reminder',
                         style: TextStyle(color: Color(0xFF5C5A53))),
@@ -180,7 +180,7 @@ class RoutineManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: active,
                       onChanged: (v) => setState(() => active = v ?? true),
-                      activeColor: Color(0xFF6B8E5A),
+                      activeColor: const Color(0xFF6B8E5A),
                     ),
                     const Text('Active',
                         style: TextStyle(color: Color(0xFF5C5A53))),

@@ -237,7 +237,7 @@ class _EntryRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          Icon(Icons.water_drop, color: LifeTokens.accent, size: 16),
+          const Icon(Icons.water_drop, color: LifeTokens.accent, size: 16),
           const SizedBox(width: 10),
           Text('+${entry.value.toInt()} ml',
               style: LifeType.numInline(context).copyWith(
@@ -248,7 +248,7 @@ class _EntryRow extends StatelessWidget {
           const Spacer(),
           GestureDetector(
             onTap: onDelete,
-            child: Icon(Icons.close,
+            child: const Icon(Icons.close,
                 color: LifeTokens.inkTertiary, size: 16),
           ),
         ],

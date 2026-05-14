@@ -1,4 +1,5 @@
 /// 12-Week Quarterly Planner models inspired by Notion Life OS and Garmin goals.
+library;
 
 class QuarterlyPlan {
   final String id;

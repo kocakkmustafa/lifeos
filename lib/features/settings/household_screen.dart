@@ -380,7 +380,7 @@ class _OwnerStubCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              _Avatar(initial: 'K', bg: LifeTokens.accentSoft, fg: LifeTokens.accent),
+              const _Avatar(initial: 'K', bg: LifeTokens.accentSoft, fg: LifeTokens.accent),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

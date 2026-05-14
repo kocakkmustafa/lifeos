@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/di/education_providers.dart';
 import 'package:lifeos/features/education/domain/entities/education_settings.dart';
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
-import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class EducationSettingsSheet extends ConsumerStatefulWidget {

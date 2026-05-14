@@ -20,7 +20,7 @@ class SmartRemindersWidget extends ConsumerWidget {
             icon: Icons.bed_outlined,
             title: 'Take a Rest Day',
             subtitle: 'Your recovery is low today.',
-            color: Color(0xFFC86B3C),
+            color: const Color(0xFFC86B3C),
           ));
         }
 
@@ -30,7 +30,7 @@ class SmartRemindersWidget extends ConsumerWidget {
             icon: Icons.nightlight_round,
             title: 'Prioritize Sleep',
             subtitle: 'Aim for 8 hours tonight.',
-            color: Color(0xFF5A6B8E),
+            color: const Color(0xFF5A6B8E),
           ));
         }
 
@@ -41,7 +41,7 @@ class SmartRemindersWidget extends ConsumerWidget {
             icon: Icons.self_improvement,
             title: 'Mindfulness Break',
             subtitle: 'High stress detected. Try breathing.',
-            color: Color(0xFF8E6BA0),
+            color: const Color(0xFF8E6BA0),
           ));
         }
 
@@ -51,7 +51,7 @@ class SmartRemindersWidget extends ConsumerWidget {
           icon: Icons.local_drink,
           title: 'Hydrate',
           subtitle: 'Drink a glass of water now.',
-          color: Color(0xFF5A6B8E),
+          color: const Color(0xFF5A6B8E),
         ));
 
         if (suggestions.isEmpty) return const SizedBox.shrink();

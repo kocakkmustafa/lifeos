@@ -87,7 +87,7 @@ class PerformanceRatiosWidget extends ConsumerWidget {
               child: _RatioTile(
                 title: 'Info',
                 value: ratios.informationRatio,
-                color: Color(0xFF5A6B8E),
+                color: const Color(0xFF5A6B8E),
                 subtitle: 'α/TE',
               ),
             ),
@@ -101,7 +101,7 @@ class PerformanceRatiosWidget extends ConsumerWidget {
               child: _RatioTile(
                 title: 'TWR',
                 value: ratios.timeWeightedReturn * 100,
-                color: Color(0xFF6B8E5A),
+                color: const Color(0xFF6B8E5A),
                 subtitle: 'Time-Wtd',
               ),
             ),
@@ -110,7 +110,7 @@ class PerformanceRatiosWidget extends ConsumerWidget {
               child: _RatioTile(
                 title: 'MWR/IRR',
                 value: ratios.moneyWeightedReturn * 100,
-                color: Color(0xFF8E6BA0),
+                color: const Color(0xFF8E6BA0),
                 subtitle: 'Money-Wtd',
               ),
             ),
@@ -128,7 +128,7 @@ class PerformanceRatiosWidget extends ConsumerWidget {
               child: _RatioTile(
                 title: 'R.Vol',
                 value: ratios.rollingVolatility12M * 100,
-                color: Color(0xFFC86B3C),
+                color: const Color(0xFFC86B3C),
                 subtitle: '12M Roll',
               ),
             ),
@@ -162,10 +162,10 @@ class PerformanceRatiosWidget extends ConsumerWidget {
   }
 
   Color _sharpeColor(double v) {
-    if (v >= 2) return Color(0xFF6B8E5A);
-    if (v >= 1) return Color(0xFF6B8E5A);
-    if (v >= 0.5) return Color(0xFFC86B3C);
-    return Color(0xFFA84A3A);
+    if (v >= 2) return const Color(0xFF6B8E5A);
+    if (v >= 1) return const Color(0xFF6B8E5A);
+    if (v >= 0.5) return const Color(0xFFC86B3C);
+    return const Color(0xFFA84A3A);
   }
 
   String _interpretation(PerformanceRatios r) {
@@ -187,12 +187,12 @@ class _QualityBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = label == 'Excellent'
-        ? Color(0xFF6B8E5A)
+        ? const Color(0xFF6B8E5A)
         : label == 'Good'
-            ? Color(0xFF6B8E5A)
+            ? const Color(0xFF6B8E5A)
             : label == 'Average'
-                ? Color(0xFFC86B3C)
-                : Color(0xFFA84A3A);
+                ? const Color(0xFFC86B3C)
+                : const Color(0xFFA84A3A);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(

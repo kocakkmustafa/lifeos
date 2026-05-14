@@ -23,7 +23,7 @@ class StretchProgramScreen extends ConsumerWidget {
           GlassSection(
             child: Row(
               children: [
-                Icon(Icons.self_improvement,
+                const Icon(Icons.self_improvement,
                     color: LifeTokens.success, size: 24),
                 const SizedBox(width: 12),
                 Expanded(

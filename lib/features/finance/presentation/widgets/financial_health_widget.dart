@@ -70,7 +70,7 @@ class FinancialHealthWidget extends StatelessWidget {
                   value: healthScore.savingsRate,
                   target: '> 20%',
                   max: 50, // 50% max for visual scaling
-                  color: Color(0xFF5A6B8E),
+                  color: const Color(0xFF5A6B8E),
                 ),
                 const SizedBox(height: 16),
                 _MetricRow(
@@ -79,7 +79,7 @@ class FinancialHealthWidget extends StatelessWidget {
                   target: '3-6 Mo',
                   max: 12,
                   unit: 'Mo',
-                  color: Color(0xFF6B8E5A),
+                  color: const Color(0xFF6B8E5A),
                 ),
                 const SizedBox(height: 16),
                 _MetricRow(
@@ -89,7 +89,7 @@ class FinancialHealthWidget extends StatelessWidget {
                   target: '< 30%',
                   max: 100,
                   isInverse: true, // Lower is better
-                  color: Color(0xFFC86B3C),
+                  color: const Color(0xFFC86B3C),
                 ),
                 const SizedBox(height: 16),
                 _MetricRow(
@@ -97,7 +97,7 @@ class FinancialHealthWidget extends StatelessWidget {
                   value: healthScore.diversificationScore,
                   target: 'High',
                   max: 100,
-                  color: Color(0xFF8E6BA0),
+                  color: const Color(0xFF8E6BA0),
                 ),
                 if (healthScore.suggestions.isNotEmpty) ...[
                   const SizedBox(height: 24),
@@ -139,9 +139,9 @@ class FinancialHealthWidget extends StatelessWidget {
   }
 
   Color _getScoreColor(double score) {
-    if (score >= 80) return Color(0xFF6B8E5A);
-    if (score >= 50) return Color(0xFFC86B3C);
-    return Color(0xFFA84A3A);
+    if (score >= 80) return const Color(0xFF6B8E5A);
+    if (score >= 50) return const Color(0xFFC86B3C);
+    return const Color(0xFFA84A3A);
   }
 }
 
@@ -204,7 +204,7 @@ class _MetricRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
                 value: progress,
-                backgroundColor: Color(0xFFE2DFD7),
+                backgroundColor: const Color(0xFFE2DFD7),
                 color: color,
                 minHeight: 8,
               ),

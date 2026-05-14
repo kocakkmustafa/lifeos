@@ -6,6 +6,7 @@
 /// DISCLAIMER: These are general health awareness reminders.
 /// Always consult your healthcare provider for personalized
 /// screening recommendations.
+library;
 
 /// Types of preventive screenings.
 enum ScreeningType {

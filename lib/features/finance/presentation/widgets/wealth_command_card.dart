@@ -105,12 +105,12 @@ class _WealthCommandCardState extends State<WealthCommandCard> {
                         _StatRow(
                             label: 'Assets',
                             formattedValue: widget.formattedAssets,
-                            color: Color(0xFF6B8E5A)),
+                            color: const Color(0xFF6B8E5A)),
                         const SizedBox(height: 8),
                         _StatRow(
                             label: 'Liabilities',
                             formattedValue: widget.formattedLiabilities,
-                            color: Color(0xFFA84A3A)),
+                            color: const Color(0xFFA84A3A)),
                       ],
                     ),
                   ),
@@ -158,8 +158,8 @@ class _WealthCommandCardState extends State<WealthCommandCard> {
                                   tf,
                                   style: TextStyle(
                                     color: isSelected
-                                        ? Color(0xFF5A6B8E)
-                                        : Color(0xFF8A887F),
+                                        ? const Color(0xFF5A6B8E)
+                                        : const Color(0xFF8A887F),
                                     fontSize: 10,
                                     fontWeight: isSelected
                                         ? FontWeight.bold
@@ -191,7 +191,7 @@ class _WealthCommandCardState extends State<WealthCommandCard> {
                                           const FlSpot(4, 2)
                                         ],
                                   isCurved: true,
-                                  color: Color(0xFF5A6B8E),
+                                  color: const Color(0xFF5A6B8E),
                                   barWidth: 2,
                                   isStrokeCapRound: true,
                                   dotData: const FlDotData(show: false),
@@ -217,24 +217,24 @@ class _WealthCommandCardState extends State<WealthCommandCard> {
     if (widget.allocation.isEmpty) {
       return [
         PieChartSectionData(
-            color: Color(0xFF8A887F), value: 100, radius: 10, showTitle: false)
+            color: const Color(0xFF8A887F), value: 100, radius: 10, showTitle: false)
       ];
     }
 
     // Assign colors to asset types
     final colors = {
-      AssetType.stock: Color(0xFF5A6B8E),
-      AssetType.crypto: Color(0xFFC86B3C),
-      AssetType.etf: Color(0xFF8E6BA0),
-      AssetType.cash: Color(0xFF6B8E5A),
-      AssetType.realEstate: Color(0xFF5C5A53),
-      AssetType.gold: Color(0xFFB88A3E),
-      AssetType.other: Color(0xFF8A887F),
+      AssetType.stock: const Color(0xFF5A6B8E),
+      AssetType.crypto: const Color(0xFFC86B3C),
+      AssetType.etf: const Color(0xFF8E6BA0),
+      AssetType.cash: const Color(0xFF6B8E5A),
+      AssetType.realEstate: const Color(0xFF5C5A53),
+      AssetType.gold: const Color(0xFFB88A3E),
+      AssetType.other: const Color(0xFF8A887F),
     };
 
     return widget.allocation.entries.map((entry) {
       return PieChartSectionData(
-        color: colors[entry.key] ?? Color(0xFF8A887F),
+        color: colors[entry.key] ?? const Color(0xFF8A887F),
         value: entry.value,
         radius: 12,
         showTitle: false,
@@ -260,7 +260,7 @@ class _ChangeIndicator extends StatelessWidget {
         Text(
           formattedPercent,
           style: TextStyle(
-            color: isPositive ? Color(0xFF6B8E5A) : Color(0xFFA84A3A),
+            color: isPositive ? const Color(0xFF6B8E5A) : const Color(0xFFA84A3A),
             fontSize: 12,
             fontWeight: FontWeight.bold,
           ),

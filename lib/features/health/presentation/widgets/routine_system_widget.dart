@@ -42,13 +42,13 @@ class RoutineSystemWidget extends ConsumerWidget {
                   _ComplianceBar(
                     label: 'Daily',
                     percent: routine.dailyCompliancePercent,
-                    color: Color(0xFF6B8E5A),
+                    color: const Color(0xFF6B8E5A),
                   ),
                   const SizedBox(height: 6),
                   _ComplianceBar(
                     label: 'Weekly',
                     percent: routine.weeklyCompliancePercent,
-                    color: Color(0xFF8E6BA0),
+                    color: const Color(0xFF8E6BA0),
                   ),
                   const SizedBox(height: 14),
 
@@ -159,12 +159,12 @@ class _RoutineChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: done
-            ? Color(0xFF6B8E5A).withValues(alpha: 0.12)
+            ? const Color(0xFF6B8E5A).withValues(alpha: 0.12)
             : Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: done
-              ? Color(0xFF6B8E5A).withValues(alpha: 0.3)
+              ? const Color(0xFF6B8E5A).withValues(alpha: 0.3)
               : Colors.white.withValues(alpha: 0.08),
         ),
       ),
@@ -176,7 +176,7 @@ class _RoutineChip extends StatelessWidget {
           Text(
             item.name,
             style: TextStyle(
-              color: done ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
+              color: done ? const Color(0xFF6B8E5A) : const Color(0xFF8A887F),
               fontSize: 10,
               fontWeight: FontWeight.w500,
               decoration: done ? TextDecoration.lineThrough : null,
@@ -239,9 +239,9 @@ class _StreakHeatmap extends StatelessWidget {
   }
 
   Color _heatColor(double pct) {
-    if (pct >= 80) return Color(0xFF6B8E5A).withValues(alpha: 0.6);
-    if (pct >= 50) return Color(0xFF6B8E5A).withValues(alpha: 0.4);
-    if (pct >= 20) return Color(0xFFC86B3C).withValues(alpha: 0.3);
+    if (pct >= 80) return const Color(0xFF6B8E5A).withValues(alpha: 0.6);
+    if (pct >= 50) return const Color(0xFF6B8E5A).withValues(alpha: 0.4);
+    if (pct >= 20) return const Color(0xFFC86B3C).withValues(alpha: 0.3);
     return Colors.white.withValues(alpha: 0.04);
   }
 }

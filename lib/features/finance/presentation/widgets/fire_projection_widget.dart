@@ -94,7 +94,7 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                            color: Color(0xFFC86B3C).withValues(alpha: 0.5),
+                            color: const Color(0xFFC86B3C).withValues(alpha: 0.5),
                             width: 3),
                       ),
                       child: Text(
@@ -152,11 +152,11 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                                   p.projectedValue * (_returnRate / 6.0)))
                               .toList(), // Adjust curve height mock
                           isCurved: true,
-                          color: Color(0xFFC86B3C),
+                          color: const Color(0xFFC86B3C),
                           barWidth: 3,
                           belowBarData: BarAreaData(
                             show: true,
-                            color: Color(0xFFC86B3C).withValues(alpha: 0.1),
+                            color: const Color(0xFFC86B3C).withValues(alpha: 0.1),
                           ),
                           dotData: const FlDotData(show: false),
                         ),
@@ -228,7 +228,7 @@ class _FireProjectionWidgetState extends State<FireProjectionWidget> {
                   min: 4,
                   max: 8,
                   divisions: 2,
-                  activeColor: Color(0xFFC86B3C),
+                  activeColor: const Color(0xFFC86B3C),
                   inactiveColor: Colors.white10,
                   label: '${_returnRate.toInt()}% Return',
                   onChanged: (val) => _updateProjection(val),

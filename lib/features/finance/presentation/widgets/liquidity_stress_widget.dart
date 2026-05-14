@@ -13,15 +13,15 @@ class LiquidityStressWidget extends StatelessWidget {
     final IconData icon;
 
     if (liquidityMonths >= 6) {
-      color = Color(0xFF6B8E5A);
+      color = const Color(0xFF6B8E5A);
       label = 'Healthy';
       icon = Icons.shield_outlined;
     } else if (liquidityMonths >= 3) {
-      color = Color(0xFFB88A3E);
+      color = const Color(0xFFB88A3E);
       label = 'Caution';
       icon = Icons.warning_amber_rounded;
     } else {
-      color = Color(0xFFA84A3A);
+      color = const Color(0xFFA84A3A);
       label = 'Critical';
       icon = Icons.error_outline;
     }
@@ -102,15 +102,15 @@ class LiquidityStressWidget extends StatelessWidget {
                             fontSize: 7)),
                     Text('<3 mo',
                         style: TextStyle(
-                            color: Color(0xFFA84A3A).withValues(alpha: 0.5),
+                            color: const Color(0xFFA84A3A).withValues(alpha: 0.5),
                             fontSize: 7)),
                     Text('3-6 mo',
                         style: TextStyle(
-                            color: Color(0xFFB88A3E).withValues(alpha: 0.5),
+                            color: const Color(0xFFB88A3E).withValues(alpha: 0.5),
                             fontSize: 7)),
                     Text('6+ mo',
                         style: TextStyle(
-                            color: Color(0xFF6B8E5A).withValues(alpha: 0.5),
+                            color: const Color(0xFF6B8E5A).withValues(alpha: 0.5),
                             fontSize: 7)),
                     Text('12',
                         style: TextStyle(

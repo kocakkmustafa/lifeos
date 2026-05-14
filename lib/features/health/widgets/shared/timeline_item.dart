@@ -29,7 +29,7 @@ class TimelineItem extends StatelessWidget {
       width: 45,
       child: Text(
         DateFormat('HH:mm').format(metric.timestamp),
-        style: TextStyle(
+        style: const TextStyle(
           color: Color(0xFF8A887F),
           fontWeight: FontWeight.w500,
           fontSize: 13,
@@ -60,7 +60,7 @@ class TimelineItem extends StatelessWidget {
         Container(
           width: 2,
           height: 40,
-          color: Color(0xFFE2DFD7),
+          color: const Color(0xFFE2DFD7),
         ),
       ],
     );
@@ -70,12 +70,12 @@ class TimelineItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Color(0xFFF3F1EC), // Very light grey
+        color: const Color(0xFFF3F1EC), // Very light grey
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          Icon(_getIconForType(metric.type), size: 20, color: Color(0xFF1F1E1B)),
+          Icon(_getIconForType(metric.type), size: 20, color: const Color(0xFF1F1E1B)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -88,7 +88,7 @@ class TimelineItem extends StatelessWidget {
                 ),
                 Text(
                   '${metric.value} ${metric.unit}',
-                  style: TextStyle(color: Color(0xFF5C5A53), fontSize: 13),
+                  style: const TextStyle(color: Color(0xFF5C5A53), fontSize: 13),
                 ),
               ],
             ),
@@ -101,15 +101,15 @@ class TimelineItem extends StatelessWidget {
   Color _getColorForType(HealthMetricType type) {
     switch (type) {
       case HealthMetricType.heartRate:
-        return Color(0xFFA84A3A);
+        return const Color(0xFFA84A3A);
       case HealthMetricType.bloodOxygen:
-        return Color(0xFF5A6B8E);
+        return const Color(0xFF5A6B8E);
       case HealthMetricType.activeMinutes:
-        return Color(0xFFC86B3C);
+        return const Color(0xFFC86B3C);
       case HealthMetricType.sleepDuration:
-        return Color(0xFFC86B3C);
+        return const Color(0xFFC86B3C);
       default:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
     }
   }
 

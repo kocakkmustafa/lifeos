@@ -147,11 +147,11 @@ class _SensBar extends StatelessWidget {
     final absVal = value.abs();
     final Color color;
     if (absVal > 0.5) {
-      color = Color(0xFFA84A3A);
+      color = const Color(0xFFA84A3A);
     } else if (absVal > 0.2) {
-      color = Color(0xFFC86B3C);
+      color = const Color(0xFFC86B3C);
     } else {
-      color = Color(0xFF6B8E5A);
+      color = const Color(0xFF6B8E5A);
     }
 
     return Container(

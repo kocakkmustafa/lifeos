@@ -116,19 +116,19 @@ class _VolumeSection extends StatelessWidget {
             child: _VolTile(
                 'Volume',
                 '${(volume.totalVolume / 1000).toStringAsFixed(1)}k kg',
-                Color(0xFFA84A3A))),
+                const Color(0xFFA84A3A))),
         const SizedBox(width: 8),
         Expanded(
             child:
-                _VolTile('Sets', '${volume.totalSets}', Color(0xFFC86B3C))),
+                _VolTile('Sets', '${volume.totalSets}', const Color(0xFFC86B3C))),
         const SizedBox(width: 8),
         Expanded(
             child: _VolTile(
-                'Sessions', '${volume.sessionCount}', Color(0xFF5A6B8E))),
+                'Sessions', '${volume.sessionCount}', const Color(0xFF5A6B8E))),
         const SizedBox(width: 8),
         Expanded(
             child: _VolTile('Cardio', '${volume.totalCardioMinutes} min',
-                Color(0xFF6B8E5A))),
+                const Color(0xFF6B8E5A))),
       ],
     );
   }
@@ -170,10 +170,10 @@ class _OvertrainingBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = risk.level == 'High'
-        ? Color(0xFFA84A3A)
+        ? const Color(0xFFA84A3A)
         : risk.level == 'Moderate'
-            ? Color(0xFFB88A3E)
-            : Color(0xFF6B8E5A);
+            ? const Color(0xFFB88A3E)
+            : const Color(0xFF6B8E5A);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

@@ -127,7 +127,7 @@ class DashboardPlaceholder extends StatelessWidget {
           ctaIcon: Icons.today_rounded,
         );
       case PlaceholderType.logsNoSummariesYet:
-        return _PlaceholderConfig(
+        return const _PlaceholderConfig(
           icon: Icons.hourglass_empty_rounded,
           iconColor: LifeTokens.warning,
           title: 'İçgörüler hazırlanıyor',

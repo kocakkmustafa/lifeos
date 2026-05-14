@@ -27,7 +27,7 @@ class SafeRecoveryScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 48),
-                Text(
+                const Text(
                   'KRİTİK HATA',
                   style: TextStyle(
                     fontFamily: 'Inter',

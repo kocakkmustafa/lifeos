@@ -105,7 +105,7 @@ class _ScreeningRemindersCard extends StatelessWidget {
             Text(
               'Due / Overdue',
               style: TextStyle(
-                  color: Color(0xFFA84A3A).withValues(alpha: 0.8),
+                  color: const Color(0xFFA84A3A).withValues(alpha: 0.8),
                   fontSize: 11,
                   fontWeight: FontWeight.w600),
             ),
@@ -117,7 +117,7 @@ class _ScreeningRemindersCard extends StatelessWidget {
             Text(
               'Upcoming',
               style: TextStyle(
-                  color: Color(0xFF6B8E5A).withValues(alpha: 0.8),
+                  color: const Color(0xFF6B8E5A).withValues(alpha: 0.8),
                   fontSize: 11,
                   fontWeight: FontWeight.w600),
             ),
@@ -148,7 +148,7 @@ class _ReminderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isOverdue ? Color(0xFFA84A3A) : Color(0xFF6B8E5A);
+    final color = isOverdue ? const Color(0xFFA84A3A) : const Color(0xFF6B8E5A);
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Container(
@@ -293,17 +293,17 @@ class _TimelineEntry extends StatelessWidget {
   Color _typeColor(HealthMilestoneType type) {
     switch (type) {
       case HealthMilestoneType.labChange:
-        return Color(0xFFC86B3C);
+        return const Color(0xFFC86B3C);
       case HealthMilestoneType.fitnessMilestone:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       case HealthMilestoneType.injury:
-        return Color(0xFFA84A3A);
+        return const Color(0xFFA84A3A);
       case HealthMilestoneType.weightMilestone:
-        return Color(0xFFB88A3E);
+        return const Color(0xFFB88A3E);
       case HealthMilestoneType.riskShift:
-        return Color(0xFFC86B3C);
+        return const Color(0xFFC86B3C);
       case HealthMilestoneType.screeningCompleted:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
     }
   }
 

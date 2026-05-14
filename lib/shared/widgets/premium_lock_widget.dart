@@ -59,7 +59,7 @@ class PremiumLockWidget extends StatelessWidget {
                   color: Colors.black.withValues(alpha: 0.8),
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(
-                      color: Color(0xFFB88A3E).withValues(alpha: 0.5), width: 1),
+                      color: const Color(0xFFB88A3E).withValues(alpha: 0.5), width: 1),
                   boxShadow: [
                     BoxShadow(
                         color: Colors.black.withValues(alpha: 0.3),

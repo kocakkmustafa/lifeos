@@ -141,7 +141,7 @@ class StressModal extends ConsumerWidget {
           ),
           Text("+$impact",
               style: TextStyle(
-                  color: impact > 0 ? Color(0xFFA84A3A) : Colors.white24,
+                  color: impact > 0 ? const Color(0xFFA84A3A) : Colors.white24,
                   fontWeight: FontWeight.bold)),
         ],
       ),
@@ -153,7 +153,7 @@ class StressModal extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 12.0),
       child: Row(
         children: [
-          Icon(icon, color: Color(0xFF6B8E5A), size: 20),
+          Icon(icon, color: const Color(0xFF6B8E5A), size: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -176,8 +176,8 @@ class StressModal extends ConsumerWidget {
   }
 
   Color _getScoreColor(int score) {
-    if (score < 40) return Color(0xFF6B8E5A);
-    if (score < 70) return Color(0xFFC86B3C);
-    return Color(0xFFA84A3A);
+    if (score < 40) return const Color(0xFF6B8E5A);
+    if (score < 70) return const Color(0xFFC86B3C);
+    return const Color(0xFFA84A3A);
   }
 }

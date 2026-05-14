@@ -213,7 +213,7 @@ class _WeekPicker extends StatelessWidget {
               radius: 16,
               backgroundColor: isSelected
                   ? Theme.of(context).primaryColor
-                  : Color(0xFF8A887F),
+                  : const Color(0xFF8A887F),
               child: Text(days[i],
                   style: TextStyle(
                       color: isSelected ? Colors.white : Colors.black,

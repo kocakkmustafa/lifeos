@@ -57,7 +57,7 @@ class ComparisonView extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
-                                    color: Color(0xFF5A6B8E),
+                                    color: const Color(0xFF5A6B8E),
                                     borderRadius: BorderRadius.circular(8)),
                                 child: Text(
                                     'Est. Body Fat: ${analysis.bodyFatEstimate.toStringAsFixed(1)}%',
@@ -96,7 +96,7 @@ class ComparisonView extends StatelessWidget {
                               return Chip(
                                 label: Text(
                                     '${e.key.name}: ${e.value.toStringAsFixed(1)}'),
-                                backgroundColor: Color(0xFF8A887F),
+                                backgroundColor: const Color(0xFF8A887F),
                               );
                             }).toList(),
                           ),
@@ -123,8 +123,8 @@ class ComparisonView extends StatelessWidget {
                 width: 100,
                 child: LinearProgressIndicator(
                   value: score / 10,
-                  backgroundColor: Color(0xFF8A887F),
-                  color: score > 7 ? Color(0xFF6B8E5A) : Color(0xFFC86B3C),
+                  backgroundColor: const Color(0xFF8A887F),
+                  color: score > 7 ? const Color(0xFF6B8E5A) : const Color(0xFFC86B3C),
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),

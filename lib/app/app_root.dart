@@ -98,11 +98,11 @@ class _AppRootState extends ConsumerState<AppRoot> {
         debugShowCheckedModeBanner: false,
         themeMode: themeMode,
         theme: ThemeData(
-          colorSchemeSeed: Color(0xFFC86B3C),
+          colorSchemeSeed: const Color(0xFFC86B3C),
           useMaterial3: true,
         ),
         darkTheme: ThemeData(
-          colorSchemeSeed: Color(0xFFC86B3C),
+          colorSchemeSeed: const Color(0xFFC86B3C),
           brightness: Brightness.dark,
           useMaterial3: true,
         ),

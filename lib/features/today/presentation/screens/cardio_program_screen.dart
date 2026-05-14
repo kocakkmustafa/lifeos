@@ -37,7 +37,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
           GlassSection(
             child: Row(
               children: [
-                Icon(Icons.directions_run,
+                const Icon(Icons.directions_run,
                     color: LifeTokens.accent, size: 24),
                 const SizedBox(width: 12),
                 Expanded(

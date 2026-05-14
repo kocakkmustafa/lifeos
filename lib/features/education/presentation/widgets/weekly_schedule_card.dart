@@ -75,10 +75,10 @@ class WeeklyScheduleCard extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Color(0xFF8A887F),
+        color: const Color(0xFF8A887F),
         borderRadius: BorderRadius.circular(12),
         border:
-            Border.all(color: Color(0xFF8A887F), style: BorderStyle.solid),
+            Border.all(color: const Color(0xFF8A887F), style: BorderStyle.solid),
       ),
       child: const Column(
         children: [
@@ -122,7 +122,7 @@ class WeeklyScheduleCard extends ConsumerWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Color(0xFF5A6B8E),
+                    color: const Color(0xFF5A6B8E),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(b.startTime,
@@ -155,13 +155,13 @@ class WeeklyScheduleCard extends ConsumerWidget {
                         fontSize: 10,
                         fontWeight:
                             isToday ? FontWeight.bold : FontWeight.normal,
-                        color: isToday ? Color(0xFF5A6B8E) : Color(0xFF8A887F))),
+                        color: isToday ? const Color(0xFF5A6B8E) : const Color(0xFF8A887F))),
                 const SizedBox(height: 4),
                 CircleAvatar(
                   radius: 4,
                   backgroundColor: hasBlocks
-                      ? (isToday ? Color(0xFF5A6B8E) : Color(0xFF5A6B8E))
-                      : Color(0xFF8A887F),
+                      ? (isToday ? const Color(0xFF5A6B8E) : const Color(0xFF5A6B8E))
+                      : const Color(0xFF8A887F),
                 )
               ],
             );

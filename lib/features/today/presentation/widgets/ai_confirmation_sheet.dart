@@ -153,19 +153,19 @@ class _ActionTile extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isUnknown
-              ? Color(0xFFA84A3A).withValues(alpha: 0.08)
+              ? const Color(0xFFA84A3A).withValues(alpha: 0.08)
               : Colors.white.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isUnknown
-                ? Color(0xFFA84A3A).withValues(alpha: 0.2)
+                ? const Color(0xFFA84A3A).withValues(alpha: 0.2)
                 : Colors.white.withValues(alpha: 0.08),
           ),
         ),
         child: Text(
           action.displaySummary,
           style: TextStyle(
-            color: isUnknown ? Color(0xFFA84A3A) : Colors.white,
+            color: isUnknown ? const Color(0xFFA84A3A) : Colors.white,
             fontSize: 14,
           ),
         ),

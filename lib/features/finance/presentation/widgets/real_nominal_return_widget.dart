@@ -50,7 +50,7 @@ class RealNominalReturnWidget extends StatelessWidget {
                 child: _ReturnCard(
                   label: 'Nominal CAGR',
                   value: '${nominalCAGR.toStringAsFixed(1)}%',
-                  color: Color(0xFF5A6B8E),
+                  color: const Color(0xFF5A6B8E),
                   icon: Icons.trending_up,
                 ),
               ),
@@ -59,7 +59,7 @@ class RealNominalReturnWidget extends StatelessWidget {
                 child: _ReturnCard(
                   label: 'Real CAGR',
                   value: '${realCAGR.toStringAsFixed(1)}%',
-                  color: realCAGR >= 0 ? Color(0xFF6B8E5A) : Color(0xFFA84A3A),
+                  color: realCAGR >= 0 ? const Color(0xFF6B8E5A) : const Color(0xFFA84A3A),
                   icon: Icons.show_chart,
                 ),
               ),
@@ -70,7 +70,7 @@ class RealNominalReturnWidget extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Color(0xFFC86B3C).withValues(alpha: 0.06),
+              color: const Color(0xFFC86B3C).withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(

@@ -174,7 +174,7 @@ class MedsManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: active,
                       onChanged: (v) => setState(() => active = v ?? true),
-                      activeColor: Color(0xFFC86B3C),
+                      activeColor: const Color(0xFFC86B3C),
                     ),
                     const Text('Active',
                         style: TextStyle(color: Color(0xFF5C5A53))),
@@ -242,7 +242,7 @@ class _MedTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSupplement = med.type == 'supplement';
-    final color = isSupplement ? Color(0xFF6B8E5A) : Color(0xFFC86B3C);
+    final color = isSupplement ? const Color(0xFF6B8E5A) : const Color(0xFFC86B3C);
 
     return GlassHealthCard(
       margin: const EdgeInsets.only(bottom: 8),

@@ -114,10 +114,10 @@ class PortfolioStabilityWidget extends ConsumerWidget {
   }
 
   Color _scoreColor(double s) {
-    if (s >= 80) return Color(0xFF6B8E5A);
-    if (s >= 60) return Color(0xFF6B8E5A);
-    if (s >= 40) return Color(0xFFC86B3C);
-    return Color(0xFFA84A3A);
+    if (s >= 80) return const Color(0xFF6B8E5A);
+    if (s >= 60) return const Color(0xFF6B8E5A);
+    if (s >= 40) return const Color(0xFFC86B3C);
+    return const Color(0xFFA84A3A);
   }
 
   String _scoreLabel(double s) {
@@ -138,10 +138,10 @@ class _ComponentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = value >= 70
-        ? Color(0xFF6B8E5A)
+        ? const Color(0xFF6B8E5A)
         : value >= 40
-            ? Color(0xFFC86B3C)
-            : Color(0xFFA84A3A);
+            ? const Color(0xFFC86B3C)
+            : const Color(0xFFA84A3A);
     return Row(
       children: [
         SizedBox(

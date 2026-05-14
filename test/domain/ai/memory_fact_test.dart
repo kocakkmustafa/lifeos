@@ -4,7 +4,7 @@ import 'package:lifeos/domain/ai/memory_fact.dart';
 void main() {
   group('MemoryFact serialisation', () {
     test('round-trips through toMap / fromMap', () {
-      final original = MemoryFact(
+      final original = const MemoryFact(
         id: 'abc',
         content: 'Allergic to peanuts.',
         category: 'health',

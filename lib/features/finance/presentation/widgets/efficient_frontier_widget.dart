@@ -90,12 +90,12 @@ class EfficientFrontierWidget extends StatelessWidget {
                   LineChartBarData(
                     spots: spots,
                     isCurved: true,
-                    color: Color(0xFF6B8E5A).withValues(alpha: 0.7),
+                    color: const Color(0xFF6B8E5A).withValues(alpha: 0.7),
                     barWidth: 2,
                     dotData: const FlDotData(show: false),
                     belowBarData: BarAreaData(
                       show: true,
-                      color: Color(0xFF6B8E5A).withValues(alpha: 0.04),
+                      color: const Color(0xFF6B8E5A).withValues(alpha: 0.04),
                     ),
                   ),
                 ],
@@ -103,7 +103,7 @@ class EfficientFrontierWidget extends StatelessWidget {
                   horizontalLines: [
                     HorizontalLine(
                       y: portfolioSpot.y,
-                      color: Color(0xFFC86B3C).withValues(alpha: 0.3),
+                      color: const Color(0xFFC86B3C).withValues(alpha: 0.3),
                       strokeWidth: 1,
                       dashArray: [4, 4],
                     ),
@@ -111,7 +111,7 @@ class EfficientFrontierWidget extends StatelessWidget {
                   verticalLines: [
                     VerticalLine(
                       x: portfolioSpot.x,
-                      color: Color(0xFFC86B3C).withValues(alpha: 0.3),
+                      color: const Color(0xFFC86B3C).withValues(alpha: 0.3),
                       strokeWidth: 1,
                       dashArray: [4, 4],
                     ),
@@ -139,10 +139,10 @@ class EfficientFrontierWidget extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Color(0xFFC86B3C).withValues(alpha: 0.06),
+              color: const Color(0xFFC86B3C).withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                  color: Color(0xFFC86B3C).withValues(alpha: 0.15)),
+                  color: const Color(0xFFC86B3C).withValues(alpha: 0.15)),
             ),
             child: Row(
               children: [

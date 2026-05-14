@@ -53,7 +53,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFFA84A3A), foregroundColor: Colors.white),
+                backgroundColor: const Color(0xFFA84A3A), foregroundColor: Colors.white),
             child: const Text('RESET EVERYTHING'),
           ),
         ],

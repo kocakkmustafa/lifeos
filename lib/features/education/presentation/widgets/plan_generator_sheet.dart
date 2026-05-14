@@ -38,7 +38,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
           Text('Yarın için plan oluştur',
               style: LifeType.h1(context).copyWith(fontSize: 20)),
           const SizedBox(height: 16),
-          Text('Zaman bütçesi: ${_timeBudget} dk',
+          Text('Zaman bütçesi: $_timeBudget dk',
               style: LifeType.body(context)
                   .copyWith(fontWeight: FontWeight.w600)),
           SliderTheme(

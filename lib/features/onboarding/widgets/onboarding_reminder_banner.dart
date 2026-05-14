@@ -23,13 +23,13 @@ class OnboardingReminderBanner extends ConsumerWidget {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                Color(0xFFC86B3C).withValues(alpha: 0.25),
+                const Color(0xFFC86B3C).withValues(alpha: 0.25),
                 Colors.indigo.withValues(alpha: 0.15),
               ],
             ),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Color(0xFFC86B3C).withValues(alpha: 0.3),
+              color: const Color(0xFFC86B3C).withValues(alpha: 0.3),
             ),
           ),
           child: Material(
@@ -37,8 +37,8 @@ class OnboardingReminderBanner extends ConsumerWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
               onTap: () => context.push('/onboarding'),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
+              child: const Padding(
+                padding: EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
                 ),
@@ -49,7 +49,7 @@ class OnboardingReminderBanner extends ConsumerWidget {
                       color: Color(0xFFEADFCF),
                       size: 22,
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +62,7 @@ class OnboardingReminderBanner extends ConsumerWidget {
                               fontSize: 14,
                             ),
                           ),
-                          const Text(
+                          Text(
                             'Tap to continue personalizing your experience.',
                             style: TextStyle(
                               color: Color(0xFF8A887F),

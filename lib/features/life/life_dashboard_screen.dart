@@ -199,7 +199,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        SizedBox(
+        const SizedBox(
           width: 36,
           child: _AlignmentAxis(value: 0.82, height: 110),
         ),

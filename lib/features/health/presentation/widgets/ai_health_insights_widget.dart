@@ -31,7 +31,7 @@ class AIHealthInsightsWidget extends ConsumerWidget {
                 return Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Color(0xFF6B8E5A).withValues(alpha: 0.06),
+                    color: const Color(0xFF6B8E5A).withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Row(
@@ -73,13 +73,13 @@ class _DisclaimerBadge extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: Color(0xFFB88A3E).withValues(alpha: 0.1),
+          color: const Color(0xFFB88A3E).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           'Non-diagnostic',
           style: TextStyle(
-              color: Color(0xFFB88A3E).withValues(alpha: 0.7),
+              color: const Color(0xFFB88A3E).withValues(alpha: 0.7),
               fontSize: 8,
               fontWeight: FontWeight.w600),
         ),
@@ -238,13 +238,13 @@ class _InsightCardState extends State<_InsightCard> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Color(0xFFA84A3A).withValues(alpha: 0.06),
+                    color: const Color(0xFFA84A3A).withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     insight.disclaimer!,
                     style: TextStyle(
-                        color: Color(0xFFA84A3A).withValues(alpha: 0.7),
+                        color: const Color(0xFFA84A3A).withValues(alpha: 0.7),
                         fontSize: 9,
                         fontStyle: FontStyle.italic),
                   ),
@@ -260,13 +260,13 @@ class _InsightCardState extends State<_InsightCard> {
   Color _severityColor(InsightSeverity severity) {
     switch (severity) {
       case InsightSeverity.alert:
-        return Color(0xFFA84A3A);
+        return const Color(0xFFA84A3A);
       case InsightSeverity.warning:
-        return Color(0xFFB88A3E);
+        return const Color(0xFFB88A3E);
       case InsightSeverity.nudge:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       case InsightSeverity.info:
-        return Color(0xFF8A887F);
+        return const Color(0xFF8A887F);
     }
   }
 

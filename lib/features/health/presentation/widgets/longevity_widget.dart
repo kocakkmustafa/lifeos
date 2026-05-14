@@ -56,7 +56,7 @@ class _LongevityContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final deltaColor =
-        result.ageDelta < 0 ? Color(0xFF6B8E5A) : Color(0xFFA84A3A);
+        result.ageDelta < 0 ? const Color(0xFF6B8E5A) : const Color(0xFFA84A3A);
     final deltaLabel = result.ageDelta < 0
         ? '${result.ageDelta.abs().toStringAsFixed(1)} years younger'
         : '${result.ageDelta.toStringAsFixed(1)} years older';
@@ -142,8 +142,8 @@ class _LongevityContent extends StatelessWidget {
                 label: 'Cardio Risk',
                 value: '${result.cardiometabolicRisk.toStringAsFixed(0)}%',
                 color: result.cardiometabolicRisk > 50
-                    ? Color(0xFFA84A3A)
-                    : Color(0xFF6B8E5A),
+                    ? const Color(0xFFA84A3A)
+                    : const Color(0xFF6B8E5A),
               ),
             ),
             const SizedBox(width: 8),
@@ -153,8 +153,8 @@ class _LongevityContent extends StatelessWidget {
                   label: 'VO2max %ile',
                   value: '${result.vo2maxPercentile!.toStringAsFixed(0)}th',
                   color: result.vo2maxPercentile! >= 50
-                      ? Color(0xFF6B8E5A)
-                      : Color(0xFFC86B3C),
+                      ? const Color(0xFF6B8E5A)
+                      : const Color(0xFFC86B3C),
                 ),
               ),
             if (result.gripStrengthPercentile != null) ...[
@@ -165,8 +165,8 @@ class _LongevityContent extends StatelessWidget {
                   value:
                       '${result.gripStrengthPercentile!.toStringAsFixed(0)}th',
                   color: result.gripStrengthPercentile! >= 50
-                      ? Color(0xFF6B8E5A)
-                      : Color(0xFFC86B3C),
+                      ? const Color(0xFF6B8E5A)
+                      : const Color(0xFFC86B3C),
                 ),
               ),
             ],
@@ -210,9 +210,9 @@ class _LongevityContent extends StatelessWidget {
   }
 
   Color _scoreColor(double score) {
-    if (score >= 75) return Color(0xFF6B8E5A);
-    if (score >= 50) return Color(0xFF6B8E5A);
-    return Color(0xFFC86B3C);
+    if (score >= 75) return const Color(0xFF6B8E5A);
+    if (score >= 50) return const Color(0xFF6B8E5A);
+    return const Color(0xFFC86B3C);
   }
 }
 
@@ -344,11 +344,11 @@ class _CardioRiskBadgeState extends State<_CardioRiskBadge> {
   Color _riskColor(CardiometabolicRiskCategory cat) {
     switch (cat) {
       case CardiometabolicRiskCategory.low:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       case CardiometabolicRiskCategory.moderate:
-        return Color(0xFFB88A3E);
+        return const Color(0xFFB88A3E);
       case CardiometabolicRiskCategory.elevated:
-        return Color(0xFFA84A3A);
+        return const Color(0xFFA84A3A);
     }
   }
 }

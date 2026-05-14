@@ -39,7 +39,7 @@ class WorkoutProgramScreen extends ConsumerWidget {
                 GlassSection(
                   child: Row(
                     children: [
-                      Icon(Icons.fitness_center,
+                      const Icon(Icons.fitness_center,
                           color: LifeTokens.accent, size: 24),
                       const SizedBox(width: 12),
                       Expanded(

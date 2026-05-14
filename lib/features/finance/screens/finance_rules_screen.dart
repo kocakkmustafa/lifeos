@@ -83,7 +83,7 @@ class FinanceRulesScreen extends ConsumerWidget {
                       Expanded(
                           child: _StatTile(
                               v: '${rules.length}', l: 'toplam kural')),
-                      Expanded(
+                      const Expanded(
                           child: _StatTile(v: '%94', l: 'doğruluk oranı')),
                     ],
                   ),
@@ -316,7 +316,7 @@ class _CompactSwitch extends StatelessWidget {
         child: Container(
           width: 16,
           height: 16,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: LifeTokens.bgPrimary,
             shape: BoxShape.circle,
           ),
@@ -378,7 +378,7 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
   final _valueController = TextEditingController();
   final _categoryController = TextEditingController();
   FinanceRuleField _field = FinanceRuleField.merchant;
-  FinanceRuleOp _op = FinanceRuleOp.contains;
+  final FinanceRuleOp _op = FinanceRuleOp.contains;
   bool _saving = false;
 
   @override

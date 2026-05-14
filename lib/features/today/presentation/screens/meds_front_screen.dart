@@ -53,7 +53,7 @@ class MedsFrontScreen extends ConsumerWidget {
           GlassSection(
             child: Row(
               children: [
-                Icon(Icons.medication,
+                const Icon(Icons.medication,
                     color: LifeTokens.accent, size: 24),
                 const SizedBox(width: 12),
                 Expanded(
@@ -109,7 +109,7 @@ class MedsFrontScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.warning_amber,
+                      const Icon(Icons.warning_amber,
                           color: LifeTokens.warning, size: 20),
                       const SizedBox(width: 8),
                       Text('EKSİK BUGÜN (${missing.length})',
@@ -125,7 +125,7 @@ class MedsFrontScreen extends ConsumerWidget {
                             Container(
                               width: 8,
                               height: 8,
-                              decoration: BoxDecoration(
+                              decoration: const BoxDecoration(
                                 color: LifeTokens.warning,
                                 shape: BoxShape.circle,
                               ),
