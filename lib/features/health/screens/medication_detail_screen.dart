@@ -209,15 +209,15 @@ class _MedicationDetailScreenState
                           {'list': updated.map((e) => e.toMap()).toList()},
                         );
                       } catch (e) {
-                        if (mounted) {
-                          setState(() {
-                            _toggleOverrides.remove(med.id);
-                          });
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                                content: Text('İlaç kaydedilemedi: $e')),
-                          );
-                        }
+                        if (!mounted) return;
+                        setState(() {
+                          _toggleOverrides.remove(med.id);
+                        });
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                              content: Text('İlaç kaydedilemedi: $e')),
+                        );
                       } finally {
                         if (mounted) {
                           setState(() {
