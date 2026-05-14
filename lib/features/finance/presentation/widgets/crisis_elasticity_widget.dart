@@ -54,7 +54,7 @@ class CrisisElasticityWidget extends ConsumerWidget {
               child: _RecoveryCard(
                 dropPercent: 20,
                 years: result.recoveryYears20,
-                color: Color(0xFFC86B3C),
+                color: const Color(0xFFC86B3C),
               ),
             ),
             const SizedBox(width: 10),
@@ -62,7 +62,7 @@ class CrisisElasticityWidget extends ConsumerWidget {
               child: _RecoveryCard(
                 dropPercent: 40,
                 years: result.recoveryYears40,
-                color: Color(0xFFA84A3A),
+                color: const Color(0xFFA84A3A),
               ),
             ),
           ],

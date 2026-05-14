@@ -71,10 +71,10 @@ class _RecoveryContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final readinessColor = result.readinessScore >= 70
-        ? Color(0xFF6B8E5A)
+        ? const Color(0xFF6B8E5A)
         : result.readinessScore >= 50
-            ? Color(0xFFB88A3E)
-            : Color(0xFFA84A3A);
+            ? const Color(0xFFB88A3E)
+            : const Color(0xFFA84A3A);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,8 +132,8 @@ class _RecoveryContent extends StatelessWidget {
                 label: 'Sleep Quality',
                 value: '${result.sleepQualityScore.toStringAsFixed(0)}%',
                 color: result.sleepQualityScore >= 70
-                    ? Color(0xFF6B8E5A)
-                    : Color(0xFFB88A3E),
+                    ? const Color(0xFF6B8E5A)
+                    : const Color(0xFFB88A3E),
               ),
             ),
             const SizedBox(width: 8),
@@ -142,10 +142,10 @@ class _RecoveryContent extends StatelessWidget {
                 label: 'Sleep Debt',
                 value: '${sleepDebt.toStringAsFixed(1)}h',
                 color: sleepDebt > 5
-                    ? Color(0xFFA84A3A)
+                    ? const Color(0xFFA84A3A)
                     : sleepDebt > 2
-                        ? Color(0xFFB88A3E)
-                        : Color(0xFF6B8E5A),
+                        ? const Color(0xFFB88A3E)
+                        : const Color(0xFF6B8E5A),
               ),
             ),
             const SizedBox(width: 8),
@@ -154,8 +154,8 @@ class _RecoveryContent extends StatelessWidget {
                 label: 'Fatigue',
                 value: '${result.fatigueScore.toStringAsFixed(0)}%',
                 color: result.fatigueScore > 60
-                    ? Color(0xFFA84A3A)
-                    : Color(0xFF6B8E5A),
+                    ? const Color(0xFFA84A3A)
+                    : const Color(0xFF6B8E5A),
               ),
             ),
           ],
@@ -238,13 +238,13 @@ class _SystemStrainBadge extends StatelessWidget {
   Color _strainColor(StrainCategory cat) {
     switch (cat) {
       case StrainCategory.low:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       case StrainCategory.moderate:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       case StrainCategory.elevated:
-        return Color(0xFFB88A3E);
+        return const Color(0xFFB88A3E);
       case StrainCategory.high:
-        return Color(0xFFA84A3A);
+        return const Color(0xFFA84A3A);
     }
   }
 }
@@ -299,9 +299,9 @@ class _AutonomicBalanceGauge extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Color(0xFFA84A3A).withValues(alpha: 0.3),
-                        Color(0xFF6B8E5A).withValues(alpha: 0.3),
-                        Color(0xFF6B8E5A).withValues(alpha: 0.3),
+                        const Color(0xFFA84A3A).withValues(alpha: 0.3),
+                        const Color(0xFF6B8E5A).withValues(alpha: 0.3),
+                        const Color(0xFF6B8E5A).withValues(alpha: 0.3),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(4),
@@ -355,11 +355,11 @@ class _AutonomicBalanceGauge extends StatelessWidget {
   Color _stateColor(AutonomicState state) {
     switch (state) {
       case AutonomicState.sympatheticElevated:
-        return Color(0xFFA84A3A);
+        return const Color(0xFFA84A3A);
       case AutonomicState.balanced:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       case AutonomicState.recoveryDominant:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
     }
   }
 }

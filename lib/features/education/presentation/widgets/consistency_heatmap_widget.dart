@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/shared/design/tokens.dart';
+
 /// GitHub-style day grid: last [days] days, intensity by minutes.
 /// [dayTotals] maps date (midnight) -> minutes studied.
 class ConsistencyHeatmapWidget extends StatelessWidget {
@@ -30,12 +32,8 @@ class ConsistencyHeatmapWidget extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Last $days days',
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.7),
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
+          'Son $days gün',
+          style: LifeType.sectionLabel(context),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -49,16 +47,16 @@ class ConsistencyHeatmapWidget extends StatelessWidget {
             Color color;
             if (mins >= minMinutesForActive) {
               if (intensity >= 0.75) {
-                color = Color(0xFF6B8E5A);
+                color = LifeTokens.success;
               } else if (intensity >= 0.5) {
-                color = Color(0xFF6B8E5A).withValues(alpha: 0.7);
+                color = LifeTokens.success.withValues(alpha: 0.7);
               } else if (intensity >= 0.25) {
-                color = Color(0xFF6B8E5A).withValues(alpha: 0.4);
+                color = LifeTokens.success.withValues(alpha: 0.4);
               } else {
-                color = Color(0xFF6B8E5A).withValues(alpha: 0.2);
+                color = LifeTokens.success.withValues(alpha: 0.2);
               }
             } else {
-              color = Colors.white.withValues(alpha: 0.08);
+              color = LifeTokens.bgInset;
             }
             return Container(
               width: cellSize,

@@ -57,7 +57,7 @@ class _DebugHealthPanelState extends ConsumerState<DebugHealthPanel> {
           title: const Text('Integrity Status'),
           trailing: Icon(
             _report!.isHealthy ? Icons.check_circle : Icons.error,
-            color: _report!.isHealthy ? Color(0xFF6B8E5A) : Color(0xFFA84A3A),
+            color: _report!.isHealthy ? const Color(0xFF6B8E5A) : const Color(0xFFA84A3A),
           ),
           subtitle: Text('Result: ${_report!.integrityResult}'),
         ),

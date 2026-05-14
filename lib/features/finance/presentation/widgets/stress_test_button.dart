@@ -45,10 +45,10 @@ class StressTestButton extends ConsumerWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: Color(0xFFA84A3A).withValues(alpha: 0.08),
+                    color: const Color(0xFFA84A3A).withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                        color: Color(0xFFA84A3A).withValues(alpha: 0.2)),
+                        color: const Color(0xFFA84A3A).withValues(alpha: 0.2)),
                   ),
                   child: const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -189,7 +189,7 @@ class _ScenarioCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: Color(0xFFA84A3A).withValues(alpha: 0.15),
+                  color: const Color(0xFFA84A3A).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -208,13 +208,13 @@ class _ScenarioCard extends StatelessWidget {
             children: [
               Expanded(
                   child: _ResultMetric('Portfolio After',
-                      '\$${_fmt(result.portfolioAfter)}', Color(0xFF5C5A53))),
+                      '\$${_fmt(result.portfolioAfter)}', const Color(0xFF5C5A53))),
               Expanded(
                   child: _ResultMetric('Loss',
-                      '-\$${_fmt(result.portfolioLoss)}', Color(0xFFA84A3A))),
+                      '-\$${_fmt(result.portfolioLoss)}', const Color(0xFFA84A3A))),
               Expanded(
                   child: _ResultMetric('FIRE Shift',
-                      '+${result.fireDateShiftYears}y', Color(0xFFC86B3C))),
+                      '+${result.fireDateShiftYears}y', const Color(0xFFC86B3C))),
               Expanded(
                   child: _ResultMetric(
                       'Risk After',
@@ -228,9 +228,9 @@ class _ScenarioCard extends StatelessWidget {
   }
 
   Color _riskColor(double score) {
-    if (score < 30) return Color(0xFF6B8E5A);
-    if (score < 60) return Color(0xFFC86B3C);
-    return Color(0xFFA84A3A);
+    if (score < 30) return const Color(0xFF6B8E5A);
+    if (score < 60) return const Color(0xFFC86B3C);
+    return const Color(0xFFA84A3A);
   }
 
   String _fmt(double v) {

@@ -71,7 +71,7 @@ class RiskMeterWidget extends StatelessWidget {
                                 offset: const Offset(0, 2)),
                           ],
                           border:
-                              Border.all(color: Color(0xFF8A887F), width: 2),
+                              Border.all(color: const Color(0xFF8A887F), width: 2),
                         ),
                       ),
                     ),
@@ -145,13 +145,13 @@ class _RiskLabel extends StatelessWidget {
 
     if (score < 30) {
       label = 'Conservative';
-      color = Color(0xFF6B8E5A);
+      color = const Color(0xFF6B8E5A);
     } else if (score < 60) {
       label = 'Moderate';
-      color = Color(0xFFC86B3C);
+      color = const Color(0xFFC86B3C);
     } else {
       label = 'Aggressive';
-      color = Color(0xFFA84A3A);
+      color = const Color(0xFFA84A3A);
     }
 
     return Container(

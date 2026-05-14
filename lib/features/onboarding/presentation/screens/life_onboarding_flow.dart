@@ -167,7 +167,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             decoration: InputDecoration(
               hintText:
                   'e.g. A disciplined, financially independent creator who lives on their own terms.',
-              hintStyle: TextStyle(color: Color(0xFF8A887F)),
+              hintStyle: const TextStyle(color: Color(0xFF8A887F)),
               filled: true,
               fillColor: _surfaceColor,
               border: OutlineInputBorder(
@@ -196,7 +196,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                 selectedColor: _accentColor.withValues(alpha: 0.3),
                 backgroundColor: _surfaceColor,
                 labelStyle:
-                    TextStyle(color: selected ? _accentColor : Color(0xFF5C5A53)),
+                    TextStyle(color: selected ? _accentColor : const Color(0xFF5C5A53)),
                 checkmarkColor: _accentColor,
                 side: BorderSide(
                     color: selected ? _accentColor : Colors.transparent),
@@ -312,7 +312,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                                   fontWeight: FontWeight.w600)),
                           if (g.measurableTarget.isNotEmpty)
                             Text(g.measurableTarget,
-                                style: TextStyle(
+                                style: const TextStyle(
                                     color: Color(0xFF8A887F), fontSize: 12)),
                         ],
                       ),
@@ -369,7 +369,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Horizon',
-                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
+                    labelStyle: const TextStyle(color: Color(0xFF8A887F)),
                     filled: true,
                     fillColor: _bgColor,
                     border: OutlineInputBorder(
@@ -388,7 +388,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Title',
-                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
+                    labelStyle: const TextStyle(color: Color(0xFF8A887F)),
                     filled: true,
                     fillColor: _bgColor,
                     border: OutlineInputBorder(
@@ -403,8 +403,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                   decoration: InputDecoration(
                     labelText: 'Measurable Target',
                     hintText: 'e.g. \$100k net worth',
-                    hintStyle: TextStyle(color: Color(0xFF8A887F)),
-                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
+                    hintStyle: const TextStyle(color: Color(0xFF8A887F)),
+                    labelStyle: const TextStyle(color: Color(0xFF8A887F)),
                     filled: true,
                     fillColor: _bgColor,
                     border: OutlineInputBorder(
@@ -460,7 +460,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
               hintText: 'e.g. Build financial independence through my startup',
-              hintStyle: TextStyle(color: Color(0xFF8A887F)),
+              hintStyle: const TextStyle(color: Color(0xFF8A887F)),
               filled: true,
               fillColor: _surfaceColor,
               border: OutlineInputBorder(
@@ -480,7 +480,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
               hintText: 'e.g. Stop procrastinating on deep work sessions',
-              hintStyle: TextStyle(color: Color(0xFF8A887F)),
+              hintStyle: const TextStyle(color: Color(0xFF8A887F)),
               filled: true,
               fillColor: _surfaceColor,
               border: OutlineInputBorder(
@@ -525,7 +525,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                 child: Text(
                   entry.value,
                   style: TextStyle(
-                    color: selected ? _accentColor : Color(0xFF5C5A53),
+                    color: selected ? _accentColor : const Color(0xFF5C5A53),
                     fontWeight: selected ? FontWeight.bold : FontWeight.normal,
                   ),
                 ),
@@ -594,7 +594,7 @@ class _WizardPage extends StatelessWidget {
                   fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Text(subtitle,
-              style: TextStyle(color: Color(0xFF8A887F), fontSize: 15)),
+              style: const TextStyle(color: Color(0xFF8A887F), fontSize: 15)),
           const SizedBox(height: 28),
           Expanded(child: SingleChildScrollView(child: content)),
           SizedBox(

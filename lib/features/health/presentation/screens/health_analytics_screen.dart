@@ -16,13 +16,13 @@ class HealthAnalyticsScreen extends ConsumerWidget {
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text(
-          'Health Analytics',
+          'Sağlık Analitiği',
           style: TextStyle(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+              color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600, fontSize: 17),
         ),
-        backgroundColor: Colors.transparent,
+        backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: Color(0xFF1F1E1B), size: 18),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
@@ -232,11 +232,11 @@ class _CorrelationGrid extends StatelessWidget {
   }
 
   Color _corrColor(double r) {
-    if (r >= 0.5) return Color(0xFF6B8E5A).withValues(alpha: 0.3);
-    if (r >= 0.2) return Color(0xFF6B8E5A).withValues(alpha: 0.15);
+    if (r >= 0.5) return const Color(0xFF6B8E5A).withValues(alpha: 0.3);
+    if (r >= 0.2) return const Color(0xFF6B8E5A).withValues(alpha: 0.15);
     if (r >= -0.2) return Colors.white.withValues(alpha: 0.04);
-    if (r >= -0.5) return Color(0xFFA84A3A).withValues(alpha: 0.15);
-    return Color(0xFFA84A3A).withValues(alpha: 0.3);
+    if (r >= -0.5) return const Color(0xFFA84A3A).withValues(alpha: 0.15);
+    return const Color(0xFFA84A3A).withValues(alpha: 0.3);
   }
 }
 
@@ -278,13 +278,13 @@ class _AnalysisRow extends StatelessWidget {
   Color _severityColor(InsightSeverity severity) {
     switch (severity) {
       case InsightSeverity.alert:
-        return Color(0xFFA84A3A);
+        return const Color(0xFFA84A3A);
       case InsightSeverity.warning:
-        return Color(0xFFB88A3E);
+        return const Color(0xFFB88A3E);
       case InsightSeverity.nudge:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       case InsightSeverity.info:
-        return Color(0xFF8A887F);
+        return const Color(0xFF8A887F);
     }
   }
 }
@@ -295,7 +295,7 @@ class _InjuryPredictionPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Color(0xFF6B8E5A).withValues(alpha: 0.06),
+        color: const Color(0xFF6B8E5A).withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(

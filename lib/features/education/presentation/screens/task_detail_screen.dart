@@ -4,6 +4,7 @@ import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold
 import 'package:lifeos/domain/models/education/daily_task_progress.dart';
 import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Front screen for an individual education task.
 /// Shows task info, progress slider, minutes input, history, mark completed.
@@ -39,10 +40,11 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     final task = tasks.where((t) => t.id == widget.taskId).firstOrNull;
     if (task == null) {
       return GlassScreenScaffold(
-        title: 'Task',
+        title: 'Görev',
         child: Center(
-          child: Text('Task not found.',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.5))),
+          child: Text('Görev bulunamadı.',
+              style: LifeType.body(context)
+                  .copyWith(color: LifeTokens.inkTertiary)),
         ),
       );
     }
@@ -70,7 +72,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     return GlassScreenScaffold(
       title: task.title,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -83,8 +85,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       task.description!.isNotEmpty) ...[
                     Text(
                       task.description!,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.7),
+                      style: LifeType.body(context).copyWith(
+                        color: LifeTokens.inkSecondary,
                         fontSize: 14,
                         height: 1.5,
                       ),
@@ -96,15 +98,15 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       _infoChip(
                         Icons.timer_outlined,
                         task.estimatedDurationMin != null
-                            ? '${task.estimatedDurationMin} min est.'
-                            : 'No estimate',
-                        Color(0xFF5A6B8E),
+                            ? '~${task.estimatedDurationMin} dk'
+                            : 'Tahmin yok',
+                        LifeTokens.accent,
                       ),
                       const SizedBox(width: 12),
                       _infoChip(
                         Icons.check_circle_outline,
-                        isCompleted ? 'Completed' : 'In Progress',
-                        isCompleted ? Color(0xFF6B8E5A) : Color(0xFFC86B3C),
+                        isCompleted ? 'Tamamlandı' : 'Devam ediyor',
+                        isCompleted ? LifeTokens.success : LifeTokens.warning,
                       ),
                     ],
                   ),
@@ -113,8 +115,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     children: [
                       _infoChip(
                         Icons.access_time,
-                        '$totalMinutes min worked today',
-                        Color(0xFF6B8E5A),
+                        'Bugün $totalMinutes dk çalışıldı',
+                        LifeTokens.success,
                       ),
                     ],
                   ),
@@ -131,22 +133,18 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Progress',
-                        style: TextStyle(
-                          color: Color(0xFF5C5A53),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      Text(
+                        'İLERLEME',
+                        style: LifeType.sectionLabel(context),
                       ),
                       Text(
                         '${_sliderValue.toInt()}%',
-                        style: TextStyle(
+                        style: LifeType.numInline(context).copyWith(
                           color: _sliderValue >= 100
-                              ? Color(0xFF6B8E5A)
-                              : Color(0xFF5A6B8E),
+                              ? LifeTokens.success
+                              : LifeTokens.accent,
                           fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -155,13 +153,13 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   SliderTheme(
                     data: SliderThemeData(
                       activeTrackColor: _sliderValue >= 100
-                          ? Color(0xFF6B8E5A)
-                          : Color(0xFF5A6B8E),
-                      inactiveTrackColor: Colors.white10,
+                          ? LifeTokens.success
+                          : LifeTokens.accent,
+                      inactiveTrackColor: LifeTokens.line,
                       thumbColor: _sliderValue >= 100
-                          ? Color(0xFF6B8E5A)
-                          : Color(0xFF5A6B8E),
-                      overlayColor: Color(0xFF5A6B8E).withValues(alpha: 0.15),
+                          ? LifeTokens.success
+                          : LifeTokens.accent,
+                      overlayColor: LifeTokens.accent.withValues(alpha: 0.15),
                       trackHeight: 6,
                     ),
                     child: Slider(
@@ -184,13 +182,9 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Log Work Session',
-                    style: TextStyle(
-                      color: Color(0xFF5C5A53),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Text(
+                    'ÇALIŞMA OTURUMU EKLE',
+                    style: LifeType.sectionLabel(context),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -199,19 +193,23 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         child: TextField(
                           controller: _minutesController,
                           keyboardType: TextInputType.number,
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 16),
+                          style: LifeType.numInline(context).copyWith(
+                              fontSize: 16),
                           decoration: InputDecoration(
-                            hintText: 'Minutes worked',
-                            hintStyle: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.3)),
+                            hintText: 'Dakika',
+                            hintStyle: LifeType.body(context)
+                                .copyWith(color: LifeTokens.inkTertiary),
                             prefixIcon: const Icon(Icons.timer,
-                                color: Color(0xFF5A6B8E), size: 20),
+                                color: LifeTokens.accent, size: 20),
                             filled: true,
-                            fillColor: Colors.white.withValues(alpha: 0.05),
+                            fillColor: LifeTokens.bgInset,
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(color: LifeTokens.line),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(color: LifeTokens.line),
                             ),
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 14),
@@ -233,18 +231,17 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     child: ElevatedButton.icon(
                       onPressed: isCompleted ? null : _logWorkSession,
                       icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Add Work Session'),
+                      label: Text('Oturum ekle',
+                          style: LifeType.body(context)
+                              .copyWith(fontWeight: FontWeight.w600)),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Color(0xFF5A6B8E).withValues(alpha: 0.2),
-                        foregroundColor: Color(0xFF5A6B8E),
+                        backgroundColor: LifeTokens.accent,
+                        foregroundColor: LifeTokens.bgPrimary,
+                        elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        side: BorderSide(
-                          color: Color(0xFF5A6B8E).withValues(alpha: 0.3),
-                        ),
                       ),
                     ),
                   ),
@@ -260,18 +257,17 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 child: ElevatedButton.icon(
                   onPressed: () => _markCompleted(),
                   icon: const Icon(Icons.check_circle, size: 20),
-                  label: const Text('Mark Completed',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text('Tamamlandı olarak işaretle',
+                      style: LifeType.body(context)
+                          .copyWith(fontWeight: FontWeight.w600)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF6B8E5A).withValues(alpha: 0.15),
-                    foregroundColor: Color(0xFF6B8E5A),
+                    backgroundColor: LifeTokens.success,
+                    foregroundColor: LifeTokens.bgPrimary,
+                    elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    side: BorderSide(
-                      color: Color(0xFF6B8E5A).withValues(alpha: 0.3),
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                 ),
               ),
@@ -280,25 +276,23 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Color(0xFF6B8E5A).withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(16),
+                  color: LifeTokens.success.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                      color: Color(0xFF6B8E5A).withValues(alpha: 0.2)),
+                      color: LifeTokens.success.withValues(alpha: 0.30)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.check_circle,
-                        color: Color(0xFF6B8E5A).withValues(alpha: 0.8),
-                        size: 20),
+                    const Icon(Icons.check_circle,
+                        color: LifeTokens.success, size: 20),
                     const SizedBox(width: 8),
-                    const Text(
-                      'Task Completed',
-                      style: TextStyle(
-                        color: Color(0xFF6B8E5A),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
+                    Text(
+                      'Görev tamamlandı',
+                      style: LifeType.body(context).copyWith(
+                          color: LifeTokens.success,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15),
                     ),
                   ],
                 ),
@@ -307,14 +301,9 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
 
             // ── Today's History ──────────────────────────────
             if (taskEntries.isNotEmpty) ...[
-              const Text(
-                'TODAY\'S ACTIVITY',
-                style: TextStyle(
-                  color: Color(0xFF8A887F),
-                  fontSize: 11,
-                  letterSpacing: 1,
-                  fontWeight: FontWeight.w600,
-                ),
+              Text(
+                'BUGÜNKÜ ETKİNLİK',
+                style: LifeType.sectionLabel(context),
               ),
               const SizedBox(height: 12),
               ...taskEntries.map((e) => _buildHistoryRow(e)),
@@ -329,9 +318,9 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
+        color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
+        border: Border.all(color: color.withValues(alpha: 0.30)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -339,7 +328,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 6),
           Text(label,
-              style: TextStyle(
+              style: LifeType.caption(context).copyWith(
                   color: color, fontSize: 11, fontWeight: FontWeight.w500)),
         ],
       ),
@@ -354,14 +343,16 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
+          color: LifeTokens.bgInset,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+          border: Border.all(color: LifeTokens.line),
         ),
         child: Text(
-          '${minutes}m',
-          style: const TextStyle(
-              color: Color(0xFF8A887F), fontSize: 12, fontWeight: FontWeight.w600),
+          '${minutes}d',
+          style: LifeType.numCaption(context).copyWith(
+              color: LifeTokens.inkSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -378,7 +369,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           children: [
             Icon(
               entry.completed ? Icons.check_circle : Icons.edit_note,
-              color: entry.completed ? Color(0xFF6B8E5A) : Color(0xFF5A6B8E),
+              color: entry.completed ? LifeTokens.success : LifeTokens.accent,
               size: 16,
             ),
             const SizedBox(width: 10),
@@ -388,20 +379,20 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 children: [
                   Text(
                     entry.completed
-                        ? 'Marked complete'
-                        : '${entry.progressPercent.toInt()}% · ${entry.minutesWorked} min worked',
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                        ? 'Tamamlandı'
+                        : '${entry.progressPercent.toInt()}% · ${entry.minutesWorked} dk çalışıldı',
+                    style: LifeType.body(context).copyWith(fontSize: 12),
                   ),
                   Text(time,
-                      style:
-                          const TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
+                      style: LifeType.numCaption(context)
+                          .copyWith(fontSize: 10)),
                 ],
               ),
             ),
             Text(
               entry.source,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.25),
+              style: LifeType.caption(context).copyWith(
+                color: LifeTokens.inkTertiary,
                 fontSize: 9,
               ),
             ),
@@ -432,12 +423,12 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Logged ${minutes}min at ${_sliderValue.toInt()}%',
-          style: const TextStyle(color: Colors.white),
+          '$minutes dk · %${_sliderValue.toInt()} kaydedildi',
+          style: LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
         ),
-        backgroundColor: Color(0xFF5A6B8E).withValues(alpha: 0.8),
+        backgroundColor: LifeTokens.accent,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -466,11 +457,12 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Task completed!',
-            style: TextStyle(color: Colors.white)),
-        backgroundColor: Color(0xFF6B8E5A).withValues(alpha: 0.8),
+        content: Text('Görev tamamlandı',
+            style: LifeType.body(context)
+                .copyWith(color: LifeTokens.bgPrimary)),
+        backgroundColor: LifeTokens.success,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         duration: const Duration(seconds: 2),
       ),
     );

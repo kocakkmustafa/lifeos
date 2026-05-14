@@ -39,7 +39,7 @@ class StressCognitiveWidget extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Color(0xFF8E6BA0).withValues(alpha: 0.06),
+                color: const Color(0xFF8E6BA0).withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -51,7 +51,7 @@ class StressCognitiveWidget extends ConsumerWidget {
                     child: Text(
                       'Complete PSS-10 for accurate stress scoring',
                       style: TextStyle(
-                          color: Color(0xFF8E6BA0).withValues(alpha: 0.8),
+                          color: const Color(0xFF8E6BA0).withValues(alpha: 0.8),
                           fontSize: 11),
                     ),
                   ),
@@ -69,7 +69,7 @@ class StressCognitiveWidget extends ConsumerWidget {
                   value: dailyStress.isNotEmpty
                       ? '${(dailyStress.last).toStringAsFixed(0)}/10'
                       : '--',
-                  color: Color(0xFFC86B3C),
+                  color: const Color(0xFFC86B3C),
                 ),
               ),
               const SizedBox(width: 6),
@@ -77,7 +77,7 @@ class StressCognitiveWidget extends ConsumerWidget {
                 child: _QuickMetric(
                   label: 'Breathwork',
                   value: '$breathwork/wk',
-                  color: Color(0xFF6B8E5A),
+                  color: const Color(0xFF6B8E5A),
                 ),
               ),
               const SizedBox(width: 6),
@@ -144,15 +144,15 @@ class StressCognitiveWidget extends ConsumerWidget {
   Color _moodColor(MoodLevel mood) {
     switch (mood) {
       case MoodLevel.terrible:
-        return Color(0xFFA84A3A);
+        return const Color(0xFFA84A3A);
       case MoodLevel.bad:
-        return Color(0xFFC86B3C);
+        return const Color(0xFFC86B3C);
       case MoodLevel.neutral:
-        return Color(0xFF8A887F);
+        return const Color(0xFF8A887F);
       case MoodLevel.good:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       case MoodLevel.great:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
     }
   }
 }
@@ -164,10 +164,10 @@ class _PSS10SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = result.totalScore <= 13
-        ? Color(0xFF6B8E5A)
+        ? const Color(0xFF6B8E5A)
         : result.totalScore <= 26
-            ? Color(0xFFB88A3E)
-            : Color(0xFFA84A3A);
+            ? const Color(0xFFB88A3E)
+            : const Color(0xFFA84A3A);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

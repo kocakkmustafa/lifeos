@@ -19,14 +19,16 @@ class TrainingManagementScreen extends ConsumerWidget {
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text(
-          'Training & Performance',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          'Antrenman Yönetimi',
+          style: TextStyle(
+              color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600),
         ),
-        backgroundColor: Colors.transparent,
+        backgroundColor: const Color(0xFFFAF9F6),
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        scrolledUnderElevation: 0,
+        iconTheme: const IconThemeData(color: Color(0xFF1F1E1B)),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
           onPressed: () => context.go('/health'),
         ),
       ),
@@ -69,8 +71,8 @@ class TrainingManagementScreen extends ConsumerWidget {
                     onPressed: () => _showProgramForm(context, ref, null),
                     icon: const Icon(Icons.add, color: Color(0xFFA84A3A)),
                     label: const Text(
-                      'Add program',
-                      style: TextStyle(color: Color(0xFFA84A3A)),
+                      'Program ekle',
+                      style: TextStyle(color: Color(0xFFC86B3C)),
                     ),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFFA84A3A)),
@@ -204,7 +206,7 @@ class TrainingManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: active,
                       onChanged: (v) => setState(() => active = v ?? true),
-                      activeColor: Color(0xFFA84A3A),
+                      activeColor: const Color(0xFFA84A3A),
                     ),
                     const Text('Active',
                         style: TextStyle(color: Color(0xFF5C5A53))),

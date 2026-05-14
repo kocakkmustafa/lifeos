@@ -301,7 +301,7 @@ class SubscriptionService {
     // expiration date is the receipt verified server-side. The Hive cache
     // here is best-effort offline state.
     final expiresAt = DateTime.now().add(_durationFor(purchase.productID));
-    await PremiumService().activatePremium(
+    await const PremiumService().activatePremium(
       transactionId: purchase.purchaseID ?? '',
       expiresAt: expiresAt,
     );

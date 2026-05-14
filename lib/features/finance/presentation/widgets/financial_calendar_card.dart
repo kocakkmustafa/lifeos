@@ -78,7 +78,7 @@ class FinancialCalendarCard extends StatelessWidget {
             height: 10,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isSoon ? Color(0xFFA84A3A) : GlassTheme.accentGreen,
+              color: isSoon ? const Color(0xFFA84A3A) : GlassTheme.accentGreen,
             ),
           ),
           const SizedBox(width: 12),
@@ -111,7 +111,7 @@ class FinancialCalendarCard extends StatelessWidget {
                     Text(
                       dateLabel,
                       style: TextStyle(
-                        color: isSoon ? Color(0xFFA84A3A) : Color(0xFF8A887F),
+                        color: isSoon ? const Color(0xFFA84A3A) : const Color(0xFF8A887F),
                         fontSize: 11,
                         fontWeight:
                             isSoon ? FontWeight.w600 : FontWeight.normal,

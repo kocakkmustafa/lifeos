@@ -1,11 +1,11 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
+
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
 import 'package:lifeos/features/life/providers/quarterly_plan_provider.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 const _uuid = Uuid();
 
@@ -18,14 +18,11 @@ class QuarterlyPlanScreen extends ConsumerStatefulWidget {
 }
 
 class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
-  static const _accent = Color(0xFFA159D7);
-  static const _surfaceColor = Color(0xFF1A1D24);
-
   static const _moduleColors = {
-    'health': Color(0xFFA84A3A),
-    'education': Color(0xFF5A6B8E),
-    'finance': Color(0xFF6B8E5A),
-    'life': Color(0xFFA159D7),
+    'health': LifeTokens.domainHealth,
+    'education': LifeTokens.domainEducation,
+    'finance': LifeTokens.domainFinance,
+    'life': LifeTokens.domainLife,
   };
 
   static const _moduleIcons = {
@@ -40,26 +37,43 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     final planState = ref.watch(quarterlyPlanProvider);
     final plan = planState.activePlan;
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: MarbleBackground(
-        child: planState.isLoading
-            ? const Center(child: CircularProgressIndicator(color: _accent))
-            : plan == null
-                ? _buildEmptyState()
-                : _buildPlanContent(plan),
+    return LifePageScaffold(
+      topBar: LifeTopBar(
+        leftLabel: 'Yaşam · Çeyreklik Plan',
+        trailing: plan != null
+            ? [
+                InkWell(
+                  onTap: () => _confirmDeletePlan(plan.id),
+                  borderRadius: BorderRadius.circular(20),
+                  child: const Padding(
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    child: Icon(Icons.delete_outline,
+                        color: LifeTokens.inkTertiary, size: 18),
+                  ),
+                ),
+              ]
+            : null,
       ),
-      floatingActionButton: plan != null && plan.goals.length < 4
+      floatingAction: plan != null && plan.goals.length < 4
           ? FloatingActionButton(
-              backgroundColor: _accent,
+              backgroundColor: LifeTokens.accent,
+              foregroundColor: LifeTokens.bgPrimary,
+              elevation: 0,
               onPressed: () => _showAddGoalSheet(plan.id),
-              child: const Icon(Icons.add, color: Colors.white),
+              child: const Icon(Icons.add),
             )
           : null,
+      child: planState.isLoading
+          ? const Center(
+              child: CircularProgressIndicator(color: LifeTokens.accent))
+          : plan == null
+              ? _buildEmptyState()
+              : _buildPlanContent(plan),
     );
   }
 
-  // ── Empty State ──────────────────────────────────────────────────────
+  // ── Boş Durum ────────────────────────────────────────────────────────
 
   Widget _buildEmptyState() {
     return Center(
@@ -68,36 +82,33 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.calendar_month,
-                size: 64, color: _accent.withValues(alpha: 0.5)),
+            const Icon(Icons.calendar_month,
+                size: 56, color: LifeTokens.inkTertiary),
             const SizedBox(height: 16),
-            const Text(
-              'No Active Quarterly Plan',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold),
+            Text(
+              'Aktif çeyreklik plan yok',
+              style: LifeType.h2(context),
             ),
             const SizedBox(height: 8),
             Text(
-              'Create a 12-week plan to focus your energy\non what matters most.',
+              '12 haftalık bir plan oluşturup\nenerjini önemli olana yönlendir.',
               textAlign: TextAlign.center,
-              style:
-                  TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 14),
+              style: LifeType.caption(context),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: _accent,
-                foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                backgroundColor: LifeTokens.accent,
+                foregroundColor: LifeTokens.bgPrimary,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 20, vertical: 12),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: _createDefaultPlan,
-              icon: const Icon(Icons.add),
-              label: const Text('Create Quarterly Plan'),
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('Çeyreklik Plan Oluştur'),
             ),
           ],
         ),
@@ -105,73 +116,50 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     );
   }
 
-  // ── Plan Content ─────────────────────────────────────────────────────
+  // ── Plan İçeriği ─────────────────────────────────────────────────────
 
   Widget _buildPlanContent(QuarterlyPlan plan) {
-    return CustomScrollView(
-      slivers: [
-        // App Bar
-        SliverAppBar(
-          backgroundColor: Colors.transparent,
-          floating: true,
-          title: Text(plan.title,
-              style: const TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.bold)),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.delete_outline, color: Color(0xFF8A887F)),
-              onPressed: () => _confirmDeletePlan(plan.id),
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      children: [
+        Text(plan.title, style: LifeType.h1(context).copyWith(fontSize: 24)),
+        const SizedBox(height: LifeTokens.space4),
+
+        _buildWeekHeader(plan),
+        const SizedBox(height: 20),
+
+        _buildVisionCard(plan),
+        const SizedBox(height: 20),
+
+        if (plan.goals.isEmpty)
+          _flatCard(
+            child: Center(
+              child: Text(
+                'İlk hedefini eklemek için + butonuna dokun (en fazla 4)',
+                style: LifeType.caption(context),
+              ),
             ),
-          ],
-        ),
+          )
+        else
+          ...plan.goals.map((goal) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _buildGoalCard(plan.id, goal, plan.currentWeek),
+              )),
+        const SizedBox(height: 20),
 
-        SliverPadding(
-          padding: const EdgeInsets.all(16),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              // ── Header: week indicator ──────────────────────────────
-              _buildWeekHeader(plan),
-              const SizedBox(height: 20),
-
-              // ── Vision statement ────────────────────────────────────
-              _buildVisionCard(plan),
-              const SizedBox(height: 20),
-
-              // ── Goal cards ──────────────────────────────────────────
-              if (plan.goals.isEmpty)
-                _GlassCard(
-                  child: Center(
-                    child: Text(
-                      'Tap + to add your first goal (max 4)',
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.5), fontSize: 14),
-                    ),
-                  ),
-                )
-              else
-                ...plan.goals.map((goal) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _buildGoalCard(plan.id, goal, plan.currentWeek),
-                    )),
-              const SizedBox(height: 20),
-
-              // ── 12-week timeline ────────────────────────────────────
-              _buildTimeline(plan),
-              const SizedBox(height: 40),
-            ]),
-          ),
-        ),
+        _buildTimeline(plan),
+        const SizedBox(height: 40),
       ],
     );
   }
 
-  // ── Week Header ──────────────────────────────────────────────────────
+  // ── Hafta Başlığı ────────────────────────────────────────────────────
 
   Widget _buildWeekHeader(QuarterlyPlan plan) {
     final week = plan.currentWeek;
     final progress = week / 12;
 
-    return _GlassCard(
+    return _flatCard(
       child: Column(
         children: [
           Row(
@@ -182,20 +170,16 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 children: [
                   Text(
                     'Hafta $week / 12',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800),
+                    style: LifeType.numLarge(context).copyWith(fontSize: 24),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     week == 0
-                        ? 'Plan henuz baslamadi'
+                        ? 'Plan henüz başlamadı'
                         : week > 12
-                            ? 'Plan tamamlandi'
-                            : '${12 - week} hafta kaldi',
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5), fontSize: 13),
+                            ? 'Plan tamamlandı'
+                            : '${12 - week} hafta kaldı',
+                    style: LifeType.caption(context),
                   ),
                 ],
               ),
@@ -207,17 +191,17 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   children: [
                     CircularProgressIndicator(
                       value: progress.clamp(0.0, 1.0),
-                      backgroundColor: _surfaceColor,
-                      color: _accent,
+                      backgroundColor: LifeTokens.bgPrimary,
+                      color: LifeTokens.accent,
                       strokeWidth: 4,
                     ),
                     Center(
                       child: Text(
                         '${(progress * 100).toInt()}%',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold),
+                        style: LifeType.numInline(context).copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -226,7 +210,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          // Week dots
+          // Hafta noktaları
           Row(
             children: List.generate(12, (i) {
               final weekNum = i + 1;
@@ -238,10 +222,10 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   height: 6,
                   decoration: BoxDecoration(
                     color: isCurrent
-                        ? _accent
+                        ? LifeTokens.accent
                         : isPast
-                            ? _accent.withValues(alpha: 0.4)
-                            : const Color(0xFF2A2D35),
+                            ? LifeTokens.accent.withValues(alpha: 0.4)
+                            : LifeTokens.bgPrimary,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -253,44 +237,38 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     );
   }
 
-  // ── Vision Card ──────────────────────────────────────────────────────
+  // ── Vizyon Kartı ─────────────────────────────────────────────────────
 
   Widget _buildVisionCard(QuarterlyPlan plan) {
     return GestureDetector(
       onTap: () => _editVision(plan),
-      child: _GlassCard(
+      child: _flatCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(Icons.lightbulb_outline,
-                    color: _accent.withValues(alpha: 0.7), size: 18),
+                const Icon(Icons.lightbulb_outline,
+                    color: LifeTokens.accent, size: 18),
                 const SizedBox(width: 8),
-                const Text('Vision',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600)),
+                Text('Vizyon', style: LifeType.h2(context).copyWith(fontSize: 16)),
                 const Spacer(),
-                Icon(Icons.edit_outlined,
-                    color: Colors.white.withValues(alpha: 0.3), size: 16),
+                const Icon(Icons.edit_outlined,
+                    color: LifeTokens.inkTertiary, size: 16),
               ],
             ),
             const SizedBox(height: 10),
             Text(
               plan.vision?.isNotEmpty == true
                   ? plan.vision!
-                  : 'Tap to set your quarterly vision...',
-              style: TextStyle(
-                color: plan.vision?.isNotEmpty == true
-                    ? Color(0xFF5C5A53)
-                    : Colors.white30,
-                fontSize: 14,
-                fontStyle: plan.vision?.isNotEmpty == true
-                    ? FontStyle.normal
-                    : FontStyle.italic,
-              ),
+                  : 'Çeyreklik vizyonunu yazmak için dokun...',
+              style: plan.vision?.isNotEmpty == true
+                  ? LifeType.body(context).copyWith(fontSize: 14)
+                  : LifeType.body(context).copyWith(
+                      color: LifeTokens.inkTertiary,
+                      fontSize: 14,
+                      fontStyle: FontStyle.italic,
+                    ),
             ),
           ],
         ),
@@ -298,17 +276,17 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     );
   }
 
-  // ── Goal Card ────────────────────────────────────────────────────────
+  // ── Hedef Kartı ──────────────────────────────────────────────────────
 
   Widget _buildGoalCard(String planId, QuarterlyGoal goal, int currentWeek) {
-    final color = _moduleColors[goal.module] ?? _accent;
+    final color = _moduleColors[goal.module] ?? LifeTokens.accent;
     final icon = _moduleIcons[goal.module] ?? Icons.flag;
     final progress = goal.progressFraction;
 
     return GestureDetector(
       onTap: () => _showEditGoalSheet(planId, goal),
       onLongPress: () => _confirmDeleteGoal(planId, goal.id, goal.title),
-      child: _GlassCard(
+      child: _flatCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -328,41 +306,43 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(goal.title,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600)),
+                          style: LifeType.body(context).copyWith(
+                            color: LifeTokens.inkPrimary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          )),
                       if (goal.description != null &&
                           goal.description!.isNotEmpty)
                         Text(goal.description!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                color: Color(0xFF8A887F), fontSize: 12)),
+                            style: LifeType.caption(context)
+                                .copyWith(fontSize: 12)),
                     ],
                   ),
                 ),
                 Text(
                   '${goal.currentValue.toStringAsFixed(0)}/${goal.targetValue.toStringAsFixed(0)}',
-                  style: TextStyle(
-                      color: color,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold),
+                  style: LifeType.numInline(context).copyWith(
+                    color: color,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 if (goal.unit.isNotEmpty)
                   Text(' ${goal.unit}',
-                      style:
-                          const TextStyle(color: Color(0xFF8A887F), fontSize: 11)),
+                      style: LifeType.numCaption(context)
+                          .copyWith(fontSize: 11)),
               ],
             ),
             const SizedBox(height: 12),
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(2),
               child: LinearProgressIndicator(
                 value: progress,
-                backgroundColor: _surfaceColor,
+                backgroundColor: LifeTokens.bgPrimary,
                 color: color,
-                minHeight: 6,
+                minHeight: 4,
               ),
             ),
             const SizedBox(height: 6),
@@ -371,13 +351,15 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
               children: [
                 Text('${(progress * 100).toInt()}%',
                     style:
-                        const TextStyle(color: Color(0xFF8A887F), fontSize: 11)),
-                Text('Oncelik ${goal.priority}',
-                    style:
-                        const TextStyle(color: Colors.white24, fontSize: 11)),
+                        LifeType.caption(context).copyWith(fontSize: 11)),
+                Text('Öncelik ${goal.priority}',
+                    style: LifeType.caption(context).copyWith(
+                      color: LifeTokens.inkTertiary,
+                      fontSize: 11,
+                    )),
               ],
             ),
-            // Milestone chips for this goal
+            // Bu hedef için kilometre taşları
             if (goal.weeklyMilestones.isNotEmpty) ...[
               const SizedBox(height: 10),
               Wrap(
@@ -410,14 +392,16 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: m.isCompleted
-              ? Color(0xFF6B8E5A).withValues(alpha: 0.15)
+              ? LifeTokens.success.withValues(alpha: 0.15)
               : isCurrent
-                  ? _accent.withValues(alpha: 0.15)
-                  : const Color(0xFF2A2D35),
-          borderRadius: BorderRadius.circular(8),
-          border: isCurrent && !m.isCompleted
-              ? Border.all(color: _accent.withValues(alpha: 0.4))
-              : null,
+                  ? LifeTokens.accent.withValues(alpha: 0.15)
+                  : LifeTokens.bgPrimary,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(
+            color: isCurrent && !m.isCompleted
+                ? LifeTokens.accent.withValues(alpha: 0.4)
+                : LifeTokens.line,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -427,13 +411,17 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   ? Icons.check_circle
                   : Icons.radio_button_unchecked,
               size: 12,
-              color: m.isCompleted ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
+              color: m.isCompleted
+                  ? LifeTokens.success
+                  : LifeTokens.inkTertiary,
             ),
             const SizedBox(width: 4),
             Text(
               'H${m.weekNumber}: ${m.task}',
-              style: TextStyle(
-                color: m.isCompleted ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
+              style: LifeType.caption(context).copyWith(
+                color: m.isCompleted
+                    ? LifeTokens.success
+                    : LifeTokens.inkSecondary,
                 fontSize: 11,
                 decoration:
                     m.isCompleted ? TextDecoration.lineThrough : null,
@@ -445,25 +433,22 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     );
   }
 
-  // ── 12-Week Timeline ─────────────────────────────────────────────────
+  // ── 12 Haftalık Zaman Çizelgesi ──────────────────────────────────────
 
   Widget _buildTimeline(QuarterlyPlan plan) {
-    return _GlassCard(
+    return _flatCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('12-Hafta Zaman Cizelgesi',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600)),
+          Text('12 Hafta Zaman Çizelgesi',
+              style: LifeType.h2(context).copyWith(fontSize: 16)),
           const SizedBox(height: 16),
           ...List.generate(12, (i) {
             final weekNum = i + 1;
             final isCurrent = weekNum == plan.currentWeek;
             final isPast = weekNum < plan.currentWeek;
 
-            // Collect milestones for this week across all goals
+            // Bu haftanın kilometre taşları
             final weekMilestones = <_TimelineMilestone>[];
             for (final goal in plan.goals) {
               for (final m in goal.weeklyMilestones) {
@@ -483,7 +468,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Week indicator
+                  // Hafta noktası
                   SizedBox(
                     width: 40,
                     child: Column(
@@ -494,23 +479,27 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: isCurrent
-                                ? _accent
+                                ? LifeTokens.accent
                                 : isPast
-                                    ? _accent.withValues(alpha: 0.3)
-                                    : const Color(0xFF2A2D35),
-                            border: isCurrent
-                                ? Border.all(color: Colors.white24, width: 2)
-                                : null,
+                                    ? LifeTokens.accent
+                                        .withValues(alpha: 0.3)
+                                    : LifeTokens.bgPrimary,
+                            border: Border.all(
+                              color: isCurrent
+                                  ? LifeTokens.accent
+                                  : LifeTokens.line,
+                              width: 1,
+                            ),
                           ),
                           child: Center(
                             child: Text(
                               '$weekNum',
-                              style: TextStyle(
+                              style: LifeType.numCaption(context).copyWith(
                                 color: isCurrent || isPast
-                                    ? Colors.white
-                                    : Color(0xFF8A887F),
+                                    ? LifeTokens.bgPrimary
+                                    : LifeTokens.inkTertiary,
                                 fontSize: 10,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -520,24 +509,24 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                             width: 2,
                             height: weekMilestones.isEmpty ? 12 : 24,
                             color: isPast
-                                ? _accent.withValues(alpha: 0.2)
-                                : const Color(0xFF2A2D35),
+                                ? LifeTokens.accent.withValues(alpha: 0.2)
+                                : LifeTokens.line,
                           ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 8),
-                  // Milestone content
+                  // Kilometre taşı içeriği
                   Expanded(
                     child: weekMilestones.isEmpty
                         ? Padding(
                             padding: const EdgeInsets.only(top: 3),
                             child: Text(
                               'Hafta $weekNum',
-                              style: TextStyle(
+                              style: LifeType.caption(context).copyWith(
                                 color: isCurrent
-                                    ? Colors.white
-                                    : Colors.white24,
+                                    ? LifeTokens.inkPrimary
+                                    : LifeTokens.inkTertiary,
                                 fontSize: 12,
                               ),
                             ),
@@ -546,7 +535,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: weekMilestones.map((tm) {
                               final color =
-                                  _moduleColors[tm.module] ?? _accent;
+                                  _moduleColors[tm.module] ?? LifeTokens.accent;
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 4),
                                 child: Row(
@@ -557,17 +546,18 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                                           : Icons.circle_outlined,
                                       size: 14,
                                       color: tm.isCompleted
-                                          ? Color(0xFF6B8E5A)
+                                          ? LifeTokens.success
                                           : color.withValues(alpha: 0.6),
                                     ),
                                     const SizedBox(width: 6),
                                     Expanded(
                                       child: Text(
                                         tm.task,
-                                        style: TextStyle(
+                                        style:
+                                            LifeType.body(context).copyWith(
                                           color: tm.isCompleted
-                                              ? Color(0xFF8A887F)
-                                              : Color(0xFF5C5A53),
+                                              ? LifeTokens.inkTertiary
+                                              : LifeTokens.inkSecondary,
                                           fontSize: 12,
                                           decoration: tm.isCompleted
                                               ? TextDecoration.lineThrough
@@ -590,13 +580,13 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     );
   }
 
-  // ── Actions ──────────────────────────────────────────────────────────
+  // ── İşlemler ─────────────────────────────────────────────────────────
 
   void _createDefaultPlan() {
     final now = DateTime.now();
     final quarter = ((now.month - 1) ~/ 3) + 1;
     final qStart = DateTime(now.year, (quarter - 1) * 3 + 1, 1);
-    final qEnd = DateTime(now.year, quarter * 3 + 1, 0); // last day of Q
+    final qEnd = DateTime(now.year, quarter * 3 + 1, 0);
 
     ref.read(quarterlyPlanProvider.notifier).createPlan(
           title: '${now.year} Q$quarter',
@@ -609,10 +599,10 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     final controller = TextEditingController(text: plan.vision ?? '');
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1D24),
+      backgroundColor: LifeTokens.bgPrimary,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
@@ -625,25 +615,30 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Vision Statement',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold)),
+            Text('Vizyon İfadesi',
+                style: LifeType.h2(context).copyWith(fontSize: 18)),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
               maxLines: 4,
               autofocus: true,
-              style: const TextStyle(color: Colors.white),
+              style: LifeType.body(context),
               decoration: InputDecoration(
-                hintText: 'What do you want this quarter to be about?',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                hintText: 'Bu çeyreğin neyle ilgili olmasını istiyorsun?',
+                hintStyle: LifeType.body(context)
+                    .copyWith(color: LifeTokens.inkTertiary),
                 filled: true,
-                fillColor: const Color(0xFF2A2D35),
+                fillColor: LifeTokens.bgInset,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none),
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: LifeTokens.line)),
+                enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: LifeTokens.line)),
+                focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide:
+                        const BorderSide(color: LifeTokens.accent, width: 1.5)),
               ),
             ),
             const SizedBox(height: 16),
@@ -651,11 +646,12 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _accent,
-                  foregroundColor: Colors.white,
+                  backgroundColor: LifeTokens.accent,
+                  foregroundColor: LifeTokens.bgPrimary,
+                  elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(10)),
                 ),
                 onPressed: () {
                   ref
@@ -696,10 +692,10 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1D24),
+      backgroundColor: LifeTokens.bgPrimary,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => Padding(
@@ -715,65 +711,58 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  existingGoal == null ? 'Yeni Hedef' : 'Hedefi Duzenle',
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold),
+                  existingGoal == null ? 'Yeni Hedef' : 'Hedefi Düzenle',
+                  style: LifeType.h2(context).copyWith(fontSize: 18),
                 ),
                 const SizedBox(height: 16),
-                // Title
-                _sheetTextField(titleCtrl, 'Hedef Adi'),
+                _sheetTextField(titleCtrl, 'Hedef Adı'),
                 const SizedBox(height: 10),
-                // Description
-                _sheetTextField(descCtrl, 'Aciklama (opsiyonel)'),
+                _sheetTextField(descCtrl, 'Açıklama (opsiyonel)'),
                 const SizedBox(height: 10),
-                // Module selector
-                const Text('Modul',
-                    style: TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
+                Text('Modül',
+                    style: LifeType.caption(context).copyWith(fontSize: 12)),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
                   children:
                       ['health', 'education', 'finance', 'life'].map((m) {
                     final isSelected = m == selectedModule;
-                    final color = _moduleColors[m] ?? _accent;
+                    final color = _moduleColors[m] ?? LifeTokens.accent;
                     return ChoiceChip(
-                      label: Text(m,
-                          style: TextStyle(
-                              color:
-                                  isSelected ? Colors.white : Color(0xFF8A887F),
-                              fontSize: 12)),
+                      label: Text(_moduleLabel(m),
+                          style: LifeType.body(context).copyWith(
+                            color: isSelected
+                                ? LifeTokens.inkPrimary
+                                : LifeTokens.inkSecondary,
+                            fontSize: 12,
+                          )),
                       selected: isSelected,
-                      selectedColor: color.withValues(alpha: 0.3),
-                      backgroundColor: const Color(0xFF2A2D35),
+                      selectedColor: color.withValues(alpha: 0.18),
+                      backgroundColor: LifeTokens.bgInset,
                       side: BorderSide(
-                          color: isSelected
-                              ? color
-                              : Colors.transparent),
+                          color: isSelected ? color : LifeTokens.line),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
                       onSelected: (_) =>
                           setSheetState(() => selectedModule = m),
                     );
                   }).toList(),
                 ),
                 const SizedBox(height: 10),
-                // Target and Unit
                 Row(
                   children: [
                     Expanded(
-                        child: _sheetTextField(targetCtrl, 'Hedef Deger',
+                        child: _sheetTextField(targetCtrl, 'Hedef Değer',
                             isNumber: true)),
                     const SizedBox(width: 10),
                     Expanded(child: _sheetTextField(unitCtrl, 'Birim')),
                   ],
                 ),
                 const SizedBox(height: 10),
-                // Current value
-                _sheetTextField(currentCtrl, 'Mevcut Deger', isNumber: true),
+                _sheetTextField(currentCtrl, 'Mevcut Değer', isNumber: true),
                 const SizedBox(height: 10),
-                // Priority
-                const Text('Oncelik (1-4)',
-                    style: TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
+                Text('Öncelik (1-4)',
+                    style: LifeType.caption(context).copyWith(fontSize: 12)),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
@@ -781,17 +770,20 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                     final isSelected = p == selectedPriority;
                     return ChoiceChip(
                       label: Text('$p',
-                          style: TextStyle(
-                              color: isSelected
-                                  ? Colors.white
-                                  : Color(0xFF8A887F))),
+                          style: LifeType.body(context).copyWith(
+                            color: isSelected
+                                ? LifeTokens.inkPrimary
+                                : LifeTokens.inkSecondary,
+                          )),
                       selected: isSelected,
-                      selectedColor: _accent.withValues(alpha: 0.3),
-                      backgroundColor: const Color(0xFF2A2D35),
+                      selectedColor: LifeTokens.accent.withValues(alpha: 0.18),
+                      backgroundColor: LifeTokens.bgInset,
                       side: BorderSide(
                           color: isSelected
-                              ? _accent
-                              : Colors.transparent),
+                              ? LifeTokens.accent
+                              : LifeTokens.line),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
                       onSelected: (_) =>
                           setSheetState(() => selectedPriority = p),
                     );
@@ -802,11 +794,12 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: _accent,
-                      foregroundColor: Colors.white,
+                      backgroundColor: LifeTokens.accent,
+                      foregroundColor: LifeTokens.bgPrimary,
+                      elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                          borderRadius: BorderRadius.circular(10)),
                     ),
                     onPressed: () {
                       final title = titleCtrl.text.trim();
@@ -842,7 +835,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                       }
                       Navigator.pop(ctx);
                     },
-                    child: Text(existingGoal == null ? 'Ekle' : 'Guncelle'),
+                    child: Text(existingGoal == null ? 'Ekle' : 'Güncelle'),
                   ),
                 ),
               ],
@@ -858,33 +851,56 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     return TextField(
       controller: controller,
       keyboardType: isNumber ? TextInputType.number : TextInputType.text,
-      style: const TextStyle(color: Colors.white),
+      style: LifeType.body(context).copyWith(color: LifeTokens.inkPrimary),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+        hintStyle: LifeType.body(context)
+            .copyWith(color: LifeTokens.inkTertiary),
         filled: true,
-        fillColor: const Color(0xFF2A2D35),
+        fillColor: LifeTokens.bgInset,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide.none),
+            borderSide: const BorderSide(color: LifeTokens.line)),
+        enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: LifeTokens.line)),
+        focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide:
+                const BorderSide(color: LifeTokens.accent, width: 1.5)),
       ),
     );
   }
+
+  String _moduleLabel(String m) => switch (m) {
+        'health' => 'Sağlık',
+        'education' => 'Eğitim',
+        'finance' => 'Finans',
+        'life' => 'Yaşam',
+        _ => m,
+      };
 
   void _confirmDeleteGoal(String planId, String goalId, String title) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1D24),
-        title: const Text('Hedefi Sil', style: TextStyle(color: Colors.white)),
-        content: Text('"$title" hedefini silmek istediginize emin misiniz?',
-            style: const TextStyle(color: Color(0xFF5C5A53))),
+        backgroundColor: LifeTokens.bgPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: LifeTokens.line),
+        ),
+        title: Text('Hedefi Sil',
+            style: LifeType.h2(context).copyWith(fontSize: 16)),
+        content: Text('"$title" hedefini silmek istediğinden emin misin?',
+            style: LifeType.body(context).copyWith(fontSize: 14)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Iptal')),
+              child: Text('İptal',
+                  style: LifeType.body(context)
+                      .copyWith(color: LifeTokens.inkSecondary))),
           TextButton(
               onPressed: () {
                 ref
@@ -892,8 +908,9 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                     .removeGoal(planId, goalId);
                 Navigator.pop(ctx);
               },
-              child:
-                  const Text('Sil', style: TextStyle(color: Color(0xFFA84A3A)))),
+              child: Text('Sil',
+                  style: LifeType.body(context)
+                      .copyWith(color: LifeTokens.danger))),
         ],
       ),
     );
@@ -903,15 +920,21 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1D24),
-        title: const Text('Plani Sil', style: TextStyle(color: Colors.white)),
-        content: const Text(
-            'Bu ceyreklik plani silmek istediginize emin misiniz?',
-            style: TextStyle(color: Color(0xFF5C5A53))),
+        backgroundColor: LifeTokens.bgPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: LifeTokens.line),
+        ),
+        title: Text('Planı Sil',
+            style: LifeType.h2(context).copyWith(fontSize: 16)),
+        content: Text('Bu çeyreklik planı silmek istediğinden emin misin?',
+            style: LifeType.body(context).copyWith(fontSize: 14)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Iptal')),
+              child: Text('İptal',
+                  style: LifeType.body(context)
+                      .copyWith(color: LifeTokens.inkSecondary))),
           TextButton(
               onPressed: () {
                 ref
@@ -919,43 +942,28 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                     .deletePlan(planId);
                 Navigator.pop(ctx);
               },
-              child:
-                  const Text('Sil', style: TextStyle(color: Color(0xFFA84A3A)))),
+              child: Text('Sil',
+                  style: LifeType.body(context)
+                      .copyWith(color: LifeTokens.danger))),
         ],
       ),
     );
   }
-}
 
-// ── Glass Card ───────────────────────────────────────────────────────────
-
-class _GlassCard extends StatelessWidget {
-  final Widget child;
-  const _GlassCard({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _flatCard({required Widget child}) {
     return Container(
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1D24).withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: child,
-          ),
-        ),
-      ),
+      child: child,
     );
   }
 }
 
-// Helper for timeline milestones
+// Zaman çizelgesi yardımcı sınıfı
 class _TimelineMilestone {
   final String goalTitle;
   final String module;

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 import 'package:lifeos/app/di/exports/lifecenter_models.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class LifeCenterScreen extends ConsumerStatefulWidget {
   const LifeCenterScreen({super.key});
@@ -28,9 +29,9 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
     final entries = ref.watch(lifeCenterEntriesProvider(date));
 
     return GlassScreenScaffold(
-      title: 'Life Center',
+      title: 'Yaşam Merkezi',
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -38,48 +39,43 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
             GlassSection(
               child: Column(
                 children: [
-                  const Text(
-                    'DAILY ALIGNMENT',
-                    style: TextStyle(
-                      color: Color(0xFF8A887F),
-                      fontSize: 10,
-                      letterSpacing: 2,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Text(
+                    'GÜNLÜK UYUM',
+                    style: LifeType.sectionLabel(context),
                   ),
                   const SizedBox(height: 16),
                   _AlignmentRing(score: alignment.score),
                   const SizedBox(height: 16),
                   // Score breakdown
-                  _buildScoreRow('Education', alignment.educationScore,
-                      Color(0xFFC86B3C)),
-                  _buildScoreRow(
-                      'Health', alignment.healthScore, Color(0xFF6B8E5A)),
-                  _buildScoreRow(
-                      'Finance', alignment.financeScore, Color(0xFF5A6B8E)),
-                  _buildScoreRow('Life Center', alignment.lifeCenterScore,
-                      Color(0xFF8E6BA0)),
-                  _buildScoreRow(
-                      'Sleep', alignment.sleepScore, Color(0xFF6B8E5A)),
+                  _buildScoreRow(context, 'Eğitim',
+                      alignment.educationScore, LifeTokens.accent),
+                  _buildScoreRow(context, 'Sağlık',
+                      alignment.healthScore, LifeTokens.success),
+                  _buildScoreRow(context, 'Finans',
+                      alignment.financeScore, LifeTokens.warning),
+                  _buildScoreRow(context, 'Yaşam Merkezi',
+                      alignment.lifeCenterScore, LifeTokens.domainLife),
+                  _buildScoreRow(context, 'Uyku',
+                      alignment.sleepScore, LifeTokens.success),
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.04),
+                      color: LifeTokens.bgInset,
                       borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: LifeTokens.line),
                     ),
                     child: Row(
                       children: [
                         const Icon(Icons.auto_awesome,
-                            color: Color(0xFF8E6BA0), size: 16),
+                            color: LifeTokens.domainLife, size: 16),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             alignment.suggestion,
-                            style: const TextStyle(
-                              color: Color(0xFF5C5A53),
+                            style: LifeType.aiVoice(context).copyWith(
                               fontSize: 12,
-                              fontStyle: FontStyle.italic,
+                              color: LifeTokens.inkSecondary,
                             ),
                           ),
                         ),
@@ -96,41 +92,37 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'What did you do today for your long-term goals?',
-                    style: TextStyle(
-                      color: Color(0xFF5C5A53),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Text(
+                    'BUGÜN UZUN VADELİ HEDEFLERİN İÇİN NE YAPTIN?',
+                    style: LifeType.sectionLabel(context),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _textController,
                     maxLines: 4,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: LifeType.body(context),
                     decoration: InputDecoration(
                       hintText:
-                          'e.g. Studied 2 hours for exam, sent 3 job applications...',
-                      hintStyle: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          fontSize: 13),
+                          'Örn. 2 saat sınav çalıştım, 3 iş başvurusu gönderdim...',
+                      hintStyle: LifeType.body(context).copyWith(
+                          color: LifeTokens.inkTertiary, fontSize: 13),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: LifeTokens.bgInset,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: LifeTokens.line),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: LifeTokens.line),
                       ),
                     ),
                   ),
                   const SizedBox(height: 12),
 
                   // Category chips
-                  const Text('Category',
-                      style: TextStyle(
-                          color: Color(0xFF8A887F),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600)),
+                  Text('KATEGORİ',
+                      style: LifeType.sectionLabel(context)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -144,21 +136,23 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                               horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
                             color: selected
-                                ? Color(0xFF8E6BA0).withValues(alpha: 0.15)
-                                : Colors.white.withValues(alpha: 0.05),
+                                ? LifeTokens.domainLife
+                                    .withValues(alpha: 0.15)
+                                : LifeTokens.bgInset,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: selected
-                                  ? Color(0xFF8E6BA0).withValues(alpha: 0.4)
-                                  : Colors.white.withValues(alpha: 0.1),
+                                  ? LifeTokens.domainLife
+                                      .withValues(alpha: 0.40)
+                                  : LifeTokens.line,
                             ),
                           ),
                           child: Text(
                             LifeCenterCategories.label(cat),
-                            style: TextStyle(
+                            style: LifeType.caption(context).copyWith(
                               color: selected
-                                  ? Color(0xFF8E6BA0)
-                                  : Color(0xFF8A887F),
+                                  ? LifeTokens.domainLife
+                                  : LifeTokens.inkSecondary,
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                             ),
@@ -174,16 +168,16 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                     child: ElevatedButton.icon(
                       onPressed: _addEntry,
                       icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Add Entry'),
+                      label: Text('Kayıt ekle',
+                          style: LifeType.body(context)
+                              .copyWith(fontWeight: FontWeight.w600)),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Color(0xFF8E6BA0).withValues(alpha: 0.2),
-                        foregroundColor: Color(0xFF8E6BA0),
+                        backgroundColor: LifeTokens.accent,
+                        foregroundColor: LifeTokens.bgPrimary,
+                        elevation: 0,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
+                            borderRadius: BorderRadius.circular(10)),
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        side: BorderSide(
-                            color: Color(0xFF8E6BA0).withValues(alpha: 0.3)),
                       ),
                     ),
                   ),
@@ -195,13 +189,8 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
             // ── Today's entries ──────────────────────────────
             if (entries.isNotEmpty) ...[
               Text(
-                "TODAY'S ENTRIES (${entries.length})",
-                style: const TextStyle(
-                  color: Color(0xFF8A887F),
-                  fontSize: 11,
-                  letterSpacing: 1,
-                  fontWeight: FontWeight.w600,
-                ),
+                "BUGÜNKÜ KAYITLAR (${entries.length})",
+                style: LifeType.sectionLabel(context),
               ),
               const SizedBox(height: 10),
               ...entries.map(_buildEntryRow),
@@ -210,10 +199,9 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 child: Center(
                   child: Text(
-                    'No entries yet today. Reflect on your progress.',
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.3),
-                        fontSize: 13),
+                    'Henüz kayıt yok. İlerlemeni yansıt.',
+                    style: LifeType.caption(context).copyWith(
+                        color: LifeTokens.inkTertiary, fontSize: 13),
                   ),
                 ),
               ),
@@ -223,7 +211,8 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
     );
   }
 
-  Widget _buildScoreRow(String label, double value, Color color) {
+  Widget _buildScoreRow(
+      BuildContext context, String label, double value, Color color) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -231,7 +220,8 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
           SizedBox(
             width: 80,
             child: Text(label,
-                style: const TextStyle(color: Color(0xFF8A887F), fontSize: 11)),
+                style: LifeType.caption(context).copyWith(
+                    color: LifeTokens.inkSecondary, fontSize: 11)),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -239,9 +229,8 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
                 value: value.clamp(0.0, 1.0),
-                backgroundColor: Colors.white.withValues(alpha: 0.06),
-                valueColor:
-                    AlwaysStoppedAnimation<Color>(color.withValues(alpha: 0.7)),
+                backgroundColor: LifeTokens.line,
+                valueColor: AlwaysStoppedAnimation<Color>(color),
                 minHeight: 6,
               ),
             ),
@@ -252,10 +241,8 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
             child: Text(
               '${(value * 100).round()}%',
               textAlign: TextAlign.right,
-              style: TextStyle(
-                  color: color.withValues(alpha: 0.8),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600),
+              style: LifeType.numCaption(context).copyWith(
+                  color: color, fontSize: 10, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -273,27 +260,26 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.check_circle_outline,
-                color: Color(0xFF8E6BA0).withValues(alpha: 0.6), size: 16),
+            const Icon(Icons.check_circle_outline,
+                color: LifeTokens.domainLife, size: 16),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(entry.text,
-                      style:
-                          const TextStyle(color: Colors.white, fontSize: 13)),
+                      style: LifeType.body(context).copyWith(fontSize: 13)),
                   if (entry.category != null)
                     Text(
                       LifeCenterCategories.label(entry.category!),
-                      style: const TextStyle(
-                          color: Color(0xFF8E6BA0), fontSize: 10),
+                      style: LifeType.caption(context).copyWith(
+                          color: LifeTokens.domainLife, fontSize: 10),
                     ),
                 ],
               ),
             ),
             Text(time,
-                style: const TextStyle(color: Colors.white30, fontSize: 10)),
+                style: LifeType.numCaption(context).copyWith(fontSize: 10)),
           ],
         ),
       ),
@@ -305,11 +291,13 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
     if (text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Write something about your progress'),
-          backgroundColor: Color(0xFFA84A3A).withValues(alpha: 0.8),
+          content: Text('İlerlemen hakkında bir şey yaz',
+              style: LifeType.body(context)
+                  .copyWith(color: LifeTokens.bgPrimary)),
+          backgroundColor: LifeTokens.danger,
           behavior: SnackBarBehavior.floating,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
       );
       return;
@@ -352,7 +340,7 @@ class _AlignmentRing extends StatelessWidget {
             child: CircularProgressIndicator(
               value: fraction,
               strokeWidth: 6,
-              backgroundColor: Colors.white.withValues(alpha: 0.06),
+              backgroundColor: LifeTokens.line,
               valueColor: AlwaysStoppedAnimation<Color>(color),
               strokeCap: StrokeCap.round,
             ),
@@ -362,16 +350,17 @@ class _AlignmentRing extends StatelessWidget {
             children: [
               Text(
                 '$score',
-                style: TextStyle(
+                style: LifeType.numLarge(context).copyWith(
                   color: color,
                   fontSize: 36,
                   fontWeight: FontWeight.w300,
                   height: 1,
                 ),
               ),
-              const Text(
+              Text(
                 '/ 100',
-                style: TextStyle(color: Colors.white30, fontSize: 11),
+                style: LifeType.numCaption(context).copyWith(
+                    color: LifeTokens.inkTertiary, fontSize: 11),
               ),
             ],
           ),
@@ -381,9 +370,9 @@ class _AlignmentRing extends StatelessWidget {
   }
 
   Color _scoreColor(int s) {
-    if (s >= 80) return Color(0xFF6B8E5A);
-    if (s >= 60) return Color(0xFF5A6B8E);
-    if (s >= 40) return Color(0xFFC86B3C);
-    return Color(0xFFA84A3A);
+    if (s >= 80) return LifeTokens.success;
+    if (s >= 60) return LifeTokens.accent;
+    if (s >= 40) return LifeTokens.warning;
+    return LifeTokens.danger;
   }
 }

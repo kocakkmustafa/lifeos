@@ -134,7 +134,7 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen> {
   }
 
   Widget _kpiGrid(BuildContext context) {
-    return Row(
+    return const Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(

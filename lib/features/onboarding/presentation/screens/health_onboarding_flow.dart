@@ -425,7 +425,7 @@ class _WizardPage extends StatelessWidget {
               style: Theme.of(context)
                   .textTheme
                   .titleMedium
-                  ?.copyWith(color: Color(0xFF8A887F))),
+                  ?.copyWith(color: const Color(0xFF8A887F))),
           const SizedBox(height: 32),
           Expanded(child: SingleChildScrollView(child: child)),
           const SizedBox(height: 16),

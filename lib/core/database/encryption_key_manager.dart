@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'dart:math';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/foundation.dart';
@@ -7,6 +8,12 @@ import 'package:flutter/foundation.dart';
 class EncryptionKeyManager {
   static const String _activeKeyIdName = 'lifeos_db_active_key_id';
   static const String _keyPrefix = 'lifeos_db_key_';
+
+  /// Deterministic 32-byte base64Url key used on macOS desktop dev
+  /// builds where keychain access is unavailable. NOT SECURE — only for
+  /// local UI testing.
+  static const String _devMacosKey =
+      'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=';
 
   static FlutterSecureStorage _storage = const FlutterSecureStorage();
 
@@ -18,6 +25,11 @@ class EncryptionKeyManager {
 
   /// Gets the encryption key from secure storage, generating one if it doesn't exist.
   static Future<String> getOrGenerateKey() async {
+    // macOS desktop dev fallback — keychain requires entitlement we
+    // can't ship with ad-hoc signing.
+    if (Platform.isMacOS) {
+      return _devMacosKey;
+    }
     String? activeId = await _storage.read(key: _activeKeyIdName);
 
     if (activeId == null) {

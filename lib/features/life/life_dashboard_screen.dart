@@ -78,11 +78,9 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
                 case 2:
                   context.push('/life/quarterly-plan');
                 case 3:
-                  // Character — placeholder, no global route yet.
-                  break;
+                  context.push('/life/character');
                 case 4:
-                  // Vision — placeholder, no global route yet.
-                  break;
+                  context.push('/life/vision');
                 default:
                   break;
               }
@@ -137,7 +135,62 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
           Text('BUGÜNKÜ JOURNAL', style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _journal(context),
+          const SizedBox(height: LifeTokens.space5),
+          Text('YAŞAM ARAÇLARI', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          _hubRow(context, 'Projeler',
+              'Aktif çeyrek projeler & milestone', '/life/project'),
+          _hubRow(context, 'Karakter çiftliği',
+              '6 özellik · uzun-vade alışkanlık', '/life/character'),
+          _hubRow(context, 'Vizyon defteri',
+              '1/3/5/10 yıl hayalleri', '/life/vision'),
+          _hubRow(context, 'Özgürlük simülatörü',
+              'Pasif gelir vs gider runway', '/life/freedom'),
+          _hubRow(context, 'Yaşam günlüğü',
+              'Anlık his + günlük yansıma', '/life/lifestyle-journal'),
+          _hubRow(context, 'Nefes egzersizleri',
+              'Box, 4-7-8, Wim Hof', '/life/breathing'),
+          _hubRow(context, 'Şükran günlüğü',
+              '3 madde · akşam ritüeli', '/life/gratitude'),
+          _hubRow(context, 'Meditasyon programları',
+              '6 program · 7-30 gün', '/life/meditation',
+              isLast: true),
         ],
+      ),
+    );
+  }
+
+  Widget _hubRow(BuildContext context, String title, String sub, String route,
+      {bool isLast = false}) {
+    return InkWell(
+      onTap: () => context.push(route),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isLast ? Colors.transparent : LifeTokens.line,
+            ),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: LifeType.body(context)
+                          .copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(sub, style: LifeType.caption(context)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right,
+                color: LifeTokens.inkTertiary, size: 18),
+          ],
+        ),
       ),
     );
   }
@@ -146,7 +199,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        SizedBox(
+        const SizedBox(
           width: 36,
           child: _AlignmentAxis(value: 0.82, height: 110),
         ),

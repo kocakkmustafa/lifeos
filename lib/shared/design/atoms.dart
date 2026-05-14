@@ -906,12 +906,14 @@ class LifeTopBar extends StatelessWidget implements PreferredSizeWidget {
   final String? leftLabel; // e.g. "Çar 13 May · sis"
   final SyncStatus? sync;
   final List<Widget>? trailing;
+  final bool showBack;
 
   const LifeTopBar({
     super.key,
     this.leftLabel,
     this.sync,
     this.trailing,
+    this.showBack = false,
   });
 
   @override
@@ -919,6 +921,7 @@ class LifeTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final canPop = showBack || Navigator.of(context).canPop();
     return Container(
       height: 54,
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -928,6 +931,18 @@ class LifeTopBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       child: Row(
         children: [
+          if (canPop) ...[
+            InkWell(
+              onTap: () => Navigator.of(context).maybePop(),
+              borderRadius: BorderRadius.circular(20),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                child: Icon(Icons.arrow_back_ios_new,
+                    size: 16, color: LifeTokens.inkPrimary),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
           if (leftLabel != null)
             Expanded(
               child: Text(

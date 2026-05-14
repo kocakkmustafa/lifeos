@@ -155,7 +155,7 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
               icon: const Icon(Icons.delete_forever, size: 18),
               label: const Text('Delete'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Color(0xFFA84A3A),
+                foregroundColor: const Color(0xFFA84A3A),
               ),
             ),
             const SizedBox(width: 8),
@@ -252,7 +252,7 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
-              backgroundColor: Color(0xFFA84A3A),
+              backgroundColor: const Color(0xFFA84A3A),
             ),
             child: const Text('Delete Permanently'),
           ),
@@ -283,7 +283,7 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
-              backgroundColor: Color(0xFFA84A3A),
+              backgroundColor: const Color(0xFFA84A3A),
             ),
             child: const Text('Delete Permanently'),
           ),

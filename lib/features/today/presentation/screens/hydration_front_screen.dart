@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class HydrationFrontScreen extends ConsumerStatefulWidget {
   const HydrationFrontScreen({super.key});
@@ -28,9 +29,9 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
     final vm = ref.watch(hydrationFrontVMProvider(date));
 
     return GlassScreenScaffold(
-      title: 'Hydration',
+      title: 'Hidrasyon',
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           // Progress overview
           GlassSection(
@@ -39,16 +40,11 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                 // Big number
                 Text(
                   '${vm.totalMl}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 48,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: LifeType.numLarge(context).copyWith(fontSize: 48),
                 ),
                 Text(
-                  'of ${vm.targetMl} ml',
-                  style:
-                      const TextStyle(color: Color(0xFF5A6B8E), fontSize: 14),
+                  '/ ${vm.targetMl} ml',
+                  style: LifeType.caption(context).copyWith(fontSize: 14),
                 ),
                 const SizedBox(height: 16),
                 // Progress bar
@@ -57,7 +53,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                     Container(
                       height: 12,
                       decoration: BoxDecoration(
-                        color: Colors.white10,
+                        color: LifeTokens.line,
                         borderRadius: BorderRadius.circular(6),
                       ),
                     ),
@@ -66,16 +62,8 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                       child: Container(
                         height: 12,
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF5A6B8E), Color(0xFF6B8E5A)],
-                          ),
+                          color: LifeTokens.accent,
                           borderRadius: BorderRadius.circular(6),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Color(0xFF5A6B8E).withValues(alpha: 0.4),
-                              blurRadius: 10,
-                            ),
-                          ],
                         ),
                       ),
                     ),
@@ -84,7 +72,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                 const SizedBox(height: 8),
                 Text(
                   '${(vm.progress * 100).toInt()}%',
-                  style: const TextStyle(color: Color(0xFF8A887F), fontSize: 12),
+                  style: LifeType.numCaption(context).copyWith(fontSize: 12),
                 ),
               ],
             ),
@@ -96,11 +84,8 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Quick Add',
-                    style: TextStyle(
-                        color: Color(0xFF5C5A53),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14)),
+                Text('HIZLI EKLE',
+                    style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -118,21 +103,24 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                       child: TextField(
                         controller: _customMlCtrl,
                         keyboardType: TextInputType.number,
-                        style: const TextStyle(color: Colors.white),
+                        style: LifeType.numInline(context),
                         decoration: InputDecoration(
-                          hintText: 'Custom ml',
-                          hintStyle: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.3)),
+                          hintText: 'Özel ml',
+                          hintStyle: LifeType.body(context)
+                              .copyWith(color: LifeTokens.inkTertiary),
                           border: InputBorder.none,
                         ),
                       ),
                     ),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFF5A6B8E),
-                        foregroundColor: Colors.white,
+                        backgroundColor: LifeTokens.accent,
+                        foregroundColor: LifeTokens.bgPrimary,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 14, horizontal: 16),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(10)),
                       ),
                       onPressed: () {
                         final ml = int.tryParse(_customMlCtrl.text) ?? 0;
@@ -141,7 +129,10 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                           _customMlCtrl.clear();
                         }
                       },
-                      child: const Text('Add'),
+                      child: Text('Ekle',
+                          style: LifeType.body(context).copyWith(
+                              color: LifeTokens.bgPrimary,
+                              fontWeight: FontWeight.w600)),
                     ),
                   ],
                 ),
@@ -158,23 +149,21 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text("Today's Log",
-                        style: TextStyle(
-                            color: Color(0xFF5C5A53),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14)),
-                    Text('${vm.entries.length} entries',
-                        style: const TextStyle(
-                            color: Color(0xFF8A887F), fontSize: 12)),
+                    Text('BUGÜNÜN KAYITLARI',
+                        style: LifeType.sectionLabel(context)),
+                    Text('${vm.entries.length} kayıt',
+                        style: LifeType.numCaption(context)
+                            .copyWith(fontSize: 12)),
                   ],
                 ),
                 const SizedBox(height: 12),
                 if (vm.entries.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Center(
-                      child: Text('No entries yet.',
-                          style: TextStyle(color: Colors.white24)),
+                      child: Text('Henüz kayıt yok.',
+                          style: LifeType.caption(context).copyWith(
+                              color: LifeTokens.inkTertiary)),
                     ),
                   )
                 else
@@ -196,19 +185,19 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         decoration: BoxDecoration(
-          color: Color(0xFF5A6B8E).withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Color(0xFF5A6B8E).withValues(alpha: 0.3)),
+          color: LifeTokens.bgInset,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: LifeTokens.line),
         ),
         child: Column(
           children: [
-            Icon(icon, color: Color(0xFF5A6B8E), size: 24),
+            Icon(icon, color: LifeTokens.accent, size: 24),
             const SizedBox(height: 6),
             Text('+$ml ml',
-                style: const TextStyle(
-                    color: Color(0xFF5A6B8E),
+                style: LifeType.numCaption(context).copyWith(
+                    color: LifeTokens.accent,
                     fontSize: 13,
-                    fontWeight: FontWeight.bold)),
+                    fontWeight: FontWeight.w600)),
           ],
         ),
       ),
@@ -248,18 +237,19 @@ class _EntryRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          const Icon(Icons.water_drop, color: Color(0xFF5A6B8E), size: 16),
+          const Icon(Icons.water_drop, color: LifeTokens.accent, size: 16),
           const SizedBox(width: 10),
           Text('+${entry.value.toInt()} ml',
-              style: const TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.w500)),
+              style: LifeType.numInline(context).copyWith(
+                  fontSize: 14, fontWeight: FontWeight.w500)),
           const SizedBox(width: 8),
           Text(time,
-              style: const TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
+              style: LifeType.numCaption(context).copyWith(fontSize: 12)),
           const Spacer(),
           GestureDetector(
             onTap: onDelete,
-            child: const Icon(Icons.close, color: Colors.white24, size: 16),
+            child: const Icon(Icons.close,
+                color: LifeTokens.inkTertiary, size: 16),
           ),
         ],
       ),

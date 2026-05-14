@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class StretchProgramScreen extends ConsumerWidget {
   const StretchProgramScreen({super.key});
@@ -14,36 +15,34 @@ class StretchProgramScreen extends ConsumerWidget {
     final vm = ref.watch(stretchProgramVMProvider(date));
 
     return GlassScreenScaffold(
-      title: 'Stretch & Mobility',
+      title: 'Esneme ve Mobilite',
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           // Header
           GlassSection(
             child: Row(
               children: [
                 const Icon(Icons.self_improvement,
-                    color: Color(0xFF6B8E5A), size: 24),
+                    color: LifeTokens.success, size: 24),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(vm.programName,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold)),
+                          style: LifeType.numInline(context).copyWith(
+                              fontSize: 18, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       Text(
-                        '${vm.loggedMinutes} / ${vm.targetMinutes} min',
-                        style: const TextStyle(
-                            color: Color(0xFF6B8E5A), fontSize: 13),
+                        '${vm.loggedMinutes} / ${vm.targetMinutes} dk',
+                        style: LifeType.caption(context).copyWith(
+                            color: LifeTokens.success, fontSize: 13),
                       ),
                     ],
                   ),
                 ),
-                _ring(vm.progress),
+                _ring(context, vm.progress),
               ],
             ),
           ),
@@ -67,18 +66,21 @@ class StretchProgramScreen extends ConsumerWidget {
                         height: 40,
                         decoration: BoxDecoration(
                           color: moveDone
-                              ? Color(0xFF6B8E5A).withValues(alpha: 0.15)
-                              : Colors.white.withValues(alpha: 0.05),
+                              ? LifeTokens.success.withValues(alpha: 0.15)
+                              : LifeTokens.bgInset,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color:
-                                moveDone ? Color(0xFF6B8E5A) : Colors.white24,
+                            color: moveDone
+                                ? LifeTokens.success
+                                : LifeTokens.line,
                             width: 1.5,
                           ),
                         ),
                         child: Icon(
                           moveDone ? Icons.check : Icons.play_arrow,
-                          color: moveDone ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
+                          color: moveDone
+                              ? LifeTokens.success
+                              : LifeTokens.inkTertiary,
                           size: 20,
                         ),
                       ),
@@ -89,8 +91,10 @@ class StretchProgramScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(move.name,
-                              style: TextStyle(
-                                color: moveDone ? Color(0xFF8A887F) : Colors.white,
+                              style: LifeType.body(context).copyWith(
+                                color: moveDone
+                                    ? LifeTokens.inkTertiary
+                                    : LifeTokens.inkPrimary,
                                 fontWeight: FontWeight.w600,
                                 decoration: moveDone
                                     ? TextDecoration.lineThrough
@@ -98,22 +102,22 @@ class StretchProgramScreen extends ConsumerWidget {
                               )),
                           Row(
                             children: [
-                              Text('${move.targetMinutes} min',
-                                  style: const TextStyle(
-                                      color: Color(0xFF8A887F), fontSize: 11)),
+                              Text('${move.targetMinutes} dk',
+                                  style: LifeType.numCaption(context)
+                                      .copyWith(fontSize: 11)),
                               if (move.bodyArea != null) ...[
                                 const SizedBox(width: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: Color(0xFF6B8E5A)
-                                        .withValues(alpha: 0.1),
+                                    color: LifeTokens.success
+                                        .withValues(alpha: 0.10),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(move.bodyArea!,
-                                      style: const TextStyle(
-                                          color: Color(0xFF6B8E5A),
+                                      style: LifeType.caption(context).copyWith(
+                                          color: LifeTokens.success,
                                           fontSize: 9)),
                                 ),
                               ],
@@ -123,9 +127,8 @@ class StretchProgramScreen extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      '${move.loggedMinutes} min',
-                      style:
-                          const TextStyle(color: Color(0xFF8A887F), fontSize: 12),
+                      '${move.loggedMinutes} dk',
+                      style: LifeType.numCaption(context).copyWith(fontSize: 12),
                     ),
                   ],
                 ),
@@ -151,7 +154,7 @@ class StretchProgramScreen extends ConsumerWidget {
         );
   }
 
-  Widget _ring(double progress) {
+  Widget _ring(BuildContext context, double progress) {
     return SizedBox(
       width: 48,
       height: 48,
@@ -160,15 +163,13 @@ class StretchProgramScreen extends ConsumerWidget {
         children: [
           CircularProgressIndicator(
             value: progress,
-            backgroundColor: Colors.white10,
-            color: Color(0xFF6B8E5A),
+            backgroundColor: LifeTokens.line,
+            color: LifeTokens.success,
             strokeWidth: 4,
           ),
           Text('${(progress * 100).toInt()}%',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold)),
+              style: LifeType.numCaption(context).copyWith(
+                  fontSize: 11, fontWeight: FontWeight.w600)),
         ],
       ),
     );

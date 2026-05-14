@@ -91,7 +91,7 @@ class _CalendarPageState extends State<CalendarPage> {
             children: _selectedDayAggregates.entries.map((e) {
               return Chip(
                 label: Text('${e.key}: ${e.value}'),
-                backgroundColor: Color(0xFF5A6B8E),
+                backgroundColor: const Color(0xFF5A6B8E),
               );
             }).toList(),
           ),

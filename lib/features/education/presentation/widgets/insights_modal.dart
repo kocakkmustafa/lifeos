@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
 import 'package:lifeos/features/education/domain/services/analytics_service.dart';
 import 'package:lifeos/features/education/presentation/screens/weekly_review_screen.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class InsightsModal extends ConsumerWidget {
   const InsightsModal({super.key});
@@ -15,8 +17,9 @@ class InsightsModal extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        color: LifeTokens.bgPrimary,
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(LifeTokens.radiusSheet)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -24,42 +27,54 @@ class InsightsModal extends ConsumerWidget {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Text("Education Insights",
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-              IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close)),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('İÇGÖRÜLER',
+                      style: LifeType.sectionLabel(context)),
+                  const SizedBox(height: 6),
+                  Text('Eğitim İçgörüleri',
+                      style:
+                          LifeType.h1(context).copyWith(fontSize: 20)),
+                ],
+              ),
+              InkWell(
+                onTap: () => Navigator.pop(context),
+                child: const Padding(
+                  padding: EdgeInsets.all(6),
+                  child: Icon(Icons.close,
+                      color: LifeTokens.inkSecondary, size: 20),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 16),
           metricsAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, s) => Text("Error: $e"),
+            loading: () => const Center(
+                child: CircularProgressIndicator(
+                    color: LifeTokens.accent)),
+            error: (e, s) => Text('Hata: $e',
+                style: LifeType.body(context)
+                    .copyWith(color: LifeTokens.danger)),
             data: (metrics) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildSummarySection(metrics, range),
-                const Divider(height: 32),
-                _buildRiskSection(metrics),
-                const Divider(height: 32),
-                _buildStudyCoachSection(), // Premium
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const WeeklyReviewScreen()));
-                    },
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      backgroundColor: Color(0xFF5A6B8E),
-                    ),
-                    child: const Text("View Full Weekly Review (Premium)"),
-                  ),
+                _buildSummarySection(context, metrics, range),
+                const Divider(color: LifeTokens.line, height: 24),
+                _buildRiskSection(context, metrics),
+                const Divider(color: LifeTokens.line, height: 24),
+                _buildStudyCoachSection(context),
+                const SizedBox(height: 20),
+                LifeButton.accent(
+                  label: 'Tam Haftalık İnceleme (Premium)',
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const WeeklyReviewScreen()));
+                  },
                 ),
               ],
             ),
@@ -69,57 +84,59 @@ class InsightsModal extends ConsumerWidget {
     );
   }
 
-  Widget _buildSummarySection(
+  Widget _buildSummarySection(BuildContext context,
       EducationDashboardMetrics metrics, PlatformDateRange range) {
-    // Determine label
-    String label = "This Period";
-    if (range.type == TimeRangeType.week) label = "This Week";
-    if (range.type == TimeRangeType.month) label = "This Month";
+    String label = 'BU PERİYOT';
+    if (range.type == TimeRangeType.week) label = 'BU HAFTA';
+    if (range.type == TimeRangeType.month) label = 'BU AY';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF8A887F))),
+        Text(label, style: LifeType.sectionLabel(context)),
         const SizedBox(height: 12),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
+            _statItem(context, 'Toplam', metrics.totalHoursFormatted,
+                LifeTokens.inkPrimary),
+            _statItem(context, 'Görev', '${metrics.tasksCompletedInRange}',
+                LifeTokens.success),
             _statItem(
-                "Total Study", metrics.totalHoursFormatted, Color(0xFF1F1E1B)),
-            _statItem(
-                "Tasks Done", "${metrics.tasksCompletedInRange}", Color(0xFF6B8E5A)),
-            _statItem(
-                "Completion",
-                "${(metrics.goalCompletionRate * 100).toInt()}%",
-                Color(0xFF5A6B8E)),
+                context,
+                'Tamamlama',
+                '${(metrics.goalCompletionRate * 100).toInt()}%',
+                LifeTokens.accent),
           ],
         ),
       ],
     );
   }
 
-  Widget _statItem(String label, String value, Color color) {
+  Widget _statItem(
+      BuildContext context, String label, String value, Color color) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(value,
-            style: TextStyle(
-                fontSize: 20, fontWeight: FontWeight.bold, color: color)),
-        Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF8A887F))),
+            style: LifeType.numLarge(context)
+                .copyWith(fontSize: 20, color: color)),
+        Text(label, style: LifeType.caption(context)),
       ],
     );
   }
 
-  Widget _buildRiskSection(EducationDashboardMetrics metrics) {
+  Widget _buildRiskSection(
+      BuildContext context, EducationDashboardMetrics metrics) {
     if (metrics.deadlineRadar.isEmpty) {
-      return const Row(
+      return Row(
         children: [
-          Icon(Icons.check_circle, color: Color(0xFF6B8E5A)),
-          SizedBox(width: 12),
-          Text("No immediate deadline risks.",
-              style: TextStyle(fontWeight: FontWeight.w600)),
+          const Icon(Icons.check_circle,
+              color: LifeTokens.success, size: 20),
+          const SizedBox(width: 12),
+          Text('Acil teslim riski yok.',
+              style: LifeType.body(context)
+                  .copyWith(fontWeight: FontWeight.w600)),
         ],
       );
     }
@@ -128,29 +145,34 @@ class InsightsModal extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-          color: Color(0xFFA84A3A), borderRadius: BorderRadius.circular(8)),
+        color: LifeTokens.danger.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(8),
+        border:
+            Border.all(color: LifeTokens.danger.withValues(alpha: 0.30)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.warning_amber, color: Color(0xFFA84A3A)),
+          const Icon(Icons.warning_amber,
+              color: LifeTokens.danger, size: 18),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text("Deadline Risk Alert",
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, color: Color(0xFFA84A3A))),
+                Text('Teslim Riski Uyarısı',
+                    style: LifeType.body(context).copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: LifeTokens.danger)),
                 const SizedBox(height: 4),
                 Text(
-                    "Task '${next.title}' is due soon. You are currently behind on this subject.",
-                    style: const TextStyle(fontSize: 13)),
-                const SizedBox(height: 8),
-                const Text("Risk Probability: 68%",
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFFA84A3A))),
+                    '"${next.title}" yakında bitiyor. Bu konuda şu an gerideyiz.',
+                    style: LifeType.caption(context)),
+                const SizedBox(height: 6),
+                Text('Risk Olasılığı: %68',
+                    style: LifeType.caption(context).copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: LifeTokens.danger)),
               ],
             ),
           ),
@@ -159,37 +181,41 @@ class InsightsModal extends ConsumerWidget {
     );
   }
 
-  Widget _buildStudyCoachSection() {
+  Widget _buildStudyCoachSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            const Icon(Icons.psychology, color: Color(0xFF8E6BA0)),
+            const Icon(Icons.psychology,
+                color: LifeTokens.accent, size: 18),
             const SizedBox(width: 8),
-            const Text("Study Coach",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text('Çalışma Koçu',
+                style: LifeType.body(context).copyWith(
+                    fontWeight: FontWeight.w700, fontSize: 16)),
             const Spacer(),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                  color: Color(0xFF8E6BA0),
-                  borderRadius: BorderRadius.circular(12)),
-              child: const Text("PREMIUM",
-                  style: TextStyle(
-                      color: Colors.white,
+                color: LifeTokens.accent,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text('PREMIUM',
+                  style: LifeType.caption(context).copyWith(
+                      color: LifeTokens.bgPrimary,
                       fontSize: 10,
-                      fontWeight: FontWeight.bold)),
+                      fontWeight: FontWeight.w700)),
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        const Text(
-            "• Great consistency on Mondays! Try to maintain this momentum.",
-            style: TextStyle(fontSize: 13, height: 1.5)),
-        const Text(
-            "• You missed 2 Finance sessions. Consider rescheduling to weekend.",
-            style: TextStyle(fontSize: 13, height: 1.5)),
+        const SizedBox(height: 10),
+        Text('• Pazartesileri tutarlılığın harika! Bu ivmeyi koru.',
+            style: LifeType.caption(context)),
+        const SizedBox(height: 2),
+        Text(
+            '• 2 Finans seansı kaçırdın. Haftasonuna yeniden planlamayı düşün.',
+            style: LifeType.caption(context)),
       ],
     );
   }

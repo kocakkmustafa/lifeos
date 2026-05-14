@@ -77,7 +77,7 @@ class DietModal extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                             color: meal.isCompleted
-                                ? Color(0xFF6B8E5A).withValues(alpha: 0.3)
+                                ? const Color(0xFF6B8E5A).withValues(alpha: 0.3)
                                 : Colors.transparent),
                       ),
                       child: Row(
@@ -85,8 +85,8 @@ class DietModal extends ConsumerWidget {
                           Icon(
                             _getMealIcon(meal.name),
                             color: meal.isCompleted
-                                ? Color(0xFF6B8E5A)
-                                : Color(0xFF8A887F),
+                                ? const Color(0xFF6B8E5A)
+                                : const Color(0xFF8A887F),
                             size: 20,
                           ),
                           const SizedBox(width: 12),
@@ -112,7 +112,7 @@ class DietModal extends ConsumerWidget {
                           const SizedBox(width: 8),
                           Checkbox(
                             value: meal.isCompleted,
-                            activeColor: Color(0xFF6B8E5A),
+                            activeColor: const Color(0xFF6B8E5A),
                             checkColor: Colors.black,
                             onChanged: (_) {
                               ref
@@ -176,7 +176,7 @@ class DietModal extends ConsumerWidget {
           value: (health.waterIntakeMl.effective(0) / health.waterGoalMl)
               .clamp(0.0, 1.0),
           backgroundColor: Colors.white10,
-          color: Color(0xFF5A6B8E),
+          color: const Color(0xFF5A6B8E),
           borderRadius: BorderRadius.circular(4),
           minHeight: 8,
         ),
@@ -201,13 +201,13 @@ class DietModal extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: Color(0xFF5A6B8E).withValues(alpha: 0.1),
+          color: const Color(0xFF5A6B8E).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Color(0xFF5A6B8E).withValues(alpha: 0.3)),
+          border: Border.all(color: const Color(0xFF5A6B8E).withValues(alpha: 0.3)),
         ),
         child: Column(
           children: [
-            Icon(icon, color: Color(0xFF5A6B8E), size: 20),
+            Icon(icon, color: const Color(0xFF5A6B8E), size: 20),
             const SizedBox(height: 4),
             Text("+$amount ml",
                 style: const TextStyle(
@@ -230,7 +230,7 @@ class DietModal extends ConsumerWidget {
           CircularProgressIndicator(
             value: progress,
             backgroundColor: Colors.white10,
-            color: Color(0xFF6B8E5A),
+            color: const Color(0xFF6B8E5A),
             strokeWidth: 4,
           ),
           Text("${(progress * 100).toInt()}%",

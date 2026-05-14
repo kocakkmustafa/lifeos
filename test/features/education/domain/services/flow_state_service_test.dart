@@ -1,3 +1,5 @@
+// ignore_for_file: unused_local_variable, unused_element
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/education/domain/models/flow_entry.dart';
 import 'package:lifeos/features/education/domain/services/flow_state_service.dart';

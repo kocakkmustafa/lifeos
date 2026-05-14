@@ -214,7 +214,7 @@ class BudgetOverviewWidget extends StatelessWidget {
                         a.spent.toStringAsFixed(0),
                         style: TextStyle(
                           color:
-                              a.isOverBudget ? Color(0xFFA84A3A) : Color(0xFF8A887F),
+                              a.isOverBudget ? const Color(0xFFA84A3A) : const Color(0xFF8A887F),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -243,7 +243,7 @@ class _AllocationBar extends StatelessWidget {
     final progress =
         a.allocated > 0 ? (a.spent / a.allocated).clamp(0.0, 1.5) : 0.0;
     final barColor = a.isOverBudget
-        ? Color(0xFFA84A3A)
+        ? const Color(0xFFA84A3A)
         : progress > 0.8
             ? const Color(0xFFFF9800)
             : const Color(0xFF4ECB71);
@@ -282,7 +282,7 @@ class _AllocationBar extends StatelessWidget {
               Text(
                 '${a.spent.toStringAsFixed(0)} / ${a.allocated.toStringAsFixed(0)}',
                 style: TextStyle(
-                  color: a.isOverBudget ? Color(0xFFA84A3A) : Color(0xFF8A887F),
+                  color: a.isOverBudget ? const Color(0xFFA84A3A) : const Color(0xFF8A887F),
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),

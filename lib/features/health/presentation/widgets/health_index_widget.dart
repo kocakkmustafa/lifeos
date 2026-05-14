@@ -141,17 +141,17 @@ class HealthIndexWidget extends ConsumerWidget {
   static Color _dimensionColor(HealthDimension dim) {
     switch (dim) {
       case HealthDimension.fitness:
-        return Color(0xFFA84A3A);
+        return const Color(0xFFA84A3A);
       case HealthDimension.strength:
-        return Color(0xFFC86B3C);
+        return const Color(0xFFC86B3C);
       case HealthDimension.sleep:
-        return Color(0xFF5A6B8E);
+        return const Color(0xFF5A6B8E);
       case HealthDimension.nutrition:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       case HealthDimension.stress:
-        return Color(0xFF8E6BA0);
+        return const Color(0xFF8E6BA0);
       case HealthDimension.cardiometabolic:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
     }
   }
 
@@ -174,10 +174,10 @@ class HealthIndexWidget extends ConsumerWidget {
 }
 
 Color _indexColor(double index) {
-  if (index >= 80) return Color(0xFF6B8E5A);
-  if (index >= 60) return Color(0xFF6B8E5A);
-  if (index >= 40) return Color(0xFFC86B3C);
-  return Color(0xFFA84A3A);
+  if (index >= 80) return const Color(0xFF6B8E5A);
+  if (index >= 60) return const Color(0xFF6B8E5A);
+  if (index >= 40) return const Color(0xFFC86B3C);
+  return const Color(0xFFA84A3A);
 }
 
 class _ScoreBanner extends StatelessWidget {
@@ -263,10 +263,10 @@ class _ConfidenceIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = confidence >= 0.7
-        ? Color(0xFF6B8E5A)
+        ? const Color(0xFF6B8E5A)
         : confidence >= 0.4
-            ? Color(0xFFB88A3E)
-            : Color(0xFFA84A3A);
+            ? const Color(0xFFB88A3E)
+            : const Color(0xFFA84A3A);
     return Container(
       width: 30,
       height: 4,
@@ -328,7 +328,7 @@ class _ModChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isNeg = value < 0;
-    final color = isNeg ? Color(0xFFB88A3E) : Color(0xFF6B8E5A);
+    final color = isNeg ? const Color(0xFFB88A3E) : const Color(0xFF6B8E5A);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
@@ -363,9 +363,9 @@ class _ProfileDropdown extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: Color(0xFF6B8E5A).withValues(alpha: 0.1),
+        color: const Color(0xFF6B8E5A).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Color(0xFF6B8E5A).withValues(alpha: 0.2)),
+        border: Border.all(color: const Color(0xFF6B8E5A).withValues(alpha: 0.2)),
       ),
       child: DropdownButton<HealthGoalProfile>(
         value: current,
@@ -511,7 +511,7 @@ class _ExplainSectionState extends State<_ExplainSection> {
               children: [
                 Icon(
                   _expanded ? Icons.expand_less : Icons.expand_more,
-                  color: Color(0xFF8A887F),
+                  color: const Color(0xFF8A887F),
                   size: 18,
                 ),
                 const SizedBox(width: 4),
@@ -635,7 +635,7 @@ class _ExplainSectionState extends State<_ExplainSection> {
               margin: const EdgeInsets.only(bottom: 6),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Color(0xFF6B8E5A).withValues(alpha: 0.04),
+                color: const Color(0xFF6B8E5A).withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
@@ -643,7 +643,7 @@ class _ExplainSectionState extends State<_ExplainSection> {
                 children: [
                   Text('Suggested Actions',
                       style: TextStyle(
-                          color: Color(0xFF6B8E5A).withValues(alpha: 0.8),
+                          color: const Color(0xFF6B8E5A).withValues(alpha: 0.8),
                           fontSize: 11,
                           fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
@@ -682,10 +682,10 @@ class _ConfidenceBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final pct = (confidence * 100).toStringAsFixed(0);
     final color = confidence >= 0.7
-        ? Color(0xFF6B8E5A)
+        ? const Color(0xFF6B8E5A)
         : confidence >= 0.4
-            ? Color(0xFFB88A3E)
-            : Color(0xFFA84A3A);
+            ? const Color(0xFFB88A3E)
+            : const Color(0xFFA84A3A);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
       decoration: BoxDecoration(
@@ -738,10 +738,10 @@ class _DataQualityCard extends StatelessWidget {
               backgroundColor: Colors.white.withValues(alpha: 0.05),
               valueColor: AlwaysStoppedAnimation(
                 quality.averageConfidence >= 0.7
-                    ? Color(0xFF6B8E5A)
+                    ? const Color(0xFF6B8E5A)
                     : quality.averageConfidence >= 0.4
-                        ? Color(0xFFB88A3E)
-                        : Color(0xFFA84A3A),
+                        ? const Color(0xFFB88A3E)
+                        : const Color(0xFFA84A3A),
               ),
               minHeight: 4,
             ),

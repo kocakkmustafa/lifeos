@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class CategoryDetailScreen extends ConsumerStatefulWidget {
   const CategoryDetailScreen({super.key, required this.categoryId});
@@ -61,8 +63,9 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     final isBuiltIn = builtInMap.values.contains(widget.categoryId);
 
     if (category == null) {
-      return const Scaffold(
-        body: Center(child: Text('Category not found')),
+      return const LifePageScaffold(
+        topBar: LifeTopBar(leftLabel: 'Kategori'),
+        child: Center(child: Text('Kategori bulunamadı')),
       );
     }
 
@@ -111,57 +114,66 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     final avgValue =
         filteredEntries.isEmpty ? 0.0 : totalValue / filteredEntries.length;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(category.title),
-        leading: Navigator.of(context).canPop()
-            ? BackButton(onPressed: () => Navigator.of(context).maybePop())
-            : null,
-        actions: [
-          IconButton(
-            tooltip: 'Add entry',
-            icon: const Icon(Icons.add),
-            onPressed: () => _openEntryDialog(context, category),
+    return LifePageScaffold(
+      topBar: LifeTopBar(
+        leftLabel: 'Kategori · ${category.title}',
+        trailing: [
+          InkWell(
+            onTap: () => _openEntryDialog(context, category),
+            borderRadius: BorderRadius.circular(20),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(Icons.add,
+                  color: LifeTokens.inkSecondary, size: 18),
+            ),
           ),
           if (!isBuiltIn)
-            IconButton(
-              tooltip: 'Delete category',
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => _confirmDelete(context, category),
+            InkWell(
+              onTap: () => _confirmDelete(context, category),
+              borderRadius: BorderRadius.circular(20),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(Icons.delete_outline,
+                    color: LifeTokens.inkTertiary, size: 18),
+              ),
             ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          _sectionTitle('Details'),
+          _sectionTitle('Detaylar'),
           const SizedBox(height: 8),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: LifeTokens.bgInset,
+              borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+              border: Border.all(color: LifeTokens.line),
+            ),
+            child: Column(
                 children: [
                   TextField(
                     controller: _titleController,
-                    decoration: const InputDecoration(labelText: 'Title'),
+                    decoration: const InputDecoration(labelText: 'Başlık'),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: _unitController,
-                    decoration: const InputDecoration(labelText: 'Unit'),
+                    decoration: const InputDecoration(labelText: 'Birim'),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<CategoryValueType>(
                     initialValue: _selectedType,
-                    decoration: const InputDecoration(labelText: 'Type'),
+                    decoration: const InputDecoration(labelText: 'Tip'),
                     items: const [
                       DropdownMenuItem(
                         value: CategoryValueType.boolean,
-                        child: Text('Boolean (did / not)'),
+                        child: Text('Boolean (yap / yapma)'),
                       ),
                       DropdownMenuItem(
                         value: CategoryValueType.numeric,
-                        child: Text('Numeric (kg, min, ₺, count)'),
+                        child: Text('Sayısal (kg, dk, ₺, adet)'),
                       ),
                     ],
                     onChanged: (value) {
@@ -172,14 +184,15 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                   const SizedBox(height: 10),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Active'),
+                    title: const Text('Aktif'),
+                    activeThumbColor: LifeTokens.accent,
                     value: _isActive,
                     onChanged: (v) => setState(() => _isActive = v),
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
                     initialValue: _selectedColorHex,
-                    decoration: const InputDecoration(labelText: 'Color'),
+                    decoration: const InputDecoration(labelText: 'Renk'),
                     items: _colorOptions
                         .map((c) => DropdownMenuItem(
                               value: c.hex,
@@ -203,7 +216,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                   const SizedBox(height: 12),
                   DropdownButtonFormField<_IconOption>(
                     initialValue: _selectedIcon,
-                    decoration: const InputDecoration(labelText: 'Icon'),
+                    decoration: const InputDecoration(labelText: 'İkon'),
                     items: _iconOptions
                         .map((i) => DropdownMenuItem(
                               value: i,
@@ -224,7 +237,14 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                   const SizedBox(height: 14),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: FilledButton(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: LifeTokens.accent,
+                        foregroundColor: LifeTokens.bgPrimary,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
+                      ),
                       onPressed: () async {
                         await CategoryWriter.updateCategory(
                           id: category.id,
@@ -240,41 +260,47 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                         );
                         ref.read(appRefreshProvider.notifier).bump();
                       },
-                      child: const Text('Save'),
+                      child: const Text('Kaydet'),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
           const SizedBox(height: 16),
-          _sectionTitle('Entries'),
+          _sectionTitle('Log Kayıtları'),
           const SizedBox(height: 8),
           _filterChips(),
           const SizedBox(height: 8),
           _summaryRow(totalValue, avgValue, filteredEntries.length, category),
           const SizedBox(height: 8),
           if (filteredEntries.isEmpty)
-            const Text('No entries yet.')
+            Text('Henüz kayıt yok.', style: LifeType.caption(context))
           else
             ...filteredEntries
                 .map((entry) => _entryTile(context, category, entry)),
           const SizedBox(height: 20),
-          _sectionTitle('Plans'),
+          _sectionTitle('Planlar'),
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: LifeTokens.accent,
+                foregroundColor: LifeTokens.bgPrimary,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
+              ),
               onPressed: () => _openPlanDialog(context, category),
-              icon: const Icon(Icons.add),
-              label: const Text('Add plan'),
+              icon: const Icon(Icons.add, size: 16),
+              label: const Text('Plan ekle'),
             ),
           ),
           const SizedBox(height: 8),
           _planFilterChips(),
           const SizedBox(height: 8),
           if (_filteredPlans(plans).isEmpty)
-            const Text('No plans yet.')
+            Text('Henüz plan yok.', style: LifeType.caption(context))
           else
             ..._filteredPlans(plans)
                 .map((plan) => _planTile(context, category, plan)),
@@ -284,8 +310,9 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
   }
 
   Widget _sectionTitle(String text) {
-    return Text(text,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800));
+    return Builder(builder: (context) {
+      return Text(text.toUpperCase(), style: LifeType.sectionLabel(context));
+    });
   }
 
   Widget _entryTile(
@@ -293,7 +320,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     String valueLabel;
     switch (category.valueType) {
       case CategoryValueType.boolean:
-        valueLabel = entry.valueBool == true ? 'Yes' : 'No';
+        valueLabel = entry.valueBool == true ? 'Evet' : 'Hayır';
         break;
       case CategoryValueType.text:
         valueLabel = entry.valueText ?? '';
@@ -308,25 +335,47 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
       if (entry.note != null && entry.note!.trim().isNotEmpty)
         entry.note!.trim(),
       if (entry.source != null && entry.source!.trim().isNotEmpty)
-        'Source: ${entry.source!.trim()}',
+        'Kaynak: ${entry.source!.trim()}',
     ].join(' • ');
 
-    return Card(
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
       child: ListTile(
-        title: Text('${entry.dateKey} • $valueLabel'),
-        subtitle: subtitle.isEmpty ? null : Text(subtitle),
-        trailing: const Icon(Icons.edit),
+        title: Text('${entry.dateKey} • $valueLabel',
+            style: LifeType.body(context).copyWith(
+                fontWeight: FontWeight.w600, fontSize: 14)),
+        subtitle: subtitle.isEmpty
+            ? null
+            : Text(subtitle, style: LifeType.caption(context)),
+        trailing: const Icon(Icons.edit,
+            color: LifeTokens.inkTertiary, size: 18),
         onTap: () => _openEntryDialog(context, category, entry: entry),
       ),
     );
   }
 
   Widget _planTile(BuildContext context, Category category, CategoryPlan plan) {
-    return Card(
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
       child: ListTile(
-        title: Text(plan.title),
-        subtitle: Text('${_cadenceLabel(plan.cadence)} • ${plan.body ?? '—'}'),
-        trailing: const Icon(Icons.edit),
+        title: Text(plan.title,
+            style: LifeType.body(context).copyWith(
+                fontWeight: FontWeight.w600, fontSize: 14)),
+        subtitle: Text(
+            '${_cadenceLabel(plan.cadence)} • ${plan.body ?? '—'}',
+            style: LifeType.caption(context)),
+        trailing: const Icon(Icons.edit,
+            color: LifeTokens.inkTertiary, size: 18),
         onTap: () => _openPlanDialog(context, category, plan: plan),
         onLongPress: () => _confirmDeletePlan(context, plan),
       ),
@@ -337,19 +386,19 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return Wrap(
       spacing: 8,
       children: [
-        _chip('All', _planFilter == null,
+        _chip('Tümü', _planFilter == null,
             () => setState(() => _planFilter = null)),
-        _chip('Daily', _planFilter == PlanCadence.daily,
+        _chip('Günlük', _planFilter == PlanCadence.daily,
             () => setState(() => _planFilter = PlanCadence.daily)),
-        _chip('Weekly', _planFilter == PlanCadence.weekly,
+        _chip('Haftalık', _planFilter == PlanCadence.weekly,
             () => setState(() => _planFilter = PlanCadence.weekly)),
-        _chip('Monthly', _planFilter == PlanCadence.monthly,
+        _chip('Aylık', _planFilter == PlanCadence.monthly,
             () => setState(() => _planFilter = PlanCadence.monthly)),
-        _chip('Yearly', _planFilter == PlanCadence.yearly,
+        _chip('Yıllık', _planFilter == PlanCadence.yearly,
             () => setState(() => _planFilter = PlanCadence.yearly)),
-        _chip('Has notes', _filterHasNotes,
+        _chip('Notlu', _filterHasNotes,
             () => setState(() => _filterHasNotes = !_filterHasNotes)),
-        _chip('Recent', _filterRecent,
+        _chip('Yeni', _filterRecent,
             () => setState(() => _filterRecent = !_filterRecent)),
       ],
     );
@@ -377,10 +426,10 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return Wrap(
       spacing: 8,
       children: [
-        _chip('All', _filterDays <= 0, () => setState(() => _filterDays = 0)),
-        _chip('7d', _filterDays == 7, () => setState(() => _filterDays = 7)),
-        _chip('30d', _filterDays == 30, () => setState(() => _filterDays = 30)),
-        _chip('90d', _filterDays == 90, () => setState(() => _filterDays = 90)),
+        _chip('Tümü', _filterDays <= 0, () => setState(() => _filterDays = 0)),
+        _chip('7g', _filterDays == 7, () => setState(() => _filterDays = 7)),
+        _chip('30g', _filterDays == 30, () => setState(() => _filterDays = 30)),
+        _chip('90g', _filterDays == 90, () => setState(() => _filterDays = 90)),
       ],
     );
   }
@@ -389,6 +438,12 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return ChoiceChip(
       label: Text(label),
       selected: selected,
+      selectedColor: LifeTokens.accent.withValues(alpha: 0.18),
+      backgroundColor: LifeTokens.bgInset,
+      side: BorderSide(
+          color: selected ? LifeTokens.accent : LifeTokens.line),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8)),
       onSelected: (_) => onTap(),
     );
   }
@@ -397,37 +452,43 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return Row(
       children: [
         Expanded(
-          child: _summaryCard('Entries', '$count'),
+          child: _summaryCard('Kayıt', '$count'),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _summaryCard(
+              'Toplam', '${_formatValue(total)} ${category.unit}'),
         ),
         const SizedBox(width: 8),
         Expanded(
           child:
-              _summaryCard('Total', '${_formatValue(total)} ${category.unit}'),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _summaryCard('Avg', '${_formatValue(avg)} ${category.unit}'),
+              _summaryCard('Ort.', '${_formatValue(avg)} ${category.unit}'),
         ),
       ],
     );
   }
 
   Widget _summaryCard(String title, String value) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Color(0xFF8A887F).withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w800)),
-        ],
-      ),
-    );
+    return Builder(builder: (context) {
+      return Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: LifeTokens.bgInset,
+          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+          border: Border.all(color: LifeTokens.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 6),
+            Text(value,
+                style: LifeType.numInline(context).copyWith(
+                    fontSize: 15, fontWeight: FontWeight.w600)),
+          ],
+        ),
+      );
+    });
   }
 
   Future<void> _openEntryDialog(
@@ -457,7 +518,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: Text(entry == null ? 'New Entry' : 'Edit Entry'),
+              title: Text(entry == null ? 'Yeni Kayıt' : 'Kaydı Düzenle'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -477,14 +538,15 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                             setState(() => selectedDate = picked);
                           }
                         },
-                        child: const Text('Pick date'),
+                        child: const Text('Tarih seç'),
                       ),
                     ],
                   ),
                   if (isBoolean)
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Done'),
+                      title: const Text('Tamamlandı'),
+                      activeThumbColor: LifeTokens.accent,
                       value: boolValue,
                       onChanged: (v) => setState(() => boolValue = v),
                     )
@@ -492,13 +554,14 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Value (${category.unit})'),
+                        Text('Değer (${category.unit})'),
                         Slider(
                           value: scaleValue,
                           min: category.scaleMin ?? 0,
                           max: category.scaleMax ?? 10,
                           divisions: 20,
                           label: scaleValue.toStringAsFixed(1),
+                          activeColor: LifeTokens.accent,
                           onChanged: (v) => setState(() => scaleValue = v),
                         ),
                       ],
@@ -513,27 +576,33 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                               decimal: true,
                             ),
                       decoration: InputDecoration(
-                        labelText: isText ? 'Text' : 'Value (${category.unit})',
+                        labelText: isText
+                            ? 'Metin'
+                            : 'Değer (${category.unit})',
                       ),
                     ),
                   TextField(
                     controller: noteController,
-                    decoration: const InputDecoration(labelText: 'Note'),
+                    decoration: const InputDecoration(labelText: 'Not'),
                   ),
                   TextField(
                     controller: sourceController,
-                    decoration: const InputDecoration(labelText: 'Source'),
+                    decoration: const InputDecoration(labelText: 'Kaynak'),
                   ),
                 ],
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Cancel'),
+                  child: const Text('İptal'),
                 ),
                 FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: LifeTokens.accent,
+                    foregroundColor: LifeTokens.bgPrimary,
+                  ),
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Save'),
+                  child: const Text('Kaydet'),
                 ),
               ],
             );
@@ -588,15 +657,20 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete category?'),
-        content: const Text('All entries under this category will be removed.'),
+        title: const Text('Kategori silinsin mi?'),
+        content: const Text(
+            'Bu kategori altındaki tüm kayıtlar silinecek.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+              child: const Text('İptal')),
           FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: LifeTokens.danger,
+                foregroundColor: LifeTokens.bgPrimary,
+              ),
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Delete')),
+              child: const Text('Sil')),
         ],
       ),
     );
@@ -620,13 +694,13 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setState) => AlertDialog(
-            title: Text(plan == null ? 'New Plan' : 'Edit Plan'),
+            title: Text(plan == null ? 'Yeni Plan' : 'Planı Düzenle'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<PlanCadence>(
                   initialValue: cadence,
-                  decoration: const InputDecoration(labelText: 'Cadence'),
+                  decoration: const InputDecoration(labelText: 'Sıklık'),
                   items: PlanCadence.values
                       .map((c) => DropdownMenuItem(
                             value: c,
@@ -640,24 +714,28 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                 ),
                 TextField(
                   controller: titleController,
-                  decoration: const InputDecoration(labelText: 'Title'),
+                  decoration: const InputDecoration(labelText: 'Başlık'),
                 ),
                 TextField(
                   controller: bodyController,
                   maxLines: 3,
                   decoration:
-                      const InputDecoration(labelText: 'Details (optional)'),
+                      const InputDecoration(labelText: 'Detay (opsiyonel)'),
                 ),
               ],
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: const Text('İptal'),
               ),
               FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: LifeTokens.accent,
+                  foregroundColor: LifeTokens.bgPrimary,
+                ),
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Save'),
+                child: const Text('Kaydet'),
               ),
             ],
           ),
@@ -682,15 +760,19 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete plan?'),
-        content: const Text('This will remove the plan permanently.'),
+        title: const Text('Plan silinsin mi?'),
+        content: const Text('Bu plan kalıcı olarak silinecek.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+              child: const Text('İptal')),
           FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: LifeTokens.danger,
+                foregroundColor: LifeTokens.bgPrimary,
+              ),
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Delete')),
+              child: const Text('Sil')),
         ],
       ),
     );
@@ -712,10 +794,10 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
   }
 
   static String _cadenceLabel(PlanCadence cadence) => switch (cadence) {
-        PlanCadence.daily => 'Daily',
-        PlanCadence.weekly => 'Weekly',
-        PlanCadence.monthly => 'Monthly',
-        PlanCadence.yearly => 'Yearly',
+        PlanCadence.daily => 'Günlük',
+        PlanCadence.weekly => 'Haftalık',
+        PlanCadence.monthly => 'Aylık',
+        PlanCadence.yearly => 'Yıllık',
       };
 }
 

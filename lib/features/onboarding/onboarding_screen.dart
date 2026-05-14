@@ -660,7 +660,7 @@ class _NorthStarStep extends StatelessWidget {
                 Text(
                   'YOUR DAILY FUEL',
                   style: ClaudeDesign.sectionLabel(context)
-                      .copyWith(color: Color(0xFF5C5A53)),
+                      .copyWith(color: const Color(0xFF5C5A53)),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -691,7 +691,7 @@ class _NorthStarStep extends StatelessWidget {
       children: [
         Text(label,
             style: ClaudeDesign.sectionLabel(context)
-                .copyWith(color: Color(0xFF5C5A53))),
+                .copyWith(color: const Color(0xFF5C5A53))),
         const SizedBox(height: 4),
         Text(value,
             style: ClaudeDesign.numericInline(context)

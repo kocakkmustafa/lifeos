@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
-import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
-/// Meditation Programs — 6 guided programs from beginner to advanced.
-/// Each program lists style, sessions/week, total duration, and tap to
-/// open a session player (currently shows a session blueprint).
+/// Meditasyon Programları — yeni başlayandan ileri seviyeye 6 rehberli program.
+/// Her program stil, hafta/seans sayısı, toplam süre belirtir ve bir oturum
+/// taslağı açar.
 class MeditationProgramsScreen extends StatelessWidget {
   const MeditationProgramsScreen({super.key});
 
@@ -17,7 +17,7 @@ class MeditationProgramsScreen extends StatelessWidget {
       level: 'Başlangıç',
       duration: '7 gün × 10 dk',
       description: 'Nefese dönüş, vücut taraması, anı fark etme.',
-      color: Color(0xFF95E1D3),
+      color: LifeTokens.success,
       sessions: [
         'Gün 1 — Sadece nefes (10 dk)',
         'Gün 2 — Vücut taraması (10 dk)',
@@ -34,8 +34,9 @@ class MeditationProgramsScreen extends StatelessWidget {
       style: 'Loving-Kindness',
       level: 'Başlangıç',
       duration: '14 gün × 12 dk',
-      description: 'Önce kendine, sonra yakınlarına, sonra herkese şefkat gönderme.',
-      color: Color(0xFFFF8FAB),
+      description:
+          'Önce kendine, sonra yakınlarına, sonra herkese şefkat gönderme.',
+      color: LifeTokens.domainLife,
       sessions: [
         'Hafta 1 — Kendine sevgi',
         'Hafta 2 — Sevdiklerine, tanımadıklarına, herkese',
@@ -48,7 +49,7 @@ class MeditationProgramsScreen extends StatelessWidget {
       level: 'Orta',
       duration: '21 gün × 15 dk',
       description: '4-7-8, kutu nefes, alternatif burun deliği teknikleri.',
-      color: Color(0xFF4ECDC4),
+      color: LifeTokens.domainEducation,
       sessions: [
         'Hafta 1 — 4-7-8 nefes',
         'Hafta 2 — Kutu nefes (4-4-4-4)',
@@ -62,7 +63,7 @@ class MeditationProgramsScreen extends StatelessWidget {
       level: 'Başlangıç',
       duration: 'Esnek × 20 dk',
       description: 'Yatakta yapılan tam vücut gevşeme + bilinç kaybetme.',
-      color: Color(0xFF8800DE),
+      color: LifeTokens.domainVehicle,
       sessions: [
         'Vücut taraması (20 dk)',
         'Yoga Nidra rotation (20 dk)',
@@ -76,7 +77,7 @@ class MeditationProgramsScreen extends StatelessWidget {
       level: 'Orta',
       duration: '30 gün × 12 dk',
       description: 'Tek noktaya yöneliş, dikkatin sürekliliği.',
-      color: Color(0xFFFFD93D),
+      color: LifeTokens.warning,
       sessions: [
         'Hafta 1 — Mum aleve bakma',
         'Hafta 2 — Mantra tekrarı',
@@ -91,7 +92,7 @@ class MeditationProgramsScreen extends StatelessWidget {
       level: 'İleri',
       duration: '60 gün × 30 dk',
       description: 'Düşünce ve duyguların geçici doğasını gözlemleme.',
-      color: Color(0xFFC86B3C),
+      color: LifeTokens.accent,
       sessions: [
         'Ay 1 — Anapana (nefes farkındalığı)',
         'Ay 2 — Vipassana (vücut sansasyonu)',
@@ -101,58 +102,32 @@ class MeditationProgramsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? GlassTheme.bgPrimary : GlassTheme.lightBg;
-    final fg = isDark ? Colors.white : GlassTheme.lightOnSurface;
-    final muted = isDark ? Color(0xFF8A887F) : GlassTheme.lightOnSurfaceVariant;
-
-    return Scaffold(
-      backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: fg),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(
-          'Meditasyon Programları',
-          style: TextStyle(
-            color: fg,
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
-        ),
-      ),
-      body: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        itemCount: _programs.length,
-        itemBuilder: (context, i) {
-          final p = _programs[i];
-          return _ProgramCard(
-            program: p,
-            isDark: isDark,
-            fg: fg,
-            muted: muted,
-            onTap: () => _openProgram(context, p, isDark, fg, muted),
-          );
-        },
+    return LifePageScaffold(
+      topBar: const LifeTopBar(leftLabel: 'Yaşam · Meditasyon'),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        children: [
+          Text('Meditasyon Programları',
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          const SizedBox(height: 4),
+          Text('Başlangıçtan ileri seviyeye rehberli pratikler',
+              style: LifeType.caption(context)),
+          const SizedBox(height: LifeTokens.space5),
+          ..._programs.map((p) => _ProgramCard(
+                program: p,
+                onTap: () => _openProgram(context, p),
+              )),
+        ],
       ),
     );
   }
 
-  void _openProgram(
-    BuildContext context,
-    _Program p,
-    bool isDark,
-    Color fg,
-    Color muted,
-  ) {
+  void _openProgram(BuildContext context, _Program p) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: isDark ? GlassTheme.bgSecondary : Colors.white,
+      backgroundColor: LifeTokens.bgPrimary,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       isScrollControlled: true,
       builder: (_) => DraggableScrollableSheet(
@@ -171,7 +146,7 @@ class MeditationProgramsScreen extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: muted.withValues(alpha: 0.3),
+                    color: LifeTokens.inkTertiary.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -181,41 +156,23 @@ class MeditationProgramsScreen extends StatelessWidget {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: p.color.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(18),
+                  color: p.color.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(Icons.self_improvement,
-                    color: p.color, size: 36),
+                child: Icon(Icons.self_improvement, color: p.color, size: 32),
               ),
               const SizedBox(height: 16),
-              Text(
-                p.title,
-                style: TextStyle(
-                  color: fg,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              Text(p.title,
+                  style: LifeType.h1(context).copyWith(fontSize: 22)),
               const SizedBox(height: 4),
               Text(
                 '${p.style}  ·  ${p.level}  ·  ${p.duration}',
-                style: TextStyle(color: muted, fontSize: 13),
+                style: LifeType.caption(context),
               ),
               const SizedBox(height: 16),
-              Text(
-                p.description,
-                style: TextStyle(color: fg, fontSize: 15, height: 1.4),
-              ),
+              Text(p.description, style: LifeType.body(context)),
               const SizedBox(height: 20),
-              Text(
-                'OTURUMLAR',
-                style: TextStyle(
-                  color: muted,
-                  fontSize: 11,
-                  letterSpacing: 2,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              Text('OTURUMLAR', style: LifeType.sectionLabel(context)),
               const SizedBox(height: 8),
               for (var idx = 0; idx < p.sessions.length; idx++)
                 Padding(
@@ -232,7 +189,7 @@ class MeditationProgramsScreen extends StatelessWidget {
                         ),
                         child: Text(
                           '${idx + 1}',
-                          style: TextStyle(
+                          style: LifeType.numCaption(context).copyWith(
                             color: p.color,
                             fontWeight: FontWeight.w700,
                           ),
@@ -240,10 +197,9 @@ class MeditationProgramsScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
-                          p.sessions[idx],
-                          style: TextStyle(color: fg, fontSize: 14),
-                        ),
+                        child: Text(p.sessions[idx],
+                            style: LifeType.body(context)
+                                .copyWith(fontSize: 14)),
                       ),
                     ],
                   ),
@@ -251,27 +207,30 @@ class MeditationProgramsScreen extends StatelessWidget {
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
-                height: 52,
-                child: FilledButton.icon(
+                height: 48,
+                child: ElevatedButton.icon(
                   onPressed: () {
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('${p.title} programı başlatıldı'),
+                        backgroundColor: LifeTokens.success,
+                        behavior: SnackBarBehavior.floating,
                       ),
                     );
                   },
-                  icon: const Icon(Icons.play_arrow),
+                  icon: const Icon(Icons.play_arrow, size: 18),
                   label: const Text('PROGRAMI BAŞLAT'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: p.color,
-                    foregroundColor: Colors.black,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: LifeTokens.accent,
+                    foregroundColor: LifeTokens.bgPrimary,
+                    elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     textStyle: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.5,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.0,
                     ),
                   ),
                 ),
@@ -308,16 +267,10 @@ class _Program {
 
 class _ProgramCard extends StatelessWidget {
   final _Program program;
-  final bool isDark;
-  final Color fg;
-  final Color muted;
   final VoidCallback onTap;
 
   const _ProgramCard({
     required this.program,
-    required this.isDark,
-    required this.fg,
-    required this.muted,
     required this.onTap,
   });
 
@@ -327,29 +280,23 @@ class _ProgramCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.04)
-              : Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : GlassTheme.lightOutlineVariant,
-          ),
+          color: LifeTokens.bgInset,
+          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+          border: Border.all(color: LifeTokens.line),
         ),
         child: Row(
           children: [
             Container(
-              width: 56,
-              height: 56,
+              width: 52,
+              height: 52,
               decoration: BoxDecoration(
-                color: program.color.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(14),
+                color: program.color.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(Icons.self_improvement,
-                  color: program.color, size: 28),
+              child:
+                  Icon(Icons.self_improvement, color: program.color, size: 26),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -358,28 +305,31 @@ class _ProgramCard extends StatelessWidget {
                 children: [
                   Text(
                     program.title,
-                    style: TextStyle(
-                      color: fg,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                    style: LifeType.body(context).copyWith(
+                      color: LifeTokens.inkPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${program.style} · ${program.level} · ${program.duration}',
-                    style: TextStyle(color: muted, fontSize: 12),
+                    style: LifeType.caption(context).copyWith(fontSize: 12),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     program.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: muted, fontSize: 12, height: 1.3),
+                    style: LifeType.caption(context).copyWith(
+                      fontSize: 12,
+                      height: 1.3,
+                    ),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: muted),
+            const Icon(Icons.chevron_right, color: LifeTokens.inkTertiary),
           ],
         ),
       ),

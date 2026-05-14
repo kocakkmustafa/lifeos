@@ -40,11 +40,11 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        title: const Text('Connect Health Data',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
+        title: const Text('Sağlık Entegrasyonları',
+            style: TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600)),
+        backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: Color(0xFF1F1E1B), size: 18),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -55,7 +55,7 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
             GlassHealthCard(
               child: Column(
                 children: [
-                  Icon(platformIcon, color: Color(0xFF6B8E5A), size: 40),
+                  Icon(platformIcon, color: const Color(0xFF6B8E5A), size: 40),
                   const SizedBox(height: 8),
                   Text(
                     platformName,
@@ -79,7 +79,7 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                     Text(
                       'Last sync: ${_formatTime(_lastSync!)}',
                       style: TextStyle(
-                          color: Color(0xFF6B8E5A).withValues(alpha: 0.7),
+                          color: const Color(0xFF6B8E5A).withValues(alpha: 0.7),
                           fontSize: 11),
                     ),
                   ],
@@ -106,7 +106,7 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                   children: [
                     Icon(
                       _metricIcon(entry.key),
-                      color: entry.value ? Color(0xFF6B8E5A) : Colors.white30,
+                      color: entry.value ? const Color(0xFF6B8E5A) : Colors.white30,
                       size: 20,
                     ),
                     const SizedBox(width: 12),
@@ -121,13 +121,13 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                     Switch(
                       value: entry.value,
                       activeTrackColor:
-                          Color(0xFF6B8E5A).withValues(alpha: 0.4),
+                          const Color(0xFF6B8E5A).withValues(alpha: 0.4),
                       thumbColor: WidgetStateProperty.resolveWith(
                         (states) => states.contains(WidgetState.selected)
-                            ? Color(0xFF6B8E5A)
-                            : Color(0xFF8A887F),
+                            ? const Color(0xFF6B8E5A)
+                            : const Color(0xFF8A887F),
                       ),
-                      inactiveTrackColor: Color(0xFFE2DFD7),
+                      inactiveTrackColor: const Color(0xFFE2DFD7),
                       onChanged: (v) async {
                         setState(() => _permissions[entry.key] = v);
                         if (v) {
@@ -164,8 +164,8 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                     : const Icon(Icons.sync, size: 18),
                 label: Text(_syncing ? 'Syncing...' : 'Sync Now'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFF6B8E5A).withValues(alpha: 0.2),
-                  foregroundColor: Color(0xFF6B8E5A),
+                  backgroundColor: const Color(0xFF6B8E5A).withValues(alpha: 0.2),
+                  foregroundColor: const Color(0xFF6B8E5A),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14)),
@@ -323,12 +323,12 @@ class _ConflictOption extends StatelessWidget {
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: selected
-              ? Color(0xFFB88A3E).withValues(alpha: 0.08)
+              ? const Color(0xFFB88A3E).withValues(alpha: 0.08)
               : Colors.white.withValues(alpha: 0.02),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: selected
-                ? Color(0xFFB88A3E).withValues(alpha: 0.2)
+                ? const Color(0xFFB88A3E).withValues(alpha: 0.2)
                 : Colors.white.withValues(alpha: 0.05),
           ),
         ),
@@ -336,7 +336,7 @@ class _ConflictOption extends StatelessWidget {
           children: [
             Icon(
               selected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: selected ? Color(0xFFB88A3E) : Colors.white30,
+              color: selected ? const Color(0xFFB88A3E) : Colors.white30,
               size: 18,
             ),
             const SizedBox(width: 8),

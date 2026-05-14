@@ -369,7 +369,7 @@ class _EducationOnboardingFlowState
                             ],
                           ),
                         );
-                      }).toList(),
+                      }),
                     ],
                   ),
                 );

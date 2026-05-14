@@ -19,11 +19,11 @@ class StressMindScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        title: const Text('Stress & Mind',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
+        title: const Text('Stres & Zihin',
+            style: TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600)),
+        backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: Color(0xFF1F1E1B), size: 18),
         actions: [
           IconButton(
             icon: const Icon(Icons.add_circle_outline,
@@ -63,10 +63,10 @@ class StressMindScreen extends ConsumerWidget {
                       PSS10Result.interpret(vm.pss10!.totalScore),
                       style: TextStyle(
                         color: vm.pss10!.totalScore <= 13
-                            ? Color(0xFF6B8E5A)
+                            ? const Color(0xFF6B8E5A)
                             : vm.pss10!.totalScore <= 26
-                                ? Color(0xFFB88A3E)
-                                : Color(0xFFA84A3A),
+                                ? const Color(0xFFB88A3E)
+                                : const Color(0xFFA84A3A),
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -95,8 +95,8 @@ class StressMindScreen extends ConsumerWidget {
                           Text(vm.pss10 != null ? 'Retake PSS-10' : 'Take PSS-10'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor:
-                            Color(0xFF8E6BA0).withValues(alpha: 0.2),
-                        foregroundColor: Color(0xFF8E6BA0),
+                            const Color(0xFF8E6BA0).withValues(alpha: 0.2),
+                        foregroundColor: const Color(0xFF8E6BA0),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12)),
                       ),
@@ -314,8 +314,8 @@ class _DailyStressSliderState extends State<_DailyStressSlider> {
                 min: 0,
                 max: 10,
                 divisions: 10,
-                activeColor: Color(0xFFC86B3C),
-                inactiveColor: Color(0xFFE2DFD7),
+                activeColor: const Color(0xFFC86B3C),
+                inactiveColor: const Color(0xFFE2DFD7),
                 label: _value.round().toString(),
                 onChanged: (v) => setState(() => _value = v),
               ),
@@ -328,8 +328,8 @@ class _DailyStressSliderState extends State<_DailyStressSlider> {
         ElevatedButton(
           onPressed: () => widget.onAdd(_value),
           style: ElevatedButton.styleFrom(
-            backgroundColor: Color(0xFFC86B3C).withValues(alpha: 0.2),
-            foregroundColor: Color(0xFFC86B3C),
+            backgroundColor: const Color(0xFFC86B3C).withValues(alpha: 0.2),
+            foregroundColor: const Color(0xFFC86B3C),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),

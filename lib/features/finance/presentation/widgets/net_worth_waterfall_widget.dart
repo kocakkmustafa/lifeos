@@ -69,11 +69,11 @@ class NetWorthWaterfallWidget extends ConsumerWidget {
               width: 24,
               borderRadius: BorderRadius.circular(4),
               color: seg.type == _SegmentType.positive
-                  ? Color(0xFF6B8E5A).withValues(alpha: 0.7)
+                  ? const Color(0xFF6B8E5A).withValues(alpha: 0.7)
                   : seg.type == _SegmentType.negative
-                      ? Color(0xFFA84A3A).withValues(alpha: 0.7)
+                      ? const Color(0xFFA84A3A).withValues(alpha: 0.7)
                       : seg.type == _SegmentType.total
-                          ? Color(0xFF5A6B8E).withValues(alpha: 0.7)
+                          ? const Color(0xFF5A6B8E).withValues(alpha: 0.7)
                           : Colors.white.withValues(alpha: 0.15),
             ),
           ],
@@ -196,14 +196,14 @@ class NetWorthWaterfallWidget extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _SummaryItem('Start', startNetWorth, Color(0xFF8A887F)),
+              _SummaryItem('Start', startNetWorth, const Color(0xFF8A887F)),
               _SummaryItem(
                   'Net Flow',
                   income - expenses - debtPayments + investmentGains,
                   (income - expenses - debtPayments + investmentGains) >= 0
-                      ? Color(0xFF6B8E5A)
-                      : Color(0xFFA84A3A)),
-              _SummaryItem('End', endNetWorth, Color(0xFF5A6B8E)),
+                      ? const Color(0xFF6B8E5A)
+                      : const Color(0xFFA84A3A)),
+              _SummaryItem('End', endNetWorth, const Color(0xFF5A6B8E)),
             ],
           ),
         ],

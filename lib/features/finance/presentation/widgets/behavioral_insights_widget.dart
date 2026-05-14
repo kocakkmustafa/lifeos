@@ -36,7 +36,7 @@ class BehavioralInsightsWidget extends ConsumerWidget {
               ),
               const Spacer(),
               Icon(Icons.psychology_outlined,
-                  color: Color(0xFF8E6BA0).withValues(alpha: 0.5), size: 16),
+                  color: const Color(0xFF8E6BA0).withValues(alpha: 0.5), size: 16),
             ],
           ),
           const SizedBox(height: 12),
@@ -80,10 +80,10 @@ class BehavioralInsightsWidget extends ConsumerWidget {
                           height: 6,
                           decoration: BoxDecoration(
                             color: isWarning
-                                ? Color(0xFFC86B3C)
+                                ? const Color(0xFFC86B3C)
                                 : isPositive
-                                    ? Color(0xFF6B8E5A)
-                                    : Color(0xFF8E6BA0),
+                                    ? const Color(0xFF6B8E5A)
+                                    : const Color(0xFF8E6BA0),
                             shape: BoxShape.circle,
                           ),
                         ),

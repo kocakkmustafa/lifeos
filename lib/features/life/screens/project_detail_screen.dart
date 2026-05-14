@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:lifeos/features/life/models/life_models.dart';
 
+import 'package:lifeos/features/life/models/life_models.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// `/life/project` — Claude Design V2.
 class ProjectDetailScreen extends StatelessWidget {
   final LifeProject project;
 
@@ -8,101 +12,151 @@ class ProjectDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(title: Text(project.title)),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Status Card
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Color(0xFF5A6B8E),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Color(0xFF5A6B8E)),
-              ),
-              child: Row(
-                children: [
-                  Stack(
+    return LifePageScaffold(
+      topBar: LifeTopBar(
+        leftLabel: 'Yaşam · ${project.title}',
+        sync: SyncStatus.synced,
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        children: [
+          Text('PROJE DETAYI',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 6),
+          Text(project.title,
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          const SizedBox(height: 16),
+          // Status card
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: LifeTokens.bgInset,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: Stack(
                     alignment: Alignment.center,
                     children: [
                       CircularProgressIndicator(
-                          value: project.progress,
-                          strokeWidth: 8,
-                          backgroundColor: Colors.white,
-                          color: Color(0xFF5A6B8E)),
-                      Text("${(project.progress * 100).toInt()}%",
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 12)),
+                        value: project.progress,
+                        strokeWidth: 5,
+                        backgroundColor: LifeTokens.line,
+                        color: LifeTokens.accent,
+                      ),
+                      Text(
+                        '${(project.progress * 100).toInt()}%',
+                        style: LifeType.numCaption(context)
+                            .copyWith(fontWeight: FontWeight.w600),
+                      ),
                     ],
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text("Status",
-                            style: TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
-                        Text(project.isCompleted ? "Completed" : "In Progress",
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 16)),
-                        if (project.deadline != null)
-                          Text(
-                              "Deadline: ${project.deadline!.toString().split(' ')[0]}",
-                              style: TextStyle(
-                                  color: Color(0xFF5A6B8E), fontSize: 12)),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('DURUM',
+                          style: LifeType.sectionLabel(context)),
+                      const SizedBox(height: 4),
+                      Text(
+                        project.isCompleted ? 'Tamamlandı' : 'Devam ediyor',
+                        style: LifeType.body(context)
+                            .copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      if (project.deadline != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Son tarih: ${project.deadline!.toString().split(' ')[0]}',
+                          style: LifeType.caption(context),
+                        ),
                       ],
-                    ),
+                    ],
                   ),
-                ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('MİLESTONE\'LAR',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          if (project.milestones.isEmpty) ...[
+            _milestone(context, true, 'Araştırma fazı tamamlandı'),
+            _milestone(context, true, 'Prototip doğrulandı'),
+            _milestone(context, false, 'MVP fırlatma'),
+            _milestone(context, false, '100 kullanıcıya ölçeklendir'),
+          ] else
+            ...project.milestones.map((m) => _milestone(context, false, m)),
+          const SizedBox(height: LifeTokens.space5),
+          Text('GEREKEN KAYNAKLAR',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            decoration: BoxDecoration(
+              color: LifeTokens.bgInset,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              children: [
+                _resource(context, Icons.attach_money, '₺5.000 bütçe'),
+                const Divider(color: LifeTokens.line, height: 1),
+                _resource(context, Icons.timer, 'Haftada 10 saat'),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _milestone(BuildContext context, bool done, String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: LifeTokens.bgInset,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              done ? Icons.check_circle : Icons.radio_button_unchecked,
+              size: 18,
+              color: done ? LifeTokens.success : LifeTokens.inkTertiary,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                title,
+                style: LifeType.body(context).copyWith(
+                  decoration: done ? TextDecoration.lineThrough : null,
+                  color: done ? LifeTokens.inkTertiary : LifeTokens.inkPrimary,
+                ),
               ),
             ),
-            const SizedBox(height: 32),
-
-            // Milestones
-            const Text("Milestones",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-            if (project.milestones.isEmpty) ...[
-              // Mock Milestones if empty for UI demo
-              _buildMilestone(true, "Research phase completed"),
-              _buildMilestone(true, "Prototype validated"),
-              _buildMilestone(false, "Launch MVP"),
-              _buildMilestone(false, "Scale to 100 users"),
-            ] else
-              ...project.milestones.map((m) => _buildMilestone(false, m)),
-
-            const SizedBox(height: 32),
-            // Resources
-            const Text("Resources Required",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-            const ListTile(
-                leading: Icon(Icons.attach_money),
-                title: Text("\$5,000 Budget"),
-                dense: true),
-            const ListTile(
-                leading: Icon(Icons.timer),
-                title: Text("10 hours / week"),
-                dense: true),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildMilestone(bool isDone, String title) {
-    return ListTile(
-      leading: Icon(isDone ? Icons.check_circle : Icons.radio_button_unchecked,
-          color: isDone ? Color(0xFF6B8E5A) : Color(0xFF8A887F)),
-      title: Text(title,
-          style: TextStyle(
-              decoration: isDone ? TextDecoration.lineThrough : null,
-              color: isDone ? Color(0xFF8A887F) : Color(0xFF1F1E1B))),
-      dense: true,
+  Widget _resource(BuildContext context, IconData icon, String label) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: LifeTokens.inkSecondary),
+          const SizedBox(width: 10),
+          Text(label, style: LifeType.body(context)),
+        ],
+      ),
     );
   }
 }

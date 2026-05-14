@@ -98,7 +98,7 @@ class _EnvelopeRow extends StatelessWidget {
               Text(
                 '${remaining.toStringAsFixed(0)} left',
                 style: TextStyle(
-                  color: isOverBudget ? Color(0xFFA84A3A) : Color(0xFF5C5A53),
+                  color: isOverBudget ? const Color(0xFFA84A3A) : const Color(0xFF5C5A53),
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -113,7 +113,7 @@ class _EnvelopeRow extends StatelessWidget {
               backgroundColor: Colors.white10,
               valueColor: AlwaysStoppedAnimation(
                 isOverBudget
-                    ? Color(0xFFA84A3A)
+                    ? const Color(0xFFA84A3A)
                     : progress > 0.8
                         ? GlassTheme.accentOrange
                         : GlassTheme.accentGreen,

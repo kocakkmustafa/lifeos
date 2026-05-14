@@ -70,8 +70,8 @@ class InflationImpactWidget extends ConsumerWidget {
                       '\$${vm.realValueStr}',
                       style: TextStyle(
                         color: vm.isHighLoss
-                            ? Color(0xFFA84A3A)
-                            : Color(0xFFC86B3C),
+                            ? const Color(0xFFA84A3A)
+                            : const Color(0xFFC86B3C),
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
@@ -88,9 +88,9 @@ class InflationImpactWidget extends ConsumerWidget {
             borderRadius: BorderRadius.circular(3),
             child: LinearProgressIndicator(
               value: vm.progress,
-              backgroundColor: Color(0xFFA84A3A).withValues(alpha: 0.2),
+              backgroundColor: const Color(0xFFA84A3A).withValues(alpha: 0.2),
               valueColor: AlwaysStoppedAnimation<Color>(
-                  Color(0xFF6B8E5A).withValues(alpha: 0.6)),
+                  const Color(0xFF6B8E5A).withValues(alpha: 0.6)),
               minHeight: 6,
             ),
           ),
@@ -98,7 +98,7 @@ class InflationImpactWidget extends ConsumerWidget {
           Text(
             'Purchasing power loss: ${vm.lossPercentStr}%',
             style: TextStyle(
-              color: Color(0xFFA84A3A).withValues(alpha: 0.6),
+              color: const Color(0xFFA84A3A).withValues(alpha: 0.6),
               fontSize: 9,
             ),
           ),
@@ -123,7 +123,7 @@ class InflationImpactWidget extends ConsumerWidget {
                     min: 1,
                     max: 40,
                     divisions: 39,
-                    activeColor: Color(0xFFC86B3C),
+                    activeColor: const Color(0xFFC86B3C),
                     inactiveColor: Colors.white.withValues(alpha: 0.06),
                     onChanged: (v) => ref
                         .read(inflationYearsSliderProvider.notifier)
@@ -139,7 +139,7 @@ class InflationImpactWidget extends ConsumerWidget {
             child: Text(
               'Simulating ${(inflationRate * 100).toStringAsFixed(0)}% annual inflation over $years years',
               style: TextStyle(
-                color: Color(0xFFC86B3C).withValues(alpha: 0.5),
+                color: const Color(0xFFC86B3C).withValues(alpha: 0.5),
                 fontSize: 9,
               ),
             ),

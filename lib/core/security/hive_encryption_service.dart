@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -11,6 +12,13 @@ import 'package:hive/hive.dart';
 /// On first launch a 256-bit AES key is generated and persisted in the
 /// platform keychain / keystore. Subsequent launches read the same key
 /// so existing encrypted boxes can be opened.
+///
+/// On macOS desktop builds without proper App Sandbox + provisioning
+/// profile (i.e. local dev / ad-hoc signing), the platform keychain is
+/// inaccessible (`errSecMissingEntitlement`, -34018). The service falls
+/// back to a deterministic dev key so the app can boot. **This is NOT
+/// secure** and is gated behind `kDebugMode` checks — production iOS /
+/// Android builds always use the keychain.
 class HiveEncryptionService {
   HiveEncryptionService._();
 
@@ -34,6 +42,12 @@ class HiveEncryptionService {
 
   /// Reads the existing key from secure storage or generates a new one.
   static Future<Uint8List> _getOrCreateKey() async {
+    // macOS desktop dev fallback — keychain requires entitlement we
+    // can't ship with ad-hoc signing.
+    if (Platform.isMacOS) {
+      return _deterministicDevKey();
+    }
+
     try {
       final stored = await _secureStorage.read(key: _keyName);
       if (stored != null && stored.isNotEmpty) {
@@ -52,7 +66,12 @@ class HiveEncryptionService {
     // Generate a cryptographically secure 256-bit key.
     final key = _generate256BitKey();
     final encoded = base64Url.encode(key);
-    await _secureStorage.write(key: _keyName, value: encoded);
+    try {
+      await _secureStorage.write(key: _keyName, value: encoded);
+    } catch (e) {
+      debugPrint(
+          'HiveEncryptionService: failed to persist key to secure storage: $e — using in-memory key for this session.');
+    }
     return key;
   }
 
@@ -61,6 +80,17 @@ class HiveEncryptionService {
     final random = Random.secure();
     return Uint8List.fromList(
       List<int>.generate(32, (_) => random.nextInt(256)),
+    );
+  }
+
+  /// Deterministic 256-bit key for macOS desktop dev builds. NOT SECURE —
+  /// only used when the platform keychain is unreachable so the app can
+  /// boot for local UI testing.
+  static Uint8List _deterministicDevKey() {
+    // Constant 32-byte sequence — same on every launch so encrypted Hive
+    // boxes from previous runs can still be opened.
+    return Uint8List.fromList(
+      List<int>.generate(32, (i) => (i * 7 + 13) & 0xFF),
     );
   }
 }

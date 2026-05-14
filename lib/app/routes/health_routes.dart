@@ -20,6 +20,15 @@ import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/marker_detail_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_entry_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/health_analytics_screen.dart';
+import 'package:lifeos/features/health/presentation/screens/training_management_screen.dart';
+import 'package:lifeos/features/health/presentation/screens/meds_management_screen.dart';
+import 'package:lifeos/features/health/presentation/screens/nutrition_management_screen.dart';
+import 'package:lifeos/features/health/presentation/screens/health_timeline_screen.dart';
+import 'package:lifeos/features/health/presentation/screens/health_connect_screen.dart';
+import 'package:lifeos/features/health/presentation/screens/recovery_detail_screen.dart';
+import 'package:lifeos/features/health/presentation/screens/routine_management_screen.dart';
+import 'package:lifeos/features/health/presentation/screens/stress_mind_screen.dart';
+import 'package:lifeos/features/health/presentation/screens/pss10_screen.dart';
 
 final List<RouteBase> healthRoutes = [
   // ── Domain dashboards ──────────────────────────────────
@@ -75,6 +84,35 @@ final List<RouteBase> healthRoutes = [
   GoRoute(
       path: '/health/analytics',
       builder: (_, __) => const HealthAnalyticsScreen()),
+
+  // ── Health management screens (deep settings/management) ─
+  GoRoute(
+      path: '/health/training/manage',
+      builder: (_, __) => const TrainingManagementScreen()),
+  GoRoute(
+      path: '/health/meds/manage',
+      builder: (_, __) => const MedsManagementScreen()),
+  GoRoute(
+      path: '/health/nutrition/manage',
+      builder: (_, __) => const NutritionManagementScreen()),
+  GoRoute(
+      path: '/health/routines/manage',
+      builder: (_, __) => const RoutineManagementScreen()),
+  GoRoute(
+      path: '/health/timeline',
+      builder: (_, __) => const HealthTimelineScreen()),
+  GoRoute(
+      path: '/health/connect',
+      builder: (_, __) => const HealthConnectScreen()),
+  GoRoute(
+      path: '/health/recovery',
+      builder: (_, __) => const RecoveryDetailScreen()),
+  GoRoute(
+      path: '/health/stress-analytics',
+      builder: (_, __) => const StressMindScreen()),
+  GoRoute(
+      path: '/health/pss10',
+      builder: (_, __) => const PSS10Screen()),
 
   // ── Today > Health front screens ───────────────────────
   GoRoute(

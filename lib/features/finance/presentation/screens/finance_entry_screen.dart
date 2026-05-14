@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 import 'package:lifeos/app/di/exports/finance_models.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Shared front screen for Income, Expense, and Savings logging.
 class FinanceEntryScreen extends ConsumerStatefulWidget {
@@ -23,26 +24,39 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
   String get _title {
     switch (widget.entryType) {
       case FinanceEntryType.income:
-        return 'Log Income';
+        return 'Gelir Ekle';
       case FinanceEntryType.expense:
-        return 'Log Expense';
+        return 'Gider Ekle';
       case FinanceEntryType.savings:
-        return 'Log Savings';
+        return 'Tasarruf Ekle';
       default:
-        return 'Finance';
+        return 'Finans';
+    }
+  }
+
+  String get _entryNoun {
+    switch (widget.entryType) {
+      case FinanceEntryType.income:
+        return 'Gelir';
+      case FinanceEntryType.expense:
+        return 'Gider';
+      case FinanceEntryType.savings:
+        return 'Tasarruf';
+      default:
+        return 'Kayıt';
     }
   }
 
   Color get _accentColor {
     switch (widget.entryType) {
       case FinanceEntryType.income:
-        return Color(0xFF6B8E5A);
+        return LifeTokens.success;
       case FinanceEntryType.expense:
-        return Color(0xFFA84A3A);
+        return LifeTokens.danger;
       case FinanceEntryType.savings:
-        return Color(0xFF5A6B8E);
+        return LifeTokens.accent;
       default:
-        return Colors.white;
+        return LifeTokens.inkPrimary;
     }
   }
 
@@ -84,7 +98,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
     return GlassScreenScaffold(
       title: _title,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -93,16 +107,15 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("Today's Total",
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.6),
-                          fontSize: 13)),
+                  Text("Bugünün toplamı",
+                      style: LifeType.caption(context).copyWith(
+                          color: LifeTokens.inkSecondary, fontSize: 13)),
                   Text(
                     '₺${todayTotal.toStringAsFixed(0)}',
-                    style: TextStyle(
+                    style: LifeType.numLarge(context).copyWith(
                         color: _accentColor,
                         fontSize: 22,
-                        fontWeight: FontWeight.bold),
+                        fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -114,39 +127,38 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Amount',
-                      style: TextStyle(
-                          color: Color(0xFF5C5A53),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600)),
+                  Text('TUTAR',
+                      style: LifeType.sectionLabel(context)),
                   const SizedBox(height: 10),
                   TextField(
                     controller: _amountController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
-                    style: const TextStyle(color: Colors.white, fontSize: 20),
+                    style: LifeType.numInline(context).copyWith(fontSize: 20),
                     decoration: InputDecoration(
                       hintText: '0',
-                      hintStyle:
-                          TextStyle(color: Colors.white.withValues(alpha: 0.2)),
+                      hintStyle: LifeType.numInline(context).copyWith(
+                          color: LifeTokens.inkTertiary, fontSize: 20),
                       prefixText: '₺ ',
-                      prefixStyle: TextStyle(color: _accentColor, fontSize: 20),
+                      prefixStyle: LifeType.numInline(context).copyWith(
+                          color: _accentColor, fontSize: 20),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: LifeTokens.bgInset,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: LifeTokens.line),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: LifeTokens.line),
                       ),
                     ),
                   ),
                   const SizedBox(height: 16),
 
                   // Category
-                  const Text('Category',
-                      style: TextStyle(
-                          color: Color(0xFF5C5A53),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600)),
+                  Text('KATEGORİ',
+                      style: LifeType.sectionLabel(context)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -161,18 +173,20 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                           decoration: BoxDecoration(
                             color: selected
                                 ? _accentColor.withValues(alpha: 0.15)
-                                : Colors.white.withValues(alpha: 0.05),
+                                : LifeTokens.bgInset,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: selected
-                                  ? _accentColor.withValues(alpha: 0.4)
-                                  : Colors.white.withValues(alpha: 0.1),
+                                  ? _accentColor.withValues(alpha: 0.40)
+                                  : LifeTokens.line,
                             ),
                           ),
                           child: Text(
                             cat,
-                            style: TextStyle(
-                              color: selected ? _accentColor : Color(0xFF8A887F),
+                            style: LifeType.caption(context).copyWith(
+                              color: selected
+                                  ? _accentColor
+                                  : LifeTokens.inkSecondary,
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                             ),
@@ -185,11 +199,8 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                   // Target asset (savings only)
                   if (isSavings && assets.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    const Text('Target Investment',
-                        style: TextStyle(
-                            color: Color(0xFF5C5A53),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600)),
+                    Text('HEDEF YATIRIM',
+                        style: LifeType.sectionLabel(context)),
                     const SizedBox(height: 8),
                     ...assets.map((asset) {
                       final selected = _selectedAssetId == asset.id;
@@ -202,27 +213,27 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                               horizontal: 12, vertical: 10),
                           decoration: BoxDecoration(
                             color: selected
-                                ? Color(0xFF5A6B8E).withValues(alpha: 0.12)
-                                : Colors.white.withValues(alpha: 0.03),
+                                ? LifeTokens.accent.withValues(alpha: 0.12)
+                                : LifeTokens.bgInset,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: selected
-                                  ? Color(0xFF5A6B8E).withValues(alpha: 0.3)
-                                  : Colors.white.withValues(alpha: 0.08),
+                                  ? LifeTokens.accent.withValues(alpha: 0.30)
+                                  : LifeTokens.line,
                             ),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(asset.name,
-                                  style: TextStyle(
+                                  style: LifeType.body(context).copyWith(
                                       color: selected
-                                          ? Color(0xFF5A6B8E)
-                                          : Color(0xFF5C5A53),
+                                          ? LifeTokens.accent
+                                          : LifeTokens.inkSecondary,
                                       fontSize: 13)),
                               Text('₺${asset.currentValue.toStringAsFixed(0)}',
-                                  style: const TextStyle(
-                                      color: Color(0xFF8A887F), fontSize: 11)),
+                                  style: LifeType.numCaption(context)
+                                      .copyWith(fontSize: 11)),
                             ],
                           ),
                         ),
@@ -234,17 +245,21 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                   // Note
                   TextField(
                     controller: _noteController,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: LifeType.body(context),
                     maxLines: 2,
                     decoration: InputDecoration(
-                      hintText: 'Note (optional)',
-                      hintStyle:
-                          TextStyle(color: Colors.white.withValues(alpha: 0.2)),
+                      hintText: 'Not (opsiyonel)',
+                      hintStyle: LifeType.body(context)
+                          .copyWith(color: LifeTokens.inkTertiary),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: LifeTokens.bgInset,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: LifeTokens.line),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: LifeTokens.line),
                       ),
                     ),
                   ),
@@ -259,14 +274,16 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
               child: ElevatedButton.icon(
                 onPressed: _save,
                 icon: const Icon(Icons.save, size: 18),
-                label: Text('Save ${_title.replaceFirst('Log ', '')}'),
+                label: Text('${_entryNoun}i kaydet',
+                    style: LifeType.body(context)
+                        .copyWith(fontWeight: FontWeight.w600)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _accentColor.withValues(alpha: 0.2),
-                  foregroundColor: _accentColor,
+                  backgroundColor: LifeTokens.accent,
+                  foregroundColor: LifeTokens.bgPrimary,
+                  elevation: 0,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  side: BorderSide(color: _accentColor.withValues(alpha: 0.3)),
+                      borderRadius: BorderRadius.circular(10)),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
               ),
             ),
@@ -275,12 +292,8 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
             // Today's entries
             if (entries.isNotEmpty) ...[
               Text(
-                "TODAY'S ${widget.entryType.toUpperCase()} ENTRIES",
-                style: const TextStyle(
-                    color: Color(0xFF8A887F),
-                    fontSize: 11,
-                    letterSpacing: 1,
-                    fontWeight: FontWeight.w600),
+                'BUGÜNKÜ ${_entryNoun.toUpperCase()} KAYITLARI',
+                style: LifeType.sectionLabel(context),
               ),
               const SizedBox(height: 10),
               ...entries.map(_buildEntryRow),
@@ -301,7 +314,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
         child: Row(
           children: [
             Icon(Icons.receipt_long,
-                color: _accentColor.withValues(alpha: 0.7), size: 16),
+                color: _accentColor, size: 16),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -309,17 +322,17 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                 children: [
                   Text(
                     '₺${entry.amount.toStringAsFixed(0)}${entry.category != null ? '  ·  ${entry.category}' : ''}',
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: LifeType.body(context).copyWith(fontSize: 13),
                   ),
                   if (entry.note != null && entry.note!.isNotEmpty)
                     Text(entry.note!,
-                        style: const TextStyle(
-                            color: Color(0xFF8A887F), fontSize: 11)),
+                        style: LifeType.caption(context).copyWith(
+                            color: LifeTokens.inkTertiary, fontSize: 11)),
                 ],
               ),
             ),
             Text(time,
-                style: const TextStyle(color: Colors.white30, fontSize: 10)),
+                style: LifeType.numCaption(context).copyWith(fontSize: 10)),
           ],
         ),
       ),
@@ -331,11 +344,13 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
     if (amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Enter a valid amount'),
-          backgroundColor: Color(0xFFA84A3A).withValues(alpha: 0.8),
+          content: Text('Geçerli bir tutar gir',
+              style: LifeType.body(context)
+                  .copyWith(color: LifeTokens.bgPrimary)),
+          backgroundColor: LifeTokens.danger,
           behavior: SnackBarBehavior.floating,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
       );
       return;

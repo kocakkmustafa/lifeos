@@ -88,13 +88,13 @@ class _TaskRow extends StatelessWidget {
     Color riskColor;
     switch (risk) {
       case TaskRiskLevel.red:
-        riskColor = Color(0xFFA84A3A);
+        riskColor = const Color(0xFFA84A3A);
         break;
       case TaskRiskLevel.yellow:
-        riskColor = Color(0xFFB88A3E);
+        riskColor = const Color(0xFFB88A3E);
         break;
       case TaskRiskLevel.green:
-        riskColor = Color(0xFF6B8E5A);
+        riskColor = const Color(0xFF6B8E5A);
         break;
     }
 
@@ -107,7 +107,7 @@ class _TaskRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Color(0xFF8A887F)),
+        border: Border.all(color: const Color(0xFF8A887F)),
         boxShadow: [
           BoxShadow(
               color: Colors.black.withValues(alpha: 0.03),
@@ -159,18 +159,18 @@ class _TaskRow extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Icon(Icons.access_time,
+                          const Icon(Icons.access_time,
                               size: 12, color: Color(0xFF8A887F)),
                           const SizedBox(width: 4),
                           Text(dueStr,
-                              style: TextStyle(
+                              style: const TextStyle(
                                   color: Color(0xFF8A887F), fontSize: 12)),
                           const Spacer(),
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: Color(0xFF8A887F),
+                              color: const Color(0xFF8A887F),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(

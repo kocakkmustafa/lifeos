@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
 import 'package:lifeos/features/education/domain/services/education_analytics_service.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Education Insights bottom sheet: summary, top/behind tracker, deadline risk, recommendations, Weekly Review & Study Coach.
 class EducationInsightsSheet extends ConsumerWidget {
@@ -16,10 +18,11 @@ class EducationInsightsSheet extends ConsumerWidget {
     return Container(
       constraints:
           BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E1E24),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: LifeTokens.bgPrimary,
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(LifeTokens.radiusSheet)),
       ),
       child: SingleChildScrollView(
         child: analyticsAsync.when(
@@ -30,37 +33,28 @@ class EducationInsightsSheet extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'Education Insights',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _rangeLabel(range),
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.6),
-                          fontSize: 13),
-                    ),
-                    const SizedBox(height: 20),
+                    Text('İÇGÖRÜLER',
+                        style: LifeType.sectionLabel(context)),
+                    const SizedBox(height: 6),
+                    Text('Eğitim İçgörüleri',
+                        style: LifeType.h1(context).copyWith(fontSize: 20)),
+                    const SizedBox(height: 4),
+                    Text(_rangeLabel(range),
+                        style: LifeType.caption(context)),
+                    const SizedBox(height: 16),
                     _Section(
-                      title: 'This range',
+                      title: 'BU PERİYOT',
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${(a.totalMinutes / 60).toStringAsFixed(1)}h studied • ${a.completionRatePercent.toStringAsFixed(0)}% of goal',
-                            style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.9)),
+                            '${(a.totalMinutes / 60).toStringAsFixed(1)}sa çalışma · hedefin %${a.completionRatePercent.toStringAsFixed(0)}',
+                            style: LifeType.body(context),
                           ),
+                          const SizedBox(height: 2),
                           Text(
-                            '${a.totalTasksCompleted}/${a.totalTasksInRange} tasks done',
-                            style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.7),
-                                fontSize: 12),
+                            '${a.totalTasksCompleted}/${a.totalTasksInRange} görev tamamlandı',
+                            style: LifeType.caption(context),
                           ),
                         ],
                       ),
@@ -69,26 +63,25 @@ class EducationInsightsSheet extends ConsumerWidget {
                     if (a.topTrackerByMinutes != null ||
                         a.bottomTrackerByCompletionRate != null)
                       _Section(
-                        title: 'Trackers',
+                        title: 'TAKİPÇİLER',
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (a.topTrackerByMinutes != null)
                               Text(
-                                'Top: ${a.topTrackerByMinutes!.title}',
-                                style: TextStyle(
-                                    color: Color(0xFF6B8E5A)
-                                        .withValues(alpha: 0.9),
-                                    fontSize: 13),
+                                'En çok: ${a.topTrackerByMinutes!.title}',
+                                style: LifeType.caption(context).copyWith(
+                                    color: LifeTokens.success),
                               ),
                             if (a.bottomTrackerByCompletionRate != null &&
                                 a.behindTrackers.isNotEmpty)
-                              Text(
-                                'Behind: ${a.behindTrackers.first.title} (${a.behindTrackers.first.behindByMinutes}m)',
-                                style: TextStyle(
-                                    color: Color(0xFFC86B3C)
-                                        .withValues(alpha: 0.9),
-                                    fontSize: 13),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  'Geride: ${a.behindTrackers.first.title} (${a.behindTrackers.first.behindByMinutes}dk)',
+                                  style: LifeType.caption(context).copyWith(
+                                      color: LifeTokens.accent),
+                                ),
                               ),
                           ],
                         ),
@@ -97,53 +90,36 @@ class EducationInsightsSheet extends ConsumerWidget {
                         a.bottomTrackerByCompletionRate != null)
                       const SizedBox(height: 16),
                     _Section(
-                      title: 'Deadline risk',
+                      title: 'TESLİM RİSKİ',
                       child: Text(
-                        '${a.riskCounts.overdue} overdue • ${a.riskCounts.dueSoon} due soon • ${a.riskCounts.ok} on track',
-                        style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            fontSize: 13),
+                        '${a.riskCounts.overdue} gecikmiş · ${a.riskCounts.dueSoon} yakında · ${a.riskCounts.ok} planında',
+                        style: LifeType.caption(context),
                       ),
                     ),
                     const SizedBox(height: 16),
                     _Section(
-                      title: 'Recommendations',
-                      child: _buildRecommendations(a, c),
+                      title: 'ÖNERİLER',
+                      child: _buildRecommendations(context, a, c),
                     ),
                     const SizedBox(height: 16),
                     _CloudBackupSection(),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
                     Row(
                       children: [
                         Expanded(
-                          child: OutlinedButton.icon(
+                          child: LifeButton.ghost(
+                            label: 'Haftalık',
+                            icon: Icons.summarize,
                             onPressed: () => _showWeeklyReview(context, ref),
-                            icon: const Icon(Icons.summarize,
-                                size: 18, color: Color(0xFF6B8E5A)),
-                            label: const Text('Weekly Review',
-                                style: TextStyle(color: Color(0xFF6B8E5A))),
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFF6B8E5A)),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12)),
-                            ),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 8),
                         Expanded(
-                          child: OutlinedButton.icon(
+                          child: LifeButton.ghost(
+                            label: 'Koç',
+                            icon: Icons.school,
                             onPressed: () =>
                                 _showStudyCoach(context, ref, a, c),
-                            icon: const Icon(Icons.school,
-                                size: 18, color: Color(0xFF8E6BA0)),
-                            label: const Text('Study Coach',
-                                style: TextStyle(color: Color(0xFF8E6BA0))),
-                            style: OutlinedButton.styleFrom(
-                              side:
-                                  const BorderSide(color: Color(0xFF8E6BA0)),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12)),
-                            ),
                           ),
                         ),
                       ],
@@ -153,20 +129,24 @@ class EducationInsightsSheet extends ConsumerWidget {
                 );
               },
               loading: () => const Center(
-                  child: CircularProgressIndicator(color: Colors.white24)),
-              error: (e, _) => Text('Error: $e',
-                  style: const TextStyle(color: Color(0xFFA84A3A))),
+                  child: CircularProgressIndicator(
+                      color: LifeTokens.accent)),
+              error: (e, _) => Text('Hata: $e',
+                  style: LifeType.body(context)
+                      .copyWith(color: LifeTokens.danger)),
             );
           },
           loading: () => const Padding(
             padding: EdgeInsets.all(32),
-            child:
-                Center(child: CircularProgressIndicator(color: Colors.white24)),
+            child: Center(
+                child: CircularProgressIndicator(
+                    color: LifeTokens.accent)),
           ),
           error: (e, _) => Padding(
             padding: const EdgeInsets.all(16),
-            child: Text('Error: $e',
-                style: const TextStyle(color: Color(0xFFA84A3A))),
+            child: Text('Hata: $e',
+                style: LifeType.body(context)
+                    .copyWith(color: LifeTokens.danger)),
           ),
         ),
       ),
@@ -176,50 +156,47 @@ class EducationInsightsSheet extends ConsumerWidget {
   static String _rangeLabel(EducationTimeRange range) {
     switch (range) {
       case EducationTimeRange.week:
-        return 'This week';
+        return 'Bu hafta';
       case EducationTimeRange.month:
-        return 'This month';
+        return 'Bu ay';
       case EducationTimeRange.year:
-        return 'This year';
+        return 'Bu yıl';
     }
   }
 
-  static Widget _buildRecommendations(
+  static Widget _buildRecommendations(BuildContext context,
       EducationRangeAnalytics a, ConsistencyMetrics c) {
     final bullets = <String>[];
     if (a.remainingMinutesToTarget > 60) {
       bullets.add(
-          'Add ${(a.remainingMinutesToTarget / 60).toStringAsFixed(0)}h to reach your goal this period.');
+          'Bu periyotta hedefe ulaşmak için ${(a.remainingMinutesToTarget / 60).toStringAsFixed(0)}sa ekle.');
     }
     if (a.behindTrackers.isNotEmpty) {
       bullets.add(
-          'Focus on "${a.behindTrackers.first.title}" — ${a.behindTrackers.first.behindByMinutes}m behind.');
+          '"${a.behindTrackers.first.title}"e odaklan — ${a.behindTrackers.first.behindByMinutes}dk geride.');
     }
     if (a.nextDeadlines.isNotEmpty) {
       bullets.add(
-          '${a.nextDeadlines.first.title} is due soon — schedule time for it.');
+          '${a.nextDeadlines.first.title} yakında bitiyor — zaman ayır.');
     }
     if (c.consistencyPercent < 50 && c.totalDaysInRange > 0) {
       bullets.add(
-          'Study on more days this period to build consistency (${c.consistencyPercent.toStringAsFixed(0)}% so far).');
+          'Daha fazla gün çalışarak tutarlılık inşa et (%${c.consistencyPercent.toStringAsFixed(0)}).');
     }
-    if (bullets.isEmpty) bullets.add('Keep going — you\'re on track.');
+    if (bullets.isEmpty) bullets.add('Devam et — planındasın.');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: bullets
           .map((b) => Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.only(bottom: 4),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('• ',
-                        style: TextStyle(
-                            color: Color(0xFF6B8E5A).withValues(alpha: 0.9))),
+                        style: LifeType.caption(context).copyWith(
+                            color: LifeTokens.success)),
                     Expanded(
-                        child: Text(b,
-                            style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.9),
-                                fontSize: 13))),
+                        child: Text(b, style: LifeType.caption(context))),
                   ],
                 ),
               ))
@@ -256,30 +233,27 @@ class _CloudBackupSection extends ConsumerWidget {
     final syncService = ref.watch(educationSyncServiceProvider);
     return settingsAsync.when(
       data: (s) => _Section(
-        title: 'Cloud Backup',
+        title: 'BULUT YEDEK',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text('Sync education data',
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      fontSize: 13)),
+              title: Text('Eğitim verilerini senkronize et',
+                  style: LifeType.caption(context)),
               value: s.cloudSyncEnabled,
               onChanged: (v) async {
                 await syncService.setCloudSyncEnabled(v);
                 ref.invalidate(educationSettingsProvider);
               },
-              activeThumbColor: Color(0xFF6B8E5A),
+              activeThumbColor: LifeTokens.accent,
             ),
             if (s.cloudSyncEnabled && s.lastSyncAt != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  'Last sync: ${_formatDate(s.lastSyncAt!)}',
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5), fontSize: 11),
+                  'Son sync: ${_formatDate(s.lastSyncAt!)}',
+                  style: LifeType.numCaption(context),
                 ),
               ),
           ],
@@ -293,7 +267,7 @@ class _CloudBackupSection extends ConsumerWidget {
   static String _formatDate(DateTime d) {
     final now = DateTime.now();
     if (d.day == now.day && d.month == now.month && d.year == now.year) {
-      return 'Today ${d.hour}:${d.minute.toString().padLeft(2, '0')}';
+      return 'Bugün ${d.hour}:${d.minute.toString().padLeft(2, '0')}';
     }
     return '${d.day}/${d.month}/${d.year}';
   }
@@ -310,15 +284,8 @@ class _Section extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
+        Text(title, style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 6),
         child,
       ],
     );
@@ -334,10 +301,11 @@ class _WeeklyReviewContent extends ConsumerWidget {
     return Container(
       constraints:
           BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.7),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E1E24),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: LifeTokens.bgPrimary,
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(LifeTokens.radiusSheet)),
       ),
       child: SingleChildScrollView(
         child: analyticsAsync.when(
@@ -346,44 +314,39 @@ class _WeeklyReviewContent extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Weekly Review',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold)),
-                const SizedBox(height: 16),
-                Text(
-                    'Highlights: ${(a.totalMinutes / 60).toStringAsFixed(1)}h studied. ${a.topTrackerByMinutes != null ? "Most focus: ${a.topTrackerByMinutes!.title}." : ""}',
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        fontSize: 13)),
+                Text('HAFTALIK DEĞERLENDIRME',
+                    style: LifeType.sectionLabel(context)),
+                const SizedBox(height: 6),
+                Text('Bu haftanın özeti',
+                    style: LifeType.h1(context).copyWith(fontSize: 18)),
                 const SizedBox(height: 12),
                 Text(
-                    'Consistency: ${c.consistencyPercent.toStringAsFixed(0)}% days (streak ${c.currentStreakDays}, best ${c.bestStreakDays}).',
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        fontSize: 13)),
+                    'Öne çıkanlar: ${(a.totalMinutes / 60).toStringAsFixed(1)}sa çalışma. ${a.topTrackerByMinutes != null ? "En çok odak: ${a.topTrackerByMinutes!.title}." : ""}',
+                    style: LifeType.caption(context)),
+                const SizedBox(height: 10),
+                Text(
+                    'Tutarlılık: %${c.consistencyPercent.toStringAsFixed(0)} gün (seri ${c.currentStreakDays}, en iyi ${c.bestStreakDays}).',
+                    style: LifeType.caption(context)),
                 if (a.behindTrackers.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
-                        'Issue: ${a.behindTrackers.first.title} is ${a.behindTrackers.first.behindByMinutes}m behind.',
-                        style: TextStyle(
-                            color: Color(0xFFC86B3C).withValues(alpha: 0.9),
-                            fontSize: 13)),
+                        'Sorun: ${a.behindTrackers.first.title} ${a.behindTrackers.first.behindByMinutes}dk geride.',
+                        style: LifeType.caption(context).copyWith(
+                            color: LifeTokens.accent)),
                   ),
-                const SizedBox(height: 16),
-                const Text(
-                    'Next week: Keep momentum. Schedule time for due tasks.',
-                    style: TextStyle(color: Color(0xFF6B8E5A), fontSize: 12)),
+                const SizedBox(height: 12),
+                Text('Gelecek hafta: İvmeyi koru. Yaklaşan görevlere zaman ayır.',
+                    style: LifeType.caption(context).copyWith(
+                        color: LifeTokens.success)),
               ],
             ),
             loading: () => const Center(
-                child: CircularProgressIndicator(color: Colors.white24)),
+                child: CircularProgressIndicator(color: LifeTokens.accent)),
             error: (_, __) => const SizedBox.shrink(),
           ),
           loading: () => const Center(
-              child: CircularProgressIndicator(color: Colors.white24)),
+              child: CircularProgressIndicator(color: LifeTokens.accent)),
           error: (_, __) => const SizedBox.shrink(),
         ),
       ),
@@ -402,92 +365,78 @@ class _StudyCoachContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final wentWell = <String>[
       if (analytics.completionRatePercent >= 70)
-        'You\'re meeting or exceeding your goal this period.',
+        'Bu periyotta hedefini karşılıyor/aşıyorsun.',
       if (consistency.currentStreakDays >= 2)
-        'You have a ${consistency.currentStreakDays}-day streak.',
+        '${consistency.currentStreakDays} günlük serin var.',
       if (analytics.totalTasksCompleted > 0)
-        '${analytics.totalTasksCompleted} tasks completed.',
+        '${analytics.totalTasksCompleted} görev tamamlandı.',
     ];
     if (wentWell.isEmpty) {
-      wentWell.add('You\'ve logged study time — every bit counts.');
+      wentWell.add('Çalışma süresi kaydettin — her bit önemli.');
     }
 
     final toFix = <String>[
       if (analytics.remainingMinutesToTarget > 60)
-        'Add ${(analytics.remainingMinutesToTarget / 60).toStringAsFixed(0)}h to hit your goal.',
+        'Hedefe ulaşmak için ${(analytics.remainingMinutesToTarget / 60).toStringAsFixed(0)}sa ekle.',
       if (analytics.behindTrackers.isNotEmpty)
-        'Catch up on "${analytics.behindTrackers.first.title}".',
+        '"${analytics.behindTrackers.first.title}" konusunda yetiş.',
       if (analytics.riskCounts.overdue > 0)
-        'You have ${analytics.riskCounts.overdue} overdue task(s).',
+        '${analytics.riskCounts.overdue} gecikmiş görev var.',
       if (consistency.consistencyPercent < 40)
-        'Study on more days to build consistency.',
+        'Tutarlılık için daha fazla gün çalış.',
     ];
 
     final nextActions = <String>[
       if (analytics.nextDeadlines.isNotEmpty)
-        'Schedule "${analytics.nextDeadlines.first.title}" in your plan.',
-      'Block time for your top priority tracker tomorrow.',
-      'Review your weekly routine and adjust if needed.',
+        '"${analytics.nextDeadlines.first.title}"i planına ekle.',
+      'Yarın için en yüksek öncelikli takipçine zaman ayır.',
+      'Haftalık rutinini gözden geçir.',
     ];
 
     return Container(
       constraints:
           BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.7),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E1E24),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: LifeTokens.bgPrimary,
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(LifeTokens.radiusSheet)),
       ),
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Study Coach',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold)),
-            const SizedBox(height: 20),
-            const Text('What went well',
-                style: TextStyle(
-                    color: Color(0xFF6B8E5A),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600)),
+            Text('ÇALIŞMA KOÇU', style: LifeType.sectionLabel(context)),
             const SizedBox(height: 6),
+            Text('Koç tavsiyeleri',
+                style: LifeType.h1(context).copyWith(fontSize: 18)),
+            const SizedBox(height: 16),
+            Text('İYİ GİDEN',
+                style: LifeType.sectionLabel(context).copyWith(
+                    color: LifeTokens.success)),
+            const SizedBox(height: 4),
             ...wentWell.map((s) => Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text('• $s',
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        fontSize: 13)))),
-            const SizedBox(height: 16),
-            const Text('What to fix',
-                style: TextStyle(
-                    color: Color(0xFFC86B3C),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600)),
-            const SizedBox(height: 6),
-            ...(toFix.isEmpty ? ['No major issues — keep going.'] : toFix).map(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text('• $s', style: LifeType.caption(context)))),
+            const SizedBox(height: 14),
+            Text('GELİŞTİRİLMESİ GEREKEN',
+                style: LifeType.sectionLabel(context).copyWith(
+                    color: LifeTokens.accent)),
+            const SizedBox(height: 4),
+            ...(toFix.isEmpty ? ['Büyük sorun yok — devam.'] : toFix).map(
                 (s) => Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text('• $s',
-                        style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            fontSize: 13)))),
-            const SizedBox(height: 16),
-            const Text('Next best actions',
-                style: TextStyle(
-                    color: Color(0xFF6B8E5A),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600)),
-            const SizedBox(height: 6),
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child:
+                        Text('• $s', style: LifeType.caption(context)))),
+            const SizedBox(height: 14),
+            Text('SONRAKİ EYLEMLER',
+                style: LifeType.sectionLabel(context).copyWith(
+                    color: LifeTokens.success)),
+            const SizedBox(height: 4),
             ...nextActions.take(3).map((s) => Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text('• $s',
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        fontSize: 13)))),
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text('• $s', style: LifeType.caption(context)))),
           ],
         ),
       ),

@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/logic/stress_index_calculator.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class StressFrontScreen extends ConsumerStatefulWidget {
   const StressFrontScreen({super.key});
@@ -70,28 +71,18 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
     final hasSaved = savedScoreEntries.isNotEmpty || _saved;
 
     return GlassScreenScaffold(
-      title: 'Stress Index',
+      title: 'Stres',
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           // Score card
           GlassSection(
             child: Column(
               children: [
                 // Big score
-                Container(
+                SizedBox(
                   width: 100,
                   height: 100,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: _scoreColor(result.score).withValues(alpha: 0.3),
-                        blurRadius: 20,
-                        spreadRadius: -4,
-                      ),
-                    ],
-                  ),
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -100,7 +91,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
                         height: 100,
                         child: CircularProgressIndicator(
                           value: result.score / 100,
-                          backgroundColor: Colors.white10,
+                          backgroundColor: LifeTokens.line,
                           color: _scoreColor(result.score),
                           strokeWidth: 6,
                         ),
@@ -109,14 +100,14 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text('${result.score}',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.bold)),
+                              style: LifeType.numLarge(context).copyWith(
+                                fontSize: 28,
+                              )),
                           Text('/100',
-                              style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.4),
-                                  fontSize: 11)),
+                              style: LifeType.caption(context).copyWith(
+                                fontSize: 11,
+                                color: LifeTokens.inkTertiary,
+                              )),
                         ],
                       ),
                     ],
@@ -133,9 +124,9 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
                         Border.all(color: _scoreColor(result.score), width: 1),
                   ),
                   child: Text(result.label,
-                      style: TextStyle(
+                      style: LifeType.body(context).copyWith(
                           color: _scoreColor(result.score),
-                          fontWeight: FontWeight.bold)),
+                          fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -147,11 +138,8 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Factor Breakdown',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16)),
+                Text('FAKTÖR DAĞILIMI',
+                    style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
                 ...result.factors.map(_buildFactorRow),
               ],
@@ -164,11 +152,8 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Manual Inputs (Optional)',
-                    style: TextStyle(
-                        color: Color(0xFF5C5A53),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14)),
+                Text('MANUEL GİRİŞLER (OPSİYONEL)',
+                    style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
                 _inputRow(
                     'HRV RMSSD (ms)',
@@ -177,7 +162,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
                           _rmssd = v;
                         })),
                 _inputRow(
-                    'Resting HR (bpm)',
+                    'İstirahat HR (bpm)',
                     _restingHR,
                     (v) => setState(() {
                           _restingHR = v;
@@ -199,17 +184,19 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor:
-                    hasSaved ? Colors.white24 : _scoreColor(result.score),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                    hasSaved ? LifeTokens.bgInset : LifeTokens.accent,
+                foregroundColor:
+                    hasSaved ? LifeTokens.inkSecondary : LifeTokens.bgPrimary,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
+                    borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: hasSaved ? null : () => _save(result),
               child: Text(
-                hasSaved ? 'Saved' : 'Save Stress Score',
-                style:
-                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                hasSaved ? 'Kaydedildi' : 'Stres skorunu kaydet',
+                style: LifeType.body(context)
+                    .copyWith(fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -221,16 +208,13 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
           ),
           const SizedBox(height: 16),
 
-          // 7-day trend placeholder
+          // 7-day trend
           GlassSection(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('7-Day Trend',
-                    style: TextStyle(
-                        color: Color(0xFF5C5A53),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14)),
+                Text('SON 7 GÜN',
+                    style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
                 SizedBox(height: 80, child: _buildTrend(date)),
               ],
@@ -252,14 +236,14 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             children: [
               Expanded(
                 child: Text(
-                  '${f.name}${f.available ? '' : ' (default)'}',
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w500),
+                  '${f.name}${f.available ? '' : ' (varsayılan)'}',
+                  style: LifeType.body(context).copyWith(
+                      fontSize: 14, fontWeight: FontWeight.w500),
                 ),
               ),
               Text(
                 'Raw: ${f.rawValue?.toStringAsFixed(1) ?? 'N/A'}',
-                style: const TextStyle(color: Color(0xFF8A887F), fontSize: 11),
+                style: LifeType.numCaption(context).copyWith(fontSize: 11),
               ),
             ],
           ),
@@ -271,7 +255,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: f.normalizedValue.clamp(0.0, 1.0),
-                    backgroundColor: Colors.white10,
+                    backgroundColor: LifeTokens.line,
                     color: _factorColor(f.normalizedValue),
                     minHeight: 6,
                   ),
@@ -283,10 +267,10 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
                 child: Text(
                   (f.contribution * 100).toStringAsFixed(1),
                   textAlign: TextAlign.right,
-                  style: TextStyle(
+                  style: LifeType.numCaption(context).copyWith(
                       color: _factorColor(f.normalizedValue),
                       fontSize: 12,
-                      fontWeight: FontWeight.bold),
+                      fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -294,7 +278,8 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
           const SizedBox(height: 2),
           Text(
             'w=${f.weight.toStringAsFixed(2)}  norm=${f.normalizedValue.toStringAsFixed(2)}',
-            style: const TextStyle(color: Colors.white24, fontSize: 9),
+            style: LifeType.numCaption(context)
+                .copyWith(fontSize: 9, color: LifeTokens.inkTertiary),
           ),
         ],
       ),
@@ -309,16 +294,17 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
         children: [
           Expanded(
               child: Text(label,
-                  style: const TextStyle(color: Color(0xFF8A887F), fontSize: 13))),
+                  style: LifeType.caption(context).copyWith(
+                      color: LifeTokens.inkSecondary, fontSize: 13))),
           SizedBox(
             width: 100,
             child: TextField(
               keyboardType: TextInputType.number,
-              style: const TextStyle(color: Colors.white),
+              style: LifeType.numInline(context),
               decoration: InputDecoration(
                 hintText: value?.toStringAsFixed(0) ?? '—',
-                hintStyle:
-                    TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                hintStyle: LifeType.numInline(context)
+                    .copyWith(color: LifeTokens.inkTertiary),
                 border: InputBorder.none,
                 isDense: true,
               ),
@@ -351,20 +337,24 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             Container(
-              width: 24,
+              width: 22,
               height: barHeight,
               decoration: BoxDecoration(
                 color: isToday
                     ? _scoreColor(val.toInt())
-                    : _scoreColor(val.toInt()).withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(6),
+                    : _scoreColor(val.toInt()).withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(4),
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              ['M', 'T', 'W', 'T', 'F', 'S', 'S'][d.weekday - 1],
-              style: TextStyle(
-                  color: isToday ? Colors.white : Color(0xFF8A887F), fontSize: 9),
+              ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][d.weekday - 1],
+              style: LifeType.caption(context).copyWith(
+                fontSize: 9,
+                color: isToday
+                    ? LifeTokens.inkPrimary
+                    : LifeTokens.inkTertiary,
+              ),
             ),
           ],
         );
@@ -429,14 +419,14 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
   }
 
   Color _scoreColor(int score) {
-    if (score < 30) return Color(0xFF6B8E5A);
-    if (score < 60) return Color(0xFFB88A3E);
-    return Color(0xFFA84A3A);
+    if (score < 30) return LifeTokens.success;
+    if (score < 60) return LifeTokens.warning;
+    return LifeTokens.danger;
   }
 
   Color _factorColor(double norm) {
-    if (norm < 0.3) return Color(0xFF6B8E5A);
-    if (norm < 0.6) return Color(0xFFB88A3E);
-    return Color(0xFFA84A3A);
+    if (norm < 0.3) return LifeTokens.success;
+    if (norm < 0.6) return LifeTokens.warning;
+    return LifeTokens.danger;
   }
 }

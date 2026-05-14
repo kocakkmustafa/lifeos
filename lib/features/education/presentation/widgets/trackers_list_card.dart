@@ -142,7 +142,7 @@ class _TrackerRow extends StatelessWidget {
                   const SizedBox(height: 6),
                   LinearProgressIndicator(
                     value: completion.clamp(0.0, 1.0),
-                    backgroundColor: Color(0xFFE2DFD7),
+                    backgroundColor: const Color(0xFFE2DFD7),
                     color: _colorForTag(tracker.colorTag),
                     minHeight: 6,
                     borderRadius: BorderRadius.circular(3),
@@ -167,7 +167,7 @@ class _TrackerRow extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Color(0xFFB88A3E).withValues(alpha: 0.2),
+                          color: const Color(0xFFB88A3E).withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text("Health: ${tracker.healthScore}",
@@ -206,27 +206,27 @@ class _TrackerRow extends StatelessWidget {
         break;
     }
     return CircleAvatar(
-      backgroundColor: Color(0xFF5A6B8E),
-      child: Icon(icon, color: Color(0xFF5A6B8E), size: 20),
+      backgroundColor: const Color(0xFF5A6B8E),
+      child: Icon(icon, color: const Color(0xFF5A6B8E), size: 20),
     );
   }
 
   Color _colorForTag(TrackerColorTag? tag) {
     switch (tag) {
       case TrackerColorTag.blue:
-        return Color(0xFF5A6B8E);
+        return const Color(0xFF5A6B8E);
       case TrackerColorTag.green:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       case TrackerColorTag.orange:
-        return Color(0xFFC86B3C);
+        return const Color(0xFFC86B3C);
       case TrackerColorTag.purple:
-        return Color(0xFF8E6BA0);
+        return const Color(0xFF8E6BA0);
       case TrackerColorTag.red:
-        return Color(0xFFA84A3A);
+        return const Color(0xFFA84A3A);
       case TrackerColorTag.teal:
-        return Color(0xFF6B8E5A);
+        return const Color(0xFF6B8E5A);
       default:
-        return Color(0xFF5A6B8E);
+        return const Color(0xFF5A6B8E);
     }
   }
 }

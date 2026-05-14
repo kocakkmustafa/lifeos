@@ -47,7 +47,7 @@ class SettingsScreen extends ConsumerWidget {
           _Row(
             title: 'Kimliğin',
             sub: 'Biyometriler, hedef, sleep window',
-            onTap: () => context.push('/onboarding'),
+            onTap: () => context.push('/settings/profile'),
           ),
           _Row(
             title: 'Mentor Persona',
@@ -55,7 +55,7 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/settings/mentor-persona'),
           ),
           _Row(
-            title: 'AI Memory',
+            title: 'AI Hafıza',
             sub: 'AI\'ın senin hakkında hatırladığı gerçekler',
             onTap: () => context.push('/settings/ai-memory'),
           ),
@@ -72,7 +72,7 @@ class SettingsScreen extends ConsumerWidget {
           _Row(
             title: 'Otomatik kategori kuralları',
             sub: 'Merchant → kategori atama',
-            onTap: () => context.push('/finance/rules'),
+            onTap: () => context.push('/settings/finance-rules'),
           ),
           _Row(
             title: 'Abonelikler',
@@ -100,6 +100,11 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: LifeTokens.space5),
           Text('VERİ', style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
+          _Row(
+            title: 'Kategoriler',
+            sub: 'Aktif + arşivli takip kategorileri',
+            onTap: () => context.push('/categories'),
+          ),
           _Row(
             title: 'Şimdi senkronize et',
             sub: 'Bulutla manuel sync',

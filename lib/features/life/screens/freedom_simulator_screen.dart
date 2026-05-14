@@ -114,11 +114,11 @@ class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
               ),
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: 4, left: 8, right: 8),
+          const Padding(
+            padding: EdgeInsets.only(top: 4, left: 8, right: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
+              children: [
                 Text('₺6K',
                     style: TextStyle(
                         fontSize: 10.5,

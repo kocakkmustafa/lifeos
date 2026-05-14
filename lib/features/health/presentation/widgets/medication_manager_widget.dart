@@ -56,7 +56,7 @@ class _MedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSupplement = med.category == 'supplement';
-    final color = isSupplement ? Color(0xFF6B8E5A) : Color(0xFFC86B3C);
+    final color = isSupplement ? const Color(0xFF6B8E5A) : const Color(0xFFC86B3C);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
@@ -100,7 +100,7 @@ class _MedCard extends StatelessWidget {
                       i < med.effectivenessRating!
                           ? Icons.star
                           : Icons.star_border,
-                      color: Color(0xFFB88A3E),
+                      color: const Color(0xFFB88A3E),
                       size: 10,
                     )),
             const SizedBox(width: 6),
@@ -109,7 +109,7 @@ class _MedCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               decoration: BoxDecoration(
-                color: Color(0xFF8E6BA0).withValues(alpha: 0.15),
+                color: const Color(0xFF8E6BA0).withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: const Text('CYCLE',

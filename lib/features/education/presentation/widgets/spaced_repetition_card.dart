@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/features/education/domain/services/spaced_repetition_service.dart';
-import 'package:lifeos/shared/widgets/glass_card.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Anki-style card flip review widget.
 class SpacedRepetitionReviewCard extends StatefulWidget {
@@ -69,7 +68,7 @@ class _SpacedRepetitionReviewCardState
                 return Transform(
                   alignment: Alignment.center,
                   transform: Matrix4.rotationY(angle),
-                  child: isFront ? _frontCard() : _backCard(),
+                  child: isFront ? _frontCard(context) : _backCard(context),
                 );
               },
             ),
@@ -79,38 +78,38 @@ class _SpacedRepetitionReviewCardState
           const SizedBox(height: 16),
           _responseButtons(),
         ] else ...[
-          const SizedBox(height: 16),
-          const Text('Tap the card to reveal',
-              style: TextStyle(color: Color(0xFF8A887F), fontSize: 13)),
+          const SizedBox(height: 12),
+          Text('Görmek için karta dokun',
+              style: LifeType.caption(context)),
         ],
       ],
     );
   }
 
-  Widget _frontCard() {
-    return GlassCard(
-      padding: const EdgeInsets.all(24),
+  Widget _frontCard(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(Icons.school_outlined,
-                color: GlassTheme.accentGreen, size: 40),
-            const SizedBox(height: 16),
+                color: LifeTokens.accent, size: 36),
+            const SizedBox(height: 14),
             Text(
               widget.item.title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-              ),
+              style: LifeType.h2(context).copyWith(fontSize: 18),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
-              'Rep #${widget.item.repetitionCount} • '
-              'Interval: ${widget.item.intervalDays}d',
-              style: const TextStyle(color: Color(0xFF8A887F), fontSize: 12),
+              'Tekrar #${widget.item.repetitionCount} • Aralık: ${widget.item.intervalDays}g',
+              style: LifeType.numCaption(context),
             ),
           ],
         ),
@@ -118,24 +117,27 @@ class _SpacedRepetitionReviewCardState
     );
   }
 
-  Widget _backCard() {
+  Widget _backCard(BuildContext context) {
     return Transform(
       alignment: Alignment.center,
       transform: Matrix4.rotationY(3.14159),
-      child: GlassCard(
-        baseColor: GlassTheme.accentGreen.withValues(alpha: 0.1),
-        padding: const EdgeInsets.all(24),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: LifeTokens.accentSoft.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+          border: Border.all(color: LifeTokens.accent),
+        ),
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Icon(Icons.lightbulb_outline,
-                  color: GlassTheme.accentOrange, size: 40),
-              const SizedBox(height: 16),
+                  color: LifeTokens.warning, size: 36),
+              const SizedBox(height: 14),
               Text(
-                widget.item.description ?? 'No description',
-                style: const TextStyle(
-                    color: Colors.white, fontSize: 16, height: 1.5),
+                widget.item.description ?? 'Açıklama yok',
+                style: LifeType.body(context),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -148,13 +150,13 @@ class _SpacedRepetitionReviewCardState
   Widget _responseButtons() {
     return Row(
       children: [
-        _responseButton('Again', Color(0xFFA84A3A), ReviewResponse.again),
+        _responseButton('Tekrar', LifeTokens.danger, ReviewResponse.again),
         const SizedBox(width: 8),
-        _responseButton('Hard', GlassTheme.accentOrange, ReviewResponse.hard),
+        _responseButton('Zor', LifeTokens.warning, ReviewResponse.hard),
         const SizedBox(width: 8),
-        _responseButton('Good', GlassTheme.accentGreen, ReviewResponse.good),
+        _responseButton('İyi', LifeTokens.accent, ReviewResponse.good),
         const SizedBox(width: 8),
-        _responseButton('Easy', Color(0xFF6B8E5A), ReviewResponse.easy),
+        _responseButton('Kolay', LifeTokens.success, ReviewResponse.easy),
       ],
     );
   }
@@ -169,14 +171,15 @@ class _SpacedRepetitionReviewCardState
           _flipController.reverse();
         },
         style: FilledButton.styleFrom(
-          backgroundColor: color.withValues(alpha: 0.3),
+          backgroundColor: color.withValues(alpha: 0.18),
           foregroundColor: color,
           padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12)),
+              borderRadius: BorderRadius.circular(LifeTokens.radiusInput)),
         ),
         child: Text(label,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            style: const TextStyle(
+                fontSize: 13, fontWeight: FontWeight.w600)),
       ),
     );
   }

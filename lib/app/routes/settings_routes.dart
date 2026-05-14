@@ -12,9 +12,11 @@ import 'package:lifeos/features/export/export_screen.dart';
 import 'package:lifeos/features/archive_center/archive_center_screen.dart';
 import 'package:lifeos/features/privacy/privacy_data_screen.dart';
 import 'package:lifeos/features/diagnostics/diagnostics_screen.dart';
+import 'package:lifeos/features/paywall/paywall_screen.dart';
 
 final List<RouteBase> settingsRoutes = [
   GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
+  GoRoute(path: '/paywall', builder: (_, __) => const PaywallScreen()),
 
   // ── Settings sub-routes ────────────────────────────────
   GoRoute(

@@ -2,6 +2,7 @@
 /// matching algebra without touching Hive — we exercise the public API by
 /// running the engine against an in-memory rule list using a tiny
 /// subclass that overrides the `all()` reader.
+library;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/core/services/finance_rules_service.dart';

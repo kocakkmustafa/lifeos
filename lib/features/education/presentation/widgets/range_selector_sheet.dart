@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class RangeSelectorSheet extends ConsumerWidget {
   const RangeSelectorSheet({super.key});
@@ -12,43 +13,61 @@ class RangeSelectorSheet extends ConsumerWidget {
     final notifier = ref.read(educationRangeProvider.notifier);
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        color: LifeTokens.bgPrimary,
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(LifeTokens.radiusSheet)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Select Range",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
+          Text('ARALIK', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 6),
+          Text('Aralık Seç',
+              style: LifeType.h1(context).copyWith(fontSize: 20)),
           const SizedBox(height: 16),
-          SegmentedButton<TimeRangeType>(
-            segments: const [
-              ButtonSegment(
-                value: TimeRangeType.week,
-                label: Text("Week"),
-                icon: Icon(Icons.calendar_view_week),
+          Center(
+            child: SegmentedButton<TimeRangeType>(
+              segments: const [
+                ButtonSegment(
+                  value: TimeRangeType.week,
+                  label: Text('Hafta'),
+                  icon: Icon(Icons.calendar_view_week),
+                ),
+                ButtonSegment(
+                  value: TimeRangeType.month,
+                  label: Text('Ay'),
+                  icon: Icon(Icons.calendar_view_month),
+                ),
+                ButtonSegment(
+                  value: TimeRangeType.year,
+                  label: Text('Yıl'),
+                  icon: Icon(Icons.calendar_today),
+                ),
+              ],
+              selected: {rangeState.type},
+              onSelectionChanged: (Set<TimeRangeType> newSelection) {
+                notifier.setRangeType(newSelection.first);
+              },
+              style: ButtonStyle(
+                backgroundColor: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return LifeTokens.accent;
+                  }
+                  return LifeTokens.bgInset;
+                }),
+                foregroundColor: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return LifeTokens.bgPrimary;
+                  }
+                  return LifeTokens.inkSecondary;
+                }),
               ),
-              ButtonSegment(
-                value: TimeRangeType.month,
-                label: Text("Month"),
-                icon: Icon(Icons.calendar_view_month),
-              ),
-              ButtonSegment(
-                value: TimeRangeType.year,
-                label: Text("Year"),
-                icon: Icon(Icons.calendar_today),
-              ),
-            ],
-            selected: {rangeState.type},
-            onSelectionChanged: (Set<TimeRangeType> newSelection) {
-              notifier.setRangeType(newSelection.first);
-            },
+            ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           _buildDatePicker(context, rangeState, notifier),
           const SizedBox(height: 24),
         ],
@@ -61,13 +80,16 @@ class RangeSelectorSheet extends ConsumerWidget {
     PlatformDateRange state,
     EducationRangeNotifier notifier,
   ) {
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        IconButton(
-          onPressed: () => notifier.previous(),
-          icon: const Icon(Icons.chevron_left),
+        InkWell(
+          onTap: () => notifier.previous(),
+          child: const Padding(
+            padding: EdgeInsets.all(8),
+            child: Icon(Icons.chevron_left,
+                color: LifeTokens.inkSecondary),
+          ),
         ),
         GestureDetector(
           onTap: () async {
@@ -82,26 +104,32 @@ class RangeSelectorSheet extends ConsumerWidget {
             }
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              border: Border.all(color: Color(0xFF8A887F)),
-              borderRadius: BorderRadius.circular(8),
+              color: LifeTokens.bgInset,
+              border: Border.all(color: LifeTokens.line),
+              borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
             ),
             child: Row(
               children: [
-                const Icon(Icons.calendar_month, size: 16, color: Color(0xFF8A887F)),
+                const Icon(Icons.calendar_month,
+                    size: 16, color: LifeTokens.inkSecondary),
                 const SizedBox(width: 8),
-                Text(
-                  _rangeLabel(state),
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
+                Text(_rangeLabel(state),
+                    style: LifeType.body(context)
+                        .copyWith(fontWeight: FontWeight.w600)),
               ],
             ),
           ),
         ),
-        IconButton(
-          onPressed: () => notifier.next(),
-          icon: const Icon(Icons.chevron_right),
+        InkWell(
+          onTap: () => notifier.next(),
+          child: const Padding(
+            padding: EdgeInsets.all(8),
+            child: Icon(Icons.chevron_right,
+                color: LifeTokens.inkSecondary),
+          ),
         ),
       ],
     );
@@ -111,13 +139,10 @@ class RangeSelectorSheet extends ConsumerWidget {
     final start = state.start;
     final end = state.end;
     if (state.type == TimeRangeType.week) {
-      // "Feb 10 - Feb 16"
-      return "${DateFormat('MMM d').format(start)} - ${DateFormat('MMM d').format(end)}";
+      return '${DateFormat('MMM d').format(start)} - ${DateFormat('MMM d').format(end)}';
     } else if (state.type == TimeRangeType.month) {
-      // "February 2025"
       return DateFormat('MMMM yyyy').format(start);
     } else {
-      // "2025"
       return DateFormat('yyyy').format(start);
     }
   }

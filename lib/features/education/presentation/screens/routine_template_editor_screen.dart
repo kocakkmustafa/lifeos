@@ -5,6 +5,8 @@ import 'package:lifeos/app/di/education_providers.dart';
 import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
 import 'package:lifeos/features/education/domain/entities/routine_template.dart';
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class RoutineTemplateEditorScreen extends ConsumerStatefulWidget {
   final String? templateId;
@@ -23,19 +25,13 @@ class _RoutineTemplateEditorScreenState
   @override
   void initState() {
     super.initState();
-    // Initialize with empty or fetch active
     _template = const WeeklyRoutineTemplate(
       id: 'default_routine',
       name: 'My Weekly Schedule',
       days: {},
     );
-
-    // Defer loading to post-frame or use simpler logic?
-    // Let's just load in build or use a FutureBuilder wrapper if we want to edit existing.
-    // For now, we start fresh or load if we can.
   }
 
-  // Load existing template helper
   Future<void> _loadActiveTemplate() async {
     final repo = ref.read(routineTemplateRepositoryProvider);
     final existing = repo.getActiveTemplate();
@@ -57,57 +53,73 @@ class _RoutineTemplateEditorScreenState
     final blocks = _template.days[_selectedDay] ?? [];
     final trackers = ref.watch(activeTrackersProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Edit Schedule"),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.save),
-            onPressed: () async {
+    return LifePageScaffold(
+      topBar: LifeTopBar(
+        leftLabel: 'Eğitim · Program Düzenle',
+        trailing: [
+          InkWell(
+            onTap: () async {
               final repo = ref.read(routineTemplateRepositoryProvider);
               await repo.save(_template);
               await repo.setActiveTemplateId(_template.id);
-              ref.invalidate(
-                  activeRoutineTemplateProvider); // Refresh dashboard
+              ref.invalidate(activeRoutineTemplateProvider);
               if (mounted) Navigator.pop(context);
             },
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(Icons.check,
+                  size: 18, color: LifeTokens.accent),
+            ),
           ),
         ],
       ),
-      body: Column(
+      floatingAction: FloatingActionButton(
+        onPressed: () => _showAddBlockSheet(context, trackers),
+        backgroundColor: LifeTokens.accent,
+        foregroundColor: LifeTokens.bgPrimary,
+        child: const Icon(Icons.add),
+      ),
+      child: Column(
         children: [
           // Day Selector
           SizedBox(
             height: 60,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: 7,
               itemBuilder: (context, index) {
                 final day = index + 1;
                 final isSelected = day == _selectedDay;
-                final dayName =
-                    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][index];
+                final dayName = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][index];
 
                 return GestureDetector(
                   onTap: () => setState(() => _selectedDay = day),
                   child: Container(
                     width: 50,
-                    margin:
-                        const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                    margin: const EdgeInsets.symmetric(
+                        horizontal: 4, vertical: 8),
                     decoration: BoxDecoration(
-                      color: isSelected ? Color(0xFF5A6B8E) : Colors.white,
-                      borderRadius: BorderRadius.circular(12),
+                      color: isSelected
+                          ? LifeTokens.inkPrimary
+                          : LifeTokens.bgInset,
+                      borderRadius:
+                          BorderRadius.circular(LifeTokens.radiusInput),
                       border: Border.all(
-                          color: isSelected
-                              ? Color(0xFF5A6B8E)
-                              : Color(0xFF8A887F)),
+                        color: isSelected
+                            ? LifeTokens.inkPrimary
+                            : LifeTokens.line,
+                      ),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       dayName,
-                      style: TextStyle(
-                        color: isSelected ? Colors.white : Color(0xFF1F1E1B),
-                        fontWeight: FontWeight.bold,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        color: isSelected
+                            ? LifeTokens.bgPrimary
+                            : LifeTokens.inkPrimary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -115,7 +127,6 @@ class _RoutineTemplateEditorScreenState
               },
             ),
           ),
-
           Expanded(
             child: blocks.isEmpty
                 ? Center(
@@ -123,40 +134,77 @@ class _RoutineTemplateEditorScreenState
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Icon(Icons.calendar_today,
-                            size: 48, color: Color(0xFF8A887F)),
+                            size: 36, color: LifeTokens.inkTertiary),
                         const SizedBox(height: 16),
-                        const Text("No blocks for this day"),
-                        TextButton(
+                        Text('Bu gün için blok yok',
+                            style: LifeType.body(context).copyWith(
+                                color: LifeTokens.inkSecondary)),
+                        const SizedBox(height: 8),
+                        LifeButton.ghost(
+                          label: 'Blok Ekle',
                           onPressed: () =>
                               _showAddBlockSheet(context, trackers),
-                          child: const Text("Add Block"),
                         ),
                       ],
                     ),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
                     itemCount: blocks.length,
                     itemBuilder: (context, index) {
                       final block = blocks[index];
-                      return Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.schedule),
-                          title: Text(block.title),
-                          subtitle:
-                              Text("${block.startTime} - ${block.endTime}"),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.delete),
-                            onPressed: () {
-                              setState(() {
-                                final newDays =
-                                    Map<int, List<RoutineBlock>>.from(
-                                        _template.days);
-                                newDays[_selectedDay] = [...blocks]
-                                  ..removeAt(index);
-                                _template = _template.copyWith(days: newDays);
-                              });
-                            },
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: LifeTokens.bgInset,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.schedule,
+                                  color: LifeTokens.inkSecondary,
+                                  size: 18),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    Text(block.title,
+                                        style: LifeType.body(context)
+                                            .copyWith(
+                                                fontWeight:
+                                                    FontWeight.w600)),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                        '${block.startTime} - ${block.endTime}',
+                                        style:
+                                            LifeType.caption(context)),
+                                  ],
+                                ),
+                              ),
+                              InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    final newDays =
+                                        Map<int, List<RoutineBlock>>.from(
+                                            _template.days);
+                                    newDays[_selectedDay] = [...blocks]
+                                      ..removeAt(index);
+                                    _template = _template.copyWith(
+                                        days: newDays);
+                                  });
+                                },
+                                child: const Padding(
+                                  padding: EdgeInsets.all(6),
+                                  child: Icon(Icons.delete_outline,
+                                      color: LifeTokens.danger,
+                                      size: 18),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       );
@@ -164,10 +212,6 @@ class _RoutineTemplateEditorScreenState
                   ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showAddBlockSheet(context, trackers),
-        child: const Icon(Icons.add),
       ),
     );
   }
@@ -177,14 +221,19 @@ class _RoutineTemplateEditorScreenState
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: LifeTokens.bgPrimary,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(LifeTokens.radiusSheet)),
+      ),
       builder: (context) => _AddBlockSheet(
         trackers: trackers,
         onAdd: (block) {
           setState(() {
             final newDays = Map<int, List<RoutineBlock>>.from(_template.days);
             final currentCheck = newDays[_selectedDay] ?? [];
-            newDays[_selectedDay] = [...currentCheck, block]..sort(
-                (a, b) => a.startTime.compareTo(b.startTime)); // Keep sorted
+            newDays[_selectedDay] = [...currentCheck, block]
+              ..sort((a, b) => a.startTime.compareTo(b.startTime));
             _template = _template.copyWith(days: newDays);
           });
           Navigator.pop(context);
@@ -216,19 +265,33 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 16,
-        right: 16,
-        top: 16,
+        left: 20,
+        right: 20,
+        top: 20,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Text('YENİ BLOK', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 6),
+          Text('Bir çalışma bloku ekle',
+              style: LifeType.h1(context).copyWith(fontSize: 20)),
+          const SizedBox(height: 16),
           TextField(
-            decoration: const InputDecoration(
-                labelText: "Block Title (e.g. Morning Study)"),
+            decoration: InputDecoration(
+              labelText: 'Başlık (örn. Sabah Çalışması)',
+              filled: true,
+              fillColor: LifeTokens.bgInset,
+              border: OutlineInputBorder(
+                borderSide: const BorderSide(color: LifeTokens.line),
+                borderRadius:
+                    BorderRadius.circular(LifeTokens.radiusInput),
+              ),
+            ),
             onChanged: (v) => _title = v,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -238,7 +301,9 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
                         context: context, initialTime: _start);
                     if (t != null) setState(() => _start = t);
                   },
-                  child: Text("Start: ${_start.format(context)}"),
+                  child: Text('Başlangıç: ${_start.format(context)}',
+                      style: LifeType.body(context).copyWith(
+                          color: LifeTokens.inkPrimary)),
                 ),
               ),
               Expanded(
@@ -248,14 +313,26 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
                         context: context, initialTime: _end);
                     if (t != null) setState(() => _end = t);
                   },
-                  child: Text("End: ${_end.format(context)}"),
+                  child: Text('Bitiş: ${_end.format(context)}',
+                      style: LifeType.body(context).copyWith(
+                          color: LifeTokens.inkPrimary)),
                 ),
               ),
             ],
           ),
-          DropdownButton<String>(
-            hint: const Text("Select Subject (Optional)"),
-            value: _selectedTrackerId,
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            decoration: InputDecoration(
+              labelText: 'Konu (Opsiyonel)',
+              filled: true,
+              fillColor: LifeTokens.bgInset,
+              border: OutlineInputBorder(
+                borderSide: const BorderSide(color: LifeTokens.line),
+                borderRadius:
+                    BorderRadius.circular(LifeTokens.radiusInput),
+              ),
+            ),
+            initialValue: _selectedTrackerId,
             isExpanded: true,
             items: widget.trackers
                 .map((t) => DropdownMenuItem(
@@ -266,20 +343,20 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
             onChanged: (v) => setState(() => _selectedTrackerId = v),
           ),
           const SizedBox(height: 16),
-          ElevatedButton(
+          LifeButton.accent(
+            label: 'Blok Ekle',
             onPressed: () {
               if (_title.isEmpty) return;
               widget.onAdd(RoutineBlock(
                 trackerId: _selectedTrackerId ?? '',
                 title: _title,
                 startTime:
-                    "${_start.hour.toString().padLeft(2, '0')}:${_start.minute.toString().padLeft(2, '0')}",
+                    '${_start.hour.toString().padLeft(2, '0')}:${_start.minute.toString().padLeft(2, '0')}',
                 endTime:
-                    "${_end.hour.toString().padLeft(2, '0')}:${_end.minute.toString().padLeft(2, '0')}",
+                    '${_end.hour.toString().padLeft(2, '0')}:${_end.minute.toString().padLeft(2, '0')}',
                 blockType: _type,
               ));
             },
-            child: const Text("Add Block"),
           ),
           const SizedBox(height: 24),
         ],

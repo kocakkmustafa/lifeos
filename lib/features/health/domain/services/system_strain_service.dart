@@ -5,6 +5,7 @@
 ///
 /// Higher score = more systemic strain.
 /// NOT a clinical measurement. Behavioral indicator only.
+library;
 
 /// Strain severity category.
 enum StrainCategory { low, moderate, elevated, high }

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lifeos/features/ai_companion/domain/providers/chat_provider.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
 
-/// AI Companion chat screen -- a WhatsApp/Telegram-style minimal chat UI
-/// where the user can interact with their personal life assistant.
+import 'package:lifeos/features/ai_companion/domain/providers/chat_provider.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// AI Companion sohbet ekranı — kişisel yaşam asistanıyla minimal chat UI.
 class AiCompanionScreen extends ConsumerStatefulWidget {
   const AiCompanionScreen({super.key});
 
@@ -17,9 +18,9 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
   final _scrollController = ScrollController();
 
   static const _quickActions = [
-    'Gunluk ozet',
-    'Saglik analizi',
-    'Butce durumu',
+    'Günlük özet',
+    'Sağlık analizi',
+    'Bütçe durumu',
     'Hedef takibi',
   ];
 
@@ -57,74 +58,59 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
     final messages = chatState.messages;
     final isLoading = chatState.isLoading;
 
-    // Auto-scroll when new messages arrive
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollToBottom();
     });
 
-    return Container(
-      decoration: GlassTheme.backgroundGradient,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: GlassTheme.bgSecondary.withValues(alpha: 0.85),
-          title: Row(
+    return LifePageScaffold(
+      topBar: LifeTopBar(
+        leftLabel: 'AI · Asistan',
+        trailing: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 8,
+                height: 8,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: GlassTheme.primaryGradient,
-                  ),
+                  color: LifeTokens.success,
                 ),
-                child: const Icon(Icons.auto_awesome, size: 18, color: Colors.white),
               ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('AI Asistan', style: GlassTheme.headingSmall.copyWith(fontSize: 16)),
-                  Text('Cevrimici', style: GlassTheme.bodySmall.copyWith(color: GlassTheme.success, fontSize: 11)),
-                ],
-              ),
+              const SizedBox(width: 6),
+              Text('Çevrimiçi',
+                  style: LifeType.caption(context).copyWith(fontSize: 12)),
             ],
           ),
-          elevation: 0,
-        ),
-        body: Column(
-          children: [
-            // ── Messages list ──
-            Expanded(
-              child: ListView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                itemCount: messages.length + (messages.length == 1 ? 1 : 0),
-                itemBuilder: (context, index) {
-                  // Show quick-action chips right after the welcome message.
-                  if (messages.length == 1 && index == 1) {
-                    return _buildQuickActions();
-                  }
-                  return _buildBubble(messages[index]);
-                },
+        ],
+      ),
+      child: Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              controller: _scrollController,
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              itemCount: messages.length + (messages.length == 1 ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (messages.length == 1 && index == 1) {
+                  return _buildQuickActions();
+                }
+                return _buildBubble(messages[index]);
+              },
+            ),
+          ),
+          if (isLoading)
+            Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _buildTypingIndicator(),
               ),
             ),
-
-            // Show typing indicator while loading
-            if (isLoading)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: _buildTypingIndicator(),
-                ),
-              ),
-
-            // ── Input bar ──
-            _buildInputBar(isLoading),
-          ],
-        ),
+          _buildInputBar(isLoading),
+        ],
       ),
     );
   }
@@ -134,27 +120,31 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+        constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.75),
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isUser ? GlassTheme.bgElevated : GlassTheme.primary.withValues(alpha: 0.15),
+          color: isUser
+              ? LifeTokens.bgInset
+              : LifeTokens.accent.withValues(alpha: 0.10),
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: Radius.circular(isUser ? 16 : 4),
-            bottomRight: Radius.circular(isUser ? 4 : 16),
+            topLeft: const Radius.circular(14),
+            topRight: const Radius.circular(14),
+            bottomLeft: Radius.circular(isUser ? 14 : 4),
+            bottomRight: Radius.circular(isUser ? 4 : 14),
           ),
           border: Border.all(
-            color: isUser ? GlassTheme.cardBorder : GlassTheme.primary.withValues(alpha: 0.25),
-            width: 1,
+            color: isUser
+                ? LifeTokens.line
+                : LifeTokens.accent.withValues(alpha: 0.25),
           ),
         ),
         child: Text(
           msg.content,
-          style: GlassTheme.bodyMedium.copyWith(
-            color: GlassTheme.textPrimary,
-            height: 1.45,
+          style: LifeType.body(context).copyWith(
+            color: LifeTokens.inkPrimary,
+            fontSize: 14,
           ),
         ),
       ),
@@ -165,12 +155,10 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: GlassTheme.primary.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(16),
+        color: LifeTokens.accent.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: GlassTheme.primary.withValues(alpha: 0.25),
-          width: 1,
-        ),
+            color: LifeTokens.accent.withValues(alpha: 0.25)),
       ),
       child: const Row(
         mainAxisSize: MainAxisSize.min,
@@ -193,10 +181,15 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
         runSpacing: 8,
         children: _quickActions.map((label) {
           return ActionChip(
-            label: Text(label, style: GlassTheme.bodySmall.copyWith(color: GlassTheme.primary)),
-            backgroundColor: GlassTheme.primaryMuted,
-            side: BorderSide(color: GlassTheme.primary.withValues(alpha: 0.3)),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            label: Text(label,
+                style: LifeType.body(context).copyWith(
+                  fontSize: 13,
+                  color: LifeTokens.accent,
+                )),
+            backgroundColor: LifeTokens.bgInset,
+            side: const BorderSide(color: LifeTokens.accent),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(LifeTokens.radiusPill)),
             onPressed: () => _send(label),
           );
         }).toList(),
@@ -212,38 +205,42 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
         top: 10,
         bottom: MediaQuery.of(context).padding.bottom + 10,
       ),
-      decoration: BoxDecoration(
-        color: GlassTheme.bgSecondary.withValues(alpha: 0.9),
-        border: const Border(top: BorderSide(color: GlassTheme.cardBorder, width: 1)),
+      decoration: const BoxDecoration(
+        color: LifeTokens.bgPrimary,
+        border: Border(top: BorderSide(color: LifeTokens.line)),
       ),
       child: Row(
         children: [
-          // Mic button (UI only)
           IconButton(
-            icon: const Icon(Icons.mic_none_rounded, color: GlassTheme.textSecondary),
+            icon: const Icon(Icons.mic_none_rounded,
+                color: LifeTokens.inkTertiary),
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Sesli giris yakinda aktif olacak')),
+                const SnackBar(
+                    content: Text('Sesli giriş yakında aktif olacak')),
               );
             },
           ),
-          // Text field
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: GlassTheme.bgTertiary,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: GlassTheme.cardBorder),
+                color: LifeTokens.bgInset,
+                borderRadius:
+                    BorderRadius.circular(LifeTokens.radiusPill),
+                border: Border.all(color: LifeTokens.line),
               ),
               child: TextField(
                 controller: _controller,
                 enabled: !isLoading,
-                style: GlassTheme.bodyMedium.copyWith(color: GlassTheme.textPrimary),
+                style: LifeType.body(context).copyWith(
+                    color: LifeTokens.inkPrimary, fontSize: 14),
                 decoration: InputDecoration(
-                  hintText: 'Mesajinizi yazin...',
-                  hintStyle: GlassTheme.bodyMedium.copyWith(color: GlassTheme.textTertiary),
+                  hintText: 'Mesajınızı yazın...',
+                  hintStyle: LifeType.body(context).copyWith(
+                      color: LifeTokens.inkTertiary, fontSize: 14),
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 10),
                 ),
                 textInputAction: TextInputAction.send,
                 onSubmitted: isLoading ? null : (_) => _send(),
@@ -251,11 +248,10 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
             ),
           ),
           const SizedBox(width: 6),
-          // Send button
           Container(
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(colors: GlassTheme.primaryGradient),
+              color: LifeTokens.accent,
             ),
             child: IconButton(
               icon: isLoading
@@ -264,10 +260,12 @@ class _AiCompanionScreenState extends ConsumerState<AiCompanionScreen> {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation(Colors.white),
+                        valueColor:
+                            AlwaysStoppedAnimation(LifeTokens.bgPrimary),
                       ),
                     )
-                  : const Icon(Icons.send_rounded, color: Colors.white, size: 20),
+                  : const Icon(Icons.send_rounded,
+                      color: LifeTokens.bgPrimary, size: 20),
               onPressed: isLoading ? null : _send,
             ),
           ),
@@ -318,7 +316,7 @@ class _AnimatedDotState extends State<_AnimatedDot>
         height: 6,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: GlassTheme.primary.withValues(alpha: 0.6),
+          color: LifeTokens.accent.withValues(alpha: 0.6),
         ),
       ),
     );

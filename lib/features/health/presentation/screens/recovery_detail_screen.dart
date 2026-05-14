@@ -20,11 +20,11 @@ class RecoveryDetailScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        title: const Text('Recovery Center',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
+        title: const Text('Toparlanma Merkezi',
+            style: TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600)),
+        backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: Color(0xFF1F1E1B), size: 18),
         actions: [
           IconButton(
             icon: const Icon(Icons.add_circle_outline,
@@ -43,10 +43,10 @@ class RecoveryDetailScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Color(0xFF5A6B8E).withValues(alpha: 0.08),
+                color: const Color(0xFF5A6B8E).withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                    color: Color(0xFF5A6B8E).withValues(alpha: 0.15)),
+                    color: const Color(0xFF5A6B8E).withValues(alpha: 0.15)),
               ),
               child: Row(
                 children: [
@@ -90,7 +90,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
                 title: 'HRV (RMSSD) Baseline',
                 vm: vm,
                 unit: 'ms',
-                color: Color(0xFF6B8E5A),
+                color: const Color(0xFF6B8E5A),
                 note:
                     'Personal 21-day baseline. No universal thresholds applied.',
               ),
@@ -105,7 +105,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
                 title: 'Resting Heart Rate Baseline',
                 vm: vm,
                 unit: 'bpm',
-                color: Color(0xFFC86B3C),
+                color: const Color(0xFFC86B3C),
                 note:
                     'Elevated RHR above personal baseline may indicate incomplete recovery.',
               ),
@@ -131,8 +131,8 @@ class RecoveryDetailScreen extends ConsumerWidget {
                         result.readinessScore.toStringAsFixed(0),
                         style: TextStyle(
                           color: result.readinessScore >= 70
-                              ? Color(0xFF6B8E5A)
-                              : Color(0xFFB88A3E),
+                              ? const Color(0xFF6B8E5A)
+                              : const Color(0xFFB88A3E),
                           fontSize: 48,
                           fontWeight: FontWeight.w800,
                         ),
@@ -204,7 +204,7 @@ class _SleepDurationCard extends StatelessWidget {
               Text(
                 vm.meetsAASM ? 'Meets AASM' : 'Below AASM (7h+)',
                 style: TextStyle(
-                  color: vm.meetsAASM ? Color(0xFF6B8E5A) : Color(0xFFB88A3E),
+                  color: vm.meetsAASM ? const Color(0xFF6B8E5A) : const Color(0xFFB88A3E),
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
@@ -233,8 +233,8 @@ class _SleepDurationCard extends StatelessWidget {
                           height: 40 * ratio,
                           decoration: BoxDecoration(
                             color: h >= 7
-                                ? Color(0xFF5A6B8E)
-                                : Color(0xFFB88A3E).withValues(alpha: 0.6),
+                                ? const Color(0xFF5A6B8E)
+                                : const Color(0xFFB88A3E).withValues(alpha: 0.6),
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -258,10 +258,10 @@ class _SleepDebtCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = debtHours > 5
-        ? Color(0xFFA84A3A)
+        ? const Color(0xFFA84A3A)
         : debtHours > 2
-            ? Color(0xFFB88A3E)
-            : Color(0xFF6B8E5A);
+            ? const Color(0xFFB88A3E)
+            : const Color(0xFF6B8E5A);
 
     return GlassHealthCard(
       child: Row(

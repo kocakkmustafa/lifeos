@@ -29,14 +29,14 @@ class _DriftNotificationBannerState
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: Color(0xFFB88A3E).withValues(alpha: 0.1),
+            color: const Color(0xFFB88A3E).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Color(0xFFB88A3E).withValues(alpha: 0.25)),
+            border: Border.all(color: const Color(0xFFB88A3E).withValues(alpha: 0.25)),
           ),
           child: Row(
             children: [
               Icon(Icons.warning_amber_rounded,
-                  color: Color(0xFFB88A3E).withValues(alpha: 0.8), size: 16),
+                  color: const Color(0xFFB88A3E).withValues(alpha: 0.8), size: 16),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
@@ -51,7 +51,7 @@ class _DriftNotificationBannerState
               GestureDetector(
                 onTap: () => setState(() => _dismissed = true),
                 child: Icon(Icons.close,
-                    color: Color(0xFFB88A3E).withValues(alpha: 0.5), size: 14),
+                    color: const Color(0xFFB88A3E).withValues(alpha: 0.5), size: 14),
               ),
             ],
           ),

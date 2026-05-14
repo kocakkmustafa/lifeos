@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/domain/entities/growth_profile.dart';
 import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class GrowthProfileSheet extends ConsumerStatefulWidget {
   const GrowthProfileSheet({super.key});
@@ -29,7 +31,6 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
   @override
   void initState() {
     super.initState();
-    // Load existing profile if any
     ref.read(growthProfileProvider.future).then((profile) {
       if (!mounted) return;
       if (profile != null) {
@@ -70,137 +71,133 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.only(
+        top: 20,
+        left: 20,
+        right: 20,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E1E24),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: LifeTokens.bgPrimary,
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(LifeTokens.radiusSheet)),
       ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              "Growth Profile",
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              "Personalize your learning engine.",
-              style: TextStyle(color: Color(0xFF8A887F), fontSize: 13),
-            ),
-            const SizedBox(height: 24),
-
-            _buildTextField(
-                "Career Goal", "e.g., Senior ML Engineer", _goalController),
+            Text('GELİŞİM PROFİLİ',
+                style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 6),
+            Text('Profili Kişiselleştir',
+                style: LifeType.h1(context).copyWith(fontSize: 20)),
+            const SizedBox(height: 4),
+            Text('Öğrenme motorunu kişiselleştir.',
+                style: LifeType.caption(context)),
             const SizedBox(height: 16),
+            _buildTextField(context, 'Kariyer Hedefi',
+                'örn. Senior ML Engineer', _goalController),
+            const SizedBox(height: 12),
             _buildTextField(
-                "Interests",
-                "Comma separated (e.g., Python, System Design)",
+                context,
+                'İlgi Alanları',
+                'Virgülle ayır (örn. Python, Sistem Tasarımı)',
                 _interestsController),
-
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
             _buildDropdown(
-                "Current Skill Level",
+                context,
+                'Seviye',
                 _skillLevel,
-                ['beginner', 'intermediate', 'advanced'],
+                const ['beginner', 'intermediate', 'advanced'],
                 (v) => setState(() => _skillLevel = v!)),
-
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             _buildDropdown(
-                "Learning Preference",
+                context,
+                'Öğrenme Tercihi',
                 _learningPreference,
-                ['reading', 'video', 'podcast', 'mixed'],
+                const ['reading', 'video', 'podcast', 'mixed'],
                 (v) => setState(() => _learningPreference = v!)),
-
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             _buildDropdown(
-                "Focus Intensity",
+                context,
+                'Odak Yoğunluğu',
                 _focusIntensity,
-                ['low', 'medium', 'high'],
+                const ['low', 'medium', 'high'],
                 (v) => setState(() => _focusIntensity = v!)),
-
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFF5A6B8E),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                ),
-                child: const Text("Save Profile"),
-              ),
+            const SizedBox(height: 24),
+            LifeButton.accent(
+              label: 'Profili Kaydet',
+              onPressed: _save,
             ),
-            const SizedBox(height: 24), // Add bottom padding for better scroll
+            const SizedBox(height: 16),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildTextField(
-      String label, String hint, TextEditingController controller) {
+  Widget _buildTextField(BuildContext context, String label, String hint,
+      TextEditingController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: const TextStyle(
-                color: Color(0xFF5C5A53),
-                fontSize: 13,
-                fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
+            style: LifeType.caption(context).copyWith(
+                fontSize: 13, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 6),
         TextField(
           controller: controller,
-          style: const TextStyle(color: Colors.white),
+          style: LifeType.body(context),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+            hintStyle:
+                LifeType.body(context).copyWith(color: LifeTokens.inkTertiary),
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.05),
+            fillColor: LifeTokens.bgInset,
             border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none),
+              borderSide: const BorderSide(color: LifeTokens.line),
+              borderRadius:
+                  BorderRadius.circular(LifeTokens.radiusInput),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: LifeTokens.line),
+              borderRadius:
+                  BorderRadius.circular(LifeTokens.radiusInput),
+            ),
             contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildDropdown(String label, String value, List<String> items,
-      ValueChanged<String?> onChanged) {
+  Widget _buildDropdown(BuildContext context, String label, String value,
+      List<String> items, ValueChanged<String?> onChanged) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: const TextStyle(
-                color: Color(0xFF5C5A53),
-                fontSize: 13,
-                fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
+            style: LifeType.caption(context).copyWith(
+                fontSize: 13, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 6),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(12),
+            color: LifeTokens.bgInset,
+            borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+            border: Border.all(color: LifeTokens.line),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: value,
               isExpanded: true,
-              dropdownColor: const Color(0xFF2A2A35),
-              style: const TextStyle(color: Colors.white),
+              dropdownColor: LifeTokens.bgPrimary,
+              style: LifeType.body(context),
               items: items
-                  .map((e) =>
-                      DropdownMenuItem(value: e, child: Text(e.toUpperCase())))
+                  .map((e) => DropdownMenuItem(
+                      value: e, child: Text(e.toUpperCase())))
                   .toList(),
               onChanged: onChanged,
             ),

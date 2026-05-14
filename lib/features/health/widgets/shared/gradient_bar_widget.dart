@@ -29,7 +29,7 @@ class GradientBarWidget extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 16, color: Color(0xFF5C5A53)),
+                Icon(icon, size: 16, color: const Color(0xFF5C5A53)),
                 const SizedBox(width: 6),
                 Text(
                   label,
@@ -49,7 +49,7 @@ class GradientBarWidget extends StatelessWidget {
           height: 12,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(6),
-            color: Color(0xFFE2DFD7),
+            color: const Color(0xFFE2DFD7),
           ),
           child: Stack(
             children: [
@@ -71,9 +71,9 @@ class GradientBarWidget extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: Container(
                       width: constraints.maxWidth * (1 - normalized),
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         color: Color(0xFFE2DFD7),
-                        borderRadius: const BorderRadius.only(
+                        borderRadius: BorderRadius.only(
                           topRight: Radius.circular(6),
                           bottomRight: Radius.circular(6),
                         ),

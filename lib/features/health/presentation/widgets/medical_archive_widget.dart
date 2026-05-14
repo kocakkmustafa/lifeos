@@ -101,7 +101,7 @@ class _BloodTestRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final abnormal = test.abnormalCount;
-    final color = abnormal == 0 ? Color(0xFF6B8E5A) : Color(0xFFB88A3E);
+    final color = abnormal == 0 ? const Color(0xFF6B8E5A) : const Color(0xFFB88A3E);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
@@ -175,11 +175,11 @@ class _DocumentVaultBar extends StatelessWidget {
           ),
           const Spacer(),
           Icon(Icons.lock,
-              color: Color(0xFF6B8E5A).withValues(alpha: 0.5), size: 14),
+              color: const Color(0xFF6B8E5A).withValues(alpha: 0.5), size: 14),
           const SizedBox(width: 4),
           Text('Encrypted',
               style: TextStyle(
-                  color: Color(0xFF6B8E5A).withValues(alpha: 0.5),
+                  color: const Color(0xFF6B8E5A).withValues(alpha: 0.5),
                   fontSize: 9)),
         ],
       ),
@@ -204,7 +204,7 @@ class _CategoryChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Color(0xFFC86B3C), size: 12),
+          Icon(icon, color: const Color(0xFFC86B3C), size: 12),
           const SizedBox(width: 4),
           Text(label,
               style: const TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
@@ -223,10 +223,10 @@ class _InflammationWatchSection extends StatelessWidget {
     if (trend.crpValues.isEmpty) return const SizedBox.shrink();
 
     final color = trend.spikeDetected
-        ? Color(0xFFA84A3A)
+        ? const Color(0xFFA84A3A)
         : trend.trendDirection == TrendDirection.worsening
-            ? Color(0xFFB88A3E)
-            : Color(0xFF6B8E5A);
+            ? const Color(0xFFB88A3E)
+            : const Color(0xFF6B8E5A);
 
     return Container(
       padding: const EdgeInsets.all(10),

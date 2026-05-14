@@ -91,7 +91,54 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
               onTap: () => context.push('/education'),
             ),
           ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('GELİŞMİŞ ARAÇLAR', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          _hubRow(context, 'Haftalık planlama',
+              '12 saat dağılımı, hedef → görev', '/education/weekly-plan'),
+          _hubRow(context, 'Haftalık değerlendirme',
+              'Saat, oturum, ROI özetleri', '/education/weekly-review'),
+          _hubRow(context, 'Rutin şablonları',
+              'Sabah çalışma blokları, repeat', '/education/routines'),
+          _hubRow(context, 'Geçmiş',
+              'Tüm tamamlanmış görevler, kurslar', '/education/history',
+              isLast: true),
         ],
+      ),
+    );
+  }
+
+  Widget _hubRow(BuildContext context, String title, String sub, String route,
+      {bool isLast = false}) {
+    return InkWell(
+      onTap: () => context.push(route),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isLast ? Colors.transparent : LifeTokens.line,
+            ),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: LifeType.body(context)
+                          .copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(sub, style: LifeType.caption(context)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right,
+                color: LifeTokens.inkTertiary, size: 18),
+          ],
+        ),
       ),
     );
   }

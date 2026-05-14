@@ -6,6 +6,10 @@ import 'package:lifeos/features/domains/domain_module_screen.dart';
 import 'package:lifeos/features/education/presentation/screens/task_detail_screen.dart';
 import 'package:lifeos/features/education/presentation/screens/pomodoro_screen.dart';
 import 'package:lifeos/features/education/screens/education_analytics_screen.dart';
+import 'package:lifeos/features/education/screens/weekly_planning_screen.dart';
+import 'package:lifeos/features/education/presentation/screens/weekly_review_screen.dart';
+import 'package:lifeos/features/education/presentation/screens/routine_template_editor_screen.dart';
+import 'package:lifeos/features/education/presentation/screens/education_history_screen.dart';
 
 final List<RouteBase> educationRoutes = [
   GoRoute(
@@ -45,6 +49,25 @@ final List<RouteBase> educationRoutes = [
   GoRoute(
       path: '/education/analytics',
       builder: (_, __) => const EducationAnalyticsScreen()),
+
+  // ── Deep education tools ──────────────────────────────
+  GoRoute(
+      path: '/education/weekly-plan',
+      builder: (_, __) => const WeeklyPlanningScreen()),
+  GoRoute(
+      path: '/education/weekly-review',
+      builder: (_, __) => const WeeklyReviewScreen()),
+  GoRoute(
+      path: '/education/routines',
+      builder: (_, __) => const RoutineTemplateEditorScreen()),
+  GoRoute(
+      path: '/education/history',
+      builder: (_, __) => const EducationHistoryScreen()),
+
+  // ── Quarterly Plan (redirect to life feature) ──────────
+  GoRoute(
+      path: '/education/quarterly-plan',
+      redirect: (_, __) => '/life/quarterly-plan'),
 
   // ── Today > Education front screens ────────────────────
   GoRoute(

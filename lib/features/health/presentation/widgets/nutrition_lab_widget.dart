@@ -44,7 +44,7 @@ class NutritionLabWidget extends ConsumerWidget {
                 return Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Color(0xFF6B8E5A).withValues(alpha: 0.06),
+                    color: const Color(0xFF6B8E5A).withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Row(
@@ -94,22 +94,22 @@ class _DailyNutritionView extends StatelessWidget {
           children: [
             Expanded(
                 child: _MacroTile('Calories', agg.totalCalories.toString(),
-                    'kcal', Color(0xFFC86B3C))),
+                    'kcal', const Color(0xFFC86B3C))),
             const SizedBox(width: 6),
             Expanded(
                 child: _MacroTile(
                     'Protein',
                     agg.totalProteinG.toStringAsFixed(0),
                     'g',
-                    Color(0xFFA84A3A))),
+                    const Color(0xFFA84A3A))),
             const SizedBox(width: 6),
             Expanded(
                 child: _MacroTile('Carbs', agg.totalCarbsG.toStringAsFixed(0),
-                    'g', Color(0xFF5A6B8E))),
+                    'g', const Color(0xFF5A6B8E))),
             const SizedBox(width: 6),
             Expanded(
                 child: _MacroTile('Fat', agg.totalFatG.toStringAsFixed(0), 'g',
-                    Color(0xFF8E6BA0))),
+                    const Color(0xFF8E6BA0))),
           ],
         ),
         const SizedBox(height: 8),
@@ -118,18 +118,18 @@ class _DailyNutritionView extends StatelessWidget {
           children: [
             Expanded(
                 child: _MacroTile('Fiber', agg.totalFiberG.toStringAsFixed(0),
-                    'g', Color(0xFF6B8E5A))),
+                    'g', const Color(0xFF6B8E5A))),
             const SizedBox(width: 6),
             Expanded(
                 child: _MacroTile(
                     'Water',
                     (agg.totalWaterMl / 1000).toStringAsFixed(1),
                     'L',
-                    Color(0xFF6B8E5A))),
+                    const Color(0xFF6B8E5A))),
             const SizedBox(width: 6),
             Expanded(
                 child: _MacroTile(
-                    'Meals', agg.mealCount.toString(), '', Color(0xFFB88A3E))),
+                    'Meals', agg.mealCount.toString(), '', const Color(0xFFB88A3E))),
             const SizedBox(width: 6),
             Expanded(
               child: _MacroTile(
@@ -137,8 +137,8 @@ class _DailyNutritionView extends StatelessWidget {
                 agg.foodQualityScore.toStringAsFixed(0),
                 '/100',
                 agg.foodQualityScore >= 70
-                    ? Color(0xFF6B8E5A)
-                    : Color(0xFFC86B3C),
+                    ? const Color(0xFF6B8E5A)
+                    : const Color(0xFFC86B3C),
               ),
             ),
           ],
@@ -148,7 +148,7 @@ class _DailyNutritionView extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Color(0xFFC86B3C).withValues(alpha: 0.08),
+              color: const Color(0xFFC86B3C).withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -210,7 +210,7 @@ class _AlertRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color =
-        alert.severity == 'critical' ? Color(0xFFA84A3A) : Color(0xFFB88A3E);
+        alert.severity == 'critical' ? const Color(0xFFA84A3A) : const Color(0xFFB88A3E);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(

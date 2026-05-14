@@ -15,6 +15,12 @@ analyzer:
     - '**/*.freezed.dart'
   errors:
     depend_on_referenced_packages: error
+    # Supabase / JSON parsing is fundamentally dynamic — flagging every call
+    # produces 150+ noisy infos that drown out real signal. We use other
+    # safety nets (DTOs, typed providers) for the actual surface area.
+    avoid_dynamic_calls: ignore
+    # Doc-comment HTML escaping is non-critical.
+    unintended_html_in_doc_comment: ignore
 
 linter:
   # The lint rules applied to this project can be customized in the
@@ -35,7 +41,6 @@ linter:
     - prefer_const_constructors
     - prefer_const_literals_to_create_immutables
     - use_build_context_synchronously
-    - avoid_dynamic_calls
     - avoid_empty_else
     - no_duplicate_case_values
     # avoid_print: false  # Uncomment to disable the `avoid_print` rule

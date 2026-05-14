@@ -33,7 +33,7 @@ void main() {
 
   group('FinanceRule serialisation', () {
     test('round-trips through toMap / fromMap', () {
-      final original = FinanceRule(
+      final original = const FinanceRule(
         id: 'r1',
         name: 'Coffee → Cafés',
         field: FinanceRuleField.merchant,
@@ -70,7 +70,7 @@ void main() {
     });
 
     test('copyWith clears the target category on demand', () {
-      final original = FinanceRule(
+      final original = const FinanceRule(
         id: 'r3',
         name: 'r',
         field: FinanceRuleField.merchant,

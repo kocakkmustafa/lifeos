@@ -3,6 +3,7 @@
 /// This file serves as the single source of truth for all configurable constants
 /// used throughout the application, including health thresholds, financial parameters,
 /// education settings, and life tracking parameters.
+library;
 
 class AppConstants {
   // =====================================================================

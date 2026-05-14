@@ -2,6 +2,7 @@
 ///
 /// AŞAMA 8 will listen to these to recompute summaries.
 /// For now, this is the interface definition only.
+library;
 
 import 'package:lifeos/domain/core/clock.dart';
 

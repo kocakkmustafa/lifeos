@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
 import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Premium: "I have X minutes this week" — distribute across trackers by priority/deadline/behind.
 class WeeklyTimeAllocationSheet extends ConsumerStatefulWidget {
@@ -62,63 +64,64 @@ class _WeeklyTimeAllocationSheetState
   Widget build(BuildContext context) {
     final trackersAsync = ref.watch(educationTrackersWithProgressProvider);
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E1E24),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: LifeTokens.bgPrimary,
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(LifeTokens.radiusSheet)),
       ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Weekly Time Budget Allocation',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold),
-            ),
+            Text('HAFTALIK BÜTÇE',
+                style: LifeType.sectionLabel(context)),
+            const SizedBox(height: 6),
+            Text('Zaman Dağılımı',
+                style: LifeType.h1(context).copyWith(fontSize: 20)),
             const SizedBox(height: 8),
-            Text(
-              'I have … minutes this week',
-              style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
-            ),
+            Text('Bu hafta … dakikam var',
+                style: LifeType.caption(context)),
             const SizedBox(height: 12),
-            Row(
+            Wrap(
+              spacing: 8,
               children: [60, 120, 180, 240, 300].map((m) {
                 final selected = _totalMinutes == m;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    label: Text('${m ~/ 60}h'),
-                    selected: selected,
-                    onSelected: (_) => setState(() {
-                      _totalMinutes = m;
-                      _computed = false;
-                    }),
-                    selectedColor: Color(0xFF8E6BA0).withValues(alpha: 0.3),
-                    checkmarkColor: Color(0xFF8E6BA0),
-                  ),
+                return FilterChip(
+                  label: Text('${m ~/ 60}sa'),
+                  selected: selected,
+                  onSelected: (_) => setState(() {
+                    _totalMinutes = m;
+                    _computed = false;
+                  }),
+                  backgroundColor: LifeTokens.bgInset,
+                  selectedColor:
+                      LifeTokens.accent.withValues(alpha: 0.18),
+                  checkmarkColor: LifeTokens.accent,
+                  side: BorderSide(
+                      color: selected
+                          ? LifeTokens.accent
+                          : LifeTokens.line),
+                  labelStyle: LifeType.body(context).copyWith(
+                      fontSize: 13,
+                      color: selected
+                          ? LifeTokens.accent
+                          : LifeTokens.inkSecondary),
                 );
               }).toList(),
             ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
+            const SizedBox(height: 16),
+            LifeButton.accent(
+              label: 'Otomatik dağıt',
+              icon: Icons.auto_awesome,
               onPressed: () => _compute(ref),
-              icon: const Icon(Icons.auto_awesome, size: 18),
-              label: const Text('Distribute automatically'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF8E6BA0),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-              ),
             ),
             if (_computed) ...[
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
+              Text('ÖNERİLEN DAĞILIM',
+                  style: LifeType.sectionLabel(context)),
+              const SizedBox(height: 8),
               ...trackersAsync.when(
                 data: (trackers) {
                   EducationTracker? find(String id) {
@@ -131,15 +134,14 @@ class _WeeklyTimeAllocationSheetState
                   return _allocation.entries.map((e) {
                     final t = find(e.key);
                     if (t == null) return const SizedBox.shrink();
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.title,
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 14)),
-                      trailing: Text('${e.value} min',
-                          style: const TextStyle(
-                              color: Color(0xFF8E6BA0),
-                              fontWeight: FontWeight.w600)),
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: MetricRow(
+                        label: t.title,
+                        value: '${e.value} dk',
+                        showTopBorder: false,
+                        showBottomBorder: true,
+                      ),
                     );
                   }).toList();
                 },

@@ -65,7 +65,7 @@ class FitnessModal extends ConsumerWidget {
                           style: const TextStyle(
                               color: Color(0xFF8A887F), fontSize: 12)),
                       value: exercise.isCompleted,
-                      activeColor: Color(0xFFC86B3C),
+                      activeColor: const Color(0xFFC86B3C),
                       checkColor: Colors.black,
                       onChanged: (_) {
                         ref
@@ -151,7 +151,7 @@ class FitnessModal extends ConsumerWidget {
           CircularProgressIndicator(
             value: progress,
             backgroundColor: Colors.white10,
-            color: Color(0xFFC86B3C),
+            color: const Color(0xFFC86B3C),
             strokeWidth: 4,
           ),
           if (progress == 1.0)

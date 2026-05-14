@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/today/data/repositories/lifestyle_repository.dart';
 import 'package:lifeos/features/today/domain/models/lifestyle_factor_model.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 // ── State providers ─────────────────────────────────────────────
 final _caffeineCupsProvider = StateProvider<int>((ref) => 0);
@@ -83,15 +84,15 @@ class _LifestyleJournalScreenState
     final saved = ref.watch(_savedProvider);
 
     return GlassScreenScaffold(
-      title: 'Lifestyle Journal',
+      title: 'Yaşam Günlüğü',
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           // ── Caffeine ────────────────────────────────────────
           _buildStepperSection(
             icon: '\u{2615}',
-            label: 'Caffeine',
-            sublabel: 'cups today',
+            label: 'Kafein',
+            sublabel: 'bugünkü fincan',
             value: caffeine,
             max: 10,
             onChanged: (v) =>
@@ -102,8 +103,8 @@ class _LifestyleJournalScreenState
           // ── Alcohol ─────────────────────────────────────────
           _buildStepperSection(
             icon: '\u{1F377}',
-            label: 'Alcohol',
-            sublabel: 'units today',
+            label: 'Alkol',
+            sublabel: 'bugünkü birim',
             value: alcohol.toInt(),
             max: 10,
             onChanged: (v) =>
@@ -114,7 +115,7 @@ class _LifestyleJournalScreenState
           // ── Screen Time ─────────────────────────────────────
           _buildSliderSection(
             icon: '\u{1F4F1}',
-            label: 'Screen Time',
+            label: 'Ekran Süresi',
             value: screenTime.toDouble(),
             min: 0,
             max: 600,
@@ -128,7 +129,7 @@ class _LifestyleJournalScreenState
           // ── Outdoor Time ────────────────────────────────────
           _buildSliderSection(
             icon: '\u{1F333}',
-            label: 'Outdoor Time',
+            label: 'Dışarıda Süre',
             value: outdoorTime.toDouble(),
             min: 0,
             max: 300,
@@ -142,8 +143,8 @@ class _LifestyleJournalScreenState
           // ── Social Interactions ─────────────────────────────
           _buildStepperSection(
             icon: '\u{1F465}',
-            label: 'Social Interactions',
-            sublabel: 'meaningful contacts',
+            label: 'Sosyal Etkileşim',
+            sublabel: 'anlamlı temas',
             value: social,
             max: 10,
             onChanged: (v) =>
@@ -163,35 +164,30 @@ class _LifestyleJournalScreenState
                       style: const TextStyle(fontSize: 22),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
-                      'Stress Level',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Text(
+                      'Stres Seviyesi',
+                      style: LifeType.body(context).copyWith(
+                          fontSize: 15, fontWeight: FontWeight.w600),
                     ),
                     const Spacer(),
                     Text(
                       '$stress/10',
-                      style: const TextStyle(
-                        color: Color(0xFF5C5A53),
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: LifeType.numCaption(context).copyWith(
+                          fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Text('Calm',
-                        style: TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
+                    Text('Sakin',
+                        style: LifeType.caption(context).copyWith(
+                            fontSize: 10, color: LifeTokens.inkTertiary)),
                     Expanded(
                       child: SliderTheme(
                         data: SliderThemeData(
                           activeTrackColor: _stressColor(stress),
-                          inactiveTrackColor: Colors.white10,
+                          inactiveTrackColor: LifeTokens.line,
                           thumbColor: _stressColor(stress),
                           overlayColor:
                               _stressColor(stress).withValues(alpha: 0.2),
@@ -208,8 +204,9 @@ class _LifestyleJournalScreenState
                         ),
                       ),
                     ),
-                    const Text('Max',
-                        style: TextStyle(color: Color(0xFF8A887F), fontSize: 10)),
+                    Text('Maks',
+                        style: LifeType.caption(context).copyWith(
+                            fontSize: 10, color: LifeTokens.inkTertiary)),
                   ],
                 ),
               ],
@@ -222,17 +219,15 @@ class _LifestyleJournalScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.edit_note, color: Color(0xFF8A887F), size: 20),
-                    SizedBox(width: 8),
+                    const Icon(Icons.edit_note,
+                        color: LifeTokens.inkTertiary, size: 20),
+                    const SizedBox(width: 8),
                     Text(
-                      'Notes',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      'Notlar',
+                      style: LifeType.body(context).copyWith(
+                          fontSize: 15, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -240,16 +235,21 @@ class _LifestyleJournalScreenState
                 TextField(
                   controller: _notesController,
                   maxLines: 4,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  style: LifeType.body(context),
                   decoration: InputDecoration(
-                    hintText: 'Anything noteworthy today...',
-                    hintStyle: const TextStyle(color: Colors.white24),
+                    hintText: 'Bugünkü dikkat çeken bir şey...',
+                    hintStyle: LifeType.body(context)
+                        .copyWith(color: LifeTokens.inkTertiary),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.05),
+                    fillColor: LifeTokens.bgInset,
                     contentPadding: const EdgeInsets.all(12),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: LifeTokens.line),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: LifeTokens.line),
                     ),
                   ),
                   onChanged: (v) =>
@@ -265,19 +265,19 @@ class _LifestyleJournalScreenState
             width: double.infinity,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: saved
-                    ? Colors.white24
-                    : const Color(0xFF34A853).withValues(alpha: 0.6),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                backgroundColor: saved ? LifeTokens.bgInset : LifeTokens.accent,
+                foregroundColor:
+                    saved ? LifeTokens.inkSecondary : LifeTokens.bgPrimary,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
+                    borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: saved ? null : _save,
               child: Text(
-                saved ? 'Saved' : 'Save Journal Entry',
-                style:
-                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                saved ? 'Kaydedildi' : 'Günlüğü kaydet',
+                style: LifeType.body(context)
+                    .copyWith(fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -307,22 +307,20 @@ class _LifestyleJournalScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    )),
+                    style: LifeType.body(context).copyWith(
+                        fontSize: 15, fontWeight: FontWeight.w600)),
                 Text(sublabel,
-                    style:
-                        const TextStyle(color: Color(0xFF8A887F), fontSize: 11)),
+                    style: LifeType.caption(context)
+                        .copyWith(fontSize: 11, color: LifeTokens.inkTertiary)),
               ],
             ),
           ),
           // Stepper controls
           Container(
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(12),
+              color: LifeTokens.bgInset,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: LifeTokens.line),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -336,11 +334,8 @@ class _LifestyleJournalScreenState
                   child: Text(
                     '$value',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: LifeType.numInline(context).copyWith(
+                        fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                 ),
                 _stepperButton(
@@ -362,7 +357,9 @@ class _LifestyleJournalScreenState
         padding: const EdgeInsets.all(10),
         child: Icon(
           icon,
-          color: onTap != null ? Color(0xFF5C5A53) : Colors.white24,
+          color: onTap != null
+              ? LifeTokens.inkSecondary
+              : LifeTokens.inkTertiary,
           size: 20,
         ),
       ),
@@ -388,30 +385,22 @@ class _LifestyleJournalScreenState
               Text(icon, style: const TextStyle(fontSize: 22)),
               const SizedBox(width: 10),
               Text(label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  )),
+                  style: LifeType.body(context).copyWith(
+                      fontSize: 15, fontWeight: FontWeight.w600)),
               const Spacer(),
               Text(
                 format(value),
-                style: const TextStyle(
-                  color: Color(0xFF5C5A53),
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: LifeType.numCaption(context).copyWith(
+                    fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ],
           ),
           SliderTheme(
             data: SliderThemeData(
-              activeTrackColor:
-                  const Color(0xFF34A853).withValues(alpha: 0.7),
-              inactiveTrackColor: Colors.white10,
-              thumbColor: const Color(0xFF34A853),
-              overlayColor:
-                  const Color(0xFF34A853).withValues(alpha: 0.2),
+              activeTrackColor: LifeTokens.accent,
+              inactiveTrackColor: LifeTokens.line,
+              thumbColor: LifeTokens.accent,
+              overlayColor: LifeTokens.accent.withValues(alpha: 0.15),
               trackHeight: 4,
             ),
             child: Slider(
@@ -429,16 +418,16 @@ class _LifestyleJournalScreenState
 
   String _formatMinutes(double val) {
     final m = val.toInt();
-    if (m < 60) return '${m}m';
+    if (m < 60) return '${m}d';
     final h = m ~/ 60;
     final rem = m % 60;
-    return rem > 0 ? '${h}h ${rem}m' : '${h}h';
+    return rem > 0 ? '${h}s ${rem}d' : '${h}s';
   }
 
   Color _stressColor(int level) {
-    if (level <= 3) return Color(0xFF6B8E5A);
-    if (level <= 6) return Color(0xFFB88A3E);
-    return Color(0xFFA84A3A);
+    if (level <= 3) return LifeTokens.success;
+    if (level <= 6) return LifeTokens.warning;
+    return LifeTokens.danger;
   }
 
   Future<void> _save() async {
@@ -461,11 +450,13 @@ class _LifestyleJournalScreenState
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Lifestyle journal saved'),
-          backgroundColor: const Color(0xFF34A853).withValues(alpha: 0.8),
+          content: Text('Yaşam günlüğü kaydedildi',
+              style: LifeType.body(context)
+                  .copyWith(color: LifeTokens.bgPrimary)),
+          backgroundColor: LifeTokens.success,
           behavior: SnackBarBehavior.floating,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
       );
     }

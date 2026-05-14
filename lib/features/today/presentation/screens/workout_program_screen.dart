@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/plan_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class WorkoutProgramScreen extends ConsumerWidget {
   const WorkoutProgramScreen({super.key});
@@ -25,40 +26,40 @@ class WorkoutProgramScreen extends ConsumerWidget {
     }
 
     return GlassScreenScaffold(
-      title: 'Workout Program',
+      title: 'Antrenman',
       child: plan.exercises.isEmpty
-          ? const Center(
-              child: Text('Rest Day — No workout scheduled.',
-                  style: TextStyle(color: Color(0xFF8A887F), fontSize: 16)))
+          ? Center(
+              child: Text('Dinlenme günü — Antrenman yok.',
+                  style: LifeType.body(context).copyWith(
+                      color: LifeTokens.inkTertiary, fontSize: 16)))
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               children: [
                 // Program header
                 GlassSection(
                   child: Row(
                     children: [
                       const Icon(Icons.fitness_center,
-                          color: Color(0xFFC86B3C), size: 24),
+                          color: LifeTokens.accent, size: 24),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(plan.programName,
-                                style: const TextStyle(
-                                    color: Colors.white,
+                                style: LifeType.numInline(context).copyWith(
                                     fontSize: 18,
-                                    fontWeight: FontWeight.bold)),
+                                    fontWeight: FontWeight.w600)),
                             const SizedBox(height: 4),
                             Text(
-                              '${completedKeys.length}/${plan.totalSets} sets completed',
-                              style: const TextStyle(
-                                  color: Color(0xFFC86B3C), fontSize: 13),
+                              '${completedKeys.length}/${plan.totalSets} set tamamlandı',
+                              style: LifeType.caption(context).copyWith(
+                                  color: LifeTokens.accent, fontSize: 13),
                             ),
                           ],
                         ),
                       ),
-                      _buildRing(completedKeys.length, plan.totalSets),
+                      _buildRing(context, completedKeys.length, plan.totalSets),
                     ],
                   ),
                 ),
@@ -75,7 +76,7 @@ class WorkoutProgramScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildRing(int done, int total) {
+  Widget _buildRing(BuildContext context, int done, int total) {
     final progress = total > 0 ? done / total : 0.0;
     return SizedBox(
       width: 48,
@@ -85,15 +86,13 @@ class WorkoutProgramScreen extends ConsumerWidget {
         children: [
           CircularProgressIndicator(
             value: progress,
-            backgroundColor: Colors.white10,
-            color: Color(0xFFC86B3C),
+            backgroundColor: LifeTokens.line,
+            color: LifeTokens.accent,
             strokeWidth: 4,
           ),
           Text('${(progress * 100).toInt()}%',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold)),
+              style: LifeType.numCaption(context).copyWith(
+                  fontSize: 11, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -137,7 +136,9 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
                 children: [
                   Icon(
                     allDone ? Icons.check_circle : Icons.radio_button_unchecked,
-                    color: allDone ? Color(0xFFC86B3C) : Color(0xFF8A887F),
+                    color: allDone
+                        ? LifeTokens.accent
+                        : LifeTokens.inkTertiary,
                     size: 20,
                   ),
                   const SizedBox(width: 12),
@@ -146,8 +147,10 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(ex.name,
-                            style: TextStyle(
-                              color: allDone ? Color(0xFF8A887F) : Colors.white,
+                            style: LifeType.body(context).copyWith(
+                              color: allDone
+                                  ? LifeTokens.inkTertiary
+                                  : LifeTokens.inkPrimary,
                               fontWeight: FontWeight.w600,
                               fontSize: 15,
                               decoration:
@@ -155,15 +158,15 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
                             )),
                         Text(
                           '${ex.targetSets}×${ex.targetReps}${ex.targetWeight != null ? ' @ ${ex.targetWeight}kg' : ''}',
-                          style: const TextStyle(
-                              color: Color(0xFF8A887F), fontSize: 12),
+                          style: LifeType.numCaption(context)
+                              .copyWith(fontSize: 12),
                         ),
                       ],
                     ),
                   ),
                   Icon(
                     _expanded ? Icons.expand_less : Icons.expand_more,
-                    color: Color(0xFF8A887F),
+                    color: LifeTokens.inkTertiary,
                   ),
                 ],
               ),
@@ -247,35 +250,32 @@ class _SetRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: isDone
-                ? Color(0xFFC86B3C).withValues(alpha: 0.1)
-                : Colors.white.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(12),
+                ? LifeTokens.accent.withValues(alpha: 0.10)
+                : LifeTokens.bgInset,
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: isDone
-                  ? Color(0xFFC86B3C).withValues(alpha: 0.3)
-                  : Colors.transparent,
+                  ? LifeTokens.accent.withValues(alpha: 0.30)
+                  : LifeTokens.line,
             ),
           ),
           child: Row(
             children: [
               Icon(
                 isDone ? Icons.check_box : Icons.check_box_outline_blank,
-                color: isDone ? Color(0xFFC86B3C) : Color(0xFF8A887F),
+                color: isDone ? LifeTokens.accent : LifeTokens.inkTertiary,
                 size: 20,
               ),
               const SizedBox(width: 12),
               Text(
                 'Set ${setIndex + 1}',
-                style: const TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.w500),
+                style: LifeType.body(context).copyWith(
+                    fontSize: 14, fontWeight: FontWeight.w500),
               ),
               const Spacer(),
               Text(
-                '$targetReps reps${targetWeight != null ? ' × ${targetWeight}kg' : ''}',
-                style: TextStyle(
-                  color: isDone ? Color(0xFF8A887F) : Color(0xFF8A887F),
-                  fontSize: 12,
-                ),
+                '$targetReps tekrar${targetWeight != null ? ' × ${targetWeight}kg' : ''}',
+                style: LifeType.numCaption(context).copyWith(fontSize: 12),
               ),
             ],
           ),

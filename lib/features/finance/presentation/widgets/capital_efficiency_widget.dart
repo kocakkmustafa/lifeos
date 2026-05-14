@@ -123,9 +123,9 @@ class CapitalEfficiencyWidget extends ConsumerWidget {
   }
 
   Color _scoreColor(double score) {
-    if (score >= 70) return Color(0xFF6B8E5A);
-    if (score >= 45) return Color(0xFFC86B3C);
-    return Color(0xFFA84A3A);
+    if (score >= 70) return const Color(0xFF6B8E5A);
+    if (score >= 45) return const Color(0xFFC86B3C);
+    return const Color(0xFFA84A3A);
   }
 }
 
@@ -154,10 +154,10 @@ class _ComponentBar extends StatelessWidget {
               backgroundColor: Colors.white.withValues(alpha: 0.04),
               valueColor: AlwaysStoppedAnimation<Color>(
                 value >= 70
-                    ? Color(0xFF6B8E5A).withValues(alpha: 0.7)
+                    ? const Color(0xFF6B8E5A).withValues(alpha: 0.7)
                     : value >= 40
-                        ? Color(0xFFC86B3C).withValues(alpha: 0.7)
-                        : Color(0xFFA84A3A).withValues(alpha: 0.7),
+                        ? const Color(0xFFC86B3C).withValues(alpha: 0.7)
+                        : const Color(0xFFA84A3A).withValues(alpha: 0.7),
               ),
               minHeight: 4,
             ),

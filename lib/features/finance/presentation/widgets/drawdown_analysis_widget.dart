@@ -41,7 +41,7 @@ class DrawdownAnalysisWidget extends ConsumerWidget {
                   child: _MetricBlock(
                     label: 'Max Drawdown',
                     value: '${dd.maxDrawdown.toStringAsFixed(1)}%',
-                    color: Color(0xFFA84A3A),
+                    color: const Color(0xFFA84A3A),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -50,10 +50,10 @@ class DrawdownAnalysisWidget extends ConsumerWidget {
                     label: 'Current',
                     value: '${dd.currentDrawdown.toStringAsFixed(1)}%',
                     color: dd.currentDrawdown < -5
-                        ? Color(0xFFA84A3A)
+                        ? const Color(0xFFA84A3A)
                         : dd.currentDrawdown < -1
-                            ? Color(0xFFC86B3C)
-                            : Color(0xFF6B8E5A),
+                            ? const Color(0xFFC86B3C)
+                            : const Color(0xFF6B8E5A),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -63,7 +63,7 @@ class DrawdownAnalysisWidget extends ConsumerWidget {
                     value: dd.estimatedRecoveryMonths > 0
                         ? '${dd.estimatedRecoveryMonths} mo'
                         : 'N/A',
-                    color: Color(0xFF5A6B8E),
+                    color: const Color(0xFF5A6B8E),
                   ),
                 ),
               ],
@@ -87,12 +87,12 @@ class DrawdownAnalysisWidget extends ConsumerWidget {
                             .map((e) => FlSpot(e.key.toDouble(), e.value))
                             .toList(),
                         isCurved: true,
-                        color: Color(0xFFA84A3A).withValues(alpha: 0.7),
+                        color: const Color(0xFFA84A3A).withValues(alpha: 0.7),
                         barWidth: 1.5,
                         dotData: const FlDotData(show: false),
                         belowBarData: BarAreaData(
                           show: true,
-                          color: Color(0xFFA84A3A).withValues(alpha: 0.06),
+                          color: const Color(0xFFA84A3A).withValues(alpha: 0.06),
                         ),
                       ),
                       // Zero line

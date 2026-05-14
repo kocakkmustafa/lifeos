@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:lifeos/features/health/models/health_models.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
+/// `/health/biology` — Claude Design V2.
+///
+/// Hero: serif başlık + italic AI line. 4 bölüm: vital trendler, kan
+/// paneli özeti, besin paneli, sağlık kayıtları.
 class BiologyDetailScreen extends ConsumerWidget {
   const BiologyDetailScreen({super.key});
 
@@ -11,168 +18,212 @@ class BiologyDetailScreen extends ConsumerWidget {
     final date = ref.watch(selectedDateProvider);
     final vitalsAsync = ref.watch(vitalsProvider(date));
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Biology & Vitals')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Vital Trends',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
-            vitalsAsync.when(
-              data: (vitals) => Column(
-                children:
-                    vitals.map((vital) => _buildVitalCard(vital)).toList(),
-              ),
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
+    return LifePageScaffold(
+      topBar: const LifeTopBar(
+        leftLabel: 'Sağlık · Biyoloji',
+        sync: SyncStatus.synced,
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        children: [
+          Text('BİYOLOJİ & VİTALLER',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 6),
+          Text('Vital trendler ve panel.',
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          const SizedBox(height: 16),
+          const AiCard(
+            roleTag: 'AI KOÇ',
+            body:
+                '"Tüm vitaller sağlıklı aralıkta. Ferritin düşük — beslenmeye demir kaynağı ekle."',
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('VITAL TRENDLER',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          vitalsAsync.when(
+            data: (vitals) => Column(
+              children: vitals.map((v) => _vitalRow(context, v)).toList(),
             ),
-            const SizedBox(height: 24),
-            const Text('Blood Test Data',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const Card(
-              child: ListTile(
-                title: Text('Last Blood Panel'),
-                subtitle: Text('Oct 15, 2025'),
-                trailing: Text('Normal',
-                    style: TextStyle(
-                        color: Color(0xFF6B8E5A), fontWeight: FontWeight.bold)),
-              ),
+            loading: () => const Center(
+                child: CircularProgressIndicator(color: LifeTokens.accent)),
+            error: (e, _) => Text('Hata: $e',
+                style: LifeType.body(context)
+                    .copyWith(color: LifeTokens.danger)),
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('KAN PANELİ',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: LifeTokens.bgInset,
+              borderRadius: BorderRadius.circular(8),
             ),
-
-            // NEW SECTION: Nutrient Blood Panel
-            const SizedBox(height: 24),
-            const Text('Nutrient Blood Panel',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  children: [
-                    _buildNutrientRow('Vitamin D', '45 ng/mL', true),
-                    const Divider(),
-                    _buildNutrientRow('Vitamin B12', '450 pg/mL', true),
-                    const Divider(),
-                    _buildNutrientRow('Ferritin', '30 ng/mL', false,
-                        warning: 'Low'),
-                    const Divider(),
-                    _buildNutrientRow('Magnesium', '2.1 mg/dL', true),
-                  ],
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Son kan paneli',
+                          style: LifeType.body(context)
+                              .copyWith(fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 4),
+                      Text('15 Eki 2025',
+                          style: LifeType.caption(context)),
+                    ],
+                  ),
                 ),
-              ),
+                Text('Normal',
+                    style: LifeType.numCaption(context).copyWith(
+                        color: LifeTokens.success,
+                        fontWeight: FontWeight.w600)),
+              ],
             ),
-
-            const SizedBox(height: 24),
-            const Text('Health Records',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const Card(
-              child: ListTile(
-                leading: Icon(Icons.description_outlined),
-                title: Text('Allergies'),
-                subtitle: Text('None recorded'),
-              ),
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('BESİN PANELİ',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: LifeTokens.bgInset,
+              borderRadius: BorderRadius.circular(8),
             ),
-          ],
-        ),
+            child: Column(
+              children: [
+                _nutrientRow(context, 'D Vitamini', '45 ng/mL', true),
+                const Divider(color: LifeTokens.line, height: 1),
+                _nutrientRow(context, 'B12', '450 pg/mL', true),
+                const Divider(color: LifeTokens.line, height: 1),
+                _nutrientRow(context, 'Ferritin', '30 ng/mL', false,
+                    warning: 'Düşük'),
+                const Divider(color: LifeTokens.line, height: 1),
+                _nutrientRow(context, 'Magnezyum', '2.1 mg/dL', true),
+              ],
+            ),
+          ),
+          const SizedBox(height: LifeTokens.space5),
+          Text('SAĞLIK KAYITLARI',
+              style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: LifeTokens.bgInset,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.description_outlined,
+                    color: LifeTokens.inkTertiary, size: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Alerjiler',
+                          style: LifeType.body(context)
+                              .copyWith(fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 2),
+                      Text('Kaydedilmemiş',
+                          style: LifeType.caption(context)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildVitalCard(VitalMeasurementModel vital) {
-    IconData icon;
-    Color color;
-    switch (vital.type) {
-      case HealthMetricType.heartRate:
-        icon = Icons.favorite;
-        color = Color(0xFFA84A3A);
-        break;
-      case HealthMetricType.bloodOxygen:
-        icon = Icons.air;
-        color = Color(0xFF5A6B8E);
-        break;
-      case HealthMetricType.bodyTemp:
-        icon = Icons.thermostat;
-        color = Color(0xFFC86B3C);
-        break;
-      default:
-        icon = Icons.monitor_heart;
-        color = Color(0xFF8A887F);
-    }
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: color.withValues(alpha: 0.1),
-          child: Icon(icon, color: color),
+  Widget _vitalRow(BuildContext context, VitalMeasurementModel v) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: LifeTokens.bgInset,
+          borderRadius: BorderRadius.circular(8),
         ),
-        title: Text(_formatMetricType(vital.type)),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Row(
           children: [
-            Text(
-              '${vital.value}',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(_label(v.type),
+                  style: LifeType.body(context)
+                      .copyWith(fontWeight: FontWeight.w600)),
             ),
+            Text('${v.value}',
+                style: LifeType.numCaption(context)
+                    .copyWith(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(width: 4),
-            Text(vital.unit, style: const TextStyle(color: Color(0xFF8A887F))),
+            Text(v.unit, style: LifeType.caption(context)),
           ],
         ),
       ),
     );
   }
 
-  String _formatMetricType(HealthMetricType type) {
+  String _label(HealthMetricType type) {
     switch (type) {
       case HealthMetricType.heartRate:
-        return 'Heart Rate';
+        return 'Kalp atışı';
       case HealthMetricType.bloodOxygen:
-        return 'Blood Oxygen';
+        return 'Kan oksijeni';
       case HealthMetricType.bodyTemp:
-        return 'Body Temp';
+        return 'Vücut ısısı';
       case HealthMetricType.bloodGlucose:
-        return 'Blood Glucose';
+        return 'Kan şekeri';
       default:
         return type.name;
     }
   }
 
-  Widget _buildNutrientRow(String name, String value, bool isNormal,
+  Widget _nutrientRow(BuildContext context, String name, String value,
+      bool ok,
       {String? warning}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(name, style: const TextStyle(fontWeight: FontWeight.w500)),
+          Text(name,
+              style: LifeType.body(context)
+                  .copyWith(fontWeight: FontWeight.w500)),
           Row(
             children: [
-              Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(value,
+                  style: LifeType.numCaption(context)
+                      .copyWith(fontWeight: FontWeight.w600)),
               if (warning != null) ...[
                 const SizedBox(width: 8),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Color(0xFFC86B3C).withValues(alpha: 0.2),
+                    color: LifeTokens.accent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     warning,
-                    style: const TextStyle(
-                        color: Color(0xFFC86B3C),
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold),
+                    style: LifeType.caption(context).copyWith(
+                      color: LifeTokens.accent,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
               const SizedBox(width: 8),
               Icon(
-                isNormal ? Icons.check_circle : Icons.warning,
-                color: isNormal ? Color(0xFF6B8E5A) : Color(0xFFC86B3C),
-                size: 16,
+                ok ? Icons.check_circle : Icons.warning,
+                color: ok ? LifeTokens.success : LifeTokens.accent,
+                size: 14,
               ),
             ],
           ),

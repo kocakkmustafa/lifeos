@@ -58,10 +58,10 @@ class PhotoTimelineWidget extends StatelessWidget {
       child: Container(
         width: 100,
         decoration: BoxDecoration(
-          color: Color(0xFF8A887F),
+          color: const Color(0xFF8A887F),
           borderRadius: BorderRadius.circular(12),
           border:
-              Border.all(color: Color(0xFF8A887F), style: BorderStyle.solid),
+              Border.all(color: const Color(0xFF8A887F), style: BorderStyle.solid),
         ),
         child: const Column(
           mainAxisAlignment: MainAxisAlignment.center,

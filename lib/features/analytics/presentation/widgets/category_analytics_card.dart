@@ -145,7 +145,7 @@ class CategoryAnalyticsCard extends ConsumerWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
-        color: Color(0xFF8A887F).withValues(alpha: 0.08),
+        color: const Color(0xFF8A887F).withValues(alpha: 0.08),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

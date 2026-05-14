@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class DietFrontScreen extends ConsumerStatefulWidget {
   const DietFrontScreen({super.key});
@@ -29,9 +30,9 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
     final vm = ref.watch(dietFrontVMProvider(date));
 
     return GlassScreenScaffold(
-      title: 'Diet',
+      title: 'Beslenme',
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           // Overview bar
           GlassSection(
@@ -42,21 +43,19 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('${vm.consumedKcal} / ${vm.targetKcal} kcal',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold)),
+                        style: LifeType.numInline(context).copyWith(
+                            fontSize: 18, fontWeight: FontWeight.w600)),
                     Text('${(vm.progress * 100).toInt()}%',
-                        style: const TextStyle(
-                            color: Color(0xFF6B8E5A), fontSize: 14)),
+                        style: LifeType.numCaption(context).copyWith(
+                            color: LifeTokens.success, fontSize: 14)),
                   ],
                 ),
                 const SizedBox(height: 12),
                 _progressBar(vm.progress),
                 const SizedBox(height: 8),
                 Text(
-                  '${vm.remainingKcal} kcal remaining',
-                  style: const TextStyle(color: Color(0xFF8A887F), fontSize: 12),
+                  '${vm.remainingKcal} kcal kaldı',
+                  style: LifeType.caption(context).copyWith(fontSize: 12),
                 ),
               ],
             ),
@@ -77,11 +76,8 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Add Custom Food',
-                    style: TextStyle(
-                        color: Color(0xFF5C5A53),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14)),
+                Text('ÖZEL YEMEK EKLE',
+                    style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -89,11 +85,11 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
                       flex: 2,
                       child: TextField(
                         controller: _customNameCtrl,
-                        style: const TextStyle(color: Colors.white),
+                        style: LifeType.body(context),
                         decoration: InputDecoration(
-                          hintText: 'Food name',
-                          hintStyle: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.3)),
+                          hintText: 'Yemek adı',
+                          hintStyle: LifeType.body(context)
+                              .copyWith(color: LifeTokens.inkTertiary),
                           border: InputBorder.none,
                           isDense: true,
                         ),
@@ -104,11 +100,11 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
                       child: TextField(
                         controller: _customKcalCtrl,
                         keyboardType: TextInputType.number,
-                        style: const TextStyle(color: Colors.white),
+                        style: LifeType.numInline(context),
                         decoration: InputDecoration(
                           hintText: 'kcal',
-                          hintStyle: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.3)),
+                          hintStyle: LifeType.numInline(context)
+                              .copyWith(color: LifeTokens.inkTertiary),
                           border: InputBorder.none,
                           isDense: true,
                         ),
@@ -117,13 +113,19 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
                     const SizedBox(width: 8),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFF6B8E5A),
-                        foregroundColor: Colors.black,
+                        backgroundColor: LifeTokens.accent,
+                        foregroundColor: LifeTokens.bgPrimary,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 14, horizontal: 16),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(10)),
                       ),
                       onPressed: _addCustomFood,
-                      child: const Text('Add'),
+                      child: Text('Ekle',
+                          style: LifeType.body(context).copyWith(
+                              color: LifeTokens.bgPrimary,
+                              fontWeight: FontWeight.w600)),
                     ),
                   ],
                 ),
@@ -141,7 +143,7 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
         Container(
           height: 10,
           decoration: BoxDecoration(
-            color: Colors.white10,
+            color: LifeTokens.line,
             borderRadius: BorderRadius.circular(5),
           ),
         ),
@@ -150,15 +152,8 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
           child: Container(
             height: 10,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF6B8E5A), Color(0xFF6B8E5A)],
-              ),
+              color: LifeTokens.success,
               borderRadius: BorderRadius.circular(5),
-              boxShadow: [
-                BoxShadow(
-                    color: Color(0xFF6B8E5A).withValues(alpha: 0.4),
-                    blurRadius: 8),
-              ],
             ),
           ),
         ),
@@ -225,17 +220,14 @@ class _MealGroup extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Icon(_icon, color: Color(0xFF6B8E5A), size: 20),
+                Icon(_icon, color: LifeTokens.accent, size: 20),
                 const SizedBox(width: 8),
                 Text(mealGroup.mealName,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15)),
+                    style: LifeType.body(context).copyWith(
+                        fontWeight: FontWeight.w600, fontSize: 15)),
                 const Spacer(),
                 Text('${mealGroup.eatenKcal} / ${mealGroup.totalKcal} kcal',
-                    style:
-                        const TextStyle(color: Color(0xFF8A887F), fontSize: 12)),
+                    style: LifeType.numCaption(context).copyWith(fontSize: 12)),
               ],
             ),
             const SizedBox(height: 10),
@@ -250,13 +242,13 @@ class _MealGroup extends ConsumerWidget {
                         horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
                       color: isEaten
-                          ? Color(0xFF6B8E5A).withValues(alpha: 0.08)
-                          : Colors.white.withValues(alpha: 0.03),
-                      borderRadius: BorderRadius.circular(12),
+                          ? LifeTokens.success.withValues(alpha: 0.10)
+                          : LifeTokens.bgInset,
+                      borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: isEaten
-                            ? Color(0xFF6B8E5A).withValues(alpha: 0.3)
-                            : Colors.transparent,
+                            ? LifeTokens.success.withValues(alpha: 0.30)
+                            : LifeTokens.line,
                       ),
                     ),
                     child: Row(
@@ -265,21 +257,26 @@ class _MealGroup extends ConsumerWidget {
                           isEaten
                               ? Icons.check_box
                               : Icons.check_box_outline_blank,
-                          color: isEaten ? Color(0xFF6B8E5A) : Color(0xFF8A887F),
+                          color: isEaten
+                              ? LifeTokens.success
+                              : LifeTokens.inkTertiary,
                           size: 20,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(item.foodName,
-                              style: TextStyle(
-                                color: isEaten ? Color(0xFF8A887F) : Colors.white,
+                              style: LifeType.body(context).copyWith(
+                                fontSize: 14,
+                                color: isEaten
+                                    ? LifeTokens.inkTertiary
+                                    : LifeTokens.inkPrimary,
                                 decoration:
                                     isEaten ? TextDecoration.lineThrough : null,
                               )),
                         ),
                         Text('${item.kcal} kcal',
-                            style: const TextStyle(
-                                color: Color(0xFF8A887F), fontSize: 12)),
+                            style: LifeType.numCaption(context)
+                                .copyWith(fontSize: 12)),
                       ],
                     ),
                   ),

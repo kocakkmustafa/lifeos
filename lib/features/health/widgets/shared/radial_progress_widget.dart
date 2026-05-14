@@ -55,7 +55,7 @@ class RadialProgressWidget extends StatelessWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: size * 0.18,
-                        color: Color(0xFF1F1E1B),
+                        color: const Color(0xFF1F1E1B),
                       ),
                     ),
                   ],

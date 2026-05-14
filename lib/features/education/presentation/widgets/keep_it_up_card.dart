@@ -51,13 +51,13 @@ class KeepItUpCard extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       _buildStat("Current Streak",
-                          "${metrics.currentStreakDays} days", Color(0xFFC86B3C)),
+                          "${metrics.currentStreakDays} days", const Color(0xFFC86B3C)),
                       _buildStat("Best Streak",
-                          "${metrics.bestStreakDays} days", Color(0xFFA84A3A)),
+                          "${metrics.bestStreakDays} days", const Color(0xFFA84A3A)),
                       _buildStat(
                           "Consistency",
                           "${(metrics.consistencyPercent).toStringAsFixed(0)}%",
-                          Color(0xFF5A6B8E)),
+                          const Color(0xFF5A6B8E)),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -65,7 +65,7 @@ class KeepItUpCard extends ConsumerWidget {
                   Container(
                     height: 60,
                     decoration: BoxDecoration(
-                      color: Color(0xFF8A887F),
+                      color: const Color(0xFF8A887F),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
@@ -76,7 +76,7 @@ class KeepItUpCard extends ConsumerWidget {
                           width: 12,
                           height: 12,
                           decoration: BoxDecoration(
-                            color: Color(0xFF6B8E5A)
+                            color: const Color(0xFF6B8E5A)
                                 .withValues(alpha: (i % 5 + 1) * 0.2),
                             borderRadius: BorderRadius.circular(2),
                           ),

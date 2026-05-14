@@ -376,13 +376,10 @@ class _FormHeader extends StatelessWidget {
 
 class _SaveButton extends StatelessWidget {
   final VoidCallback onTap;
-  final String label;
   final Color color;
 
-  // ignore: unused_element_parameter — `label` is part of the public API for
-  // ad-hoc reuse from sibling sheets even when callers omit it today.
   const _SaveButton(
-      {required this.onTap, this.label = 'Kaydet', this.color = GlassTheme.primary});
+      {required this.onTap, this.color = GlassTheme.primary});
 
   @override
   Widget build(BuildContext context) {
@@ -397,10 +394,10 @@ class _SaveButton extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(14),
         ),
-        child: Text(
-          label,
+        child: const Text(
+          'Kaydet',
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w700,
             fontSize: 15,

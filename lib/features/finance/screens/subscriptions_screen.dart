@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -94,7 +95,7 @@ class SubscriptionsScreen extends StatelessWidget {
               child: Row(
                 children: [
                   TextButton.icon(
-                    onPressed: () => Navigator.of(context).maybePop(),
+                    onPressed: () => context.go('/finance'),
                     icon: const Icon(Icons.chevron_left,
                         size: 18, color: LifeTokens.inkSecondary),
                     label: Text('Finans',

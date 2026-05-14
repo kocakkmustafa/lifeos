@@ -60,8 +60,8 @@ class EducationAnalyticsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 22),
-          Row(
-            children: const [
+          const Row(
+            children: [
               Expanded(child: _Kpi(l: 'Toplam saat', v: '72', u: 'sa', d: '+11sa · vs 30g')),
               Expanded(child: _Kpi(l: 'Streak', v: '23', u: 'gün', d: 'en uzun')),
               Expanded(child: _Kpi(l: 'Odak %', v: '82', u: '%', d: '+6 puan')),
