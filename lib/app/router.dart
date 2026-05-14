@@ -28,6 +28,9 @@ import 'package:lifeos/features/lifecenter/presentation/screens/lifecenter_scree
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.dart';
 import 'package:lifeos/features/routines/routine_templates_screen.dart';
+import 'package:lifeos/features/templates/screens/template_library_screen.dart';
+import 'package:lifeos/features/templates/screens/template_preview_screen.dart';
+import 'package:lifeos/features/templates/models/preset_template.dart';
 // Legacy analytics_screen.dart removed; /analytics now redirects to /weekly.
 import 'package:lifeos/features/ai_companion/ai_companion_screen.dart';
 import 'package:lifeos/features/onboarding/screens/persona_selection_screen.dart';
@@ -196,10 +199,36 @@ final router = GoRouter(
             path: '/today/mood',
             builder: (_, __) => const MoodTrackerScreen()),
 
-        // ── Routine Templates ──────────────────────────────
+        // ── Routine Templates (legacy) ─────────────────────
         GoRoute(
             path: '/routines/templates',
             builder: (_, __) => const RoutineTemplatesScreen()),
+
+        // ── Preset Şablon Kütüphanesi ──────────────────────
+        GoRoute(
+          path: '/templates/library',
+          builder: (_, __) => const TemplateLibraryScreen(),
+        ),
+        GoRoute(
+          path: '/templates/library/:domain',
+          builder: (ctx, state) {
+            final domainName = state.pathParameters['domain'] ?? '';
+            TemplateDomain? domain;
+            try {
+              domain = TemplateDomain.values
+                  .firstWhere((d) => d.name == domainName);
+            } catch (_) {
+              domain = null;
+            }
+            return TemplateLibraryScreen(initialDomain: domain);
+          },
+        ),
+        GoRoute(
+          path: '/templates/preview/:id',
+          builder: (ctx, state) => TemplatePreviewScreen(
+            templateId: state.pathParameters['id'] ?? '',
+          ),
+        ),
 
         // ── Analytics (legacy) → redirects to Weekly Summary
         GoRoute(path: '/analytics', redirect: (_, __) => '/weekly'),

@@ -1,0 +1,245 @@
+import 'package:flutter/material.dart';
+import 'package:lifeos/features/templates/models/preset_template.dart';
+
+/// Beslenme şablonları — diyet planları, makro hedefleri, öğün şemaları.
+///
+/// Referanslar: ISSN Position Stands, Lyle McDonald (Bodyrecomposition.com),
+/// Eric Helms (Muscle and Strength Pyramid), Aragon & Schoenfeld (meal timing).
+class NutritionTemplates {
+  static List<PresetTemplate> get all => [
+        _cuttingDiet,
+        _bulkingDiet,
+        _maintainDiet,
+        _mediterraneanDiet,
+        _ketoDiet,
+        _intermittentFasting,
+        _plantBased,
+        _carnivore,
+        _carbCycling,
+      ];
+
+  static final _cuttingDiet = PresetTemplate(
+    id: 'cutting_diet',
+    title: 'Cut — Yağ Yakımı Planı',
+    subtitle: '-500 kcal/gün açık · 2g/kg protein',
+    description:
+        'TDEE\'nin %15-20 altında kalori. Protein vücut kg başına 2-2.4 g — '
+        'kas korumak için kritik. Karbonhidrat antrenman öncesi/sonrasında. '
+        'Yağ: temel sağlık için 0.8 g/kg.',
+    rationale:
+        'Helms ve Aragon: maksimum 0.5-1% vücut kilosu/hafta kayıp = kas '
+        'kaybı minimum. Yüksek protein hem doygunluk hem TEF (term effect of '
+        'food) hem kas koruması. Sürdürülebilir, klinik kanıtlı.',
+    icon: Icons.trending_down,
+    domain: TemplateDomain.nutrition,
+    difficulty: TemplateDifficulty.intermediate,
+    duration: '8-16 hafta',
+    metadata: const {'deficit': '-500 kcal', 'proteinPerKg': 2.2, 'goal': 'fat_loss'},
+    items: const [
+      TemplateItem(name: 'Kalori', detail: 'TDEE − 500 (örn. 2000 kcal)'),
+      TemplateItem(name: 'Protein', detail: '2.0-2.4 g/kg (örn. 155 g)'),
+      TemplateItem(name: 'Yağ', detail: '0.8-1.0 g/kg (örn. 60 g)'),
+      TemplateItem(name: 'Karbonhidrat', detail: 'Kalan kalori (örn. 200 g)'),
+      TemplateItem(name: 'Refeed', detail: 'Haftada 1 gün TDEE\'ye çık'),
+    ],
+  );
+
+  static final _bulkingDiet = PresetTemplate(
+    id: 'bulking_diet',
+    title: 'Lean Bulk — Kas Yapımı',
+    subtitle: '+250 kcal/gün fazla · 1.8g/kg protein',
+    description:
+        'TDEE üstü %5-10 kalori. Yavaş ama temiz kas yapımı. Karbonhidrat '
+        'serbest. Protein hala yüksek. Yağ orta.',
+    rationale:
+        'Schoenfeld 2017 meta-analizi: kas yapımı için yüksek surplus '
+        'gerekmiyor. Hafif fazla = kas/yağ oranı en iyi. Aylık 0.5-1 kg '
+        'kilo artışı normal — hızlı artış genelde yağ.',
+    icon: Icons.trending_up,
+    domain: TemplateDomain.nutrition,
+    difficulty: TemplateDifficulty.intermediate,
+    duration: '12-20 hafta',
+    metadata: const {'surplus': '+250 kcal', 'proteinPerKg': 1.8, 'goal': 'muscle_gain'},
+    items: const [
+      TemplateItem(name: 'Kalori', detail: 'TDEE + 250 (örn. 2750 kcal)'),
+      TemplateItem(name: 'Protein', detail: '1.8-2.0 g/kg (örn. 140 g)'),
+      TemplateItem(name: 'Yağ', detail: '1.0 g/kg (örn. 70 g)'),
+      TemplateItem(name: 'Karbonhidrat', detail: 'Kalan (örn. 380 g)'),
+      TemplateItem(name: 'Antrenman günü', detail: '+10% karb'),
+    ],
+  );
+
+  static final _maintainDiet = PresetTemplate(
+    id: 'maintain_diet',
+    title: 'Maintenance — Form Koruma',
+    subtitle: 'TDEE eşit · Performans + sağlık',
+    description:
+        'Yeme kalitesi odaklı. Kalori dengeli, makrolar optimum. Body recomp '
+        '(aynı anda kas + yağ kayb) için ideal.',
+    rationale:
+        'Sürekli cut/bulk yorucu. Body recomp özellikle yeni başlayan, eski '
+        'sporcu veya bayan sporcular için işe yarar. Stabil performans + '
+        'hormon dengesi.',
+    icon: Icons.balance,
+    domain: TemplateDomain.nutrition,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli',
+    metadata: const {'deficit': '0', 'proteinPerKg': 2.0, 'goal': 'maintain'},
+    items: const [
+      TemplateItem(name: 'Kalori', detail: 'TDEE (örn. 2500 kcal)'),
+      TemplateItem(name: 'Protein', detail: '2.0 g/kg'),
+      TemplateItem(name: 'Yağ', detail: '0.8-1.0 g/kg'),
+      TemplateItem(name: 'Karbonhidrat', detail: 'Kalan'),
+    ],
+  );
+
+  static final _mediterraneanDiet = PresetTemplate(
+    id: 'mediterranean',
+    title: 'Akdeniz Diyeti',
+    subtitle: 'Klinik onaylı · Kalp + uzun ömür',
+    description:
+        'Zeytin yağı, balık, sebze, tam tahıl, kuruyemiş, baklagiller. '
+        'Kırmızı et haftada 1-2. Şarap orta (opsiyonel). Şeker minimum.',
+    rationale:
+        'PREDIMED çalışması (n=7447): %30 kalp krizi azalması. Lancet '
+        '2021: Alzheimer riski %33 düşük. Uzun ömür diyetleri arasında '
+        'en güçlü klinik kanıt.',
+    icon: Icons.local_pizza,
+    domain: TemplateDomain.nutrition,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Yaşam tarzı',
+    metadata: const {'evidenceLevel': 'A', 'focus': 'longevity_heart'},
+    items: const [
+      TemplateItem(name: 'Zeytin yağı', detail: 'Günlük ana yağ kaynağı'),
+      TemplateItem(name: 'Balık', detail: 'Haftada 2-3 (somon, sardalya)'),
+      TemplateItem(name: 'Sebze + meyve', detail: '5+ porsiyon/gün'),
+      TemplateItem(name: 'Tam tahıl', detail: 'Bulgur, esmer pirinç, kepek'),
+      TemplateItem(name: 'Baklagil', detail: 'Haftada 3+ (mercimek, nohut)'),
+      TemplateItem(name: 'Kuruyemiş', detail: '1 avuç/gün'),
+      TemplateItem(name: 'Kırmızı et', detail: 'Haftada 1-2 kez max'),
+    ],
+  );
+
+  static final _ketoDiet = PresetTemplate(
+    id: 'keto',
+    title: 'Ketojenik Diyet',
+    subtitle: '<50g karb · Ketozis · Hızlı kayıp',
+    description:
+        'Karb <50 g/gün → glikoz tükenir → vücut ketonları kullanır. Yağ %70, '
+        'Protein %25, Karb %5. İlk 2 hafta "keto flu" mümkün.',
+    rationale:
+        'Klinik kanıt: epilepsi, PCOS, Tip 2 diyabet yönetimi. Hızlı su '
+        'kaybı + iştah baskılama. Uzun vadede sürdürülebilirlik düşük (%50 '
+        'yıllık drop-off). Lifting performansı düşebilir.',
+    icon: Icons.fastfood,
+    domain: TemplateDomain.nutrition,
+    difficulty: TemplateDifficulty.advanced,
+    duration: '8-24 hafta',
+    metadata: const {'carbLimit': 50, 'fatPct': 70, 'goal': 'ketosis'},
+    items: const [
+      TemplateItem(name: 'Yağ %70', detail: 'Avokado, zeytin yağı, kuruyemiş'),
+      TemplateItem(name: 'Protein %25', detail: 'Et, balık, yumurta'),
+      TemplateItem(name: 'Karb %5', detail: 'Yeşil yapraklı sebze sadece'),
+      TemplateItem(name: 'Elektrolit', detail: 'Na 5g, K 3g, Mg 400mg/gün'),
+      TemplateItem(name: 'Yasak', detail: 'Şeker, ekmek, makarna, meyve'),
+    ],
+  );
+
+  static final _intermittentFasting = PresetTemplate(
+    id: 'intermittent_fasting',
+    title: 'Aralıklı Oruç (16/8)',
+    subtitle: '16 saat oruç · 8 saat yeme penceresi',
+    description:
+        'En yaygın IF protokolü. Genellikle 13:00-21:00 yemek penceresi. '
+        'Kahvaltıyı atla, öğleden sonra başla. Sabah sadece su/kahve/çay.',
+    rationale:
+        'Krista Varady araştırmaları: kalori kontrolünde ekstra fayda az ama '
+        'iştah yönetimi ve insülin duyarlılığı iyileşir. Sosyal hayata '
+        'kolay entegre. Antrenman penceresi içinde olmalı.',
+    icon: Icons.access_time,
+    domain: TemplateDomain.nutrition,
+    difficulty: TemplateDifficulty.intermediate,
+    duration: 'Yaşam tarzı',
+    metadata: const {'fastHours': 16, 'eatHours': 8, 'protocol': '16/8'},
+    items: const [
+      TemplateItem(name: '21:00 - 13:00', detail: 'Oruç (su, kahve, çay OK)'),
+      TemplateItem(name: '13:00', detail: 'İlk öğün — büyük + protein ağırlıklı'),
+      TemplateItem(name: '17:00', detail: 'Ara öğün veya antrenman'),
+      TemplateItem(name: '20:30', detail: 'Son öğün — karbonhidrat ağırlıklı'),
+    ],
+  );
+
+  static final _plantBased = PresetTemplate(
+    id: 'plant_based',
+    title: 'Bitki Bazlı (Plant-Based)',
+    subtitle: 'Vegan/Vegetariyan · Etik + sağlık',
+    description:
+        'Hayvansal protein yok/minimum. Baklagil, tofu, tempeh, seitan, '
+        'kuruyemiş ana protein. B12, D3, Omega-3 supplement zorunlu.',
+    rationale:
+        'EPIC-Oxford çalışması: %30 daha düşük tip 2 diyabet, %20 daha düşük '
+        'kalp hastalığı riski. Çevresel ayak izi en düşük diyet. Protein '
+        'planlanırsa eksiklik yok.',
+    icon: Icons.eco,
+    domain: TemplateDomain.nutrition,
+    difficulty: TemplateDifficulty.intermediate,
+    duration: 'Yaşam tarzı',
+    metadata: const {'animalProducts': 'none', 'requiredSupps': ['B12', 'D3', 'Omega-3']},
+    items: const [
+      TemplateItem(name: 'Protein', detail: 'Mercimek, nohut, tofu, tempeh, seitan'),
+      TemplateItem(name: 'Karbonhidrat', detail: 'Tam tahıl, kinoa, batates'),
+      TemplateItem(name: 'Yağ', detail: 'Avokado, zeytin yağı, ceviz'),
+      TemplateItem(name: 'Zorunlu supp.', detail: 'B12 1000mcg, D3 2000 IU, Algae Omega-3'),
+      TemplateItem(name: 'Dikkat', detail: 'Demir, çinko, kalsiyum, iyot'),
+    ],
+  );
+
+  static final _carnivore = PresetTemplate(
+    id: 'carnivore',
+    title: 'Karnivor Diyeti',
+    subtitle: 'Sadece hayvansal · Eliminasyon protokolü',
+    description:
+        'Sadece et, balık, yumurta, süt ürünleri. Sebze/meyve/tahıl yok. '
+        'Genelde 30-90 günlük eliminasyon olarak kullanılır.',
+    rationale:
+        'Bilimsel kanıt sınırlı. Otoimmün durumlarda (Crohn, romatoid) bazı '
+        'kişilerde işe yarayan eliminasyon yaklaşımı. Lif eksikliği, '
+        'mikrobiyom değişimi uzun vadede tartışmalı.',
+    icon: Icons.outdoor_grill,
+    domain: TemplateDomain.nutrition,
+    difficulty: TemplateDifficulty.expert,
+    duration: '30-90 gün (protokol)',
+    metadata: const {'plants': 'none', 'experimental': true},
+    items: const [
+      TemplateItem(name: 'İzin verilen', detail: 'Sığır, kuzu, balık, yumurta, tereyağı'),
+      TemplateItem(name: 'Süt ürünleri', detail: 'Toleranslıysa peynir, tereyağı, ekşi krema'),
+      TemplateItem(name: 'Tuz + su', detail: 'Yüksek sodyum + elektrolit'),
+      TemplateItem(name: 'Yasak', detail: 'Tahıl, baklagil, sebze, meyve, şeker'),
+      TemplateItem(name: 'Süre', detail: '30 gün eliminasyon → değerlendir'),
+    ],
+  );
+
+  static final _carbCycling = PresetTemplate(
+    id: 'carb_cycling',
+    title: 'Karbonhidrat Döngüsü',
+    subtitle: 'Antrenman günü yüksek, off günü düşük',
+    description:
+        'Antrenman günleri 4-6 g/kg karb, dinlenme günleri 2-3 g/kg. '
+        'Protein sabit. Yağ ters orantılı.',
+    rationale:
+        'Insulin duyarlılığı ve glikojen yenilenmesi antrenman günlerinde '
+        'maksimum. Off günleri yağ oksidasyonu için optimum. İleri seviye '
+        'sporcular için kompozisyon optimizasyonu.',
+    icon: Icons.sync_alt,
+    domain: TemplateDomain.nutrition,
+    difficulty: TemplateDifficulty.advanced,
+    duration: '8-16 hafta',
+    metadata: const {'training_carb': '4-6g/kg', 'rest_carb': '2-3g/kg'},
+    items: const [
+      TemplateItem(name: 'Antrenman günü', detail: '+50% karb, -25% yağ'),
+      TemplateItem(name: 'Dinlenme günü', detail: '-25% karb, +25% yağ'),
+      TemplateItem(name: 'Protein', detail: 'Her gün sabit (2 g/kg)'),
+      TemplateItem(name: 'Yüksek karb timing', detail: 'Antrenman sonrası 2 saat'),
+    ],
+  );
+}

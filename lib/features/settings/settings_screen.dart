@@ -106,6 +106,11 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/categories'),
           ),
           _Row(
+            title: 'Şablon kütüphanesi',
+            sub: '60+ hazır plan · antrenman, beslenme, finans, alışkanlık',
+            onTap: () => context.push('/templates/library'),
+          ),
+          _Row(
             title: 'Şimdi senkronize et',
             sub: 'Bulutla manuel sync',
             onTap: () async {

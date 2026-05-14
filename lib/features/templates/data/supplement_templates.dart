@@ -1,0 +1,354 @@
+import 'package:flutter/material.dart';
+import 'package:lifeos/features/templates/models/preset_template.dart';
+
+/// İlaç ve supplement stack şablonları.
+///
+/// Referanslar: examine.com (evidence-based supplement reviews),
+/// Andrew Huberman protocols, Rhonda Patrick recommendations, ISSN guidelines.
+class SupplementTemplates {
+  static List<PresetTemplate> get all => [
+        _foundationalStack,
+        _morningStack,
+        _eveningStack,
+        _preWorkoutStack,
+        _longevityStack,
+        _sleepStack,
+        _immunityStack,
+        _veganStack,
+      ];
+
+  static final _foundationalStack = PresetTemplate(
+    id: 'foundational',
+    title: 'Temel Stack — Çoğu için',
+    subtitle: 'D3 · Magnezyum · Omega-3 — başlangıç',
+    description:
+        '3 temel supplement: %80 popülasyonda eksiklik gösterir. Yan etki '
+        'düşük, kanıt seviyesi yüksek.',
+    rationale:
+        'D3: kuzey enlemleri + ofis hayatı = yetersiz güneş. Klinik norm '
+        '40-80 ng/mL, çoğu insan 20\'altında. Magnezyum: tarım toprağı '
+        'tüketilmiş, çoğu insan eksik. Omega-3: anti-inflamatuar, kalp '
+        'koruyucu, kuvvetli kanıt.',
+    icon: Icons.medical_services_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli',
+    metadata: const {'evidenceLevel': 'A', 'safety': 'high'},
+    items: const [
+      TemplateItem(
+        name: 'Vitamin D3',
+        detail: '2000-4000 IU/gün',
+        note: 'Yağ ile al (yağda çözünür). K2 ile kombine = daha iyi emilim.',
+      ),
+      TemplateItem(
+        name: 'Magnezyum Glisinat',
+        detail: '300-400 mg/akşam',
+        note: 'Glisinat formu uyku için. Sitrat sindirim, Malat enerji için.',
+      ),
+      TemplateItem(
+        name: 'Omega-3 (EPA+DHA)',
+        detail: '2-3 g/gün',
+        note: 'En az 1g EPA + 0.5g DHA. Triglyceride veya re-esterified form.',
+      ),
+    ],
+  );
+
+  static final _morningStack = PresetTemplate(
+    id: 'morning_stack',
+    title: 'Sabah Stack — Enerji + Odak',
+    subtitle: 'Uyanıştan 1 saat sonra',
+    description:
+        'Vitamin D, B-Complex, Creatine, opsiyonel Rhodiola. Kahveden önce '
+        'veya kahveyle al.',
+    rationale:
+        'B vitaminleri enerji metabolizması için kofaktör. Sabah alımı en '
+        'verimli (gece uyku için değil). Creatine sabah/akşam fark yok ama '
+        'rutin gereği sabah kolay.',
+    icon: Icons.wb_sunny_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli',
+    metadata: const {'timeOfDay': 'morning'},
+    items: const [
+      TemplateItem(
+        name: 'Vitamin D3',
+        detail: '4000 IU',
+        note: 'Kahvaltıdaki yağ ile.',
+      ),
+      TemplateItem(
+        name: 'B-Complex',
+        detail: '1 kapsül',
+        note: 'B12, B6, folat ağırlıklı. Methylated formlar tercih.',
+      ),
+      TemplateItem(
+        name: 'Creatine Monohydrate',
+        detail: '5 g',
+        note: 'Süte/suya karıştır. Yükleme yapmaya gerek yok.',
+      ),
+      TemplateItem(
+        name: 'Rhodiola (ops.)',
+        detail: '200-400 mg',
+        note: 'Adaptojen. Stres + odak. Boş midede daha etkili.',
+      ),
+    ],
+  );
+
+  static final _eveningStack = PresetTemplate(
+    id: 'evening_stack',
+    title: 'Akşam Stack — Uyku + Toparlanma',
+    subtitle: 'Yatmadan 30-60 dk önce',
+    description:
+        'Magnezyum, Glisin, opsiyonel Ashwagandha. Stres + uykuyu '
+        'destekler, REM/derin uykuyu artırır.',
+    rationale:
+        'Magnezyum glisinat: GABA reseptörlerini destekler. Glisin: vücut '
+        'sıcaklığını düşürür, uyku kalitesini iyileştirir. Ashwagandha: '
+        'kortizol düşürür (Chandrasekhar et al. 2012).',
+    icon: Icons.nights_stay_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli',
+    metadata: const {'timeOfDay': 'evening'},
+    items: const [
+      TemplateItem(
+        name: 'Magnezyum Glisinat',
+        detail: '300-400 mg',
+        note: 'Yatmadan 30 dk önce.',
+      ),
+      TemplateItem(
+        name: 'Glisin',
+        detail: '3 g',
+        note: 'Toz olarak suya. Derin uyku için.',
+      ),
+      TemplateItem(
+        name: 'Ashwagandha (KSM-66)',
+        detail: '600 mg',
+        note: 'Stres + kortizol. 8 hafta sonra mola gerekli.',
+      ),
+      TemplateItem(
+        name: 'L-Theanine (ops.)',
+        detail: '200 mg',
+        note: 'Anksiyete yatıştırıcı. Stresli günlerde.',
+      ),
+    ],
+  );
+
+  static final _preWorkoutStack = PresetTemplate(
+    id: 'pre_workout',
+    title: 'Antrenman Öncesi — Performans',
+    subtitle: '30-45 dk önce',
+    description:
+        'Kafein, Beta-alanin, Citrulline Malate. Güç + dayanıklılık + '
+        'pump için ISSN onaylı kombo.',
+    rationale:
+        'Kafein: 3-6 mg/kg → güç +5-10%. Beta-alanin: anaerobik kapasiteyi '
+        'artırır. Citrulline: NO sentezi → kan akışı + pump + endurance.',
+    icon: Icons.bolt_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.intermediate,
+    duration: 'Antrenman günleri',
+    metadata: const {'timing': '30-45min pre-workout'},
+    items: const [
+      TemplateItem(
+        name: 'Kafein',
+        detail: '200-400 mg',
+        note: 'Vücut kg başına 3-6 mg. Geç saatte antrenman = düşük doz.',
+      ),
+      TemplateItem(
+        name: 'Beta-Alanin',
+        detail: '3-5 g',
+        note: 'Karıncalanma hissi normal (paresthesia). 4 hafta yükleme.',
+      ),
+      TemplateItem(
+        name: 'Citrulline Malate',
+        detail: '6-8 g',
+        note: 'Pump + endurance. 6g altında etkisiz.',
+      ),
+      TemplateItem(
+        name: 'Creatine',
+        detail: '5 g',
+        note: 'Pre veya post fark etmez. Günlük olması önemli.',
+      ),
+    ],
+  );
+
+  static final _longevityStack = PresetTemplate(
+    id: 'longevity',
+    title: 'Uzun Ömür Stack',
+    subtitle: 'Bryan Johnson + Huberman + Sinclair',
+    description:
+        'NMN, Resveratrol, Omega-3, K2, CoQ10. Anti-aging araştırmalarının '
+        'şu anki konsensüsü. Pahalı stack — kanıt seviyesi orta-yüksek.',
+    rationale:
+        'NMN: NAD+ prekürsörü (yaş ile düşer). Resveratrol: sirtuin '
+        'aktivatörü. CoQ10: mitokondri sağlığı. Sinclair Lifespan kitabı + '
+        'Bryan Johnson Blueprint protokolü.',
+    icon: Icons.psychology_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.expert,
+    duration: 'Sürekli',
+    metadata: const {'evidenceLevel': 'B', 'cost': 'high'},
+    items: const [
+      TemplateItem(
+        name: 'NMN',
+        detail: '500-1000 mg/sabah',
+        note: 'Sublingual form daha iyi emilim. Pahalı.',
+      ),
+      TemplateItem(
+        name: 'Resveratrol',
+        detail: '500 mg/sabah',
+        note: 'NMN ile sinerjik. Yağ ile al.',
+      ),
+      TemplateItem(
+        name: 'Omega-3 (yüksek)',
+        detail: '3 g',
+        note: 'EPA+DHA min 2g.',
+      ),
+      TemplateItem(
+        name: 'Vitamin K2 (MK-7)',
+        detail: '180 mcg',
+        note: 'D3 + K2 birlikte kalsiyum yönetimi.',
+      ),
+      TemplateItem(
+        name: 'CoQ10 (Ubiquinol)',
+        detail: '100-200 mg',
+        note: 'Ubiquinol formu 40+ yaş için daha iyi.',
+      ),
+    ],
+  );
+
+  static final _sleepStack = PresetTemplate(
+    id: 'sleep',
+    title: 'Uyku Optimizasyon Stack',
+    subtitle: 'Derin uyku + REM artırma',
+    description:
+        'Magnezyum, Glisin, Apigenin (papatya), Melatonin (kısa süreli). '
+        'Matt Walker (Why We Sleep) + Huberman önerileri.',
+    rationale:
+        'Melatonin uyku başlatır ama kalitesini düşürür — sadece jet lag '
+        'için. Magnezyum + Glisin + Apigenin kombosu uyku kalitesini '
+        'iyileştirir, sabah yorgun uyandırmaz.',
+    icon: Icons.bedtime_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.intermediate,
+    duration: 'Gerektiğinde',
+    metadata: const {'timeOfDay': 'evening_45min_before_bed'},
+    items: const [
+      TemplateItem(
+        name: 'Magnezyum Threonate',
+        detail: '144 mg',
+        note: 'Beyin-kan bariyerini geçer. Bilişsel + uyku.',
+      ),
+      TemplateItem(
+        name: 'Apigenin',
+        detail: '50 mg',
+        note: 'Papatya özütü. GABA modülatörü.',
+      ),
+      TemplateItem(
+        name: 'L-Theanine',
+        detail: '100-200 mg',
+        note: 'Anksiyete azaltır, hızlı uyku.',
+      ),
+      TemplateItem(
+        name: 'Melatonin (ops.)',
+        detail: '0.3-1 mg (DÜŞÜK)',
+        note: 'Çoğu ürün 5-10 mg, gereksiz yüksek. Sadece jet lag için.',
+      ),
+    ],
+  );
+
+  static final _immunityStack = PresetTemplate(
+    id: 'immunity',
+    title: 'Bağışıklık Stack',
+    subtitle: 'Soğuk algınlığı + viral korunma',
+    description:
+        'Vitamin C, Zn, D3, Quercetin, Elderberry. Soğuk algınlığı '
+        'başlangıcında veya soğuk mevsimde.',
+    rationale:
+        'Cochrane meta-analizler: Vitamin C süre azaltıyor. Çinko ilk 24 '
+        'saatte etkili. D3 viral enfeksiyon riskini düşürür. Quercetin: '
+        'Zn ionophore (hücreye Zn taşır).',
+    icon: Icons.shield_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Mevsimsel',
+    metadata: const {'season': 'winter'},
+    items: const [
+      TemplateItem(
+        name: 'Vitamin C',
+        detail: '1000-2000 mg',
+        note: 'Bölünmüş doz daha iyi. Hastayken 500mg her 4 saatte.',
+      ),
+      TemplateItem(
+        name: 'Çinko',
+        detail: '15-30 mg',
+        note: 'Bakır ile dengele (15:1). Aç karna emici daha iyi.',
+      ),
+      TemplateItem(
+        name: 'D3',
+        detail: '5000 IU',
+        note: 'Bağışıklık için optimum 50-80 ng/mL.',
+      ),
+      TemplateItem(
+        name: 'Quercetin',
+        detail: '500 mg',
+        note: 'Vitamin C ile sinerjik.',
+      ),
+      TemplateItem(
+        name: 'Elderberry (ops.)',
+        detail: '700 mg',
+        note: 'İlk soğuk algınlığı belirtisinde.',
+      ),
+    ],
+  );
+
+  static final _veganStack = PresetTemplate(
+    id: 'vegan',
+    title: 'Vegan/Vegetariyan Zorunlu Stack',
+    subtitle: 'Eksiklik önleme — kritik',
+    description:
+        'Vegan diyetinde hayvansal kaynaktan gelen besinlerin yerini almak '
+        'için zorunlu supplementler.',
+    rationale:
+        'EPIC-Oxford ve diğer çalışmalar: B12 sadece hayvansal kaynaklarda, '
+        'eksikliği nörolojik. D3 (vegan formu lichen), Omega-3 (algae), '
+        'demir ve çinko emilimi düşük bitki kaynaklarında.',
+    icon: Icons.eco_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli',
+    metadata: const {'mandatory': true, 'diet': 'vegan'},
+    items: const [
+      TemplateItem(
+        name: 'B12 (Methylcobalamin)',
+        detail: '1000 mcg/gün',
+        note: 'ZORUNLU. Eksiklik nörolojik hasar.',
+      ),
+      TemplateItem(
+        name: 'D3 (lichen kaynaklı)',
+        detail: '2000-4000 IU',
+        note: 'Vegan etiketli ürün ara.',
+      ),
+      TemplateItem(
+        name: 'Algae Omega-3',
+        detail: '300 mg DHA + 100 mg EPA',
+        note: 'Balık yağı yerine. Aynı etkinlik.',
+      ),
+      TemplateItem(
+        name: 'Demir',
+        detail: '18 mg (kadın), 8 mg (erkek)',
+        note: 'C vitamini ile emilim artar. Çay/kahve ile azalır.',
+      ),
+      TemplateItem(
+        name: 'Çinko',
+        detail: '15 mg',
+        note: 'Bitki kaynaklarında fitik asit emilimi düşürür.',
+      ),
+      TemplateItem(
+        name: 'İyot',
+        detail: '150 mcg',
+        note: 'Tiroid sağlığı. İyotlu tuz kullanılmıyorsa zorunlu.',
+      ),
+    ],
+  );
+}
