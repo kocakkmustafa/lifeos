@@ -7,6 +7,8 @@ import 'package:lifeos/features/weekly/weekly_screen.dart';
 import 'package:lifeos/features/monthly/monthly_screen.dart';
 import 'package:lifeos/features/log_edit/log_edit_screen.dart';
 import 'package:lifeos/features/categories/archived_categories_screen.dart';
+import 'package:lifeos/features/categories/categories_screen.dart';
+import 'package:lifeos/features/categories/category_detail_screen.dart';
 import 'package:lifeos/features/quick_add/quick_add_screen.dart';
 import 'package:lifeos/features/search/search_screen.dart';
 import 'package:lifeos/features/onboarding/onboarding_screen.dart';
@@ -147,8 +149,17 @@ final router = GoRouter(
 
         // ── Categories ─────────────────────────────────────────
         GoRoute(
+            path: '/categories',
+            builder: (_, __) => const CategoriesScreen()),
+        GoRoute(
             path: '/categories/archived',
             builder: (_, __) => const ArchivedCategoriesScreen()),
+        GoRoute(
+          path: '/categories/:id',
+          builder: (ctx, state) => CategoryDetailScreen(
+            categoryId: state.pathParameters['id'] ?? '',
+          ),
+        ),
         GoRoute(
           path: '/log/edit',
           builder: (context, state) {

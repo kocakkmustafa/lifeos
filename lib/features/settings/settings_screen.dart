@@ -101,6 +101,11 @@ class SettingsScreen extends ConsumerWidget {
           Text('VERİ', style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _Row(
+            title: 'Kategoriler',
+            sub: 'Aktif + arşivli takip kategorileri',
+            onTap: () => context.push('/categories'),
+          ),
+          _Row(
             title: 'Şimdi senkronize et',
             sub: 'Bulutla manuel sync',
             onTap: () async {
