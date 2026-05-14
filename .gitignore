@@ -14,6 +14,10 @@ build/
 .idea/
 .vscode/
 
+# iOS / macOS Xcode build cache
+macos/build/
+ios/build/
+
 # iOS / macOS (CocoaPods & ephemeral)
 ios/Pods/
 ios/Runner.xcworkspace/
