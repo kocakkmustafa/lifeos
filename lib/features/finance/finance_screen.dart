@@ -6,10 +6,11 @@ import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/finance` — Claude Design V2.
+/// `/finance` — Claude Design V2 (REFACTORED).
 ///
-/// Hero: big mono net worth + today delta + 4-segment allocation bar +
-/// legend. Pill nav · saatlik işlem timeline · "+ İşlem ekle" CTA.
+/// Pill nav sayfa değiştirmez — alt liste değişir. Bugün'de ödeme bildirimleri,
+/// Portföy'de varlık listesi, Bütçe'de kategori-bazlı harcamalar, Hedefler'de
+/// ilerleme, Abonelikler'de aktif/iptal, Haberler'de günlük gelişmeler.
 class FinanceScreen extends ConsumerStatefulWidget {
   const FinanceScreen({super.key});
 
@@ -26,14 +27,6 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     'Hedefler',
     'Abonelikler',
     'Haberler',
-  ];
-
-  // Allocation slices (color + share). Sourced from Main Flow.html.
-  static const _alloc = [
-    (Color(0xFF3D5C70), 0.42, 'Hisse 42%'),
-    (Color(0xFF7E9AAE), 0.23, 'Kripto 23%'),
-    (Color(0xFFB88A3E), 0.20, 'Nakit 20%'),
-    (Color(0xFFC9A86F), 0.15, 'Diğer 15%'),
   ];
 
   @override
@@ -59,161 +52,51 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
             items: _pills,
             selectedIndex: _pill,
             onChanged: (i) {
+              // Pill nav sadece alt listeyi değiştirir.
               setState(() => _pill = i);
-              // Wire pill nav to deep routes.
-              switch (i) {
-                case 1:
-                  context.push('/finance/portfolio');
-                case 2:
-                  context.push('/finance/budget');
-                case 3:
-                  context.push('/finance/goals');
-                case 4:
-                  context.push('/finance/subscriptions');
-                case 5:
-                  context.push('/finance/news');
-                default:
-                  break;
-              }
             },
           ),
           const SizedBox(height: LifeTokens.space4),
-          ..._timeline(),
+          ..._pillContent(context),
           const SizedBox(height: LifeTokens.space4),
           Align(
             alignment: Alignment.centerLeft,
             child: ChipAtom(
-              label: '+ İşlem ekle',
+              label: '+ İşlem / Şablon ekle',
               accent: true,
               leading: Icons.add,
-              onTap: () => context.push('/finance/quick-entry'),
+              onTap: () => _openHubSheet(context),
             ),
           ),
-          const SizedBox(height: LifeTokens.space5),
-          Text('FİNANS ŞABLONLARI',
-              style: LifeType.sectionLabel(context)),
-          const SizedBox(height: 10),
-          _hubRow(context, 'Bütçe sistemleri',
-              '50/30/20, Zero-based, Envelope · 4 sistem',
-              '/templates/library/budget'),
-          _hubRow(context, 'Yatırım stratejileri',
-              'DCA, 3-Fund, 60/40, All Weather, FIRE',
-              '/templates/library/investment'),
-          _hubRow(context, 'Borç ödeme planları',
-              'Snowball, Avalanche, Birleştirme',
-              '/templates/library/debt'),
-          _hubRow(context, 'Tüm şablonlar', 'Detaylı kütüphane',
-              '/templates/library', isLast: true),
         ],
       ),
     );
   }
 
-  Widget _hubRow(BuildContext context, String title, String sub, String route,
-      {bool isLast = false}) {
-    return InkWell(
-      onTap: () => context.push(route),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isLast ? Colors.transparent : LifeTokens.line,
-            ),
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(sub, style: LifeType.caption(context)),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right,
-                color: LifeTokens.inkTertiary, size: 18),
-          ],
-        ),
-      ),
-    );
+  // ════════════════════════════════════════════════════════════════════
+  // Pill-driven içerik — sayfa değişmiyor.
+  // ════════════════════════════════════════════════════════════════════
+
+  List<Widget> _pillContent(BuildContext context) {
+    switch (_pill) {
+      case 1:
+        return _portfolioList();
+      case 2:
+        return _budgetList();
+      case 3:
+        return _goalsList();
+      case 4:
+        return _subscriptionsList();
+      case 5:
+        return _newsList();
+      case 0:
+      default:
+        return _todayTimeline();
+    }
   }
 
-  Widget _hero(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('NET DEĞER', style: LifeType.sectionLabel(context)),
-        const SizedBox(height: 4),
-        Text('₺248.120', style: LifeType.numLarge(context)),
-        const SizedBox(height: 2),
-        Text(
-          '+₺420 · %0.17 bugün',
-          style: LifeType.numCaption(context)
-              .copyWith(fontSize: 13, color: LifeTokens.success),
-        ),
-        const SizedBox(height: 16),
-        _allocationBar(),
-        const SizedBox(height: 10),
-        _allocationLegend(context),
-      ],
-    );
-  }
-
-  Widget _allocationBar() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(2),
-      child: SizedBox(
-        height: 4,
-        child: Row(
-          children: [
-            for (var i = 0; i < _alloc.length; i++) ...[
-              if (i > 0) const SizedBox(width: 2),
-              Expanded(
-                flex: (_alloc[i].$2 * 100).round(),
-                child: Container(color: _alloc[i].$1),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _allocationLegend(BuildContext context) {
-    return Wrap(
-      spacing: 14,
-      runSpacing: 6,
-      children: [
-        for (final slice in _alloc)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: slice.$1,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                slice.$3,
-                style: LifeType.caption(context).copyWith(fontSize: 12),
-              ),
-            ],
-          ),
-      ],
-    );
-  }
-
-  List<Widget> _timeline() {
+  /// 0 — Bugün: günlük işlemler + bugün yapılacak ödeme bildirimleri.
+  List<Widget> _todayTimeline() {
     return const [
       TimelineRow(
         time: '07:42',
@@ -248,8 +131,373 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         detail: 'Aylık abonelik',
         trailing: '-₺59',
         dim: true,
+      ),
+      TimelineRow(
+        time: '23:00',
+        title: 'Kredi kartı ekstresi — planlanmış',
+        detail: 'Garanti BBVA · son ödeme yarın',
+        trailing: '-₺2.450',
+        dim: true,
         showBottomBorder: true,
       ),
     ];
+  }
+
+  /// 1 — Portföy: varlık dağılımı + tek tek pozisyonlar.
+  List<Widget> _portfolioList() {
+    return const [
+      TimelineRow(
+        time: 'Hisse',
+        title: 'BIST 100 endeks fonu',
+        detail: '₺85.200 · YTD %+12',
+        trailing: '34%',
+      ),
+      TimelineRow(
+        time: 'Hisse',
+        title: 'S&P 500 ETF',
+        detail: '\$420 · YTD %+18',
+        trailing: '8%',
+      ),
+      TimelineRow(
+        time: 'Kripto',
+        title: 'Bitcoin',
+        detail: '0.85 BTC · ortalama maliyet \$45.200',
+        trailing: '17%',
+      ),
+      TimelineRow(
+        time: 'Kripto',
+        title: 'Ethereum',
+        detail: '4.2 ETH',
+        trailing: '6%',
+      ),
+      TimelineRow(
+        time: 'Nakit',
+        title: 'TL mevduat',
+        detail: 'Akbank · %48 faiz',
+        trailing: '₺49.620',
+      ),
+      TimelineRow(
+        time: 'Nakit',
+        title: 'USD nakit',
+        detail: 'Yastık altı + banka',
+        trailing: '\$800',
+      ),
+      TimelineRow(
+        time: 'Diğer',
+        title: 'Altın (gram)',
+        detail: '48 g · ortalama ₺2.180',
+        trailing: '15%',
+        showBottomBorder: true,
+      ),
+    ];
+  }
+
+  /// 2 — Bütçe: kategori bazlı bu ay harcaması.
+  List<Widget> _budgetList() {
+    return const [
+      TimelineRow(
+        time: '%82',
+        title: 'Market',
+        detail: '₺4.100 / ₺5.000',
+        trailing: '₺900 kaldı',
+      ),
+      TimelineRow(
+        time: '%48',
+        title: 'Restoran/Cafe',
+        detail: '₺1.440 / ₺3.000',
+        trailing: '₺1.560 kaldı',
+      ),
+      TimelineRow(
+        time: '%95',
+        title: 'Yakıt',
+        detail: '₺1.900 / ₺2.000',
+        trailing: '₺100 kaldı ⚠️',
+        trailingColor: LifeTokens.warning,
+      ),
+      TimelineRow(
+        time: '%30',
+        title: 'Eğlence',
+        detail: '₺450 / ₺1.500',
+        trailing: '₺1.050 kaldı',
+      ),
+      TimelineRow(
+        time: '%62',
+        title: 'Abonelikler',
+        detail: '₺620 / ₺1.000',
+        trailing: '₺380 kaldı',
+      ),
+      TimelineRow(
+        time: 'TOPLAM',
+        title: 'Bu ay harcama',
+        detail: '₺8.510 / ₺12.500 · %68',
+        trailing: '12 gün kaldı',
+        showBottomBorder: true,
+      ),
+    ];
+  }
+
+  /// 3 — Hedefler: finansal hedefler ve ilerleme.
+  List<Widget> _goalsList() {
+    return const [
+      TimelineRow(
+        time: '%72',
+        title: 'Acil fon (6 ay)',
+        detail: '₺162k / ₺225k · ETA 3 ay',
+        trailing: '₺63k',
+      ),
+      TimelineRow(
+        time: '%24',
+        title: 'Ev peşinatı',
+        detail: '₺240k / ₺1M · ETA 2027',
+        trailing: '₺760k',
+      ),
+      TimelineRow(
+        time: '%88',
+        title: 'Tatil — Japonya',
+        detail: '₺22k / ₺25k · ETA Mayıs',
+        trailing: '₺3k',
+      ),
+      TimelineRow(
+        time: '%55',
+        title: 'Yeni laptop',
+        detail: '₺33k / ₺60k',
+        trailing: '₺27k',
+        showBottomBorder: true,
+      ),
+    ];
+  }
+
+  /// 4 — Abonelikler: aktif + kullanılmayan tespiti.
+  List<Widget> _subscriptionsList() {
+    return const [
+      TimelineRow(
+        time: '₺59',
+        title: 'Spotify',
+        detail: 'Aktif · son 30 gün 240 dk dinleme',
+        trailing: 'aylık',
+        done: true,
+      ),
+      TimelineRow(
+        time: '₺149',
+        title: 'Netflix',
+        detail: 'Aktif · son 30 gün 5 saat izleme',
+        trailing: 'aylık',
+        done: true,
+      ),
+      TimelineRow(
+        time: '₺99',
+        title: 'iCloud 200GB',
+        detail: 'Aktif · 145 GB kullanım',
+        trailing: 'aylık',
+        done: true,
+      ),
+      TimelineRow(
+        time: '₺85',
+        title: 'Adobe Photoshop',
+        detail: 'Aktif · son kullanım 67 gün önce ⚠️',
+        trailing: 'aylık',
+        trailingColor: LifeTokens.warning,
+      ),
+      TimelineRow(
+        time: '₺45',
+        title: 'GymPass — premium',
+        detail: 'Aktif · son giriş 41 gün önce ⚠️',
+        trailing: 'aylık',
+        trailingColor: LifeTokens.warning,
+      ),
+      TimelineRow(
+        time: '₺120',
+        title: 'NYTimes digital',
+        detail: 'Aktif · son okuma 89 gün önce ⚠️',
+        trailing: 'aylık',
+        trailingColor: LifeTokens.warning,
+        showBottomBorder: true,
+      ),
+    ];
+  }
+
+  /// 5 — Haberler: piyasa + portföy uyarıları.
+  List<Widget> _newsList() {
+    return const [
+      TimelineRow(
+        time: '09:30',
+        title: 'TCMB faiz kararı',
+        detail: 'Faiz %50\'de sabit tutuldu — beklenti üstü',
+        trailing: 'önemli',
+      ),
+      TimelineRow(
+        time: '11:15',
+        title: 'BIST 100 günlük',
+        detail: '%+1.8 · bankacılık öncülüğünde',
+        trailing: '+1.8%',
+        trailingColor: LifeTokens.success,
+      ),
+      TimelineRow(
+        time: '14:00',
+        title: 'AAPL temettü açıklaması',
+        detail: 'Çeyrek temettü \$0.25 · ödeme 15 Mart',
+        trailing: 'sahip',
+      ),
+      TimelineRow(
+        time: '16:45',
+        title: 'BTC \$45k civarı',
+        detail: 'Son 7 gün %+3.2',
+        trailing: '+3.2%',
+        trailingColor: LifeTokens.success,
+      ),
+      TimelineRow(
+        time: '18:30',
+        title: 'USD/TRY 35.20',
+        detail: 'Günlük %-0.4',
+        trailing: '-0.4%',
+        trailingColor: LifeTokens.danger,
+        showBottomBorder: true,
+      ),
+    ];
+  }
+
+  // ════════════════════════════════════════════════════════════════════
+  // "+ İşlem / Şablon ekle" tek buton bottom sheet.
+  // ════════════════════════════════════════════════════════════════════
+
+  void _openHubSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: LifeTokens.bgPrimary,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: LifeTokens.line,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text('Finans · İşlem / Şablon ekle',
+                    style: LifeType.h2(context).copyWith(fontSize: 18)),
+                const SizedBox(height: 4),
+                Text(
+                    'Hızlı işlem, hazır finansal şablon, veya yönetim.',
+                    style: LifeType.caption(context)),
+                const SizedBox(height: LifeTokens.space4),
+
+                Text('HIZLI İŞLEM',
+                    style: LifeType.sectionLabel(context)),
+                const SizedBox(height: 8),
+                _sheetRow(ctx, Icons.add, 'Hızlı işlem girişi',
+                    'Gelir, gider, transfer · tek formda',
+                    '/finance/quick-entry'),
+
+                const SizedBox(height: LifeTokens.space5),
+                Text('FİNANS ŞABLONLARI',
+                    style: LifeType.sectionLabel(context)),
+                const SizedBox(height: 8),
+                _sheetRow(ctx, Icons.pie_chart_outline,
+                    'Bütçe sistemleri',
+                    '50/30/20, Zero-based, Envelope · 4 sistem',
+                    '/templates/library/budget'),
+                _sheetRow(ctx, Icons.show_chart,
+                    'Yatırım stratejileri',
+                    'DCA, 3-Fund, 60/40, All Weather, FIRE',
+                    '/templates/library/investment'),
+                _sheetRow(ctx, Icons.payments_outlined,
+                    'Borç ödeme planları',
+                    'Snowball, Avalanche, Birleştirme',
+                    '/templates/library/debt'),
+
+                const SizedBox(height: LifeTokens.space5),
+                Text('YÖNETİM', style: LifeType.sectionLabel(context)),
+                const SizedBox(height: 8),
+                _sheetRow(ctx, Icons.account_balance_wallet,
+                    'Portföy yönetimi', 'Varlık dağılımı', '/finance/portfolio'),
+                _sheetRow(ctx, Icons.savings_outlined, 'Bütçe',
+                    'Kategori limitleri', '/finance/budget'),
+                _sheetRow(ctx, Icons.flag, 'Hedefler',
+                    'Acil fon, ev, tatil', '/finance/goals'),
+                _sheetRow(ctx, Icons.subscriptions_outlined,
+                    'Abonelikler', 'Aktif + kullanılmayanları gör',
+                    '/finance/subscriptions'),
+                _sheetRow(ctx, Icons.newspaper, 'Haberler',
+                    'Piyasa + portföy', '/finance/news'),
+                _sheetRow(ctx, Icons.rule, 'Otomatik kategori kuralları',
+                    'Merchant → kategori', '/settings/finance-rules',
+                    isLast: true),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _sheetRow(BuildContext context, IconData icon, String title,
+      String sub, String route,
+      {bool isLast = false}) {
+    return InkWell(
+      onTap: () {
+        Navigator.of(context).pop();
+        context.push(route);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isLast ? Colors.transparent : LifeTokens.line,
+            ),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: LifeTokens.accent),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: LifeType.body(context)
+                          .copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(sub, style: LifeType.caption(context)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right,
+                color: LifeTokens.inkTertiary, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _hero(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('NET DEĞER', style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 4),
+        Text('₺248.120', style: LifeType.numLarge(context)),
+        const SizedBox(height: 2),
+        Text(
+          '+₺420 · %0.17 bugün',
+          style: LifeType.numCaption(context)
+              .copyWith(fontSize: 13, color: LifeTokens.success),
+        ),
+      ],
+    );
   }
 }

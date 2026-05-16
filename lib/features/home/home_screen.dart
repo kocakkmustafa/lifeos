@@ -144,8 +144,6 @@ class _DomainRow extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _MetricsLine(metrics: metrics, colors: metricColors),
-            const SizedBox(height: 12),
-            Sparkline(values: spark, color: LifeTokens.inkSecondary, height: 30),
           ],
         ),
       ),

@@ -94,6 +94,37 @@ class _CrossDomainInsightsScreenState extends State<CrossDomainInsightsScreen> {
   int _filter = 0;
   int? _expanded;
 
+  /// Filter chip mantığı:
+  /// 0 → Tümü, 1 → Sağlık×Finans, 2 → Sağlık×Eğitim,
+  /// 3 → Yaşam×Sağlık, 4 → Güç > 0.7
+  List<_Insight> get _filteredInsights {
+    switch (_filter) {
+      case 1:
+        return _insights
+            .where((i) =>
+                (i.left == LifeDomain.health && i.right == LifeDomain.finance) ||
+                (i.left == LifeDomain.finance && i.right == LifeDomain.health))
+            .toList();
+      case 2:
+        return _insights
+            .where((i) =>
+                (i.left == LifeDomain.health && i.right == LifeDomain.education) ||
+                (i.left == LifeDomain.education && i.right == LifeDomain.health))
+            .toList();
+      case 3:
+        return _insights
+            .where((i) =>
+                (i.left == LifeDomain.life && i.right == LifeDomain.health) ||
+                (i.left == LifeDomain.health && i.right == LifeDomain.life))
+            .toList();
+      case 4:
+        return _insights.where((i) => i.confidence > 0.7).toList();
+      case 0:
+      default:
+        return _insights;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return LifePageScaffold(
@@ -156,19 +187,40 @@ class _CrossDomainInsightsScreenState extends State<CrossDomainInsightsScreen> {
           ),
 
           const SizedBox(height: LifeTokens.space4),
-          Text('SON 90 GÜN', style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-
-          // Insight rows
-          for (var i = 0; i < _insights.length; i++)
-            _InsightRow(
-              insight: _insights[i],
-              expanded: _expanded == i,
-              isLast: i == _insights.length - 1,
-              onTap: () => setState(
-                () => _expanded = _expanded == i ? null : i,
-              ),
-            ),
+          Builder(
+            builder: (ctx) {
+              final list = _filteredInsights;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('SON 90 GÜN · ${list.length} ÖRÜNTÜ',
+                      style: LifeType.sectionLabel(context)),
+                  const SizedBox(height: LifeTokens.space2),
+                  if (list.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      child: Center(
+                        child: Text(
+                          'Bu filtre için örüntü yok',
+                          style: LifeType.caption(context)
+                              .copyWith(color: LifeTokens.inkTertiary),
+                        ),
+                      ),
+                    )
+                  else
+                    for (var i = 0; i < list.length; i++)
+                      _InsightRow(
+                        insight: list[i],
+                        expanded: _expanded == i,
+                        isLast: i == list.length - 1,
+                        onTap: () => setState(
+                          () => _expanded = _expanded == i ? null : i,
+                        ),
+                      ),
+                ],
+              );
+            },
+          ),
 
           const SizedBox(height: LifeTokens.space5),
           Container(
