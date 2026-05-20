@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/theme_mode_provider.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
@@ -158,6 +159,27 @@ class SettingsScreen extends ConsumerWidget {
             sub: 'KVKK & Sentry opt-out',
             onTap: () => context.push('/settings/privacy'),
           ),
+          _Row(
+            title: 'Gizlilik politikası',
+            sub: 'Veri kullanımı, KVKK, GDPR',
+            onTap: () => context.push('/legal/privacy'),
+          ),
+          _Row(
+            title: 'Kullanım koşulları',
+            sub: 'Hizmet şartları, abonelik kuralları',
+            onTap: () => context.push('/legal/terms'),
+          ),
+
+          // ── Hesap işlemleri ──────────────────────────────
+          const SizedBox(height: LifeTokens.space5),
+          Text('HESAP İŞLEMLERİ', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          _Row(
+            title: 'Hesabımı kalıcı olarak sil',
+            sub: 'Tüm verilerin silinir. Geri alınamaz.',
+            onTap: () => _showDeleteAccountDialog(context, ref),
+            isLast: true,
+          ),
 
           const SizedBox(height: LifeTokens.space5),
           Container(
@@ -173,6 +195,118 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _showDeleteAccountDialog(
+      BuildContext context, WidgetRef ref) async {
+    final confirmCtrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: LifeTokens.bgPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded,
+                color: LifeTokens.danger, size: 22),
+            const SizedBox(width: 8),
+            Text('Hesabı sil', style: LifeType.h2(ctx)),
+          ],
+        ),
+        content: StatefulBuilder(
+          builder: (ctx, setState) {
+            final canDelete =
+                confirmCtrl.text.trim().toUpperCase() == 'SİL';
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Hesabını silersen şunlar olur:',
+                  style: LifeType.body(ctx).copyWith(fontSize: 14),
+                ),
+                const SizedBox(height: 8),
+                Text('• Tüm verilerin (alışkanlık, hedef, log) silinir.',
+                    style: LifeType.caption(ctx).copyWith(fontSize: 12)),
+                Text(
+                    '• Aktif aboneliğin VARSA App Store/Play\'den ayrıca iptal etmen gerekir.',
+                    style: LifeType.caption(ctx).copyWith(fontSize: 12)),
+                Text('• Bu işlem geri alınamaz.',
+                    style: LifeType.caption(ctx).copyWith(
+                        fontSize: 12, color: LifeTokens.danger)),
+                const SizedBox(height: 14),
+                Text('Onaylamak için aşağıya "SİL" yaz:',
+                    style: LifeType.caption(ctx).copyWith(fontSize: 12)),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: confirmCtrl,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: InputDecoration(
+                    hintText: 'SİL',
+                    filled: true,
+                    fillColor: LifeTokens.bgInset,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text('İptal',
+                          style: LifeType.body(ctx).copyWith(
+                              color: LifeTokens.inkTertiary)),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: canDelete
+                            ? LifeTokens.danger
+                            : LifeTokens.line,
+                        foregroundColor: LifeTokens.bgPrimary,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                      ),
+                      onPressed: canDelete
+                          ? () => Navigator.pop(ctx, true)
+                          : null,
+                      child: const Text('Hesabımı sil'),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+
+    if (confirmed != true) return;
+    try {
+      await ref.read(authServiceProvider).deleteAccount();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Hesabın silindi. Çıkış yapılıyor...')),
+      );
+      await Future.delayed(const Duration(seconds: 1));
+      if (context.mounted) {
+        context.go('/onboarding');
+      }
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Hesap silinemedi: $e')),
+      );
+    }
   }
 }
 

@@ -8,6 +8,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
+import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
@@ -70,6 +71,9 @@ Future<void> main() async {
   Future<void> bootstrap() async {
     WidgetsFlutterBinding.ensureInitialized();
     StartupTracker.mark('T1: Binding initialized');
+
+    // ── Init connectivity monitor (fast, non-blocking) ──
+    unawaited(ConnectivityService.init());
 
     // ── Init local storage (Deferred to BootScreen) ──
     // ── Init Supabase (deferred to prevent blocking cold start) ──

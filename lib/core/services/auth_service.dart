@@ -29,6 +29,14 @@ abstract class AuthService {
   });
 
   Future<void> signOut();
+
+  /// Send password reset email. Throws on failure.
+  Future<void> sendPasswordReset({required String email});
+
+  /// Delete the current user's account permanently.
+  /// Calls the `delete-account` Edge Function (server-side, uses service_role).
+  /// On success, signs the user out locally.
+  Future<void> deleteAccount();
 }
 
 final authServiceProvider = Provider<AuthService>((ref) {
@@ -99,6 +107,26 @@ class SupabaseAuthService implements AuthService {
   Future<void> signOut() async {
     await Supabase.instance.client.auth.signOut();
   }
+
+  @override
+  Future<void> sendPasswordReset({required String email}) async {
+    await Supabase.instance.client.auth.resetPasswordForEmail(
+      email,
+      redirectTo: 'io.supabase.lifeos://reset-password',
+    );
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    // Server-side delete via Edge Function (uses service_role).
+    // The function should:
+    //   1. Verify the caller's JWT
+    //   2. Delete all user_data rows (cascade via FK)
+    //   3. Call auth.admin.deleteUser()
+    await Supabase.instance.client.functions.invoke('delete-account');
+    // Client-side: clear session
+    await Supabase.instance.client.auth.signOut();
+  }
 }
 
 class FakeAuthService implements AuthService {
@@ -142,6 +170,18 @@ class FakeAuthService implements AuthService {
 
   @override
   Future<void> signOut() async {
+    _current = null;
+    await _persist();
+    _controller.add(null);
+  }
+
+  @override
+  Future<void> sendPasswordReset({required String email}) async {
+    // Fake mode — no-op, sadece UI flow için.
+  }
+
+  @override
+  Future<void> deleteAccount() async {
     _current = null;
     await _persist();
     _controller.add(null);

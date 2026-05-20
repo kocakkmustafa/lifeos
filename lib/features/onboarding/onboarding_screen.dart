@@ -90,6 +90,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       );
       return;
     }
+    // Onay akışı: Privacy/Terms/AI onayı son adımda.
+    final consent = await _showConsentDialog(context);
+    if (consent != true) return;
     await ref.read(identityProvider.notifier).saveIdentity();
     if (!mounted) return;
     if (context.canPop()) {
@@ -97,6 +100,168 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     } else {
       context.go('/today');
     }
+  }
+
+  /// Kullanıcıdan onboarding'in sonunda Gizlilik, Kullanım Koşulları ve
+  /// AI veri kullanımı için açık onay alır. Apple Kasım 2025 kuralı +
+  /// KVKK / GDPR uyumluluğu için zorunlu.
+  Future<bool?> _showConsentDialog(BuildContext context) async {
+    bool privacy = false;
+    bool terms = false;
+    bool ai = false;
+    bool sync = false;
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          backgroundColor: ClaudeDesign.bgPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          title: Text('Son onaylar', style: ClaudeDesign.h2(ctx)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'LifeOS\'u kullanmaya başlamadan önce şu onayları alıyoruz:',
+                  style: ClaudeDesign.body(ctx).copyWith(fontSize: 14),
+                ),
+                const SizedBox(height: 14),
+                _ConsentCheck(
+                  value: privacy,
+                  onChanged: (v) => setState(() => privacy = v ?? false),
+                  title: 'Gizlilik politikasını okudum ve kabul ediyorum',
+                  link: 'Gizlilik politikasını oku',
+                  onLink: () => context.push('/legal/privacy'),
+                ),
+                _ConsentCheck(
+                  value: terms,
+                  onChanged: (v) => setState(() => terms = v ?? false),
+                  title: 'Kullanım koşullarını kabul ediyorum',
+                  link: 'Koşulları oku',
+                  onLink: () => context.push('/legal/terms'),
+                ),
+                _ConsentCheck(
+                  value: ai,
+                  onChanged: (v) => setState(() => ai = v ?? false),
+                  title:
+                      'AI özelliklerini etkinleştir (Google Gemini\'ya soru gönderilir)',
+                  hint: 'Geçmiş verin AI eğitiminde KULLANILMAZ. '
+                      'Sonra Ben → Gizlilik\'ten kapatabilirsin.',
+                ),
+                _ConsentCheck(
+                  value: sync,
+                  onChanged: (v) => setState(() => sync = v ?? false),
+                  title: 'Bulut senkronizasyonu (opsiyonel)',
+                  hint: 'Cihazlar arası senkron için. İstemezsen kapalı bırak.',
+                  optional: true,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('İptal'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor:
+                    (privacy && terms) ? ClaudeDesign.accent : ClaudeDesign.line,
+                foregroundColor: ClaudeDesign.bgPrimary,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
+              ),
+              onPressed: (privacy && terms)
+                  ? () => Navigator.pop(ctx, true)
+                  : null,
+              child: const Text('Onayla & Başla'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ConsentCheck extends StatelessWidget {
+  final bool value;
+  final ValueChanged<bool?> onChanged;
+  final String title;
+  final String? link;
+  final VoidCallback? onLink;
+  final String? hint;
+  final bool optional;
+
+  const _ConsentCheck({
+    required this.value,
+    required this.onChanged,
+    required this.title,
+    this.link,
+    this.onLink,
+    this.hint,
+    this.optional = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Checkbox(
+                value: value,
+                onChanged: onChanged,
+                activeColor: ClaudeDesign.accent,
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    optional ? '$title (opsiyonel)' : title,
+                    style: ClaudeDesign.body(context).copyWith(fontSize: 13),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (link != null && onLink != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 48, top: 2),
+              child: InkWell(
+                onTap: onLink,
+                child: Text(
+                  link!,
+                  style: ClaudeDesign.body(context).copyWith(
+                    fontSize: 12,
+                    color: ClaudeDesign.accent,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ),
+          if (hint != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 48, top: 2),
+              child: Text(
+                hint!,
+                style: ClaudeDesign.caption(context).copyWith(
+                  fontSize: 11,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 

@@ -31,6 +31,7 @@ import 'package:lifeos/features/routines/routine_templates_screen.dart';
 import 'package:lifeos/features/templates/screens/template_library_screen.dart';
 import 'package:lifeos/features/templates/screens/template_preview_screen.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
+import 'package:lifeos/features/legal/legal_screen.dart';
 // Legacy analytics_screen.dart removed; /analytics now redirects to /weekly.
 import 'package:lifeos/features/ai_companion/ai_companion_screen.dart';
 import 'package:lifeos/features/onboarding/screens/persona_selection_screen.dart';
@@ -228,6 +229,16 @@ final router = GoRouter(
           builder: (ctx, state) => TemplatePreviewScreen(
             templateId: state.pathParameters['id'] ?? '',
           ),
+        ),
+
+        // ── Legal: Gizlilik politikası + Kullanım koşulları ──
+        GoRoute(
+          path: '/legal/privacy',
+          builder: (_, __) => const LegalScreen(doc: privacyPolicyDoc),
+        ),
+        GoRoute(
+          path: '/legal/terms',
+          builder: (_, __) => const LegalScreen(doc: termsOfServiceDoc),
         ),
 
         // ── Analytics (legacy) → redirects to Weekly Summary

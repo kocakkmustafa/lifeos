@@ -124,6 +124,83 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     setState(() => _error = text);
   }
 
+  Future<void> _showForgotPasswordDialog(BuildContext context) async {
+    final ctrl = TextEditingController(text: _emailController.text);
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: LifeTokens.bgPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        title: Text('Şifre sıfırlama', style: LifeType.h2(ctx)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'E-posta adresine sıfırlama bağlantısı gönderilecek.',
+              style: LifeType.body(ctx).copyWith(fontSize: 14),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: ctrl,
+              keyboardType: TextInputType.emailAddress,
+              autofocus: true,
+              decoration: InputDecoration(
+                hintText: 'E-posta',
+                hintStyle: LifeType.body(ctx)
+                    .copyWith(color: LifeTokens.inkTertiary),
+                filled: true,
+                fillColor: LifeTokens.bgInset,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text('İptal',
+                style: LifeType.body(ctx)
+                    .copyWith(color: LifeTokens.inkTertiary)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: LifeTokens.accent,
+              foregroundColor: LifeTokens.bgPrimary,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Gönder'),
+          ),
+        ],
+      ),
+    );
+
+    if (result != true) return;
+    final email = ctrl.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      _showError('"Geçerli bir e-posta gerekli."');
+      return;
+    }
+
+    try {
+      await ref.read(authServiceProvider).sendPasswordReset(email: email);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Sıfırlama bağlantısı $email adresine gönderildi')),
+      );
+    } catch (e) {
+      _showError('"Sıfırlama gönderilemedi: $e"');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final showValidation =
@@ -204,7 +281,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     label: 'ŞİFRE',
                     trailing: _mode == AuthMode.signIn
                         ? GestureDetector(
-                            onTap: () {},
+                            onTap: () => _showForgotPasswordDialog(context),
                             child: Text(
                               'Şifremi unuttum',
                               style: LifeType.caption(context).copyWith(
