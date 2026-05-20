@@ -193,13 +193,21 @@ flutter build appbundle --release \
 
 ### 4.3 In-App Purchase Ürünleri
 
-App Store Connect → LifeOS → In-App Purchases → +:
+App Store Connect → LifeOS → In-App Purchases → + (Subscription Group: `LifeOS Premium`):
 
 | Product ID | Type | Price |
 |------------|------|-------|
-| `lifeos.premium.monthly` | Auto-Renewable Subscription | ₺59.99/month |
-| `lifeos.premium.yearly` | Auto-Renewable Subscription | ₺499.99/year |
-| `lifeos.premium.lifetime` | Non-Consumable | ₺1899.99 |
+| `com.mustafakaankocak.lifeos.plus.monthly` | Auto-Renewable Subscription | $8.90/month |
+| `com.mustafakaankocak.lifeos.pro.monthly`  | Auto-Renewable Subscription | $17.90/month |
+
+Notlar:
+- Yearly ve lifetime SKU'ları v1.5.0 ile kaldırıldı. Tek dönem: aylık.
+- Subscription Group adı: **LifeOS Premium** (her iki SKU aynı grupta — Apple
+  tier upgrade/downgrade akışını kendi yönetir).
+- Pro tier'ı paywall'da "ÖNERİLEN" badge ile öne çıkıyor.
+- Reference Name: `LifeOS Plus Monthly` ve `LifeOS Pro Monthly`.
+- Display Name (TR): `LifeOS Plus — Aylık`, `LifeOS Pro — Aylık`.
+- Display Name (EN): `LifeOS Plus — Monthly`, `LifeOS Pro — Monthly`.
 
 ### 4.4 Upload Build to TestFlight
 

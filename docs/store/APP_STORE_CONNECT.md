@@ -112,7 +112,7 @@ Key features to verify:
     Eğitim (12h 20m bu hafta), Yaşam (8.2/10 alignment), Araç (Honda Civic)
   - İçgörü tab — Cross-domain insights (Sleep × Spending, vb.)
   - Ben → Şablon kütüphanesi (81 hazır preset)
-  - Ben → Premium → 3 plan (Aylık ₺59 / Yıllık ₺499 / Ömür Boyu ₺1899)
+  - Ben → Premium → 3 plan (Free / Plus $8.90/ay / Pro $17.90/ay)
   - Ben → Hesap İşlemleri → Hesabımı sil (Apple 5.1.1(v) compliance)
 
 Notes:
@@ -124,9 +124,10 @@ Notes:
 
 Subscription test:
   - In-app purchase products available in App Store Connect sandbox:
-    - lifeos.premium.monthly (₺59.99/month)
-    - lifeos.premium.yearly (₺499.99/year, 30% discount)
-    - lifeos.premium.lifetime (₺1899.99 one-time)
+    - com.mustafakaankocak.lifeos.plus.monthly  ($8.90/month — auto-renewable)
+    - com.mustafakaankocak.lifeos.pro.monthly   ($17.90/month — auto-renewable)
+  - Tier model: Free (anchor) → Plus ($8.90) → Pro ($17.90).
+    Pro is the "ÖNERİLEN" (recommended) tier on the paywall.
   - Restore Purchases button: Paywall ekranı sağ üst köşede.
 ```
 
@@ -208,7 +209,7 @@ Sağlık, finans, eğitim, yaşam alışkanlıkların ve araç bakımın artık 
 • Veri export (JSON/CSV)
 
 ⭐ PREMIUM
-• Aylık ₺59 · Yıllık ₺499 (%30 indirim) · Ömür Boyu ₺1899
+• Plus $8.90/ay · Pro $17.90/ay (önerilen)
 • Sınırsız tracker, AI mentor, cross-domain insights, bulut sync, multi-device
 
 LifeOS bilgi amaçlıdır — tıbbi/finansal kararlar için profesyonele danış.
