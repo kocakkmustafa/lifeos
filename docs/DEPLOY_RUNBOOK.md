@@ -63,12 +63,12 @@ supabase functions deploy google-rtdn   # (zaten varsa)
 **Auth → SMTP Settings** (e2):
 - [ ] Resend / SendGrid / AWS SES hesap aç
 - [ ] Custom SMTP host + port + creds gir
-- [ ] Sender email: `noreply@lifeos.app` (domain bağlı olmalı)
+- [ ] Sender email: `noreply@yulalab.com` (domain bağlı olmalı)
 - [ ] Test mail gönder
 
 **Auth → URL Configuration:**
-- Site URL: `https://lifeos.app`
-- Redirect URLs: `io.supabase.lifeos://reset-password`, `https://lifeos.app/auth/callback`
+- Site URL: `https://lifeos-legal.vercel.app`
+- Redirect URLs: `io.supabase.lifeos://reset-password`, `https://lifeos-legal.vercel.app/auth/callback`
 
 **Authentication → Multi-Factor Authentication:**
 - [ ] MFA için seçenek aç (opsiyonel ama önerilen)
@@ -114,8 +114,8 @@ LifeOS repo'da `docs/legal/` klasörü hazır. GitHub Pages aktif et:
 
 ### 2.3 Mail Sender Domain (e3, e4)
 
-`noreply@lifeos.app` için:
-1. Resend/SendGrid → Domains → Add Domain → `lifeos.app`
+`noreply@yulalab.com` için:
+1. Resend → Domains → Add Domain → `yulalab.com` (zaten eklendi)
 2. DNS provider'da SPF + DKIM kayıtlarını ekle
 3. mail-tester.com'a test mail gönder → 10/10 hedefle
 
@@ -255,7 +255,7 @@ Apple review süresi: ortalama 24-48 saat.
 ### 6.3 App Content (Mandatory Forms)
 
 - [ ] Privacy Policy URL ekle: `https://kocakkmustafa.github.io/lifeos/legal/`
-- [ ] App access (test hesabı varsa: demo@lifeos.app / DemoLifeOS2026!)
+- [ ] App access (test hesabı varsa: demo@yulalab.com / DemoLifeOS2026!)
 - [ ] Ads → No
 - [ ] Content rating questionnaire (yaklaşık Apple'a benzer)
 - [ ] Target audience → 13+

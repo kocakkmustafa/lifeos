@@ -92,7 +92,7 @@ App Store Connect → App Information → Age Rating
 
 ```
 Demo Account:
-  Email: demo@lifeos.app
+  Email: demo@yulalab.com
   Password: DemoLifeOS2026!
 
 Sign-in steps:
@@ -215,7 +215,7 @@ LifeOS bilgi amaçlıdır — tıbbi/finansal kararlar için profesyonele danı�
 
 Gizlilik politikası: https://kocakkmustafa.github.io/lifeos/legal/
 Kullanım koşulları: https://kocakkmustafa.github.io/lifeos/legal/terms.html
-İletişim: support@lifeos.app
+İletişim: support@yulalab.com
 ```
 
 **What's New (Version 1.5.0):**
@@ -253,7 +253,7 @@ Apple iPhone 6.7" (iPhone 17 Pro Max) için 5 screenshot önerisi:
 ## 8. Support URL / Marketing URL
 
 - **Support URL:** `https://kocakkmustafa.github.io/lifeos/support.html` (TODO: oluştur)
-- **Marketing URL:** `https://lifeos.app` (TODO: domain bağla)
+- **Marketing URL:** `https://lifeos-legal.vercel.app` (TODO: domain bağla)
 
 ---
 

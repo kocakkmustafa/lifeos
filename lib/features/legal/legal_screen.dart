@@ -85,7 +85,7 @@ const privacyPolicyDoc = LegalDoc(
   title: 'Gizlilik Politikası',
   lastUpdated: '14 Mayıs 2026',
   contactNote:
-      'Veri silme, taşıma veya itiraz talepleri için: privacy@lifeos.app — KVKK kapsamında 30 gün içinde yanıtlanır.',
+      'Veri silme, taşıma veya itiraz talepleri için: privacy@yulalab.com — KVKK kapsamında 30 gün içinde yanıtlanır.',
   sections: [
     LegalSection(
       heading: '1. Toplanan veriler',
@@ -166,7 +166,7 @@ const termsOfServiceDoc = LegalDoc(
   title: 'Kullanım Koşulları',
   lastUpdated: '14 Mayıs 2026',
   contactNote:
-      'Hukuki sorular ve şikayetler için: legal@lifeos.app',
+      'Hukuki sorular ve şikayetler için: legal@yulalab.com',
   sections: [
     LegalSection(
       heading: '1. Hizmet tanımı',
