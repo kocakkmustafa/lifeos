@@ -1,4 +1,4 @@
-package com.example.lifeos
+package com.mustafakaankocak.lifeos
 
 import android.os.Bundle
 import android.view.WindowManager
