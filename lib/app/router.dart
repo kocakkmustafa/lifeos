@@ -44,6 +44,7 @@ import 'package:lifeos/app/routes/life_routes.dart';
 import 'package:lifeos/app/routes/settings_routes.dart';
 import 'package:lifeos/features/routines/smart_routine_builder_screen.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
+import 'package:lifeos/features/routines/routine_detail_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/home',
@@ -215,6 +216,13 @@ final router = GoRouter(
         GoRoute(
             path: '/routines',
             builder: (_, __) => const RoutinesListScreen()),
+
+        // ── Routine detail (heatmap + stats) ──────────────────────
+        GoRoute(
+            path: '/routines/:id',
+            builder: (ctx, state) => RoutineDetailScreen(
+                  routineId: state.pathParameters['id'] ?? '',
+                )),
 
         // ── Preset Şablon Kütüphanesi ──────────────────────
         GoRoute(

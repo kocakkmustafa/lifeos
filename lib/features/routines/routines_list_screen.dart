@@ -78,6 +78,7 @@ class RoutinesListScreen extends ConsumerWidget {
                 final r = routines[i - 1];
                 return _RoutineCard(
                   routine: r,
+                  onTap: () => context.push('/routines/${r.id}'),
                   onComplete: () async {
                     await ref
                         .read(routineRepositoryProvider)
@@ -172,28 +173,33 @@ class RoutinesListScreen extends ConsumerWidget {
 
 class _RoutineCard extends StatelessWidget {
   final Routine routine;
+  final VoidCallback onTap;
   final Future<void> Function() onComplete;
   final Future<void> Function() onDelete;
 
   const _RoutineCard({
     required this.routine,
+    required this.onTap,
     required this.onComplete,
     required this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
-      decoration: BoxDecoration(
-        color: LifeTokens.accentSoft.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(12),
-        border: routine.critical
-            ? Border.all(color: LifeTokens.accent.withValues(alpha: 0.6))
-            : null,
-      ),
-      child: Row(
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+        decoration: BoxDecoration(
+          color: LifeTokens.accentSoft.withValues(alpha: 0.4),
+          borderRadius: BorderRadius.circular(12),
+          border: routine.critical
+              ? Border.all(color: LifeTokens.accent.withValues(alpha: 0.6))
+              : null,
+        ),
+        child: Row(
         children: [
           Container(
             width: 40,
@@ -267,6 +273,7 @@ class _RoutineCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 
