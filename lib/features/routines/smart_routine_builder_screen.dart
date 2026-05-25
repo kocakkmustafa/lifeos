@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'dart:convert';
+
 import 'package:lifeos/core/services/ai_routine_suggester.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -23,7 +26,11 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// Follows the Daylio-fast / Habitify-rich pattern from the competitor
 /// research: every decision is on one screen, no multi-step wizard.
 class SmartRoutineBuilderScreen extends ConsumerStatefulWidget {
-  const SmartRoutineBuilderScreen({super.key});
+  /// When non-null the screen runs in edit mode: prefill from the routine
+  /// matching this id, save via `RoutineRepository.update`.
+  final String? editingRoutineId;
+
+  const SmartRoutineBuilderScreen({super.key, this.editingRoutineId});
 
   @override
   ConsumerState<SmartRoutineBuilderScreen> createState() =>
@@ -40,6 +47,56 @@ class _SmartRoutineBuilderScreenState
   bool _critical = false;
   bool _kindStreak = true; // flexible by default
   bool _saving = false;
+  bool _loading = false; // true while edit-mode prefill is in flight
+
+  bool get _isEdit => widget.editingRoutineId != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isEdit) {
+      _loading = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _prefill());
+    }
+  }
+
+  Future<void> _prefill() async {
+    final r = await ref
+        .read(routineRepositoryProvider)
+        .byId(widget.editingRoutineId!);
+    if (r == null) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text('Rutin bulunamadı'),
+      ));
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _nameController.text = r.name;
+      _frequencyController.text = r.frequency;
+      _moduleType = r.moduleType;
+      _frequencyType = r.frequencyType;
+      _critical = r.critical;
+      _kindStreak = r.streakType == 'flexible';
+      _specificDays
+        ..clear()
+        ..addAll(_decodeDays(r.specificDays));
+      _loading = false;
+    });
+  }
+
+  Iterable<int> _decodeDays(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        return decoded.whereType<num>().map((n) => n.toInt());
+      }
+    } catch (_) {}
+    return const Iterable.empty();
+  }
 
   static const _modules = [
     ('life', 'Yaşam', Icons.spa_outlined),
@@ -83,22 +140,45 @@ class _SmartRoutineBuilderScreenState
     }
 
     setState(() => _saving = true);
+    final repo = ref.read(routineRepositoryProvider);
+    final frequency = _frequencyController.text.trim().isEmpty
+        ? (_frequencyType == 'daily' ? 'Her gün' : 'Haftada belirli günler')
+        : _frequencyController.text.trim();
+    final streakType = _kindStreak ? 'flexible' : 'strict';
+    final sortedDays = _specificDays.toList()..sort();
+
     try {
-      await ref.read(routineRepositoryProvider).createCustom(
-            name: name,
-            moduleType: _moduleType,
-            frequency: _frequencyController.text.trim().isEmpty
-                ? (_frequencyType == 'daily' ? 'Her gün' : 'Haftada belirli günler')
-                : _frequencyController.text.trim(),
-            frequencyType: _frequencyType,
-            specificDays: _specificDays.toList()..sort(),
-            critical: _critical,
-            streakType: _kindStreak ? 'flexible' : 'strict',
-          );
+      if (_isEdit) {
+        await repo.update(
+          widget.editingRoutineId!,
+          name: name,
+          moduleType: _moduleType,
+          frequency: frequency,
+          frequencyType: _frequencyType,
+          specificDays: sortedDays,
+          critical: _critical,
+          streakType: streakType,
+        );
+      } else {
+        await repo.createCustom(
+          name: name,
+          moduleType: _moduleType,
+          frequency: frequency,
+          frequencyType: _frequencyType,
+          specificDays: sortedDays,
+          critical: _critical,
+          streakType: streakType,
+        );
+      }
+      // Invalidate caches so list / detail / today section all refresh.
+      // ignore: unused_result
+      ref.refresh(activeRoutinesProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('✓ "$name" rutini oluşturuldu'),
+        content: Text(_isEdit
+            ? '✓ "$name" güncellendi'
+            : '✓ "$name" rutini oluşturuldu'),
       ));
       context.pop();
     } catch (e) {
@@ -114,16 +194,25 @@ class _SmartRoutineBuilderScreenState
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const LifePageScaffold(
+        topBar: LifeTopBar(leftLabel: 'Düzenle'),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Yeni Rutin'),
+      topBar: LifeTopBar(leftLabel: _isEdit ? 'Düzenle' : 'Yeni Rutin'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
         children: [
-          Text('Sıfırdan rutin',
+          Text(_isEdit ? 'Rutini düzenle' : 'Sıfırdan rutin',
               style: LifeType.h1(context).copyWith(fontSize: 26)),
           const SizedBox(height: 6),
           Text(
-            'Bir şablon yerine kendi yapındakini ekle. Her şey tek ekranda.',
+            _isEdit
+                ? 'Bu rutinin alanlarını güncelle. Geçmiş tamamlamalar korunur.'
+                : 'Bir şablon yerine kendi yapındakini ekle. Her şey tek ekranda.',
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space5),
@@ -283,7 +372,7 @@ class _SmartRoutineBuilderScreenState
                     ),
                   )
                 : Text(
-                    'Rutini Kaydet',
+                    _isEdit ? 'Değişiklikleri Kaydet' : 'Rutini Kaydet',
                     style: LifeType.body(context).copyWith(
                       color: LifeTokens.bgPrimary,
                       fontWeight: FontWeight.w600,

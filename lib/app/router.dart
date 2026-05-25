@@ -212,6 +212,13 @@ final router = GoRouter(
             path: '/routines/new',
             builder: (_, __) => const SmartRoutineBuilderScreen()),
 
+        // ── Smart Routine Builder (edit) ──────────────────────────
+        GoRoute(
+            path: '/routines/:id/edit',
+            builder: (ctx, state) => SmartRoutineBuilderScreen(
+                  editingRoutineId: state.pathParameters['id'],
+                )),
+
         // ── Active routines list ──────────────────────────────────
         GoRoute(
             path: '/routines',

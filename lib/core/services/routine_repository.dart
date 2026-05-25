@@ -156,6 +156,41 @@ class RoutineRepository {
     return rows.map(RoutineLogMapper.fromData).toList();
   }
 
+  /// Update an existing routine's mutable fields. Only the provided
+  /// non-null parameters are written; the rest stay untouched. `updatedAt`
+  /// is bumped to now in every call.
+  Future<void> update(
+    String routineId, {
+    String? name,
+    String? moduleType,
+    String? frequency,
+    String? frequencyType,
+    List<int>? specificDays,
+    bool? critical,
+    String? streakType,
+  }) async {
+    final now = DateTime.now().toUtc();
+    await (_db.update(_db.routines)..where((r) => r.id.equals(routineId)))
+        .write(RoutinesCompanion(
+      name: name == null ? const Value.absent() : Value(name),
+      moduleType:
+          moduleType == null ? const Value.absent() : Value(moduleType),
+      frequency:
+          frequency == null ? const Value.absent() : Value(frequency),
+      frequencyType: frequencyType == null
+          ? const Value.absent()
+          : Value(frequencyType),
+      specificDays: specificDays == null
+          ? const Value.absent()
+          : Value(jsonEncode(specificDays)),
+      critical:
+          critical == null ? const Value.absent() : Value(critical),
+      streakType:
+          streakType == null ? const Value.absent() : Value(streakType),
+      updatedAt: Value(now),
+    ));
+  }
+
   /// Soft-delete a routine. The row stays in the DB for sync/audit; queries
   /// hide it via the `deletedAt IS NULL` filter.
   Future<void> softDelete(String routineId) async {
