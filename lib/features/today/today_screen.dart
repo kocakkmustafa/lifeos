@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/features/routines/widgets/today_routines_section.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -65,6 +66,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           Text('BUGÜNKÜ RİTÜEL', style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           ..._ritualList(),
+          const SizedBox(height: LifeTokens.space6),
+          const TodayRoutinesSection(),
           const SizedBox(height: LifeTokens.space6),
           Text('BUGÜN ALANLARINDA', style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
