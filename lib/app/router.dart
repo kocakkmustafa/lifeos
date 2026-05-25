@@ -42,6 +42,7 @@ import 'package:lifeos/app/routes/finance_routes.dart';
 import 'package:lifeos/app/routes/education_routes.dart';
 import 'package:lifeos/app/routes/life_routes.dart';
 import 'package:lifeos/app/routes/settings_routes.dart';
+import 'package:lifeos/features/routines/smart_routine_builder_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/home',
@@ -203,6 +204,11 @@ final router = GoRouter(
         GoRoute(
             path: '/routines/templates',
             redirect: (_, __) => '/templates/library'),
+
+        // ── Smart Routine Builder (custom routine create) ─────────
+        GoRoute(
+            path: '/routines/new',
+            builder: (_, __) => const SmartRoutineBuilderScreen()),
 
         // ── Preset Şablon Kütüphanesi ──────────────────────
         GoRoute(
