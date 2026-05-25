@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -354,6 +356,16 @@ class _RoutineCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  if (_reminderTimeOf(routine) != null)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4),
+                      child: Tooltip(
+                        message: 'Hatırlatma ${_reminderTimeOf(routine)}',
+                        child: Icon(Icons.alarm,
+                            size: 13,
+                            color: LifeTokens.accent.withValues(alpha: 0.8)),
+                      ),
+                    ),
                   if (routine.streakType == 'flexible')
                     Padding(
                       padding: const EdgeInsets.only(left: 4),
@@ -401,6 +413,17 @@ class _RoutineCard extends StatelessWidget {
       ),
     ),
     );
+  }
+
+  static String? _reminderTimeOf(Routine r) {
+    try {
+      final decoded = jsonDecode(r.metadataJson);
+      if (decoded is Map<String, dynamic>) {
+        final t = decoded['reminderTime'];
+        if (t is String && t.isNotEmpty) return t;
+      }
+    } catch (_) {}
+    return null;
   }
 
   static Color _moduleColor(String m) {

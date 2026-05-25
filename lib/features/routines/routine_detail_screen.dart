@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -91,6 +93,11 @@ class RoutineDetailScreen extends ConsumerWidget {
                           ? Icons.spa
                           : Icons.local_fire_department,
                       color: LifeTokens.inkSecondary),
+                  if (_reminderTimeOf(r) != null)
+                    _Pill(
+                        label: 'Her gün ${_reminderTimeOf(r)}',
+                        icon: Icons.alarm,
+                        color: LifeTokens.accent),
                 ],
               ),
 
@@ -284,6 +291,17 @@ class RoutineDetailScreen extends ConsumerWidget {
   }
 
   // ── Local helpers ──────────────────────────────────────────────────
+
+  static String? _reminderTimeOf(Routine r) {
+    try {
+      final decoded = jsonDecode(r.metadataJson);
+      if (decoded is Map<String, dynamic>) {
+        final t = decoded['reminderTime'];
+        if (t is String && t.isNotEmpty) return t;
+      }
+    } catch (_) {}
+    return null;
+  }
 
   static Color _moduleColor(String m) {
     switch (m) {
