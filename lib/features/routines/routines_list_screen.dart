@@ -1,0 +1,314 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/domain/models/cross_module/routine.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// Provides the user's active routines from the canonical `Routines`
+/// table. Async because Drift reads are awaited.
+final activeRoutinesProvider = FutureProvider<List<Routine>>((ref) {
+  return ref.watch(routineRepositoryProvider).listActive();
+});
+
+/// `/routines` — list of every routine the user has saved.
+///
+/// Each row shows: name, module badge, frequency human label, kind-streak
+/// or strict pill, and an overflow with "Bugün tamamla" + "Sil".
+class RoutinesListScreen extends ConsumerWidget {
+  const RoutinesListScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(activeRoutinesProvider);
+
+    return LifePageScaffold(
+      topBar: const LifeTopBar(leftLabel: 'Rutinlerim'),
+      floatingAction: FloatingActionButton.extended(
+        onPressed: () => context.push('/routines/new'),
+        backgroundColor: LifeTokens.accent,
+        foregroundColor: LifeTokens.bgPrimary,
+        icon: const Icon(Icons.add, size: 18),
+        label: Text('Yeni rutin',
+            style: LifeType.body(context).copyWith(
+              color: LifeTokens.bgPrimary,
+              fontWeight: FontWeight.w600,
+            )),
+      ),
+      child: async.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Text('Yüklenemedi: $e',
+                style: LifeType.body(context)
+                    .copyWith(color: LifeTokens.danger)),
+          ),
+        ),
+        data: (routines) {
+          if (routines.isEmpty) return _emptyState(context);
+          return RefreshIndicator(
+            onRefresh: () => ref.refresh(activeRoutinesProvider.future),
+            child: ListView.builder(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+              itemCount: routines.length + 1,
+              itemBuilder: (ctx, i) {
+                if (i == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Aktif rutinler',
+                          style: LifeType.h1(context).copyWith(fontSize: 24),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${routines.length} rutin kayıtlı · şablondan ya da sıfırdan',
+                          style: LifeType.caption(context),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
+                  );
+                }
+                final r = routines[i - 1];
+                return _RoutineCard(
+                  routine: r,
+                  onComplete: () async {
+                    await ref
+                        .read(routineRepositoryProvider)
+                        .markCompleted(r.id, DateTime.now());
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      behavior: SnackBarBehavior.floating,
+                      content: Text('✓ "${r.name}" bugün için tamamlandı'),
+                      duration: const Duration(milliseconds: 1600),
+                    ));
+                  },
+                  onDelete: () async {
+                    final confirmed = await _confirmDelete(context, r.name);
+                    if (confirmed != true) return;
+                    await ref
+                        .read(routineRepositoryProvider)
+                        .softDelete(r.id);
+                    // ignore: unused_result
+                    ref.refresh(activeRoutinesProvider);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      behavior: SnackBarBehavior.floating,
+                      content: Text('"${r.name}" silindi'),
+                    ));
+                  },
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _emptyState(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.repeat_outlined,
+                size: 56,
+                color: LifeTokens.inkSecondary.withValues(alpha: 0.7)),
+            const SizedBox(height: 16),
+            Text(
+              'Henüz rutinin yok',
+              style: LifeType.h1(context).copyWith(fontSize: 20),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Şablon kütüphanesinden seç ya da sıfırdan kendine özel rutin yarat.',
+              style: LifeType.caption(context),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: () => context.push('/templates/library'),
+              icon: const Icon(Icons.library_books_outlined, size: 18),
+              label: const Text('Şablonlara göz at'),
+              style: FilledButton.styleFrom(
+                backgroundColor: LifeTokens.accent,
+                foregroundColor: LifeTokens.bgPrimary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<bool?> _confirmDelete(BuildContext context, String name) {
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Rutini sil?'),
+        content: Text('"$name" silinecek. Bu işlem geri alınabilir değil.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Vazgeç')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: LifeTokens.danger),
+            child: const Text('Sil'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoutineCard extends StatelessWidget {
+  final Routine routine;
+  final Future<void> Function() onComplete;
+  final Future<void> Function() onDelete;
+
+  const _RoutineCard({
+    required this.routine,
+    required this.onComplete,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+      decoration: BoxDecoration(
+        color: LifeTokens.accentSoft.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(12),
+        border: routine.critical
+            ? Border.all(color: LifeTokens.accent.withValues(alpha: 0.6))
+            : null,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: _moduleColor(routine.moduleType).withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            alignment: Alignment.center,
+            child: Icon(_moduleIcon(routine.moduleType),
+                size: 20, color: _moduleColor(routine.moduleType)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Expanded(
+                    child: Text(
+                      routine.name,
+                      style: LifeType.body(context).copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (routine.streakType == 'flexible')
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4),
+                      child: Tooltip(
+                        message: 'Nazik streak: 1 atlama serbest',
+                        child: Icon(Icons.spa,
+                            size: 14,
+                            color: LifeTokens.inkSecondary
+                                .withValues(alpha: 0.8)),
+                      ),
+                    ),
+                ]),
+                const SizedBox(height: 2),
+                Text(
+                  '${_moduleLabel(routine.moduleType)} · ${routine.frequency}',
+                  style: LifeType.caption(context),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: onComplete,
+            icon: Icon(Icons.check_circle_outline,
+                color: LifeTokens.accent, size: 22),
+            tooltip: 'Bugün tamamla',
+          ),
+          PopupMenuButton<String>(
+            onSelected: (v) {
+              if (v == 'delete') onDelete();
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem(
+                value: 'delete',
+                child: Row(children: [
+                  Icon(Icons.delete_outline, size: 18),
+                  SizedBox(width: 10),
+                  Text('Sil'),
+                ]),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Color _moduleColor(String m) {
+    switch (m) {
+      case 'health':
+        return const Color(0xFFB85C5C);
+      case 'education':
+        return const Color(0xFF5C7AB8);
+      case 'finance':
+        return const Color(0xFF6B8E5A);
+      case 'life':
+      default:
+        return LifeTokens.accent;
+    }
+  }
+
+  static IconData _moduleIcon(String m) {
+    switch (m) {
+      case 'health':
+        return Icons.favorite_outline;
+      case 'education':
+        return Icons.menu_book_outlined;
+      case 'finance':
+        return Icons.savings_outlined;
+      case 'life':
+      default:
+        return Icons.spa_outlined;
+    }
+  }
+
+  static String _moduleLabel(String m) {
+    switch (m) {
+      case 'health':
+        return 'Sağlık';
+      case 'education':
+        return 'Eğitim';
+      case 'finance':
+        return 'Finans';
+      case 'life':
+      default:
+        return 'Yaşam';
+    }
+  }
+}

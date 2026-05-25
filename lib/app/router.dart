@@ -43,6 +43,7 @@ import 'package:lifeos/app/routes/education_routes.dart';
 import 'package:lifeos/app/routes/life_routes.dart';
 import 'package:lifeos/app/routes/settings_routes.dart';
 import 'package:lifeos/features/routines/smart_routine_builder_screen.dart';
+import 'package:lifeos/features/routines/routines_list_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/home',
@@ -209,6 +210,11 @@ final router = GoRouter(
         GoRoute(
             path: '/routines/new',
             builder: (_, __) => const SmartRoutineBuilderScreen()),
+
+        // ── Active routines list ──────────────────────────────────
+        GoRoute(
+            path: '/routines',
+            builder: (_, __) => const RoutinesListScreen()),
 
         // ── Preset Şablon Kütüphanesi ──────────────────────
         GoRoute(
