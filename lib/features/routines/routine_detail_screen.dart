@@ -121,6 +121,31 @@ class RoutineDetailScreen extends ConsumerWidget {
 
               const SizedBox(height: LifeTokens.space6),
 
+              // Edit button
+              OutlinedButton.icon(
+                onPressed: () async {
+                  await context.push('/routines/${r.id}/edit');
+                  // Refresh on return — edit may have changed fields
+                  // ignore: unused_result
+                  ref.refresh(_routineDetailProvider(routineId));
+                },
+                icon: Icon(Icons.edit_outlined,
+                    size: 18, color: LifeTokens.accent),
+                label: Text('Düzenle',
+                    style: LifeType.body(context).copyWith(
+                        color: LifeTokens.accent,
+                        fontWeight: FontWeight.w600)),
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(
+                      color: LifeTokens.accent.withValues(alpha: 0.6)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+
               // Complete today CTA
               ElevatedButton.icon(
                 onPressed: () async {
