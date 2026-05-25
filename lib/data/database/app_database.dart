@@ -60,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   Future<void> close() {
@@ -259,6 +259,19 @@ class AppDatabase extends _$AppDatabase {
             await upgradeTableWithId(dailyAlignmentLogs);
             await upgradeTableWithId(dailyEntries);
             await upgradeTableWithId(dailyStatus);
+          }
+
+          // v11 → v12: Routine metadata JSON column
+          // Carries forward `RoutineType` (sealed), reminder rules, and
+          // tracker_link ids without re-migrating for each addition.
+          if (from < 12) {
+            try {
+              await m.addColumn(routines, routines.metadataJson);
+            } catch (e) {
+              if (!e.toString().contains('duplicate column name')) {
+                rethrow;
+              }
+            }
           }
         },
         beforeOpen: (details) async {

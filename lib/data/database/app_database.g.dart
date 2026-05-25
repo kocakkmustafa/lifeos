@@ -9779,6 +9779,14 @@ class $RoutinesTable extends Routines
       type: DriftSqlType.string,
       requiredDuringInsert: false,
       defaultValue: const Constant('strict'));
+  static const VerificationMeta _metadataJsonMeta =
+      const VerificationMeta('metadataJson');
+  @override
+  late final GeneratedColumn<String> metadataJson = GeneratedColumn<String>(
+      'metadata_json', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('{}'));
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
@@ -9807,6 +9815,7 @@ class $RoutinesTable extends Routines
         specificDays,
         critical,
         streakType,
+        metadataJson,
         createdAt,
         updatedAt,
         deletedAt
@@ -9868,6 +9877,12 @@ class $RoutinesTable extends Routines
           streakType.isAcceptableOrUnknown(
               data['streak_type']!, _streakTypeMeta));
     }
+    if (data.containsKey('metadata_json')) {
+      context.handle(
+          _metadataJsonMeta,
+          metadataJson.isAcceptableOrUnknown(
+              data['metadata_json']!, _metadataJsonMeta));
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
           createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
@@ -9909,6 +9924,8 @@ class $RoutinesTable extends Routines
           .read(DriftSqlType.bool, data['${effectivePrefix}critical'])!,
       streakType: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}streak_type'])!,
+      metadataJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}metadata_json'])!,
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping
@@ -9933,6 +9950,16 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
   final String specificDays;
   final bool critical;
   final String streakType;
+
+  /// Free-form JSON metadata bag. Used in v12+ to carry forward features
+  /// without re-migrating the schema for every addition:
+  ///   - sealed `RoutineType` payload (Checkbox / Quantity / Duration /
+  ///     TargetByDate) — Faz 1.2
+  ///   - `ReminderRule[]` schedule + habit-stacking triggers — Faz 1.1
+  ///   - `trackerLinkIds: []` for auto-completion plumbing — Faz 1.3
+  /// Always reads as a valid JSON object (default '{}'), so callers can
+  /// safely `jsonDecode` without null-check ceremony.
+  final String metadataJson;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -9945,6 +9972,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
       required this.specificDays,
       required this.critical,
       required this.streakType,
+      required this.metadataJson,
       required this.createdAt,
       required this.updatedAt,
       this.deletedAt});
@@ -9959,6 +9987,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
     map['specific_days'] = Variable<String>(specificDays);
     map['critical'] = Variable<bool>(critical);
     map['streak_type'] = Variable<String>(streakType);
+    map['metadata_json'] = Variable<String>(metadataJson);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -9977,6 +10006,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
       specificDays: Value(specificDays),
       critical: Value(critical),
       streakType: Value(streakType),
+      metadataJson: Value(metadataJson),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -9997,6 +10027,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
       specificDays: serializer.fromJson<String>(json['specificDays']),
       critical: serializer.fromJson<bool>(json['critical']),
       streakType: serializer.fromJson<String>(json['streakType']),
+      metadataJson: serializer.fromJson<String>(json['metadataJson']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -10014,6 +10045,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
       'specificDays': serializer.toJson<String>(specificDays),
       'critical': serializer.toJson<bool>(critical),
       'streakType': serializer.toJson<String>(streakType),
+      'metadataJson': serializer.toJson<String>(metadataJson),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -10029,6 +10061,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
           String? specificDays,
           bool? critical,
           String? streakType,
+          String? metadataJson,
           DateTime? createdAt,
           DateTime? updatedAt,
           Value<DateTime?> deletedAt = const Value.absent()}) =>
@@ -10041,6 +10074,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
         specificDays: specificDays ?? this.specificDays,
         critical: critical ?? this.critical,
         streakType: streakType ?? this.streakType,
+        metadataJson: metadataJson ?? this.metadataJson,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
         deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -10061,6 +10095,9 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
       critical: data.critical.present ? data.critical.value : this.critical,
       streakType:
           data.streakType.present ? data.streakType.value : this.streakType,
+      metadataJson: data.metadataJson.present
+          ? data.metadataJson.value
+          : this.metadataJson,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -10078,6 +10115,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
           ..write('specificDays: $specificDays, ')
           ..write('critical: $critical, ')
           ..write('streakType: $streakType, ')
+          ..write('metadataJson: $metadataJson, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -10095,6 +10133,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
       specificDays,
       critical,
       streakType,
+      metadataJson,
       createdAt,
       updatedAt,
       deletedAt);
@@ -10110,6 +10149,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
           other.specificDays == this.specificDays &&
           other.critical == this.critical &&
           other.streakType == this.streakType &&
+          other.metadataJson == this.metadataJson &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -10124,6 +10164,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
   final Value<String> specificDays;
   final Value<bool> critical;
   final Value<String> streakType;
+  final Value<String> metadataJson;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -10137,6 +10178,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
     this.specificDays = const Value.absent(),
     this.critical = const Value.absent(),
     this.streakType = const Value.absent(),
+    this.metadataJson = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -10151,6 +10193,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
     this.specificDays = const Value.absent(),
     this.critical = const Value.absent(),
     this.streakType = const Value.absent(),
+    this.metadataJson = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.deletedAt = const Value.absent(),
@@ -10170,6 +10213,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
     Expression<String>? specificDays,
     Expression<bool>? critical,
     Expression<String>? streakType,
+    Expression<String>? metadataJson,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -10184,6 +10228,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
       if (specificDays != null) 'specific_days': specificDays,
       if (critical != null) 'critical': critical,
       if (streakType != null) 'streak_type': streakType,
+      if (metadataJson != null) 'metadata_json': metadataJson,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -10200,6 +10245,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
       Value<String>? specificDays,
       Value<bool>? critical,
       Value<String>? streakType,
+      Value<String>? metadataJson,
       Value<DateTime>? createdAt,
       Value<DateTime>? updatedAt,
       Value<DateTime?>? deletedAt,
@@ -10213,6 +10259,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
       specificDays: specificDays ?? this.specificDays,
       critical: critical ?? this.critical,
       streakType: streakType ?? this.streakType,
+      metadataJson: metadataJson ?? this.metadataJson,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -10247,6 +10294,9 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
     if (streakType.present) {
       map['streak_type'] = Variable<String>(streakType.value);
     }
+    if (metadataJson.present) {
+      map['metadata_json'] = Variable<String>(metadataJson.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -10273,6 +10323,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
           ..write('specificDays: $specificDays, ')
           ..write('critical: $critical, ')
           ..write('streakType: $streakType, ')
+          ..write('metadataJson: $metadataJson, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -21430,6 +21481,7 @@ typedef $$RoutinesTableCreateCompanionBuilder = RoutinesCompanion Function({
   Value<String> specificDays,
   Value<bool> critical,
   Value<String> streakType,
+  Value<String> metadataJson,
   required DateTime createdAt,
   required DateTime updatedAt,
   Value<DateTime?> deletedAt,
@@ -21444,6 +21496,7 @@ typedef $$RoutinesTableUpdateCompanionBuilder = RoutinesCompanion Function({
   Value<String> specificDays,
   Value<bool> critical,
   Value<String> streakType,
+  Value<String> metadataJson,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<DateTime?> deletedAt,
@@ -21502,6 +21555,9 @@ class $$RoutinesTableFilterComposer
 
   ColumnFilters<String> get streakType => $composableBuilder(
       column: $table.streakType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get metadataJson => $composableBuilder(
+      column: $table.metadataJson, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -21569,6 +21625,10 @@ class $$RoutinesTableOrderingComposer
   ColumnOrderings<String> get streakType => $composableBuilder(
       column: $table.streakType, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get metadataJson => $composableBuilder(
+      column: $table.metadataJson,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
@@ -21611,6 +21671,9 @@ class $$RoutinesTableAnnotationComposer
 
   GeneratedColumn<String> get streakType => $composableBuilder(
       column: $table.streakType, builder: (column) => column);
+
+  GeneratedColumn<String> get metadataJson => $composableBuilder(
+      column: $table.metadataJson, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -21674,6 +21737,7 @@ class $$RoutinesTableTableManager extends RootTableManager<
             Value<String> specificDays = const Value.absent(),
             Value<bool> critical = const Value.absent(),
             Value<String> streakType = const Value.absent(),
+            Value<String> metadataJson = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
@@ -21688,6 +21752,7 @@ class $$RoutinesTableTableManager extends RootTableManager<
             specificDays: specificDays,
             critical: critical,
             streakType: streakType,
+            metadataJson: metadataJson,
             createdAt: createdAt,
             updatedAt: updatedAt,
             deletedAt: deletedAt,
@@ -21702,6 +21767,7 @@ class $$RoutinesTableTableManager extends RootTableManager<
             Value<String> specificDays = const Value.absent(),
             Value<bool> critical = const Value.absent(),
             Value<String> streakType = const Value.absent(),
+            Value<String> metadataJson = const Value.absent(),
             required DateTime createdAt,
             required DateTime updatedAt,
             Value<DateTime?> deletedAt = const Value.absent(),
@@ -21716,6 +21782,7 @@ class $$RoutinesTableTableManager extends RootTableManager<
             specificDays: specificDays,
             critical: critical,
             streakType: streakType,
+            metadataJson: metadataJson,
             createdAt: createdAt,
             updatedAt: updatedAt,
             deletedAt: deletedAt,

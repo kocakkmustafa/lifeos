@@ -15,6 +15,17 @@ class Routines extends Table {
   TextColumn get streakType =>
       text().withDefault(const Constant('strict'))(); // strict | flexible
 
+  /// Free-form JSON metadata bag. Used in v12+ to carry forward features
+  /// without re-migrating the schema for every addition:
+  ///   - sealed `RoutineType` payload (Checkbox / Quantity / Duration /
+  ///     TargetByDate) — Faz 1.2
+  ///   - `ReminderRule[]` schedule + habit-stacking triggers — Faz 1.1
+  ///   - `trackerLinkIds: []` for auto-completion plumbing — Faz 1.3
+  /// Always reads as a valid JSON object (default '{}'), so callers can
+  /// safely `jsonDecode` without null-check ceremony.
+  TextColumn get metadataJson =>
+      text().withDefault(const Constant('{}'))();
+
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   DateTimeColumn get deletedAt => dateTime().nullable()();

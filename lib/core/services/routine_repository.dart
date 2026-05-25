@@ -64,6 +64,12 @@ class RoutineRepository {
   /// [specificDays] is a list of weekday integers (Mon=1 .. Sun=7) that
   /// will be JSON-encoded into the `specificDays` column. Pass an empty
   /// list when [frequencyType] is `daily`.
+  ///
+  /// [metadata] is an optional free-form JSON payload merged into the
+  /// `metadataJson` column. Used to carry forward `RoutineType` (sealed
+  /// union — faz 1.2.1), reminder rules (faz 1.1), tracker link ids
+  /// (faz 1.3). Defaults to an empty object so callers can safely
+  /// `jsonDecode` the column without null-check ceremony.
   Future<String> createCustom({
     required String name,
     required String moduleType,
@@ -72,6 +78,7 @@ class RoutineRepository {
     List<int> specificDays = const [],
     bool critical = false,
     String streakType = 'flexible',
+    Map<String, dynamic>? metadata,
   }) async {
     final now = DateTime.now().toUtc();
     final id = _uuid.v4();
@@ -86,6 +93,7 @@ class RoutineRepository {
             specificDays: Value(jsonEncode(specificDays)),
             critical: Value(critical),
             streakType: Value(streakType),
+            metadataJson: Value(jsonEncode(metadata ?? const {})),
             createdAt: now,
             updatedAt: now,
           ),
@@ -159,6 +167,10 @@ class RoutineRepository {
   /// Update an existing routine's mutable fields. Only the provided
   /// non-null parameters are written; the rest stay untouched. `updatedAt`
   /// is bumped to now in every call.
+  ///
+  /// [metadata] performs a FULL REPLACE of the JSON payload — pass the
+  /// already-merged map; partial updates should read-modify-write via
+  /// [byIdRaw] + [update] in the caller.
   Future<void> update(
     String routineId, {
     String? name,
@@ -168,6 +180,7 @@ class RoutineRepository {
     List<int>? specificDays,
     bool? critical,
     String? streakType,
+    Map<String, dynamic>? metadata,
   }) async {
     final now = DateTime.now().toUtc();
     await (_db.update(_db.routines)..where((r) => r.id.equals(routineId)))
@@ -187,8 +200,26 @@ class RoutineRepository {
           critical == null ? const Value.absent() : Value(critical),
       streakType:
           streakType == null ? const Value.absent() : Value(streakType),
+      metadataJson: metadata == null
+          ? const Value.absent()
+          : Value(jsonEncode(metadata)),
       updatedAt: Value(now),
     ));
+  }
+
+  /// Read the raw `metadataJson` for a routine, decoded into a map.
+  /// Returns an empty map if missing/malformed so callers can index safely.
+  Future<Map<String, dynamic>> metadataFor(String routineId) async {
+    final row = await (_db.select(_db.routines)
+          ..where((r) => r.id.equals(routineId))
+          ..limit(1))
+        .getSingleOrNull();
+    if (row == null) return {};
+    try {
+      final decoded = jsonDecode(row.metadataJson);
+      if (decoded is Map<String, dynamic>) return decoded;
+    } catch (_) {}
+    return {};
   }
 
   /// Soft-delete a routine. The row stays in the DB for sync/audit; queries
