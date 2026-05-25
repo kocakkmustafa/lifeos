@@ -42,8 +42,19 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
             ? 'Şablonlar · ${_selectedDomain!.label}'
             : 'Şablon Kütüphanesi',
       ),
+      floatingAction: FloatingActionButton.extended(
+        onPressed: () => context.push('/routines/new'),
+        backgroundColor: LifeTokens.accent,
+        foregroundColor: LifeTokens.bgPrimary,
+        icon: const Icon(Icons.add, size: 18),
+        label: Text('Sıfırdan rutin',
+            style: LifeType.body(context).copyWith(
+              color: LifeTokens.bgPrimary,
+              fontWeight: FontWeight.w600,
+            )),
+      ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
         children: [
           // Hero header
           Text(
