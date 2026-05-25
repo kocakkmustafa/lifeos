@@ -48,6 +48,7 @@ class _SmartRoutineBuilderScreenState
   bool _kindStreak = true; // flexible by default
   bool _saving = false;
   bool _loading = false; // true while edit-mode prefill is in flight
+  TimeOfDay? _reminderTime; // null = no reminder
 
   bool get _isEdit => widget.editingRoutineId != null;
 
@@ -61,9 +62,8 @@ class _SmartRoutineBuilderScreenState
   }
 
   Future<void> _prefill() async {
-    final r = await ref
-        .read(routineRepositoryProvider)
-        .byId(widget.editingRoutineId!);
+    final repo = ref.read(routineRepositoryProvider);
+    final r = await repo.byId(widget.editingRoutineId!);
     if (r == null) {
       if (!mounted) return;
       setState(() => _loading = false);
@@ -73,6 +73,8 @@ class _SmartRoutineBuilderScreenState
       ));
       return;
     }
+    final meta = await repo.metadataFor(widget.editingRoutineId!);
+    final reminderRaw = meta['reminderTime'] as String?;
     if (!mounted) return;
     setState(() {
       _nameController.text = r.name;
@@ -84,9 +86,23 @@ class _SmartRoutineBuilderScreenState
       _specificDays
         ..clear()
         ..addAll(_decodeDays(r.specificDays));
+      _reminderTime = reminderRaw == null ? null : _parseTime(reminderRaw);
       _loading = false;
     });
   }
+
+  TimeOfDay? _parseTime(String raw) {
+    final parts = raw.split(':');
+    if (parts.length != 2) return null;
+    final h = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    if (h == null || m == null) return null;
+    if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+    return TimeOfDay(hour: h, minute: m);
+  }
+
+  String _formatTime(TimeOfDay t) =>
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
   Iterable<int> _decodeDays(String raw) {
     try {
@@ -147,8 +163,24 @@ class _SmartRoutineBuilderScreenState
     final streakType = _kindStreak ? 'flexible' : 'strict';
     final sortedDays = _specificDays.toList()..sort();
 
+    // Pack metadata: reminderTime if set. Future fazes add `type`,
+    // `reminders[]`, `trackerLinkIds[]`.
+    Map<String, dynamic>? metadata;
+    if (_reminderTime != null) {
+      metadata = {'reminderTime': _formatTime(_reminderTime!)};
+    }
+
     try {
       if (_isEdit) {
+        // Read-modify-write the metadata so we don't clobber keys other
+        // fazes will eventually own.
+        final existingMeta =
+            await repo.metadataFor(widget.editingRoutineId!);
+        if (_reminderTime != null) {
+          existingMeta['reminderTime'] = _formatTime(_reminderTime!);
+        } else {
+          existingMeta.remove('reminderTime');
+        }
         await repo.update(
           widget.editingRoutineId!,
           name: name,
@@ -158,6 +190,7 @@ class _SmartRoutineBuilderScreenState
           specificDays: sortedDays,
           critical: _critical,
           streakType: streakType,
+          metadata: existingMeta,
         );
       } else {
         await repo.createCustom(
@@ -168,6 +201,7 @@ class _SmartRoutineBuilderScreenState
           specificDays: sortedDays,
           critical: _critical,
           streakType: streakType,
+          metadata: metadata,
         );
       }
       // Invalidate caches so list / detail / today section all refresh.
@@ -332,7 +366,67 @@ class _SmartRoutineBuilderScreenState
           ),
           const SizedBox(height: LifeTokens.space5),
 
-          // 5. Critical toggle
+          // 5. Reminder time (optional)
+          _SectionLabel('Hatırlatma'),
+          const SizedBox(height: 8),
+          GestureDetector(
+            onTap: () async {
+              final picked = await showTimePicker(
+                context: context,
+                initialTime: _reminderTime ?? const TimeOfDay(hour: 9, minute: 0),
+              );
+              if (picked != null) {
+                setState(() => _reminderTime = picked);
+              }
+            },
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: LifeTokens.accentSoft.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.alarm,
+                      size: 18,
+                      color: _reminderTime == null
+                          ? LifeTokens.inkSecondary
+                          : LifeTokens.accent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _reminderTime == null
+                          ? 'Hatırlatma yok (ekle)'
+                          : 'Her gün ${_formatTime(_reminderTime!)}',
+                      style: LifeType.body(context).copyWith(
+                        color: _reminderTime == null
+                            ? LifeTokens.inkSecondary
+                            : LifeTokens.inkPrimary,
+                      ),
+                    ),
+                  ),
+                  if (_reminderTime != null)
+                    GestureDetector(
+                      onTap: () => setState(() => _reminderTime = null),
+                      child: Icon(Icons.close,
+                          size: 16, color: LifeTokens.inkSecondary),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Bildirim sistemi sonraki güncellemeyle gelecek; şimdilik kayıtlı kalır.',
+            style: LifeType.caption(context).copyWith(
+                fontSize: 11,
+                color: LifeTokens.inkSecondary.withValues(alpha: 0.8),
+                fontStyle: FontStyle.italic),
+          ),
+          const SizedBox(height: LifeTokens.space5),
+
+          // 6. Critical toggle
           _SwitchRow(
             label: 'Kritik rutin',
             sub: 'Bu rutini atlamak güne "yarıda" puanı verir',
