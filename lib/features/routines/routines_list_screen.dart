@@ -15,13 +15,31 @@ final activeRoutinesProvider = FutureProvider<List<Routine>>((ref) {
 
 /// `/routines` — list of every routine the user has saved.
 ///
-/// Each row shows: name, module badge, frequency human label, kind-streak
-/// or strict pill, and an overflow with "Bugün tamamla" + "Sil".
-class RoutinesListScreen extends ConsumerWidget {
+/// Top: search field + module chip row ("Hepsi / Sağlık / Yaşam / Eğitim
+/// / Finans"). Below: cards. Each row shows name, module badge,
+/// frequency, kind-streak indicator, with a check + delete overflow.
+class RoutinesListScreen extends ConsumerStatefulWidget {
   const RoutinesListScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RoutinesListScreen> createState() =>
+      _RoutinesListScreenState();
+}
+
+class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
+  String _query = '';
+  String? _moduleFilter; // null = all
+
+  static const _moduleChips = [
+    (null, 'Hepsi'),
+    ('health', 'Sağlık'),
+    ('life', 'Yaşam'),
+    ('education', 'Eğitim'),
+    ('finance', 'Finans'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
     final async = ref.watch(activeRoutinesProvider);
 
     return LifePageScaffold(
@@ -47,8 +65,20 @@ class RoutinesListScreen extends ConsumerWidget {
                     .copyWith(color: LifeTokens.danger)),
           ),
         ),
-        data: (routines) {
-          if (routines.isEmpty) return _emptyState(context);
+        data: (allRoutines) {
+          if (allRoutines.isEmpty) return _emptyState(context);
+          // Apply filters
+          final routines = allRoutines.where((r) {
+            if (_moduleFilter != null && r.moduleType != _moduleFilter) {
+              return false;
+            }
+            if (_query.isNotEmpty &&
+                !r.name.toLowerCase().contains(_query.toLowerCase())) {
+              return false;
+            }
+            return true;
+          }).toList();
+
           return RefreshIndicator(
             onRefresh: () => ref.refresh(activeRoutinesProvider.future),
             child: ListView.builder(
@@ -67,10 +97,63 @@ class RoutinesListScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${routines.length} rutin kayıtlı · şablondan ya da sıfırdan',
+                          _filterCountLabel(routines.length, allRoutines.length),
                           style: LifeType.caption(context),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
+                        // Search
+                        TextField(
+                          onChanged: (v) => setState(() => _query = v),
+                          decoration: InputDecoration(
+                            hintText: 'Rutin ara…',
+                            hintStyle: LifeType.body(context).copyWith(
+                                color: LifeTokens.inkSecondary),
+                            prefixIcon: const Icon(Icons.search, size: 18),
+                            filled: true,
+                            fillColor: LifeTokens.accentSoft
+                                .withValues(alpha: 0.35),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide.none,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            isDense: true,
+                          ),
+                          style: LifeType.body(context),
+                        ),
+                        const SizedBox(height: 10),
+                        // Module filter chips
+                        SizedBox(
+                          height: 36,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: _moduleChips.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(width: 6),
+                            itemBuilder: (_, idx) {
+                              final (key, label) = _moduleChips[idx];
+                              final selected = _moduleFilter == key;
+                              return _FilterChip(
+                                label: label,
+                                selected: selected,
+                                onTap: () =>
+                                    setState(() => _moduleFilter = key),
+                              );
+                            },
+                          ),
+                        ),
+                        if (routines.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 28),
+                            child: Center(
+                              child: Text(
+                                'Filtrelere uyan rutin yok',
+                                style: LifeType.caption(context),
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: 10),
                       ],
                     ),
                   );
@@ -150,6 +233,12 @@ class RoutinesListScreen extends ConsumerWidget {
     );
   }
 
+  String _filterCountLabel(int shown, int total) {
+    final base = '$total rutin kayıtlı';
+    if (shown == total) return '$base · şablondan ya da sıfırdan';
+    return '$base · $shown gösteriliyor';
+  }
+
   Future<bool?> _confirmDelete(BuildContext context, String name) {
     return showDialog<bool>(
       context: context,
@@ -166,6 +255,43 @@ class RoutinesListScreen extends ConsumerWidget {
             child: const Text('Sil'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected
+              ? LifeTokens.accent
+              : LifeTokens.accentSoft.withValues(alpha: 0.45),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: LifeType.caption(context).copyWith(
+            color: selected ? LifeTokens.bgPrimary : LifeTokens.inkPrimary,
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
       ),
     );
   }
