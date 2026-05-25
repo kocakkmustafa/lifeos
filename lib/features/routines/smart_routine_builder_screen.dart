@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/services/ai_routine_suggester.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -136,7 +137,23 @@ class _SmartRoutineBuilderScreenState
             decoration: _inputDecoration(context, 'örn. Sabah 10 dk meditasyon'),
             style: LifeType.body(context),
             autofocus: true,
+            onChanged: (_) => setState(() {}), // refresh AI suggestion
           ),
+          // AI mentor suggestion (live, rule-based — Gemini swap in faz 1.4.1)
+          Builder(builder: (ctx) {
+            final suggestion = ref
+                .read(aiRoutineSuggesterProvider)
+                .suggest(
+                  name: _nameController.text,
+                  moduleType: _moduleType,
+                  frequencyType: _frequencyType,
+                );
+            if (suggestion == null) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: _SuggestionCard(suggestion: suggestion),
+            );
+          }),
           const SizedBox(height: LifeTokens.space5),
 
           // 2. Module
@@ -432,6 +449,54 @@ class _DayChip extends StatelessWidget {
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SuggestionCard extends StatelessWidget {
+  final RoutineSuggestion suggestion;
+  const _SuggestionCard({required this.suggestion});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: LifeTokens.accent.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+            color: LifeTokens.accent.withValues(alpha: 0.35), width: 1),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.auto_awesome,
+              color: LifeTokens.accent.withValues(alpha: 0.9), size: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  suggestion.headline,
+                  style: LifeType.body(context).copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: LifeTokens.accent,
+                  ),
+                ),
+                if (suggestion.rationale != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    suggestion.rationale!,
+                    style: LifeType.caption(context).copyWith(fontSize: 11),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
