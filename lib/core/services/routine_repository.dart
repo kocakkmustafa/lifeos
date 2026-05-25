@@ -8,6 +8,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/mappers/cross_module/cross_module_mappers.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
+import 'package:lifeos/domain/models/cross_module/routine_log.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 
 /// Writes user-facing routines into the canonical `Routines` Drift table
@@ -123,6 +124,36 @@ class RoutineRepository {
           ),
           mode: InsertMode.insertOrReplace,
         );
+  }
+
+  /// Fetch a single routine by id (or null if soft-deleted / missing).
+  Future<Routine?> byId(String id) async {
+    final row = await (_db.select(_db.routines)
+          ..where((r) => r.id.equals(id) & r.deletedAt.isNull())
+          ..limit(1))
+        .getSingleOrNull();
+    if (row == null) return null;
+    return RoutineMapper.fromData(row);
+  }
+
+  /// Completion logs for a single routine, optionally limited to the last
+  /// [days] days (default 365 for the yearly heatmap). Ordered by date ASC
+  /// so heatmap rendering can walk forward in time.
+  Future<List<RoutineLog>> logsForRoutine(
+    String routineId, {
+    int days = 365,
+  }) async {
+    final since = DateTime.now().subtract(Duration(days: days));
+    final sinceStr =
+        '${since.year}-${since.month.toString().padLeft(2, '0')}-${since.day.toString().padLeft(2, '0')}';
+    final query = _db.select(_db.routineLogs)
+      ..where((l) =>
+          l.routineId.equals(routineId) &
+          l.deletedAt.isNull() &
+          l.date.isBiggerOrEqualValue(sinceStr))
+      ..orderBy([(l) => OrderingTerm.asc(l.date)]);
+    final rows = await query.get();
+    return rows.map(RoutineLogMapper.fromData).toList();
   }
 
   /// Soft-delete a routine. The row stays in the DB for sync/audit; queries

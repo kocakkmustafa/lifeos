@@ -1,0 +1,383 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/domain/models/cross_module/routine.dart';
+import 'package:lifeos/domain/models/cross_module/routine_log.dart';
+import 'package:lifeos/features/routines/routines_list_screen.dart';
+import 'package:lifeos/features/routines/widgets/routine_heatmap.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// Loads a single routine + its log history for the detail screen.
+final _routineDetailProvider = FutureProvider.autoDispose
+    .family<({Routine routine, List<RoutineLog> logs}), String>(
+  (ref, id) async {
+    final repo = ref.watch(routineRepositoryProvider);
+    final routine = await repo.byId(id);
+    if (routine == null) {
+      throw StateError('Routine not found: $id');
+    }
+    final logs = await repo.logsForRoutine(id, days: 365);
+    return (routine: routine, logs: logs);
+  },
+);
+
+/// `/routines/:id` — detail screen for a single routine.
+///
+/// Shows the routine name + meta, the current streak (kind or strict),
+/// a 12-week completion heatmap, and a "Bugün tamamla" CTA.
+class RoutineDetailScreen extends ConsumerWidget {
+  final String routineId;
+
+  const RoutineDetailScreen({super.key, required this.routineId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(_routineDetailProvider(routineId));
+
+    return LifePageScaffold(
+      topBar: const LifeTopBar(leftLabel: 'Rutin'),
+      child: async.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Text('Yüklenemedi: $e',
+                style: LifeType.body(context)
+                    .copyWith(color: LifeTokens.danger),
+                textAlign: TextAlign.center),
+          ),
+        ),
+        data: (bundle) {
+          final r = bundle.routine;
+          final logs = bundle.logs;
+          final completedDates = logs
+              .where((l) => l.completed)
+              .map((l) => l.date)
+              .toSet();
+          final stats = _computeStats(completedDates,
+              kindStreak: r.streakType == 'flexible');
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+            children: [
+              // Title block
+              Text(r.name,
+                  style: LifeType.h1(context).copyWith(fontSize: 26)),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  _Pill(
+                      label: _moduleLabel(r.moduleType),
+                      icon: _moduleIcon(r.moduleType),
+                      color: _moduleColor(r.moduleType)),
+                  _Pill(
+                      label: r.frequency,
+                      icon: Icons.repeat,
+                      color: LifeTokens.inkSecondary),
+                  if (r.critical)
+                    _Pill(
+                        label: 'Kritik',
+                        icon: Icons.priority_high,
+                        color: LifeTokens.accent),
+                  _Pill(
+                      label:
+                          r.streakType == 'flexible' ? 'Nazik streak' : 'Sıkı streak',
+                      icon: r.streakType == 'flexible'
+                          ? Icons.spa
+                          : Icons.local_fire_department,
+                      color: LifeTokens.inkSecondary),
+                ],
+              ),
+
+              const SizedBox(height: LifeTokens.space6),
+
+              // Streak stats
+              Row(children: [
+                _StatBlock(
+                    label: 'Mevcut seri',
+                    value: '${stats.currentStreak} gün'),
+                const SizedBox(width: 12),
+                _StatBlock(
+                    label: 'En uzun seri',
+                    value: '${stats.longestStreak} gün'),
+                const SizedBox(width: 12),
+                _StatBlock(
+                    label: 'Son 30 gün',
+                    value: '${stats.last30Count} tamamlama'),
+              ]),
+
+              const SizedBox(height: LifeTokens.space6),
+
+              // Heatmap
+              Text('SON 12 HAFTA',
+                  style: LifeType.sectionLabel(context)),
+              const SizedBox(height: LifeTokens.space2),
+              RoutineHeatmap(completedDates: completedDates),
+
+              const SizedBox(height: LifeTokens.space6),
+
+              // Complete today CTA
+              ElevatedButton.icon(
+                onPressed: () async {
+                  await ref
+                      .read(routineRepositoryProvider)
+                      .markCompleted(r.id, DateTime.now());
+                  // ignore: unused_result
+                  ref.refresh(_routineDetailProvider(routineId));
+                  // ignore: unused_result
+                  ref.refresh(activeRoutinesProvider);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    behavior: SnackBarBehavior.floating,
+                    content: Text('✓ "${r.name}" bugün tamamlandı'),
+                    duration: const Duration(milliseconds: 1400),
+                  ));
+                },
+                icon: const Icon(Icons.check_circle, size: 20),
+                label: Text('Bugün tamamla',
+                    style: LifeType.body(context).copyWith(
+                      color: LifeTokens.bgPrimary,
+                      fontWeight: FontWeight.w600,
+                    )),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: LifeTokens.accent,
+                  foregroundColor: LifeTokens.bgPrimary,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  elevation: 0,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+              TextButton.icon(
+                onPressed: () async {
+                  final confirmed = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: const Text('Rutini sil?'),
+                      content: Text(
+                          '"${r.name}" silinecek. Bu işlem geri alınabilir değil.'),
+                      actions: [
+                        TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('Vazgeç')),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          style: FilledButton.styleFrom(
+                              backgroundColor: LifeTokens.danger),
+                          child: const Text('Sil'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (confirmed != true) return;
+                  await ref
+                      .read(routineRepositoryProvider)
+                      .softDelete(r.id);
+                  // ignore: unused_result
+                  ref.refresh(activeRoutinesProvider);
+                  if (!context.mounted) return;
+                  context.pop();
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    behavior: SnackBarBehavior.floating,
+                    content: Text('"${r.name}" silindi'),
+                  ));
+                },
+                icon: Icon(Icons.delete_outline,
+                    size: 18,
+                    color: LifeTokens.danger.withValues(alpha: 0.85)),
+                label: Text('Rutini sil',
+                    style: LifeType.body(context).copyWith(
+                        color: LifeTokens.danger.withValues(alpha: 0.85))),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  _Stats _computeStats(Set<String> completedDates,
+      {required bool kindStreak}) {
+    if (completedDates.isEmpty) {
+      return const _Stats(currentStreak: 0, longestStreak: 0, last30Count: 0);
+    }
+    final today = DateTime.now();
+    final dates = completedDates.map(DateTime.parse).toList()..sort();
+
+    // Current streak: walk back from today, allow 1 "freeze" day for kind streak.
+    int current = 0;
+    var cursor = today;
+    var freezeUsed = false;
+    while (true) {
+      final key =
+          '${cursor.year}-${cursor.month.toString().padLeft(2, '0')}-${cursor.day.toString().padLeft(2, '0')}';
+      if (completedDates.contains(key)) {
+        current++;
+        cursor = cursor.subtract(const Duration(days: 1));
+        continue;
+      }
+      if (kindStreak && !freezeUsed) {
+        // Allow exactly one miss before breaking the streak.
+        freezeUsed = true;
+        cursor = cursor.subtract(const Duration(days: 1));
+        continue;
+      }
+      break;
+    }
+
+    // Longest streak: scan sorted unique dates, compute max consecutive run.
+    int longest = 0;
+    int run = 0;
+    DateTime? prev;
+    for (final d in dates) {
+      if (prev != null && d.difference(prev).inDays == 1) {
+        run++;
+      } else {
+        run = 1;
+      }
+      if (run > longest) longest = run;
+      prev = d;
+    }
+
+    // Last 30 days count
+    final thirty = today.subtract(const Duration(days: 30));
+    final last30 = dates.where((d) => d.isAfter(thirty)).length;
+
+    return _Stats(
+      currentStreak: current,
+      longestStreak: longest,
+      last30Count: last30,
+    );
+  }
+
+  // ── Local helpers ──────────────────────────────────────────────────
+
+  static Color _moduleColor(String m) {
+    switch (m) {
+      case 'health':
+        return const Color(0xFFB85C5C);
+      case 'education':
+        return const Color(0xFF5C7AB8);
+      case 'finance':
+        return const Color(0xFF6B8E5A);
+      case 'life':
+      default:
+        return LifeTokens.accent;
+    }
+  }
+
+  static IconData _moduleIcon(String m) {
+    switch (m) {
+      case 'health':
+        return Icons.favorite_outline;
+      case 'education':
+        return Icons.menu_book_outlined;
+      case 'finance':
+        return Icons.savings_outlined;
+      case 'life':
+      default:
+        return Icons.spa_outlined;
+    }
+  }
+
+  static String _moduleLabel(String m) {
+    switch (m) {
+      case 'health':
+        return 'Sağlık';
+      case 'education':
+        return 'Eğitim';
+      case 'finance':
+        return 'Finans';
+      case 'life':
+      default:
+        return 'Yaşam';
+    }
+  }
+}
+
+class _Stats {
+  final int currentStreak;
+  final int longestStreak;
+  final int last30Count;
+  const _Stats({
+    required this.currentStreak,
+    required this.longestStreak,
+    required this.last30Count,
+  });
+}
+
+class _Pill extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final Color color;
+  const _Pill({required this.label, required this.icon, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: color),
+          const SizedBox(width: 4),
+          Text(label,
+              style: LifeType.caption(context).copyWith(
+                color: color,
+                fontWeight: FontWeight.w600,
+                fontSize: 11,
+              )),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatBlock extends StatelessWidget {
+  final String label;
+  final String value;
+  const _StatBlock({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: LifeTokens.accentSoft.withValues(alpha: 0.35),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label.toUpperCase(),
+                style: LifeType.caption(context).copyWith(
+                  fontSize: 10,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w600,
+                  color: LifeTokens.inkSecondary,
+                )),
+            const SizedBox(height: 4),
+            Text(value,
+                style: LifeType.h1(context).copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                )),
+          ],
+        ),
+      ),
+    );
+  }
+}
