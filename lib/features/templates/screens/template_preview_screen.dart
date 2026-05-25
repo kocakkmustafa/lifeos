@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -10,14 +12,15 @@ import 'package:lifeos/shared/design/tokens.dart';
 ///
 /// Şablonun ne olduğunu, neden önerildiğini (rationale + kaynaklar),
 /// içindeki tüm öğeleri gösterir. "Kullan" butonu ile kullanıcının
-/// kendi takvimi/programına ekler.
-class TemplatePreviewScreen extends StatelessWidget {
+/// kendi takvimi/programına ekler — [RoutineRepository.createFromTemplate]
+/// üzerinden canonical `Routines` Drift tablosuna gerçek yazma yapar.
+class TemplatePreviewScreen extends ConsumerWidget {
   final String templateId;
 
   const TemplatePreviewScreen({super.key, required this.templateId});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final template = TemplateRegistry.byId(templateId);
 
     if (template == null) {
@@ -164,7 +167,7 @@ class TemplatePreviewScreen extends StatelessWidget {
 
           // Use template CTA
           ElevatedButton(
-            onPressed: () => _useTemplate(context, template),
+            onPressed: () => _useTemplate(context, ref, template),
             style: ElevatedButton.styleFrom(
               backgroundColor: LifeTokens.accent,
               foregroundColor: LifeTokens.bgPrimary,
@@ -305,17 +308,26 @@ class TemplatePreviewScreen extends StatelessWidget {
     );
   }
 
-  void _useTemplate(BuildContext context, PresetTemplate t) {
-    // TODO(faz1-routines): Persist the routine to the canonical `Routines`
-    // Drift table via a RoutineRepository, with schedule + tracker auto-link
-    // derived from `t.metadata`. See ~/.claude/projects/.../memory for the
-    // full Faz 1 plan (RoutineType sealed union, Smart Routine Builder UI).
-    // For now we route the user into the domain so they see the relevant
-    // surface immediately and the success state is honest, not a fake save.
-    ScaffoldMessenger.of(context).showSnackBar(
+  Future<void> _useTemplate(
+      BuildContext context, WidgetRef ref, PresetTemplate t) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(routineRepositoryProvider).createFromTemplate(t);
+      // Schedule + reminder + tracker auto-link will follow in faz 1.1
+      // (see ~/.claude/projects/.../memory/project-lifeos-routines-faz1.md).
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: LifeTokens.danger,
+        content: Text('Rutin kaydedilemedi: $e'),
+      ));
+      return;
+    }
+
+    messenger.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('"${t.title}" — ${t.domain.label} sayfasına yönlendiriliyorsun'),
+        content: Text('✓ "${t.title}" rutin listenize eklendi'),
         duration: const Duration(milliseconds: 2200),
       ),
     );

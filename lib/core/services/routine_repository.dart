@@ -1,0 +1,173 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/mappers/cross_module/cross_module_mappers.dart';
+import 'package:lifeos/domain/models/cross_module/routine.dart';
+import 'package:lifeos/features/templates/models/preset_template.dart';
+
+/// Writes user-facing routines into the canonical `Routines` Drift table
+/// and their daily check-ins into `RoutineLogs`.
+///
+/// This is the single entry point for both:
+///   - `createFromTemplate` — used by the preset library "Bu Şablonu Kullan"
+///     button to turn a [PresetTemplate] into a persisted routine
+///   - `createCustom` — used by the Smart Routine Builder (Faz 1.1) for
+///     hand-rolled routines
+///
+/// The canonical schema (see `cross_module_tables.dart`) already supports
+/// the fields needed for a v1 release of the unified routine system. The
+/// richer sealed `RoutineType` union (Checkbox / Quantity / Duration /
+/// TargetByDate) and reminder/stacking metadata will arrive in a later
+/// migration (schemaVersion 11 → 12) without touching this repository's
+/// public surface — they will extend the optional parameters here.
+class RoutineRepository {
+  RoutineRepository(this._db, {Uuid? uuid}) : _uuid = uuid ?? const Uuid();
+
+  final AppDatabase _db;
+  final Uuid _uuid;
+
+  /// Create a routine from a preset template. The template's domain is
+  /// mapped to one of the canonical module strings (`health`, `life`,
+  /// `education`, `finance`) so downstream Today/Insights surfaces can
+  /// group routines correctly.
+  ///
+  /// Returns the id of the newly inserted routine.
+  Future<String> createFromTemplate(PresetTemplate t) async {
+    final now = DateTime.now().toUtc();
+    final id = _uuid.v4();
+
+    await _db.into(_db.routines).insert(
+          RoutinesCompanion.insert(
+            id: id,
+            moduleType: _moduleTypeForDomain(t.domain),
+            name: t.title,
+            frequency: t.duration ?? 'Her gün',
+            // Kind-streak by default — Gentler Streak / 2026 trend. Strict
+            // streak is opt-in via Settings later.
+            streakType: const Value('flexible'),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+
+    return id;
+  }
+
+  /// Create a custom routine — no template backing.
+  ///
+  /// [specificDays] is a list of weekday integers (Mon=1 .. Sun=7) that
+  /// will be JSON-encoded into the `specificDays` column. Pass an empty
+  /// list when [frequencyType] is `daily`.
+  Future<String> createCustom({
+    required String name,
+    required String moduleType,
+    required String frequency,
+    String frequencyType = 'daily',
+    List<int> specificDays = const [],
+    bool critical = false,
+    String streakType = 'flexible',
+  }) async {
+    final now = DateTime.now().toUtc();
+    final id = _uuid.v4();
+
+    await _db.into(_db.routines).insert(
+          RoutinesCompanion.insert(
+            id: id,
+            moduleType: moduleType,
+            name: name,
+            frequency: frequency,
+            frequencyType: Value(frequencyType),
+            specificDays: Value(jsonEncode(specificDays)),
+            critical: Value(critical),
+            streakType: Value(streakType),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+
+    return id;
+  }
+
+  /// Active (non-deleted) routines, optionally filtered by module.
+  Future<List<Routine>> listActive({String? moduleType}) async {
+    final query = _db.select(_db.routines)
+      ..where((r) => r.deletedAt.isNull())
+      ..orderBy([(r) => OrderingTerm.desc(r.createdAt)]);
+    if (moduleType != null) {
+      query.where((r) => r.moduleType.equals(moduleType));
+    }
+    final rows = await query.get();
+    return rows.map(RoutineMapper.fromData).toList();
+  }
+
+  /// Mark a routine as completed for a specific date. Idempotent — calling
+  /// twice on the same day overwrites the existing log instead of erroring.
+  Future<void> markCompleted(String routineId, DateTime date) async {
+    final now = DateTime.now().toUtc();
+    final dateStr =
+        '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+    await _db.into(_db.routineLogs).insert(
+          RoutineLogsCompanion.insert(
+            id: _uuid.v4(),
+            routineId: routineId,
+            date: dateStr,
+            completed: true,
+            createdAt: now,
+            updatedAt: now,
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+  }
+
+  /// Soft-delete a routine. The row stays in the DB for sync/audit; queries
+  /// hide it via the `deletedAt IS NULL` filter.
+  Future<void> softDelete(String routineId) async {
+    final now = DateTime.now().toUtc();
+    await (_db.update(_db.routines)..where((r) => r.id.equals(routineId)))
+        .write(RoutinesCompanion(
+      deletedAt: Value(now),
+      updatedAt: Value(now),
+    ));
+  }
+
+  /// Map a preset template's [TemplateDomain] to the canonical module
+  /// type string used across the app (health / life / education / finance).
+  ///
+  /// Centralised here so the mapping has a single source of truth — every
+  /// new TemplateDomain value must extend this switch to remain exhaustive.
+  static String _moduleTypeForDomain(TemplateDomain d) {
+    switch (d) {
+      case TemplateDomain.workout:
+      case TemplateDomain.cardio:
+      case TemplateDomain.nutrition:
+      case TemplateDomain.supplement:
+      case TemplateDomain.breathing:
+        return 'health';
+      case TemplateDomain.habit:
+      case TemplateDomain.meditation:
+      case TemplateDomain.gratitude:
+        return 'life';
+      case TemplateDomain.study:
+      case TemplateDomain.pomodoro:
+      case TemplateDomain.goal:
+        return 'education';
+      case TemplateDomain.budget:
+      case TemplateDomain.investment:
+      case TemplateDomain.debt:
+        return 'finance';
+      case TemplateDomain.vehicle:
+        return 'life';
+    }
+  }
+}
+
+final routineRepositoryProvider = Provider<RoutineRepository>((ref) {
+  final db = ref.watch(appDatabaseProvider);
+  return RoutineRepository(db);
+});
