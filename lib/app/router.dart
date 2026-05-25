@@ -27,7 +27,6 @@ import 'package:lifeos/features/calendar/calendar_page.dart';
 import 'package:lifeos/features/lifecenter/presentation/screens/lifecenter_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.dart';
-import 'package:lifeos/features/routines/routine_templates_screen.dart';
 import 'package:lifeos/features/templates/screens/template_library_screen.dart';
 import 'package:lifeos/features/templates/screens/template_preview_screen.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
@@ -200,10 +199,10 @@ final router = GoRouter(
             path: '/today/mood',
             builder: (_, __) => const MoodTrackerScreen()),
 
-        // ── Routine Templates (legacy) ─────────────────────
+        // ── Legacy redirect: /routines/templates → unified library ──
         GoRoute(
             path: '/routines/templates',
-            builder: (_, __) => const RoutineTemplatesScreen()),
+            redirect: (_, __) => '/templates/library'),
 
         // ── Preset Şablon Kütüphanesi ──────────────────────
         GoRoute(

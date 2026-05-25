@@ -306,16 +306,17 @@ class TemplatePreviewScreen extends StatelessWidget {
   }
 
   void _useTemplate(BuildContext context, PresetTemplate t) {
-    // Domain'e göre uygun ekrana yönlendir.
-    // Bu MVP'de sadece confirmation gösterir; sonraki versiyonda
-    // domain-specific repo'lara şablon push etme entegre edilir.
+    // TODO(faz1-routines): Persist the routine to the canonical `Routines`
+    // Drift table via a RoutineRepository, with schedule + tracker auto-link
+    // derived from `t.metadata`. See ~/.claude/projects/.../memory for the
+    // full Faz 1 plan (RoutineType sealed union, Smart Routine Builder UI).
+    // For now we route the user into the domain so they see the relevant
+    // surface immediately and the success state is honest, not a fake save.
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('"${t.title}" şablonu seçildi'),
-        action: SnackBarAction(
-          label: 'TAMAM',
-          onPressed: () {},
-        ),
+        behavior: SnackBarBehavior.floating,
+        content: Text('"${t.title}" — ${t.domain.label} sayfasına yönlendiriliyorsun'),
+        duration: const Duration(milliseconds: 2200),
       ),
     );
 
