@@ -57,7 +57,7 @@ dependencies:
   timeago: ^3.7.1
   logging: ^1.2.0
   drift: ^2.21.0
-  sqlcipher_flutter_libs: ^0.6.0+1
+  sqlcipher_flutter_libs: ^0.7.0+eol
   sqlite3: ^2.9.4
   path: ^1.9.1
   crypto: ^3.0.7
