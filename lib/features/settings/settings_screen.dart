@@ -61,6 +61,11 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/settings/ai-memory'),
           ),
           _Row(
+            title: 'Rutinlerim',
+            sub: 'Aktif rutinleri gör, tamamla, düzenle',
+            onTap: () => context.push('/routines'),
+          ),
+          _Row(
             title: 'Hane',
             sub: 'Aile / eşle veri paylaşımı',
             onTap: () => context.push('/settings/household'),
