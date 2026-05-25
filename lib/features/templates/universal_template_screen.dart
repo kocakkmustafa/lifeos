@@ -181,7 +181,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           icon: Icons.wb_sunny_rounded,
           accent: LifeTokens.accent,
           domain: _LibraryDomain.routine,
-          route: '/routines/templates'),
+          route: '/templates/library'),
       const _LibraryEntry(
           title: 'Akşam rutini',
           tagline: 'Dinlenme ve hazırlık',
@@ -189,7 +189,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           icon: Icons.nights_stay_rounded,
           accent: LifeTokens.success,
           domain: _LibraryDomain.routine,
-          route: '/routines/templates'),
+          route: '/templates/library'),
       const _LibraryEntry(
           title: 'Derin iş bloğu',
           tagline: '90 dk odak seansı',
@@ -197,7 +197,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           icon: Icons.center_focus_strong_rounded,
           accent: LifeTokens.accent,
           domain: _LibraryDomain.routine,
-          route: '/routines/templates'),
+          route: '/templates/library'),
       // ── Diet ──
       const _LibraryEntry(
           title: 'Akdeniz diyeti',
