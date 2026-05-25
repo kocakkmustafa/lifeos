@@ -1,0 +1,189 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/features/routines/routines_list_screen.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// A compact "RUTİNLERİM" section for the Today screen.
+///
+/// Shows up to 5 of the user's active routines with one-tap complete.
+/// Empty state nudges toward the template library so the section never
+/// looks stale. "Tümünü gör" deep-links into the full routines list.
+///
+/// Designed to drop straight into `today_screen.dart`'s ListView between
+/// the ritual block and the domain rows.
+class TodayRoutinesSection extends ConsumerWidget {
+  const TodayRoutinesSection({super.key, this.maxItems = 5});
+
+  final int maxItems;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(activeRoutinesProvider);
+
+    return async.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (routines) {
+        if (routines.isEmpty) return _emptyTeaser(context);
+        final visible = routines.take(maxItems).toList();
+        final remaining = routines.length - visible.length;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Text('RUTİNLERİM', style: LifeType.sectionLabel(context)),
+              const Spacer(),
+              GestureDetector(
+                onTap: () => context.push('/routines'),
+                child: Text(
+                  remaining > 0 ? 'Tümünü gör (+$remaining)' : 'Tümünü gör',
+                  style: LifeType.caption(context).copyWith(
+                    color: LifeTokens.accent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ]),
+            const SizedBox(height: LifeTokens.space2),
+            ...visible.map((r) => _RoutineRow(
+                  name: r.name,
+                  meta: '${_moduleLabel(r.moduleType)} · ${r.frequency}',
+                  isKind: r.streakType == 'flexible',
+                  onComplete: () async {
+                    await ref
+                        .read(routineRepositoryProvider)
+                        .markCompleted(r.id, DateTime.now());
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      behavior: SnackBarBehavior.floating,
+                      content: Text('✓ "${r.name}" tamamlandı'),
+                      duration: const Duration(milliseconds: 1400),
+                    ));
+                  },
+                )),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _emptyTeaser(BuildContext context) {
+    return GestureDetector(
+      onTap: () => context.push('/templates/library'),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: LifeTokens.accentSoft.withValues(alpha: 0.35),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(children: [
+          Icon(Icons.add_task,
+              color: LifeTokens.accent.withValues(alpha: 0.85), size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Henüz rutinin yok',
+                  style: LifeType.body(context)
+                      .copyWith(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  'Şablon kütüphanesinden seç ya da kendi rutinini oluştur',
+                  style: LifeType.caption(context),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right,
+              size: 18,
+              color: LifeTokens.inkSecondary.withValues(alpha: 0.6)),
+        ]),
+      ),
+    );
+  }
+
+  static String _moduleLabel(String m) {
+    switch (m) {
+      case 'health':
+        return 'Sağlık';
+      case 'education':
+        return 'Eğitim';
+      case 'finance':
+        return 'Finans';
+      case 'life':
+      default:
+        return 'Yaşam';
+    }
+  }
+}
+
+class _RoutineRow extends StatelessWidget {
+  final String name;
+  final String meta;
+  final bool isKind;
+  final Future<void> Function() onComplete;
+
+  const _RoutineRow({
+    required this.name,
+    required this.meta,
+    required this.isKind,
+    required this.onComplete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Expanded(
+                  child: Text(
+                    name,
+                    style: LifeType.body(context).copyWith(fontSize: 15),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (isKind)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Tooltip(
+                      message: 'Nazik streak',
+                      child: Icon(Icons.spa,
+                          size: 12,
+                          color: LifeTokens.inkSecondary
+                              .withValues(alpha: 0.7)),
+                    ),
+                  ),
+              ]),
+              const SizedBox(height: 1),
+              Text(meta,
+                  style: LifeType.caption(context).copyWith(
+                      color: LifeTokens.inkSecondary, fontSize: 11)),
+            ],
+          ),
+        ),
+        IconButton(
+          onPressed: onComplete,
+          icon: Icon(Icons.check_circle_outline,
+              color: LifeTokens.accent, size: 22),
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+          tooltip: 'Tamamla',
+        ),
+      ]),
+    );
+  }
+}
