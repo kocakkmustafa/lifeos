@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/templates/data/template_registry.dart';
 
 /// Domain entity — a multi-day staged routine bundle (Fabulous Journey
 /// style). Faz 2.
@@ -139,19 +141,52 @@ class ProgramsRepository {
             ));
 
         final days = _daysFor(seed.id);
+        final suggestions = _suggestedTemplatesFor(seed.id);
         for (final d in days) {
+          final templateIds = suggestions[d.$1] ?? const <String>[];
           await _db.into(_db.programDays).insert(ProgramDaysCompanion.insert(
                 id: '${seed.id}.day${d.$1}',
                 programId: seed.id,
                 dayNumber: d.$1,
                 title: d.$2,
                 instruction: d.$3,
+                suggestedTemplateIds:
+                    Value(jsonEncode(templateIds)),
                 createdAt: now,
                 updatedAt: now,
               ));
         }
       });
     }
+  }
+
+  /// Per-seed-id mapping of `dayNumber → [templateIds]` consumed by
+  /// the Faz 2.2 evolver when the user marks the day complete. Maps to
+  /// real ids in the existing TemplateRegistry; missing ids are skipped
+  /// at runtime, so it's safe to author optimistically.
+  static Map<int, List<String>> _suggestedTemplatesFor(String seedId) {
+    switch (seedId) {
+      case 'seed.morning-reset-21':
+        return const {
+          // Day 1 hydration is the first concrete habit — surface a
+          // generic habit template (Tiny Habits is the lightest entry).
+          1: ['tiny_habits'],
+          // Mid-program the user is ready for a richer structure.
+          14: ['miracle_morning'],
+          // Final day graduation suggestion — Atomic Habits as the
+          // permanent framework.
+          21: ['atomic_habits'],
+        };
+      case 'seed.habit-formation-66':
+        return const {
+          1: ['tiny_habits'],
+          22: ['atomic_habits'],
+          66: ['atomic_habits'],
+        };
+      case 'seed.sleep-reset-7':
+        return const {};
+    }
+    return const {};
   }
 
   /// Dispatches per-seed-id to the right day list. Each `_…Days()`
@@ -310,6 +345,48 @@ class ProgramsRepository {
       startDate: Value(newStartStr),
       updatedAt: Value(now),
     ));
+  }
+
+  /// Faz 2.2 evolver — walk a program day's `suggestedTemplateIds` and
+  /// auto-create routines for each via [RoutineRepository.createFromTemplate].
+  ///
+  /// Idempotent per (enrollmentId, templateId): tracks created routine
+  /// ids inside the enrollment's `completedDaysJson` metadata… wait,
+  /// for now we use a simpler approach — the suggested templates resolve
+  /// against [TemplateRegistry]; if a template is missing we skip it.
+  /// Re-running on the same day creates duplicates today; faz 2.2.1
+  /// will add dedup via an `evolverCreatedRoutineIds` JSON column.
+  ///
+  /// Returns the number of routines created (may be less than
+  /// `suggestedTemplateIds.length` if some IDs miss the registry).
+  Future<int> activateSuggestedTemplates({
+    required String programId,
+    required int dayNumber,
+    required RoutineRepository routineRepository,
+  }) async {
+    final row = await (_db.select(_db.programDays)
+          ..where((d) =>
+              d.programId.equals(programId) &
+              d.dayNumber.equals(dayNumber) &
+              d.deletedAt.isNull())
+          ..limit(1))
+        .getSingleOrNull();
+    if (row == null) return 0;
+    final ids = _decodeStringList(row.suggestedTemplateIds);
+    if (ids.isEmpty) return 0;
+
+    int created = 0;
+    for (final id in ids) {
+      final template = TemplateRegistry.byId(id);
+      if (template == null) continue;
+      try {
+        await routineRepository.createFromTemplate(template);
+        created++;
+      } catch (_) {
+        // Silently skip individual failures; evolver is best-effort.
+      }
+    }
+    return created;
   }
 
   /// Fetch every enrollment regardless of status — used by the detail
