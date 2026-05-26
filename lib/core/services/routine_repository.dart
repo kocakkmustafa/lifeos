@@ -37,10 +37,24 @@ class RoutineRepository {
   /// `education`, `finance`) so downstream Today/Insights surfaces can
   /// group routines correctly.
   ///
+  /// Template metadata (framework, author, totalMinutes, trackerSuggestion,
+  /// rationale) is copied into the routine's `metadataJson` under a
+  /// `templateSource` namespace so downstream surfaces (detail, list)
+  /// can display "Şablon kaynağı: Atomic Habits / James Clear" etc.
+  /// without re-fetching the preset.
+  ///
   /// Returns the id of the newly inserted routine.
   Future<String> createFromTemplate(PresetTemplate t) async {
     final now = DateTime.now().toUtc();
     final id = _uuid.v4();
+
+    final templateMetadata = <String, dynamic>{
+      'templateId': t.id,
+      'templateRationale': t.rationale,
+      // Copy every known preset metadata key. The Map shape stays free-form
+      // so future preset additions (e.g. `evidenceLevel`) flow through.
+      if (t.metadata.isNotEmpty) ...t.metadata,
+    };
 
     await _db.into(_db.routines).insert(
           RoutinesCompanion.insert(
@@ -51,6 +65,7 @@ class RoutineRepository {
             // Kind-streak by default — Gentler Streak / 2026 trend. Strict
             // streak is opt-in via Settings later.
             streakType: const Value('flexible'),
+            metadataJson: Value(jsonEncode({'templateSource': templateMetadata})),
             createdAt: now,
             updatedAt: now,
           ),

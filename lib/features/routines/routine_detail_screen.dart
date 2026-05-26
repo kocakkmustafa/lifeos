@@ -102,6 +102,10 @@ class RoutineDetailScreen extends ConsumerWidget {
                 ],
               ),
 
+              // Template source attribution (when routine was created
+              // from a preset template — pulled from metadata.templateSource)
+              ..._templateSourceBlock(context, r),
+
               const SizedBox(height: LifeTokens.space6),
 
               // Streak stats
@@ -305,6 +309,84 @@ class RoutineDetailScreen extends ConsumerWidget {
       }
     } catch (_) {}
     return null;
+  }
+
+  /// Render a small attribution block when this routine was created
+  /// from a preset template — shows the framework + author + rationale
+  /// in a muted card. Returns an empty list when no source data.
+  List<Widget> _templateSourceBlock(BuildContext context, Routine r) {
+    Map<String, dynamic>? src;
+    try {
+      final decoded = jsonDecode(r.metadataJson);
+      if (decoded is Map<String, dynamic>) {
+        final s = decoded['templateSource'];
+        if (s is Map<String, dynamic>) src = s;
+      }
+    } catch (_) {}
+    if (src == null) return const [];
+
+    final framework = src['framework'] as String?;
+    final author = src['author'] as String?;
+    final rationale = src['templateRationale'] as String?;
+    if (framework == null && author == null && rationale == null) {
+      return const [];
+    }
+
+    final tagParts = <String>[
+      if (framework != null) framework,
+      if (author != null) author,
+    ];
+
+    return [
+      const SizedBox(height: LifeTokens.space4),
+      Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: LifeTokens.accentSoft.withValues(alpha: 0.30),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Icon(Icons.menu_book_outlined,
+                  size: 14,
+                  color: LifeTokens.inkSecondary.withValues(alpha: 0.9)),
+              const SizedBox(width: 6),
+              Text(
+                'ŞABLON KAYNAĞI',
+                style: LifeType.caption(context).copyWith(
+                  fontSize: 10,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w700,
+                  color: LifeTokens.inkSecondary,
+                ),
+              ),
+            ]),
+            if (tagParts.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                tagParts.join(' · '),
+                style: LifeType.body(context).copyWith(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            if (rationale != null && rationale.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                rationale,
+                style: LifeType.caption(context).copyWith(
+                  fontStyle: FontStyle.italic,
+                  color: LifeTokens.inkSecondary,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ];
   }
 
   static Color _moduleColor(String m) {
