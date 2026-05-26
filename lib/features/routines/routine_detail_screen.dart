@@ -10,6 +10,7 @@ import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/domain/models/cross_module/routine_log.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/routines/widgets/routine_heatmap.dart';
+import 'package:lifeos/features/routines/widgets/value_checkin_sheet.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -163,12 +164,26 @@ class RoutineDetailScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
 
-              // Complete today CTA
+              // Complete today CTA. For non-Checkbox routines a sheet
+              // captures the per-day value + optional note (faz 1.2.3);
+              // Checkbox routines stay one-tap.
               ElevatedButton.icon(
                 onPressed: () async {
+                  double? value;
+                  String? note;
+                  if (_typeLabelOf(r) != null) {
+                    final result = await showValueCheckInSheet(
+                      context: context,
+                      routine: r,
+                    );
+                    if (result == null) return; // cancelled
+                    value = result.value;
+                    note = result.note;
+                  }
                   await ref
                       .read(routineRepositoryProvider)
-                      .markCompleted(r.id, DateTime.now());
+                      .markCompleted(r.id, DateTime.now(),
+                          value: value, note: note);
                   // ignore: unused_result
                   ref.refresh(_routineDetailProvider(routineId));
                   // ignore: unused_result
