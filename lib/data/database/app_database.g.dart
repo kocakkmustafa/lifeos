@@ -10367,6 +10367,16 @@ class $RoutineLogsTable extends RoutineLogs
       requiredDuringInsert: true,
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("completed" IN (0, 1))'));
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<double> value = GeneratedColumn<double>(
+      'value', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+      'note', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
@@ -10386,8 +10396,17 @@ class $RoutineLogsTable extends RoutineLogs
       'deleted_at', aliasedName, true,
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, routineId, date, completed, createdAt, updatedAt, deletedAt];
+  List<GeneratedColumn> get $columns => [
+        id,
+        routineId,
+        date,
+        completed,
+        value,
+        note,
+        createdAt,
+        updatedAt,
+        deletedAt
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -10420,6 +10439,14 @@ class $RoutineLogsTable extends RoutineLogs
           completed.isAcceptableOrUnknown(data['completed']!, _completedMeta));
     } else if (isInserting) {
       context.missing(_completedMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+          _valueMeta, value.isAcceptableOrUnknown(data['value']!, _valueMeta));
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+          _noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
     }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
@@ -10454,6 +10481,10 @@ class $RoutineLogsTable extends RoutineLogs
           .read(DriftSqlType.string, data['${effectivePrefix}date'])!,
       completed: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}completed'])!,
+      value: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}value']),
+      note: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}note']),
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping
@@ -10474,6 +10505,16 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
   final String routineId;
   final String date;
   final bool completed;
+
+  /// Faz 1.2.3 — per-day value for Quantity / Duration / TargetByDate
+  /// routine types. Null for Checkbox routines (which only need
+  /// `completed`). When set, detail screen heatmap intensity scales
+  /// by value vs target ratio; "%75 tamamlandı" badges become possible.
+  final double? value;
+
+  /// Optional free-text note for the day's completion ("yoğun gün,
+  /// yarım tamamladım"). Surfaces in the future routine-detail log list.
+  final String? note;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -10482,6 +10523,8 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
       required this.routineId,
       required this.date,
       required this.completed,
+      this.value,
+      this.note,
       required this.createdAt,
       required this.updatedAt,
       this.deletedAt});
@@ -10492,6 +10535,12 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
     map['routine_id'] = Variable<String>(routineId);
     map['date'] = Variable<String>(date);
     map['completed'] = Variable<bool>(completed);
+    if (!nullToAbsent || value != null) {
+      map['value'] = Variable<double>(value);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -10506,6 +10555,9 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
       routineId: Value(routineId),
       date: Value(date),
       completed: Value(completed),
+      value:
+          value == null && nullToAbsent ? const Value.absent() : Value(value),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -10522,6 +10574,8 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
       routineId: serializer.fromJson<String>(json['routineId']),
       date: serializer.fromJson<String>(json['date']),
       completed: serializer.fromJson<bool>(json['completed']),
+      value: serializer.fromJson<double?>(json['value']),
+      note: serializer.fromJson<String?>(json['note']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -10535,6 +10589,8 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
       'routineId': serializer.toJson<String>(routineId),
       'date': serializer.toJson<String>(date),
       'completed': serializer.toJson<bool>(completed),
+      'value': serializer.toJson<double?>(value),
+      'note': serializer.toJson<String?>(note),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -10546,6 +10602,8 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
           String? routineId,
           String? date,
           bool? completed,
+          Value<double?> value = const Value.absent(),
+          Value<String?> note = const Value.absent(),
           DateTime? createdAt,
           DateTime? updatedAt,
           Value<DateTime?> deletedAt = const Value.absent()}) =>
@@ -10554,6 +10612,8 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
         routineId: routineId ?? this.routineId,
         date: date ?? this.date,
         completed: completed ?? this.completed,
+        value: value.present ? value.value : this.value,
+        note: note.present ? note.value : this.note,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
         deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -10564,6 +10624,8 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
       routineId: data.routineId.present ? data.routineId.value : this.routineId,
       date: data.date.present ? data.date.value : this.date,
       completed: data.completed.present ? data.completed.value : this.completed,
+      value: data.value.present ? data.value.value : this.value,
+      note: data.note.present ? data.note.value : this.note,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -10577,6 +10639,8 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
           ..write('routineId: $routineId, ')
           ..write('date: $date, ')
           ..write('completed: $completed, ')
+          ..write('value: $value, ')
+          ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -10585,8 +10649,8 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
   }
 
   @override
-  int get hashCode => Object.hash(
-      id, routineId, date, completed, createdAt, updatedAt, deletedAt);
+  int get hashCode => Object.hash(id, routineId, date, completed, value, note,
+      createdAt, updatedAt, deletedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -10595,6 +10659,8 @@ class RoutineLogData extends DataClass implements Insertable<RoutineLogData> {
           other.routineId == this.routineId &&
           other.date == this.date &&
           other.completed == this.completed &&
+          other.value == this.value &&
+          other.note == this.note &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -10605,6 +10671,8 @@ class RoutineLogsCompanion extends UpdateCompanion<RoutineLogData> {
   final Value<String> routineId;
   final Value<String> date;
   final Value<bool> completed;
+  final Value<double?> value;
+  final Value<String?> note;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -10614,6 +10682,8 @@ class RoutineLogsCompanion extends UpdateCompanion<RoutineLogData> {
     this.routineId = const Value.absent(),
     this.date = const Value.absent(),
     this.completed = const Value.absent(),
+    this.value = const Value.absent(),
+    this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -10624,6 +10694,8 @@ class RoutineLogsCompanion extends UpdateCompanion<RoutineLogData> {
     required String routineId,
     required String date,
     required bool completed,
+    this.value = const Value.absent(),
+    this.note = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.deletedAt = const Value.absent(),
@@ -10639,6 +10711,8 @@ class RoutineLogsCompanion extends UpdateCompanion<RoutineLogData> {
     Expression<String>? routineId,
     Expression<String>? date,
     Expression<bool>? completed,
+    Expression<double>? value,
+    Expression<String>? note,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -10649,6 +10723,8 @@ class RoutineLogsCompanion extends UpdateCompanion<RoutineLogData> {
       if (routineId != null) 'routine_id': routineId,
       if (date != null) 'date': date,
       if (completed != null) 'completed': completed,
+      if (value != null) 'value': value,
+      if (note != null) 'note': note,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -10661,6 +10737,8 @@ class RoutineLogsCompanion extends UpdateCompanion<RoutineLogData> {
       Value<String>? routineId,
       Value<String>? date,
       Value<bool>? completed,
+      Value<double?>? value,
+      Value<String?>? note,
       Value<DateTime>? createdAt,
       Value<DateTime>? updatedAt,
       Value<DateTime?>? deletedAt,
@@ -10670,6 +10748,8 @@ class RoutineLogsCompanion extends UpdateCompanion<RoutineLogData> {
       routineId: routineId ?? this.routineId,
       date: date ?? this.date,
       completed: completed ?? this.completed,
+      value: value ?? this.value,
+      note: note ?? this.note,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -10691,6 +10771,12 @@ class RoutineLogsCompanion extends UpdateCompanion<RoutineLogData> {
     }
     if (completed.present) {
       map['completed'] = Variable<bool>(completed.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<double>(value.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -10714,6 +10800,8 @@ class RoutineLogsCompanion extends UpdateCompanion<RoutineLogData> {
           ..write('routineId: $routineId, ')
           ..write('date: $date, ')
           ..write('completed: $completed, ')
+          ..write('value: $value, ')
+          ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -21836,6 +21924,8 @@ typedef $$RoutineLogsTableCreateCompanionBuilder = RoutineLogsCompanion
   required String routineId,
   required String date,
   required bool completed,
+  Value<double?> value,
+  Value<String?> note,
   required DateTime createdAt,
   required DateTime updatedAt,
   Value<DateTime?> deletedAt,
@@ -21847,6 +21937,8 @@ typedef $$RoutineLogsTableUpdateCompanionBuilder = RoutineLogsCompanion
   Value<String> routineId,
   Value<String> date,
   Value<bool> completed,
+  Value<double?> value,
+  Value<String?> note,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<DateTime?> deletedAt,
@@ -21889,6 +21981,12 @@ class $$RoutineLogsTableFilterComposer
 
   ColumnFilters<bool> get completed => $composableBuilder(
       column: $table.completed, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get value => $composableBuilder(
+      column: $table.value, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get note => $composableBuilder(
+      column: $table.note, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -21938,6 +22036,12 @@ class $$RoutineLogsTableOrderingComposer
   ColumnOrderings<bool> get completed => $composableBuilder(
       column: $table.completed, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<double> get value => $composableBuilder(
+      column: $table.value, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get note => $composableBuilder(
+      column: $table.note, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
@@ -21985,6 +22089,12 @@ class $$RoutineLogsTableAnnotationComposer
 
   GeneratedColumn<bool> get completed =>
       $composableBuilder(column: $table.completed, builder: (column) => column);
+
+  GeneratedColumn<double> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -22043,6 +22153,8 @@ class $$RoutineLogsTableTableManager extends RootTableManager<
             Value<String> routineId = const Value.absent(),
             Value<String> date = const Value.absent(),
             Value<bool> completed = const Value.absent(),
+            Value<double?> value = const Value.absent(),
+            Value<String?> note = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
@@ -22053,6 +22165,8 @@ class $$RoutineLogsTableTableManager extends RootTableManager<
             routineId: routineId,
             date: date,
             completed: completed,
+            value: value,
+            note: note,
             createdAt: createdAt,
             updatedAt: updatedAt,
             deletedAt: deletedAt,
@@ -22063,6 +22177,8 @@ class $$RoutineLogsTableTableManager extends RootTableManager<
             required String routineId,
             required String date,
             required bool completed,
+            Value<double?> value = const Value.absent(),
+            Value<String?> note = const Value.absent(),
             required DateTime createdAt,
             required DateTime updatedAt,
             Value<DateTime?> deletedAt = const Value.absent(),
@@ -22073,6 +22189,8 @@ class $$RoutineLogsTableTableManager extends RootTableManager<
             routineId: routineId,
             date: date,
             completed: completed,
+            value: value,
+            note: note,
             createdAt: createdAt,
             updatedAt: updatedAt,
             deletedAt: deletedAt,

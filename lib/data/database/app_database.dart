@@ -60,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   Future<void> close() {
@@ -272,6 +272,24 @@ class AppDatabase extends _$AppDatabase {
                 rethrow;
               }
             }
+          }
+
+          // v12 → v13: RoutineLogs per-day value + note
+          // Enables Quantity / Duration / TargetByDate routines to record
+          // a numeric value per day, plus an optional free-text note.
+          if (from < 13) {
+            Future<void> safeAddCol(dynamic table, GeneratedColumn col) async {
+              try {
+                await m.addColumn(table, col);
+              } catch (e) {
+                if (!e.toString().contains('duplicate column name')) {
+                  rethrow;
+                }
+              }
+            }
+
+            await safeAddCol(routineLogs, routineLogs.value);
+            await safeAddCol(routineLogs, routineLogs.note);
           }
         },
         beforeOpen: (details) async {
