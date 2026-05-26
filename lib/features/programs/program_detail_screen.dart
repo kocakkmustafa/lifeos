@@ -1,0 +1,515 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lifeos/core/services/programs_repository.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// Bundle loaded per program-detail visit. Includes the program
+/// definition, every day, and the user's active enrollment if any.
+class _ProgramDetailBundle {
+  final Program program;
+  final List<ProgramDay> days;
+  final ProgramEnrollment? enrollment;
+  const _ProgramDetailBundle({
+    required this.program,
+    required this.days,
+    this.enrollment,
+  });
+}
+
+final _programDetailProvider = FutureProvider.autoDispose
+    .family<_ProgramDetailBundle, String>((ref, id) async {
+  final repo = ref.watch(programsRepositoryProvider);
+  final program = await repo.programById(id);
+  if (program == null) {
+    throw StateError('Program not found: $id');
+  }
+  final days = await repo.daysFor(id);
+  final enrollments = await repo.activeEnrollments();
+  ProgramEnrollment? mine;
+  for (final e in enrollments) {
+    if (e.programId == id) {
+      mine = e;
+      break;
+    }
+  }
+  return _ProgramDetailBundle(
+    program: program,
+    days: days,
+    enrollment: mine,
+  );
+});
+
+/// `/programs/:id` — Per-program detail.
+///
+/// Shows:
+///   - Program header (name, description, duration / source pills)
+///   - Bugünkü step focus card (large CTA "Bugünü tamamla")
+///   - Day timeline (every day with a check / today-ring / faded marker)
+///   - Footer "Programı bırak" when enrolled (confirm + abandon)
+class ProgramDetailScreen extends ConsumerWidget {
+  final String programId;
+
+  const ProgramDetailScreen({super.key, required this.programId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(_programDetailProvider(programId));
+
+    return LifePageScaffold(
+      topBar: const LifeTopBar(leftLabel: 'Program'),
+      child: async.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Text('Yüklenemedi: $e',
+                style: LifeType.body(context)
+                    .copyWith(color: LifeTokens.danger),
+                textAlign: TextAlign.center),
+          ),
+        ),
+        data: (bundle) {
+          final p = bundle.program;
+          final days = bundle.days;
+          final enr = bundle.enrollment;
+          final currentDay = enr?.currentDayFor(p.durationDays);
+          final completedDays = enr?.completedDays ?? const <int>{};
+          final isEnrolled = enr != null;
+          final isFinished = completedDays.length >= p.durationDays;
+
+          ProgramDay? todayStep;
+          if (currentDay != null) {
+            for (final d in days) {
+              if (d.dayNumber == currentDay) {
+                todayStep = d;
+                break;
+              }
+            }
+          }
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            children: [
+              // Header
+              Text(p.name,
+                  style: LifeType.h1(context).copyWith(fontSize: 26)),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  _Pill(
+                      label: '${p.durationDays} gün',
+                      icon: Icons.event_repeat,
+                      color: LifeTokens.accent),
+                  if (p.source != null)
+                    _Pill(
+                        label: p.source!,
+                        icon: Icons.bookmark_outline,
+                        color: LifeTokens.inkSecondary),
+                  if (isEnrolled)
+                    _Pill(
+                        label:
+                            'Gün ${currentDay!} · ${completedDays.length}/${p.durationDays}',
+                        icon: Icons.local_fire_department,
+                        color: LifeTokens.accent),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(p.description, style: LifeType.body(context)),
+
+              const SizedBox(height: LifeTokens.space6),
+
+              // Today's focus card (only when enrolled + not finished)
+              if (isEnrolled && !isFinished && todayStep != null) ...[
+                _TodayFocusCard(
+                  step: todayStep,
+                  alreadyCompleted: completedDays.contains(todayStep.dayNumber),
+                  onComplete: () async {
+                    await ref
+                        .read(programsRepositoryProvider)
+                        .markDayCompleted(enr.id, todayStep!.dayNumber);
+                    // ignore: unused_result
+                    ref.refresh(_programDetailProvider(programId));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      behavior: SnackBarBehavior.floating,
+                      content: Text(
+                          '✓ Gün ${todayStep.dayNumber} tamamlandı'),
+                    ));
+                  },
+                ),
+                const SizedBox(height: LifeTokens.space6),
+              ],
+
+              // Finished celebration
+              if (isFinished) ...[
+                _FinishedCard(
+                  programName: p.name,
+                  durationDays: p.durationDays,
+                ),
+                const SizedBox(height: LifeTokens.space6),
+              ],
+
+              // Enroll CTA (when not yet enrolled)
+              if (!isEnrolled) ...[
+                ElevatedButton.icon(
+                  onPressed: () async {
+                    await ref
+                        .read(programsRepositoryProvider)
+                        .enroll(p.id);
+                    // ignore: unused_result
+                    ref.refresh(_programDetailProvider(programId));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      behavior: SnackBarBehavior.floating,
+                      content: Text('✓ "${p.name}" programına başladın'),
+                    ));
+                  },
+                  icon: const Icon(Icons.play_arrow, size: 22),
+                  label: Text('Programa Başla',
+                      style: LifeType.body(context).copyWith(
+                          color: LifeTokens.bgPrimary,
+                          fontWeight: FontWeight.w700)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: LifeTokens.accent,
+                    foregroundColor: LifeTokens.bgPrimary,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    elevation: 0,
+                  ),
+                ),
+                const SizedBox(height: LifeTokens.space6),
+              ],
+
+              // Day timeline
+              Text('GÜNLER', style: LifeType.sectionLabel(context)),
+              const SizedBox(height: 8),
+              ...days.map((d) => _DayRow(
+                    day: d,
+                    isToday: d.dayNumber == currentDay,
+                    isCompleted: completedDays.contains(d.dayNumber),
+                    isFuture: currentDay != null && d.dayNumber > currentDay,
+                    onTap: () => _showDayDetail(context, d),
+                  )),
+
+              // Abandon footer (enrolled only)
+              if (isEnrolled && !isFinished) ...[
+                const SizedBox(height: LifeTokens.space6),
+                TextButton.icon(
+                  onPressed: () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Programı bırak?'),
+                        content: Text(
+                            '"${p.name}" durdurulacak. İlerlemen kayıtlı kalır, yeniden başlayabilirsin.'),
+                        actions: [
+                          TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: const Text('Vazgeç')),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            style: FilledButton.styleFrom(
+                                backgroundColor: LifeTokens.danger),
+                            child: const Text('Bırak'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirmed != true) return;
+                    await ref
+                        .read(programsRepositoryProvider)
+                        .abandonEnrollment(enr.id);
+                    // ignore: unused_result
+                    ref.refresh(_programDetailProvider(programId));
+                    if (!context.mounted) return;
+                    context.pop();
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      behavior: SnackBarBehavior.floating,
+                      content: Text('"${p.name}" durduruldu'),
+                    ));
+                  },
+                  icon: Icon(Icons.stop_circle_outlined,
+                      size: 18,
+                      color: LifeTokens.danger.withValues(alpha: 0.85)),
+                  label: Text('Programı bırak',
+                      style: LifeType.body(context).copyWith(
+                          color: LifeTokens.danger.withValues(alpha: 0.85))),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  void _showDayDetail(BuildContext context, ProgramDay d) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: LifeTokens.bgPrimary,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: LifeTokens.inkSecondary.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            Text('Gün ${d.dayNumber}',
+                style: LifeType.caption(ctx)
+                    .copyWith(fontWeight: FontWeight.w700, fontSize: 11)),
+            const SizedBox(height: 4),
+            Text(d.title,
+                style: LifeType.h1(ctx).copyWith(fontSize: 20)),
+            const SizedBox(height: 10),
+            Text(d.instruction, style: LifeType.body(ctx)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final Color color;
+  const _Pill({required this.label, required this.icon, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: color),
+          const SizedBox(width: 4),
+          Text(label,
+              style: LifeType.caption(context).copyWith(
+                color: color,
+                fontWeight: FontWeight.w600,
+                fontSize: 11,
+              )),
+        ],
+      ),
+    );
+  }
+}
+
+class _TodayFocusCard extends StatelessWidget {
+  final ProgramDay step;
+  final bool alreadyCompleted;
+  final Future<void> Function() onComplete;
+
+  const _TodayFocusCard({
+    required this.step,
+    required this.alreadyCompleted,
+    required this.onComplete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: LifeTokens.accent.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: LifeTokens.accent.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(Icons.today, color: LifeTokens.accent, size: 18),
+            const SizedBox(width: 6),
+            Text('BUGÜN — GÜN ${step.dayNumber}',
+                style: LifeType.caption(context).copyWith(
+                    color: LifeTokens.accent,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 11)),
+          ]),
+          const SizedBox(height: 10),
+          Text(step.title,
+              style: LifeType.h1(context).copyWith(fontSize: 22)),
+          const SizedBox(height: 8),
+          Text(step.instruction, style: LifeType.body(context)),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: alreadyCompleted ? null : onComplete,
+              icon: Icon(
+                  alreadyCompleted ? Icons.check : Icons.check_circle_outline,
+                  size: 20),
+              label: Text(
+                  alreadyCompleted ? 'Bugün tamamlandı ✓' : 'Bugünü tamamla',
+                  style: LifeType.body(context).copyWith(
+                      color: LifeTokens.bgPrimary,
+                      fontWeight: FontWeight.w700)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: alreadyCompleted
+                    ? LifeTokens.success
+                    : LifeTokens.accent,
+                foregroundColor: LifeTokens.bgPrimary,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                elevation: 0,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FinishedCard extends StatelessWidget {
+  final String programName;
+  final int durationDays;
+  const _FinishedCard({
+    required this.programName,
+    required this.durationDays,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: LifeTokens.success.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: LifeTokens.success.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(Icons.celebration, color: LifeTokens.success, size: 22),
+            const SizedBox(width: 8),
+            Text('TAMAMLANDI',
+                style: LifeType.caption(context).copyWith(
+                    color: LifeTokens.success,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 11)),
+          ]),
+          const SizedBox(height: 10),
+          Text('$durationDays gün tamamlandı 🎉',
+              style: LifeType.h1(context).copyWith(fontSize: 22)),
+          const SizedBox(height: 6),
+          Text(
+            '"$programName" yolculuğun bitti. Şimdi kendi rutinlerini kurmaya devam et — alıştığın hareketleri Smart Builder ile kalıcı yap.',
+            style: LifeType.body(context),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DayRow extends StatelessWidget {
+  final ProgramDay day;
+  final bool isToday;
+  final bool isCompleted;
+  final bool isFuture;
+  final VoidCallback onTap;
+
+  const _DayRow({
+    required this.day,
+    required this.isToday,
+    required this.isCompleted,
+    required this.isFuture,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final markerBg = isCompleted
+        ? LifeTokens.accent
+        : (isToday
+            ? LifeTokens.accent.withValues(alpha: 0.18)
+            : LifeTokens.accentSoft.withValues(alpha: 0.35));
+    final markerBorder = isToday
+        ? LifeTokens.accent
+        : (isCompleted
+            ? LifeTokens.accent
+            : Colors.transparent);
+    final markerIcon = isCompleted ? Icons.check : null;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: markerBg,
+                shape: BoxShape.circle,
+                border: Border.all(color: markerBorder, width: 2),
+              ),
+              alignment: Alignment.center,
+              child: markerIcon != null
+                  ? Icon(markerIcon,
+                      size: 16, color: LifeTokens.bgPrimary)
+                  : Text('${day.dayNumber}',
+                      style: LifeType.caption(context).copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: isFuture
+                            ? LifeTokens.inkSecondary
+                            : LifeTokens.inkPrimary,
+                        fontSize: 12,
+                      )),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                day.title,
+                style: LifeType.body(context).copyWith(
+                  fontSize: 15,
+                  color: isFuture
+                      ? LifeTokens.inkSecondary.withValues(alpha: 0.85)
+                      : LifeTokens.inkPrimary,
+                  fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Icon(Icons.chevron_right,
+                size: 16,
+                color: LifeTokens.inkSecondary.withValues(alpha: 0.5)),
+          ],
+        ),
+      ),
+    );
+  }
+}
