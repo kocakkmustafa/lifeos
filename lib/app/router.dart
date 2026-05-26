@@ -46,6 +46,7 @@ import 'package:lifeos/features/routines/smart_routine_builder_screen.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/routines/routine_detail_screen.dart';
 import 'package:lifeos/features/programs/programs_list_screen.dart';
+import 'package:lifeos/features/programs/program_detail_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/home',
@@ -236,6 +237,11 @@ final router = GoRouter(
         GoRoute(
             path: '/programs',
             builder: (_, __) => const ProgramsListScreen()),
+        GoRoute(
+            path: '/programs/:id',
+            builder: (ctx, state) => ProgramDetailScreen(
+                  programId: state.pathParameters['id'] ?? '',
+                )),
 
         // ── Preset Şablon Kütüphanesi ──────────────────────
         GoRoute(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -75,10 +76,16 @@ class ProgramsListScreen extends ConsumerWidget {
                     final currentDay = enr.currentDayFor(p.durationDays);
                     final progress = enr.completedDays.length /
                         (p.durationDays == 0 ? 1 : p.durationDays);
-                    return _ActiveEnrollmentCard(
-                      program: p,
-                      currentDay: currentDay,
-                      progress: progress.clamp(0.0, 1.0),
+                    return InkWell(
+                      onTap: p.id.isEmpty
+                          ? null
+                          : () => context.push('/programs/${p.id}'),
+                      borderRadius: BorderRadius.circular(12),
+                      child: _ActiveEnrollmentCard(
+                        program: p,
+                        currentDay: currentDay,
+                        progress: progress.clamp(0.0, 1.0),
+                      ),
                     );
                   }),
                   const SizedBox(height: LifeTokens.space6),
@@ -87,21 +94,27 @@ class ProgramsListScreen extends ConsumerWidget {
                 // Available programs
                 Text('KÜTÜPHANE', style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
-                ...bundle.programs.map((p) => _ProgramCard(
-                      program: p,
-                      enrolled: activeIds.contains(p.id),
-                      onEnroll: () async {
-                        await ref
-                            .read(programsRepositoryProvider)
-                            .enroll(p.id);
-                        // ignore: unused_result
-                        ref.refresh(_programsBundleProvider);
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          behavior: SnackBarBehavior.floating,
-                          content: Text('✓ "${p.name}" programına başladın'),
-                        ));
-                      },
+                ...bundle.programs.map((p) => InkWell(
+                      onTap: () => context.push('/programs/${p.id}'),
+                      borderRadius: BorderRadius.circular(12),
+                      child: _ProgramCard(
+                        program: p,
+                        enrolled: activeIds.contains(p.id),
+                        onEnroll: () async {
+                          await ref
+                              .read(programsRepositoryProvider)
+                              .enroll(p.id);
+                          // ignore: unused_result
+                          ref.refresh(_programsBundleProvider);
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(SnackBar(
+                            behavior: SnackBarBehavior.floating,
+                            content:
+                                Text('✓ "${p.name}" programına başladın'),
+                          ));
+                        },
+                      ),
                     )),
               ],
             ),
