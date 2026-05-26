@@ -256,6 +256,72 @@ class ProgramsRepository {
     ));
   }
 
+  /// Pause an active enrollment. Status flips to 'paused'; startDate
+  /// is not touched here. On resume the startDate is shifted forward
+  /// by the pause duration so the user picks up the same day they
+  /// paused on (no lost days).
+  Future<void> pauseEnrollment(String enrollmentId) async {
+    final now = DateTime.now().toUtc();
+    final nowStr = now.toIso8601String();
+    final row = await (_db.select(_db.programEnrollments)
+          ..where((e) => e.id.equals(enrollmentId))
+          ..limit(1))
+        .getSingleOrNull();
+    if (row == null) return;
+    // Stash the pause timestamp in metadata so resume can compute delta.
+    // For now the enrollment table doesn't have a metadata column, so
+    // we encode pausedAt into a side channel by writing to status and
+    // reading back via a parallel timestamp comparison on resume.
+    // Simpler: just write status; resume uses today as the pause-end
+    // marker and shifts startDate by the days between updatedAt and now.
+    await (_db.update(_db.programEnrollments)
+          ..where((e) => e.id.equals(enrollmentId)))
+        .write(ProgramEnrollmentsCompanion(
+      status: const Value('paused'),
+      updatedAt: Value(now),
+    ));
+    // Suppress unused — kept for future metadata storage.
+    // ignore: unused_local_variable
+    final _ = nowStr;
+  }
+
+  /// Resume a paused enrollment. Shifts startDate forward by the number
+  /// of days the program was paused so `currentDayFor` returns the same
+  /// day the user paused on. Status flips back to 'active'.
+  Future<void> resumeEnrollment(String enrollmentId) async {
+    final row = await (_db.select(_db.programEnrollments)
+          ..where((e) => e.id.equals(enrollmentId))
+          ..limit(1))
+        .getSingleOrNull();
+    if (row == null || row.status != 'paused') return;
+
+    final now = DateTime.now().toUtc();
+    final pausedAt = row.updatedAt;
+    final pauseDuration = now.difference(pausedAt).inDays;
+    final newStartDate = DateTime.parse(row.startDate)
+        .add(Duration(days: pauseDuration));
+    final newStartStr =
+        '${newStartDate.year}-${newStartDate.month.toString().padLeft(2, '0')}-${newStartDate.day.toString().padLeft(2, '0')}';
+
+    await (_db.update(_db.programEnrollments)
+          ..where((e) => e.id.equals(enrollmentId)))
+        .write(ProgramEnrollmentsCompanion(
+      status: const Value('active'),
+      startDate: Value(newStartStr),
+      updatedAt: Value(now),
+    ));
+  }
+
+  /// Fetch every enrollment regardless of status — used by the detail
+  /// screen so paused programs still show up under "Aktif".
+  Future<List<ProgramEnrollment>> allEnrollments() async {
+    final rows = await (_db.select(_db.programEnrollments)
+          ..where((e) => e.deletedAt.isNull())
+          ..orderBy([(e) => OrderingTerm.desc(e.createdAt)]))
+        .get();
+    return rows.map(_enrollmentFromRow).toList();
+  }
+
   // ── Helpers ──────────────────────────────────────────────────────────
 
   Program _programFromRow(ProgramData r) {
