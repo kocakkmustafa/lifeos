@@ -99,6 +99,11 @@ class RoutineDetailScreen extends ConsumerWidget {
                         label: 'Her gün ${_reminderTimeOf(r)}',
                         icon: Icons.alarm,
                         color: LifeTokens.accent),
+                  if (_typeLabelOf(r) != null)
+                    _Pill(
+                        label: _typeLabelOf(r)!,
+                        icon: _typeIconOf(r),
+                        color: LifeTokens.accent.withValues(alpha: 0.85)),
                 ],
               ),
 
@@ -309,6 +314,44 @@ class RoutineDetailScreen extends ConsumerWidget {
       }
     } catch (_) {}
     return null;
+  }
+
+  /// Human-readable label of the routine's tracker type. Returns null for
+  /// `checkbox` (the default — no extra pill needed).
+  static String? _typeLabelOf(Routine r) {
+    try {
+      final decoded = jsonDecode(r.metadataJson);
+      if (decoded is Map<String, dynamic>) {
+        final t = decoded['type'];
+        if (t is Map<String, dynamic>) {
+          final kind = t['kind'] as String?;
+          final target = t['target'];
+          final unit = t['unit'] as String?;
+          if (kind == 'quantity' && target != null) {
+            return '$target ${unit ?? ''}'.trim();
+          }
+          if (kind == 'duration' && target != null) {
+            return '$target dk';
+          }
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  static IconData _typeIconOf(Routine r) {
+    try {
+      final decoded = jsonDecode(r.metadataJson);
+      if (decoded is Map<String, dynamic>) {
+        final t = decoded['type'];
+        if (t is Map<String, dynamic>) {
+          final kind = t['kind'] as String?;
+          if (kind == 'quantity') return Icons.numbers;
+          if (kind == 'duration') return Icons.timer_outlined;
+        }
+      }
+    } catch (_) {}
+    return Icons.check_box_outlined;
   }
 
   /// Render a small attribution block when this routine was created

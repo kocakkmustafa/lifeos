@@ -51,6 +51,16 @@ class _SmartRoutineBuilderScreenState
   bool _loading = false; // true while edit-mode prefill is in flight
   TimeOfDay? _reminderTime; // null = no reminder
 
+  // RoutineType discriminator + per-type fields (faz 1.2.1)
+  String _routineKind = 'checkbox'; // checkbox | quantity | duration
+  final _targetUnitController = TextEditingController(); // for quantity
+  final _targetValueController = TextEditingController(); // for quantity / duration
+  static const _kindOptions = [
+    ('checkbox', 'Tik', Icons.check_box_outlined),
+    ('quantity', 'Sayı', Icons.numbers),
+    ('duration', 'Süre (dk)', Icons.timer_outlined),
+  ];
+
   bool get _isEdit => widget.editingRoutineId != null;
 
   @override
@@ -76,6 +86,7 @@ class _SmartRoutineBuilderScreenState
     }
     final meta = await repo.metadataFor(widget.editingRoutineId!);
     final reminderRaw = meta['reminderTime'] as String?;
+    final typeMeta = meta['type'];
     if (!mounted) return;
     setState(() {
       _nameController.text = r.name;
@@ -88,6 +99,17 @@ class _SmartRoutineBuilderScreenState
         ..clear()
         ..addAll(_decodeDays(r.specificDays));
       _reminderTime = reminderRaw == null ? null : _parseTime(reminderRaw);
+      // RoutineType prefill
+      if (typeMeta is Map<String, dynamic>) {
+        final kind = typeMeta['kind'] as String?;
+        if (kind == 'quantity' || kind == 'duration') {
+          _routineKind = kind!;
+          _targetValueController.text =
+              (typeMeta['target'] ?? '').toString();
+          _targetUnitController.text =
+              (typeMeta['unit'] as String?) ?? '';
+        }
+      }
       _loading = false;
     });
   }
@@ -104,6 +126,28 @@ class _SmartRoutineBuilderScreenState
 
   String _formatTime(TimeOfDay t) =>
       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  /// Pack the per-type fields into a metadata.type payload.
+  /// Returns null when kind == 'checkbox' (default — no payload needed).
+  Map<String, dynamic>? _buildTypePayload() {
+    if (_routineKind == 'checkbox') return null;
+    final raw = _targetValueController.text.trim();
+    if (raw.isEmpty) return null;
+    final target = num.tryParse(raw.replaceAll(',', '.'));
+    if (target == null) return null;
+    if (_routineKind == 'quantity') {
+      final unit = _targetUnitController.text.trim();
+      return {
+        'kind': 'quantity',
+        'target': target,
+        if (unit.isNotEmpty) 'unit': unit,
+      };
+    }
+    if (_routineKind == 'duration') {
+      return {'kind': 'duration', 'target': target, 'unit': 'dk'};
+    }
+    return null;
+  }
 
   Iterable<int> _decodeDays(String raw) {
     try {
@@ -136,6 +180,8 @@ class _SmartRoutineBuilderScreenState
   void dispose() {
     _nameController.dispose();
     _frequencyController.dispose();
+    _targetUnitController.dispose();
+    _targetValueController.dispose();
     super.dispose();
   }
 
@@ -164,11 +210,18 @@ class _SmartRoutineBuilderScreenState
     final streakType = _kindStreak ? 'flexible' : 'strict';
     final sortedDays = _specificDays.toList()..sort();
 
-    // Pack metadata: reminderTime if set. Future fazes add `type`,
-    // `reminders[]`, `trackerLinkIds[]`.
+    // Pack metadata: reminderTime + type (sealed RoutineType, faz 1.2.1).
+    // Future fazes layer on `trackerLinkIds[]`.
     Map<String, dynamic>? metadata;
-    if (_reminderTime != null) {
-      metadata = {'reminderTime': _formatTime(_reminderTime!)};
+    final typePayload = _buildTypePayload();
+    if (_reminderTime != null || typePayload != null) {
+      metadata = {};
+      if (_reminderTime != null) {
+        metadata['reminderTime'] = _formatTime(_reminderTime!);
+      }
+      if (typePayload != null) {
+        metadata['type'] = typePayload;
+      }
     }
 
     try {
@@ -181,6 +234,11 @@ class _SmartRoutineBuilderScreenState
           existingMeta['reminderTime'] = _formatTime(_reminderTime!);
         } else {
           existingMeta.remove('reminderTime');
+        }
+        if (typePayload != null) {
+          existingMeta['type'] = typePayload;
+        } else {
+          existingMeta.remove('type');
         }
         await repo.update(
           widget.editingRoutineId!,
@@ -299,7 +357,57 @@ class _SmartRoutineBuilderScreenState
           }),
           const SizedBox(height: LifeTokens.space5),
 
-          // 2. Module
+          // 2. Routine type (Checkbox / Quantity / Duration)
+          _SectionLabel('Nasıl izlersin?'),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _kindOptions.map((opt) {
+              final selected = opt.$1 == _routineKind;
+              return _Chip(
+                label: opt.$2,
+                icon: opt.$3,
+                selected: selected,
+                onTap: () => setState(() => _routineKind = opt.$1),
+              );
+            }).toList(),
+          ),
+          // Conditional sub-fields for non-checkbox types
+          if (_routineKind == 'quantity') ...[
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(
+                flex: 2,
+                child: TextField(
+                  controller: _targetValueController,
+                  keyboardType: TextInputType.number,
+                  decoration: _inputDecoration(context, 'Hedef (örn. 3)'),
+                  style: LifeType.body(context),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 3,
+                child: TextField(
+                  controller: _targetUnitController,
+                  decoration: _inputDecoration(context, 'Birim (örn. bardak)'),
+                  style: LifeType.body(context),
+                ),
+              ),
+            ]),
+          ] else if (_routineKind == 'duration') ...[
+            const SizedBox(height: 10),
+            TextField(
+              controller: _targetValueController,
+              keyboardType: TextInputType.number,
+              decoration: _inputDecoration(context, 'Süre dakika (örn. 20)'),
+              style: LifeType.body(context),
+            ),
+          ],
+          const SizedBox(height: LifeTokens.space5),
+
+          // 3. Module
           _SectionLabel('Hangi alan?'),
           const SizedBox(height: 8),
           Wrap(
