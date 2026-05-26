@@ -1,4 +1,11 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+import 'package:logging/logging.dart';
+
+import 'package:lifeos/core/config/ai_config.dart';
 
 /// What the AI mentor suggests for a routine the user is composing.
 ///
@@ -195,6 +202,133 @@ class RuleBasedRoutineSuggester implements AiRoutineSuggester {
   }
 }
 
+/// Gemini-backed suggester (faz 1.4.1). Composite pattern:
+///   - Cache hit  → return Gemini's previous answer instantly
+///   - Cache miss → kick off a background HTTP call to Gemini, fall
+///                  back to the rule-based stub for the current call
+///
+/// The rule-based fallback keeps the UX responsive even on cold cache
+/// or while waiting for the network. Subsequent keystrokes pick up the
+/// Gemini result. This avoids changing the `AiRoutineSuggester`
+/// interface from sync to async (which would touch every call site).
+///
+/// API quota guard: in-flight requests are deduplicated, and the cache
+/// is per-process (lives the session). For a heavier production setup,
+/// a 24h disk cache + debounce wrapper around the Builder onChanged
+/// would be the next step.
+class GeminiRoutineSuggester implements AiRoutineSuggester {
+  GeminiRoutineSuggester({
+    AiRoutineSuggester? fallback,
+    http.Client? client,
+  })  : _fallback = fallback ?? const RuleBasedRoutineSuggester(),
+        _client = client ?? http.Client();
+
+  final AiRoutineSuggester _fallback;
+  final http.Client _client;
+  final _cache = <String, RoutineSuggestion>{};
+  final _inFlight = <String>{};
+  final _log = Logger('GeminiRoutineSuggester');
+
+  // Model uses the AiConfig dart-define so users can swap to a different
+  // Gemini variant without code changes (e.g. gemini-1.5-pro).
+
+  @override
+  RoutineSuggestion? suggest({
+    required String name,
+    required String moduleType,
+    String? frequencyType,
+  }) {
+    final n = name.trim().toLowerCase();
+    if (n.length < 3) return null;
+    final key = '$n|$moduleType';
+
+    // Cache hit?
+    final cached = _cache[key];
+    if (cached != null) return cached;
+
+    // Cache miss — kick off background fetch (don't await).
+    if (!_inFlight.contains(key)) {
+      _inFlight.add(key);
+      unawaited(_fetchFromGemini(name, moduleType).then((result) {
+        _inFlight.remove(key);
+        if (result != null) _cache[key] = result;
+      }).catchError((Object e) {
+        _inFlight.remove(key);
+        _log.warning('gemini fetch failed for "$key": $e');
+      }));
+    }
+
+    // Synchronous fallback so the UI never blocks waiting on the network.
+    return _fallback.suggest(
+      name: name,
+      moduleType: moduleType,
+      frequencyType: frequencyType,
+    );
+  }
+
+  Future<RoutineSuggestion?> _fetchFromGemini(
+      String name, String moduleType) async {
+    final apiKey = AiConfig.apiKey;
+    if (apiKey.isEmpty) return null;
+
+    final prompt =
+        'Habit name: "$name"\nDomain: $moduleType (health/life/education/finance)\n\n'
+        'Suggest the optimal time-of-day to perform this habit and a one-line '
+        'behavioural-science rationale. Reply in valid raw JSON ONLY, no '
+        'markdown. Schema: {"headline": "<short Turkish phrase like \'Saat 07:00 — günün başında dene\'>", '
+        '"rationale": "<one Turkish sentence>", "suggestedTime": "<HH:mm or null>"}.';
+
+    final uri = Uri.parse(
+        'https://generativelanguage.googleapis.com/v1beta/models/${AiConfig.modelName}:generateContent?key=$apiKey');
+    final body = jsonEncode({
+      'contents': [
+        {
+          'parts': [
+            {'text': prompt}
+          ]
+        }
+      ],
+      'generationConfig': {
+        'temperature': 0.4,
+        'maxOutputTokens': 200,
+      }
+    });
+
+    final resp = await _client
+        .post(uri,
+            headers: const {'Content-Type': 'application/json'},
+            body: body)
+        .timeout(const Duration(seconds: 8));
+    if (resp.statusCode != 200) {
+      _log.fine('gemini ${resp.statusCode}: ${resp.body}');
+      return null;
+    }
+    final data = jsonDecode(resp.body);
+    final text = data['candidates']?[0]?['content']?['parts']?[0]?['text']
+        as String?;
+    if (text == null) return null;
+    final cleaned = text.replaceAll('```json', '').replaceAll('```', '').trim();
+    try {
+      final j = jsonDecode(cleaned);
+      if (j is Map<String, dynamic>) {
+        return RoutineSuggestion(
+          headline: (j['headline'] as String?) ?? '',
+          rationale: j['rationale'] as String?,
+          suggestedTime: j['suggestedTime'] as String?,
+        );
+      }
+    } catch (_) {}
+    return null;
+  }
+}
+
 final aiRoutineSuggesterProvider = Provider<AiRoutineSuggester>((ref) {
+  // When GEMINI_API_KEY is empty (default), stick with the rule-based
+  // stub — no network calls, instant suggestions. When the key is set
+  // via dart-define, swap to the composite Gemini suggester that
+  // gradually upgrades suggestions as it caches up.
+  if (AiConfig.apiKey.isNotEmpty) {
+    return GeminiRoutineSuggester();
+  }
   return const RuleBasedRoutineSuggester();
 });
