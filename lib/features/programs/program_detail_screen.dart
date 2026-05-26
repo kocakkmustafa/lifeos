@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/programs_repository.dart';
+import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/programs/widgets/program_weekly_letter.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -169,16 +170,30 @@ class ProgramDetailScreen extends ConsumerWidget {
                   step: todayStep,
                   alreadyCompleted: completedDays.contains(todayStep.dayNumber),
                   onComplete: () async {
-                    await ref
-                        .read(programsRepositoryProvider)
-                        .markDayCompleted(enr.id, todayStep!.dayNumber);
+                    final programsRepo =
+                        ref.read(programsRepositoryProvider);
+                    final routinesRepo =
+                        ref.read(routineRepositoryProvider);
+                    await programsRepo.markDayCompleted(
+                        enr.id, todayStep!.dayNumber);
+                    // Faz 2.2 evolver — auto-create any routines the
+                    // program day suggests. Best-effort: silent skip
+                    // on missing templates / DB errors.
+                    final newRoutineCount =
+                        await programsRepo.activateSuggestedTemplates(
+                      programId: p.id,
+                      dayNumber: todayStep.dayNumber,
+                      routineRepository: routinesRepo,
+                    );
                     // ignore: unused_result
                     ref.refresh(_programDetailProvider(programId));
                     if (!context.mounted) return;
+                    final message = newRoutineCount > 0
+                        ? '✓ Gün ${todayStep.dayNumber} tamamlandı · $newRoutineCount yeni rutin eklendi'
+                        : '✓ Gün ${todayStep.dayNumber} tamamlandı';
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content: Text(
-                          '✓ Gün ${todayStep.dayNumber} tamamlandı'),
+                      content: Text(message),
                     ));
                   },
                 ),
