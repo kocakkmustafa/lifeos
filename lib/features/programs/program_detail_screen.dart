@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/programs_repository.dart';
+import 'package:lifeos/features/programs/widgets/program_weekly_letter.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -122,6 +123,21 @@ class ProgramDetailScreen extends ConsumerWidget {
               Text(p.description, style: LifeType.body(context)),
 
               const SizedBox(height: LifeTokens.space6),
+
+              // Weekly letter — Fabulous-letters-inspired milestone note
+              // every 7 days. Shows above today's focus card.
+              if (isEnrolled &&
+                  !isFinished &&
+                  ProgramWeeklyLetter.shouldShow(
+                      currentDay: currentDay ?? 0,
+                      durationDays: p.durationDays)) ...[
+                ProgramWeeklyLetter(
+                  program: p,
+                  enrollment: enr,
+                  currentDay: currentDay!,
+                ),
+                const SizedBox(height: LifeTokens.space5),
+              ],
 
               // Today's focus card (only when enrolled + not finished)
               if (isEnrolled && !isFinished && todayStep != null) ...[
