@@ -333,6 +333,14 @@ class RoutineDetailScreen extends ConsumerWidget {
           if (kind == 'duration' && target != null) {
             return '$target dk';
           }
+          if (kind == 'targetByDate' && target != null) {
+            final deadline = DateTime.tryParse(t['deadline'] as String? ?? '');
+            if (deadline != null) {
+              final daysLeft = deadline.difference(DateTime.now()).inDays;
+              return '$target ${unit ?? ''} · $daysLeft gün'.trim();
+            }
+            return '$target ${unit ?? ''}'.trim();
+          }
         }
       }
     } catch (_) {}
@@ -348,6 +356,7 @@ class RoutineDetailScreen extends ConsumerWidget {
           final kind = t['kind'] as String?;
           if (kind == 'quantity') return Icons.numbers;
           if (kind == 'duration') return Icons.timer_outlined;
+          if (kind == 'targetByDate') return Icons.event;
         }
       }
     } catch (_) {}

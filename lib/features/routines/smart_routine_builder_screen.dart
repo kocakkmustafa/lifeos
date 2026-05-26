@@ -51,14 +51,16 @@ class _SmartRoutineBuilderScreenState
   bool _loading = false; // true while edit-mode prefill is in flight
   TimeOfDay? _reminderTime; // null = no reminder
 
-  // RoutineType discriminator + per-type fields (faz 1.2.1)
-  String _routineKind = 'checkbox'; // checkbox | quantity | duration
-  final _targetUnitController = TextEditingController(); // for quantity
-  final _targetValueController = TextEditingController(); // for quantity / duration
+  // RoutineType discriminator + per-type fields (faz 1.2.1 + 1.2.2)
+  String _routineKind = 'checkbox'; // checkbox | quantity | duration | targetByDate
+  final _targetUnitController = TextEditingController();
+  final _targetValueController = TextEditingController();
+  DateTime? _targetDeadline; // for targetByDate
   static const _kindOptions = [
     ('checkbox', 'Tik', Icons.check_box_outlined),
     ('quantity', 'Sayı', Icons.numbers),
     ('duration', 'Süre (dk)', Icons.timer_outlined),
+    ('targetByDate', 'Tarihli', Icons.event),
   ];
 
   bool get _isEdit => widget.editingRoutineId != null;
@@ -102,12 +104,18 @@ class _SmartRoutineBuilderScreenState
       // RoutineType prefill
       if (typeMeta is Map<String, dynamic>) {
         final kind = typeMeta['kind'] as String?;
-        if (kind == 'quantity' || kind == 'duration') {
+        if (kind == 'quantity' ||
+            kind == 'duration' ||
+            kind == 'targetByDate') {
           _routineKind = kind!;
           _targetValueController.text =
               (typeMeta['target'] ?? '').toString();
           _targetUnitController.text =
               (typeMeta['unit'] as String?) ?? '';
+          final deadlineRaw = typeMeta['deadline'] as String?;
+          if (kind == 'targetByDate' && deadlineRaw != null) {
+            _targetDeadline = DateTime.tryParse(deadlineRaw);
+          }
         }
       }
       _loading = false;
@@ -145,6 +153,18 @@ class _SmartRoutineBuilderScreenState
     }
     if (_routineKind == 'duration') {
       return {'kind': 'duration', 'target': target, 'unit': 'dk'};
+    }
+    if (_routineKind == 'targetByDate') {
+      if (_targetDeadline == null) return null;
+      final unit = _targetUnitController.text.trim();
+      final deadlineStr =
+          '${_targetDeadline!.year}-${_targetDeadline!.month.toString().padLeft(2, '0')}-${_targetDeadline!.day.toString().padLeft(2, '0')}';
+      return {
+        'kind': 'targetByDate',
+        'target': target,
+        if (unit.isNotEmpty) 'unit': unit,
+        'deadline': deadlineStr,
+      };
     }
     return null;
   }
@@ -403,6 +423,77 @@ class _SmartRoutineBuilderScreenState
               keyboardType: TextInputType.number,
               decoration: _inputDecoration(context, 'Süre dakika (örn. 20)'),
               style: LifeType.body(context),
+            ),
+          ] else if (_routineKind == 'targetByDate') ...[
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(
+                flex: 2,
+                child: TextField(
+                  controller: _targetValueController,
+                  keyboardType: TextInputType.number,
+                  decoration: _inputDecoration(context, 'Hedef (örn. 5)'),
+                  style: LifeType.body(context),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 3,
+                child: TextField(
+                  controller: _targetUnitController,
+                  decoration: _inputDecoration(context, 'Birim (örn. kg)'),
+                  style: LifeType.body(context),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 8),
+            GestureDetector(
+              onTap: () async {
+                final now = DateTime.now();
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: _targetDeadline ??
+                      now.add(const Duration(days: 30)),
+                  firstDate: now,
+                  lastDate: now.add(const Duration(days: 365 * 5)),
+                );
+                if (picked != null) setState(() => _targetDeadline = picked);
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: LifeTokens.accentSoft.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(children: [
+                  Icon(Icons.event,
+                      size: 18,
+                      color: _targetDeadline == null
+                          ? LifeTokens.inkSecondary
+                          : LifeTokens.accent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _targetDeadline == null
+                          ? 'Bitiş tarihi seç'
+                          : 'Bitiş: ${_targetDeadline!.day}.${_targetDeadline!.month}.${_targetDeadline!.year}',
+                      style: LifeType.body(context).copyWith(
+                        color: _targetDeadline == null
+                            ? LifeTokens.inkSecondary
+                            : LifeTokens.inkPrimary,
+                      ),
+                    ),
+                  ),
+                  if (_targetDeadline != null)
+                    GestureDetector(
+                      onTap: () =>
+                          setState(() => _targetDeadline = null),
+                      child: Icon(Icons.close,
+                          size: 16, color: LifeTokens.inkSecondary),
+                    ),
+                ]),
+              ),
             ),
           ],
           const SizedBox(height: LifeTokens.space5),
