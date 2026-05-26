@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/domain/models/cross_module/routine_log.dart';
@@ -213,6 +214,9 @@ class RoutineDetailScreen extends ConsumerWidget {
                   await ref
                       .read(routineRepositoryProvider)
                       .softDelete(r.id);
+                  await ref
+                      .read(routineNotificationServiceProvider)
+                      .cancel(r.id);
                   // ignore: unused_result
                   ref.refresh(activeRoutinesProvider);
                   if (!context.mounted) return;
