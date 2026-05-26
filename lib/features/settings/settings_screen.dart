@@ -66,6 +66,11 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/routines'),
           ),
           _Row(
+            title: 'Programlar',
+            sub: 'Çok günlük programlar — 21 gün sabah reset, vb.',
+            onTap: () => context.push('/programs'),
+          ),
+          _Row(
             title: 'Hane',
             sub: 'Aile / eşle veri paylaşımı',
             onTap: () => context.push('/settings/household'),
