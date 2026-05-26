@@ -10811,6 +10811,1411 @@ class RoutineLogsCompanion extends UpdateCompanion<RoutineLogData> {
   }
 }
 
+class $ProgramsTable extends Programs
+    with TableInfo<$ProgramsTable, ProgramData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProgramsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _descriptionMeta =
+      const VerificationMeta('description');
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+      'description', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _durationDaysMeta =
+      const VerificationMeta('durationDays');
+  @override
+  late final GeneratedColumn<int> durationDays = GeneratedColumn<int>(
+      'duration_days', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+      'source', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _metadataJsonMeta =
+      const VerificationMeta('metadataJson');
+  @override
+  late final GeneratedColumn<String> metadataJson = GeneratedColumn<String>(
+      'metadata_json', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('{}'));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        name,
+        description,
+        durationDays,
+        source,
+        metadataJson,
+        createdAt,
+        updatedAt,
+        deletedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'programs';
+  @override
+  VerificationContext validateIntegrity(Insertable<ProgramData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+          _descriptionMeta,
+          description.isAcceptableOrUnknown(
+              data['description']!, _descriptionMeta));
+    } else if (isInserting) {
+      context.missing(_descriptionMeta);
+    }
+    if (data.containsKey('duration_days')) {
+      context.handle(
+          _durationDaysMeta,
+          durationDays.isAcceptableOrUnknown(
+              data['duration_days']!, _durationDaysMeta));
+    } else if (isInserting) {
+      context.missing(_durationDaysMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(_sourceMeta,
+          source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
+    }
+    if (data.containsKey('metadata_json')) {
+      context.handle(
+          _metadataJsonMeta,
+          metadataJson.isAcceptableOrUnknown(
+              data['metadata_json']!, _metadataJsonMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProgramData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProgramData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      description: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}description'])!,
+      durationDays: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}duration_days'])!,
+      source: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}source']),
+      metadataJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}metadata_json'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+    );
+  }
+
+  @override
+  $ProgramsTable createAlias(String alias) {
+    return $ProgramsTable(attachedDatabase, alias);
+  }
+}
+
+class ProgramData extends DataClass implements Insertable<ProgramData> {
+  final String id;
+  final String name;
+  final String description;
+  final int durationDays;
+
+  /// Optional source attribution ("Fabulous Letters", "Atomic Habits 21d", ...).
+  final String? source;
+
+  /// Free-form JSON for evolver hints, category, tags, etc.
+  final String metadataJson;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const ProgramData(
+      {required this.id,
+      required this.name,
+      required this.description,
+      required this.durationDays,
+      this.source,
+      required this.metadataJson,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['description'] = Variable<String>(description);
+    map['duration_days'] = Variable<int>(durationDays);
+    if (!nullToAbsent || source != null) {
+      map['source'] = Variable<String>(source);
+    }
+    map['metadata_json'] = Variable<String>(metadataJson);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  ProgramsCompanion toCompanion(bool nullToAbsent) {
+    return ProgramsCompanion(
+      id: Value(id),
+      name: Value(name),
+      description: Value(description),
+      durationDays: Value(durationDays),
+      source:
+          source == null && nullToAbsent ? const Value.absent() : Value(source),
+      metadataJson: Value(metadataJson),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory ProgramData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProgramData(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String>(json['description']),
+      durationDays: serializer.fromJson<int>(json['durationDays']),
+      source: serializer.fromJson<String?>(json['source']),
+      metadataJson: serializer.fromJson<String>(json['metadataJson']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String>(description),
+      'durationDays': serializer.toJson<int>(durationDays),
+      'source': serializer.toJson<String?>(source),
+      'metadataJson': serializer.toJson<String>(metadataJson),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  ProgramData copyWith(
+          {String? id,
+          String? name,
+          String? description,
+          int? durationDays,
+          Value<String?> source = const Value.absent(),
+          String? metadataJson,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent()}) =>
+      ProgramData(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        description: description ?? this.description,
+        durationDays: durationDays ?? this.durationDays,
+        source: source.present ? source.value : this.source,
+        metadataJson: metadataJson ?? this.metadataJson,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+      );
+  ProgramData copyWithCompanion(ProgramsCompanion data) {
+    return ProgramData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      description:
+          data.description.present ? data.description.value : this.description,
+      durationDays: data.durationDays.present
+          ? data.durationDays.value
+          : this.durationDays,
+      source: data.source.present ? data.source.value : this.source,
+      metadataJson: data.metadataJson.present
+          ? data.metadataJson.value
+          : this.metadataJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProgramData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('durationDays: $durationDays, ')
+          ..write('source: $source, ')
+          ..write('metadataJson: $metadataJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, description, durationDays, source,
+      metadataJson, createdAt, updatedAt, deletedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProgramData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.durationDays == this.durationDays &&
+          other.source == this.source &&
+          other.metadataJson == this.metadataJson &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class ProgramsCompanion extends UpdateCompanion<ProgramData> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> description;
+  final Value<int> durationDays;
+  final Value<String?> source;
+  final Value<String> metadataJson;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const ProgramsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.durationDays = const Value.absent(),
+    this.source = const Value.absent(),
+    this.metadataJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProgramsCompanion.insert({
+    required String id,
+    required String name,
+    required String description,
+    required int durationDays,
+    this.source = const Value.absent(),
+    this.metadataJson = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        name = Value(name),
+        description = Value(description),
+        durationDays = Value(durationDays),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<ProgramData> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<int>? durationDays,
+    Expression<String>? source,
+    Expression<String>? metadataJson,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (durationDays != null) 'duration_days': durationDays,
+      if (source != null) 'source': source,
+      if (metadataJson != null) 'metadata_json': metadataJson,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProgramsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? name,
+      Value<String>? description,
+      Value<int>? durationDays,
+      Value<String?>? source,
+      Value<String>? metadataJson,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<int>? rowid}) {
+    return ProgramsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      durationDays: durationDays ?? this.durationDays,
+      source: source ?? this.source,
+      metadataJson: metadataJson ?? this.metadataJson,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (durationDays.present) {
+      map['duration_days'] = Variable<int>(durationDays.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (metadataJson.present) {
+      map['metadata_json'] = Variable<String>(metadataJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProgramsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('durationDays: $durationDays, ')
+          ..write('source: $source, ')
+          ..write('metadataJson: $metadataJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProgramDaysTable extends ProgramDays
+    with TableInfo<$ProgramDaysTable, ProgramDayData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProgramDaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _programIdMeta =
+      const VerificationMeta('programId');
+  @override
+  late final GeneratedColumn<String> programId = GeneratedColumn<String>(
+      'program_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('REFERENCES programs (id)'));
+  static const VerificationMeta _dayNumberMeta =
+      const VerificationMeta('dayNumber');
+  @override
+  late final GeneratedColumn<int> dayNumber = GeneratedColumn<int>(
+      'day_number', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _instructionMeta =
+      const VerificationMeta('instruction');
+  @override
+  late final GeneratedColumn<String> instruction = GeneratedColumn<String>(
+      'instruction', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _suggestedTemplateIdsMeta =
+      const VerificationMeta('suggestedTemplateIds');
+  @override
+  late final GeneratedColumn<String> suggestedTemplateIds =
+      GeneratedColumn<String>('suggested_template_ids', aliasedName, false,
+          type: DriftSqlType.string,
+          requiredDuringInsert: false,
+          defaultValue: const Constant('[]'));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        programId,
+        dayNumber,
+        title,
+        instruction,
+        suggestedTemplateIds,
+        createdAt,
+        updatedAt,
+        deletedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'program_days';
+  @override
+  VerificationContext validateIntegrity(Insertable<ProgramDayData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('program_id')) {
+      context.handle(_programIdMeta,
+          programId.isAcceptableOrUnknown(data['program_id']!, _programIdMeta));
+    } else if (isInserting) {
+      context.missing(_programIdMeta);
+    }
+    if (data.containsKey('day_number')) {
+      context.handle(_dayNumberMeta,
+          dayNumber.isAcceptableOrUnknown(data['day_number']!, _dayNumberMeta));
+    } else if (isInserting) {
+      context.missing(_dayNumberMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('instruction')) {
+      context.handle(
+          _instructionMeta,
+          instruction.isAcceptableOrUnknown(
+              data['instruction']!, _instructionMeta));
+    } else if (isInserting) {
+      context.missing(_instructionMeta);
+    }
+    if (data.containsKey('suggested_template_ids')) {
+      context.handle(
+          _suggestedTemplateIdsMeta,
+          suggestedTemplateIds.isAcceptableOrUnknown(
+              data['suggested_template_ids']!, _suggestedTemplateIdsMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProgramDayData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProgramDayData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      programId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}program_id'])!,
+      dayNumber: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}day_number'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      instruction: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}instruction'])!,
+      suggestedTemplateIds: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}suggested_template_ids'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+    );
+  }
+
+  @override
+  $ProgramDaysTable createAlias(String alias) {
+    return $ProgramDaysTable(attachedDatabase, alias);
+  }
+}
+
+class ProgramDayData extends DataClass implements Insertable<ProgramDayData> {
+  final String id;
+  final String programId;
+  final int dayNumber;
+  final String title;
+  final String instruction;
+
+  /// JSON list of optional routine template ids the day suggests.
+  final String suggestedTemplateIds;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const ProgramDayData(
+      {required this.id,
+      required this.programId,
+      required this.dayNumber,
+      required this.title,
+      required this.instruction,
+      required this.suggestedTemplateIds,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['program_id'] = Variable<String>(programId);
+    map['day_number'] = Variable<int>(dayNumber);
+    map['title'] = Variable<String>(title);
+    map['instruction'] = Variable<String>(instruction);
+    map['suggested_template_ids'] = Variable<String>(suggestedTemplateIds);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  ProgramDaysCompanion toCompanion(bool nullToAbsent) {
+    return ProgramDaysCompanion(
+      id: Value(id),
+      programId: Value(programId),
+      dayNumber: Value(dayNumber),
+      title: Value(title),
+      instruction: Value(instruction),
+      suggestedTemplateIds: Value(suggestedTemplateIds),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory ProgramDayData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProgramDayData(
+      id: serializer.fromJson<String>(json['id']),
+      programId: serializer.fromJson<String>(json['programId']),
+      dayNumber: serializer.fromJson<int>(json['dayNumber']),
+      title: serializer.fromJson<String>(json['title']),
+      instruction: serializer.fromJson<String>(json['instruction']),
+      suggestedTemplateIds:
+          serializer.fromJson<String>(json['suggestedTemplateIds']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'programId': serializer.toJson<String>(programId),
+      'dayNumber': serializer.toJson<int>(dayNumber),
+      'title': serializer.toJson<String>(title),
+      'instruction': serializer.toJson<String>(instruction),
+      'suggestedTemplateIds': serializer.toJson<String>(suggestedTemplateIds),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  ProgramDayData copyWith(
+          {String? id,
+          String? programId,
+          int? dayNumber,
+          String? title,
+          String? instruction,
+          String? suggestedTemplateIds,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent()}) =>
+      ProgramDayData(
+        id: id ?? this.id,
+        programId: programId ?? this.programId,
+        dayNumber: dayNumber ?? this.dayNumber,
+        title: title ?? this.title,
+        instruction: instruction ?? this.instruction,
+        suggestedTemplateIds: suggestedTemplateIds ?? this.suggestedTemplateIds,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+      );
+  ProgramDayData copyWithCompanion(ProgramDaysCompanion data) {
+    return ProgramDayData(
+      id: data.id.present ? data.id.value : this.id,
+      programId: data.programId.present ? data.programId.value : this.programId,
+      dayNumber: data.dayNumber.present ? data.dayNumber.value : this.dayNumber,
+      title: data.title.present ? data.title.value : this.title,
+      instruction:
+          data.instruction.present ? data.instruction.value : this.instruction,
+      suggestedTemplateIds: data.suggestedTemplateIds.present
+          ? data.suggestedTemplateIds.value
+          : this.suggestedTemplateIds,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProgramDayData(')
+          ..write('id: $id, ')
+          ..write('programId: $programId, ')
+          ..write('dayNumber: $dayNumber, ')
+          ..write('title: $title, ')
+          ..write('instruction: $instruction, ')
+          ..write('suggestedTemplateIds: $suggestedTemplateIds, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, programId, dayNumber, title, instruction,
+      suggestedTemplateIds, createdAt, updatedAt, deletedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProgramDayData &&
+          other.id == this.id &&
+          other.programId == this.programId &&
+          other.dayNumber == this.dayNumber &&
+          other.title == this.title &&
+          other.instruction == this.instruction &&
+          other.suggestedTemplateIds == this.suggestedTemplateIds &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class ProgramDaysCompanion extends UpdateCompanion<ProgramDayData> {
+  final Value<String> id;
+  final Value<String> programId;
+  final Value<int> dayNumber;
+  final Value<String> title;
+  final Value<String> instruction;
+  final Value<String> suggestedTemplateIds;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const ProgramDaysCompanion({
+    this.id = const Value.absent(),
+    this.programId = const Value.absent(),
+    this.dayNumber = const Value.absent(),
+    this.title = const Value.absent(),
+    this.instruction = const Value.absent(),
+    this.suggestedTemplateIds = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProgramDaysCompanion.insert({
+    required String id,
+    required String programId,
+    required int dayNumber,
+    required String title,
+    required String instruction,
+    this.suggestedTemplateIds = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        programId = Value(programId),
+        dayNumber = Value(dayNumber),
+        title = Value(title),
+        instruction = Value(instruction),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<ProgramDayData> custom({
+    Expression<String>? id,
+    Expression<String>? programId,
+    Expression<int>? dayNumber,
+    Expression<String>? title,
+    Expression<String>? instruction,
+    Expression<String>? suggestedTemplateIds,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (programId != null) 'program_id': programId,
+      if (dayNumber != null) 'day_number': dayNumber,
+      if (title != null) 'title': title,
+      if (instruction != null) 'instruction': instruction,
+      if (suggestedTemplateIds != null)
+        'suggested_template_ids': suggestedTemplateIds,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProgramDaysCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? programId,
+      Value<int>? dayNumber,
+      Value<String>? title,
+      Value<String>? instruction,
+      Value<String>? suggestedTemplateIds,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<int>? rowid}) {
+    return ProgramDaysCompanion(
+      id: id ?? this.id,
+      programId: programId ?? this.programId,
+      dayNumber: dayNumber ?? this.dayNumber,
+      title: title ?? this.title,
+      instruction: instruction ?? this.instruction,
+      suggestedTemplateIds: suggestedTemplateIds ?? this.suggestedTemplateIds,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (programId.present) {
+      map['program_id'] = Variable<String>(programId.value);
+    }
+    if (dayNumber.present) {
+      map['day_number'] = Variable<int>(dayNumber.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (instruction.present) {
+      map['instruction'] = Variable<String>(instruction.value);
+    }
+    if (suggestedTemplateIds.present) {
+      map['suggested_template_ids'] =
+          Variable<String>(suggestedTemplateIds.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProgramDaysCompanion(')
+          ..write('id: $id, ')
+          ..write('programId: $programId, ')
+          ..write('dayNumber: $dayNumber, ')
+          ..write('title: $title, ')
+          ..write('instruction: $instruction, ')
+          ..write('suggestedTemplateIds: $suggestedTemplateIds, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProgramEnrollmentsTable extends ProgramEnrollments
+    with TableInfo<$ProgramEnrollmentsTable, ProgramEnrollmentData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProgramEnrollmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _programIdMeta =
+      const VerificationMeta('programId');
+  @override
+  late final GeneratedColumn<String> programId = GeneratedColumn<String>(
+      'program_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('REFERENCES programs (id)'));
+  static const VerificationMeta _startDateMeta =
+      const VerificationMeta('startDate');
+  @override
+  late final GeneratedColumn<String> startDate = GeneratedColumn<String>(
+      'start_date', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('active'));
+  static const VerificationMeta _completedDaysJsonMeta =
+      const VerificationMeta('completedDaysJson');
+  @override
+  late final GeneratedColumn<String> completedDaysJson =
+      GeneratedColumn<String>('completed_days_json', aliasedName, false,
+          type: DriftSqlType.string,
+          requiredDuringInsert: false,
+          defaultValue: const Constant('[]'));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        programId,
+        startDate,
+        status,
+        completedDaysJson,
+        createdAt,
+        updatedAt,
+        deletedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'program_enrollments';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<ProgramEnrollmentData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('program_id')) {
+      context.handle(_programIdMeta,
+          programId.isAcceptableOrUnknown(data['program_id']!, _programIdMeta));
+    } else if (isInserting) {
+      context.missing(_programIdMeta);
+    }
+    if (data.containsKey('start_date')) {
+      context.handle(_startDateMeta,
+          startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta));
+    } else if (isInserting) {
+      context.missing(_startDateMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    if (data.containsKey('completed_days_json')) {
+      context.handle(
+          _completedDaysJsonMeta,
+          completedDaysJson.isAcceptableOrUnknown(
+              data['completed_days_json']!, _completedDaysJsonMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProgramEnrollmentData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProgramEnrollmentData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      programId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}program_id'])!,
+      startDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}start_date'])!,
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      completedDaysJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}completed_days_json'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+    );
+  }
+
+  @override
+  $ProgramEnrollmentsTable createAlias(String alias) {
+    return $ProgramEnrollmentsTable(attachedDatabase, alias);
+  }
+}
+
+class ProgramEnrollmentData extends DataClass
+    implements Insertable<ProgramEnrollmentData> {
+  final String id;
+  final String programId;
+
+  /// ISO date 'YYYY-MM-DD' when the user enrolled — drives currentDay calc.
+  final String startDate;
+
+  /// active | completed | paused | abandoned
+  final String status;
+
+  /// JSON list of completed day numbers e.g. [1, 2, 3, 5].
+  final String completedDaysJson;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const ProgramEnrollmentData(
+      {required this.id,
+      required this.programId,
+      required this.startDate,
+      required this.status,
+      required this.completedDaysJson,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['program_id'] = Variable<String>(programId);
+    map['start_date'] = Variable<String>(startDate);
+    map['status'] = Variable<String>(status);
+    map['completed_days_json'] = Variable<String>(completedDaysJson);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  ProgramEnrollmentsCompanion toCompanion(bool nullToAbsent) {
+    return ProgramEnrollmentsCompanion(
+      id: Value(id),
+      programId: Value(programId),
+      startDate: Value(startDate),
+      status: Value(status),
+      completedDaysJson: Value(completedDaysJson),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory ProgramEnrollmentData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProgramEnrollmentData(
+      id: serializer.fromJson<String>(json['id']),
+      programId: serializer.fromJson<String>(json['programId']),
+      startDate: serializer.fromJson<String>(json['startDate']),
+      status: serializer.fromJson<String>(json['status']),
+      completedDaysJson: serializer.fromJson<String>(json['completedDaysJson']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'programId': serializer.toJson<String>(programId),
+      'startDate': serializer.toJson<String>(startDate),
+      'status': serializer.toJson<String>(status),
+      'completedDaysJson': serializer.toJson<String>(completedDaysJson),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  ProgramEnrollmentData copyWith(
+          {String? id,
+          String? programId,
+          String? startDate,
+          String? status,
+          String? completedDaysJson,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent()}) =>
+      ProgramEnrollmentData(
+        id: id ?? this.id,
+        programId: programId ?? this.programId,
+        startDate: startDate ?? this.startDate,
+        status: status ?? this.status,
+        completedDaysJson: completedDaysJson ?? this.completedDaysJson,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+      );
+  ProgramEnrollmentData copyWithCompanion(ProgramEnrollmentsCompanion data) {
+    return ProgramEnrollmentData(
+      id: data.id.present ? data.id.value : this.id,
+      programId: data.programId.present ? data.programId.value : this.programId,
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      status: data.status.present ? data.status.value : this.status,
+      completedDaysJson: data.completedDaysJson.present
+          ? data.completedDaysJson.value
+          : this.completedDaysJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProgramEnrollmentData(')
+          ..write('id: $id, ')
+          ..write('programId: $programId, ')
+          ..write('startDate: $startDate, ')
+          ..write('status: $status, ')
+          ..write('completedDaysJson: $completedDaysJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, programId, startDate, status,
+      completedDaysJson, createdAt, updatedAt, deletedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProgramEnrollmentData &&
+          other.id == this.id &&
+          other.programId == this.programId &&
+          other.startDate == this.startDate &&
+          other.status == this.status &&
+          other.completedDaysJson == this.completedDaysJson &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class ProgramEnrollmentsCompanion
+    extends UpdateCompanion<ProgramEnrollmentData> {
+  final Value<String> id;
+  final Value<String> programId;
+  final Value<String> startDate;
+  final Value<String> status;
+  final Value<String> completedDaysJson;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const ProgramEnrollmentsCompanion({
+    this.id = const Value.absent(),
+    this.programId = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.status = const Value.absent(),
+    this.completedDaysJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProgramEnrollmentsCompanion.insert({
+    required String id,
+    required String programId,
+    required String startDate,
+    this.status = const Value.absent(),
+    this.completedDaysJson = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        programId = Value(programId),
+        startDate = Value(startDate),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<ProgramEnrollmentData> custom({
+    Expression<String>? id,
+    Expression<String>? programId,
+    Expression<String>? startDate,
+    Expression<String>? status,
+    Expression<String>? completedDaysJson,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (programId != null) 'program_id': programId,
+      if (startDate != null) 'start_date': startDate,
+      if (status != null) 'status': status,
+      if (completedDaysJson != null) 'completed_days_json': completedDaysJson,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProgramEnrollmentsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? programId,
+      Value<String>? startDate,
+      Value<String>? status,
+      Value<String>? completedDaysJson,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<int>? rowid}) {
+    return ProgramEnrollmentsCompanion(
+      id: id ?? this.id,
+      programId: programId ?? this.programId,
+      startDate: startDate ?? this.startDate,
+      status: status ?? this.status,
+      completedDaysJson: completedDaysJson ?? this.completedDaysJson,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (programId.present) {
+      map['program_id'] = Variable<String>(programId.value);
+    }
+    if (startDate.present) {
+      map['start_date'] = Variable<String>(startDate.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (completedDaysJson.present) {
+      map['completed_days_json'] = Variable<String>(completedDaysJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProgramEnrollmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('programId: $programId, ')
+          ..write('startDate: $startDate, ')
+          ..write('status: $status, ')
+          ..write('completedDaysJson: $completedDaysJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $DailyEntriesTable extends DailyEntries
     with TableInfo<$DailyEntriesTable, DailyEntryData> {
   @override
@@ -15002,6 +16407,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $DailyAlignmentLogsTable(this);
   late final $RoutinesTable routines = $RoutinesTable(this);
   late final $RoutineLogsTable routineLogs = $RoutineLogsTable(this);
+  late final $ProgramsTable programs = $ProgramsTable(this);
+  late final $ProgramDaysTable programDays = $ProgramDaysTable(this);
+  late final $ProgramEnrollmentsTable programEnrollments =
+      $ProgramEnrollmentsTable(this);
   late final $DailyEntriesTable dailyEntries = $DailyEntriesTable(this);
   late final $LegacyWeeklySummariesTable legacyWeeklySummaries =
       $LegacyWeeklySummariesTable(this);
@@ -15046,6 +16455,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         dailyAlignmentLogs,
         routines,
         routineLogs,
+        programs,
+        programDays,
+        programEnrollments,
         dailyEntries,
         legacyWeeklySummaries,
         legacyMonthlySummaries,
@@ -22252,6 +23664,1058 @@ typedef $$RoutineLogsTableProcessedTableManager = ProcessedTableManager<
     (RoutineLogData, $$RoutineLogsTableReferences),
     RoutineLogData,
     PrefetchHooks Function({bool routineId})>;
+typedef $$ProgramsTableCreateCompanionBuilder = ProgramsCompanion Function({
+  required String id,
+  required String name,
+  required String description,
+  required int durationDays,
+  Value<String?> source,
+  Value<String> metadataJson,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
+typedef $$ProgramsTableUpdateCompanionBuilder = ProgramsCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> description,
+  Value<int> durationDays,
+  Value<String?> source,
+  Value<String> metadataJson,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
+
+final class $$ProgramsTableReferences
+    extends BaseReferences<_$AppDatabase, $ProgramsTable, ProgramData> {
+  $$ProgramsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ProgramDaysTable, List<ProgramDayData>>
+      _programDaysRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+          db.programDays,
+          aliasName:
+              $_aliasNameGenerator(db.programs.id, db.programDays.programId));
+
+  $$ProgramDaysTableProcessedTableManager get programDaysRefs {
+    final manager = $$ProgramDaysTableTableManager($_db, $_db.programDays)
+        .filter((f) => f.programId.id($_item.id));
+
+    final cache = $_typedResult.readTableOrNull(_programDaysRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$ProgramEnrollmentsTable,
+      List<ProgramEnrollmentData>> _programEnrollmentsRefsTable(
+          _$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.programEnrollments,
+          aliasName: $_aliasNameGenerator(
+              db.programs.id, db.programEnrollments.programId));
+
+  $$ProgramEnrollmentsTableProcessedTableManager get programEnrollmentsRefs {
+    final manager =
+        $$ProgramEnrollmentsTableTableManager($_db, $_db.programEnrollments)
+            .filter((f) => f.programId.id($_item.id));
+
+    final cache =
+        $_typedResult.readTableOrNull(_programEnrollmentsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$ProgramsTableFilterComposer
+    extends Composer<_$AppDatabase, $ProgramsTable> {
+  $$ProgramsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get durationDays => $composableBuilder(
+      column: $table.durationDays, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get source => $composableBuilder(
+      column: $table.source, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get metadataJson => $composableBuilder(
+      column: $table.metadataJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> programDaysRefs(
+      Expression<bool> Function($$ProgramDaysTableFilterComposer f) f) {
+    final $$ProgramDaysTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.programDays,
+        getReferencedColumn: (t) => t.programId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProgramDaysTableFilterComposer(
+              $db: $db,
+              $table: $db.programDays,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> programEnrollmentsRefs(
+      Expression<bool> Function($$ProgramEnrollmentsTableFilterComposer f) f) {
+    final $$ProgramEnrollmentsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.programEnrollments,
+        getReferencedColumn: (t) => t.programId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProgramEnrollmentsTableFilterComposer(
+              $db: $db,
+              $table: $db.programEnrollments,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$ProgramsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProgramsTable> {
+  $$ProgramsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get durationDays => $composableBuilder(
+      column: $table.durationDays,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get source => $composableBuilder(
+      column: $table.source, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get metadataJson => $composableBuilder(
+      column: $table.metadataJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ProgramsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProgramsTable> {
+  $$ProgramsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => column);
+
+  GeneratedColumn<int> get durationDays => $composableBuilder(
+      column: $table.durationDays, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get metadataJson => $composableBuilder(
+      column: $table.metadataJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  Expression<T> programDaysRefs<T extends Object>(
+      Expression<T> Function($$ProgramDaysTableAnnotationComposer a) f) {
+    final $$ProgramDaysTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.programDays,
+        getReferencedColumn: (t) => t.programId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProgramDaysTableAnnotationComposer(
+              $db: $db,
+              $table: $db.programDays,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<T> programEnrollmentsRefs<T extends Object>(
+      Expression<T> Function($$ProgramEnrollmentsTableAnnotationComposer a) f) {
+    final $$ProgramEnrollmentsTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.programEnrollments,
+            getReferencedColumn: (t) => t.programId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ProgramEnrollmentsTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.programEnrollments,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+}
+
+class $$ProgramsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ProgramsTable,
+    ProgramData,
+    $$ProgramsTableFilterComposer,
+    $$ProgramsTableOrderingComposer,
+    $$ProgramsTableAnnotationComposer,
+    $$ProgramsTableCreateCompanionBuilder,
+    $$ProgramsTableUpdateCompanionBuilder,
+    (ProgramData, $$ProgramsTableReferences),
+    ProgramData,
+    PrefetchHooks Function(
+        {bool programDaysRefs, bool programEnrollmentsRefs})> {
+  $$ProgramsTableTableManager(_$AppDatabase db, $ProgramsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProgramsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProgramsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProgramsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String> description = const Value.absent(),
+            Value<int> durationDays = const Value.absent(),
+            Value<String?> source = const Value.absent(),
+            Value<String> metadataJson = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProgramsCompanion(
+            id: id,
+            name: name,
+            description: description,
+            durationDays: durationDays,
+            source: source,
+            metadataJson: metadataJson,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String name,
+            required String description,
+            required int durationDays,
+            Value<String?> source = const Value.absent(),
+            Value<String> metadataJson = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProgramsCompanion.insert(
+            id: id,
+            name: name,
+            description: description,
+            durationDays: durationDays,
+            source: source,
+            metadataJson: metadataJson,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) =>
+                  (e.readTable(table), $$ProgramsTableReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: (
+              {programDaysRefs = false, programEnrollmentsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (programDaysRefs) db.programDays,
+                if (programEnrollmentsRefs) db.programEnrollments
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (programDaysRefs)
+                    await $_getPrefetchedData(
+                        currentTable: table,
+                        referencedTable:
+                            $$ProgramsTableReferences._programDaysRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ProgramsTableReferences(db, table, p0)
+                                .programDaysRefs,
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.programId == item.id),
+                        typedResults: items),
+                  if (programEnrollmentsRefs)
+                    await $_getPrefetchedData(
+                        currentTable: table,
+                        referencedTable: $$ProgramsTableReferences
+                            ._programEnrollmentsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ProgramsTableReferences(db, table, p0)
+                                .programEnrollmentsRefs,
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.programId == item.id),
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ProgramsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ProgramsTable,
+    ProgramData,
+    $$ProgramsTableFilterComposer,
+    $$ProgramsTableOrderingComposer,
+    $$ProgramsTableAnnotationComposer,
+    $$ProgramsTableCreateCompanionBuilder,
+    $$ProgramsTableUpdateCompanionBuilder,
+    (ProgramData, $$ProgramsTableReferences),
+    ProgramData,
+    PrefetchHooks Function(
+        {bool programDaysRefs, bool programEnrollmentsRefs})>;
+typedef $$ProgramDaysTableCreateCompanionBuilder = ProgramDaysCompanion
+    Function({
+  required String id,
+  required String programId,
+  required int dayNumber,
+  required String title,
+  required String instruction,
+  Value<String> suggestedTemplateIds,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
+typedef $$ProgramDaysTableUpdateCompanionBuilder = ProgramDaysCompanion
+    Function({
+  Value<String> id,
+  Value<String> programId,
+  Value<int> dayNumber,
+  Value<String> title,
+  Value<String> instruction,
+  Value<String> suggestedTemplateIds,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
+
+final class $$ProgramDaysTableReferences
+    extends BaseReferences<_$AppDatabase, $ProgramDaysTable, ProgramDayData> {
+  $$ProgramDaysTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ProgramsTable _programIdTable(_$AppDatabase db) =>
+      db.programs.createAlias(
+          $_aliasNameGenerator(db.programDays.programId, db.programs.id));
+
+  $$ProgramsTableProcessedTableManager? get programId {
+    if ($_item.programId == null) return null;
+    final manager = $$ProgramsTableTableManager($_db, $_db.programs)
+        .filter((f) => f.id($_item.programId!));
+    final item = $_typedResult.readTableOrNull(_programIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$ProgramDaysTableFilterComposer
+    extends Composer<_$AppDatabase, $ProgramDaysTable> {
+  $$ProgramDaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get dayNumber => $composableBuilder(
+      column: $table.dayNumber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get instruction => $composableBuilder(
+      column: $table.instruction, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get suggestedTemplateIds => $composableBuilder(
+      column: $table.suggestedTemplateIds,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  $$ProgramsTableFilterComposer get programId {
+    final $$ProgramsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.programId,
+        referencedTable: $db.programs,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProgramsTableFilterComposer(
+              $db: $db,
+              $table: $db.programs,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProgramDaysTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProgramDaysTable> {
+  $$ProgramDaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get dayNumber => $composableBuilder(
+      column: $table.dayNumber, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get instruction => $composableBuilder(
+      column: $table.instruction, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get suggestedTemplateIds => $composableBuilder(
+      column: $table.suggestedTemplateIds,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  $$ProgramsTableOrderingComposer get programId {
+    final $$ProgramsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.programId,
+        referencedTable: $db.programs,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProgramsTableOrderingComposer(
+              $db: $db,
+              $table: $db.programs,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProgramDaysTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProgramDaysTable> {
+  $$ProgramDaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get dayNumber =>
+      $composableBuilder(column: $table.dayNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get instruction => $composableBuilder(
+      column: $table.instruction, builder: (column) => column);
+
+  GeneratedColumn<String> get suggestedTemplateIds => $composableBuilder(
+      column: $table.suggestedTemplateIds, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$ProgramsTableAnnotationComposer get programId {
+    final $$ProgramsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.programId,
+        referencedTable: $db.programs,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProgramsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.programs,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProgramDaysTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ProgramDaysTable,
+    ProgramDayData,
+    $$ProgramDaysTableFilterComposer,
+    $$ProgramDaysTableOrderingComposer,
+    $$ProgramDaysTableAnnotationComposer,
+    $$ProgramDaysTableCreateCompanionBuilder,
+    $$ProgramDaysTableUpdateCompanionBuilder,
+    (ProgramDayData, $$ProgramDaysTableReferences),
+    ProgramDayData,
+    PrefetchHooks Function({bool programId})> {
+  $$ProgramDaysTableTableManager(_$AppDatabase db, $ProgramDaysTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProgramDaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProgramDaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProgramDaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> programId = const Value.absent(),
+            Value<int> dayNumber = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<String> instruction = const Value.absent(),
+            Value<String> suggestedTemplateIds = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProgramDaysCompanion(
+            id: id,
+            programId: programId,
+            dayNumber: dayNumber,
+            title: title,
+            instruction: instruction,
+            suggestedTemplateIds: suggestedTemplateIds,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String programId,
+            required int dayNumber,
+            required String title,
+            required String instruction,
+            Value<String> suggestedTemplateIds = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProgramDaysCompanion.insert(
+            id: id,
+            programId: programId,
+            dayNumber: dayNumber,
+            title: title,
+            instruction: instruction,
+            suggestedTemplateIds: suggestedTemplateIds,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$ProgramDaysTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({programId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (programId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.programId,
+                    referencedTable:
+                        $$ProgramDaysTableReferences._programIdTable(db),
+                    referencedColumn:
+                        $$ProgramDaysTableReferences._programIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ProgramDaysTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ProgramDaysTable,
+    ProgramDayData,
+    $$ProgramDaysTableFilterComposer,
+    $$ProgramDaysTableOrderingComposer,
+    $$ProgramDaysTableAnnotationComposer,
+    $$ProgramDaysTableCreateCompanionBuilder,
+    $$ProgramDaysTableUpdateCompanionBuilder,
+    (ProgramDayData, $$ProgramDaysTableReferences),
+    ProgramDayData,
+    PrefetchHooks Function({bool programId})>;
+typedef $$ProgramEnrollmentsTableCreateCompanionBuilder
+    = ProgramEnrollmentsCompanion Function({
+  required String id,
+  required String programId,
+  required String startDate,
+  Value<String> status,
+  Value<String> completedDaysJson,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
+typedef $$ProgramEnrollmentsTableUpdateCompanionBuilder
+    = ProgramEnrollmentsCompanion Function({
+  Value<String> id,
+  Value<String> programId,
+  Value<String> startDate,
+  Value<String> status,
+  Value<String> completedDaysJson,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
+
+final class $$ProgramEnrollmentsTableReferences extends BaseReferences<
+    _$AppDatabase, $ProgramEnrollmentsTable, ProgramEnrollmentData> {
+  $$ProgramEnrollmentsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $ProgramsTable _programIdTable(_$AppDatabase db) =>
+      db.programs.createAlias($_aliasNameGenerator(
+          db.programEnrollments.programId, db.programs.id));
+
+  $$ProgramsTableProcessedTableManager? get programId {
+    if ($_item.programId == null) return null;
+    final manager = $$ProgramsTableTableManager($_db, $_db.programs)
+        .filter((f) => f.id($_item.programId!));
+    final item = $_typedResult.readTableOrNull(_programIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$ProgramEnrollmentsTableFilterComposer
+    extends Composer<_$AppDatabase, $ProgramEnrollmentsTable> {
+  $$ProgramEnrollmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get startDate => $composableBuilder(
+      column: $table.startDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get completedDaysJson => $composableBuilder(
+      column: $table.completedDaysJson,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  $$ProgramsTableFilterComposer get programId {
+    final $$ProgramsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.programId,
+        referencedTable: $db.programs,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProgramsTableFilterComposer(
+              $db: $db,
+              $table: $db.programs,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProgramEnrollmentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProgramEnrollmentsTable> {
+  $$ProgramEnrollmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get startDate => $composableBuilder(
+      column: $table.startDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get completedDaysJson => $composableBuilder(
+      column: $table.completedDaysJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  $$ProgramsTableOrderingComposer get programId {
+    final $$ProgramsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.programId,
+        referencedTable: $db.programs,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProgramsTableOrderingComposer(
+              $db: $db,
+              $table: $db.programs,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProgramEnrollmentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProgramEnrollmentsTable> {
+  $$ProgramEnrollmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get completedDaysJson => $composableBuilder(
+      column: $table.completedDaysJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$ProgramsTableAnnotationComposer get programId {
+    final $$ProgramsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.programId,
+        referencedTable: $db.programs,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProgramsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.programs,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProgramEnrollmentsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ProgramEnrollmentsTable,
+    ProgramEnrollmentData,
+    $$ProgramEnrollmentsTableFilterComposer,
+    $$ProgramEnrollmentsTableOrderingComposer,
+    $$ProgramEnrollmentsTableAnnotationComposer,
+    $$ProgramEnrollmentsTableCreateCompanionBuilder,
+    $$ProgramEnrollmentsTableUpdateCompanionBuilder,
+    (ProgramEnrollmentData, $$ProgramEnrollmentsTableReferences),
+    ProgramEnrollmentData,
+    PrefetchHooks Function({bool programId})> {
+  $$ProgramEnrollmentsTableTableManager(
+      _$AppDatabase db, $ProgramEnrollmentsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProgramEnrollmentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProgramEnrollmentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProgramEnrollmentsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> programId = const Value.absent(),
+            Value<String> startDate = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<String> completedDaysJson = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProgramEnrollmentsCompanion(
+            id: id,
+            programId: programId,
+            startDate: startDate,
+            status: status,
+            completedDaysJson: completedDaysJson,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String programId,
+            required String startDate,
+            Value<String> status = const Value.absent(),
+            Value<String> completedDaysJson = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProgramEnrollmentsCompanion.insert(
+            id: id,
+            programId: programId,
+            startDate: startDate,
+            status: status,
+            completedDaysJson: completedDaysJson,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$ProgramEnrollmentsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({programId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (programId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.programId,
+                    referencedTable:
+                        $$ProgramEnrollmentsTableReferences._programIdTable(db),
+                    referencedColumn: $$ProgramEnrollmentsTableReferences
+                        ._programIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ProgramEnrollmentsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ProgramEnrollmentsTable,
+    ProgramEnrollmentData,
+    $$ProgramEnrollmentsTableFilterComposer,
+    $$ProgramEnrollmentsTableOrderingComposer,
+    $$ProgramEnrollmentsTableAnnotationComposer,
+    $$ProgramEnrollmentsTableCreateCompanionBuilder,
+    $$ProgramEnrollmentsTableUpdateCompanionBuilder,
+    (ProgramEnrollmentData, $$ProgramEnrollmentsTableReferences),
+    ProgramEnrollmentData,
+    PrefetchHooks Function({bool programId})>;
 typedef $$DailyEntriesTableCreateCompanionBuilder = DailyEntriesCompanion
     Function({
   required String id,
@@ -24342,6 +26806,12 @@ class $AppDatabaseManager {
       $$RoutinesTableTableManager(_db, _db.routines);
   $$RoutineLogsTableTableManager get routineLogs =>
       $$RoutineLogsTableTableManager(_db, _db.routineLogs);
+  $$ProgramsTableTableManager get programs =>
+      $$ProgramsTableTableManager(_db, _db.programs);
+  $$ProgramDaysTableTableManager get programDays =>
+      $$ProgramDaysTableTableManager(_db, _db.programDays);
+  $$ProgramEnrollmentsTableTableManager get programEnrollments =>
+      $$ProgramEnrollmentsTableTableManager(_db, _db.programEnrollments);
   $$DailyEntriesTableTableManager get dailyEntries =>
       $$DailyEntriesTableTableManager(_db, _db.dailyEntries);
   $$LegacyWeeklySummariesTableTableManager get legacyWeeklySummaries =>

@@ -42,6 +42,9 @@ part 'app_database.g.dart';
   DailyAlignmentLogs,
   Routines,
   RoutineLogs,
+  Programs,
+  ProgramDays,
+  ProgramEnrollments,
   DailyEntries,
   LegacyWeeklySummaries,
   LegacyMonthlySummaries,
@@ -60,7 +63,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   Future<void> close() {
@@ -290,6 +293,16 @@ class AppDatabase extends _$AppDatabase {
 
             await safeAddCol(routineLogs, routineLogs.value);
             await safeAddCol(routineLogs, routineLogs.note);
+          }
+
+          // v13 → v14: Faz 2 Programs — multi-day staged routine bundles.
+          // Three new tables: Programs (definition), ProgramDays (per-day
+          // step), ProgramEnrollments (user's active programs + completion
+          // bitmap). Pure additive; existing data untouched.
+          if (from < 14) {
+            await m.createTable(programs);
+            await m.createTable(programDays);
+            await m.createTable(programEnrollments);
           }
         },
         beforeOpen: (details) async {
