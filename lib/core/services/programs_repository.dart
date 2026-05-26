@@ -79,45 +79,93 @@ class ProgramsRepository {
   final AppDatabase _db;
   final Uuid _uuid;
 
-  /// Ensure the canonical sample programs (currently 1: "21-Day Morning
-  /// Reset") exist in the DB. Idempotent — checked by deterministic
-  /// program id, so re-running won't duplicate.
+  /// Catalogue of every seeded program. Adding a new entry here makes
+  /// it appear in `/programs/library` after the next app boot without
+  /// any other code change — pure content authoring.
+  static const _seedCatalogue = <_SeedProgram>[
+    _SeedProgram(
+      id: 'seed.morning-reset-21',
+      name: '21-Day Sabah Reset',
+      description:
+          'Üç haftada sabah rutinini sıfırdan kuran kademeli program. '
+          'Her gün küçük bir aksiyon ekler; sonunda kalıcı bir sabah '
+          'akışın olur.',
+      durationDays: 21,
+      source: 'LifeOS · Behavioral Design',
+    ),
+    _SeedProgram(
+      id: 'seed.habit-formation-66',
+      name: '66-Day Yeni Habit',
+      description:
+          'University College London (Lally et al.) araştırmasına göre '
+          'yeni bir habit\'in otomatikleşmesi ortalama 66 gün sürer. '
+          'Bu program 66 günü 3 faza böler: kurulum (1-22), pekiştirme '
+          '(23-44), otomatikleşme (45-66).',
+      durationDays: 66,
+      source: 'Lally et al. (2010)',
+    ),
+    _SeedProgram(
+      id: 'seed.sleep-reset-7',
+      name: '7-Day Sleep Reset',
+      description:
+          'Matthew Walker uyku protokolü temelli 7 günlük reset. '
+          'Karanlık, sıcaklık, kafein zamanlaması ve ekran disiplini '
+          'üzerine kurulu — bir haftada uyku kalitesi gözle görülür artar.',
+      durationDays: 7,
+      source: 'Walker · Why We Sleep',
+    ),
+  ];
+
+  /// Ensure every seeded program in [_seedCatalogue] exists in the DB.
+  /// Idempotent — each entry is checked by its deterministic id, so
+  /// re-runs only create missing programs (e.g. when a new seed lands
+  /// in a future release).
   Future<void> seedDefaultsIfEmpty() async {
-    const sampleId = 'seed.morning-reset-21';
-    final existing = await (_db.select(_db.programs)
-          ..where((p) => p.id.equals(sampleId)))
-        .getSingleOrNull();
-    if (existing != null) return;
-
     final now = DateTime.now().toUtc();
-    await _db.transaction(() async {
-      await _db.into(_db.programs).insert(RoutinesAreClean.programInsert(
-            id: sampleId,
-            name: '21-Day Sabah Reset',
-            description:
-                'Üç haftada sabah rutinini sıfırdan kuran kademeli program. '
-                'Her gün küçük bir aksiyon ekler; sonunda kalıcı bir sabah '
-                'akışın olur.',
-            durationDays: 21,
-            source: 'LifeOS · Behavioral Design',
-            now: now,
-          ));
+    for (final seed in _seedCatalogue) {
+      final existing = await (_db.select(_db.programs)
+            ..where((p) => p.id.equals(seed.id)))
+          .getSingleOrNull();
+      if (existing != null) continue;
 
-      // 21 staged days with progressive instructions. Kept inline so
-      // future slices can edit them freely without touching call sites.
-      final days = _morningResetDays();
-      for (final d in days) {
-        await _db.into(_db.programDays).insert(ProgramDaysCompanion.insert(
-              id: '$sampleId.day${d.$1}',
-              programId: sampleId,
-              dayNumber: d.$1,
-              title: d.$2,
-              instruction: d.$3,
-              createdAt: now,
-              updatedAt: now,
+      await _db.transaction(() async {
+        await _db.into(_db.programs).insert(RoutinesAreClean.programInsert(
+              id: seed.id,
+              name: seed.name,
+              description: seed.description,
+              durationDays: seed.durationDays,
+              source: seed.source,
+              now: now,
             ));
-      }
-    });
+
+        final days = _daysFor(seed.id);
+        for (final d in days) {
+          await _db.into(_db.programDays).insert(ProgramDaysCompanion.insert(
+                id: '${seed.id}.day${d.$1}',
+                programId: seed.id,
+                dayNumber: d.$1,
+                title: d.$2,
+                instruction: d.$3,
+                createdAt: now,
+                updatedAt: now,
+              ));
+        }
+      });
+    }
+  }
+
+  /// Dispatches per-seed-id to the right day list. Each `_…Days()`
+  /// function below holds the full progressive day content.
+  static List<(int, String, String)> _daysFor(String seedId) {
+    switch (seedId) {
+      case 'seed.morning-reset-21':
+        return _morningResetDays();
+      case 'seed.habit-formation-66':
+        return _habitFormation66Days();
+      case 'seed.sleep-reset-7':
+        return _sleepReset7Days();
+    }
+    return const [];
   }
 
   Future<List<Program>> listAllPrograms() async {
@@ -279,6 +327,23 @@ class RoutinesAreClean {
   }
 }
 
+/// Static seed program metadata. Mirrors the Programs table columns
+/// but kept const-friendly so the catalogue evaluates at compile time.
+class _SeedProgram {
+  final String id;
+  final String name;
+  final String description;
+  final int durationDays;
+  final String source;
+  const _SeedProgram({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.durationDays,
+    required this.source,
+  });
+}
+
 /// (day#, title, instruction) — 21 days of progressive morning reset.
 List<(int, String, String)> _morningResetDays() => const [
       (1, 'Suyu hatırla', 'Uyanır uyanmaz 1 bardak su iç. Tek hedef bu.'),
@@ -319,6 +384,89 @@ List<(int, String, String)> _morningResetDays() => const [
       (21, '21. gün — kalıcı akış',
           'Programın bitti. Şimdi kendi sabah ritüelini yaz ve devam et.'),
     ];
+
+/// 7-Day Sleep Reset — Matthew Walker protokolü.
+List<(int, String, String)> _sleepReset7Days() => const [
+      (1, 'Sabit yatış saati',
+          'Bu hafta her gün aynı saatte yat (±15 dk). Vücut sirkadyen ritimi '
+              'tutarlılıkla rampaya kuruyor.'),
+      (2, 'Kafein 14:00 sonrası yok',
+          'Adenosin yarı-ömrü 6 saat. Öğle sonrası kafein gece uykuyu sezdirmeden zayıflatır.'),
+      (3, 'Yatak odası serin',
+          'Oda sıcaklığı 18-20°C. Vücut çekirdek ısısı düşmeden derin uykuya geçemez.'),
+      (4, '60 dk önce ekran kapalı',
+          'Mavi ışık melatonini bastırır. Yatış öncesi 1 saat ekran-kitabı/podcast/journaling.'),
+      (5, 'Karartma',
+          'Yatak odası mümkün olduğunca karanlık — perdesi yetmiyorsa göz bandı. '
+              '50 lux altına in.'),
+      (6, 'Alkol & ağır yemek yok',
+          'Yatış öncesi 3 saat. Alkol derin uyku ve REM\'i bozuyor; ağır yemek '
+              'sindirim ısısı veriyor.'),
+      (7, '7. gün — değerlendirme',
+          'Bir hafta oldu. 1-10 arası ortalama uyku kalitesi? Hangi adım en zor? '
+              'Devam etmeye değer mi?'),
+    ];
+
+/// 66-Day Habit Formation — Lally et al. protokolü.
+/// Faz 1: Setup (1-22), Faz 2: Reinforcement (23-44), Faz 3: Automation (45-66).
+List<(int, String, String)> _habitFormation66Days() {
+  final base = <(int, String, String)>[];
+
+  // Faz 1 — SETUP (1-22): habit'i tanımla + tetikleyici kur.
+  base.addAll([
+    (1, 'Habit\'i seç',
+        'Hangi habit\'i otomatikleştirmek istiyorsun? Spesifik yaz: "Sabah 7\'de 10 dk meditate" gibi.'),
+    (2, 'Tetikleyici tanımla',
+        'Bu habit\'i hangi mevcut eyleme bağlayacaksın? "Kahvemi yaparken" / "Diş fırçaladıktan sonra".'),
+    (3, 'Ödül belirle',
+        'Habit\'i yaptıktan sonra ne hissedeceksin? Küçük bir kutlama da bul: ✓ işaretle, derin bir nefes al.'),
+    (4, '2-dakika kuralı',
+        'Bu hafta habit\'in en küçük versiyonunu yap. "30 dk koşu" değil — "ayakkabıyı giy".'),
+    (5, 'Görünür yap',
+        'Habit\'i tetiklemek için gerekli eşyaları görür yere koy. Kitap masaya, gym kıyafeti yatağın yanına.'),
+    (6, 'Bağlam değiştir',
+        'Habit zorluysa, ortam değiştir. Telefonsuz oda, başka bir koltuk, sessiz saat.'),
+    (7, 'Hafta 1 review',
+        '7 günde kaç kere yaptın? Hangisi en zor adımdı? Habit\'i daha küçük yapman gerek mi?'),
+  ]);
+
+  for (int d = 8; d <= 21; d++) {
+    base.add((d, 'Gün $d — devam',
+        'Habit\'i bugün yap. Tetikleyici → habit → kutla. Bugün "neden yaptığını" bir cümleyle yaz.'));
+  }
+  base.add((22, 'Hafta 3 review',
+      '22. gün. Setup fazı bitti. Habit otomatikleşmeye başladı mı? Pekiştirme fazına geçmeye hazır mısın?'));
+
+  // Faz 2 — REINFORCEMENT (23-44): direnç + atlatma + tekrar.
+  for (int d = 23; d <= 30; d++) {
+    base.add((d, 'Gün $d — pekiştirme',
+        'Habit\'i yap. Bugün biraz daha zor bir versiyonunu dene (2 dk → 5 dk).'));
+  }
+  base.add((31, 'Atlama kuralı',
+      'Bir gün atladıysan: "bir kere atladım, iki kere atlama" kuralını uygula. Yarın mutlaka geri dön.'));
+  for (int d = 32; d <= 43; d++) {
+    base.add((d, 'Gün $d — istikrar',
+        'Bugün de yap. Habit\'in artık daha az enerji harcaması gerekiyor. Akışta mısın?'));
+  }
+  base.add((44, 'Hafta 6 review',
+      'Pekiştirme fazı bitti. Habit\'i düşünmeden yapmaya başladın mı? Otomatikleşme fazına geçiyoruz.'));
+
+  // Faz 3 — AUTOMATION (45-66): otomatikleşme + entegrasyon.
+  for (int d = 45; d <= 60; d++) {
+    base.add((d, 'Gün $d — otomatikleşme',
+        'Habit\'i bugün de yap. Artık "habit\'i yapıyorum" demiyorsun, sadece yapıyorsun. Kayda al.'));
+  }
+  base.add((61, 'Zorluğu artır',
+      'Habit\'i bir adım büyüt. 5 dk → 10 dk, 1 sayfa → 3 sayfa. Otomatiklik korunarak yoğunluk artıyor.'));
+  for (int d = 62; d <= 65; d++) {
+    base.add((d, 'Gün $d — devam',
+        'Yeni yoğunlukta yap. Otomatiklik bozulmasın — eski versiyona dönmek hâlâ ok.'));
+  }
+  base.add((66, '66. gün — kalıcı habit',
+      'Tebrikler. Araştırmaya göre habit artık otomatikleşmiş durumda. Şimdi yeni bir habit eklemek için programı tekrar başlat.'));
+
+  return base;
+}
 
 final programsRepositoryProvider = Provider<ProgramsRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
