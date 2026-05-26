@@ -28,10 +28,11 @@ final _programDetailProvider = FutureProvider.autoDispose
     throw StateError('Program not found: $id');
   }
   final days = await repo.daysFor(id);
-  final enrollments = await repo.activeEnrollments();
+  // Use allEnrollments so paused enrollments still surface on the detail.
+  final enrollments = await repo.allEnrollments();
   ProgramEnrollment? mine;
   for (final e in enrollments) {
-    if (e.programId == id) {
+    if (e.programId == id && e.status != 'abandoned') {
       mine = e;
       break;
     }
@@ -79,6 +80,7 @@ class ProgramDetailScreen extends ConsumerWidget {
           final currentDay = enr?.currentDayFor(p.durationDays);
           final completedDays = enr?.completedDays ?? const <int>{};
           final isEnrolled = enr != null;
+          final isPaused = enr?.status == 'paused';
           final isFinished = completedDays.length >= p.durationDays;
 
           ProgramDay? todayStep;
@@ -124,9 +126,31 @@ class ProgramDetailScreen extends ConsumerWidget {
 
               const SizedBox(height: LifeTokens.space6),
 
+              // Paused banner — visible when enrollment is paused.
+              // Replaces the today card with a resume CTA.
+              if (isPaused) ...[
+                _PausedBanner(
+                  programName: p.name,
+                  onResume: () async {
+                    await ref
+                        .read(programsRepositoryProvider)
+                        .resumeEnrollment(enr.id);
+                    // ignore: unused_result
+                    ref.refresh(_programDetailProvider(programId));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      behavior: SnackBarBehavior.floating,
+                      content: Text('"${p.name}" devam ediyor'),
+                    ));
+                  },
+                ),
+                const SizedBox(height: LifeTokens.space5),
+              ],
+
               // Weekly letter — Fabulous-letters-inspired milestone note
               // every 7 days. Shows above today's focus card.
               if (isEnrolled &&
+                  !isPaused &&
                   !isFinished &&
                   ProgramWeeklyLetter.shouldShow(
                       currentDay: currentDay ?? 0,
@@ -139,8 +163,8 @@ class ProgramDetailScreen extends ConsumerWidget {
                 const SizedBox(height: LifeTokens.space5),
               ],
 
-              // Today's focus card (only when enrolled + not finished)
-              if (isEnrolled && !isFinished && todayStep != null) ...[
+              // Today's focus card (only when enrolled, active, not finished)
+              if (isEnrolled && !isPaused && !isFinished && todayStep != null) ...[
                 _TodayFocusCard(
                   step: todayStep,
                   alreadyCompleted: completedDays.contains(todayStep.dayNumber),
@@ -228,9 +252,33 @@ class ProgramDetailScreen extends ConsumerWidget {
                     onTap: () => _showDayDetail(context, d),
                   )),
 
-              // Abandon footer (enrolled only)
-              if (isEnrolled && !isFinished) ...[
+              // Pause CTA (active + not finished)
+              if (isEnrolled && !isPaused && !isFinished) ...[
                 const SizedBox(height: LifeTokens.space6),
+                TextButton.icon(
+                  onPressed: () async {
+                    await ref
+                        .read(programsRepositoryProvider)
+                        .pauseEnrollment(enr.id);
+                    // ignore: unused_result
+                    ref.refresh(_programDetailProvider(programId));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      behavior: SnackBarBehavior.floating,
+                      content:
+                          Text('"${p.name}" duraklatıldı — istediğin zaman devam et'),
+                    ));
+                  },
+                  icon: Icon(Icons.pause_circle_outline,
+                      size: 18, color: LifeTokens.inkSecondary),
+                  label: Text('Programı duraklat',
+                      style: LifeType.body(context)
+                          .copyWith(color: LifeTokens.inkSecondary)),
+                ),
+              ],
+
+              // Abandon footer (enrolled + not finished, regardless of pause)
+              if (isEnrolled && !isFinished) ...[
                 TextButton.icon(
                   onPressed: () async {
                     final confirmed = await showDialog<bool>(
@@ -314,6 +362,70 @@ class ProgramDetailScreen extends ConsumerWidget {
             Text(d.instruction, style: LifeType.body(ctx)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _PausedBanner extends StatelessWidget {
+  final String programName;
+  final Future<void> Function() onResume;
+  const _PausedBanner({
+    required this.programName,
+    required this.onResume,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: LifeTokens.inkSecondary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+            color: LifeTokens.inkSecondary.withValues(alpha: 0.3), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(Icons.pause_circle_outline,
+                color: LifeTokens.inkSecondary, size: 22),
+            const SizedBox(width: 8),
+            Text('DURAKLATILDI',
+                style: LifeType.caption(context).copyWith(
+                    color: LifeTokens.inkSecondary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 11)),
+          ]),
+          const SizedBox(height: 10),
+          Text(
+            '"$programName" şu an duraklatılmış. İstediğin zaman devam et — '
+            'kaldığın günden başlayacaksın, kaybolan gün yok.',
+            style: LifeType.body(context),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: onResume,
+              icon: const Icon(Icons.play_arrow, size: 20),
+              label: Text('Devam et',
+                  style: LifeType.body(context).copyWith(
+                      color: LifeTokens.bgPrimary,
+                      fontWeight: FontWeight.w700)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: LifeTokens.accent,
+                foregroundColor: LifeTokens.bgPrimary,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                elevation: 0,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
