@@ -145,11 +145,25 @@ class ProgramDetailScreen extends ConsumerWidget {
                 const SizedBox(height: LifeTokens.space6),
               ],
 
-              // Finished celebration
+              // Finished celebration + graduation CTAs
               if (isFinished) ...[
                 _FinishedCard(
                   programName: p.name,
                   durationDays: p.durationDays,
+                  completedDaysCount: completedDays.length,
+                  onCreateRoutine: () => context.push('/routines/new'),
+                  onRestart: () async {
+                    await ref
+                        .read(programsRepositoryProvider)
+                        .enroll(p.id);
+                    // ignore: unused_result
+                    ref.refresh(_programDetailProvider(programId));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      behavior: SnackBarBehavior.floating,
+                      content: Text('"${p.name}" yeniden başlatıldı'),
+                    ));
+                  },
                 ),
                 const SizedBox(height: LifeTokens.space6),
               ],
@@ -392,13 +406,24 @@ class _TodayFocusCard extends StatelessWidget {
 class _FinishedCard extends StatelessWidget {
   final String programName;
   final int durationDays;
+  final int completedDaysCount;
+  final VoidCallback onCreateRoutine;
+  final Future<void> Function() onRestart;
+
   const _FinishedCard({
     required this.programName,
     required this.durationDays,
+    required this.completedDaysCount,
+    required this.onCreateRoutine,
+    required this.onRestart,
   });
 
   @override
   Widget build(BuildContext context) {
+    final missedDays = durationDays - completedDaysCount;
+    final consistencyPct =
+        ((completedDaysCount / durationDays) * 100).round();
+
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -423,8 +448,55 @@ class _FinishedCard extends StatelessWidget {
               style: LifeType.h1(context).copyWith(fontSize: 22)),
           const SizedBox(height: 6),
           Text(
-            '"$programName" yolculuğun bitti. Şimdi kendi rutinlerini kurmaya devam et — alıştığın hareketleri Smart Builder ile kalıcı yap.',
+            '"$programName" yolculuğun bitti. $completedDaysCount/$durationDays gün '
+            'işaretledin (%$consistencyPct istikrar)${missedDays > 0 ? " · $missedDays gün atladın" : ""}.',
             style: LifeType.body(context),
+          ),
+          const SizedBox(height: 14),
+
+          // Primary CTA — go to Smart Builder to make this permanent
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: onCreateRoutine,
+              icon: const Icon(Icons.add_task, size: 20),
+              label: Text('Smart Builder\'da kendi rutinini yap',
+                  style: LifeType.body(context).copyWith(
+                      color: LifeTokens.bgPrimary,
+                      fontWeight: FontWeight.w700)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: LifeTokens.success,
+                foregroundColor: LifeTokens.bgPrimary,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                elevation: 0,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // Secondary — restart the same program
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: onRestart,
+              icon: Icon(Icons.replay,
+                  size: 18, color: LifeTokens.success),
+              label: Text('Programı tekrar başlat',
+                  style: LifeType.body(context).copyWith(
+                      color: LifeTokens.success,
+                      fontWeight: FontWeight.w600)),
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(
+                    color: LifeTokens.success.withValues(alpha: 0.5)),
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
           ),
         ],
       ),
