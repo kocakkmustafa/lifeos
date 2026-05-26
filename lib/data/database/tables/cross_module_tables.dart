@@ -41,6 +41,16 @@ class RoutineLogs extends Table {
   TextColumn get date => text()();
   BoolColumn get completed => boolean()();
 
+  /// Faz 1.2.3 — per-day value for Quantity / Duration / TargetByDate
+  /// routine types. Null for Checkbox routines (which only need
+  /// `completed`). When set, detail screen heatmap intensity scales
+  /// by value vs target ratio; "%75 tamamlandı" badges become possible.
+  RealColumn get value => real().nullable()();
+
+  /// Optional free-text note for the day's completion ("yoğun gün,
+  /// yarım tamamladım"). Surfaces in the future routine-detail log list.
+  TextColumn get note => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   DateTimeColumn get deletedAt => dateTime().nullable()();

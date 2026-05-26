@@ -131,7 +131,17 @@ class RoutineRepository {
 
   /// Mark a routine as completed for a specific date. Idempotent — calling
   /// twice on the same day overwrites the existing log instead of erroring.
-  Future<void> markCompleted(String routineId, DateTime date) async {
+  ///
+  /// [value] is the per-day numeric record for Quantity / Duration /
+  /// TargetByDate routine types (faz 1.2.3). Pass null for Checkbox
+  /// routines where only completion matters.
+  /// [note] is an optional free-text annotation ("yoğun gün, yarım yaptım").
+  Future<void> markCompleted(
+    String routineId,
+    DateTime date, {
+    double? value,
+    String? note,
+  }) async {
     final now = DateTime.now().toUtc();
     final dateStr =
         '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
@@ -142,6 +152,8 @@ class RoutineRepository {
             routineId: routineId,
             date: dateStr,
             completed: true,
+            value: Value(value),
+            note: Value(note),
             createdAt: now,
             updatedAt: now,
           ),
