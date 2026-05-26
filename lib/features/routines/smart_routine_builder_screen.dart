@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'dart:convert';
 
 import 'package:lifeos/core/services/ai_routine_suggester.dart';
+import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -204,6 +205,25 @@ class _SmartRoutineBuilderScreenState
           metadata: metadata,
         );
       }
+
+      // (Re)schedule the OS reminder. The service is a no-op until
+      // faz 1.1.2 swaps in `awesome_notifications`, but every call
+      // site is wired today so the swap is one provider override.
+      final notifSvc = ref.read(routineNotificationServiceProvider);
+      if (_isEdit) {
+        final updated =
+            await repo.byId(widget.editingRoutineId!);
+        if (updated != null) {
+          await notifSvc.cancel(updated.id);
+          await notifSvc.schedule(updated);
+        }
+      } else {
+        // For create we don't have the new id yet without an extra read;
+        // a rehydrate covers it. Cheap because the no-op just logs;
+        // future real impl will short-circuit if nothing changed.
+        await notifSvc.rehydrateAll();
+      }
+
       // Invalidate caches so list / detail / today section all refresh.
       // ignore: unused_result
       ref.refresh(activeRoutinesProvider);
