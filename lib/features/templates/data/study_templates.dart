@@ -39,6 +39,27 @@ class StudyTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: '2-4 saat çalışma',
     metadata: const {'focus': 25, 'shortBreak': 5, 'longBreak': 25, 'cyclesBeforeLong': 4},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Ogut E (2025) — BMC Medical Education',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '32 çalışmalık kapsam incelemesi (N=5.270): Pomodoro odağı artırıp yorgunluğu azaltıyor görünüyor — fakat kalite düşük-orta, yayım yanlılığı şüphesi var.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12532815/',
+        ),
+        Citation(
+          source: 'Smits EJC et al. (2025) — Behavioral Sciences (RKÇ)',
+          level: EvidenceLevel.rct,
+          finding:
+              'n=94 RKÇ: Pomodoro, serbest molalı çalışmaya göre görev tamamlamada anlamlı ÜSTÜNLÜK SAĞLAMADI; yorgunluğu daha hızlı artırdı.',
+          url: 'https://doi.org/10.3390/bs15070861',
+        ),
+      ],
+      caveat:
+          'Popülerliğine rağmen kanıt zayıf: en iyi RKÇ serbest molaya üstünlük bulamadı. Sabit 25 dk yüksek bilişsel yük gerektiren işte alt-optimal olabilir; esnek 35-50 dk bloklar denenebilir.',
+    ),
     items: const [
       TemplateItem(name: '🍅 25 dk odak', detail: 'Tek görev, bildirim yok'),
       TemplateItem(name: '☕ 5 dk mola', detail: 'Su, yürü, gözleri dinlendir'),
@@ -68,6 +89,20 @@ class StudyTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '2-4 saat',
     metadata: const {'focus': 52, 'break': 17},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Albulescu P et al. (2022) — PLOS ONE',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Mikro aralar enerjiyi artırır (d=0.36) ve yorgunluğu azaltır (d=0.35); genel performans etkisi anlamlı değil.',
+          url: 'https://doi.org/10.1371/journal.pone.0272460',
+        ),
+      ],
+      caveat:
+          'Spesifik "52/17" oranı bir üretkenlik uygulamasının (DeskTime) şirket verisinden gelir, hakemli kanıt değildir. Düzenli ara verme ilkesi desteklenir, ama kesin oran keyfîdir.',
+    ),
     items: const [
       TemplateItem(name: '⚡ 52 dk', detail: 'Derin odak'),
       TemplateItem(name: '🌳 17 dk', detail: 'Tam mola — ekran dışı, hareket'),
@@ -92,6 +127,20 @@ class StudyTemplates {
     difficulty: TemplateDifficulty.advanced,
     duration: '4-8 saat',
     metadata: const {'focus': 90, 'break': 25, 'blocks': '2-4'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Hayashi M et al. (1994) — Perceptual and Motor Skills',
+          level: EvidenceLevel.preliminary,
+          finding:
+              '9 saatlik EEG ölçümünde bilişsel ve öznel değişkenler ~90 dakikada bir salınım gösterdi.',
+          url: 'https://doi.org/10.2466/pms.1994.79.2.791',
+        ),
+      ],
+      caveat:
+          'Uyanık performansın gece NREM-REM döngüsünü yansıttığı veya "tam 90 dakika" iddiası güçlü kanıtla desteklenmez. Sabit zamanlayıcı yerine biyolojik ipuçlarını (yorgunluk, dikkat dağılması) izlemek daha kanıta dayalıdır.',
+    ),
     items: const [
       TemplateItem(name: '🧠 90 dk', detail: 'Derin iş — flow hedefi'),
       TemplateItem(name: '🚶 25-30 dk', detail: 'Yürüyüş + protein atıştırma'),
@@ -179,6 +228,30 @@ class StudyTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Sürekli pratik',
     metadata: const {'intervals': [1, 3, 7, 14, 30, 90], 'tool': 'Anki'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Cepeda NJ et al. (2008) — Psychological Science',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Optimal tekrar aralığı / test gecikmesi oranı haritalandı: kısa gecikmede ~%20, 1 yıllık gecikmede ~%5.',
+          url:
+              'https://laplab.ucsd.edu/articles/Cepeda%20et%20al%202008_psychsci.pdf',
+        ),
+        Citation(
+          source:
+              'Dunlosky J et al. (2013) — Psychological Science in the Public Interest',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '10 teknik incelemesinde dağıtılmış pratik, en yüksek "fayda" notu alan iki teknikten biri.',
+          url:
+              'https://journals.sagepub.com/doi/abs/10.1177/1529100612453266',
+        ),
+      ],
+      caveat:
+          'Toplam çalışma süresi eşit tutulsa bile dağıtılmış pratik, toplu çalışmayı (cramming) geçer. Kısa vadeli sınavlarda fayda daha az belirgindir; planlamayı sınavdan haftalar önce başlatmak gerekir.',
+    ),
     items: const [
       TemplateItem(name: 'Gün 0 (öğren)', detail: 'İlk karşılaşma'),
       TemplateItem(name: 'Gün 1', detail: '1. tekrar'),
@@ -207,6 +280,29 @@ class StudyTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Her çalışma seansı',
     metadata: const {'method': 'recall', 'evidenceLevel': 'A'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Adesope OO et al. (2017) — Review of Educational Research',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '217 çalışma: pratik test (geri çağırma) tüm karşılaştırma koşullarından üstün; genel etki g=0.61.',
+          url:
+              'https://journals.sagepub.com/doi/abs/10.3102/0034654316689306',
+        ),
+        Citation(
+          source: 'Karpicke JD, Roediger HL (2008) — Science',
+          level: EvidenceLevel.rct,
+          finding:
+              '1 hafta sonraki testte tekrarlanan geri çağırma (~%80), tekrarlanan pasif okumaya (~%36) kıyasla çok daha yüksek hatırlama sağladı.',
+          url:
+              'http://psychnet.wustl.edu/memory/wp-content/uploads/2018/04/Karpicke-Roediger-2008_Sci.pdf',
+        ),
+      ],
+      caveat:
+          'Sınav formatına benzer test formatları en büyük faydayı verir. Geçici bir "zorluk hissi" yaratır ama uzun vadeli öğrenmeyi güçlendirir (öğrenciler bu tekniği küçümseme eğilimindedir).',
+    ),
     items: const [
       TemplateItem(name: '1. Oku', detail: 'Bölüm/konu, normal hız'),
       TemplateItem(name: '2. Kapat', detail: 'Kitap/notlar uzakta'),
@@ -237,6 +333,22 @@ class StudyTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '30-60 dk/konu',
     metadata: const {'steps': 4, 'name': 'Feynman'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source:
+              'Dunlosky J et al. (2013) — Psychological Science in the Public Interest',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Öz-açıklama (self-explanation) ve detaylandırıcı sorgulama "orta düzey fayda" değerlendirmesi aldı.',
+          url:
+              'https://journals.sagepub.com/doi/abs/10.1177/1529100612453266',
+        ),
+      ],
+      caveat:
+          '"Feynman tekniği" markası doğrudan test edilmemiştir; altındaki mekanizma (öz-açıklama / başkasına anlatma) orta düzey kanıta sahiptir. Ön bilgi olmadan yapılan açıklama kafa karışıklığı yaratabilir.',
+    ),
     items: const [
       TemplateItem(name: '1. Konuyu yaz', detail: 'Boş kağıdın üstüne'),
       TemplateItem(
@@ -270,6 +382,28 @@ class StudyTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Çoklu ders günleri',
     metadata: const {'evidenceLevel': 'A', 'method': 'interleaving'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Brunmair M, Richter T (2019) — Psychological Bulletin',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '59 çalışma, 238 etki: iç içe (karışık) çalışma orta düzey genel fayda (g=0.42); benzer kategorileri ayırt etmede en etkili.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/31556629/',
+        ),
+        Citation(
+          source: 'Kornell N, Bjork RA (2008) — Psychological Science',
+          level: EvidenceLevel.rct,
+          finding:
+              'Karışık çalışma kavram ayırt etmeyi geliştirdi; öğrenciler buna rağmen toplu çalışmayı yanlışlıkla daha etkili sandı.',
+          url:
+              'https://journals.sagepub.com/doi/abs/10.1111/j.1467-9280.2008.02127.x',
+        ),
+      ],
+      caveat:
+          'Genel etki g≈0.42 (bazı alt-koşullarda daha yüksek). Çok fazla konuyu karıştırmak orta düzey öğrencilerde bilişsel aşırı yüklenmeye yol açabilir.',
+    ),
     items: const [
       TemplateItem(name: 'Blok 1 (60 dk)', detail: 'Ders A'),
       TemplateItem(name: 'Blok 2 (60 dk)', detail: 'Ders B (farklı konu)'),
@@ -295,6 +429,22 @@ class StudyTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '30 gün',
     metadata: const {'phases': 3, 'totalDays': 30},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source:
+              'Dunlosky J et al. (2013) — Psychological Science in the Public Interest',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '10 teknik incelemesinde dağıtılmış pratik + pratik test, en yüksek fayda notu alan iki teknik; bu plan ikisini birleştirir.',
+          url:
+              'https://journals.sagepub.com/doi/abs/10.1177/1529100612453266',
+        ),
+      ],
+      caveat:
+          'Plan kanıtı en güçlü iki tekniği (aralıklı tekrar + aktif geri çağırma) interleaving ile birleştirir; "cramming" öğrenme değil unutma getirir. Uyku ve dinlenme planın ayrılmaz parçasıdır.',
+    ),
     items: const [
       TemplateItem(
         name: 'Faz 1: Gün 1-15',
