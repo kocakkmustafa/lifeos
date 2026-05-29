@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -150,6 +151,15 @@ class RoutineDetailScreen extends ConsumerWidget {
                   style: LifeType.sectionLabel(context)),
               const SizedBox(height: LifeTokens.space2),
               RoutineHeatmap(completedDates: completedDates),
+
+              const SizedBox(height: LifeTokens.space6),
+
+              // Consistency trend — 7-day rolling completion rate (smooths the
+              // fragile binary streak so one missed day doesn't erase progress)
+              Text('TUTARLILIK · 7 GÜNLÜK ORTALAMA',
+                  style: LifeType.sectionLabel(context)),
+              const SizedBox(height: LifeTokens.space2),
+              _ConsistencyChart(completedDates: completedDates),
 
               const SizedBox(height: LifeTokens.space6),
 
@@ -706,6 +716,85 @@ class _MilestoneBadges extends StatelessWidget {
             style: LifeType.caption(context).copyWith(fontSize: 10, color: color),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 7-day rolling completion-rate trend over the last 12 weeks. Smooths the
+/// fragile binary streak into a line so a single missed day doesn't visually
+/// erase progress — a documented retention lever vs. raw streak graphs.
+class _ConsistencyChart extends StatelessWidget {
+  final Set<String> completedDates;
+  const _ConsistencyChart({required this.completedDates});
+
+  static const _days = 84; // 12 weeks — matches the heatmap window
+  static const _window = 7;
+
+  List<FlSpot> _series() {
+    final today = DateTime.now();
+    String key(DateTime d) =>
+        '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    final spots = <FlSpot>[];
+    for (int i = 0; i < _days; i++) {
+      // i=0 is the oldest day in the window; i=_days-1 is today.
+      final day = today.subtract(Duration(days: _days - 1 - i));
+      var hits = 0;
+      for (int w = 0; w < _window; w++) {
+        if (completedDates.contains(key(day.subtract(Duration(days: w))))) {
+          hits++;
+        }
+      }
+      spots.add(FlSpot(i.toDouble(), hits / _window * 100));
+    }
+    return spots;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final spots = _series();
+    if (!spots.any((s) => s.y > 0)) {
+      return Text(
+        'Birkaç gün tamamladıkça tutarlılık eğrin burada belirir.',
+        style: LifeType.caption(context),
+      );
+    }
+    return SizedBox(
+      height: 140,
+      child: LineChart(
+        LineChartData(
+          gridData: const FlGridData(
+              show: true, drawVerticalLine: false, horizontalInterval: 25),
+          titlesData: const FlTitlesData(
+            topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles:
+                AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            bottomTitles:
+                AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            leftTitles: AxisTitles(
+                sideTitles: SideTitles(
+                    showTitles: true, reservedSize: 28, interval: 50)),
+          ),
+          borderData: FlBorderData(show: false),
+          minX: 0,
+          maxX: (_days - 1).toDouble(),
+          minY: 0,
+          maxY: 100,
+          lineBarsData: [
+            LineChartBarData(
+              spots: spots,
+              isCurved: true,
+              color: LifeTokens.accent,
+              barWidth: 2.5,
+              isStrokeCapRound: true,
+              dotData: const FlDotData(show: false),
+              belowBarData: BarAreaData(
+                show: true,
+                color: LifeTokens.accent.withValues(alpha: 0.12),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
