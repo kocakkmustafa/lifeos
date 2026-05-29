@@ -35,6 +35,22 @@ class NutritionTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '8-16 hafta',
     metadata: const {'deficit': '-500 kcal', 'proteinPerKg': 2.2, 'goal': 'fat_loss'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Morton RW et al. (2018) — British Journal of Sports Medicine',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '49 RKÇ (1.863 kişi): protein ~1.62 g/kg üzerinde ek kas/kuvvet kazanımı saptanmadı (95% CI 1.03-2.20).',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/',
+        ),
+      ],
+      caveat:
+          'Şablondaki 2.0-2.4 g/kg hedefi güven aralığının üst sınırından gelir; ~1.6 g/kg çoğu kişi için yeterlidir (kesimde kas korumak için üst uç tercih edilebilir). 65 yaş üstü için 1.0-1.2 g/kg.',
+      safety:
+          'Kronik böbrek hastalığında (evre 3-5) yüksek protein GFR düşüşünü hızlandırabilir → 0.6-0.8 g/kg kısıtlama; doktor onayı zorunludur. Amino asit metabolizma bozukluklarında (ör. fenilketonüri) kontrendike.',
+    ),
     items: const [
       TemplateItem(name: 'Kalori', detail: 'TDEE − 500 (örn. 2000 kcal)'),
       TemplateItem(name: 'Protein', detail: '2.0-2.4 g/kg (örn. 155 g)'),
@@ -60,6 +76,22 @@ class NutritionTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '12-20 hafta',
     metadata: const {'surplus': '+250 kcal', 'proteinPerKg': 1.8, 'goal': 'muscle_gain'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Morton RW et al. (2018) — British Journal of Sports Medicine',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '~1.62 g/kg protein üzerinde ek kazanım yok; günlük toplam, "anabolik pencere" zamanlamasından daha belirleyici.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/',
+        ),
+      ],
+      caveat:
+          'Hafif kalori fazlası (+%5-10) yağ kazanımını sınırlar; aşırı surplus çoğunlukla yağ olarak depolanır.',
+      safety:
+          'Kronik böbrek hastalığında yüksek protein alımı doktor onayı gerektirir.',
+    ),
     items: const [
       TemplateItem(name: 'Kalori', detail: 'TDEE + 250 (örn. 2750 kcal)'),
       TemplateItem(name: 'Protein', detail: '1.8-2.0 g/kg (örn. 140 g)'),
@@ -85,6 +117,22 @@ class NutritionTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
     metadata: const {'deficit': '0', 'proteinPerKg': 2.0, 'goal': 'maintain'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Morton RW et al. (2018) — British Journal of Sports Medicine',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '49 RKÇ: ~1.6 g/kg protein kas/kuvvet için yeterli; üzerinde ek fayda yok.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/',
+        ),
+      ],
+      caveat:
+          'Günlük toplam protein alımına öncelik verin; öğün dağılımının önemi (eşit vs. eşitsiz) literatürde hâlâ tartışmalı.',
+      safety:
+          'Kronik böbrek hastalığında protein 0.6-0.8 g/kg ile sınırlanmalı (doktor gözetimi).',
+    ),
     items: const [
       TemplateItem(name: 'Kalori', detail: 'TDEE (örn. 2500 kcal)'),
       TemplateItem(name: 'Protein', detail: '2.0 g/kg'),
@@ -109,6 +157,29 @@ class NutritionTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Yaşam tarzı',
     metadata: const {'evidenceLevel': 'A', 'focus': 'longevity_heart'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source:
+              'Hareer FA et al. (2024) — Nutrition & Dietetics (umbrella derleme)',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '238 RKÇ + 18 meta-analiz: Akdeniz diyeti kardiyovasküler mortaliteyi %10-67 azalttı.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11795232/',
+        ),
+        Citation(
+          source: 'Wang Y et al. (2023) — Nutrition Journal',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '76 çalışma (2.23M kişi): sağlıklı bitki-ağırlıklı örüntü T2D riskini %21, KVH\'yi %15, mortaliteyi %16 azalttı.',
+          url:
+              'https://consensus.app/papers/details/71b710504d4950e9bea5f97c924ad4d4/',
+        ),
+      ],
+      caveat:
+          'En güçlü kanıta sahip beslenme örüntüsü olsa da, meta-analizlerin %84\'ü düşük/çok-düşük kalite (Hareer 2024) ve veri büyük ölçüde gözlemsel — nedensellik temkinli yorumlanmalı.',
+    ),
     items: const [
       TemplateItem(name: 'Zeytin yağı', detail: 'Günlük ana yağ kaynağı'),
       TemplateItem(name: 'Balık', detail: 'Haftada 2-3 (somon, sardalya)'),
@@ -161,6 +232,31 @@ class NutritionTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yaşam tarzı',
     metadata: const {'fastHours': 16, 'eatHours': 8, 'protocol': '16/8'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Chen YE et al. (2026) — BMJ Medicine',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '41 RKÇ (2.287 kişi): erken zaman-kısıtlı yeme, geç pencereye göre kilo ve açlık insülinini daha fazla azalttı (yüksek kesinlik).',
+          url:
+              'https://consensus.app/papers/details/a26bb0a5c746598983efd099e2855c25/',
+        ),
+        Citation(
+          source: 'Chen W et al. (2023) — Frontiers in Nutrition',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '9 RKÇ: TRE kiloyu -1.28 kg, yağ kütlesini -0.72 kg azalttı; açlık glukozunda anlamlı etki yok.',
+          url:
+              'https://consensus.app/papers/details/383b673e31625292b1f3d02c67339f05/',
+        ),
+      ],
+      caveat:
+          'Faydanın büyük kısmı kalori kısıtlamasından gelebilir (Chang 2024); HbA1c üzerinde etki olmayabilir. >12 ay güvenlik verisi sınırlı. Erken pencere (ör. 08:00-18:00) geç pencereden üstün.',
+      safety:
+          'Gebelik/emzirmede kontrendike. İnsülin veya sülfonilüre kullanan diyabetlilerde ciddi hipoglisemi riski (ilaç zamanlaması tıbbi gözetimle). Yeme bozukluğu öyküsünde riski artırır; çocuk/ergenlerde önerilmez.',
+    ),
     items: const [
       TemplateItem(name: '21:00 - 13:00', detail: 'Oruç (su, kahve, çay OK)'),
       TemplateItem(name: '13:00', detail: 'İlk öğün — büyük + protein ağırlıklı'),
@@ -185,6 +281,23 @@ class NutritionTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yaşam tarzı',
     metadata: const {'animalProducts': 'none', 'requiredSupps': ['B12', 'D3', 'Omega-3']},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Wang Y et al. (2023) — Nutrition Journal',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '76 çalışma (2.23M kişi): SAĞLIKLI bitki bazlı diyet T2D riskini %21, KVH\'yi %15, mortaliteyi %16 azalttı.',
+          url:
+              'https://consensus.app/papers/details/71b710504d4950e9bea5f97c924ad4d4/',
+        ),
+      ],
+      caveat:
+          'Fayda "sağlıklı" bitki bazlı örüntüye özgüdür; işlenmiş vegan ürünler bu faydayı sağlamaz. Kanıt gözlemsel (konfonder riski).',
+      safety:
+          'B12, D vitamini, omega-3, demir ve çinko izlenmeli/takviye edilmeli. Kronik böbrek hastalığında yüksek potasyumlu gıdalar hiperkalemi riski taşır (planlı tüketim, hekim gözetimi).',
+    ),
     items: const [
       TemplateItem(name: 'Protein', detail: 'Mercimek, nohut, tofu, tempeh, seitan'),
       TemplateItem(name: 'Karbonhidrat', detail: 'Tam tahıl, kinoa, batates'),
