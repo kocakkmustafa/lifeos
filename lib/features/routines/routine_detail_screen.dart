@@ -163,6 +163,9 @@ class RoutineDetailScreen extends ConsumerWidget {
 
               const SizedBox(height: LifeTokens.space6),
 
+              // Recent per-day notes (RoutineLog.note — Slice 7)
+              ..._recentNotesBlock(context, logs),
+
               // Edit button
               OutlinedButton.icon(
                 onPressed: () async {
@@ -550,6 +553,75 @@ class RoutineDetailScreen extends ConsumerWidget {
       ),
     ];
   }
+
+  /// Recent per-day notes (the optional free-text recorded with a completion
+  /// via the value check-in sheet). Surfaces the latest 5; empty list if none.
+  List<Widget> _recentNotesBlock(BuildContext context, List<RoutineLog> logs) {
+    final withNotes = logs
+        .where((l) => (l.note ?? '').trim().isNotEmpty)
+        .toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
+    if (withNotes.isEmpty) return const [];
+    final recent = withNotes.take(5);
+    return [
+      Text('NOTLAR', style: LifeType.sectionLabel(context)),
+      const SizedBox(height: LifeTokens.space2),
+      for (final l in recent)
+        Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          decoration: BoxDecoration(
+            color: LifeTokens.bgInset,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: LifeTokens.line),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.event_note_outlined,
+                      size: 12, color: LifeTokens.inkTertiary),
+                  const SizedBox(width: 6),
+                  Text(
+                    _formatNoteDate(l.date),
+                    style: LifeType.caption(context).copyWith(
+                      fontSize: 11,
+                      color: LifeTokens.inkTertiary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (l.value != null) ...[
+                    const Spacer(),
+                    Text(
+                      _trimNum(l.value!),
+                      style: LifeType.numCaption(context)
+                          .copyWith(color: LifeTokens.accent),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l.note!.trim(),
+                style: LifeType.body(context).copyWith(fontSize: 13, height: 1.4),
+              ),
+            ],
+          ),
+        ),
+      const SizedBox(height: LifeTokens.space6),
+    ];
+  }
+
+  /// 'YYYY-MM-DD' -> 'DD.MM' for compact note timestamps.
+  static String _formatNoteDate(String iso) {
+    final parts = iso.split('-');
+    if (parts.length == 3) return '${parts[2]}.${parts[1]}';
+    return iso;
+  }
+
+  static String _trimNum(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
   static Color _moduleColor(String m) {
     switch (m) {
