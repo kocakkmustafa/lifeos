@@ -120,7 +120,7 @@ class RoutineDetailScreen extends ConsumerWidget {
               // Streak stats
               Row(children: [
                 _StatBlock(
-                    label: 'Mevcut seri',
+                    label: _isAvoid(r) ? 'Temiz seri' : 'Mevcut seri',
                     value: '${stats.currentStreak} gün'),
                 const SizedBox(width: 12),
                 _StatBlock(
@@ -135,7 +135,8 @@ class RoutineDetailScreen extends ConsumerWidget {
               // Kind-streak grace / recovery copy (2-Day Rule — Lally 2010)
               if (r.streakType == 'flexible' && stats.currentStreak > 0) ...[
                 const SizedBox(height: 12),
-                _GraceNote(freezeActive: stats.freezeActive),
+                _GraceNote(
+                    freezeActive: stats.freezeActive, isAvoid: _isAvoid(r)),
               ],
 
               const SizedBox(height: LifeTokens.space6),
@@ -366,6 +367,7 @@ class RoutineDetailScreen extends ConsumerWidget {
             }
             return '$target ${unit ?? ''}'.trim();
           }
+          if (kind == 'avoid') return 'Bırakma';
         }
       }
     } catch (_) {}
@@ -382,10 +384,24 @@ class RoutineDetailScreen extends ConsumerWidget {
           if (kind == 'quantity') return Icons.numbers;
           if (kind == 'duration') return Icons.timer_outlined;
           if (kind == 'targetByDate') return Icons.event;
+          if (kind == 'avoid') return Icons.do_not_disturb_on_outlined;
         }
       }
     } catch (_) {}
     return Icons.check_box_outlined;
+  }
+
+  /// Whether the routine is an avoidance ("Bırakma") habit — drives the
+  /// "clean day" streak framing and recovery copy.
+  static bool _isAvoid(Routine r) {
+    try {
+      final decoded = jsonDecode(r.metadataJson);
+      if (decoded is Map<String, dynamic>) {
+        final t = decoded['type'];
+        if (t is Map<String, dynamic>) return t['kind'] == 'avoid';
+      }
+    } catch (_) {}
+    return false;
   }
 
   /// Render a small attribution block when this routine was created
@@ -587,21 +603,25 @@ class _Stats {
 /// formation (cited in the seed templates' evidence cards).
 class _GraceNote extends StatelessWidget {
   final bool freezeActive;
-  const _GraceNote({required this.freezeActive});
+  final bool isAvoid;
+  const _GraceNote({required this.freezeActive, this.isAvoid = false});
 
   @override
   Widget build(BuildContext context) {
-    final (IconData icon, String text, Color color) = freezeActive
-        ? (
-            Icons.shield_moon_outlined,
-            'Telafi günün devrede — serini korumak için bugün tamamla. Bir günü kaçırmak alışkanlığı bozmaz, ama "iki kez üst üste atlama".',
-            LifeTokens.warning,
-          )
-        : (
-            Icons.volunteer_activism_outlined,
-            'Nazik streak: haftada 1 telafi hakkın var. Bir günü kaçırırsan seri kırılmaz — ertesi gün geri dön, yeter.',
-            LifeTokens.success,
-          );
+    final color = freezeActive ? LifeTokens.warning : LifeTokens.success;
+    final icon = freezeActive
+        ? Icons.shield_moon_outlined
+        : Icons.volunteer_activism_outlined;
+    final String text;
+    if (isAvoid) {
+      text = freezeActive
+          ? 'Bir kez kaydın — bugün temiz kal, serin sürsün. Tek bir kayma her şeyi bozmaz.'
+          : 'Nazik streak: 1 kayma hakkın var. Bir kez kayarsan seri kırılmaz — ertesi gün temize dön.';
+    } else {
+      text = freezeActive
+          ? 'Telafi günün devrede — serini korumak için bugün tamamla. Bir günü kaçırmak alışkanlığı bozmaz, ama "iki kez üst üste atlama".'
+          : 'Nazik streak: haftada 1 telafi hakkın var. Bir günü kaçırırsan seri kırılmaz — ertesi gün geri dön, yeter.';
+    }
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(

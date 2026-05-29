@@ -53,7 +53,7 @@ class _SmartRoutineBuilderScreenState
   TimeOfDay? _reminderTime; // null = no reminder
 
   // RoutineType discriminator + per-type fields (faz 1.2.1 + 1.2.2)
-  String _routineKind = 'checkbox'; // checkbox | quantity | duration | targetByDate
+  String _routineKind = 'checkbox'; // checkbox | quantity | duration | targetByDate | avoid
   final _targetUnitController = TextEditingController();
   final _targetValueController = TextEditingController();
   DateTime? _targetDeadline; // for targetByDate
@@ -62,6 +62,7 @@ class _SmartRoutineBuilderScreenState
     ('quantity', 'Sayı', Icons.numbers),
     ('duration', 'Süre (dk)', Icons.timer_outlined),
     ('targetByDate', 'Tarihli', Icons.event),
+    ('avoid', 'Bırakma', Icons.do_not_disturb_on_outlined),
   ];
 
   bool get _isEdit => widget.editingRoutineId != null;
@@ -106,7 +107,9 @@ class _SmartRoutineBuilderScreenState
       // RoutineType prefill
       if (typeMeta is Map<String, dynamic>) {
         final kind = typeMeta['kind'] as String?;
-        if (kind == 'quantity' ||
+        if (kind == 'avoid') {
+          _routineKind = 'avoid';
+        } else if (kind == 'quantity' ||
             kind == 'duration' ||
             kind == 'targetByDate') {
           _routineKind = kind!;
@@ -141,6 +144,8 @@ class _SmartRoutineBuilderScreenState
   /// Returns null when kind == 'checkbox' (default — no payload needed).
   Map<String, dynamic>? _buildTypePayload() {
     if (_routineKind == 'checkbox') return null;
+    // Avoidance ("Bırakma") needs no target — each completion = "stayed clean".
+    if (_routineKind == 'avoid') return {'kind': 'avoid'};
     final raw = _targetValueController.text.trim();
     if (raw.isEmpty) return null;
     final target = num.tryParse(raw.replaceAll(',', '.'));
@@ -426,6 +431,22 @@ class _SmartRoutineBuilderScreenState
               );
             }).toList(),
           ),
+          // Avoidance explainer — inverted framing (count "clean" days)
+          if (_routineKind == 'avoid') ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: LifeTokens.line),
+              ),
+              child: Text(
+                'Bırakma rutini: yapmak istemediğin bir şeyden kaçınırsın (alkol, ekran, sigara…). Temiz geçen her günü işaretle — serin "temiz gün" sayar.',
+                style: LifeType.caption(context).copyWith(height: 1.4),
+              ),
+            ),
+          ],
           // Conditional sub-fields for non-checkbox types
           if (_routineKind == 'quantity') ...[
             const SizedBox(height: 10),
