@@ -377,6 +377,31 @@ class WorkoutTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: '12 hafta',
     metadata: const {'daysPerWeek': 3, 'sessionMinutes': 45, 'split': 'A/B alternating'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source:
+              'ACSM — Phillips SM et al. (2026) — Medicine & Science in Sports & Exercise',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '137 sistematik inceleme: kas grubu başına haftada ~10 set ve güç için ≥%70 1RM önerildi.',
+          url:
+              'https://acsm.org/science-spotlight-acsm-releases-new-position-stand-on-resistance-training/',
+        ),
+        Citation(
+          source: 'Refalo MC et al. (2022) — Sports Medicine',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '15 RKÇ: başarısızlığa kadar gitmek RIR 0-3\'e kıyasla ek hipertrofi sağlamadı; toplam set hacmi ve çabaya yakınlık kritik.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9935748/',
+        ),
+      ],
+      caveat:
+          'Lineer progresyon yalnızca başlangıçta sürer; plato sonrası yük artışı yavaşlar. Progresyon sadece ağırlıkla değil, tekrar/set/dinlenme ile de yapılır.',
+      safety:
+          'Hipertansiyonda Valsalva (nefes tutma) manevrasından kaçının; yaralanma sonrası düşük yükle kademeli başlayın.',
+    ),
     items: const [
       TemplateItem(name: 'Workout A: Squat', detail: '5×5'),
       TemplateItem(name: 'Workout A: Bench Press', detail: '5×5'),
@@ -404,6 +429,22 @@ class WorkoutTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '8-12 hafta',
     metadata: const {'daysPerWeek': 3, 'sessionMinutes': 60, 'split': 'PPL'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Grgic J et al. (2018) — Sports Medicine',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '22 çalışma: kuvvet için artan antrenman sıklığı fayda sağladı (ES 0.74→1.08).',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/29470825/',
+        ),
+      ],
+      caveat:
+          '3 günlük PPL her kas grubunu haftada ~1 kez çalıştırır; ACSM ≥2×/hafta önerir. Hacim eşitlendiğinde sıklığın hipertrofiye bağımsız etkisi sınırlıdır — toplam set sayısı daha belirleyici.',
+      safety:
+          'Aktif kas/eklem yaralanmasında önce rehabilitasyon; osteoporoz veya KV risk faktöründe hekim onayı.',
+    ),
     items: const [
       TemplateItem(name: 'Push Day', detail: 'Göğüs · Omuz · Triceps'),
       TemplateItem(name: 'Pull Day', detail: 'Sırt · Biceps'),
@@ -427,6 +468,29 @@ class WorkoutTemplates {
     difficulty: TemplateDifficulty.advanced,
     duration: '12-16 hafta',
     metadata: const {'daysPerWeek': 6, 'sessionMinutes': 75, 'split': 'PPL × 2'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Grgic J et al. (2018) — Sports Medicine',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Her kas grubunu haftada 2× çalıştırmak kuvvet kazanımını artırdı; 6 günlük PPL bu sıklığı sağlar.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/29470825/',
+        ),
+        Citation(
+          source: 'Pelland JC et al. (2025) — Sports Medicine',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '67 çalışma (2.058 kişi): sıklık güç için tutarlı fayda; hipertrofi için etki ihmal edilebilir (hacim belirleyici).',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/41343037/',
+        ),
+      ],
+      caveat:
+          'Yüksek frekans yalnızca toparlanma yeterliyse fayda verir; hipertrofiyi belirleyen asıl faktör haftalık toplam set hacmidir.',
+      safety:
+          'İleri seviyeye uygundur; toparlanma kapasitesi aşılırsa aşırı kullanım yaralanması riski artar.',
+    ),
     items: const [
       TemplateItem(name: 'Pzt: Push (Bench-focused)', detail: 'Heavy compound'),
       TemplateItem(name: 'Sal: Pull (Deadlift-focused)', detail: 'Heavy'),
@@ -452,6 +516,29 @@ class WorkoutTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '12 hafta',
     metadata: const {'daysPerWeek': 4, 'sessionMinutes': 65, 'split': 'Upper/Lower'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Grgic J et al. (2018) — Sports Medicine',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '22 çalışma: haftada 2× sıklık kuvvet için optimal denge; Upper/Lower bunu doğal sağlar.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/29470825/',
+        ),
+        Citation(
+          source:
+              'Singer A et al. (2024) — Frontiers in Sports and Active Living',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Hipertrofi için setler arası ≥90 sn dinlenme yeterli; üzerinde ek fayda kanıtlanmadı.',
+          url:
+              'https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2024.1429789/full',
+        ),
+      ],
+      caveat:
+          'Sonucu, sıklıktan çok haftalık toplam set hacmi ve çabaya yakınlık (RIR) belirler.',
+    ),
     items: const [
       TemplateItem(name: 'Pzt: Upper Heavy', detail: '5-8 tekrar'),
       TemplateItem(name: 'Sal: Lower Heavy', detail: '5-8 tekrar'),
@@ -475,6 +562,22 @@ class WorkoutTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: '8-12 hafta',
     metadata: const {'daysPerWeek': 3, 'sessionMinutes': 60, 'split': 'Full Body'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Grgic J et al. (2018) — Sports Medicine',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Full-body 3 gün her kas grubunu haftada 3× çalıştırır — ACSM\'in ≥2× önerisini rahatça karşılar.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/29470825/',
+        ),
+      ],
+      caveat:
+          'Hipertrofi için kas başına haftalık ~10 set hacmine ulaşmak önemli; 3 güne yayıldığında seans başına set sayısı yönetilebilir kalır.',
+      safety:
+          'Aktif yaralanmada önce rehabilitasyon; başlangıçta form > yük.',
+    ),
     items: const [
       TemplateItem(name: 'Day A: Squat + Bench + Row + Curl', detail: '60 dk'),
       TemplateItem(name: 'Day B: Deadlift + OHP + Pull-up + Dip', detail: '60 dk'),
@@ -497,6 +600,22 @@ class WorkoutTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: '6 hafta',
     metadata: const {'daysPerWeek': 3, 'sessionMinutes': 30, 'equipment': 'none'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source:
+              'ACSM — Phillips SM et al. (2026) — Med. & Sci. in Sports & Exercise',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Hipertrofi geniş yük spektrumunda (%30-85 1RM) yeterli çaba ile gerçekleşir — vücut ağırlığı progresyonları da etkilidir.',
+          url:
+              'https://acsm.org/science-spotlight-acsm-releases-new-position-stand-on-resistance-training/',
+        ),
+      ],
+      caveat:
+          'Vücut ağırlığında aşırı yüklenme, harekete zorluk ekleyerek (tek bacak, açı, tempo) sağlanır; yeterli çabaya (RIR 0-3) ulaşmak gerekir.',
+    ),
     items: const [
       TemplateItem(name: 'Push-up Progression', detail: 'Diz → Klasik → Diamond'),
       TemplateItem(name: 'Squat Progression', detail: 'Air → Bulgarian → Pistol'),
@@ -521,6 +640,23 @@ class WorkoutTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: '9 hafta',
     metadata: const {'daysPerWeek': 3, 'sessionMinutes': 30, 'goal': '5K nonstop'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source:
+              'Bull FC et al. (2020) — British Journal of Sports Medicine (WHO 2020)',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'WHO: haftada 150-300 dk orta yoğunluklu aerobik aktivite kardiyometabolik, kanser ve mental sağlık sonuçlarını iyileştirir (GRADE).',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/33239350/',
+        ),
+      ],
+      caveat:
+          'Kademeli artış yaralanma riskini düşürür; C25K bu yüzden koş/yürü oranını yavaşça artırır.',
+      safety:
+          'Kontrolsüz hipertansiyon veya yakın kardiyak olay geçmişinde başlamadan önce tıbbi onay alın.',
+    ),
     items: const [
       TemplateItem(name: 'Hafta 1-2', detail: '1 dk koş / 90 sn yürü × 8'),
       TemplateItem(name: 'Hafta 3-4', detail: '3 dk koş / 90 sn yürü × 5'),
@@ -546,6 +682,31 @@ class WorkoutTemplates {
     difficulty: TemplateDifficulty.advanced,
     duration: '4-8 hafta',
     metadata: const {'daysPerWeek': 3, 'sessionMinutes': 28, 'protocol': '4x4'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source:
+              'Helgerud J et al. (2007) — Medicine & Science in Sports & Exercise',
+          level: EvidenceLevel.rct,
+          finding:
+              'RKÇ: 4×4 dk (%90-95 KAH) interval 8 haftada VO2max\'ı ~%13 artırdı; sürekli orta yoğunluk ~%3.2.',
+          url:
+              'https://www.researchgate.net/publication/6407035_Aerobic_High-Intensity_Intervals_Improve_VO2max_More_Than_Moderate_Training',
+        ),
+        Citation(
+          source: 'Oliveira PS et al. (2024) — Sports Medicine',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '17 çalışma: polarize/yüksek-yoğunluk dağılımı VO2peak artışında küçük-anlamlı üstünlük (SMD 0.24).',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11329428/',
+        ),
+      ],
+      caveat:
+          'Kanıtın %89\'u erkek katılımcılardan; sedanter bireylerde test sınırlı. Yeni başlayanlar önce 8-12 hafta aerobik temel oluşturmalı, ilk 2-4 hafta %75-85 KAH ile başlamalı.',
+      safety:
+          'Kontrolsüz hipertansiyon, yakın kardiyak olay, hipertrofik kardiyomiyopati veya Long QT sendromunda tıbbi gözetim olmadan HIIT YAPILMAMALIDIR.',
+    ),
     items: const [
       TemplateItem(name: 'Isınma', detail: '5 dk hafif tempo'),
       TemplateItem(name: 'Set 1', detail: '4 dk %85-95 MHR / 3 dk %70'),
