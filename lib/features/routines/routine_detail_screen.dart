@@ -139,6 +139,10 @@ class RoutineDetailScreen extends ConsumerWidget {
                     freezeActive: stats.freezeActive, isAvoid: _isAvoid(r)),
               ],
 
+              // Milestone badges — 7 / 30 / 100-day achievements (best streak)
+              const SizedBox(height: LifeTokens.space4),
+              _MilestoneBadges(longestStreak: stats.longestStreak),
+
               const SizedBox(height: LifeTokens.space6),
 
               // Heatmap
@@ -639,6 +643,67 @@ class _GraceNote extends StatelessWidget {
               text,
               style: LifeType.caption(context).copyWith(height: 1.4),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Milestone achievement badges at psychologically salient streak counts
+/// (7 / 30 / 100 days), based on the best streak ever reached. Earned badges
+/// glow in the accent colour; unreached ones show a muted lock as a goal.
+class _MilestoneBadges extends StatelessWidget {
+  final int longestStreak;
+  const _MilestoneBadges({required this.longestStreak});
+
+  static const _milestones = [
+    (7, 'İlk Hafta', Icons.looks_one_outlined),
+    (30, 'Bir Ay', Icons.workspace_premium_outlined),
+    (100, 'Yüz Gün', Icons.military_tech_outlined),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (final m in _milestones) ...[
+          Expanded(child: _badge(context, m.$1, m.$2, m.$3)),
+          if (m.$1 != 100) const SizedBox(width: 8),
+        ],
+      ],
+    );
+  }
+
+  Widget _badge(BuildContext context, int days, String label, IconData icon) {
+    final earned = longestStreak >= days;
+    final color = earned ? LifeTokens.accent : LifeTokens.inkTertiary;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      decoration: BoxDecoration(
+        color: earned
+            ? LifeTokens.accent.withValues(alpha: 0.10)
+            : LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: earned
+              ? LifeTokens.accent.withValues(alpha: 0.30)
+              : LifeTokens.line,
+        ),
+      ),
+      child: Column(
+        children: [
+          Icon(earned ? icon : Icons.lock_outline, size: 18, color: color),
+          const SizedBox(height: 4),
+          Text(
+            '$days',
+            style: LifeType.numInline(context)
+                .copyWith(color: color, fontWeight: FontWeight.w700),
+          ),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: LifeType.caption(context).copyWith(fontSize: 10, color: color),
           ),
         ],
       ),
