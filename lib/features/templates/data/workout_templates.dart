@@ -357,6 +357,9 @@ class WorkoutTemplates {
         _bodyweightBeginner,
         _couchTo5K,
         _intervalRunner,
+        _zone2Cardio,
+        _mictCardio,
+        _dailySteps,
       ];
 
   static final _stronglifts5x5 = PresetTemplate(
@@ -715,5 +718,151 @@ class WorkoutTemplates {
       TemplateItem(name: 'Set 4', detail: '4 dk %85-95 MHR / 3 dk %70'),
       TemplateItem(name: 'Soğuma', detail: '5 dk yavaş'),
     ],
+  );
+
+  // ── Yeni: sürdürülebilir aerobik kardiyo şablonları (kanıt-temelli) ──
+
+  static final _zone2Cardio = PresetTemplate(
+    id: 'zone2_cardio',
+    title: 'Sürdürülebilir Aerobik (Zone 2)',
+    subtitle: 'Konuşma testi temposu · dayanıklılık temeli',
+    description:
+        'Haftada 3-5 gün, 45-90 dk konuşabileceğin tempoda (%60-70 maks. '
+        'nabız) tempolu yürüyüş, bisiklet veya hafif koşu. Toplam haftalık '
+        '180-240 dk hedefle.',
+    rationale:
+        'Düşük-orta yoğunluklu aerobik egzersiz mitokondri sağlığı ve '
+        'kardiyovasküler dayanıklılığın temelini kurar; "konuşabildiğin ama '
+        'şarkı söyleyemediğin" tempo pratik kılavuzdur.',
+    icon: Icons.favorite_outline,
+    domain: TemplateDomain.cardio,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Haftada 180-240 dk',
+    metadata: const {'intensityPct': '60-70', 'weeklyMinutes': '180-240'},
+    items: const [
+      TemplateItem(
+          name: 'Tempo', detail: 'Konuşma testi geçer — %60-70 maks. nabız'),
+      TemplateItem(name: 'Süre', detail: 'Seans 45-90 dk'),
+      TemplateItem(name: 'Sıklık', detail: 'Haftada 3-5 gün'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Paluch AE et al. (2022) — Lancet Public Health',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '15 kohort (n=47.471): düzenli orta yoğunluklu aerobik aktivite kardiyovasküler mortaliteyi belirgin azalttı.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978/',
+        ),
+        Citation(
+          source: 'Storoschuk KL et al. (2025) — Sports Medicine',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '167 kaynaklı derleme: fayda genel aerobik egzersizden gelir; "Zone 2" özgün etiketinin mitokondri için optimal olduğu desteklenmiyor.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/40560504/',
+        ),
+      ],
+      caveat:
+          'Fayda "Zone 2" markasından değil, sürdürülebilir orta yoğunluklu aerobik egzersizden kaynaklanır; daha yüksek yoğunluklar mitokondriyal adaptasyonda tutarlı biçimde üstün olabilir.',
+      safety:
+          'Unstabil kardiyak durumlarda kontrendike; aşırı sıcakta uzun seanslar ve aç karnına antrenman ısı/hipoglisemi riski taşır.',
+    ),
+  );
+
+  static final _mictCardio = PresetTemplate(
+    id: 'mict_cardio',
+    title: 'Orta Yoğunluklu Sürekli Kardiyo (MICT)',
+    subtitle: 'HIIT alternatifi · kalp dostu',
+    description:
+        'Haftada 3-5 gün, 30-60 dk sürekli orta yoğunlukta (%60-75 maks. '
+        'nabız) tempolu yürüyüş, yüzme veya bisiklet. HIIT tolere '
+        'edemeyenler ve kardiyak rehabilitasyon için uygun.',
+    rationale:
+        'Sürekli orta yoğunluklu egzersiz, HIIT ile yaşam kalitesi ve mental '
+        'sağlıkta benzer fayda sağlar ve uyum oranı yüksektir.',
+    icon: Icons.pool_outlined,
+    domain: TemplateDomain.cardio,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Haftada 3-5 × 30-60 dk',
+    metadata: const {'intensityPct': '60-75'},
+    items: const [
+      TemplateItem(name: 'Tempo', detail: '%60-75 maks. nabız, sürekli'),
+      TemplateItem(name: 'Süre', detail: '30-60 dk'),
+      TemplateItem(name: 'Sıklık', detail: 'Haftada 3-5 gün'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Yu H et al. (2023) — Scientific Reports',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '25 çalışma: MICT ile HIIT yaşam kalitesi ve mental sağlıkta benzer etki; her ikisinde de %70+ uyum.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10457360/',
+        ),
+        Citation(
+          source:
+              'Bull FC et al. (2020) — British Journal of Sports Medicine (WHO)',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'WHO: haftada 150-300 dk orta yoğunluklu aerobik aktivite önerilir.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/33239350/',
+        ),
+      ],
+      caveat:
+          'Birim zamanda HIIT\'e göre daha az VO2max artışı sağlar; zaman kısıtlı bireyler için HIIT daha verimli olabilir.',
+      safety:
+          'Unstabil kardiyak hastalık / kontrolsüz hipertansiyonda yüksek etkili MICT (koşu) kontrendike — yüzme/su içi tercih edin; kardiyak hastalarda tıbbi gözetim.',
+    ),
+  );
+
+  static final _dailySteps = PresetTemplate(
+    id: 'daily_steps',
+    title: 'Günlük Adım Hedefi',
+    subtitle: '7.000-10.000 adım · mortalite azaltımı',
+    description:
+        'Günde en az 7.000 adım hedefle. 60 yaş altı için 8.000-10.000, '
+        '60 yaş üstü için 6.000-8.000 adım optimal. Telefonun veya saatin '
+        'adımsayarı yeterli.',
+    rationale:
+        'Adım sayısı düşük eşikli ve ölçmesi kolay bir günlük aktivite '
+        'hedefidir; mortalite faydası yaklaşık 7-10 bin adımda platoya ulaşır.',
+    icon: Icons.directions_walk_outlined,
+    domain: TemplateDomain.cardio,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Her gün',
+    metadata: const {'target': '7000-10000'},
+    items: const [
+      TemplateItem(
+          name: 'Hedef', detail: '7.000+ (60- yaş: 8-10k · 60+ yaş: 6-8k)'),
+      TemplateItem(
+          name: 'Tempo bonusu', detail: '>100 adım/dk hızlı yürüyüş ek fayda'),
+      TemplateItem(name: 'Ölçüm', detail: 'Telefon/saat adımsayar'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Paluch AE et al. (2022) — Lancet Public Health',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '15 kohort: 7.000-10.000 adım tüm-nedenli mortaliteyi en düşük çeyreğe göre ~%40-53 azalttı; 10.000 üzerinde ek fayda gözlenmedi.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978/',
+        ),
+        Citation(
+          source:
+              'Jayedi A et al. (2023) — European Journal of Preventive Cardiology',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Optimal adım sayısı yaşa bağlı: yaşlılarda ~6-8 bin, gençlerde ~8-10 bin.',
+          url: 'https://academic.oup.com/eurjpc/article/30/18/1975/7226309',
+        ),
+      ],
+      caveat:
+          '"10.000 adım" hedefi bilimsel değil pazarlama kaynaklıdır; adım sayısı egzersiz yoğunluğunu yansıtmaz.',
+      safety:
+          'Eklem sorunlarında günlük adımı düşük etkili aktivitelerle (yüzme, bisiklet) tamamlayın.',
+    ),
   );
 }
