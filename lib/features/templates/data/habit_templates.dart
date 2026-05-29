@@ -15,6 +15,8 @@ class HabitTemplates {
         _morningStack,
         _eveningStack,
         _digitalDetox,
+        _consistentSleepSchedule,
+        _morningSunlight,
       ];
 
   static final _atomicHabits = PresetTemplate(
@@ -466,5 +468,109 @@ class HabitTemplates {
         note: 'Belirli saat aralığı, masaüstü hesabı, vs.',
       ),
     ],
+  );
+
+  // ── Yeni: atomik (tek-pratik) kanıt-temelli alışkanlıklar ──
+
+  static final _consistentSleepSchedule = PresetTemplate(
+    id: 'consistent_sleep_schedule',
+    title: 'Sabit Uyku Takvimi',
+    subtitle: 'Aynı saatte yat-kalk · uykunun #1 kuralı',
+    description:
+        'Her gün (hafta sonları dahil) yatma ve kalkma saatini ±30-60 dakika '
+        'içinde sabit tut. Önceliği KALKMA saatini sabitlemeye ver — '
+        'sirkadiyen ritmin çapası budur.',
+    rationale:
+        'Uyku düzenliliği, mortalite için uyku SÜRESİNDEN bile daha güçlü bir '
+        'öngörücü çıktı. Sabit kalkma saati + sabah ışığı ritmi sabitler.',
+    icon: Icons.bedtime_outlined,
+    domain: TemplateDomain.habit,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli',
+    metadata: const {'anchor': 'wake_time'},
+    items: const [
+      TemplateItem(
+        name: 'Kalkma saatini sabitle',
+        detail: 'Hafta sonu dahil ±30 dk',
+        note: 'Sirkadiyen çapan budur — önce bunu oturt.',
+      ),
+      TemplateItem(name: 'Yatma saatini sabitle', detail: '±30-60 dk pencere'),
+      TemplateItem(name: 'Uyanınca ışık al', detail: '10-30 dk gün ışığı'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Windred DP et al. (2023) — Sleep (Oxford University Press)',
+          level: EvidenceLevel.cohort,
+          finding:
+              '60.977 UK Biobank katılımcısı: uyku düzenliliği tüm-nedenli mortalite için uyku süresinden daha güçlü öngörücü (%20-48 daha düşük risk).',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/',
+        ),
+        Citation(
+          source: 'Sletten TL et al. (2023) — Sleep Health (NSF paneli)',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Ulusal Uyku Vakfı uzman paneli: tutarlı uyku zamanlaması kardiyovasküler, metabolik ve mental sağlıkla ilişkili.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/37684151/',
+        ),
+      ],
+      caveat:
+          'Kohort tasarımı — nedensellik kurulamaz; örneklem ortalama yaşı 62.8, genç yetişkinlere tam genellenemez.',
+      safety:
+          'Vardiyalı çalışanlar ve jet-lag durumunda katı sabit takvim ters etki yapabilir; bu grupta sirkadiyen uyku uzmanına danışın.',
+    ),
+  );
+
+  static final _morningSunlight = PresetTemplate(
+    id: 'morning_sunlight',
+    title: 'Sabah Güneş Işığı',
+    subtitle: 'Uyanınca 10-30 dk dışarı · sirkadiyen sıfırlama',
+    description:
+        'Uyanıştan sonraki 30-60 dakika içinde 10-30 dakika doğal gün ışığına '
+        'çık (bulutluysa 20-30 dk). Güneş gözlüğü takma; ama doğrudan güneşe '
+        'de bakma.',
+    rationale:
+        'Sabah parlak ışık kortizol uyanış tepkisini yükseltir ve sirkadiyen '
+        'ritmi ileri kaydırır — daha kolay uyanma ve gece daha erken uyku.',
+    icon: Icons.wb_twilight_outlined,
+    domain: TemplateDomain.habit,
+    difficulty: TemplateDifficulty.beginner,
+    duration: '10-30 dk/sabah',
+    metadata: const {'timeOfDay': 'morning', 'minutes': '10-30'},
+    items: const [
+      TemplateItem(name: 'Zamanlama', detail: 'Uyanıştan sonraki 60 dk içinde'),
+      TemplateItem(name: 'Süre', detail: '10-30 dk (bulutlu: 20-30 dk)'),
+      TemplateItem(
+        name: 'Kural',
+        detail: 'Güneş gözlüğü yok',
+        note: 'Doğrudan güneşe bakma — pencere camı arkasından zayıftır.',
+      ),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source:
+              'Leproult R et al. (2001) — J. of Clinical Endocrinology & Metabolism',
+          level: EvidenceLevel.rct,
+          finding:
+              'Sabah parlak ışık kortizol uyanış tepkisini >%50 artırdı; aynı şiddetteki öğleden sonra ışığının etkisi yoktu.',
+          url: 'https://academic.oup.com/jcem/article/86/1/151/2841140',
+        ),
+        Citation(
+          source:
+              'Figueiro MG & Rea MS (2012) — Int. Journal of Endocrinology',
+          level: EvidenceLevel.cohort,
+          finding:
+              'Uyanışta 470 nm ışık kortizol uyanış tepkisini anlamlı artırdı (küçük örneklem, n=18 ergen).',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3413982/',
+        ),
+      ],
+      caveat:
+          'Sirkadiyen mekanizma iyi desteklenir; ancak "10-30 dk doğal ışık" reçetesini doğrudan test eden RCT zayıftır ve Figueiro örneklemi küçüktür.',
+      safety:
+          'Fotosensitivite bozukluğu (lupus, porfiri) veya fotosensitizan ilaç (bazı antibiyotik/antidepresan) kullananlar parlak ışıktan önce hekime danışmalı.',
+    ),
   );
 }
