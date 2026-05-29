@@ -33,6 +33,30 @@ class HabitTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: '90 gün',
     metadata: const {'framework': 'atomic_habits', 'author': 'James Clear'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.rct,
+      citations: [
+        Citation(
+          source: 'Keller J et al. (2021) — British Journal of Health Psychology',
+          level: EvidenceLevel.rct,
+          finding:
+              'Hem rutin hem zaman tabanlı tetikleyiciler otomatikliği artırdı; tutarlı tekrar en güçlü belirleyici.',
+          url:
+              'https://consensus.app/papers/details/b9aaa8be51fc5b939fddb1429fbbdc66/',
+        ),
+        Citation(
+          source:
+              'Gardner B et al. (2019) — Oxford Research Encyclopedia of Psychology',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Bağlam-eylem ilişkileri tekrarla öğrenilir; davranış zamanla bilinçli kontrolden ayrılır.',
+          url:
+              'https://consensus.app/papers/details/13cb44d2b263511eab1113e16b44f4e8/',
+        ),
+      ],
+      caveat:
+          'Bireysel varyasyon yüksektir; alışkanlık oluşumu uzun vadeli sürdürülebilirliği tek başına garanti etmez.',
+    ),
     items: const [
       TemplateItem(
         name: '1. Hareket',
@@ -73,6 +97,21 @@ class HabitTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '30 gün challenge',
     metadata: const {'framework': 'SAVERS', 'totalMinutes': 60},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Goyal M et al. (2014) — JAMA Internal Medicine',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Bileşenlerden meditasyon anksiyete/depresyon/ağrıda orta düzey iyileşme sağlar (47 RKÇ).',
+          url:
+              'https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/1809754',
+        ),
+      ],
+      caveat:
+          'SAVERS bileşenlerinin (meditasyon, egzersiz, yazma) tek tek kanıtı vardır; ancak "Miracle Morning" paketinin kendisini test eden RKÇ yoktur. Yoğun sabah rutinlerinde bırakılma oranı yüksektir.',
+    ),
     items: const [
       TemplateItem(name: 'S — Silence', detail: '10 dk meditasyon/sessizlik'),
       TemplateItem(name: 'A — Affirmations', detail: '10 dk olumlu beyanlar'),
@@ -100,6 +139,31 @@ class HabitTemplates {
     difficulty: TemplateDifficulty.expert,
     duration: '75 gün (kesintisiz)',
     metadata: const {'restartOnSkip': true, 'difficulty': 'extreme'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Lally P et al. (2010) — European Journal of Social Psychology',
+          level: EvidenceLevel.cohort,
+          finding:
+              'Tek bir günü atlamak alışkanlık oluşumunu anlamlı bozmaz; otomatiklik ortalama 66 günde (18-254 aralığı).',
+          url: 'https://doi.org/10.1002/ejsp.674',
+        ),
+        Citation(
+          source:
+              'Curran M et al. (2024) — Health Psychology and Behavioral Medicine',
+          level: EvidenceLevel.cohort,
+          finding:
+              'Seri (streak) baskısı: katılımcılar yaralanmalara rağmen devam etti — katı seriler sağlık riski yaratabilir.',
+          url:
+              'https://consensus.app/papers/details/8e6c6fe31b005a9ab52291c22a8753e6/',
+        ),
+      ],
+      caveat:
+          '"Tek gün atlarsan baştan başla" kuralının doz-yanıt kanıtı yoktur; bilimsel olarak bir günü kaçırmak alışkanlığı bozmaz, dolayısıyla katı "hep ya da hiç" gerekli değildir.',
+      safety:
+          'Günlük ilaç (antikoagülan, antiepileptik, insülin) veya kronik hastalık yönetiminde "bir gün atlamak sorun değil" ilkesi UYGULANMAZ. Günde 2 antrenman + sıfırlama baskısı aşırı kullanım yaralanması ve egzersiz/yeme takıntısı riskini artırır.',
+    ),
     items: const [
       TemplateItem(
         name: '1. İki antrenman',
@@ -145,6 +209,21 @@ class HabitTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
     metadata: const {'framework': 'Fogg Behavior Model'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.expertConsensus,
+      citations: [
+        Citation(
+          source: 'Keller J et al. (2021) — British Journal of Health Psychology',
+          level: EvidenceLevel.rct,
+          finding:
+              'Mevcut bir rutine bağlanan (yığınlanan) yeni davranışlar daha güçlü otomatiklik gösterdi.',
+          url:
+              'https://consensus.app/papers/details/b9aaa8be51fc5b939fddb1429fbbdc66/',
+        ),
+      ],
+      caveat:
+          'BJ Fogg davranış modeli (B=MAP) köklü bir uzman çerçevesidir; "minik adım + kutlama" reçetesini doğrudan test eden bağımsız RKÇ sınırlıdır. Asıl ampirik destek, yığınlama (anchoring) mekanizmasındadır.',
+    ),
     items: const [
       TemplateItem(
         name: 'Antrenman',
@@ -186,6 +265,30 @@ class HabitTemplates {
     difficulty: TemplateDifficulty.advanced,
     duration: 'Çalışma günleri',
     metadata: const {'blockMinutes': 90, 'blocksPerDay': '2-4'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source:
+              'Leroy S (2009) — Organizational Behavior and Human Decision Processes',
+          level: EvidenceLevel.rct,
+          finding:
+              'Görev geçişlerindeki "dikkat artığı" sonraki performansı düşürür; bir "Hazır Devam Planı" bu etkiyi azaltır.',
+          url: 'https://doi.org/10.1016/j.obhdp.2009.04.002',
+        ),
+        Citation(
+          source:
+              'Altmann EM et al. (2014) — J. of Experimental Psychology: General',
+          level: EvidenceLevel.rct,
+          finding:
+              '4.4 saniyelik kısa kesintiler bile sıralama hatalarını yaklaşık üçe katladı.',
+          url:
+              'https://interruptions.net/literature/Altmann-JExpPsycholGen14.pdf',
+        ),
+      ],
+      caveat:
+          'Sık alıntılanan "23 dakikada toparlanma" rakamı hakemli bir yayına değil medya röportajına dayanır — kesintinin maliyeti gerçektir, ama bu kesin sayı güvenilir değildir. "Tam 90 dk ultradian blok" için de kesin kanıt zayıftır.',
+    ),
     items: const [
       TemplateItem(
         name: 'Bloks 1: 09:00-10:30',
@@ -231,6 +334,29 @@ class HabitTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
     metadata: const {'totalMinutes': 60},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source:
+              'Leproult R et al. (2001) — J. of Clinical Endocrinology & Metabolism',
+          level: EvidenceLevel.rct,
+          finding:
+              'Sabah parlak ışık kortizol uyanış tepkisini >%50 artırdı; aynı şiddetteki öğleden sonra ışığının etkisi yoktu.',
+          url: 'https://academic.oup.com/jcem/article/86/1/151/2841140',
+        ),
+        Citation(
+          source: 'Phillips LA et al. (2024) — Journal of Behavioral Medicine',
+          level: EvidenceLevel.rct,
+          finding:
+              'Kişinin kendi seçtiği hedefler ve kronotiple uyumlu zamanlama daha güçlü alışkanlık oluşturdu (n=317).',
+          url:
+              'https://consensus.app/papers/details/2a280d4481d25fc7afd253e7d96fb6b1/',
+        ),
+      ],
+      caveat:
+          'Sabah ışığının sirkadiyen mekanizması iyi desteklenir; ancak "kaç dakika" gibi kesin reçeteler güçlü RKÇ ile test edilmemiştir. Vardiyalı çalışanlarda sabah vurgusu pratik olmayabilir.',
+    ),
     items: const [
       TemplateItem(name: '06:30 Uyanış', detail: 'Alarm dışarıda — kalkmak için yürümeli'),
       TemplateItem(name: '06:35 Güneş ışığı', detail: '10 dk dışarı (Huberman protokolü)'),
@@ -258,6 +384,30 @@ class HabitTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
     metadata: const {'startBeforeBed': 90},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Haghayegh S et al. (2019) — Sleep Medicine Reviews',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Yatmadan ~90 dk önce 40-42.5°C sıcak duş, uyku başlangıç latansını ortalama %36 azalttı (17 çalışma).',
+          url:
+              'https://www.sciencedirect.com/science/article/abs/pii/S1087079218301552',
+        ),
+        Citation(
+          source: 'Windred DP et al. (2023) — Sleep (Oxford University Press)',
+          level: EvidenceLevel.cohort,
+          finding:
+              'Uyku düzenliliği, mortalite için uyku süresinden daha güçlü öngörücü (60.977 kişi, UK Biobank).',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/',
+        ),
+      ],
+      caveat:
+          'Sıcak duş etkisi orta düzeyde ve herkeste eşit değil. Uyku düzenliliği verisi kohorttur (nedensellik kurulamaz; ortalama yaş 62.8).',
+      safety:
+          'Ciddi kardiyovasküler hastalık, hipotansiyon veya diyabetik nöropatide sıcak su sıcaklığı dikkatle ayarlanmalıdır.',
+    ),
     items: const [
       TemplateItem(name: '21:30 Ekran kapansın', detail: 'Mavi ışık filtresi açık'),
       TemplateItem(name: '21:35 Sıcak duş', detail: 'Cilt damarları açılır'),
@@ -284,6 +434,27 @@ class HabitTemplates {
     difficulty: TemplateDifficulty.advanced,
     duration: '7 gün challenge',
     metadata: const {'social_media_block': true},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'He JW et al. (2020) — PLOS ONE (pilot RKÇ)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Yatmadan 30 dk önce ekranı kesmek 4 haftada uyku gecikmesini ~12 dk azalttı, süreyi ~18 dk artırdı (n=38).',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7010281/',
+        ),
+        Citation(
+          source: 'Böttger T et al. (2023) — Behavioral Sciences',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Akıllı telefon varlığının bilişsel performansa etkisi küçük (g=-0.14); hafıza etkisi biraz daha büyük (g=-0.23).',
+          url: 'https://doi.org/10.3390/bs13090751',
+        ),
+      ],
+      caveat:
+          'Çok alıntılanan Ward (2017) "telefonun varlığı zihinsel kapasiteyi düşürür" bulgusu ön-kayıtlı replikasyonda doğrulanamadı; 2024 meta-analizinde etki neredeyse sıfır (d=-0.02). Gerçek etki küçük ve bağlama bağlıdır — abartılı "%40 iyileşme" türü iddialar desteklenmez.',
+    ),
     items: const [
       TemplateItem(name: 'Gün 1', detail: 'Bütün sosyal app sil (geri yüklenebilir)'),
       TemplateItem(name: 'Gün 2-3', detail: 'En zor 48 saat. Sıkıntı normal.'),

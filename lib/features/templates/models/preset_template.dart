@@ -18,6 +18,11 @@ class PresetTemplate {
   final List<TemplateItem> items; // İçindeki öğeler (egzersizler, yemekler, vb.)
   final Map<String, dynamic> metadata; // Domain-specific ek alanlar
 
+  /// İsteğe bağlı bilimsel dayanak kartı — kanıt seviyesi, gerçek kaynaklar,
+  /// metodolojik sınırlar ve güvenlik uyarıları. Null ise bu şablon için
+  /// henüz yapılandırılmış kanıt eklenmemiştir (mevcut kurucular kırılmaz).
+  final EvidenceCard? evidence;
+
   const PresetTemplate({
     required this.id,
     required this.title,
@@ -30,6 +35,7 @@ class PresetTemplate {
     this.duration,
     this.items = const [],
     this.metadata = const {},
+    this.evidence,
   });
 }
 
@@ -83,4 +89,72 @@ enum TemplateDifficulty {
   final String label;
   final Color color;
   const TemplateDifficulty(this.label, this.color);
+}
+
+/// Bir önerinin dayandığı bilimsel kanıtın gücü — en güçlüden en zayıfa.
+///
+/// Amaç kullanıcıyı dürüstçe bilgilendirmek: zayıf kanıt asla güçlü gibi
+/// gösterilmez. UI rozet rengi de bu seviyeye göre belirlenir.
+enum EvidenceLevel {
+  metaAnalysis(
+      'Meta-Analiz', 'En güçlü kanıt — çok sayıda çalışmanın istatistiksel sentezi'),
+  systematicReview(
+      'Sistematik Derleme', 'Güçlü kanıt — metodolojik literatür derlemesi'),
+  rct('RKÇ', 'Randomize kontrollü çalışma — nedensellik için güçlü'),
+  cohort('Gözlemsel', 'Kohort / korelasyonel — ilişki var, nedensellik sınırlı'),
+  expertConsensus('Uzman Konsensüsü', 'Kılavuz veya otorite görüşü'),
+  preliminary('Ön / Mekanistik',
+      'Sınırlı, dolaylı veya mekanistik kanıt — temkinli yaklaşın');
+
+  final String label;
+  final String description;
+  const EvidenceLevel(this.label, this.description);
+}
+
+/// Tek bir bilimsel kaynak / atıf.
+class Citation {
+  /// "Goyal M et al. (2014) — JAMA Internal Medicine" biçiminde kaynak.
+  final String source;
+
+  /// Bu kaynağın kısa bulgu özeti (opsiyonel).
+  final String? finding;
+
+  /// DOI / PubMed / yayın linki — dokununca dış tarayıcıda açılır (opsiyonel).
+  final String? url;
+
+  /// Bu spesifik kaynağın kanıt seviyesi.
+  final EvidenceLevel level;
+
+  const Citation({
+    required this.source,
+    required this.level,
+    this.finding,
+    this.url,
+  });
+}
+
+/// Bir [PresetTemplate]'e iliştirilen yapılandırılmış bilimsel dayanak.
+///
+/// Serbest metin `rationale` alanının aksine bu kart; genel kanıt seviyesini,
+/// gerçek kaynakları, metodolojik sınırları ([caveat]) ve güvenlik
+/// uyarılarını ([safety]) ayrı ayrı taşır.
+class EvidenceCard {
+  /// Genel (en güçlü) kanıt seviyesi — başlık rozetinde gösterilir.
+  final EvidenceLevel level;
+
+  /// Bu öneriyi destekleyen kaynaklar.
+  final List<Citation> citations;
+
+  /// Metodolojik sınır / nüans ("küçük örneklem", "yalnızca erkeklerde" vb.).
+  final String? caveat;
+
+  /// Güvenlik uyarısı / kontrendikasyon — kırmızı vurguyla gösterilir.
+  final String? safety;
+
+  const EvidenceCard({
+    required this.level,
+    this.citations = const [],
+    this.caveat,
+    this.safety,
+  });
 }
