@@ -69,6 +69,22 @@ class SupplementTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
     metadata: const {'timeOfDay': 'morning'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Wang Z et al. (2024) — Nutrients',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '23 RKÇ (487 kişi): 3-5 g/gün kreatin + direnç antrenmanı üst vücut gücünü ~+4.4 kg, alt vücut gücünü ~+11.4 kg artırdı (yükleme fazı gerekmez).',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11547435/',
+        ),
+      ],
+      caveat:
+          'Bu stack\'in en güçlü kanıtlı bileşeni kreatindir; diğer bileşenler (B-kompleks, Rhodiola) için kanıt daha zayıftır. Kadın verisi sınırlı (2 çalışma, 40 kadın) — kadınlarda etki belirsiz. İlk haftalarda 0.5-1 kg su tutumu normaldir.',
+      safety:
+          'Kronik böbrek hastalığı/yetmezliğinde hekime danışmadan kullanmayın. Kreatin serum kreatinin değerini yükseltebilir — bu bir lab artefaktıdır, gerçek böbrek hasarı değildir.',
+    ),
     items: const [
       TemplateItem(
         name: 'Vitamin D3',
@@ -148,6 +164,22 @@ class SupplementTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Antrenman günleri',
     metadata: const {'timing': '30-45min pre-workout'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Wang Z et al. (2024) — Nutrients',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '23 RKÇ: günlük 3-5 g kreatin (zamanlama önemsiz) direnç antrenmanıyla güç kazanımını anlamlı artırdı.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11547435/',
+        ),
+      ],
+      caveat:
+          'Bu kart kanıtı en güçlü bileşen olan kreatin içindir; kafein/beta-alanin/citrulline ayrıca değerlendirilmelidir. Kreatinin pre/post zamanlaması fark etmez, günlük tutarlılık önemlidir.',
+      safety:
+          'Kronik böbrek hastalığında hekime danışın. Kafein içeriği nedeniyle akşam antrenmanlarında düşük doz/kafeinsiz tercih edin (uyku korunması).',
+    ),
     items: const [
       TemplateItem(
         name: 'Kafein',
