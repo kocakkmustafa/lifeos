@@ -132,6 +132,12 @@ class RoutineDetailScreen extends ConsumerWidget {
                     value: '${stats.last30Count} tamamlama'),
               ]),
 
+              // Kind-streak grace / recovery copy (2-Day Rule — Lally 2010)
+              if (r.streakType == 'flexible' && stats.currentStreak > 0) ...[
+                const SizedBox(height: 12),
+                _GraceNote(freezeActive: stats.freezeActive),
+              ],
+
               const SizedBox(height: LifeTokens.space6),
 
               // Heatmap
@@ -318,6 +324,7 @@ class RoutineDetailScreen extends ConsumerWidget {
       currentStreak: current,
       longestStreak: longest,
       last30Count: last30,
+      freezeActive: kindStreak && freezeUsed && current > 0,
     );
   }
 
@@ -561,11 +568,62 @@ class _Stats {
   final int currentStreak;
   final int longestStreak;
   final int last30Count;
+
+  /// True when the current (kind) streak is being held together by the one
+  /// allowed "freeze"/grace day — i.e. a recent miss was bridged. Drives the
+  /// recovery copy. Does not change the streak count itself.
+  final bool freezeActive;
   const _Stats({
     required this.currentStreak,
     required this.longestStreak,
     required this.last30Count,
+    this.freezeActive = false,
   });
+}
+
+/// Recovery copy for the kind ("Nazik") streak's one grace day — makes the
+/// otherwise-invisible 2-Day Rule visible and motivational. Echoes the
+/// Lally (2010) finding that a single missed day does not break habit
+/// formation (cited in the seed templates' evidence cards).
+class _GraceNote extends StatelessWidget {
+  final bool freezeActive;
+  const _GraceNote({required this.freezeActive});
+
+  @override
+  Widget build(BuildContext context) {
+    final (IconData icon, String text, Color color) = freezeActive
+        ? (
+            Icons.shield_moon_outlined,
+            'Telafi günün devrede — serini korumak için bugün tamamla. Bir günü kaçırmak alışkanlığı bozmaz, ama "iki kez üst üste atlama".',
+            LifeTokens.warning,
+          )
+        : (
+            Icons.volunteer_activism_outlined,
+            'Nazik streak: haftada 1 telafi hakkın var. Bir günü kaçırırsan seri kırılmaz — ertesi gün geri dön, yeter.',
+            LifeTokens.success,
+          );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: LifeType.caption(context).copyWith(height: 1.4),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _Pill extends StatelessWidget {
