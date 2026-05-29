@@ -12,6 +12,7 @@ import 'package:lifeos/features/categories/category_detail_screen.dart';
 import 'package:lifeos/features/quick_add/quick_add_screen.dart';
 import 'package:lifeos/features/search/search_screen.dart';
 import 'package:lifeos/features/onboarding/onboarding_screen.dart';
+import 'package:lifeos/features/onboarding/recommendation_screen.dart';
 import 'package:lifeos/features/onboarding/presentation/screens/education_onboarding_flow.dart';
 import 'package:lifeos/features/onboarding/presentation/screens/finance_onboarding_flow.dart';
 import 'package:lifeos/features/onboarding/presentation/screens/life_onboarding_flow.dart';
@@ -154,6 +155,9 @@ final router = GoRouter(
         // ── Quick add & Search ─────────────────────────────────
         GoRoute(path: '/quick-add', builder: (_, __) => const QuickAddScreen()),
         GoRoute(path: '/search', builder: (_, __) => const SearchScreen()),
+        GoRoute(
+            path: '/recommend',
+            builder: (_, __) => const RecommendationScreen()),
 
         // ── Categories ─────────────────────────────────────────
         GoRoute(

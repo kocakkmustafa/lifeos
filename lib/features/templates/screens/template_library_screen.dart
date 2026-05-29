@@ -68,6 +68,37 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
           ),
           const SizedBox(height: LifeTokens.space5),
 
+          // "Senin için öneri" entry → recommendation flow
+          GestureDetector(
+            onTap: () => context.push('/recommend'),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+              decoration: BoxDecoration(
+                color: LifeTokens.accent.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                border: Border.all(
+                    color: LifeTokens.accent.withValues(alpha: 0.30)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.auto_awesome_outlined,
+                      size: 18, color: LifeTokens.accent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Nereden başlayacağını bilmiyor musun? Sana bilim-destekli bir başlangıç önereyim.',
+                      style: LifeType.caption(context),
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right,
+                      size: 18, color: LifeTokens.accent),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: LifeTokens.space5),
+
           // Search
           TextField(
             decoration: InputDecoration(
