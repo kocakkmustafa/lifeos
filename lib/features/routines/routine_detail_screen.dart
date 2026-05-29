@@ -108,6 +108,9 @@ class RoutineDetailScreen extends ConsumerWidget {
                 ],
               ),
 
+              // Identity statement (Atoms-inspired "why / who" — metadata.identityStatement)
+              ..._identityBlock(context, r),
+
               // Template source attribution (when routine was created
               // from a preset template — pulled from metadata.templateSource)
               ..._templateSourceBlock(context, r),
@@ -450,6 +453,61 @@ class RoutineDetailScreen extends ConsumerWidget {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    ];
+  }
+
+  /// Identity statement block — the user's "I want to become X" framing
+  /// captured at creation (metadata.identityStatement). Empty list if none.
+  List<Widget> _identityBlock(BuildContext context, Routine r) {
+    String? identity;
+    try {
+      final decoded = jsonDecode(r.metadataJson);
+      if (decoded is Map<String, dynamic>) {
+        final v = decoded['identityStatement'];
+        if (v is String && v.trim().isNotEmpty) identity = v.trim();
+      }
+    } catch (_) {}
+    if (identity == null) return const [];
+
+    return [
+      const SizedBox(height: LifeTokens.space4),
+      Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: LifeTokens.accent.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(10),
+          border:
+              Border.all(color: LifeTokens.accent.withValues(alpha: 0.25)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Icon(Icons.self_improvement_outlined,
+                  size: 14, color: LifeTokens.accent),
+              const SizedBox(width: 6),
+              Text(
+                'KİMLİK · NEDEN',
+                style: LifeType.caption(context).copyWith(
+                  fontSize: 10,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w700,
+                  color: LifeTokens.accent,
+                ),
+              ),
+            ]),
+            const SizedBox(height: 6),
+            Text(
+              identity,
+              style: LifeType.body(context).copyWith(
+                fontSize: 14,
+                fontStyle: FontStyle.italic,
+                height: 1.4,
+              ),
+            ),
           ],
         ),
       ),

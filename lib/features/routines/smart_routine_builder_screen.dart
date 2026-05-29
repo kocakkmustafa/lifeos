@@ -41,6 +41,7 @@ class SmartRoutineBuilderScreen extends ConsumerStatefulWidget {
 class _SmartRoutineBuilderScreenState
     extends ConsumerState<SmartRoutineBuilderScreen> {
   final _nameController = TextEditingController();
+  final _identityController = TextEditingController();
   final _frequencyController = TextEditingController(text: 'Her gün');
   String _moduleType = 'life';
   String _frequencyType = 'daily';
@@ -92,6 +93,7 @@ class _SmartRoutineBuilderScreenState
     if (!mounted) return;
     setState(() {
       _nameController.text = r.name;
+      _identityController.text = (meta['identityStatement'] as String?) ?? '';
       _frequencyController.text = r.frequency;
       _moduleType = r.moduleType;
       _frequencyType = r.frequencyType;
@@ -199,6 +201,7 @@ class _SmartRoutineBuilderScreenState
   @override
   void dispose() {
     _nameController.dispose();
+    _identityController.dispose();
     _frequencyController.dispose();
     _targetUnitController.dispose();
     _targetValueController.dispose();
@@ -232,15 +235,19 @@ class _SmartRoutineBuilderScreenState
 
     // Pack metadata: reminderTime + type (sealed RoutineType, faz 1.2.1).
     // Future fazes layer on `trackerLinkIds[]`.
+    final identity = _identityController.text.trim();
     Map<String, dynamic>? metadata;
     final typePayload = _buildTypePayload();
-    if (_reminderTime != null || typePayload != null) {
+    if (_reminderTime != null || typePayload != null || identity.isNotEmpty) {
       metadata = {};
       if (_reminderTime != null) {
         metadata['reminderTime'] = _formatTime(_reminderTime!);
       }
       if (typePayload != null) {
         metadata['type'] = typePayload;
+      }
+      if (identity.isNotEmpty) {
+        metadata['identityStatement'] = identity;
       }
     }
 
@@ -259,6 +266,11 @@ class _SmartRoutineBuilderScreenState
           existingMeta['type'] = typePayload;
         } else {
           existingMeta.remove('type');
+        }
+        if (identity.isNotEmpty) {
+          existingMeta['identityStatement'] = identity;
+        } else {
+          existingMeta.remove('identityStatement');
         }
         await repo.update(
           widget.editingRoutineId!,
@@ -360,6 +372,27 @@ class _SmartRoutineBuilderScreenState
             autofocus: true,
             onChanged: (_) => setState(() {}), // refresh AI suggestion
           ),
+          const SizedBox(height: LifeTokens.space5),
+
+          // 1b. Identity (Atoms-inspired) — optional "why / who" framing
+          _SectionLabel('Kimlik · Neden (opsiyonel)'),
+          const SizedBox(height: 4),
+          Text(
+            'Bu rutin seni kim yapıyor? Kimlik temelli alışkanlıklar daha kalıcıdır.',
+            style: LifeType.caption(context),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _identityController,
+            textInputAction: TextInputAction.next,
+            decoration: _inputDecoration(
+                context, 'örn. Sağlıklı ve disiplinli biri olmak istiyorum'),
+            style: LifeType.body(context),
+            minLines: 1,
+            maxLines: 2,
+          ),
+          const SizedBox(height: LifeTokens.space5),
+
           // AI mentor suggestion (live, rule-based — Gemini swap in faz 1.4.1)
           Builder(builder: (ctx) {
             final suggestion = ref
