@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
-import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// A compact "RUTİNLERİM" section for the Today screen.

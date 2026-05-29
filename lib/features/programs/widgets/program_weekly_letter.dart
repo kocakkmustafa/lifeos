@@ -6,7 +6,6 @@ import 'package:http/http.dart' as http;
 
 import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/core/services/programs_repository.dart';
-import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// "This week's letter" card — Fabulous Letters-inspired weekly note

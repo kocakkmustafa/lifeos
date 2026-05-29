@@ -135,7 +135,7 @@ class ProgramDetailScreen extends ConsumerWidget {
                   onResume: () async {
                     await ref
                         .read(programsRepositoryProvider)
-                        .resumeEnrollment(enr.id);
+                        .resumeEnrollment(enr!.id);
                     // ignore: unused_result
                     ref.refresh(_programDetailProvider(programId));
                     if (!context.mounted) return;

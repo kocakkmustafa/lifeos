@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/domain/models/cross_module/routine.dart';
-import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Result returned by [showValueCheckInSheet]. Null = cancelled.
