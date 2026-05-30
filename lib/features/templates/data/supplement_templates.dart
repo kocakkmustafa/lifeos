@@ -34,6 +34,29 @@ class SupplementTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
     metadata: const {'evidenceLevel': 'A', 'safety': 'high'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Jolliffe DA et al. (2025) — Lancet Diabetes & Endocrinology',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Günlük D3 (400-1.200 IU) solunum yolu enfeksiyonu riskini azaltır (bolus dozdan üstün).',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/39993397/',
+        ),
+        Citation(
+          source: 'Khan SU et al. (2021) — eClinicalMedicine (Lancet)',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '38 RKÇ (n=149.051): omega-3 kardiyovasküler ölümü (RR 0.93) ve non-fatal MI\'yi (0.87) azalttı; ancak atriyal fibrilasyon riskini artırdı (1.26).',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8413259/',
+        ),
+      ],
+      caveat:
+          'Fayda D vitamini eksikliği (<75 nmol/L) olanlarda belirgin; yeterli düzeydekilerde marjinal. Omega-3\'ün kardiyovasküler faydası yüksek-riskli bireylerde en güçlü, sağlıklı düşük-riskte belirsiz.',
+      safety:
+          'D3: hiperkalsemi/sarkoidoz/hiperparatiroidizmde dikkat; 4.000 IU/gün üzerini kendi kendinize kullanmayın. Omega-3: >3 g/gün AF + antikoagülanla kanama riski.',
+    ),
     items: const [
       TemplateItem(
         name: 'Vitamin D3',
@@ -125,6 +148,30 @@ class SupplementTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
     metadata: const {'timeOfDay': 'evening'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Bachour S et al. (2025) — BJPsych Open',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '15 RKÇ (n=873): ashwagandha anksiyete (HAM-A −3.52), algılanan stres (PSS −4.88) ve kortizolü anlamlı azalttı.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12242034/',
+        ),
+        Citation(
+          source:
+              'Chandrasekhar K et al. (2012) — Indian J. of Psychological Medicine',
+          level: EvidenceLevel.rct,
+          finding:
+              'RKÇ (n=64, 60 gün): 2×300 mg KSM-66 stresi ve kortizolü anlamlı azalttı.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/23439798/',
+        ),
+      ],
+      caveat:
+          'Çalışmalar 8-12 hafta + stresli-ama-sağlıklı yetişkinler; klinik anksiyeteye genellenemez. Sektör finansmanı yaygın, kanıt kalitesi orta.',
+      safety:
+          'Otoimmün hastalık (RA/lupus/MS), gebelik ve tiroid ilacı (TSH takibi) ile dikkat. Nadir idiyosenkratik hepatotoksisite: sarılık veya yüksek ALT/AST\'de hemen kesin. Sedatif/immünosupresanla doktor onayı.',
+    ),
     items: const [
       TemplateItem(
         name: 'Magnezyum Glisinat',
@@ -220,6 +267,29 @@ class SupplementTemplates {
     difficulty: TemplateDifficulty.expert,
     duration: 'Sürekli',
     metadata: const {'evidenceLevel': 'B', 'cost': 'high'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Khan SU et al. (2021) — eClinicalMedicine (Lancet)',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '38 RKÇ: omega-3 kardiyovasküler ölüm, non-fatal MI ve MACE riskini azalttı.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8413259/',
+        ),
+        Citation(
+          source: 'Jolliffe DA et al. (2025) — Lancet Diabetes & Endocrinology',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Günlük D3 solunum enfeksiyonu riskini ve depresif belirtileri azaltır.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/39993397/',
+        ),
+      ],
+      caveat:
+          'Bu stack\'in en kanıtlı bileşenleri omega-3 ve D3\'tür — NMN/resveratrol için insan kanıtı zayıf/ön aşamadır. Kardiyovasküler fayda sağlıklı düşük-riskte belirsiz; sinerji için doğrudan RKÇ yok.',
+      safety:
+          'Omega-3 >3 g/gün AF riski; D3 granülomatöz hastalıkta izlem; antikoagülan kullananlar doktor görüşü almalı.',
+    ),
     items: const [
       TemplateItem(
         name: 'NMN',
@@ -265,6 +335,29 @@ class SupplementTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Gerektiğinde',
     metadata: const {'timeOfDay': 'evening_45min_before_bed'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Rawji A et al. (2024) — Cureus',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Magnezyum (300-729 mg/gün) uyku/anksiyete çalışmalarının çoğunda pozitif; ≤100 mg yetersiz.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11136869/',
+        ),
+        Citation(
+          source: 'Ferracioli-Oda E et al. (2013) — PLOS ONE',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Melatonin uyku gecikmesini ~7 dk kısalttı, süreyi ~8 dk artırdı; bağımlılık saptanmadı.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3656905/',
+        ),
+      ],
+      caveat:
+          'Etkiler istatistiksel ama mütevazı; kanıt kalitesi düşük-orta. Melatonin için DÜŞÜK doz (0.3-1 mg) fizyolojik — çoğu üründeki 5-10 mg daha etkili DEĞİL. Magnezyum faydası diyet eksikliği olanlarda daha olası.',
+      safety:
+          'Magnezyum: ciddi böbrek yetmezliğinde (eGFR<30) kontrendike; antibiyotiklerle 2 saat arayla. Melatonin: gebelik/çocukta doktor gözetimi; otoimmün/antikoagülanla dikkat.',
+    ),
     items: const [
       TemplateItem(
         name: 'Magnezyum Threonate',
@@ -305,6 +398,22 @@ class SupplementTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Mevsimsel',
     metadata: const {'season': 'winter'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Jolliffe DA et al. (2025) — Lancet Diabetes & Endocrinology',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Mikrobesin desteğinin solunum yolu enfeksiyonu riskine etkisini doğrulayan sistematik inceleme.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/39993397/',
+        ),
+      ],
+      caveat:
+          'Çinkonun soğuk algınlığı süresini 1-2 gün kısalttığı meta-analizlerde tutarlı, ama çalışma kalitesi değişken. Pastil dozu ile takviye dozu farklıdır.',
+      safety:
+          'Uzun süre >40 mg/gün çinko bakır eksikliğine + nöropatiye yol açabilir. Antibiyotik/demir ile şelasyon (2 saat arayla); mide bulantısı için yemekle alın.',
+    ),
     items: const [
       TemplateItem(
         name: 'Vitamin C',
@@ -350,6 +459,22 @@ class SupplementTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
     metadata: const {'mandatory': true, 'diet': 'vegan'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Fernandes A et al. (2024) — Nutrients',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Veganlarda B12 eksikliği yaygın; günlük 50-100 mcg veya haftalık 2.000 mcg önleme/tedavi için önerildi.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11124153/',
+        ),
+      ],
+      caveat:
+          'Sıkı veganlarda B12 eksikliği gerçek, varsayımsal değil; nörolojik hasar yıllarca sessiz gelişebilir (subakut kombine dejenerasyon). Siyanokobalamin en stabil/çalışılmış form.',
+      safety:
+          'Veganlar için güvenlik açısından KRİTİK takviye — atlanmamalı. Leber kalıtsal optik nöropatisinde siyanokobalamin kontrendike → hidroksikobalamin kullanın.',
+    ),
     items: const [
       TemplateItem(
         name: 'B12 (Methylcobalamin)',
