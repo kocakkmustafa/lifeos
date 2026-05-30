@@ -15,6 +15,8 @@ class SupplementTemplates {
         _sleepStack,
         _immunityStack,
         _veganStack,
+        _pmsCalcium,
+        _menstrualIron,
       ];
 
   static final _foundationalStack = PresetTemplate(
@@ -507,5 +509,91 @@ class SupplementTemplates {
         note: 'Tiroid sağlığı. İyotlu tuz kullanılmıyorsa zorunlu.',
       ),
     ],
+  );
+
+  // ── Yeni: kadın fizyolojisi (eksik-alan araştırmasından) ──
+
+  static final _pmsCalcium = PresetTemplate(
+    id: 'pms_calcium',
+    title: 'PMS için Kalsiyum Takviyesi',
+    subtitle: 'Luteal faz · semptom azaltma',
+    description:
+        'Luteal fazda PMS semptomların varsa ve diyetle yeterli kalsiyum '
+        'alamıyorsan, günde 1000-1200 mg kalsiyum karbonat (bölünmüş doz: '
+        '600 mg × 2) en az 3 döngü boyunca al. Önce diyet kalsiyumunu artır.',
+    rationale:
+        'Kalsiyum, PMS\'in psikolojik ve fiziksel semptomlarında tutarlı '
+        'pozitif etki gösteren az sayıdaki müdahaleden biridir.',
+    icon: Icons.medication_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'En az 3 döngü',
+    metadata: const {'dose': '1000-1200mg', 'phase': 'luteal'},
+    items: const [
+      TemplateItem(name: 'Önce diyet', detail: 'Süt ürünleri/yeşillikle artır'),
+      TemplateItem(
+          name: 'Bölünmüş doz', detail: '600 mg × 2 (toplam 1000-1200)'),
+      TemplateItem(name: 'En az 3 döngü', detail: 'Etki birikimli'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.rct,
+      citations: [
+        Citation(
+          source:
+              'Thys-Jacobs S et al. (1998) — American J. of Obstetrics & Gynecology',
+          level: EvidenceLevel.rct,
+          finding:
+              '466 kadınla çift-kör RKÇ: 1200 mg/gün kalsiyum, dört PMS faktöründe plaseboya kıyasla %48 semptom azalması sağladı.',
+          url: 'https://www.ajog.org/article/S0002-9378(98)70377-1/abstract',
+        ),
+      ],
+      caveat:
+          'Orta-şiddetli PMS olan katılımcılara dayanır; hafif semptomlarda etki düşük olabilir. Kalsiyum takviyesinin kardiyovasküler risk (Bolland 2010, tartışmalı) ve böbrek taşı (~%17) riski göz önünde bulundurulmalı.',
+      safety:
+          'Hiperkalsemi, böbrek taşı öyküsü, hiperparatiroidizm veya kalp-damar hastalığı/risk faktörlerinde kullanmadan önce doktora danış. Tiazid diüretik kullananlar dikkatli olmalı.',
+    ),
+  );
+
+  static final _menstrualIron = PresetTemplate(
+    id: 'menstrual_iron',
+    title: 'Menstrüel Demir Takibi',
+    subtitle: 'Ferritin izle · enerji & performans',
+    description:
+        'Yılda bir serum ferritin ölçtür. Sporcu eşiği ferritin <30 ng/mL ise '
+        '(genel WHO klinik eşiği 15 ng/mL) doktor gözetiminde takviye '
+        'değerlendir. C vitaminiyle birlikte, kahve/çaydan uzakta al.',
+    rationale:
+        'Demir yetersizliği üreme çağındaki kadınlarda aerobik performansı ve '
+        'enerjiyi düşürür; takviye en çok demir-yetersiz kadınlarda fayda '
+        'sağlar.',
+    icon: Icons.bloodtype_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.intermediate,
+    duration: 'Yılda bir kontrol',
+    metadata: const {'biomarker': 'ferritin'},
+    items: const [
+      TemplateItem(name: 'Yılda bir ferritin', detail: 'Kan testiyle ölç'),
+      TemplateItem(
+          name: 'Emilimi artır', detail: 'C vitaminiyle, çay/kahveden uzak'),
+      TemplateItem(
+          name: 'Doktor gözetimi',
+          detail: 'Doz kan sonucuna göre kişiselleştir'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Pasricha SR et al. (2014) — Journal of Nutrition',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '22 RKÇ meta-analizi: demir takviyesi üreme çağındaki kadınlarda VO2max ve submaksimal egzersiz performansını anlamlı iyileştirdi (en çok demir-yetersizlerde).',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/24717371/',
+        ),
+      ],
+      caveat:
+          'Ferritin <30 ng/mL eşiği sporcu popülasyonundan; genel WHO klinik eşiği 15 ng/mL. Tanı/klinisyen onayı olmadan yüksek doz (≥100 mg elemental; ÜL 45 mg) güvenli değildir.',
+      safety:
+          'Hemokromatoz veya hemoglobinopati öyküsünde KESİNLİKLE kullanma — kendi kendine yüksek doz demir hemokromatozu maskeleyebilir/ağırlaştırabilir. Her demir takviyesi için doktor onayı şart.',
+    ),
   );
 }

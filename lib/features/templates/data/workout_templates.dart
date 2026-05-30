@@ -361,6 +361,7 @@ class WorkoutTemplates {
         _mictCardio,
         _dailySteps,
         _perimenopauseStrength,
+        _cyclePhaseStrength,
       ];
 
   static final _stronglifts5x5 = PresetTemplate(
@@ -915,6 +916,56 @@ class WorkoutTemplates {
           'Kanıtın büyük bölümü menopoz SONRASI kadınlardan; perimenopoza özgü RKÇ daha sınırlı. Osteoporoz/eklem sorununda daha düşük yoğunlukla başla.',
       safety:
           'Tanısız osteoporoz veya kemik kırılganlığı şüphesinde ≥%70 1RM\'e başlamadan önce DEXA taraması yaptır. Kontrolsüz hipertansiyon/KVH\'da program tıbbi gözetimde uyarlanmalı.',
+    ),
+  );
+
+  static final _cyclePhaseStrength = PresetTemplate(
+    id: 'cycle_phase_strength',
+    title: 'Döngü Fazına Göre Kuvvet (Keşifsel)',
+    subtitle: 'Tartışmalı · zorunlu değil, yardımcı araç',
+    description:
+        'Döngü takibi yapıyorsan, yüksek yoğunluklu kuvvet antrenmanlarını '
+        'geç foliküler ve ovulasyon fazına (yakl. gün 10-14) yerleştirmeyi '
+        'DENEYEBİLİRSİN. Bu zorunlu bir protokol değil, kişisel bir denemedir.',
+    rationale:
+        'Bazı çalışmalar geç foliküler fazda kuvvet için küçük-orta avantaj '
+        'bulsa da, yüksek kaliteli çalışmaların çoğu anlamlı fark bulmamıştır '
+        '— kuralmış gibi değil, kişisel deneme olarak ele al.',
+    icon: Icons.calendar_month_outlined,
+    domain: TemplateDomain.workout,
+    difficulty: TemplateDifficulty.advanced,
+    duration: 'Döngü boyunca (deneysel)',
+    metadata: const {'phase': 'late_follicular', 'status': 'experimental'},
+    items: const [
+      TemplateItem(name: 'Döngünü takip et', detail: 'Faz farkındalığı'),
+      TemplateItem(name: 'Yoğun kuvveti dene', detail: 'Yaklaşık gün 10-14'),
+      TemplateItem(
+          name: 'Kendi verinle değerlendir',
+          detail: 'Sana işe yarıyor mu, gözlemle'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Niering M et al. (2024) — Sports (Basel)',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '22 çalışma (433 kişi): geç foliküler fazda izometrik maksimal kuvvet için orta etki (SMD=0.60) bulundu.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10818650/',
+        ),
+        Citation(
+          source:
+              'Colenso-Semple LM et al. (2023) — Frontiers in Sports & Active Living',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '5 meta-analizin umbrella derlemesi: yüksek kaliteli çalışmaların %90\'ı kuvvette faz-bazlı anlamlı fark BULMADI.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10076834/',
+        ),
+      ],
+      caveat:
+          'TARTIŞMALI: umbrella review mevcut verinin döngüye dayalı reçete için yeterli olmadığını belirtir. Çoğu çalışma 28-gün varsayımı + ovulasyon doğrulanmamış; etki küçük, yöntem kalitesi düşük, bireysel varyasyon yüksek.',
+      safety:
+          'PCOS, amenore, düzensiz döngü veya hormonal kontraseptif kullananlarda döngüye dayalı planlama yanıltıcı olabilir ve uygulanmamalıdır.',
     ),
   );
 }
