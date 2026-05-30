@@ -41,6 +41,20 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Aylık',
     metadata: const {'needs': 50, 'wants': 30, 'savings': 20},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Warren E, Tyagi AW (2005) — "All Your Worth"',
+          level: EvidenceLevel.preliminary,
+          finding:
+              'Kural binlerce ABD iflasının gözlemsel analizinden türetildi: sabit maliyetlerin ~%50\'yi aşması finansal başarısızlıkla ilişkili.',
+          url: 'https://www.bankrate.com/banking/what-is-the-50-30-20-rule/',
+        ),
+      ],
+      caveat:
+          '50/30/20\'nin deneysel doğrulaması YOK — iflaslardan türetilmiş bir buluşsal kuraldır. Birçok kentte konut tek başına gelirin %40-50\'sini aşıyor; bunu bir reçete değil, hizalanma sorununu tespit eden TANISAL araç olarak kullan.',
+    ),
     items: const [
       TemplateItem(
         name: '%50 İhtiyaç',
@@ -142,6 +156,31 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
     metadata: const {'automation': true, 'percent_first': 20},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Thaler RH, Benartzi S (2004) — Journal of Political Economy',
+          level: EvidenceLevel.cohort,
+          finding:
+              '"Save More Tomorrow": otomatik kademeli artış 40 ayda ortalama tasarruf oranını %3.5\'ten %13.6\'ya çıkardı.',
+          url:
+              'https://clear.dol.gov/study/save-more-tomorrow%E2%84%A2-using-behavioral-economics-increase-employee-saving-thaler-benartzi-2004',
+        ),
+        Citation(
+          source: 'Madrian BC, Shea DF (2001) — Quarterly Journal of Economics',
+          level: EvidenceLevel.cohort,
+          finding:
+              'Varsayılanı opt-out yapmak 401(k) katılımını 37 puan artırdı (eylemsizliğin gücü).',
+          url:
+              'https://clear.dol.gov/study/power-suggestion-inertia-401k-participation-and-savings-behavior-madrian-shea-2001',
+        ),
+      ],
+      caveat:
+          'Nedensellik kanıtı (DOL/CLEAR) DÜŞÜK kalite — tek işveren, randomize kontrol kolu yok. Otomasyon davranışsal olarak güçlü, ama sayısal etki bağlama bağlı.',
+      safety:
+          'Yüksek faizli borcun varsa önce borç-tasarruf matematiğini kontrol et — borç faizi tasarruf getirisini aşıyorsa önceliği borca ver.',
+    ),
     items: const [
       TemplateItem(
         name: '1. Maaş yatınca',
@@ -326,6 +365,21 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: '6-36 ay',
     metadata: const {'method': 'smallest_first', 'creator': 'Dave Ramsey'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Kettle KL et al. (2016) — Journal of Consumer Research',
+          level: EvidenceLevel.rct,
+          finding:
+              'Saha çalışması + 3 deney: ödemeleri tek hesaba (en küçük bakiye) yoğunlaştırmak motivasyonu anlamlı artırdı.',
+          url:
+              'https://academic.oup.com/jcr/article-abstract/43/3/460/2200459',
+        ),
+      ],
+      caveat:
+          'Hiçbir RKÇ kar topunu çığa karşı doğrudan rastgele atamadı; psikolojik üstünlük motivasyon çalışmalarıyla desteklenir, uzun-vadeli borçsuzluk çıktısıyla değil. Faizler birbirine yakınsa pratik fark minimumdur.',
+    ),
     items: const [
       TemplateItem(
         name: '1. Tüm borçları listele',
@@ -363,6 +417,20 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '12-48 ay',
     metadata: const {'method': 'highest_interest_first'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Gathergood J et al. (2019) — American Economic Review',
+          level: EvidenceLevel.cohort,
+          finding:
+              'UK kredi kartı verisi: çoğu kişi faizi minimize etmek yerine "bakiye-eşleştirme" yapıyor → sistematik fazla faiz maliyeti.',
+          url: 'https://www.aeaweb.org/articles?id=10.1257/aer.20180288',
+        ),
+      ],
+      caveat:
+          'Çığ (en yüksek faiz önce) matematiksel olarak en az faizi öder, ama insanlar doğal olarak bunu yapmaz; en yüksek faizli borç çok büyükse motivasyonel olarak kar topu daha sürdürülebilir olabilir. İkisinden BİRİNE odaklanmak, dağıtmaktan iyidir.',
+    ),
     items: const [
       TemplateItem(
         name: '1. Borçları faize göre sırala',
