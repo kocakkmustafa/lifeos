@@ -18,6 +18,11 @@ class HabitTemplates {
         _consistentSleepSchedule,
         _morningSunlight,
         _lutealHrvRest,
+        _alcoholFreeDays,
+        _dryJanuary,
+        _auditSelfCheck,
+        _sleepAlcoholLink,
+        _urgeSurfing,
       ];
 
   static final _atomicHabits = PresetTemplate(
@@ -620,6 +625,219 @@ class HabitTemplates {
           'Luteal HRV düşüşü ORTALAMA bir örüntüdür, herkes için geçerli değil. Egzersiz yönlendirmesi için doğrudan RKÇ henüz yok; taban çizgisi için 2-3 döngü gerekir.',
       safety:
           'PCOS, amenore veya hormonal kontraseptif kullananlarda döngüye dayalı HRV yorumu yanıltıcı olabilir — bu grupta uygulama önerilmez.',
+    ),
+  );
+
+  // ── Yeni: alkol / zarar azaltma (eksik-alan araştırmasından) ──
+
+  static final _alcoholFreeDays = PresetTemplate(
+    id: 'alcohol_free_days',
+    title: 'Alkol İçilmeyen Günler',
+    subtitle: 'Haftada 2-3 temiz gün · azaltma',
+    description:
+        'Haftada en az 2-3 alkol içilmeyen gün hedefle. Her günü (içtin / '
+        'içmedin) kaydet ve hedef gün sayısını kademeli artır.',
+    rationale:
+        'İçilmeyen gün sayısını artırmak, kısa müdahalelerin haftalık '
+        'tüketimi azaltmasındaki temel mekanizmadır; kayıt + hedef + geri '
+        'bildirim birlikte daha etkilidir.',
+    icon: Icons.no_drinks_outlined,
+    domain: TemplateDomain.habit,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli',
+    metadata: const {'trackingKind': 'avoid', 'weeklyTarget': '2-3'},
+    items: const [
+      TemplateItem(name: 'Hedef belirle', detail: 'Haftada 2-3 temiz gün'),
+      TemplateItem(name: 'Her günü kaydet', detail: 'İçtin mi, içmedin mi'),
+      TemplateItem(name: 'Kademeli artır', detail: 'Hedef gün sayısını yükselt'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'O\'Donnell A et al. (2014) — Alcohol and Alcoholism',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '24 derleme / 56 RKÇ: kısa müdahaleler haftalık alkol tüketimini 19-51 g azalttı; içilmeyen gün sayısını artırmak temel mekanizmaydı.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3865817/',
+        ),
+      ],
+      caveat:
+          '"2-3 gün" için kesin RKÇ kanıtı yok; fayda ağırlıklı olarak riskli içicilerde (AUDIT >8). Tek başına kayıt; hedef + geri bildirimle birleştiğinde daha etkilidir.',
+      safety:
+          'KRİTİK: Alkol kullanım bozukluğunda ani azaltma yoksunluk krizi (nöbet, deliryum tremens) riski taşır — klinik gözetim zorunludur. Bağımlılık şüphesinde profesyonele danış.',
+    ),
+  );
+
+  static final _dryJanuary = PresetTemplate(
+    id: 'dry_january',
+    title: 'Geçici Çekimserlik (Dry January)',
+    subtitle: '28+ gün alkolsüz · biyolojik reset',
+    description:
+        'En az 28 gün alkol tüketme. Başlangıç tarihini kaydet, her temiz '
+        'günü işaretle. Karaciğer enzimleri, insülin direnci ve kan '
+        'basıncındaki kazanımlar ~4. haftada belirginleşme eğilimindedir.',
+    rationale:
+        '1 aylık çekimserlik insülin direncini, karaciğer enzimlerini ve kan '
+        'basıncını iyileştirir; çoğu kişi 6 ay sonra bile daha az içer.',
+    icon: Icons.event_available_outlined,
+    domain: TemplateDomain.habit,
+    difficulty: TemplateDifficulty.intermediate,
+    duration: '28 gün',
+    metadata: const {'durationDays': 28},
+    items: const [
+      TemplateItem(name: 'Başlangıç', detail: 'Tarihi kaydet'),
+      TemplateItem(name: 'Her temiz gün', detail: 'İşaretle, seriyi kur'),
+      TemplateItem(name: '28 günü tamamla', detail: 'Kazanımlar ~4. haftada'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Mehta G et al. (2018) — BMJ Open',
+          level: EvidenceLevel.cohort,
+          finding:
+              '1 aylık çekimserlik (n=94): insülin direncinde %25 azalma, GGT/ALT/AST düşüşü, kan basıncında ~5 mmHg azalma.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/29730627/',
+        ),
+        Citation(
+          source: 'Strowger M et al. (2025) — Alcohol and Alcoholism',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '16 çalışma: başarılı katılımcılarda AUDIT skoru 1-6 ay düştü, uyku kalitesi %10 arttı.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12415855/',
+        ),
+      ],
+      caveat:
+          '16 çalışmadan yalnızca 1\'i RKÇ; geri kalanı motive gönüllülerle gözlemsel (hayatta-kalma yanlılığı). "4. hafta" eşiği çalışmalarda doğrudan referanslı değil; kısmi azaltma da fayda sağlayabilir.',
+      safety:
+          'KRİTİK: Alkol kullanım bozukluğunda yönetilmemiş ani çekimserlik yoksunluk krizi riski taşır — medikal denetim gerekir. AUDIT skoru ≥15 olanlar klinisyene yönlendirilmelidir.',
+    ),
+  );
+
+  static final _auditSelfCheck = PresetTemplate(
+    id: 'audit_self_check',
+    title: 'AUDIT Öz-Değerlendirmesi',
+    subtitle: 'Riskli kullanımı erken yakala',
+    description:
+        'AUDIT-10 testini 3 ayda bir uygula. Skor ≥8 riskli kullanımı, ≥15 '
+        'klinik değerlendirme gereğini işaret eder. Haftalık tüketimi standart '
+        'birim (10 g saf alkol) cinsinden kaydet.',
+    rationale:
+        'AUDIT, riskli içiciyi yüksek duyarlılıkla (≥8 kesim, ~%91 duyarlılık) '
+        'saptar ve kısa müdahalenin ön koşuludur.',
+    icon: Icons.fact_check_outlined,
+    domain: TemplateDomain.habit,
+    difficulty: TemplateDifficulty.beginner,
+    duration: '3 ayda bir',
+    metadata: const {'tool': 'AUDIT-10', 'riskCutoff': 8},
+    items: const [
+      TemplateItem(name: 'AUDIT-10 doldur', detail: '10 soruluk standart test'),
+      TemplateItem(
+          name: 'Skoru yorumla', detail: '≥8 riskli · ≥15 klinik değerlendirme'),
+      TemplateItem(name: 'Haftalık birim', detail: 'Standart içki cinsinden'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Reinert DF, Allen JP (2007) — Alcoholism: Clin. & Exp. Research',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'AUDIT erkeklerde ~%91 duyarlılık / %86 özgüllük; ≥8 kesim puanı riskli içiciyi doğru saptadı.',
+          url:
+              'https://auditscreen.org/cmsb/uploads/2007-the-alcohol-use-disorders-identification-test_-an-update-of-research-findings.pdf',
+        ),
+      ],
+      caveat:
+          'AUDIT bir TARAMA aracıdır, tanı koymaz. Standart içki birimi ülkeden ülkeye değişir (UK 8 g, US 14 g) — kullanıcıya referans birim açıklanmalıdır.',
+      safety:
+          'Skoru ≥15 olanlar uygulama içi hedef yerine KLİNİSYENE yönlendirilmelidir. Bağımlılık şüphesinde profesyonel değerlendirme zorunludur.',
+    ),
+  );
+
+  static final _sleepAlcoholLink = PresetTemplate(
+    id: 'sleep_alcohol_link',
+    title: 'Uyku-Alkol İlişkisini İzle',
+    subtitle: 'REM bastırması · kişisel eşik',
+    description:
+        'İçki içilen her gece ertesinde uyku kaliteni 0-10 arası kaydet. '
+        '2+ standart içki bile REM uykusunu bastırır; biriken veriyle kişisel '
+        'eşiğini bul.',
+    rationale:
+        'Düşük doz alkol bile REM süresini ve gecikmesini doz-bağımlı kısaltır; '
+        'uyku sorunları nüksetme için bağımsız bir risk faktörüdür.',
+    icon: Icons.bedtime_outlined,
+    domain: TemplateDomain.habit,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli',
+    metadata: const {'metric': 'sleep_quality_0_10'},
+    items: const [
+      TemplateItem(name: 'İçki gecesini işaretle', detail: 'Kaç standart içki'),
+      TemplateItem(name: 'Ertesi uyku', detail: 'Kaliteyi 0-10 puanla'),
+      TemplateItem(name: 'Eşiğini gör', detail: 'Biriken veriyle örüntü çıkar'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Cheng P et al. (2024) — Sleep Medicine Reviews',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '27 çalışma meta-analizi: düşük doz alkol (~≤3 içki) bile REM gecikmesini ve REM süresini anlamlı kısalttı (doz-yanıt).',
+          url:
+              'https://www.sciencedirect.com/science/article/pii/S1087079224001345',
+        ),
+      ],
+      caveat:
+          'Öznel uyku skoru polisomnografiyle birebir örtüşmeyebilir. Kişisel eşik cinsiyet, vücut ağırlığı, içki türü ve zamanına göre büyük değişir.',
+      safety:
+          'Uyku sorunları çok faktörlüdür; ilişki belirlendikten sonra apne/anksiyete gibi nedenler değerlendirilmeli. Karaciğer hastalığı/AUD şüphesinde klinisyene danış.',
+    ),
+  );
+
+  static final _urgeSurfing = PresetTemplate(
+    id: 'urge_surfing',
+    title: 'Urge Surfing — Arzu Farkındalığı',
+    subtitle: 'Arzuyu dalga gibi izle',
+    description:
+        'İçme isteği geldiğinde zamanı, yoğunluğu (0-10) ve tetikleyiciyi '
+        'kaydet. Arzuya boyun eğmeden, geçip gidecek bir dalga gibi izle. '
+        'Kayıt biriktikçe tetikleyici örüntüleri belirir.',
+    rationale:
+        'Farkındalık temelli teknikler arzulamayı azaltır; isteği bastırmak '
+        'yerine yargısız gözlemlemek "dalga" geçene kadar dayanmayı '
+        'kolaylaştırır.',
+    icon: Icons.waves_outlined,
+    domain: TemplateDomain.habit,
+    difficulty: TemplateDifficulty.intermediate,
+    duration: 'Gerektiğinde',
+    metadata: const {'technique': 'urge_surfing'},
+    items: const [
+      TemplateItem(name: 'İsteği fark et', detail: 'Bastırma, gözlemle'),
+      TemplateItem(
+          name: 'Kaydet', detail: 'Zaman · yoğunluk (0-10) · tetikleyici'),
+      TemplateItem(
+          name: 'Dalgayı izle',
+          detail: 'Geçmesini bekle',
+          note: 'Arzu bir dalga gibi yükselir ve düşer.'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Bowen S et al. (2014) — JAMA Psychiatry',
+          level: EvidenceLevel.rct,
+          finding:
+              'RKÇ (n=286, 12 ay): farkındalık temelli relaps önleme madde kullanım relapsını ve ağır içme günlerini azalttı (HR 0.47).',
+          url:
+              'https://www.researchgate.net/publication/260950252_Relative_Efficacy_of_Mindfulness-Based_Relapse_Prevention_Standard_Relapse_Prevention_and_Treatment_as_Usual_for_Substance_Use_Disorders_A_Randomized_Clinical_Trial',
+        ),
+      ],
+      caveat:
+          'İlgili meta-analizde yüksek heterojenite (I²=92%) nedeniyle GRADE kalitesi düşük. RKÇ\'lerin çoğu AUD tanılı kişilerle; tek başına dijital uygulamanın klinik etkisi doğrudan kanıtlanmamıştır.',
+      safety:
+          'Eş zamanlı anksiyete/depresyonda arzuları yalnız gözlemlemek tetikleyici olabilir — klinisyen rehberliği önerilir; sosyal destekle birleştir.',
     ),
   );
 }
