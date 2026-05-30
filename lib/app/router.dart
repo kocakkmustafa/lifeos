@@ -13,6 +13,7 @@ import 'package:lifeos/features/quick_add/quick_add_screen.dart';
 import 'package:lifeos/features/search/search_screen.dart';
 import 'package:lifeos/features/onboarding/onboarding_screen.dart';
 import 'package:lifeos/features/onboarding/recommendation_screen.dart';
+import 'package:lifeos/features/routines/routine_insights_screen.dart';
 import 'package:lifeos/features/onboarding/presentation/screens/education_onboarding_flow.dart';
 import 'package:lifeos/features/onboarding/presentation/screens/finance_onboarding_flow.dart';
 import 'package:lifeos/features/onboarding/presentation/screens/life_onboarding_flow.dart';
@@ -158,6 +159,9 @@ final router = GoRouter(
         GoRoute(
             path: '/recommend',
             builder: (_, __) => const RecommendationScreen()),
+        GoRoute(
+            path: '/routines/insights',
+            builder: (_, __) => const RoutineInsightsScreen()),
 
         // ── Categories ─────────────────────────────────────────
         GoRoute(
