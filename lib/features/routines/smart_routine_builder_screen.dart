@@ -50,6 +50,7 @@ class _SmartRoutineBuilderScreenState
   bool _kindStreak = true; // flexible by default
   bool _saving = false;
   bool _loading = false; // true while edit-mode prefill is in flight
+  String? _healthSource; // null = no health auto-completion
   TimeOfDay? _reminderTime; // null = no reminder
 
   // RoutineType discriminator + per-type fields (faz 1.2.1 + 1.2.2)
@@ -63,6 +64,14 @@ class _SmartRoutineBuilderScreenState
     ('duration', 'Süre (dk)', Icons.timer_outlined),
     ('targetByDate', 'Tarihli', Icons.event),
     ('avoid', 'Bırakma', Icons.do_not_disturb_on_outlined),
+  ];
+
+  /// Optional: auto-complete this routine from a platform health signal.
+  /// Tapping the already-selected chip clears the selection.
+  static const _healthSourceOptions = [
+    ('steps', 'Adım', Icons.directions_walk_outlined),
+    ('sleep', 'Uyku', Icons.bedtime_outlined),
+    ('workout', 'Antrenman', Icons.fitness_center_outlined),
   ];
 
   bool get _isEdit => widget.editingRoutineId != null;
@@ -95,6 +104,7 @@ class _SmartRoutineBuilderScreenState
     setState(() {
       _nameController.text = r.name;
       _identityController.text = (meta['identityStatement'] as String?) ?? '';
+      _healthSource = meta['healthSource'] as String?;
       _frequencyController.text = r.frequency;
       _moduleType = r.moduleType;
       _frequencyType = r.frequencyType;
@@ -243,7 +253,10 @@ class _SmartRoutineBuilderScreenState
     final identity = _identityController.text.trim();
     Map<String, dynamic>? metadata;
     final typePayload = _buildTypePayload();
-    if (_reminderTime != null || typePayload != null || identity.isNotEmpty) {
+    if (_reminderTime != null ||
+        typePayload != null ||
+        identity.isNotEmpty ||
+        _healthSource != null) {
       metadata = {};
       if (_reminderTime != null) {
         metadata['reminderTime'] = _formatTime(_reminderTime!);
@@ -253,6 +266,9 @@ class _SmartRoutineBuilderScreenState
       }
       if (identity.isNotEmpty) {
         metadata['identityStatement'] = identity;
+      }
+      if (_healthSource != null) {
+        metadata['healthSource'] = _healthSource;
       }
     }
 
@@ -276,6 +292,11 @@ class _SmartRoutineBuilderScreenState
           existingMeta['identityStatement'] = identity;
         } else {
           existingMeta.remove('identityStatement');
+        }
+        if (_healthSource != null) {
+          existingMeta['healthSource'] = _healthSource;
+        } else {
+          existingMeta.remove('healthSource');
         }
         await repo.update(
           widget.editingRoutineId!,
@@ -547,6 +568,52 @@ class _SmartRoutineBuilderScreenState
                           size: 16, color: LifeTokens.inkSecondary),
                     ),
                 ]),
+              ),
+            ),
+          ],
+          const SizedBox(height: LifeTokens.space5),
+
+          // 2b. Optional: auto-complete from Apple Health / Health Connect.
+          _SectionLabel('Sağlıktan otomatik tamamla (opsiyonel)'),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _healthSourceOptions.map((opt) {
+              return _Chip(
+                label: opt.$2,
+                icon: opt.$3,
+                selected: opt.$1 == _healthSource,
+                onTap: () => setState(
+                  () => _healthSource =
+                      opt.$1 == _healthSource ? null : opt.$1,
+                ),
+              );
+            }).toList(),
+          ),
+          if (_healthSource != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: LifeTokens.line),
+              ),
+              child: Text(
+                switch (_healthSource!) {
+                  'steps' =>
+                    'Apple Health / Health Connect günlük adımın 7.000\'i geçince '
+                        'bu rutini otomatik işaretler. İzin cihazda istenir.',
+                  'sleep' =>
+                    'Gece uykun 6 saati (360 dk) geçince bu rutin otomatik '
+                        'tamamlanır. İzin cihazda istenir.',
+                  'workout' =>
+                    'O gün kayıtlı bir antrenman olduğunda bu rutin otomatik '
+                        'tamamlanır. İzin cihazda istenir.',
+                  _ => '',
+                },
+                style: LifeType.caption(context).copyWith(height: 1.4),
               ),
             ),
           ],
