@@ -360,6 +360,7 @@ class WorkoutTemplates {
         _zone2Cardio,
         _mictCardio,
         _dailySteps,
+        _perimenopauseStrength,
       ];
 
   static final _stronglifts5x5 = PresetTemplate(
@@ -863,6 +864,57 @@ class WorkoutTemplates {
           '"10.000 adım" hedefi bilimsel değil pazarlama kaynaklıdır; adım sayısı egzersiz yoğunluğunu yansıtmaz.',
       safety:
           'Eklem sorunlarında günlük adımı düşük etkili aktivitelerle (yüzme, bisiklet) tamamlayın.',
+    ),
+  );
+
+  // ── Yeni: kadın fizyolojisi (eksik-alan araştırmasından) ──
+
+  static final _perimenopauseStrength = PresetTemplate(
+    id: 'perimenopause_resistance',
+    title: 'Perimenopozda Direnç Antrenmanı',
+    subtitle: 'Kas + kemik koruma · haftada 2-3×',
+    description:
+        'Perimenopoz veya menopoz sonrası dönemde kas kitlesi ve kemik '
+        'yoğunluğunu korumak için haftada 2-3 kez, ≥%70 1RM yüklerde, tüm '
+        'büyük kas gruplarını hedef alan kademeli direnç antrenmanı. En az '
+        '48 hafta sürdür; günlük 1.2-1.6 g/kg protein ile destekle.',
+    rationale:
+        'Östrojen düşüşü kemik kaybını hızlandırır; yeterince zorlu '
+        '(≥%70 1RM) direnç antrenmanı kemik mineral yoğunluğunu artırır ve '
+        'kas kaybını yavaşlatır.',
+    icon: Icons.fitness_center,
+    domain: TemplateDomain.workout,
+    difficulty: TemplateDifficulty.intermediate,
+    duration: 'Haftada 2-3 × ≥48 hafta',
+    metadata: const {
+      'intensity': '>=70% 1RM',
+      'frequency': '2-3/week',
+      'population': 'perimenopause'
+    },
+    items: const [
+      TemplateItem(name: 'Yük', detail: '≥%70 1RM, kademeli artış'),
+      TemplateItem(
+          name: 'Sıklık', detail: 'Haftada 2-3 gün · tüm büyük kas grupları'),
+      TemplateItem(
+          name: 'Süre', detail: 'En az 48 hafta (kemik adaptasyonu yavaştır)'),
+      TemplateItem(name: 'Destek', detail: 'Günlük 1.2-1.6 g/kg protein'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source:
+              'Zhao R et al. (2025) — Journal of Orthopaedic Surgery and Research',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '17 RKÇ (690 kişi): ≥%70 1RM, 3×/hafta, ≥48 hafta direnç antrenmanı lomber/femoral/kalça kemik yoğunluğunu anlamlı artırdı (ES 0.30-0.89).',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12107943/',
+        ),
+      ],
+      caveat:
+          'Kanıtın büyük bölümü menopoz SONRASI kadınlardan; perimenopoza özgü RKÇ daha sınırlı. Osteoporoz/eklem sorununda daha düşük yoğunlukla başla.',
+      safety:
+          'Tanısız osteoporoz veya kemik kırılganlığı şüphesinde ≥%70 1RM\'e başlamadan önce DEXA taraması yaptır. Kontrolsüz hipertansiyon/KVH\'da program tıbbi gözetimde uyarlanmalı.',
     ),
   );
 }

@@ -17,6 +17,7 @@ class HabitTemplates {
         _digitalDetox,
         _consistentSleepSchedule,
         _morningSunlight,
+        _lutealHrvRest,
       ];
 
   static final _atomicHabits = PresetTemplate(
@@ -571,6 +572,54 @@ class HabitTemplates {
           'Sirkadiyen mekanizma iyi desteklenir; ancak "10-30 dk doğal ışık" reçetesini doğrudan test eden RCT zayıftır ve Figueiro örneklemi küçüktür.',
       safety:
           'Fotosensitivite bozukluğu (lupus, porfiri) veya fotosensitizan ilaç (bazı antibiyotik/antidepresan) kullananlar parlak ışıktan önce hekime danışmalı.',
+    ),
+  );
+
+  static final _lutealHrvRest = PresetTemplate(
+    id: 'luteal_hrv_rest',
+    title: 'Luteal Fazda HRV ile Dinlenme Sinyali',
+    subtitle: 'Döngüye duyarlı toparlanma · giyilebilir',
+    description:
+        'Giyilebilir cihazla HRV takip et. Luteal fazda (yüksek progesteron) '
+        'HRV kişisel taban çizginin belirgin altına düşerse o günü yüksek '
+        'yoğunluklu antrenman yerine düşük yoğunluklu hareket veya dinlenme '
+        'olarak değerlendir.',
+    rationale:
+        'Yüksek progesteron dönemlerinde HRV (toparlanma göstergesi) düşme '
+        'eğilimindedir; bunu antrenman yoğunluğunu uyarlamak için yardımcı bir '
+        'sinyal olarak kullanabilirsin — tek başına karar verici değil.',
+    icon: Icons.monitor_heart_outlined,
+    domain: TemplateDomain.habit,
+    difficulty: TemplateDifficulty.intermediate,
+    duration: 'Döngü boyunca',
+    metadata: const {'signal': 'HRV', 'phase': 'luteal'},
+    items: const [
+      TemplateItem(
+          name: 'Taban çizgisi kur', detail: 'En az 2-3 tam döngü HRV verisi'),
+      TemplateItem(
+          name: 'Luteal fazı izle',
+          detail: 'HRV taban altına düşerse dinlenme sinyali'),
+      TemplateItem(
+        name: 'Bütüncül yorumla',
+        detail: 'Uyku, semptomlar ve subjektif iyilikle birlikte',
+        note: 'HRV tek başına karar verici olmamalı.',
+      ),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Schmalenberger KM et al. (2020) — J. of Clinical Medicine',
+          level: EvidenceLevel.cohort,
+          finding:
+              'İki çalışma (n=40, n=50): progesteron düzeyleri HRV ile anlamlı negatif korelasyon; yüksek progesteron dönemlerinde HRV düşük.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/32106458/',
+        ),
+      ],
+      caveat:
+          'Luteal HRV düşüşü ORTALAMA bir örüntüdür, herkes için geçerli değil. Egzersiz yönlendirmesi için doğrudan RKÇ henüz yok; taban çizgisi için 2-3 döngü gerekir.',
+      safety:
+          'PCOS, amenore veya hormonal kontraseptif kullananlarda döngüye dayalı HRV yorumu yanıltıcı olabilir — bu grupta uygulama önerilmez.',
     ),
   );
 }
