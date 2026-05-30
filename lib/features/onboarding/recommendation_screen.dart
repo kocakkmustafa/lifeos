@@ -227,9 +227,31 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
                       )),
             ),
           ],
+          const SizedBox(height: 8),
+          Center(
+            child: TextButton(
+              onPressed: _adding ? null : _skip,
+              child: Text(
+                'Şimdilik geç',
+                style: LifeType.body(context)
+                    .copyWith(color: LifeTokens.inkSecondary),
+              ),
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  /// Clean exit so a user routed here from onboarding is never trapped:
+  /// pop back when opened as a sub-route (library), else land on /today.
+  void _skip() {
+    final router = GoRouter.of(context);
+    if (context.canPop()) {
+      router.pop();
+    } else {
+      router.go('/today');
+    }
   }
 
   Widget _chip(

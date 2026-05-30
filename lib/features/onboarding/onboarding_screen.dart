@@ -98,7 +98,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go('/today');
+      // First-run completion → tailored starter set (Day-1 empty-app gap).
+      // /recommend seeds the focus from these onboarding answers and offers a
+      // one-tap add; it always has a "Şimdilik geç" exit to /today.
+      context.go('/recommend');
     }
   }
 
