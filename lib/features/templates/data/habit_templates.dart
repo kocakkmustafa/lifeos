@@ -496,7 +496,11 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'anchor': 'wake_time'},
+    metadata: const {
+      'anchor': 'wake_time',
+      'healthSource': 'sleep',
+      'sleepMinTarget': 360,
+    },
     items: const [
       TemplateItem(
         name: 'Kalkma saatini sabitle',

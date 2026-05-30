@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
 import 'package:lifeos/features/routines/routine_analytics.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -101,6 +102,17 @@ class RoutineInsightsScreen extends ConsumerWidget {
                   _moduleBar(context, _moduleLabels[e.key] ?? e.key, e.value,
                       a.totalCompletions),
               ],
+              const SizedBox(height: LifeTokens.space6),
+              Text('SAĞLIK', style: LifeType.sectionLabel(context)),
+              const SizedBox(height: 8),
+              const _HealthSyncButton(),
+              const SizedBox(height: 8),
+              Text(
+                'Apple Health / Health Connect\'ten adım, uyku ve antrenman '
+                'verisini okuyup eşleşen rutinleri otomatik tamamlar. '
+                'İzin cihazda istenir.',
+                style: LifeType.caption(context),
+              ),
             ],
           );
         },
@@ -170,6 +182,64 @@ class RoutineInsightsScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One-tap "read Apple Health / Health Connect and auto-complete matching
+/// routines" action. Owns its own busy state + feedback. Gracefully reports
+/// when no platform health data is available (simulator / permission denied).
+class _HealthSyncButton extends ConsumerStatefulWidget {
+  const _HealthSyncButton();
+
+  @override
+  ConsumerState<_HealthSyncButton> createState() => _HealthSyncButtonState();
+}
+
+class _HealthSyncButtonState extends ConsumerState<_HealthSyncButton> {
+  bool _busy = false;
+
+  Future<void> _sync() async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    var completed = 0;
+    var failed = false;
+    try {
+      completed = await ref.read(routineHealthSyncProvider).syncToday();
+    } catch (_) {
+      failed = true;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    ref.invalidate(routineAnalyticsProvider);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          failed
+              ? 'Sağlık verisi okunamadı — cihazda izin gerekli.'
+              : completed > 0
+                  ? '✓ $completed rutin sağlık verisinden tamamlandı.'
+                  : 'Tamamlanacak eşleşen sağlık verisi bulunamadı.',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: _busy ? null : _sync,
+        icon: _busy
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.favorite_outline, size: 18),
+        label: Text(_busy ? 'Eşitleniyor…' : 'Sağlık verisiyle eşitle'),
       ),
     );
   }

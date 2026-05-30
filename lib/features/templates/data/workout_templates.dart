@@ -834,7 +834,11 @@ class WorkoutTemplates {
     domain: TemplateDomain.cardio,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Her gün',
-    metadata: const {'target': '7000-10000'},
+    metadata: const {
+      'target': '7000-10000',
+      'healthSource': 'steps',
+      'stepTarget': 7000,
+    },
     items: const [
       TemplateItem(
           name: 'Hedef', detail: '7.000+ (60- yaş: 8-10k · 60+ yaş: 6-8k)'),
