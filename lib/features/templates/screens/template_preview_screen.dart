@@ -215,6 +215,15 @@ class TemplatePreviewScreen extends ConsumerWidget {
               style: LifeType.body(context),
             ),
           ),
+          if (template.items.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: () => context.push('/templates/play/${template.id}'),
+              icon: const Icon(Icons.play_circle_outline, size: 18),
+              label: Text('Adım adım başlat', style: LifeType.body(context)),
+              style: TextButton.styleFrom(foregroundColor: LifeTokens.accent),
+            ),
+          ],
         ],
       ),
     );
