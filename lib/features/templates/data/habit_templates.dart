@@ -23,6 +23,9 @@ class HabitTemplates {
         _auditSelfCheck,
         _sleepAlcoholLink,
         _urgeSurfing,
+        _sittingBreaks,
+        _sitStandDesk,
+        _ergonomicSetup,
       ];
 
   static final _atomicHabits = PresetTemplate(
@@ -838,6 +841,129 @@ class HabitTemplates {
           'İlgili meta-analizde yüksek heterojenite (I²=92%) nedeniyle GRADE kalitesi düşük. RKÇ\'lerin çoğu AUD tanılı kişilerle; tek başına dijital uygulamanın klinik etkisi doğrudan kanıtlanmamıştır.',
       safety:
           'Eş zamanlı anksiyete/depresyonda arzuları yalnız gözlemlemek tetikleyici olabilir — klinisyen rehberliği önerilir; sosyal destekle birleştir.',
+    ),
+  );
+
+  // ── Yeni: duruş / ergonomi / hareketsizlik (eksik-alan araştırmasından) ──
+
+  static final _sittingBreaks = PresetTemplate(
+    id: 'sitting_breaks',
+    title: '30 Dakikada Bir Hareket Molası',
+    subtitle: 'Otururken her 30 dk · 2-5 dk yürü',
+    description:
+        'Her 20-30 dakikalık kesintisiz oturmadan sonra 2-5 dakika hafif '
+        'tempolu yürü. Ayakta durmak tek başına yeterli değil — yürümek hem '
+        'glikozu hem insülini düşürür.',
+    rationale:
+        'Yemek sonrası kısa yürüyüş molaları kan şekeri ve insülin yükselişini '
+        'azaltır; etki en çok metabolik riski olanlarda belirgindir.',
+    icon: Icons.directions_walk_outlined,
+    domain: TemplateDomain.habit,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'İş günü boyunca',
+    metadata: const {'interval': '20-30min', 'breakDuration': '2-5min'},
+    items: const [
+      TemplateItem(name: 'Zamanlayıcı kur', detail: 'Her 30 dk hatırlatma'),
+      TemplateItem(name: '2-5 dk yürü', detail: 'Hafif tempo'),
+      TemplateItem(
+          name: 'Hareket et', detail: 'Sadece ayakta durmak yeterli değil'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Buffey AJ et al. (2022) — Sports Medicine',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '7 RKÇ (n=461): hafif tempolu yürüyüş molası yemek-sonrası glikoz ve insülini azalttı; yürümek ayakta durmaktan üstün.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9325803/',
+        ),
+      ],
+      caveat:
+          'Neredeyse tüm RKÇ tek-günlük laboratuvar tasarımı; bu sıklığın uzun-vadeli klinik etkisi büyük çalışmalarla kanıtlanmadı (WHO 2020: kantitatif mola aralığı için yetersiz kanıt). Fayda en çok metabolik riski olanlarda.',
+      safety:
+          'Ortostatik hipotansiyonda yavaş kalk (özellikle yaşlılar / antihipertansif kullananlar). Diz/kalça osteoartritinde yürüyüş yerine uyarlanmış hareket tercih edilebilir.',
+    ),
+  );
+
+  static final _sitStandDesk = PresetTemplate(
+    id: 'sit_stand_desk',
+    title: 'Yükseklik Ayarlı Masa',
+    subtitle: 'Oturma süresini azalt · ağrı',
+    description:
+        'Oturma-kalkma masasını AKTİF kullanarak günlük oturma süreni ~68-88 '
+        'dakika azalt. Masanın tek başına işe yaraması için davranışsal '
+        'hatırlatıcılarla destekle.',
+    rationale:
+        'Ergonomik müdahaleler bel/sırt/boyun ağrısını küçük ama anlamlı ölçüde '
+        'azaltır; ancak masa tek başına değil, hatırlatıcı + hareketle birlikte '
+        'fayda verir.',
+    icon: Icons.desktop_windows_outlined,
+    domain: TemplateDomain.habit,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli',
+    metadata: const {'reduceSitting': '68-88min'},
+    items: const [
+      TemplateItem(name: 'Otur-kalk değiştir', detail: 'Gün içinde dönüşümlü'),
+      TemplateItem(name: 'Hatırlatıcı kur', detail: 'Masa tek başına yetmez'),
+      TemplateItem(name: 'Hareketle birleştir', detail: 'Yürüyüş molalarıyla'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Santos W et al. (2025) — Journal of Clinical Medicine',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '24 RKÇ (n=4.086): ergonomik müdahaleler bel (OR 0.53), üst sırt (0.61) ve boyun (0.59) ağrısını azalttı; etki büyüklükleri küçük.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12073017/',
+        ),
+      ],
+      caveat:
+          'Davranışsal hatırlatıcı olmadan sit-stand masalar oturma süresinde kalıcı azalma sağlamaz. Etki büyüklükleri küçük (OR ~0.5-0.6); çoğu RKÇ takibi <6 ay.',
+      safety:
+          'Uzun süre hareketsiz AYAKTA durmak da alt-ekstremite yorgunluğu ve varis riski taşır; genel fiziksel aktivitenin yerini tutmaz.',
+    ),
+  );
+
+  static final _ergonomicSetup = PresetTemplate(
+    id: 'ergonomic_setup',
+    title: 'Ergonomik Çalışma İstasyonu',
+    subtitle: 'Monitör · dirsek · bilek · sandalye',
+    description:
+        'Monitörün üst kenarı göz hizasında veya biraz altında, 50-70 cm '
+        'uzakta; dirsekler ~90°, bilekler nötr; sandalye bel desteğiyle '
+        'kalçalar ~90-100°. Egzersizle birleştir.',
+    rationale:
+        'Çok bileşenli ergonomik düzenleme boyun ağrısını azaltır; spesifik '
+        'açı/mesafe parametreleri uzman konsensüsü + biyomekanik modellemeye '
+        'dayanır.',
+    icon: Icons.chair_outlined,
+    domain: TemplateDomain.habit,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Bir kez kur + sürdür',
+    metadata: const {'monitor': 'eye_level', 'elbows': '90deg'},
+    items: const [
+      TemplateItem(
+          name: 'Monitör', detail: 'Üst kenar göz hizası, 50-70 cm uzak'),
+      TemplateItem(name: 'Dirsek/bilek', detail: '~90°, bilek nötr'),
+      TemplateItem(name: 'Sandalye', detail: 'Bel desteği, kalça ~90-100°'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Santos W et al. (2025) — Journal of Clinical Medicine',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '24 RKÇ: çok bileşenli ergonomik müdahaleler boyun ağrısını azalttı (OR 0.59); etki küçük, fonksiyonel yetersizlikte anlamlı iyileşme yok.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12073017/',
+        ),
+      ],
+      caveat:
+          'Spesifik parametreler (monitör yüksekliği, dirsek açısı) RKÇ\'den değil uzman konsensüsü ve biyomekanik modellemeden gelir; bireysel anatomi evrensel reçeteyi sınırlar. Ergonomi tek başına, egzersiz olmadan ağrı için daha az etkilidir.',
+      safety:
+          'Servikal omurga rahatsızlığı olanlar önemli çalışma istasyonu değişikliklerinden önce fizyoterapiste danışmalıdır.',
     ),
   );
 }
