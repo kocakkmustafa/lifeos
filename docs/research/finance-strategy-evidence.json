@@ -1,0 +1,432 @@
+{
+  "items": [
+    {
+      "id": "zero_based",
+      "verdict": "keep",
+      "citationsLookReal": true,
+      "correctedLevel": "expertConsensus",
+      "reason": "Tum kontrol edilebilir kaynaklar GERCEK ve dogru atifli. Web ile dogrulananlar: (1) Thaler 1999 'Mental Accounting Matters' — JBDM cilt 12, s.183-206, URL tam eslesti; (2) Coyte et al. 2022 'The revival of zero-based budgeting' — Accounting & Finance 62(3), 3147-3188, DOI 10.1111/acfi.12884, ve 'daha kucuk/az karmasik firmalar benimser, karmasiklik arttikca idari maliyet katlanir' bulgusu makaleyle birebir ortusuyor; (3) FCAC 2019 boylamsal mobil-app calismasi — '%83'e karsi %68 harcamayi dusurmeye yatkin' istatistigi resmi Canada.ca metniyle aynen eslesti; (4) BehavioralEconomics.com 'The Budgeting App Trap' — '3 saha + 2 lab calismasi' ve donem-sonu asiri-harcama/guvenlik-marji mekanizmasi metinle eslesti. Pyhrr 1970 HBR (ZBB kokeni Texas Instruments) ve McKinsey 2018 yerlesik, bilgimle tutarli. Hicbir uydurma/yanlis-atif yok. Karti adversaryel zorladim: ABARTI YOK — aksine kart populer 'kanitlanmis ustun yontem' soylemini aktif olarak curutuyor. Caveat acikca belirtiyor ki (a) ZBB'yi izole eden hane-bazli RCT yok, (b) kurumsal kanit (McKinsey/Coyte) bireye transfer edilemez, (c) genel butceleme RCT'leri karma, (d) ters yonde (harcamayi artiran) kanit var. 'expertConsensus' seviyesi dogru: destek nedensel hane denemelerine degil, uzman/teorik konsensus (zihinsel muhasebe, kurumsal ZBB pratigi) + karma gozlemsel veriye dayaniyor; kart hicbir yerde nedensellik veya RCT-ustunlugu iddia etmiyor. DCA/FIRE/backtest tarzi abartilar yok. Seviye durust, denge mukemmel — keep.",
+      "evidenceLevel": "expertConsensus",
+      "citations": [
+        {
+          "source": "Thaler, R. H. 1999 — Journal of Behavioral Decision Making, 'Mental Accounting Matters'",
+          "level": "expertConsensus",
+          "finding": "ZBB'nin teorik temeli: insanlar parayi zihinsel hesaplara/kategorilere ayirir; 'her liraya gorev verme' bu mekanizmayi resmilestirir. Acgorus saglar ama harcamayi dusurecegini garanti etmez.",
+          "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/(SICI)1099-0771(199909)12:3%3C183::AID-BDM318%3E3.0.CO;2-F"
+        },
+        {
+          "source": "Pyhrr, P. A. 1970 — Harvard Business Review, 'Zero-Base Budgeting'",
+          "level": "expertConsensus",
+          "finding": "ZBB'nin kokeni: Texas Instruments'ta kurumsal butce araci olarak gelistirildi; sonradan (Dave Ramsey/EveryDollar, YNAB) hane butcesine uyarlandi. Hane uyarlamasi icin orijinal validasyon kurumsal baglamda yapildi, bireysel degil.",
+          "url": "https://en.wikipedia.org/wiki/Zero-based_budgeting"
+        },
+        {
+          "source": "Financial Consumer Agency of Canada (FCAC) 2019 — Budgeting longitudinal mobile-app study",
+          "level": "cohort",
+          "finding": "Butce tutanlar harcamayi dusurmeye daha yatkin (%83'e karsi %68) ve mali yukumluluklere yetisme/pismanlik azalmasi bildiriyor. ANCAK gozlemsel/oz-secim; nedensellik kanitlamiyor ve ZBB'ye ozgu degil.",
+          "url": "https://www.canada.ca/en/financial-consumer-agency/programs/research/financial-education-budgeting-mobile-technology-follow-up-study.html"
+        },
+        {
+          "source": "BehavioralEconomics.com (BE Hub) 2023 — 'The Budgeting App Trap: When Spending Information Backfires' (3 saha + 2 lab calismasi ozeti)",
+          "level": "preliminary",
+          "finding": "Ters yonde kanit: butce/harcama bilgisine erisim, ozellikle donem sonunda harcamayi ARTIRABILIYOR. ZBB'nin surekli izleme dogasi bu tuzaga acik olabilir.",
+          "url": "https://www.behavioraleconomics.com/the-budgeting-app-trap-when-spending-information-backfires/"
+        },
+        {
+          "source": "McKinsey & Company 2018 — 'The return of zero-base budgeting'",
+          "level": "expertConsensus",
+          "finding": "Kurumsal ZBB tipik olarak ilk yillarda ciddi maliyet dususu (raporlanan ort. ~%9/4 yil) saglayabilir; fakat yuksek idari yuk gerektirir ve surdurulebilirligi zordur. Bu bulgular SIRKETLERE ait, hane butcesine dogrudan transfer edilemez.",
+          "url": "https://www.mckinsey.com/capabilities/strategy-and-corporate-finance/our-insights/the-return-of-zero-base-budgeting"
+        },
+        {
+          "source": "Coyte, R. et al. 2022 — Accounting & Finance (Wiley), 'The revival of zero-based budgeting'",
+          "level": "cohort",
+          "finding": "Firma-duzeyi ZBB benimseyenleri inceler: 'kitaba uygun' saf ZBB neredeyse hic yok; daha kucuk/az karmasik birimler benimsemeye egilimli. Karmasiklik arttikca idari maliyet katlaniyor — bireyde de 'yorulma/birakma' riskine isaret.",
+          "url": "https://onlinelibrary.wiley.com/doi/10.1111/acfi.12884"
+        }
+      ],
+      "caveat": "DURUST OZET: Sifir-tabanli butce icin hane-bazli, ZBB'yi tek basina izole eden dogrudan bir RCT YOK. Pozitif kanitlarin cogu (a) kurumsal finanstan (McKinsey, Coyte) — ki bireye birebir transfer edilemez, (b) genel 'butce tutma' uzerine gozlemsel/anket verileri (FCAC) — oz-secim onyargisi tasir ve nedensellik gostermez, ya da (c) zihinsel-muhasebe teorisi (Thaler) — bir mekanizma onerir ama davranis garantisi vermez. Genel butceleme RCT'leri KARMA sonuc verir: mali stres/iliski memnuniyetinde iyilesme gorulebilirken cogu calismada tasarruf/birikimde anlamli fark cikmaz. Dahasi davranissal calismalar harcama bilgisinin donem sonunda harcamayi ARTIRABILDIGINI (ters etki) gosterir. ZBB'nin 'her liraya gorev ver' disiplini mantikli ve birçok kisi icin yardimci olabilir, ANCAK populer 'kanitlanmis ustun yontem' soylemi abartilidir; etkisi buyuk olcude tutarli uygulama ve kisisel uyuma baglidir.",
+      "safety": "FINANSAL RISK: (1) Tampon eksikligi — saf ZBB bakiyeyi sifirladigi icin acil/beklenmedik giderlere yer birakmaz; once acil durum fonu (1 kalem olarak) ve gercekci bir 'tampon kategori' ayirmadan uygulama, kart borcuna veya nakit sikisikligina yol acabilir. (2) Surdurulebilirlik — surekli kalem kalem izleme yorucudur; birakildiginda sistem hizla cokerek kontrolsuz harcamaya donus riski tasir; basit bir yontemi (orn. 50/30/20) tutarli uygulamak, mukemmel ama terk edilen bir ZBB'den iyidir. (3) Bu bir butce DISIPLINI yontemidir, yatirim/getiri stratejisi DEGILDIR — birikimi tek basina buyutmez; gerçek finansal kazanc ancak ayrilan parayi dusuk-maliyetli/uygun araclarda degerlendirmekle gelir."
+    },
+    {
+      "id": "envelope",
+      "verdict": "keep",
+      "citationsLookReal": true,
+      "reason": "Dort kaynak da GERCEK ve dogru karakterize edilmis (web ile dogrulandi). (1) Cheema & Soman 2011 \"Earmarking and Partitioning\" JMR 48(SPL), S14 — verilen SagePub DOI'si dogru, N=146 Hindistanli gunluk isci, Cohen d 1.39-2.52 partitioning icin tam eslesiyor. Tek kucuk not: dergi yazar sirasi aslinda \"Soman, Cheema\" (kartta \"Cheema & Soman\") — onemsiz siralama farki, uydurma degil. (2) Prelec & Simester 2001 \"Always Leave Home Without It\" Marketing Letters 12(1) 5-12, Springer DOI ve Celtics bileti acik artirmasi (~2 kat / %100'e varan) dogru. (3) Cheema & Soman 2008 \"Effect of Partitions on Controlling Consumption\" JMR 45(6) SSRN'de mevcut. (4) \"Pain of paying eriyor\" iddiasi 2024 DNB/ECB/phys.org kaynaklariyla guclu sekilde dogrulaniyor (dijital bildirimler nakit gibi odeme acisi yaratabiliyor). KRITIK: Kart abartmiyor — tam tersine durust. En guclu kaniti (2011 RCT) acikca TASARRUF hakkinda, harcama azaltma degil diye sinirliyor; \"nakitle daha az harcarsin\" populer inancini ERIYOR olarak isaretliyor ve karisik kaniti one cikariyor; pain-of-paying'in cogunlukla kucuk-N lab oldugunu kabul ediyor; sonucu \"mekanizma makul, etki bireysel, kanitlanmis genel cozum degil\" diye dusuruyor. DCA/FIRE/backtest abartisi YOK. Seviye 'preliminary' — partitioning bilesheninin gercek saha RCT'si oldugu dusunulurse bu seviye sismis degil, hatta muhafazakar. Yaniltici degil, populer-inanc duzeltici.",
+      "evidenceLevel": "preliminary",
+      "citations": [
+        {
+          "source": "Cheema & Soman 2011 — Journal of Marketing Research 48(SPL), S14-S22",
+          "level": "rct",
+          "url": "https://journals.sagepub.com/doi/10.1509/jmkr.48.SPL.S14",
+          "finding": "Hindistan'da 146 gunluk iscide saha RCT'si: parayi iki zarfa bolmek (partitioning) tasarrufu %72 artirdi (414 vs 241 rupi); buyuk etki (Cohen d 1.39-2.52). Zarf mantiginin en dogrudan kaniti — ama tasarruf hakkinda, harcama azaltma degil."
+        },
+        {
+          "source": "Cheema & Soman 2008 — Journal of Marketing Research 45(6), 665-675 (The Effect of Partitions on Controlling Consumption)",
+          "level": "preliminary",
+          "url": "https://journals.sagepub.com/doi/10.1509/jmkr.45.6.665",
+          "finding": "Bir kaynagi (para/yiyecek) kucuk birimlere/bolumlere ayirmak tuketim hizini dusuruyor. Mental accounting/partitioning mekanizmasinin temel lab kaniti."
+        },
+        {
+          "source": "Prelec & Simester 2001 — Marketing Letters 12(1), 5-12 (Always Leave Home Without It)",
+          "level": "preliminary",
+          "url": "https://link.springer.com/article/10.1023/A:1008196717017",
+          "finding": "Kucuk N'li lab acik artirmasi: kredi karti ile odeyenlerin teklifi nakde gore ~2 kat (%100'e varan). 'Odeme acisi' (pain of paying) — nakit/zarf premisinin dayandigi mekanizma, ama tek lab calismasi."
+        },
+        {
+          "source": "Trutmann et al. 2024 / van der Cruijsen & van der Horst — ScienceDirect & PMC (cash vs digital pain of paying revisited)",
+          "level": "cohort",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11444724/",
+          "finding": "Yeni kanit KARISIK: nakit-karti farki zamanla zayifliyor, dijital odeme bildirimleri (notifications) nakit gibi 'odeme acisi' yaratabiliyor. 'Nakit ozeldir' varsayimi eriyor."
+        }
+      ],
+      "caveat": "Kanit dengeli ama ABARTILMAMALI. Zarf sisteminin altindaki iki mekanizma var: (1) partitioning — parayi bolmenin oz-kontrolu artirdigi; bunun GERCEK randomize saha kaniti var (Cheema & Soman 2011), AMA tek, kucuk (N=146), tek populasyon (dusuk gelirli Hindistanli isciler) ve TASARRUF artirma hakkinda, genel harcama azaltma hakkinda degil. (2) nakit-karti 'odeme acisi' — cogunlukla kucuk N'li lab calismalari (Prelec-Simester) ve onemli olcude KARISIK/zayiflayan kanit: 2024-2025 calismalari nakit-dijital farkinin zamanla azaldigini, dijital bildirimlerin bile 'odeme acisi' yaratabildigini gosteriyor. Yani 'nakitle harca, daha az harcarsin' populer inanci modern dijital odeme dunyasinda giderek daha az gecerli. Mekanizma makul, etki bireysel — ama 'kanitlanmis genel cozum' degil; mali okuryazarlik/butce mudahalelerinin uzun vadeli davranis degisikligi RCT kaniti genelde zayiftir.",
+      "safety": "Bu strateji harcama azaltma veya tasarruf icindir, getiri/yatirim tavsiyesi DEGILDIR. Buyuk miktarda fiziksel nakit tutmak hirsizlik/kayip riski ve enflasyon karsisinda deger kaybi tasir — acil fon haricinde nakdi evde biriktirmek mali olarak dezavantajlidir. Dijital 'zarf' (kategori bazli butce uygulamasi) ayni partitioning faydasini fiziksel nakit riski olmadan saglayabilir. Otomatik odenen sabit giderler (kira, fatura, kredi) icin zarf sistemi uygun degildir."
+    },
+    {
+      "id": "dca",
+      "verdict": "keep",
+      "citationsLookReal": true,
+      "reason": "All four citations are real and verified against primary sources (downloaded + text-extracted the two Vanguard PDFs and the Brennan/Li/Torous UCLA paper; confirmed Constantinides 1979 JFQA 14(2):443-450 and Kinniry/Shtekhman 2012 via search). Every specific number in the card matches the source exactly: Vanguard 2023 (Finlay & Zorn) states LS beats CA 68% of the time over 1 year using MSCI World 1976-2022, with the 100% equity median 2.2% higher for LS — all three figures confirmed verbatim. Brennan/Li/Torous 2005 confirms DCA excess returns are \"small\" and tied to mean reversion, matching the card's \"modest/unreliable\" framing. Level is honestly set to cohort: the evidence is historical backtest + financial-economic theory (Constantinides), explicitly NOT RCT, and the caveat says so. Crucially, this card AVOIDS the populist trap the task targets — instead of selling DCA as a return-booster, the caveat leads with \"DCA bir GETIRI stratejisi DEGILDIR,\" correctly states lump-sum wins ~2/3 of the time due to opportunity cost, and reframes DCA's legitimate value as behavioral/disciplinary (regret reduction, habit-building, timing-risk insurance), not financial. No FIRE/4% overclaim, no backtest-as-proof inflation, explicit \"gelecek garantisi vermez.\" Balanced and level-honest — keep.",
+      "evidenceLevel": "cohort",
+      "citations": [
+        {
+          "source": "Vanguard (Finlay & Zorn) 2023 — Cost averaging: Invest now or temporarily hold your cash?",
+          "level": "cohort",
+          "url": "https://corporate.vanguard.com/content/dam/corp/research/pdf/cost_averaging_invest_now_or_temporarily_hold_your_cash.pdf",
+          "finding": "MSCI World 1976-2022: tek-seferde yatirim DCA-yi 1 yilda zamanin ~%68'inde yendi; medyan getiri %100 hisse portfoyunde ~%2.2 daha yuksek."
+        },
+        {
+          "source": "Vanguard (Kinniry et al.) 2012 — Dollar-cost averaging just means taking risk later",
+          "level": "cohort",
+          "url": "https://static.twentyoverten.com/5980d16bbfb1c93238ad9c24/rJpQmY8o7/Dollar-Cost-Averaging-Just-Means-Taking-Risk-Later-Vanguard.pdf",
+          "finding": "ABD/Ingiltere/Avustralya tarihsel verisinde lump-sum, DCA-yi ortalama ~2/3 zaman yendi; DCA'nin asil amaci pismanlik/dususte zarari sinirlamak."
+        },
+        {
+          "source": "Constantinides, G. M. 1979 — Journal of Financial and Quantitative Analysis 14(2):443-450",
+          "level": "expertConsensus",
+          "url": "https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/abs/note-on-the-suboptimality-of-dollarcost-averaging-as-an-investment-policy/0C483B96429655B24F34FB628CF9CEEB",
+          "finding": "Teorik kanit: rasyonel beklentiler cercevesinde DCA, lump-sum'a gore SUBOPTIMAL; yeni bilgiyi yok sayar, optimal portfoy yalnizca guncel bilgiye baglanmalidir."
+        },
+        {
+          "source": "Brennan, Li & Torous 2005 — UCLA Anderson working paper, 'Dollar Cost Averaging'",
+          "level": "cohort",
+          "url": "https://www.anderson.ucla.edu/documents/areas/fac/finance/dollarcostave.pdf",
+          "finding": "DCA tek hisselerde mutevazi bir fazla getiri uretebilse de, etkisi kucuk ve genel olarak ortalamaya donus/oynaklikla aciklanir; getiri ustunlugu guvenilir degil."
+        }
+      ],
+      "caveat": "DURUST ACI (en kritik nokta): DCA bir GETIRI stratejisi DEGILDIR. Vanguard'in iki ayri analizi (1976-2022 MSCI World ve ABD/UK/Avustralya tarihsel) gosteriyor ki elinizde toplu para varsa onu HEMEN yatirmak (lump-sum), parcalayip zamana yaymaktan (DCA) zamanin yaklasik 2/3'unde DAHA YUKSEK getiri saglar. Sebep basit: piyasalar uzun vadede yukari egilimli oldugu icin parayi nakit/kenarda bekletmek firsat maliyeti yaratir. Constantinides 1979 bunu teorik olarak da 'suboptimal' diye kanitlamistir. Yani DCA'yi 'daha cok kazandirir' diye satmak yaniltici olur — bu populer bir inanc ama kanit bunun tersini soyluyor. DCA'nin GERCEK ve mesru faydalari sunlar: (1) zaten elinizde toplu para YOKSA, her ay maastan duzenli yatirim yapmak zaten dogal/tek yoldur ve mukemmel bir aliskanlik insa eder; (2) zamanlama-riskini (tum parayi tepe noktada yatirma) ve pismanligi azaltir — yani psikolojik/davranissal bir sigortadir, finansal degil; (3) duzenlilik sayesinde piyasaya 'girip cikma' durtusunu bastirir. Ozetle: DCA'yi getiri icin degil, DUYGUSAL DAYANIKLILIK ve DISIPLIN icin tercih edin. Kanit seviyesi RCT degil — bunlar tarihsel backtest (cohort) ve finansal-ekonomi teorisi; gelecek garantisi vermez.",
+      "safety": "FINANSAL RISK UYARISI: Bu bir yatirim tavsiyesi degil, kanit ozetidir. (1) DCA dahil hicbir strateji kayba karsi koruma SAGLAMAZ — piyasa duserse duzenli yatirim da deger kaybeder; sadece ortalama maliyeti yumusatir. (2) 'Dususte daha cok al' mantigi yalnizca uzun vadede toparlanan, cesitlendirilmis ve dusuk maliyetli (genis endeks) varliklar icin gecerlidir; tek hisse veya kripto gibi kalici sifira gidebilecek varliklarda DCA sizi 'batan bicagi yakalamaya' itip zarari BUYUTEBILIR. (3) Elinizde halihazirda buyuk bir toplu para varsa ve onu kasten aylara yayiyorsaniz, beklerken kalan nakdi en azindan faiz/para piyasasi fonunda tutun — yastik altinda enflasyona yedirmeyin. (4) Yatirim oncesi acil durum fonu + yuksek faizli borc tasfiyesi onceliktir. Kararlarinizi kendi risk toleransiniza ve zaman ufkunuza gore, gerekiyorsa bagimsiz/lisansli bir danisman ile verin."
+    },
+    {
+      "id": "three_fund",
+      "verdict": "keep",
+      "citationsLookReal": true,
+      "correctedLevel": "systematicReview",
+      "reason": "All three citations are real and accurately characterized. (1) Sharpe 1991 \"The Arithmetic of Active Management,\" Financial Analysts Journal 47(1):7-9, DOI 10.2469/faj.v47.n1.7 — verified; correctly presented as an algebraic proof (labeled expertConsensus, not over-elevated). (2) SPIVA U.S. Year-End 2024 — verified on spglobal.com/spdji; ~92% of large-cap funds trailed the S&P 500 over 20 years (the card's 88-97% across categories is consistent), survivorship-adjusted, 24-yr series — matches SPIVA's real methodology. (3) Vanguard's lump-sum-vs-DCA research (~66% lump-sum wins, US/UK/AUS data) is real and accurately summarized.\n\nThe card is unusually honest and pre-empts every popular-belief trap this review hunts for: it explicitly states NO RCT exists/can exist for portfolio returns; separates the STRONG claim (low-cost passive is superior) from the HEURISTIC (exact 3-fund ratios are a reasonable default, not backtest-proven); correctly notes SPIVA says \"most active funds fail to beat the benchmark,\" NOT \"passive earns more\"; and explicitly flags DCA as a regret/risk-smoothing tool, NOT a return-superiority strategy (citing Vanguard that lump-sum wins on average) — i.e., it commits none of the DCA/backtest/FIRE errors. The headline is \"capture market return at low cost with behavioral discipline,\" not \"beat the market.\" systematicReview is appropriate (arguably conservative): SPIVA is a rigorous multi-decade systematic scorecard, and the proposition is among the best-supported in finance. Keep.",
+      "evidenceLevel": "systematicReview",
+      "citations": [
+        {
+          "source": "S&P Dow Jones Indices 2025 — SPIVA U.S. Scorecard Year-End 2024",
+          "level": "systematicReview",
+          "url": "https://www.spglobal.com/spdji/en/documents/spiva/spiva-us-year-end-2024.pdf",
+          "finding": "20 yilda buyuk-sermaye fonlarinin %88-97'si (kategoriye gore) S&P 500'u yenemedi; sure uzadikca aktif fonun yenilme orani artiyor. Survivorship bias'a gore duzeltilmis, 24 yillik seri."
+        },
+        {
+          "source": "Sharpe W.F. 1991 — Financial Analysts Journal 47(1):7-9, 'The Arithmetic of Active Management'",
+          "level": "expertConsensus",
+          "url": "https://www.tandfonline.com/doi/abs/10.2469/faj.v47.n1.7",
+          "finding": "Maliyetlerden ONCE ortalama aktif dolar = ortalama pasif dolar; maliyetlerden SONRA aktif yonetim matematiksel olarak ortalamada kaybeder. Bu bir cebirsel kanit (gorus degil), dusuk-maliyet endeksinin neden ustun oldugunun temeli."
+        },
+        {
+          "source": "Vanguard 2012/2023 — 'Cost averaging: Invest now or temporarily hold?' (Cost Averaging Just Means Taking Risk Later)",
+          "level": "cohort",
+          "url": "https://corporate.vanguard.com/content/dam/corp/research/pdf/cost_averaging_invest_now_or_temporarily_hold_your_cash.pdf",
+          "finding": "1926-2015 ABD/UK/Avustralya verisiyle: elde nakit varsa toplu yatirim (lump-sum), DCA'yi zamanin ~%66'sinda GETIRI olarak yener. DCA bir getiri-stratejisi degil, regret/risk yumusatma araci."
+        }
+      ],
+      "caveat": "Bu strateji icin RCT (randomize kontrollu deney) YOKTUR ve olamaz — portfoy getirileri ileriye donuk garanti edilemez. Kanit, on-yillara dayanan saglam finansal-ekonomi/ampirik verisidir (SPIVA gibi), RCT degil. Onemli ayrim: 'dusuk maliyetli pasif endeks ustundur' kaniti GUCLUDUR; ancak 'uc fonun TAM oranlari' (orn. %60 ABD / %20 yurtdisi / %20 tahvil) optimal degil, makul bir varsayilan/heuristiktir — ideal varlik dagilimi kisinin yas, risk toleransi ve para birimine baglidir, geriye-donuk testlerle 'kanitlanmis' tek bir oran yoktur. Ayrica SPIVA 'pasif endeks daha cok kazandirir' demez; 'aktif fonlarin cogu benchmark'i yenemez' der — bu farkli bir iddia. Yaygin inanci kanittan AYIR: DCA (duzenli alim) bir getiri-ustunlugu DEGILDIR; geri donus penceresine asiri duyarlilik ve para zaten eldeyse ortalama getiri kaybi vardir (Vanguard). Uc-fonlu yaklasimin asil kaniti maliyet ve davranis disiplini uzerinedir, 'piyasayi yenme' uzerine degil — beklenti piyasa getirisini DUSUK maliyetle yakalamaktir, asmak degil.",
+      "safety": "Gecmis getiri gelecek getiriyi garanti ETMEZ; %100 hisse veya hatali tahvil orani, dususlerde ciddi (orn. -%30/-%50) gecici kayba yol acabilir ve panikle satis kalici zarara cevirir. 'Dusuk maliyet' onemlidir ama sifir risk degildir. Tek-ulke yogunlasmasi (orn. yalnizca ABD veya yalnizca BIST) ulke/para birimi riski tasir. Turkiye'de uygularken: yuksek enflasyon, TL deger kaybi, yerel fon ve ETF'lerde gider oranlarinin (TER) ABD'ye gore cok daha yuksek olabilmesi, ve doviz/yurtdisi yatirimda vergi-stopaj kurallarini mutlaka kontrol edin — 'dusuk maliyet' avantaji yuksek komisyon/vergi ile silinebilir. Bu bir yatirim tavsiyesi degildir; kendi durumunuza gore lisansli danisman degerlendirmesi alin."
+    },
+    {
+      "id": "60_40",
+      "verdict": "keep",
+      "citationsLookReal": true,
+      "reason": "All 4 citations verified as REAL with accurate findings. (1) Markowitz 1952 'Portfolio Selection' — exact match: J. of Finance vol 7, pp 77-91; foundational MPT. (2) CFA Institute/Monash, Pham-Cui-Ruthbah 2025 — real report, Dimson-Marsh-Staunton DB 1901-2022, finding on highly-VARIABLE stock-bond correlation confirmed accurate. (3) Morningstar 150-Year Stress Test — real; '2022 = only year bonds gave no diversification benefit' and '9 intra-year 10%+ drops since 1980' confirmed verbatim. (4) Morgan Stanley IM 'Return of the 60/40' — real PDF; 17.5% 2022 drop, worst since 1937 / 4th worst in 200yr, correlation turned positive all confirmed.\n\nLevel 'expertConsensus' is HONEST and arguably conservative: evidence is correctly NOT labeled RCT/causal — it is one theory paper (Markowitz) + 3 historical backtests, and the card says so explicitly. The caveat does exactly the adversarial work required: it debunks the POPULAR-BELIEF error that '60/40 always diversifies / both assets can't fall together' by citing the 2022 ~0.75 positive-correlation collapse; states backtests don't guarantee the future; flags rate-regime dependence; and calls the 'safe in all conditions' perception exaggerated. No DCA return-superiority claim, no uncritical FIRE 4% rule, no backtest-as-proof inflation. Minor non-disqualifying nuance: Morningstar's own headline 2022 figure is ~25.1% (different index) vs the 17.5% the card surfaces from Morgan Stanley — but that figure is correctly attributed to MS, so it is not an error. Balanced, correctly leveled, intellectually honest.",
+      "evidenceLevel": "expertConsensus",
+      "citations": [
+        {
+          "source": "Markowitz, H. 1952 — The Journal of Finance, 7, 77-91 ('Portfolio Selection')",
+          "level": "expertConsensus",
+          "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1540-6261.1952.tb01525.x",
+          "finding": "60/40'in teorik temeli: mean-variance optimizasyonu (Modern Portfoy Teorisi). Korelasyonu dusuk varliklari birlestirerek ayni getiride riski azaltma fikri. Bir teori/cerceve, ileriye donuk getiri garantisi degil."
+        },
+        {
+          "source": "Pham N., Cui B., Ruthbah U. 2025 — CFA Institute Research & Policy Center",
+          "level": "systematicReview",
+          "url": "https://rpc.cfainstitute.org/research/reports/2025/performance-of-the-60-40-portfolio",
+          "finding": "Dimson-Marsh-Staunton veritabaniyla 1901-2022 arasi cok-ulkeli backtest. Reel getiriler ulkeye gore degisiyor (orn. Japonya %2.95 ile en dusuk). KRITIK: hisse-tahvil korelasyonu yuzyil boyunca 'cok degisken' bulundu; surekli negatif korelasyon varsayimi yanlis. 2022'de ikisi birden dustu."
+        },
+        {
+          "source": "Morningstar 2025 — '60/40 Portfolio: A 150-Year Markets Stress Test'",
+          "level": "cohort",
+          "url": "https://www.morningstar.com/economy/6040-portfolio-150-year-markets-stress-test",
+          "finding": "150 yillik tarihsel stres testi: 2022, tahvillerin dususte hicbir cesitlendirme faydasi saglamadigi TEK yil. 1980'den beri 9 kez yil ici %10+ dusus yasandi; ancak 42 yilin 35'inde yil sonu getiri pozitif."
+        },
+        {
+          "source": "Morgan Stanley IM 2023 — 'Big Picture: Return of the 60/40'",
+          "level": "expertConsensus",
+          "url": "https://www.morganstanley.com/im/publication/insights/articles/article_bigpicturereturnofthe6040_ltr.pdf",
+          "finding": "60/40 (60% ABD hisse / 40% tahvil) 2022'de %17.5 dustu — 1937'den beri en kotu yil, son 200 yilin en kotu 4. yili. Hisse-tahvil korelasyonu yirmi yilda ilk kez pozitife dondu (~0.75)."
+        }
+      ],
+      "caveat": "Kanit RCT degil; tamami tarihsel backtest + finansal-ekonomi cercevesidir (Markowitz teorisi) — geriye donuk veriler gelecegi GARANTI etmez. En onemli durust aci: '60/40 cesitlenme saglar, ikisi birden dusmez' inanci 2022'de cokmustur. Hisse-tahvil korelasyonu sabit/negatif DEGIL; yuzyil boyunca cok degiskendir (CFA Institute) ve 2022'de ~0.75'e (pozitif) cikarak portfoyu %17.5 dusurmustur — 1937'den beri en kotu yil. Performans buyuk olcude faiz rejimine baglidir: dusen-faiz donemlerinde parlar, yukselen-faiz/enflasyon donemlerinde reel getiri zayiflar. 60/40 'kotu' degildir ama populer 'her kosulda guvenli denge' algisi abartilidir; bir baslangic cercevesidir, kisisel risk toleransi/yas/ufuk ve faiz ortamina gore ayarlanmasi gerekir. Bu finansal egitim/arastirma ozetidir, kisisellestirilmis yatirim tavsiyesi degildir.",
+      "safety": "2022 ornegi gosteriyor ki 60/40 tek bir yilda %17-25 deger kaybedebilir ve hisse+tahvil AYNI ANDA dusebilir — yani 'tahvil hisseyi dengeler' korumasi her zaman calismaz. Acil nakit ihtiyaci olan veya kisa vadede paraya ihtiyac duyabilecek tutarlari bu portfoyde tutma. Gecmis getiriler gelecek getiriyi garanti etmez; tek bir varlik dagilimina (orn. yalniz ABD hisse/tahvil) asiri yuklenmek yerine cografi/varlik cesitlendirmesini dusun. Buyuk tutarlar icin lisansli bir finansal danismanla kendi durumuna gore degerlendir."
+    },
+    {
+      "id": "all_weather",
+      "verdict": "keep",
+      "citationsLookReal": true,
+      "correctedLevel": "preliminary",
+      "reason": "All 5 cited sources verified as real with accurate details. Source 1 (Asness/Frazzini/Pedersen, Financial Analysts Journal 68(1):47-59, 2012) — exact citation, correct leverage-aversion thesis, AQR conflict-of-interest disclosure accurate. Source 2 (AQR 'Can Risk Parity Outperform If Yields Rise?') — real white paper; card's 'proponents' own admission' framing is fair (paper concedes RP lags 60/40 short-term when yields rise sharply + multiple non-equity classes do poorly). Source 3 (MPI/CAIA 'Blame the Weather', 2024, Michael Markov) — real. Source 4 (Hedge Fund Journal 'End of the Golden Era') — real (403 was bot-blocking, confirmed via multiple independent search indexes). Source 5 (S&P Risk Parity -28% vs BlackRock 60/40 -18%, March 2020) — exact figures confirmed via S&P Global. Key numbers independently verified: HFR Risk Parity 10% Vol -19.5% in 2022; 2015 nearly all RP funds lost money (Bridgewater All Weather -6.5%, AQR Global Risk Premium -9%); the -30% figure is within MPI's documented dispersion. This card is exemplary adversarial framing, NOT the error pattern to catch: it is correctly labeled 'preliminary' (backtest + financial-economics theory + MIXED live record, explicitly no RCT), it does NOT launder backtests as proof — it foregrounds the live failures (2015/2020/2022), flags the AQR commercial conflict of interest, separates the leveraged academic version from Dalio's unleveraged retail 'All Weather' (noting the book's recipe is NOT what the paper tested), and pins the 'golden era' to the 1990-2020 falling-rate/QE regime that may not repeat. The level matches the evidence exactly; the caveat is balanced and skeptical. One minor non-material imprecision: the 'worst year since 1937' attribution inside the caveat is slightly loose (the cleanest documented framings are 'first year since 1977 both stocks and bonds fell' and '60/40 worst year in generations') and could not be tied verbatim to one of the five cited sources — but this is a hedge inside the caveat, not a headline claim, and does not alter the conclusion. Keep.",
+      "evidenceLevel": "preliminary",
+      "citations": [
+        {
+          "source": "Asness, Frazzini & Pedersen 2012 — Financial Analysts Journal 68(1):47-59",
+          "level": "preliminary",
+          "url": "https://www.aqr.com/-/media/AQR/Documents/Insights/Journal-Article/Leverage-Aversion-and-Risk-Parity.pdf",
+          "finding": "Stratejinin temel akademik dayanagi: yatirimcilar kaldiractan kacindigi icin guvenli varliklar daha yuksek risk-ayarli getiri sunar; risk-parity bunu varlik siniflari arasinda riski esitleyerek somurur. (Backtest temelli; yazarlar AQR'da bu stratejiyi satar — cikar catismasi.)"
+        },
+        {
+          "source": "AQR (Asness et al.) — 'Can Risk Parity Outperform If Yields Rise?' White Paper",
+          "level": "preliminary",
+          "url": "https://images.aqr.com/Insights/Research/White-Papers/Can-Risk-Parity-Outperform-If-Yields-Rise",
+          "finding": "Savunucularin kendi itirafi: faizler keskin yukseldiginde ve birden fazla hisse-disi varlik sinifi kotu performans gosterdiginde risk-parity, hisse-agirlikli portfoylerin gerisinde kalabilir."
+        },
+        {
+          "source": "Markov Processes Intl / CAIA 2022-2024 — 'Risk Parity Not Performing? Blame the Weather'",
+          "level": "preliminary",
+          "url": "https://caia.org/blog/2024/01/02/risk-parity-not-performing-blame-weather",
+          "finding": "Canli kanit: 2022 risk-parity icin 1937'den beri en kotu yil; hisse ve tahvil ayni anda dusunce diversifikasyon faydasi kayboldu, modeller -%30'a varan dusus yasadi."
+        },
+        {
+          "source": "The Hedge Fund Journal — 'The End of The Golden Era for Risk Parity'",
+          "level": "expertConsensus",
+          "url": "https://thehedgefundjournal.com/the-end-of-the-golden-era-for-risk-parity/",
+          "finding": "Elestiri: stratejinin gecmis basarisi tarihteki en buyuk likidite genislemesi ve surekli faiz dususu rejimine baglıydi; bu kosullar tekrarlanmayabilir (populer inanc ile gercek rejim-bagimliligini ayirir)."
+        },
+        {
+          "source": "S&P Dow Jones / BlackRock karsilastirmasi 2020 (CFA & sektor verileri)",
+          "level": "preliminary",
+          "url": "https://en.wikipedia.org/wiki/Risk_parity",
+          "finding": "2020 Mart cokusunde S&P Risk Parity Index zirveden dibe %28 dustu; ayni donemde 60/40 hedef fonu %18 dustu — kriz aninda korumadi."
+        }
+      ],
+      "caveat": "Tum-hava/risk-parity stratejisinin cazibesi buyuk olcude GERIYE DONUK backtestlerden ve teorik (leverage-aversion) argumandan gelir; CANLI performans karisiktir. Stratejinin \"altin cagi\" (1990-2020), tarihteki en buyuk faiz-dusurme ve merkez bankasi likidite genislemesi donemine denk geldi — yani tahvillere on-yargili agirlik veren bir portfoyun en cok kazandigi rejim. Bu tailwind bittiginde: 2015'te neredeyse tum risk-parity fonlari para kaybetti; 2020 cokusunde S&P Risk Parity Index %28 dustu (60/40 %18 dustu); 2022 ise 1937'den beri EN KOTU yildi (HFR Risk Parity 10% Vol endeksi -%19.5, bazi modellerde -%30 dusus) cunku hisse ve tahvil AYNI ANDA dustu — yani stratejinin dayandigi \"ters korelasyon\" diversifikasyonu tam ihtiyac aninda kayboldu. Akademik destegin onemli kismi stratejiyi ticari olarak satan AQR'dan gelir (cikar catismasi). RCT yok; kanit backtest + finansal-ekonomi teorisi + karisik canli kayit. Bireysel yatirimci icin Dalio'nun populerlesmis \"All Weather\" versiyonu KALDIRACSIZDIR ve teorik temeldeki kaldiracli versiyondan farklidir — yani Robbins/Dalio kitabindaki tarif, akademik makalenin test ettigi sey DEGILDIR.",
+      "safety": "Bu yatirim tavsiyesi degildir. Risk-parity'nin teorik avantaji KALDIRAC kullanmaya baglidir; kaldirac, faiz/finansman maliyeti soklarinda ve hisse+tahvil birlikte dustugunde kayiplari buyutur (2022'de yasandi). Kaldiracsiz \"All Weather\" versiyonu bu riski azaltir ama getiri beklentisini de dusurur ve tahvil agirligi nedeniyle faiz artis donemlerinde 60/40'in gerisinde kalabilir. Gecmis (ozellikle 1990-2020 dusen-faiz rejimi) gelecegi GARANTI ETMEZ; o tailwind buyuk olcude tukenmistir. Karmasik/kaldiracli urunlere girmeden once toplam gider oranini, finansman maliyetini ve kendi risk toleransinizi degerlendirin; gerekirse bagimsiz bir danismana danisin."
+    },
+    {
+      "id": "consolidation",
+      "verdict": "keep",
+      "citationsLookReal": true,
+      "correctedLevel": "cohort",
+      "reason": "Tum 4 kaynak GERCEK ve bagimsiz dogrulandi. (1) TransUnion Aug 17, 2023 newsroom raporu (\"Following Rapid Rise in Credit Card Use...\") — %57 bakiye dususu, kullanim %59→%14 (hemen sonra) ve 18 ayda %42'ye tirmanma rakamlari BIREBIR dogru. (3) CFPB Ask CFPB sayfasi — dusuk odeme=uzun vade, teaser/promo faiz, balance-transfer ucreti, \"harcama dusmezse cozmez\" — dogru ozetlenmis. (4) CNBC 11 Mart 2026 (\"You can't 'borrow your way out of debt'...\") — gercek, basligi ve %14-17 onceki kisisel kredi refinansman istatistigi dogru. Seviye 'cohort' DURUST: en guclu kanit (TransUnion) gercek gozlemsel kredi-burosu kohort verisidir; CFPB+CNBC zaten expertConsensus olarak isaretli. Caveat ORNEK NITELIKTE durust: RCT olmadigini, secilim yanliligini (konsolide edenler zaten prime/disiplinli olabilir → nedensellik degil iliski), faydanin IKI kosula bagliligini acikca soyluyor ve populer 'birlestir-rahatla' pazarlama mitini verinin kendi 18-ay geri-donus rakamiyla curutuyor — yani abartmiyor, AKSINE populer inanca KARSI cikiyor. DCA/FIRE/backtest tarzi sislirme yok. IKI DUZELTILMESI GEREKEN HATA (downgrade'i hak etmiyor ama not edilmeli): (a) 2. kaynak \"TransUnion 2023\" diye etiketlenmis ama gercek yayim tarihi 30 EKIM 2019 — yanlis tarih atfi. (b) \"ortalama ~18 puan skor artisi\" ifadesi yanlis; 2019 raporu \"tuketicilerin %68'i skorlarini 20+ PUAN iyilestirdi\" diyor (ortalama 18 degil). Ayrica 2. kaynaktaki \"prime alti segmentte 18 ayda skor dususu\" detayi 2019 raporunda YOK (rapor sadece 1 yillik takip gosteriyor, dususleri degil). Bu kusurlar atif hatasidir ama: kaynak var, yon dogru, ve cekirdek iddiayi zaten dogru tarihli Aug-2023 kohort raporu tasiyor. Cekirdek bilim/finans dogru ve seviye fazla degil eksik-iddialidir → keep, ama 2. kaynagin tarihi 2019'a, skor istatistigi \">20 puan, %68\" olarak duzeltilmeli.",
+      "evidenceLevel": "cohort",
+      "citations": [
+        {
+          "source": "TransUnion 2023 — Newsroom Report (Aug 2023, dönem Nis 2021–Eyl 2022)",
+          "level": "cohort",
+          "url": "https://newsroom.transunion.com/debt-consolidation-aug2023/",
+          "finding": "Kredi kartı borcunu konsolide edenler bakiyelerini ortalama %57 düşürdü; kullanım oranı %59'dan %14'e indi — ama 18 ay sonra birçoğunda bakiye eski seviyeye geri döndü (kullanım %42'ye çıktı)."
+        },
+        {
+          "source": "TransUnion 2023 — Debt Consolidation & Credit Performance Report",
+          "level": "cohort",
+          "url": "https://newsroom.transunion.com/debt-consolidation-often-results-in-higher-credit-scores-and-better-credit-performance/",
+          "finding": "Konsolide edenler risk skoru kontrol edildiğinde bile tüm kredi ürünlerinde konsolide etmeyenlerden daha iyi performans gösterdi; ortalama ~18 puan skor artışı (ama prime altı segmentte 18 ayda skor düşüşü görüldü)."
+        },
+        {
+          "source": "CFPB (Consumer Financial Protection Bureau) — Ask CFPB: Consolidating Credit Card Debt",
+          "level": "expertConsensus",
+          "url": "https://www.consumerfinance.gov/ask-cfpb/what-do-i-need-to-know-if-im-thinking-about-consolidating-my-credit-card-debt-en-1861/",
+          "finding": "Düşük aylık ödeme genellikle daha uzun vade demek; ücretler+faiz toplamda orijinal borçtan daha pahalıya gelebilir. Kötü kredi skoru varsa düşük faiz alınamaz; balance-transfer promo faizi geçici."
+        },
+        {
+          "source": "CNBC 2026 — 'You can't borrow your way out of debt' (TransUnion verisiyle)",
+          "level": "expertConsensus",
+          "url": "https://www.cnbc.com/2026/03/11/personal-loan-credit-card-debt-consolidation.html",
+          "finding": "Tarihsel olarak yeni kişisel kredilerin %14–17'si önceki kişisel kredileri refinanse etmek için kullanılıyor; harcama davranışı değişmezse strateji başarısız olmaya meyilli."
+        }
+      ],
+      "caveat": "Borç birleştirme bir 'borç azaltma' aracı değil, bir 'yeniden yapılandırma' aracıdır — tek başına borcu yok etmez, sadece tek çatı altında toplar. Kanıt çoğunlukla gözlemsel kohort verisi (TransUnion) ve uzman/regülatör görüşüdür; rastgele kontrollü deney (RCT) yoktur, dolayısıyla nedensellik değil ilişki gösterir (konsolide edenler zaten daha disiplinli/prime olabilir → seçilim yanlılığı). DÜRÜST resim: Faydası İKİ koşula bağlı — (1) yeni faizin eskisinden gerçekten düşük olması, (2) harcama davranışının değişmesi. Davranış değişmezse fayda geçici: TransUnion verisinde bakiyeler 18 ayda eski seviyeye geri dönüyor (kullanım oranı %14'ten %42'ye tırmanıyor). Yani 'birleştir ve rahatla' bir tuzaktır; asıl iş birleştirmeden SONRA başlar. Popüler pazarlama 'tek ödemeyle kurtul' der; kanıt 'sadece davranış kontrol altındaysa' der.",
+      "safety": "FİNANSAL RİSK: (1) Yeniden-borçlanma tuzağı belgelenmiş — boşalan kredi kartlarını tekrar doldurursan ESKİ borca YENİ borcu eklemiş olursun (çift borç). Konsolidasyondan sonra kartları kapatmak/limiti düşürmek davranışsal koruma sağlar. (2) Daha düşük aylık taksit genellikle daha UZUN vade demektir; aylık nakit akışı rahatlasa bile toplam ödenen faiz artabilir — kararı 'aylık taksit'e değil 'toplam geri ödeme + APR'ye göre ver. (3) Teminatlı konsolidasyon (ev/araç ile) faizi düşürür ama teminatsız borcu teminatlı hale getirir: ödeyemezsen artık evini/aracını kaybedebilirsin — bu ciddi bir risk transferidir. (4) Balance-transfer promosyon faizi geçicidir; süre bitince faiz fırlar + transfer ücreti (~%3-5) vardır. (5) 'Borç birleştirme' diye pazarlanan birçok şirket aslında borç-uzlaşma (debt settlement) şirketidir: peşin ücret alır, ödemeyi durdurmanı söyler, kredini ciddi zedeler — bunlardan kaçın. Kötü kredi skorunda düşük faiz alınamayacağından konsolidasyon mantıksız olabilir."
+    },
+    {
+      "id": "fire_25x",
+      "verdict": "keep",
+      "citationsLookReal": true,
+      "correctedLevel": "cohort",
+      "reason": "All six citations are real, verifiable publications and accurately summarized: Bengen 1994 (J. Financial Planning, the 4% rule origin, ~4.15%), the Trinity Study (Cooley/Hubbard/Walz, AAII Journal 1998) and its 2011 revisit, Pfau 2010 international 17-country/109-yr SAFEMAX paper, Pfau-Finke-Blanchett 2013 \"Not Safe in a Low-Yield World,\" and Bengen's 2025 book \"A Richer Retirement\" (revised to ~4.7%, correctly tagged expertConsensus rather than cohort). No fabrication or misattribution. The \"cohort\" level is honestly stated: the caveat explicitly says this is NOT an RCT but a US-specific historical backtest that assumes the future resembles the past — it does not inflate to systematicReview/metaAnalysis. Adversarially, the card passes every red-flag test rather than failing: it does NOT sell the backtest as ironclad proof, it surfaces (not buries) the disconfirming evidence — survivorship/US-exceptionalism bias via Pfau, sequence-of-returns risk as the true depletion driver, the 30-yr vs 40-50yr FIRE horizon mismatch (correcting the safe rate to ~3.25-3.5%, i.e. ~28-31x not 25x), and it explicitly debunks the popular folk belief that \"25x\" is independent evidence (it's just the mathematical inverse of 4%) and that \"4% is fixed and certain.\" This is an under-claimed, well-balanced card, not an exaggerated or popular-belief-driven one, so neither downgrade (real-but-exaggerated) nor reject (fabricated/misleading) applies. Level kept at cohort.",
+      "evidenceLevel": "cohort",
+      "citations": [
+        {
+          "source": "Bengen W.P. 1994 — Journal of Financial Planning, 'Determining Withdrawal Rates Using Historical Data'",
+          "level": "cohort",
+          "url": "https://www.financialplanningassociation.org/article/journal/OCT94-determining-withdrawal-rates-using-historical-data",
+          "finding": "ABD tarihsel verisiyle (1926+) 60/40 portfoyde, enflasyona endeksli %4.15 ilk cekim 30 yil boyunca hicbir donemde tukenmedi — '4% kurali'nin kokeni."
+        },
+        {
+          "source": "Cooley, Hubbard & Walz 1998 (Trinity Study) — AAII Journal vol.20(2), 'Retirement Savings: Choosing a Withdrawal Rate That Is Sustainable'",
+          "level": "cohort",
+          "url": "https://www.aaii.com/journal/199802/feature.pdf",
+          "finding": "1926-1995 hisse/tahvil getirileriyle, %4 enflasyon-ayarli cekimin 30 yillik portfoylerde yuksek basari oranina (genelde tukenmeme) sahip oldugunu dogruladi."
+        },
+        {
+          "source": "Cooley, Hubbard & Walz 2011 — Trinity guncellemesi (1926-2009, 84 yil)",
+          "level": "cohort",
+          "url": "https://www.aaii.com/journal/article/the-trinity-study-revisited-spending-flexibility-and-portfolio-success-rates",
+          "finding": "Veri 2009'a uzatildiginda %4 kuralinin tarihsel basari oranlari buyuk olcude korundu; esneklik eklendiginde dayaniklilik artiyor."
+        },
+        {
+          "source": "Pfau W.D. 2010 — SSRN/NGI WP, 'An International Perspective on Safe Withdrawal Rates: The Demise of the 4 Percent Rule?'",
+          "level": "cohort",
+          "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1699526",
+          "finding": "17 gelismis ulkenin 109 yillik verisinde cogu ulkede guvenli ilk cekim oranI %4'un ALTINDA kaldI; %4 ABD'nin 20.yy istisnai getirisine bagli (survivorship/US-exceptionalism yanliligi)."
+        },
+        {
+          "source": "Pfau, Finke & Blanchett 2013 — Journal of Financial Planning, '4% Rule Is Not Safe in a Low-Yield World'",
+          "level": "cohort",
+          "url": "https://benchmarkfg.com/wp-content/uploads/2025/05/The-4-Percent-Rule-1.pdf",
+          "finding": "Dusuk tahvil getirisi + yuksek hisse degerlemesi ortaminda %4'un basari ihtimali ~%65-70'e duser; gercek guvenli oran ~%3'e yakIn olabilir."
+        },
+        {
+          "source": "Bengen W.P. 2025 — 'A Richer Retirement' (Wiley)",
+          "level": "expertConsensus",
+          "url": "https://www.advisorperspectives.com/articles/2025/08/29/bill-bengen-boosts-the-4-rule-to-4-7",
+          "finding": "Bengen daha fazla varlik sinifi + Shiller-PE ve enflasyon dikkate alarak orani %4.7'ye cikardi — ANCAK bu ~400 senaryonun en-kotu durumundan turetilmis bir taban, garanti degil."
+        }
+      ],
+      "caveat": "%4 kurali RCT degil; ABD'ye ozgu tarihsel-backtest (cohort) kanitidir — gelecegin gecmise benzeyecegi varsayimina dayanir. Uc onemli zayiflik var: (1) Survivorship/US-istisnasi yanliligi — Pfau'nun 17 ulke verisinde cogu ulke %4'un altinda; (2) Sirali-getiri riski (emekligin ilk yillarinda kotu piyasa) tukenmenin asil sebebidir; (3) Orijinal kural 30 YILLIK ufuk icindir — FIRE genelde 40-50+ yil ister, bu da guvenli orani ~%3.25-3.5'e indirir, yani 25x degil ~28-31x gerekebilir. '25x' rakami sadece %4'un matematiksel tersidir, ayri bir kanit degildir. Bengen'in kendisi bile orani revize etti (hem yukari hem asagi yonde tartisma var) — yani '%4 sabit ve kesin' algisi yanlistir; sabit-deger yerine esnek/guardrails cekim ve degerleme-duyarli baslangic daha saglamdir.",
+      "safety": "FINANSAL RISK: %4 kurali bir GARANTI degil, tarihsel olasilik tahminidir; gelecekte basarisiz olabilir (Pfau senaryolarinda ~%30 basarisizlik ihtimali). Erken emeklilikte (uzun ufuk + sirali-getiri riski) sabit %4 fazla agresif olabilir — daha temkinli %3.25-3.5 baslangic, piyasa kotuyse harcamayi kisma esnekligi (guardrails), nakit/tahvil tamponu ve cogrlafi cesitlendirme dusunulmeli. Bu genel bilgidir, kisisel yatirim tavsiyesi degildir; kendi durumunuz icin lisansli bir danismana danisin ve TR'ye ozgu enflasyon/kur/vergi gerceklerini hesaba katin (yuksek-enflasyon ortaminda ABD backtest'i dogrudan gecerli olmayabilir)."
+    },
+    {
+      "id": "lean_fire",
+      "verdict": "keep",
+      "citationsLookReal": false,
+      "correctedLevel": "expertConsensus",
+      "reason": "4/5 kaynak GERCEK ve dogru atifli; cerceve durust ve seviye uygun (expertConsensus korunur). Bengen 1994 (J. of Financial Planning, SAFEMAX ~4.15%/30yr) ve Trinity Study (Cooley/Hubbard/Walz 1998, AAII, ~%95/30yr) dogru ozetlenmis ve 'preliminary' olarak durustce isaretlenmis (RCT degil, tek ulke backtest). ERN/Karsten Jeske'nin 50-60 yil ufuk icin ~%3.25-3.50 guvenli oran ve '%4/25x uzun ufukta iyimser' tezi web'de birebir dogrulandi — dogru ve adversaryel. Wikipedia FIRE cercevesi blog/topluluk uzlasisi olarak durustce etiketlenmis. Caveat ornek niteliginde durust: Lean FIRE'i 'kanit' degil ARITMETIK cerceve diye sunuyor, %4 kuralini elestirisiz YUCELTMIYOR (tam tersine undercut ediyor), DCA 'getiri ustunlugu' iddiasi YOK, dusuk-tampon kirilganligini reel olarak vurguluyor. TEK KUSUR: 4. kaynak (Brunetti, Giarda & Torricelli 2016, Review of Income and Wealth, 'cohort'). Verilen PMC URL'si (PMC9030839) aslinda Lei He & Shuyi Zhou 2022, IJERPH — kirsal Cin haneleri uzerine FARKLI bir makale. Yazarlar gercek ve gercek bir 2016 Review of Income and Wealth makaleleri var, ama bu URL'de degil; ayrica 'cohort' etiketi yanlis (kesitsel hane-anketi olcum calismasi). Bu atif iki ayri makaleyi karistirmis ve yanlis URL'ye baglamis -> citationsLookReal=false. Ancak bu tek bibliyografik hata hicbir sonucu degistirmiyor (bulgu yonu dogru, baskin 4 kaynak saglam, cerceve dengeli ve dogru seviyede) -> reddetmek/downgrade yerine 'keep'; Brunetti atfi duzeltilmeli (dogru URL veya gercek He&Zhou atfi ile degistirilmeli, seviye cohort->cohort yerine cross-sectional).",
+      "evidenceLevel": "expertConsensus",
+      "citations": [
+        {
+          "source": "Bengen, William P. 1994 — Journal of Financial Planning, \"Determining Withdrawal Rates Using Historical Data\"",
+          "level": "preliminary",
+          "url": "https://www.financialplanningassociation.org/sites/default/files/2020-05/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf",
+          "finding": "%4 kuralinin kaynagi: ABD tarihsel verisiyle, 30 yillik ufuk icin ilk yil portfoyun %4'unu cekip enflasyona endekslemek en kotu senaryolarda bile parayi tuketmemis (SAFEMAX). Backtest, RCT degil; Lean FIRE'in '25x harcama' hedefi dogrudan buradan turetilir."
+        },
+        {
+          "source": "Cooley, Hubbard & Walz 1998 (Trinity Study) — AAII Journal, \"Retirement Spending: Choosing a Sustainable Withdrawal Rate\"",
+          "level": "preliminary",
+          "url": "https://www.aaii.com/files/pdf/6794_retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable.pdf",
+          "finding": "%4 cekim 30 yilda ~%95 basari orani gosterdi. Kritik: Bu basari orani 30 yillik ufuk icindir; %5 basarisizlik kuyrugu vardir ve erken emeklilikteki 50-60 yillik ufukta gecerli degildir."
+        },
+        {
+          "source": "Jeske, Karsten (Early Retirement Now) 2016-2024 — Safe Withdrawal Rate Series (40+ bolum)",
+          "level": "expertConsensus",
+          "url": "https://earlyretirementnow.com/safe-withdrawal-rate-series/",
+          "finding": "Erken emekliler icin (50-60 yil ufuk) gercekten guvenli oran ~%3.25-3.50; %4 uzun ufukta 'sermaye tuketimi' varsayimi yuzunden riskli. Getiri-sirasi riski (sequence risk) sik soylenen 5-10 yildan cok daha uzun surer. Yani Lean FIRE'in populer '%4 / 25x' formulu uzun ufuk icin iyimser."
+        },
+        {
+          "source": "Brunetti, Giarda & Torricelli 2016 — Review of Income and Wealth / PMC, \"Household Financial Vulnerability to Income and Medical Expenditure Shocks\"",
+          "level": "cohort",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9030839/",
+          "finding": "Negatif finansal marj + dusuk likit varlik = sok kirilganligi. Dusuk-butce haneler harcamalarini zaten asgaride tuttugu icin tibbi/gelir sokunu absorbe edecek 'kesilecek kalem' birakmaz. Lean FIRE'in dusuk-tampon yapisi bu kirilganligi yapisal olarak tasir."
+        },
+        {
+          "source": "FIRE movement — Wikipedia (genel cerceve, Lean vs Fat/Coast/Barista FIRE tanimlari)",
+          "level": "expertConsensus",
+          "url": "https://en.wikipedia.org/wiki/FIRE_movement",
+          "finding": "Lean FIRE = FIRE'in dusuk-harcama varyanti (tipik <40k$/yil hedefi). Akademik tez degil, blog/topluluk uzlasisi temelli bir cerceve. Daha az birikimle daha erken emeklilik vaadi, daha az hata payi karsiliginda gelir."
+        }
+      ],
+      "caveat": "Lean FIRE ampirik bir 'kanit' degil, ARITMETIK bir cercevedir: standart FIRE matematigi (25x harcama / %4 kurali) bilincli olarak dusuk tutulmus bir harcama tabanina uygulanir. Altindaki %4 kurali bile RCT degil; tek bir ulkenin (ABD) tarihsel piyasa verisiyle yapilan backtest'tir ve 30 yillik ufuk + getiri-sirasi riskine duyarlidir. Lean FIRE'a OZGU durust aci: mutlak tampon dusuk oldugu icin ayni yuzdelik sok (enflasyon, kriz, saglik gideri) reel olarak daha cok aci verir, cunku kesilecek 'lux' kalem yoktur, harcama zaten kemikte. Dahasi erken emeklilerin tipik 50-60 yillik ufkunda gercekten guvenli cekim orani ~%3.25-3.50'e duser (ERN/Jeske) — yani populer '%4 / 25x' Lean FIRE icin iyimserdir. Populer inanc ('dusuk butce = erken ozgurluk') ile kanit ayrimi: matematik calisir AMA hata payi (margin of safety) cok incedir; bu bir 'guvenli plan' degil, yuksek-disiplin gerektiren, soka kirilgan bir bahistir.",
+      "safety": "FINANSAL RISK: Lean FIRE'in dusuk tamponu, beklenmedik buyuk gider (saglik, uzun bakim, aile, konut tamiri) veya yuksek enflasyon donemlerinde portfoyu hizla tuketebilir; kesilecek esnek harcama olmadigi icin 'kemer sikma' coju zaman mumkun degildir. Erken emeklilikte sirf %4'e guvenmek 50+ yil ufukta yetersizdir — %3.25-3.50 daha savunulabilir, bu da daha buyuk birikim demektir. Kirilganligi azaltmak icin: (1) esnek/degisken cekim kurali, (2) 1-2 yillik nakit tamponu, (3) yari-zamanli gelir (Barista FIRE) veya Coast FIRE hibridi, (4) saglik sigortasi/acil fon ayrica planlanmali. Bu, yatirim tavsiyesi degildir; kisisel duruma gore lisansli bir danismanla dogrulayin."
+    },
+    {
+      "id": "coast_fire",
+      "verdict": "keep",
+      "citationsLookReal": true,
+      "correctedLevel": "expertConsensus",
+      "reason": "All six sources verified as real, correctly titled, and faithfully summarized. (1) UBS/DMS Yearbook 2025 — real, Dimson-Marsh-Staunton at Cambridge Judge/LBS, 23 markets w/ 125-yr histories; ~5.2% long-run real global equity (bonds ~1.7%, bills ~0.5%) is the canonical DMS figure (the 3.5% figure search surfaced is the separate 21st-century-only series, so the card uses the correct long-run number). (2) Bengen 1994, JFP, \"Determining Withdrawal Rates Using Historical Data\" — confirmed; SAFEMAX 4.15% in 1966, 50/50, sequence-of-returns; backtest not RCT. (3) Trinity Study, Cooley/Hubbard/Walz, AAII Journal Feb 1998 — confirmed; ~95%/50/50/30yr is the standard documented result. (4) DALBAR QAIB 2024-2025 — confirmed; behavior gap corroborated (1.11pp over 20yr, 848bp in 2024 — consistent with the card's \"~1pt, 5-8+pts in volatile years\"). (5) Financial Samurai/Sam Dogen \"Most Dangerous Early Retirement Strategy: Coast FIRE\" — confirmed, independently corroborated by CNBC. KEEP rather than downgrade because the card already passes every adversarial trap: it does NOT sell DCA/buy-and-hold as a return advantage (it uses DALBAR to argue the opposite — behavioral fragility), does NOT present the 4% rule uncritically (flags Trinity/Bengen as preliminary backtests, explicitly \"not RCT\"), and actively CORRECTS the popular-belief 7% US-centric/survivorship-biased return down to the defensible ~5.2% global. The strategy's A/(1+r)^t math is correctly labeled arithmetically sound but single-assumption-sensitive, with the lost-decade and inflation-surprise risks named. expertConsensus is honest and even conservative: no RCT can exist for a 30-yr accumulation strategy, and individual sources are kept at preliminary/cohort/systematicReview without being inflated to the headline level.",
+      "evidenceLevel": "expertConsensus",
+      "citations": [
+        {
+          "source": "Dimson, Marsh & Staunton — UBS Global Investment Returns Yearbook 2025 (Cambridge Judge / LBS), 23 ülke, 125 yıl (1900-2024)",
+          "level": "systematicReview",
+          "url": "https://www.jbs.cam.ac.uk/2025/report-stocks-have-far-outperformed-over-the-past-125-years/",
+          "finding": "Dünya hisse senetlerinin uzun-dönem reel getirisi yılda ~%5.2 (tahvil %1.7, bono %0.5) — Coast FIRE'da yaygın kullanılan %7'nin belirgin altında; %7 ABD'ye özgü ve hayatta-kalma/başarı yanlılığı içerir."
+        },
+        {
+          "source": "Bengen, W.P. 1994 — Journal of Financial Planning, 'Determining Withdrawal Rates Using Historical Data'",
+          "level": "preliminary",
+          "url": "https://en.wikipedia.org/wiki/William_Bengen",
+          "finding": "SAFEMAX / %4 kuralının kaynağı; getiri sırasının (sequence-of-returns) önemini gösterir — birikim/coast aşamasından çok harcama aşamasında kritik, ama uzun düşük-getiri on yılı terminal değeri ciddi düşürür. Backtest yöntemi, RCT değil."
+        },
+        {
+          "source": "Cooley, Hubbard & Walz 1998 (Trinity Study) — AAII Journal",
+          "level": "preliminary",
+          "url": "https://retirementresearcher.com/safe-withdrawal-rates-for-retirement-and-the-trinity-study/",
+          "finding": "Tarihsel backtest: %4 çekim 30 yıl için ~%95 başarı (50/50). Coast FIRE'ın 'kaç para gerekli' (A) ayağını besler; sadece geçmiş ABD verisine dayanır, geleceği garanti etmez."
+        },
+        {
+          "source": "DALBAR QAIB 2024-2025 — Quantitative Analysis of Investor Behavior",
+          "level": "cohort",
+          "url": "https://www.prnewswire.com/news-releases/investors-missed-the-best-of-2024s-market-gains-latest-dalbar-investor-behavior-report-finds-302416023.html",
+          "finding": "Davranış açığı: ortalama hisse yatırımcısı 20 yılda endeksin ~1 puan altında (%8.7 vs %9.7 nominal), oynak yıllarda 5-8+ puan geride. 'Dokunmadan 30 yıl beklet' varsayımı davranışsal olarak kırılgan."
+        },
+        {
+          "source": "Financial Samurai 2024 — 'Most Dangerous Early Retirement Strategy: Coast FIRE' (uygulamacı eleştirisi)",
+          "level": "expertConsensus",
+          "url": "https://www.financialsamurai.com/most-dangerous-early-retirement-strategy-coast-fire/",
+          "finding": "A/(1+r)^t formülünün üç bileşeni de (gelecek harcama A, getiri r, süre t) öngörülemez; erken katkıyı kesmenin enflasyon (2022'de %9.1 sürpriz) ve yaşam değişiklikleri karşısında geri-dönüşü zor 'rehavet riski' yarattığını savunur."
+        }
+      ],
+      "caveat": "Coast FIRE'ın matematiği (A/(1+r)^t bileşik büyüme aritmetiği) doğrudur — ama tüm strateji TEK bir varsayıma, beklenen reel getiriye, aşırı duyarlıdır ve t=30+ yıl olduğunda bu duyarlılık katlanır. Popüler hesap makinelerinin kullandığı %7 reel getiri ABD'ye özgüdür ve hayatta-kalma/başarı yanlılığı taşır: en otoriter uzun-dönem küresel veri seti (Dimson-Marsh-Staunton, 125 yıl, 23 ülke) dünya hisseleri için ~%5.2 reel verir. %7 yerine %5 kullanmak, 30 yılda terminal serveti kabaca yarıya indirir — yani varsayım değişince çerçeve çöker. Ayrıca bu kanıt tabanı RCT değil; geçmiş getiri backtest'i + finansal-ekonomi + davranışsal gözlemdir (expertConsensus/preliminary): geçmiş performans geleceği garanti etmez ve 'düşük-getiri on yılı' (lost decade) senaryosu planı sessizce bozabilir.",
+      "safety": "FİNANSAL RİSK: Coast FIRE, 'birikim yeterli' deyip katkıları/agresif tasarrufu erken kestiğiniz noktada esnekliği kaybettirir — yanlış (iyimser) getiri varsayımı, uzun bir ayı piyasası ya da beklenmedik enflasyon (örn. 2022 %9.1) gerçeğini ancak 15-20 yıl sonra, telafisi çok zorken gösterir. DALBAR verisi 'dokunmadan beklet' varsayımının davranışsal olarak kırıldığını (yatırımcılar paniğe kapılıp endeksin altında kalır) gösterir. Bu yatırım/emeklilik tavsiyesi değildir; %5-6 gibi muhafazakar reel getiriyle planlayın, periyodik olarak yeniden hesaplayın, bir güvenlik marjı (buffer) ve gerekirse katkıya geri dönüş seçeneği bırakın. Kişisel durumunuz için lisanslı bir finansal danışmana başvurun."
+    },
+    {
+      "id": "barista_fire",
+      "verdict": "keep",
+      "citationsLookReal": true,
+      "reason": "All four citations are real and correctly attributed. (1) Bengen 1994, \"Determining Withdrawal Rates Using Historical Data,\" Journal of Financial Planning (Oct 1994, pp. 171-180) is the genuine, foundational source of the 4% rule (SAFEMAX, ~50/50 portfolio, 30-yr horizon) — accurately described. (2) Karsten/Big ERN's \"Safe Withdrawal Rate Series\" on EarlyRetirementNow is a real ~60-part blog series; its ~3.25-3.5% conclusion for 40-60yr horizons and sequence-risk emphasis is accurate, and it is correctly tiered as 'preliminary' (backtest, not peer-reviewed). (3) Michael Kitces' Nerd's Eye View piece on sequence-of-returns risk and the 'red zone' (last 5 pre-retirement + first 10 retirement years) is real and accurately summarized. (4) KFF/ACA subsidy-cliff: the 400% FPL cliff genuinely returns in 2026 as enhanced ARPA/IRA premium tax credits expire — accurate and timely.\n\nCrucially, this card does NOT trip any downgrade trigger. It explicitly states Barista FIRE is 'a planning framework, not evidence' whose logic is 'arithmetic, not empirical.' It makes an HONEST DISTINCTION that the 4% rule rests only on Bengen's 30-yr horizon and that '25x is enough' is WEAK for 40-60yr early-retirement horizons (~3.25-3.5% safer), actively undermining the popular belief rather than presenting it uncritically. It flags the 'barista income is easily found/sustained' assumption as an untested behavioral/labor-market bet, and honestly scopes the health-insurance leg as US-centric and largely invalid for Turkey/SGK. The backtest (ERN) is labeled preliminary and called non-empirical — not exaggerated as proof. The 'expertConsensus' level matches the actual evidentiary basis: the cited authorities (Bengen, Kitces, ERN) ARE the recognized experts in withdrawal-rate planning, and the card does not inflate to RCT/meta-analysis status. The framing is balanced, the level is honest, and limitations + geographic caveats are stated explicitly.",
+      "evidenceLevel": "expertConsensus",
+      "citations": [
+        {
+          "source": "Bengen, W. P. 1994 — Journal of Financial Planning 7(4): 171-180, 'Determining Withdrawal Rates Using Historical Data'",
+          "level": "expertConsensus",
+          "url": "https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf",
+          "finding": "4% kuralinin kaynagi: 50/50 hisse-tahvil portfoyle 30 yil icin yaklasik %4 ilk-yil cekim tarihsel olarak surdurulebilir cikti — Barista FIRE'in '25x birikim' hedefinin aritmetik temeli; ama yalnizca 30 yil icin kalibre."
+        },
+        {
+          "source": "Karsten (Big ERN) 2016-2024 — Early Retirement Now, 'Safe Withdrawal Rate Series' (backtest/finansal-ekonomi)",
+          "level": "preliminary",
+          "url": "https://earlyretirementnow.com/safe-withdrawal-rate-series/",
+          "finding": "40-60 yillik erken-emeklilik ufkunda guvenli oran %4 degil ~%3.25-3.5; sequence riski on planda ve esneklik/yan-gelir (tam da barista geliri) bagimsiz cozum degil, tamamlayici olarak en iyi calisir — Barista FIRE'in gelir-koprusu mantigini destekler ama '%4/25x yeterli' inancini zayiflatir."
+        },
+        {
+          "source": "Kitces, M. 2018 — Nerd's Eye View / kitces.com, 'Understanding Sequence Of Return Risk & Safe Withdrawal Rates'",
+          "level": "expertConsensus",
+          "url": "https://www.kitces.com/blog/understanding-sequence-of-return-risk-safe-withdrawal-rates-bear-market-crashes-and-bad-decades/",
+          "finding": "Risk en cok emeklilik oncesi son 5 yil + ilk 10 yilda ('red zone'); 45 yillik ufukta guvenli oran ~%3.5 tabana iner. Barista gelirinin asil degeri: bu 'red zone'da portfoyden cekimi azaltarak sequence riskini sonumlemesi."
+        },
+        {
+          "source": "KFF 2025 & Seniors Blue Book 2026 — ACA Premium Tax Credit 'subsidy cliff' analizi",
+          "level": "expertConsensus",
+          "url": "https://seniorsbluebook.com/articles/the-aca-subsidy-cliff-is-back-in-2026-what-that-means-and-how-we-plan-around-it",
+          "finding": "Saglik-sigortasi koprusunun kirilganligi: 2026'dan itibaren gelir FPL %400'un ustundeyse ACA prim destegi tamamen kesiliyor (cliff), prim artislari medyan ~%18; yari-zamanli is sigortasi da is kaybiyla yok olabilir — Barista FIRE'in en zayif halkasi."
+        }
+      ],
+      "caveat": "Barista FIRE bir \"kanit\" degil, planlama cercevesidir. Mantigi ampirik degil aritmetiktir: portfoyun her seyi karsilamasi yerine yari-zamanli gelir harcamalarin bir kismini (tipik %30-50) kapatir, boylece gereken birikim (genelde 25x) duser ve erken cikis mumkun olur. Iki gercek mekanizma var: (1) Portfoy dususlerinde gelir koprusu, dip noktada cok hisse satmayi (sequence-of-returns riski) azaltir; bu finansal-ekonomi acisindan saglam bir fikirdir (Kitces, ERN). (2) ABD'de yari-zamanli is saglik sigortasini ucuzlatabilir. ONEMLI DURUST AYRIM: %4 kurali Bengen'in 30 yillik yatay tarihine dayanir; erken emeklilerin 40-60 yillik ufkunda guvenli oran ~%3.25-3.5'e duser (ERN) — yani \"25x yeterli\" populer inanci uzun ufukta ZAYIFTIR, daha cok birikim ya da daha cok yari-zamanli gelir gerekir. Ayrica \"barista geliri kolayca bulunur/surer\" varsayimi test edilmemis bir davranissal/is-piyasasi bahsidir; saglik sorunu, isten cikarma veya isi sevmeme bu kopruyu kirabilir. Bu bir Turkiye degil agirlikla ABD-merkezli cercevedir; saglik-sigortasi kolu Turkiye/SGK baglaminda buyuk olcude gecersizdir.",
+      "safety": "Finansal risk: (1) Saglik-sigortasi koprusu kirilgan — ABD'de 2026'dan itibaren ACA \"subsidy cliff\" geri donuyor: gelir federal yoksulluk sinirinin %400'unu asarsa prim destegi TAMAMEN kesiliyor ve 2026 prim artislari medyan ~%18; yari-zamanli isin sundugu isveren sigortasi da is kaybiyla aninda yok olabilir. Yari-emeklilik plani saglik maliyetini hafife alirsa coker. (2) Sequence-of-returns riski: erken emeklilikte ilk 5-10 yilda piyaza dusukse ve buna ragmen portfoyden cekmek zorunda kalinirsa kalici hasar olur; barista geliri yeterli degilse %4 cekim uzun ufukta surdurulemez (ERN: ~%3.25-3.5 taban). (3) Gelir kopru varsayimi: dusuk maasli yari-zamanli isin her zaman bulunabilecegi/saglikla surdurulebilecegi garanti degildir — kotumserse stresli \"geri donus\" senaryosu ortaya cikar. Bireysel durum, ulke (Turkiye'de SGK farkli), vergi ve piyasa kosullarina gore degisir; yatirim/emeklilik tavsiyesi degildir, lisansli danismana danisin."
+    }
+  ]
+}

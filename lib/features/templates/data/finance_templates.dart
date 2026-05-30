@@ -91,6 +91,39 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.advanced,
     duration: 'Aylık',
     metadata: const {'method': 'zero_sum', 'tool': 'YNAB'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.expertConsensus,
+      citations: [
+        Citation(
+          source: 'Thaler RH (1999) — Journal of Behavioral Decision Making',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Zihinsel muhasebe: parayı kategorilere ayırmak öz-kontrolü destekler — ama harcamayı azaltacağını garanti etmez.',
+          url:
+              'https://onlinelibrary.wiley.com/doi/abs/10.1002/(SICI)1099-0771(199909)12:3%3C183::AID-BDM318%3E3.0.CO;2-F',
+        ),
+        Citation(
+          source: 'FCAC (2019) — Bütçe boylamsal mobil-app çalışması',
+          level: EvidenceLevel.cohort,
+          finding:
+              'Bütçe tutanlar harcamayı düşürmeye daha yatkın (%83 vs %68) — ama gözlemsel/öz-seçim, nedensellik değil.',
+          url:
+              'https://www.canada.ca/en/financial-consumer-agency/programs/research/financial-education-budgeting-mobile-technology-follow-up-study.html',
+        ),
+        Citation(
+          source: 'BehavioralEconomics.com (2023) — The Budgeting App Trap',
+          level: EvidenceLevel.preliminary,
+          finding:
+              'Ters yön: harcama bilgisine erişim dönem sonunda harcamayı ARTIRABİLİYOR.',
+          url:
+              'https://www.behavioraleconomics.com/the-budgeting-app-trap-when-spending-information-backfires/',
+        ),
+      ],
+      caveat:
+          'ZBB\'yi tek başına izole eden hane-bazlı RCT YOK; pozitif kanıt ya kurumsal finanstan (bireye transfer edilemez) ya gözlemsel anketlerden. Genel bütçeleme RCT\'leri karma: mali stres düşebilir ama tasarrufta çoğu kez anlamlı fark çıkmaz. "Kanıtlanmış üstün yöntem" söylemi abartılı — etkisi tutarlı uygulamaya bağlı.',
+      safety:
+          'Saf ZBB bakiyeyi sıfırladığı için önce acil-durum fonu + gerçekçi "tampon kategori" ayır, yoksa beklenmedik giderde kart borcuna düşersin. Sürekli kalem-kalem izleme yorucudur; bırakılırsa sistem çöker — terk edilen ZBB yerine tutarlı bir 50/30/20 daha iyidir. Bu bir bütçe disiplinidir, getiri stratejisi değil.',
+    ),
     items: const [
       TemplateItem(name: '1. Tüm geliri yaz', detail: 'Maaş + ek gelirler'),
       TemplateItem(
@@ -128,6 +161,36 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Aylık',
     metadata: const {'physical': 'cash_or_separate_accounts'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Soman & Cheema (2011) — Journal of Marketing Research 48(SPL)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Hindistan saha RKÇ\'si: parayı iki zarfa bölmek (partitioning) tasarrufu ~%72 artırdı — ama tasarruf hakkında, harcama azaltma değil.',
+          url: 'https://journals.sagepub.com/doi/10.1509/jmkr.48.SPL.S14',
+        ),
+        Citation(
+          source: 'Prelec & Simester (2001) — Marketing Letters 12(1)',
+          level: EvidenceLevel.preliminary,
+          finding:
+              'Küçük-N lab: kartla ödeyenler nakde göre ~2× teklif verdi ("ödeme acısı"). Nakit/zarf primi.',
+          url: 'https://link.springer.com/article/10.1023/A:1008196717017',
+        ),
+        Citation(
+          source: 'Trutmann et al. / van der Cruijsen (2024) — pain of paying revisited',
+          level: EvidenceLevel.cohort,
+          finding:
+              'Yeni kanıt KARIŞIK: nakit-kart farkı zamanla zayıflıyor, dijital bildirimler de "ödeme acısı" yaratabiliyor.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11444724/',
+        ),
+      ],
+      caveat:
+          'Partitioning kanıtı gerçek ama tek/küçük (N=146, tek popülasyon) ve TASARRUF hakkında. "Nakitle daha az harcarsın" inancı modern dijital ödemede giderek daha az geçerli (karışık kanıt). Mekanizma makul, etki bireysel — "kanıtlanmış genel çözüm" değil.',
+      safety:
+          'Bu harcama-azaltma için, getiri tavsiyesi değil. Büyük nakit tutmak hırsızlık/enflasyon riski — dijital "zarf" (kategori bütçe uygulaması) aynı partitioning faydasını nakit riski olmadan sağlar. Otomatik sabit giderlere (kira/fatura) zarf uygun değil.',
+    ),
     items: const [
       TemplateItem(name: '📩 Market', detail: '₺2,500 — ay başında nakit/kart'),
       TemplateItem(name: '📩 Eğlence', detail: '₺1,000'),
@@ -230,6 +293,31 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli (uzun vade)',
     metadata: const {'frequency': 'monthly', 'horizon': '10+ years'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Vanguard (Finlay & Zorn, 2023) — Invest now or hold cash?',
+          level: EvidenceLevel.cohort,
+          finding:
+              'MSCI World 1976-2022: lump-sum DCA\'yı zamanın ~%68\'inde GETİRİ olarak yendi (medyan ~%2.2 daha yüksek).',
+          url:
+              'https://corporate.vanguard.com/content/dam/corp/research/pdf/cost_averaging_invest_now_or_temporarily_hold_your_cash.pdf',
+        ),
+        Citation(
+          source: 'Constantinides GM (1979) — J. Financial & Quantitative Analysis 14(2)',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Teorik kanıt: DCA lump-sum\'a göre SUBOPTIMAL (yeni bilgiyi yok sayar).',
+          url:
+              'https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/abs/note-on-the-suboptimality-of-dollarcost-averaging-as-an-investment-policy/0C483B96429655B24F34FB628CF9CEEB',
+        ),
+      ],
+      caveat:
+          'ÖNEMLİ: DCA bir GETİRİ stratejisi DEĞİLDİR — elinde toplu para varsa hemen yatırmak (lump-sum) zamanın ~2/3\'ünde daha çok kazandırır (Vanguard). DCA\'nın gerçek faydası zamanlama-riskini + pişmanlığı azaltması (psikolojik sigorta) ve düzenli yatırım alışkanlığıdır. Maaştan düzenli yatırım zaten doğal DCA\'dır.',
+      safety:
+          'Hiçbir strateji kayba karşı koruma SAĞLAMAZ; DCA sadece ortalama maliyeti yumuşatır. "Düşüşte daha çok al" yalnızca çeşitlendirilmiş, düşük-maliyetli geniş endeks için geçerlidir — tek hisse/kriptoda DCA zararı BÜYÜTEBİLİR. Önce acil fon + yüksek-faizli borç tasfiyesi.',
+    ),
     items: const [
       TemplateItem(
         name: 'Aylık miktar belirle',
@@ -268,6 +356,30 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Uzun vade',
     metadata: const {'funds': 3, 'rebalance': 'yearly'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'S&P Dow Jones — SPIVA U.S. Scorecard Year-End 2024',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '20 yılda büyük-sermaye fonlarının %88-97\'si S&P 500\'ü yenemedi; süre uzadıkça aktif fonun yenilme oranı artar.',
+          url:
+              'https://www.spglobal.com/spdji/en/documents/spiva/spiva-us-year-end-2024.pdf',
+        ),
+        Citation(
+          source: 'Sharpe WF (1991) — Financial Analysts Journal 47(1)',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Maliyetlerden sonra aktif yönetim matematiksel olarak ortalamada kaybeder ("aktif yönetimin aritmetiği").',
+          url: 'https://www.tandfonline.com/doi/abs/10.2469/faj.v47.n1.7',
+        ),
+      ],
+      caveat:
+          '"Düşük-maliyetli pasif endeks üstündür" kanıtı GÜÇLÜ (RCT değil, on-yıllık SPIVA verisi). Ama üç fonun TAM oranları optimal değil, makul bir varsayılandır — ideal dağılım yaş/risk/para birimine bağlı. SPIVA "endeks daha çok kazandırır" demez; "aktif fonların çoğu benchmark\'ı yenemez" der. Beklenti piyasayı DÜŞÜK maliyetle yakalamak, aşmak değil.',
+      safety:
+          'Geçmiş getiri geleceği garanti etmez; düşüşlerde ciddi geçici kayıp (-%30/-%50) olabilir, panik satışı kalıcı zarara çevirir. Türkiye\'de: yüksek enflasyon, TL değer kaybı, yerel fon/ETF\'lerde yüksek gider oranı (TER) ve döviz/vergi-stopaj kurallarını kontrol et — "düşük maliyet" avantajı yüksek komisyon/vergiyle silinebilir.',
+    ),
     items: const [
       TemplateItem(
         name: '%60 Yerli',
@@ -304,6 +416,39 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Uzun vade',
     metadata: const {'stocks': 60, 'bonds': 40, 'age_adjusted': true},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.expertConsensus,
+      citations: [
+        Citation(
+          source: 'Markowitz H (1952) — The Journal of Finance 7',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              '60/40\'ın teorik temeli: mean-variance optimizasyonu (Modern Portföy Teorisi).',
+          url:
+              'https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1540-6261.1952.tb01525.x',
+        ),
+        Citation(
+          source: 'Morgan Stanley IM (2023) — Return of the 60/40',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              '60/40 2022\'de %17.5 düştü — 1937\'den beri en kötü yıl; hisse-tahvil korelasyonu pozitife döndü.',
+          url:
+              'https://www.morganstanley.com/im/publication/insights/articles/article_bigpicturereturnofthe6040_ltr.pdf',
+        ),
+        Citation(
+          source: 'CFA Institute (Pham et al., 2025) — 60/40 performansı',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Dimson-Marsh-Staunton 1901-2022 çok-ülkeli backtest: reel getiriler ülkeye göre değişir; korelasyon sabit değil.',
+          url:
+              'https://rpc.cfainstitute.org/research/reports/2025/performance-of-the-60-40-portfolio',
+        ),
+      ],
+      caveat:
+          'Kanıt RCT değil, tarihsel backtest + portföy teorisi. "60/40 çeşitlenme sağlar, ikisi birden düşmez" inancı 2022\'de çöktü: hisse-tahvil korelasyonu pozitife dönüp portföy %17.5 düştü. Performans faiz rejimine bağlı; "her koşulda güvenli denge" algısı abartılı — bir başlangıç çerçevesidir, yaşa/ufka/faize göre ayarlanmalı.',
+      safety:
+          '2022 gösterdi: 60/40 tek yılda %17-25 kaybedebilir ve hisse+tahvil AYNI ANDA düşebilir — "tahvil dengeler" koruması her zaman çalışmaz. Kısa vadede gerekecek parayı bu portföyde tutma; tek-ülkeye (yalnız ABD veya BIST) aşırı yüklenme.',
+    ),
     items: const [
       TemplateItem(name: '%60 Hisse', detail: 'Endeks fonu (BIST + global)'),
       TemplateItem(name: '%40 Tahvil', detail: 'Devlet + corporate'),
@@ -331,6 +476,30 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.advanced,
     duration: 'Uzun vade',
     metadata: const {'risk_parity': true, 'creator': 'Ray Dalio'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Asness, Frazzini & Pedersen (2012) — Financial Analysts Journal 68(1)',
+          level: EvidenceLevel.preliminary,
+          finding:
+              'Risk-parity\'nin akademik dayanağı (kaldıraçtan kaçınma) — ama yazarlar stratejiyi satan AQR\'dan (çıkar çatışması).',
+          url:
+              'https://www.aqr.com/-/media/AQR/Documents/Insights/Journal-Article/Leverage-Aversion-and-Risk-Parity.pdf',
+        ),
+        Citation(
+          source: 'Markov Processes / CAIA (2024) — Risk Parity Not Performing?',
+          level: EvidenceLevel.preliminary,
+          finding:
+              'Canlı kanıt: 2022 risk-parity için 1937\'den beri en kötü yıl; hisse+tahvil birlikte düşünce diversifikasyon kayboldu (-%30\'a varan).',
+          url: 'https://caia.org/blog/2024/01/02/risk-parity-not-performing-blame-weather',
+        ),
+      ],
+      caveat:
+          'Cazibesi büyük ölçüde geriye-dönük backtest + teoriden gelir; canlı performans karışık. "Altın çağı" (1990-2020) tarihteki en büyük faiz-düşürme rejimine denk geldi (tahvile yüklü portföye tailwind). 2020\'de S&P Risk Parity %28, 2022\'de ~%19.5 düştü. Dalio\'nun popüler "All Weather" versiyonu KALDIRAÇSIZDIR — akademik makalenin test ettiği kaldıraçlı versiyon DEĞİL.',
+      safety:
+          'Teorik avantaj KALDIRAÇA bağlı; kaldıraç faiz şoklarında + hisse/tahvil birlikte düşünce kayıpları büyütür (2022). Kaldıraçsız versiyon riski azaltır ama getiriyi de düşürür ve faiz artışında 60/40\'ın gerisinde kalabilir. 1990-2020 tailwind\'i büyük ölçüde tükendi.',
+    ),
     items: const [
       TemplateItem(name: '%30 Hisse senedi', detail: 'Endeks fonları'),
       TemplateItem(name: '%40 Uzun vadeli tahvil', detail: '20+ yıl vade'),
@@ -464,6 +633,30 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '12-60 ay',
     metadata: const {'method': 'consolidation_loan'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'TransUnion (2023) — Debt Consolidation & Credit Performance',
+          level: EvidenceLevel.cohort,
+          finding:
+              'Konsolide edenlerde bakiyeler düşüyor ama davranış değişmezse ~18 ayda eski seviyeye geri dönebiliyor.',
+          url: 'https://newsroom.transunion.com/debt-consolidation-aug2023/',
+        ),
+        Citation(
+          source: 'CFPB — Ask CFPB: Consolidating credit card debt',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Konsolidasyon borcu yok etmez, yeniden yapılandırır; fayda yeni faizin gerçekten düşük olmasına + davranış değişimine bağlı.',
+          url:
+              'https://www.consumerfinance.gov/ask-cfpb/what-do-i-need-to-know-if-im-thinking-about-consolidating-my-credit-card-debt-en-1861/',
+        ),
+      ],
+      caveat:
+          'Borç birleştirme bir "azaltma" değil "yeniden yapılandırma" aracıdır — tek başına borcu yok etmez. Kanıt gözlemsel (TransUnion) + regülatör görüşü, RCT yok (konsolide edenler zaten daha disiplinli olabilir → seçilim yanlılığı). Faydası İKİ koşula bağlı: yeni faiz gerçekten düşük + harcama davranışı değişir.',
+      safety:
+          'Yeniden-borçlanma tuzağı belgelenmiş: boşalan kartları tekrar doldurursan çift borç olur — kartları kapat/limit düşür. Düşük aylık taksit genelde daha UZUN vade = daha çok toplam faiz; kararı "toplam geri ödeme + APR"ye göre ver. Teminatlı konsolidasyon (ev/araç) ödeyemezsen teminatı kaybettirir.',
+    ),
     items: const [
       TemplateItem(
         name: '1. Tüm borç tutarını topla',
@@ -513,6 +706,37 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.advanced,
     duration: '15-25 yıl',
     metadata: const {'rule': '25x', 'withdrawal_rate': 4},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Bengen WP (1994) — Journal of Financial Planning',
+          level: EvidenceLevel.cohort,
+          finding:
+              '%4 kuralının kökeni: ABD tarihsel verisinde 30 yıl için ~%4 güvenli çekim oranı (SAFEMAX).',
+          url:
+              'https://www.financialplanningassociation.org/article/journal/OCT94-determining-withdrawal-rates-using-historical-data',
+        ),
+        Citation(
+          source: 'Cooley, Hubbard & Walz (1998) — Trinity Study, AAII Journal',
+          level: EvidenceLevel.cohort,
+          finding:
+              '30 yıllık ufukta ~%4 çekim tarihsel olarak ~%95 başarı oranıyla sürdü.',
+          url: 'https://www.aaii.com/journal/199802/feature.pdf',
+        ),
+        Citation(
+          source: 'Pfau WD (2010) — An International Perspective on Safe Withdrawal Rates',
+          level: EvidenceLevel.cohort,
+          finding:
+              '17 ülke verisinde çoğu ülke için güvenli oran %4\'ün ALTINDA — %4 bir ABD istisnası olabilir.',
+          url: 'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1699526',
+        ),
+      ],
+      caveat:
+          '%4 kuralı RCT değil, ABD\'ye özgü tarihsel backtest; geleceğin geçmişe benzeyeceğini varsayar. Üç zayıflık: (1) ABD-istisnası yanlılığı (Pfau: çoğu ülke <%4); (2) sıralı-getiri riski (erken kötü piyasa) tükenmenin asıl sebebi; (3) kural 30 YIL içindir — FIRE 40-50+ yıl ister, bu güvenli oranı ~%3.25-3.5\'e indirir (yani 25x değil ~28-31x). "25x" sadece %4\'ün matematiksel tersi.',
+      safety:
+          '%4 garanti değil tarihsel olasılık; Pfau senaryolarında ~%30 başarısızlık ihtimali. Erken/uzun ufukta sabit %4 fazla agresif — daha temkinli %3.25-3.5 başlangıç, kötü piyasada harcama kısma esnekliği (guardrails), nakit tamponu düşün. TR\'ye özgü enflasyon/kur/vergi gerçeğinde ABD backtest\'i doğrudan geçerli olmayabilir.',
+    ),
     items: const [
       TemplateItem(
         name: 'Yıllık giderini hesapla',
@@ -549,6 +773,30 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.expert,
     duration: '10-15 yıl',
     metadata: const {'lifestyle': 'minimal', 'annual_expense': '50-100k'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.expertConsensus,
+      citations: [
+        Citation(
+          source: 'Bengen WP (1994) — Journal of Financial Planning',
+          level: EvidenceLevel.preliminary,
+          finding:
+              '%4 kuralı temeli (ABD tarihsel backtest, 30 yıl); FIRE varyantlarının dayandığı çekim oranı.',
+          url:
+              'https://www.financialplanningassociation.org/article/journal/OCT94-determining-withdrawal-rates-using-historical-data',
+        ),
+        Citation(
+          source: 'Jeske K (Early Retirement Now) — Safe Withdrawal Rate Series',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              '50-60 yıl ufuk için güvenli oran ~%3.25-3.5; %4/25x uzun ufukta iyimser.',
+          url: 'https://earlyretirementnow.com/safe-withdrawal-rate-series/',
+        ),
+      ],
+      caveat:
+          'Lean FIRE ampirik kanıt değil, ARİTMETİK çerçeve: 25x/%4 kuralı bilinçli düşük tutulmuş harcamaya uygulanır. Lean\'e özgü dürüst açı: mutlak tampon düşük olduğu için aynı yüzdelik şok (enflasyon, kriz, sağlık gideri) reel olarak daha çok acıtır — kesilecek "lüks" yoktur, harcama zaten kemikte. 50+ yıl ufukta %4 yetersiz.',
+      safety:
+          'Düşük tampon, beklenmedik büyük gider veya yüksek enflasyonda portföyü hızla tüketebilir; kemer sıkma çoğu zaman mümkün değil. Erken emeklilikte %3.25-3.5 daha savunulabilir (= daha büyük birikim). Kırılganlığı azaltmak için: esnek çekim kuralı, 1-2 yıl nakit tampon, yarı-zamanlı gelir (Barista FIRE), ayrı sağlık/acil fonu.',
+    ),
     items: const [
       TemplateItem(name: 'Yıllık gider', detail: '₺50-100k'),
       TemplateItem(name: 'Hedef portföy', detail: '₺1.5M-₺2.5M'),
@@ -573,6 +821,31 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '5-10 yıl yoğun yatırım',
     metadata: const {'phase': 'front_loaded'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.expertConsensus,
+      citations: [
+        Citation(
+          source: 'Dimson, Marsh & Staunton — UBS Global Investment Returns Yearbook 2025',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '125 yıl, 23 ülke: dünya hisseleri için ~%5.2 reel getiri — popüler %7 (ABD) varsayımı iyimser/yanlı.',
+          url:
+              'https://www.jbs.cam.ac.uk/2025/report-stocks-have-far-outperformed-over-the-long-term/',
+        ),
+        Citation(
+          source: 'DALBAR QAIB (2024-25) — Quantitative Analysis of Investor Behavior',
+          level: EvidenceLevel.cohort,
+          finding:
+              '"Dokunmadan beklet" varsayımı davranışsal olarak kırılır: yatırımcılar paniğe kapılıp endeksin altında kalır.',
+          url:
+              'https://www.prnewswire.com/news-releases/investors-missed-the-best-of-times-302401590.html',
+        ),
+      ],
+      caveat:
+          'Coast FIRE\'ın bileşik-büyüme aritmetiği doğru ama TEK varsayıma — beklenen reel getiriye — aşırı duyarlı; t=30+ yılda duyarlılık katlanır. Popüler %7 reel (ABD) yerine küresel ~%5.2 (Dimson-Marsh-Staunton) kullanmak terminal serveti kabaca yarıya indirir — varsayım değişince çerçeve çöker. RCT değil, backtest.',
+      safety:
+          'Katkıları erken kesip yanlış (iyimser) getiri varsayarsan, uzun ayı piyasası/enflasyon gerçeğini ancak 15-20 yıl sonra, telafisi zorken görürsün. %5-6 gibi muhafazakâr reel getiriyle planla, periyodik yeniden hesapla, güvenlik marjı bırak.',
+    ),
     items: const [
       TemplateItem(
         name: 'Yoğun yatırım',
@@ -609,6 +882,37 @@ class FinanceTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '10-15 yıl',
     metadata: const {'phase': 'semi_retirement'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.expertConsensus,
+      citations: [
+        Citation(
+          source: 'Kitces M (2018) — Understanding Sequence of Returns Risk',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Yarı-zamanlı gelir köprüsü, portföy düşüşlerinde dipte çok hisse satmayı (sıralı-getiri riski) azaltır — finansal-ekonomi açısından sağlam.',
+          url:
+              'https://www.kitces.com/blog/understanding-sequence-of-return-risk-safe-withdrawal-rate-bear-market-bad-decade/',
+        ),
+        Citation(
+          source: 'Bengen WP (1994) — Journal of Financial Planning',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              '25x/%4 temeli; Barista FIRE bunu yarı-zamanlı gelirle düşürür (gereken birikimi azaltır).',
+          url:
+              'https://www.financialplanningassociation.org/article/journal/OCT94-determining-withdrawal-rates-using-historical-data',
+        ),
+        Citation(
+          source: 'KFF (2025) — ACA Premium Tax Credit "subsidy cliff"',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'ABD\'de sağlık-sigortası köprüsü kırılgan: 2026\'da subsidy cliff geri dönüyor, gelir eşiği aşılırsa prim desteği tamamen kesilir.',
+        ),
+      ],
+      caveat:
+          'Barista FIRE kanıt değil planlama çerçevesidir: yarı-zamanlı gelir harcamaların bir kısmını (~%30-50) karşılar, gereken birikimi düşürür. İki gerçek mekanizma: (1) portföy düşüşünde gelir köprüsü (sıralı-getiri riskini azaltır — Kitces); (2) ABD\'de yarı-zamanlı iş sağlık sigortasını ucuzlatabilir. Ama dayandığı %4 kuralı 30 yıllık ABD tarihine bağlı.',
+      safety:
+          'Sağlık-sigortası köprüsü kırılgan (ABD ACA subsidy cliff 2026\'da dönüyor; iş kaybıyla işveren sigortası anında yok olur). Sıralı-getiri riski: erken yıllarda piyasa düşükse ve çekmek zorunda kalırsan kalıcı hasar — barista geliri yetmezse %4 uzun ufukta sürdürülemez (~%3.25-3.5).',
+    ),
     items: const [
       TemplateItem(
         name: 'Yatırımlar = giderin yarısı',
