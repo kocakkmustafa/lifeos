@@ -17,6 +17,8 @@ class SupplementTemplates {
         _veganStack,
         _pmsCalcium,
         _menstrualIron,
+        _prebioticFiber,
+        _probioticGutBrain,
       ];
 
   static final _foundationalStack = PresetTemplate(
@@ -594,6 +596,90 @@ class SupplementTemplates {
           'Ferritin <30 ng/mL eşiği sporcu popülasyonundan; genel WHO klinik eşiği 15 ng/mL. Tanı/klinisyen onayı olmadan yüksek doz (≥100 mg elemental; ÜL 45 mg) güvenli değildir.',
       safety:
           'Hemokromatoz veya hemoglobinopati öyküsünde KESİNLİKLE kullanma — kendi kendine yüksek doz demir hemokromatozu maskeleyebilir/ağırlaştırabilir. Her demir takviyesi için doktor onayı şart.',
+    ),
+  );
+
+  // ── Yeni: bağırsak sağlığı / mikrobiyom (eksik-alan araştırmasından) ──
+
+  static final _prebioticFiber = PresetTemplate(
+    id: 'prebiotic_fiber',
+    title: 'Prebiyotik Lif (İnülin/FOS/GOS)',
+    subtitle: 'Faydalı bakterileri besle',
+    description:
+        'Günde 5-10 g prebiyotik lif (inülin, FOS veya GOS) besinden ya da '
+        'takviyeyle al. GI yan etkileri azaltmak için 3-5 g/gün ile başla, '
+        '2 haftada artır.',
+    rationale:
+        'Prebiyotik lif faydalı bakterileri (Bifidobacterium, Lactobacillus) '
+        'seçici olarak besler; ancak toplam mikrobiyom çeşitliliğini güvenilir '
+        'biçimde artırmaz.',
+    icon: Icons.grass_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli',
+    metadata: const {'dose': '5-10g'},
+    items: const [
+      TemplateItem(name: '3-5 g ile başla', detail: 'GI uyumu için'),
+      TemplateItem(name: '2 haftada 5-10 g', detail: 'Kademeli artır'),
+      TemplateItem(
+          name: 'Besinden de al', detail: 'Soğan, sarımsak, pırasa, muz'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Vinelli V et al. (2022) — Nutrients',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '44 RKÇ derlemesi: diyet lif müdahaleleri tutarlı biçimde Bifidobacterium\'u artırdı; alfa çeşitlilik çoğu çalışmada anlamlı değişmedi.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/35807739/',
+        ),
+      ],
+      caveat:
+          'Bifidobacterium/Lactobacillus\'u artırır ama toplam alfa çeşitliliği güvenilir biçimde yükseltmez. Yüksek doz FOS/GOS (≥16 g) glisemik metabolizma endişesiyle ilişkilendirildi; "yanıtsız" profiller yaygın; uzun-vade veri sınırlı.',
+      safety:
+          'SIBO kesin kontrendikasyon — prebiyotik fermentasyon bakteriyel aşırı büyümeyi kötüleştirir. IBS\'de dikkatli (düşük-FODMAP kaynaklar); >10 g/gün şişkinlik/gaz yaygın; prediyabet/insülin direncinde yüksek dozdan kaçın.',
+    ),
+  );
+
+  static final _probioticGutBrain = PresetTemplate(
+    id: 'probiotic_gut_brain',
+    title: 'Probiyotik — Bağırsak-Beyin Ekseni',
+    subtitle: 'Ruh hali · tedavi yerine geçmez',
+    description:
+        'Lactobacillus + Bifidobacterium içeren çok-suşlu probiyotikler '
+        '(≥10⁹ CFU/gün) 4-8 hafta, standart tedaviye EK olarak kullanıldığında '
+        'depresyon/anksiyete semptomlarında mütevazı iyileşme sağlayabilir.',
+    rationale:
+        'Meta-analizler probiyotiklerin depresif/anksiyete semptomlarını '
+        'azaltabileceğini gösteriyor; ama önyargı düzeltilince etki belirgin '
+        'küçülüyor — destekleyici, tedavi değil.',
+    icon: Icons.psychology_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.intermediate,
+    duration: '4-8 hafta',
+    metadata: const {'cfu': '>=1e9', 'multistrain': true},
+    items: const [
+      TemplateItem(
+          name: 'Çok-suşlu', detail: 'Lactobacillus + Bifidobacterium'),
+      TemplateItem(name: '≥10⁹ CFU/gün', detail: 'Yeterli doz'),
+      TemplateItem(name: '4-8 hafta', detail: 'Standart tedaviye EK olarak'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Asad A et al. (2024) — Nutrition Reviews',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '23 RKÇ meta-analizi (n=1.401): probiyotikler depresif semptomları azalttı (SMD -0.96; yüksek-önyargı çalışmalar çıkınca -0.64); anksiyete -0.59.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/39731509/',
+        ),
+      ],
+      caveat:
+          'Ham etki büyük ama önyargı düzeltmesinde ~%33 azalıyor; diğer meta-analizler çok daha küçük etki bildiriyor (d≈0.24). Suş/doz heterojenitesi + yayın önyargısı yüksek; yalnızca 4-8 hafta verisi var. Probiyotikler psikiyatrik durumlar için ONAYLI tedavi DEĞİL.',
+      safety:
+          'Bağışıklığı baskılanmış bireyler (transplant, kemoterapi, ileri HIV, YBÜ) KULLANMAMALI — canlı probiyotiklerden bakteremi/fungemi belgelenmiştir (CDC 2024). Yapısal kalp hastalığında endokardit riski; psikiyatrik ilaç kullananlar hekim onayı almalı.',
     ),
   );
 }

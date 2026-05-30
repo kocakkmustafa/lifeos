@@ -16,6 +16,8 @@ class NutritionTemplates {
         _plantBased,
         _carnivore,
         _carbCycling,
+        _plantVariety,
+        _fermentedFoods,
       ];
 
   static final _cuttingDiet = PresetTemplate(
@@ -354,5 +356,87 @@ class NutritionTemplates {
       TemplateItem(name: 'Protein', detail: 'Her gün sabit (2 g/kg)'),
       TemplateItem(name: 'Yüksek karb timing', detail: 'Antrenman sonrası 2 saat'),
     ],
+  );
+
+  // ── Yeni: bağırsak sağlığı / mikrobiyom (eksik-alan araştırmasından) ──
+
+  static final _plantVariety = PresetTemplate(
+    id: 'plant_variety_30',
+    title: 'Haftada 30 Farklı Bitki',
+    subtitle: 'Mikrobiyom çeşitliliği',
+    description:
+        'Haftada 30+ farklı bitki türü tüketmeyi hedefle (sebze, meyve, '
+        'baklagil, tam tahıl, kuruyemiş, tohum, ot ve baharatlar AYRI sayılır). '
+        '10\'dan 20\'ye çıkmak bile mikrobiyom çeşitliliğiyle ilişkilidir.',
+    rationale:
+        'Bitki çeşitliliği yüksek olanlarda bağırsak mikrobiyom çeşitliliği '
+        'daha yüksektir; tek bir gıdayı çok yemekten ziyade ÇEŞİTLİLİK önemli.',
+    icon: Icons.local_florist_outlined,
+    domain: TemplateDomain.nutrition,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Haftalık',
+    metadata: const {'target': '30_plants_week'},
+    items: const [
+      TemplateItem(name: 'Türleri say', detail: 'Ot ve baharatlar da dahil'),
+      TemplateItem(name: 'Kademeli artır', detail: '2-4 haftada (GI için)'),
+      TemplateItem(name: 'Çeşitliliğe odaklan', detail: 'Miktardan çok tür'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'McDonald D et al. (2018) — mSystems (American Gut Project)',
+          level: EvidenceLevel.cohort,
+          finding:
+              'n>10.000: haftada 30+ bitki türü tüketenler ≤10 türe kıyasla anlamlı yüksek alfa çeşitlilik sergiledi.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/29795809/',
+        ),
+      ],
+      caveat:
+          'GÖZLEMSEL (RKÇ değil) — nedensellik kurulmadı. Alfa çeşitlilik, klinik sonuçlar için doğrulanmış bir biyobelirteç değildir. Hızlı lif artışı gaz/şişkinlik yapar; 2-4 haftada kademeli artır.',
+      safety:
+          'Hızlı lif artışı GI rahatsızlığa neden olabilir. IBS-D\'de yüksek-FODMAP bitkiler semptomu kötüleştirebilir (diyetisyen). Kronik böbrek hastalığında yüksek-potasyumlu bitkiler tıbbi gözetim gerektirir.',
+    ),
+  );
+
+  static final _fermentedFoods = PresetTemplate(
+    id: 'fermented_foods',
+    title: 'Fermente Gıda Çeşitliliği',
+    subtitle: 'Yoğurt/kefir/kimchi · canlı kültür',
+    description:
+        'Günde 1-6 porsiyon fermente gıda tüket (yoğurt, kefir, kimchi, lahana '
+        'turşusu, kombucha). Çeşitlilik, tek üründen fazla tüketmekten daha '
+        'önemlidir.',
+    rationale:
+        'Yüksek-fermente gıda diyeti küçük bir denemede mikrobiyom çeşitliliğini '
+        'artırdı ve inflamatuvar belirteçleri düşürdü — ama bulgu henüz bağımsız '
+        'doğrulanmadı.',
+    icon: Icons.set_meal_outlined,
+    domain: TemplateDomain.nutrition,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Günlük',
+    metadata: const {'servings': '1-6'},
+    items: const [
+      TemplateItem(name: 'Çeşitli ürünler', detail: 'Tek tip değil, karışım'),
+      TemplateItem(
+          name: 'Canlı kültür ara', detail: 'Pastörize/ısıl işlemli değil'),
+      TemplateItem(name: 'Günde 1-6 porsiyon', detail: 'Kademeli başla'),
+    ],
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.rct,
+      citations: [
+        Citation(
+          source: 'Wastyk HC et al. (2021) — Cell',
+          level: EvidenceLevel.rct,
+          finding:
+              '10 haftalık RKÇ (n=36): yüksek fermente-gıda diyeti mikrobiyota alfa çeşitliliğini artırdı ve 19 inflamatuvar sitokini düşürdü.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/34256014/',
+        ),
+      ],
+      caveat:
+          'Birincil RKÇ küçük (18 kişi/kol) ve daha büyük bir replikasyon bulguyu şimdiye dek doğrulayamadı. Raf "fermente" etiketli ürünler canlı kültür içermeyebilir (pastörize kombucha, ısıl işlemli turşu). Bireysel yanıtlar büyük farklılık gösterir.',
+      safety:
+          'Bağışıklığı baskılanmış bireyler (transplant, kemoterapi, ileri HIV) pastörize edilmemiş fermente ürünlerden kaçınmalı (bakteremi/fungemi). SIBO\'da kombucha/mayalı fermentler, histamin intoleransında yüksek-histaminli ürünler semptom yaratabilir.',
+    ),
   );
 }
