@@ -362,6 +362,7 @@ class WorkoutTemplates {
         _dailySteps,
         _perimenopauseStrength,
         _cyclePhaseStrength,
+        _pmsAerobic,
       ];
 
   static final _stronglifts5x5 = PresetTemplate(
@@ -971,5 +972,52 @@ class WorkoutTemplates {
       safety:
           'PCOS, amenore, düzensiz döngü veya hormonal kontraseptif kullananlarda döngüye dayalı planlama yanıltıcı olabilir ve uygulanmamalıdır.',
     ),
+  );
+
+  // ── PMS için aerobik egzersiz ──────────────────────────────────────────
+  static final _pmsAerobic = PresetTemplate(
+    id: 'pms_aerobic',
+    title: 'PMS için Aerobik Egzersiz',
+    subtitle: 'Haftada 3-5 gün · 30 dk',
+    description:
+        'Haftada 3-5 gün, 30 dakika orta yoğunlukta aerobik egzersiz (tempolu '
+        'yürüyüş, hafif koşu, yüzme, bisiklet) yap ve bunu tüm döngü boyunca '
+        'süreklilik gerektiren bir rutin olarak sürdür. Premenstrüel (luteal) '
+        'günlerde ruh hali/fiziksel semptom skorunu egzersizle birlikte '
+        'günlüğe işle.',
+    rationale:
+        'Düzenli aerobik egzersiz genel PMS semptom yükünü (psikolojik, '
+        'fiziksel, davranışsal) kontrol gruplarına göre azaltır. DÜRÜST not: '
+        'çalışmaların çoğu yüksek yanlılık riskli ve heterojen, etki abartılı '
+        'olabilir — yine de düşük riskli, genel sağlığa faydalı bir müdahale.',
+    icon: Icons.directions_run,
+    domain: TemplateDomain.workout,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli (haftada 3-5)',
+    metadata: const {'phase': 'all'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.rct,
+      citations: [
+        Citation(
+          source: 'Pearce E et al. (2020) — BJGP Open 4(3)',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '7 RKÇ (n=265) meta-analizi: egzersiz global PMS skorunu azalttı (SMD -1.08). Ancak %87 yüksek yanlılık riski, I²=%87.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7465566/',
+        ),
+      ],
+      caveat:
+          'Seviye DÜRÜSTÇE rct\'ye çekildi: kanıt bir sistematik derlemeden gelse de çalışmaların %87\'si yüksek yanlılık riskli ve heterojenite çok yüksek (I²=%87); gerçek etki daha küçük olabilir.',
+      safety:
+          'Şiddetli ruh hali bozukluğu, işleve engel olan PMDD belirtileri (yoğun depresyon, intihar düşüncesi) varsa egzersiz tek başına yeterli değildir; hekime başvur. Hormonal kontraseptifler PMS/PMDD\'yi değiştirebilir.',
+    ),
+    items: const [
+      TemplateItem(name: 'Haftada 3-5 gün', detail: '30 dk orta yoğunluk'),
+      TemplateItem(name: 'Tüm döngü boyunca', detail: 'Sadece luteal değil'),
+      TemplateItem(
+        name: 'Semptomu günlüğe işle',
+        detail: 'Luteal günlerde ruh hali',
+      ),
+    ],
   );
 }

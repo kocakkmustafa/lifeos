@@ -18,6 +18,8 @@ class HabitTemplates {
         _consistentSleepSchedule,
         _morningSunlight,
         _lutealHrvRest,
+        _periodHeatTherapy,
+        _perimenopauseCbti,
         _alcoholFreeDays,
         _dryJanuary,
         _auditSelfCheck,
@@ -969,5 +971,105 @@ class HabitTemplates {
       safety:
           'Servikal omurga rahatsızlığı olanlar önemli çalışma istasyonu değişikliklerinden önce fizyoterapiste danışmalıdır.',
     ),
+  );
+
+  // ── Kadın fizyolojisi: dismenore & perimenopoz pratikleri ──────────────
+  static final _periodHeatTherapy = PresetTemplate(
+    id: 'period_heat_therapy',
+    title: 'Adet Ağrısına Lokal Isı',
+    subtitle: 'Dismenore · ibuprofen kadar etkili',
+    description:
+        'Adet ağrısı (dismenore) günlerinde alt karın/bel bölgesine ~40°C '
+        'lokal ısı uygula: günde 8-12 saat sıcak su torbası, ısı sargısı veya '
+        'termofor, özellikle ağrının en yoğun olduğu ilk 1-2 gün. Döngüye-bağlı '
+        'bir alışkanlık olarak takip et.',
+    rationale:
+        'Lokal ısı tedavisi primer dismenore ağrısını plaseboya göre anlamlı '
+        'azaltır; RKÇ\'lerde etkisi ibuprofen kadar güçlü, asetaminofenden '
+        'üstün bulunmuştur. İlaç gerektirmeyen, yan etkisi çok düşük bir '
+        'öz-bakım seçeneği.',
+    icon: Icons.local_fire_department_outlined,
+    domain: TemplateDomain.habit,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Adet günleri',
+    metadata: const {'phase': 'menstrual'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Jo J, Lee SH (2018) — Scientific Reports 8:16252',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '6 RKÇ meta-analizi: ısı tedavisi menstrüel ağrıyı plasebo ve analjeziklere kıyasla azalttı.',
+          url: 'https://www.nature.com/articles/s41598-018-34303-z',
+        ),
+        Citation(
+          source: 'Akin MD et al. (2001) — Obstetrics & Gynecology 97(3)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Sürekli düşük-düzey topikal ısı (~12 saat/gün) primer dismenorede ibuprofen 400 mg kadar etkiliydi.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/11239634/',
+        ),
+      ],
+      caveat:
+          'Meta-analizdeki çalışmaların sayısı az ve kalitesi değişken; etki genelde kısa sürelidir (uygulama sırasında).',
+      safety:
+          'Cilt yanığını önlemek için kaynağı doğrudan cilde değil ince kumaş üzerine koy, uyurken yüksek ısıda bırakma. Ağrı her ay ısı/ilaçla geçmeyecek kadar şiddetliyse, adet dışı pelvik ağrı, anormal kanama veya yeni başlayan şiddetli ağrı varsa sekonder nedenler (endometriozis vb.) için hekime/jinekoloğa başvur.',
+    ),
+    items: const [
+      TemplateItem(
+        name: '~40°C lokal ısı',
+        detail: 'Alt karın/bel, ince kumaş üzerine',
+      ),
+      TemplateItem(name: 'İlk 1-2 gün öncelikli', detail: 'Ağrının en yoğun zamanı'),
+      TemplateItem(name: 'Döngüye bağla', detail: 'Ağrılı günleri işaretle'),
+    ],
+  );
+
+  static final _perimenopauseCbti = PresetTemplate(
+    id: 'perimenopause_cbti',
+    title: 'Perimenopoz Uykusu için CBT-I',
+    subtitle: 'Uyku-kısıtlama + uyaran-kontrolü',
+    description:
+        'Perimenopozda uyku sorunu (özellikle sıcak basmasıyla bölünen uyku) '
+        'için bilişsel-davranışçı uyku protokolü uygula: sabit kalkış saati, '
+        'yatakta yalnızca uykulu hissedince uzanma, 20 dk uyuyamazsan yataktan '
+        'kalk, yatak-zamanını gerçek uyku süresine göre daralt. Uyku/sıcak '
+        'basması günlüğüyle takip et.',
+    rationale:
+        'MsFLASH RKÇ\'si: CBT-I sıcak basması olan peri/postmenopozal kadınlarda '
+        'uykusuzluk şiddetini belirgin azalttı (ISI -9.9 puan; %70-84\'ü '
+        '"uykusuzluk yok" düzeyine geldi). Sıcak basması SIKLIĞINI değil, '
+        'uykuyu ve semptomun yaşamı bozma etkisini iyileştirir.',
+    icon: Icons.bedtime_outlined,
+    domain: TemplateDomain.habit,
+    difficulty: TemplateDifficulty.intermediate,
+    duration: '6-8 hafta',
+    metadata: const {'phase': 'perimenopause'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.rct,
+      citations: [
+        Citation(
+          source: 'McCurry SM et al. (2016) — JAMA Internal Medicine 176(7) (MsFLASH)',
+          level: EvidenceLevel.rct,
+          finding:
+              'n=106 RKÇ: telefon-tabanlı CBT-I ile ISI skoru 9.9 puan düştü; %70-84\'ü uykusuzluk-yok aralığında. Sıcak basması sıklığı değişmedi.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/27213646/',
+        ),
+      ],
+      caveat:
+          'Tek merkezli MsFLASH RKÇ\'si; CBT-I sıcak basmasının sıklığını değil uykuyu iyileştirir. En iyi sonuç için terapist desteği/yapılandırılmış program gerekebilir.',
+      safety:
+          'Uyku-kısıtlama gündüz uykululuğunu artırabilir; araç kullanıyorsan dikkat et. Şiddetli/dirençli vazomotor semptomlar, gece terlemesiyle birlikte kilo kaybı veya düzensiz/yeniden başlayan kanama varsa hekime başvur; menopozal hormon tedavisi bir seçenek olabilir, doktorunla değerlendir.',
+    ),
+    items: const [
+      TemplateItem(name: 'Sabit kalkış saati', detail: 'Hafta sonu dahil'),
+      TemplateItem(
+        name: 'Uykulu değilsen yataktan kalk',
+        detail: '20 dk kuralı',
+        note: 'Yatağı yalnızca uykuyla ilişkilendir (uyaran-kontrolü).',
+      ),
+      TemplateItem(name: 'Uyku/sıcak basması günlüğü', detail: 'Her gün kısa not'),
+    ],
   );
 }

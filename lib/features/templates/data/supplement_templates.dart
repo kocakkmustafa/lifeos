@@ -17,6 +17,8 @@ class SupplementTemplates {
         _veganStack,
         _pmsCalcium,
         _menstrualIron,
+        _periodGinger,
+        _periodZinc,
         _prebioticFiber,
         _probioticGutBrain,
       ];
@@ -681,5 +683,93 @@ class SupplementTemplates {
       safety:
           'Bağışıklığı baskılanmış bireyler (transplant, kemoterapi, ileri HIV, YBÜ) KULLANMAMALI — canlı probiyotiklerden bakteremi/fungemi belgelenmiştir (CDC 2024). Yapısal kalp hastalığında endokardit riski; psikiyatrik ilaç kullananlar hekim onayı almalı.',
     ),
+  );
+
+  // ── Dismenore için bitkisel/mineral destek ────────────────────────────
+  static final _periodGinger = PresetTemplate(
+    id: 'period_ginger',
+    title: 'Dismenore için Zencefil',
+    subtitle: 'İlk 3-4 gün · 750-2000 mg',
+    description:
+        'Dismenoresi olanlar için: adet kanamasının ilk 3-4 günü boyunca '
+        '(isteğe bağlı 1-2 gün önce başlayarak) günlük 750-2000 mg zencefil '
+        'tozunu bölünmüş dozlarda (ör. 250-500 mg ×3) al. Yalnızca ağrılı '
+        'döngülerde tetiklenen bir supplement alışkanlığı olarak işaretle.',
+    rationale:
+        'Meta-analiz (4 plasebo-kontrollü RKÇ): döngünün ilk 3-4 günü '
+        '750-2000 mg/gün zencefil tozu ağrı skorunu anlamlı düşürdü. Mekanizma '
+        'prostaglandin/lökotrien (COX) baskılanması; bazı çalışmalarda '
+        'ibuprofen/mefenamik asit ile benzer etkinlik.',
+    icon: Icons.medication_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Adetin ilk 3-4 günü',
+    metadata: const {'phase': 'menstrual', 'dose': '750-2000mg'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Daily JW et al. (2015) — Pain Medicine 16(12)',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Meta-analiz (4 RKÇ): döngünün ilk 3-4 günü 750-2000 mg/gün zencefil tozu ağrı skorunu anlamlı düşürdü (RR -1.85; %95 GA -2.87, -0.84).',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/26177393/',
+        ),
+      ],
+      caveat:
+          'Çalışmalar küçük ve çoğu İran kaynaklı; standardize edilmemiş zencefil preparatları arasında etki değişebilir. Etki orta derecelidir, NSAID alternatifi olarak konumlandırılabilir ama garanti değildir.',
+      safety:
+          'Yüksek doz zencefil mide rahatsızlığı yapabilir ve kan sulandırıcılarla (warfarin vb.) etkileşebilir; kanama bozukluğu, ameliyat öncesi dönem veya antikoagülan kullanımında hekime danış. Gebelikte yüksek dozdan kaçın. Şiddetli/ilerleyen adet ağrısında jinekolojik değerlendirme şart.',
+    ),
+    items: const [
+      TemplateItem(name: '750-2000 mg/gün', detail: 'Bölünmüş doz (250-500 mg ×3)'),
+      TemplateItem(name: 'İlk 3-4 gün', detail: 'İsteğe bağlı 1-2 gün önce başla'),
+      TemplateItem(name: 'Sadece ağrılı döngüde', detail: 'Tetiklenen alışkanlık'),
+    ],
+  );
+
+  static final _periodZinc = PresetTemplate(
+    id: 'period_zinc',
+    title: 'Dismenore için Çinko',
+    subtitle: 'İkincil seçenek · ≥8 hafta',
+    description:
+        'Dismenoresi olanlar için alternatif/ek bir supplement: en az 8 hafta '
+        'boyunca günlük ~7-50 mg elementer çinko (ör. çinko glukonat), tercihen '
+        'adet öncesi ve ilk günlerde düzenli al. Etkiyi döngü-bazlı ağrı '
+        'skoruyla izle.',
+    rationale:
+        'Meta-analiz (6 RKÇ, n=739): çinko ağrıyı belirgin azalttı; düşük '
+        'dozlar bile (~7 mg/gün) etkili olabilir, ≥8 hafta kullanım daha iyi '
+        'sonuç verir. Zencefile göre daha az köklü kanıt — ikincil seçenek.',
+    icon: Icons.medication_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.beginner,
+    duration: '≥8 hafta',
+    metadata: const {'phase': 'menstrual', 'dose': '7-50mg'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Hsu T-J et al. (2024) — Nutrients 16(23):4116',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '6 RKÇ, n=739 meta-analizi: çinko ağrıyı belirgin azalttı (Hedges g -1.54; %95 GA -2.27, -0.81). ≥8 hafta daha çok fayda.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/39683510/',
+        ),
+      ],
+      caveat:
+          'Yayın yanlılığı sinyali var (huni grafiği asimetrik) ve etki şişirilmiş olabilir; çalışmalar çoğunlukla küçük. Zencefile göre daha az köklü kanıt — ikincil bir seçenek olarak düşün.',
+      safety:
+          'Uzun süreli yüksek doz çinko (>40 mg/gün) bakır eksikliğine ve bağışıklık baskılanmasına yol açabilir; üst güvenli sınır genel olarak 40 mg/gün elementer çinkodur. Sürekli yüksek doz kullanmadan önce hekime danış. Şiddetli adet ağrısında jinekolojik değerlendirme şart.',
+    ),
+    items: const [
+      TemplateItem(name: '~7-50 mg elementer çinko', detail: 'Ör. çinko glukonat'),
+      TemplateItem(
+        name: '≥8 hafta düzenli',
+        detail: 'Adet öncesi + ilk günler',
+        note: 'Etki birikimlidir; tek döngüde beklemeyin.',
+      ),
+      TemplateItem(name: 'UL 40 mg/gün', detail: 'Aşmayın (bakır eksikliği)'),
+    ],
   );
 }

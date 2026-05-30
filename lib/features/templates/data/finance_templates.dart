@@ -11,6 +11,7 @@ class FinanceTemplates {
         ..._investmentStrategies,
         ..._debtPayoff,
         ..._fireMethodologies,
+        ..._moneyHabits,
       ];
 
   // ════════════════════════════════════════════════════════════════════
@@ -621,6 +622,312 @@ class FinanceTemplates {
         name: 'Stres azalır',
         detail: 'Tam emekli baskısı yok',
       ),
+    ],
+  );
+
+  // ════════════════════════════════════════════════════════════════════
+  // PARA MİKRO-ALIŞKANLIKLARI (davranışsal finans)
+  // ════════════════════════════════════════════════════════════════════
+
+  static final _moneyHabits = [
+    _savingsReminder,
+    _selfSpendingRule,
+    _earmarkPartition,
+    _shoppingListFirst,
+    _subscriptionAudit,
+    _expenseJournal,
+  ];
+
+  static final _savingsReminder = PresetTemplate(
+    id: 'savings_reminder',
+    title: 'Hedefe-Özgü Birikim Hatırlatması',
+    subtitle: 'Haftalık · "ne için" biriktirdiğini hatırla',
+    description:
+        'Haftada bir sabit bir hatırlatma kur: o haftaki birikim HEDEFİNİ '
+        'adıyla (ör. "tatil", "acil fon") hatırla ve mümkünse o an küçük bir '
+        'transfer yap. Genel "biriktir" değil, hedefin ADINI içeren hatırlatma '
+        'kullan.',
+    rationale:
+        'Çok-bankalı saha deneylerinde hedefe-özgü hatırlatmalar genel '
+        'olanlara göre ~2 kat daha etkili oldu; mekanizma "akılda tutma" '
+        '(top-of-mind). Hedefin adı dikkati canlı tutar.',
+    icon: Icons.notifications_active_outlined,
+    domain: TemplateDomain.budget,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Haftalık',
+    metadata: const {'cadence': 'weekly'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.rct,
+      citations: [
+        Citation(
+          source:
+              'Karlan, McConnell, Mullainathan & Zinman (2016) — Management Science 62(12)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Üç ülkede saha RCT\'leri: hatırlatmalar birikimi artırdı; hedefe-özgü hatırlatma genel olana göre ~2× etkili.',
+          url: 'https://doi.org/10.1287/mnsc.2015.2296',
+        ),
+        Citation(
+          source: 'Rodriguez & Saavedra (2019) — Journal of Development Economics',
+          level: EvidenceLevel.rct,
+          finding:
+              'Kolombiya ulusal SMS RCT\'si: metin-mesajı hatırlatmaları gençlerde mevduatı 8 ay boyunca kalıcı artırdı.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6469704/',
+        ),
+      ],
+      caveat:
+          'Etki büyüklüğü mütevazı (birkaç % ila bir miktar mevduat artışı) ve kanıt gelişmekte olan ülkelerdeki banka-hesabı bağlamlarından geliyor; yüksek gelirli bağlamda etki daha küçük olabilir. Çok sık bildirim "hatırlatma yorgunluğu" yaratıp etkiyi zayıflatabilir.',
+    ),
+    items: const [
+      TemplateItem(
+        name: 'Hedefi adıyla yaz',
+        detail: '"Tatil", "acil fon" — somut isim',
+        note: 'Genel "biriktir" değil, hedefin adı dikkati canlı tutar.',
+      ),
+      TemplateItem(name: 'Haftalık sabit hatırlatma', detail: 'Aynı gün/saat'),
+      TemplateItem(name: 'O an küçük transfer', detail: 'Mümkünse hemen aktar'),
+    ],
+  );
+
+  static final _selfSpendingRule = PresetTemplate(
+    id: 'self_spending_rule',
+    title: 'Kendi Harcama-Frenleme Kuralın',
+    subtitle: 'Kendi yazdığın kural · d=0.57',
+    description:
+        'Bir uzmanın kuralını ezberlemek yerine KENDİ harcama-frenleme kuralını '
+        'kendin üret ve harcama anında uygula. Ör: "Sepete 500 TL üstü istek '
+        'koyduysam önce bakiyemi açıp kontrol ederim" veya "Online sepette 1 '
+        'gece beklerim". Kuralı kendi dilinle yaz, görünür yere koy.',
+    rationale:
+        '29 çalışmalı meta-analiz: finansal öz-denetim stratejileri harcamayı '
+        'azaltır/birikimi artırır (d=0.57, orta etki). Üstelik kişinin KENDİ '
+        'ürettiği kurallar, uzman kurallarından daha etkili (sahiplenme etkisi).',
+    icon: Icons.edit_note_outlined,
+    domain: TemplateDomain.budget,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli',
+    metadata: const {'type': 'self_generated_rule'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Davydenko, Kolbuszewska & Peetz (2021) — PLOS ONE 16(7):e0253938',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '29 çalışma / 12 strateji meta-analizi: finansal öz-denetim harcamayı azalttı/birikimi artırdı (d=0.57).',
+          url: 'https://doi.org/10.1371/journal.pone.0253938',
+        ),
+        Citation(
+          source:
+              'Peetz & Davydenko (2021) — Journal of Experimental Social Psychology 97',
+          level: EvidenceLevel.rct,
+          finding:
+              'Kişinin kendi ürettiği stratejiler, uzman stratejilerine göre harcamayı daha çok azalttı.',
+        ),
+      ],
+      caveat:
+          'Meta-analiz yüksek heterojenlik (I²=%88) ve yayın yanlılığı içeriyor; çalışmaların büyük çoğunluğu laboratuvar ortamlı, gerçek-hayat bütçe etkisi daha belirsiz. "Kendin-üret" bulgusu tek bir araştırma grubundan.',
+    ),
+    items: const [
+      TemplateItem(
+        name: 'Kuralı kendin yaz',
+        detail: 'Kendi dilinle, somut eşik',
+        note: 'Sahiplenme etkisi: kendi kuralın daha çok işe yarar.',
+      ),
+      TemplateItem(name: 'Görünür yere koy', detail: 'Telefon/kart/cüzdan'),
+      TemplateItem(name: 'Harcama anında uygula', detail: 'O an dur ve kontrol et'),
+    ],
+  );
+
+  static final _earmarkPartition = PresetTemplate(
+    id: 'earmark_partition',
+    title: 'Birikimi Etiketle ve Ayır',
+    subtitle: 'İsimlendir + böl · ~%72 artış',
+    description:
+        'Birikimini hedefe göre ETİKETLE ve fiziksel/zihinsel olarak AYIR: tek '
+        'genel hesap yerine isimlendirilmiş ayrı bir hesaba/zarfa koy, hedefin '
+        'görsel hatırlatıcısını parayla birlikte tut. Mümkünse birikimi iki '
+        'parçaya böl.',
+    rationale:
+        'Hindistan saha RCT\'si: birikimi etiketleyip iki zarfa bölenler tek '
+        'zarfa göre ortalama ~%72 daha fazla biriktirdi. Mekanizma zihinsel '
+        'muhasebe + harcamaya kısmi engel (partitioning).',
+    icon: Icons.account_balance_wallet_outlined,
+    domain: TemplateDomain.budget,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli',
+    metadata: const {'mechanism': 'mental_accounting'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.rct,
+      citations: [
+        Citation(
+          source: 'Soman & Cheema (2011) — Journal of Marketing Research 48(SPL)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Düşük gelirli işçilerle randomize saha denemesi: etiketleme + parayı iki zarfa bölme birikimi tek zarfa göre ~%72 artırdı.',
+          url: 'https://doi.org/10.1509/jmkr.48.SPL.S14',
+        ),
+      ],
+      caveat:
+          'Tek bir bağlamdan (Hindistan kentsel yoksul, günlük nakit gelirli işçiler) geliyor; yüksek gelirli/dijital-bankacılık kullanıcılarına genellenebilirliği sınırlı.',
+      safety:
+          'Aşırı katı "dokunulmazlık" ters tepebilir: acil ihtiyaçta etiketli birikime erişmekten kaçınmak yüksek faizli borca yol açabilir. Acil durumlar için etiketli fonu kullanmak normaldir.',
+    ),
+    items: const [
+      TemplateItem(name: 'Hedefe göre isimlendir', detail: 'Ayrı hesap/zarf'),
+      TemplateItem(
+        name: 'İkiye böl',
+        detail: 'Biri "dokunulmaz", biri esnek',
+        note: 'Bölme, harcamaya psikolojik bir engel ekler.',
+      ),
+      TemplateItem(name: 'Görsel hatırlatıcı ekle', detail: 'Hedef etiketi/foto'),
+    ],
+  );
+
+  static final _shoppingListFirst = PresetTemplate(
+    id: 'shopping_list_first',
+    title: 'Önce Liste, Sonra Alışveriş',
+    subtitle: 'Plansız (impulse) alımı azalt',
+    description:
+        'Alışverişten (market, online sepet) ÖNCE ne alacağını liste yap ve '
+        'sadece listedekini al. Listeyi satın alma anından önce, sakin bir anda '
+        'oluştur; plan dışı ürünleri "sonra" kutusuna ayır.',
+    rationale:
+        'Online market deneyi: önceden liste yapmak ortalama harcamayı ve '
+        'plan-dışı alımları azalttı. Liste, alışverişi somut bir eylem planına '
+        '(implementation intention) çevirip anlık dikkat dağılmasını azaltır.',
+    icon: Icons.checklist_outlined,
+    domain: TemplateDomain.budget,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Her alışveriş',
+    metadata: const {'type': 'pre_commitment'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.rct,
+      citations: [
+        Citation(
+          source: 'Davydenko & Peetz (2020) — Journal of Consumer Behaviour 19(3)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Online markette önceden liste yapmak harcamayı ve plan-dışı alımları azalttı.',
+          url: 'https://doi.org/10.1002/cb.1812',
+        ),
+        Citation(
+          source: 'Davydenko, Kolbuszewska & Peetz (2021) — PLOS ONE meta-analizi',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Alışveriş listesi yazma, harcamayı azaltan yüksek-etkili öz-denetim stratejileri arasında.',
+        ),
+      ],
+      caveat:
+          'Birincil deney online market bağlamında ve görece küçük örneklemli; mutlak tasarruf mütevazı (~10-13 dolar). Mağaza-içi uzun-vadeli bütçe etkisi daha az test edilmiş.',
+    ),
+    items: const [
+      TemplateItem(
+        name: 'Listeyi önceden yap',
+        detail: 'Sakin bir anda, alıştan önce',
+        note: 'Acıkken/yorgunken değil — sakin kafayla.',
+      ),
+      TemplateItem(name: 'Sadece listedekini al', detail: 'Sapma = dur'),
+      TemplateItem(name: 'Plan dışını "sonra"ya at', detail: 'Hemen değil'),
+    ],
+  );
+
+  static final _subscriptionAudit = PresetTemplate(
+    id: 'subscription_audit',
+    title: 'Aylık Abonelik Denetimi',
+    subtitle: 'Kullanmadığını iptal et',
+    description:
+        'Ayda bir tüm tekrarlayan ödemeleri (streaming, uygulama, üyelik) '
+        'listele, son 30 günde gerçekten kullandıklarını işaretle, '
+        'kullanmadıklarını iptal et. Mümkünse otomatik-yenilemeyi kapat.',
+    rationale:
+        'Büyük ödeme-kartı verisi: iptal sürtünmesi/ataleti satıcı gelirini '
+        '~2 katına çıkarıyor — yani çoğu kişi artık değer vermediği aboneliği '
+        'sırf atalet yüzünden ödüyor. Periyodik aktif gözden geçirme bu '
+        'sızıntıyı keser.',
+    icon: Icons.subscriptions_outlined,
+    domain: TemplateDomain.budget,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Aylık',
+    metadata: const {'cadence': 'monthly'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Einav, Klopack & Mahoney (2025) — American Economic Review 115(5)',
+          level: EvidenceLevel.cohort,
+          finding:
+              'Ödeme-kartı ağı doğal deneyi: iptal ataleti satıcı gelirini ~2× artırıyor; kart değişimi/aktif yenileme iptalleri zıplatıyor.',
+          url: 'https://doi.org/10.1257/aer.20231612',
+        ),
+        Citation(
+          source: 'Strulov-Shlain (çalışma makalesi) — 2.1M abone saha deneyi',
+          level: EvidenceLevel.rct,
+          finding:
+              'Oto-yenileme sözleşmesi alanların ~yarısı istemedikleri bir aboneliği ödemeye devam etti.',
+        ),
+      ],
+      caveat:
+          'Kanıt esas olarak SATICILARIN atalet kaynaklı kâr ettiğini gösteriyor; "düzenli denetimin tüketici tasarrufunu artırdığı" makul bir çıkarım ama doğrudan bir tüketici-müdahalesi RCT\'siyle test edilmiş değil. Yine de kullanılmayan aboneliği iptal etmek net tasarruf sağlar.',
+    ),
+    items: const [
+      TemplateItem(name: 'Tekrarlayan ödemeleri listele', detail: 'Hepsi tek yerde'),
+      TemplateItem(name: 'Son 30 günde kullandığını işaretle', detail: 'Gerçek kullanım'),
+      TemplateItem(
+        name: 'Kullanmadığını iptal et',
+        detail: 'Oto-yenilemeyi kapat',
+        note: 'Atalet en pahalı abone tuzağıdır.',
+      ),
+    ],
+  );
+
+  static final _expenseJournal = PresetTemplate(
+    id: 'expense_journal',
+    title: 'Elle Harcama Günlüğü',
+    subtitle: 'Manuel kayıt · farkındalık',
+    description:
+        'Harcamalarını ELLE günlüğe yaz (otomatik kategorize eden uygulamaya '
+        'tam güvenme): her gün ya da harcama anında tutarı ve ne için olduğunu '
+        'kısaca kaydet. Amaç mükemmel muhasebe değil, harcama-farkındalığını '
+        'canlı tutmak; haftada bir 1-2 dk kayıtlara bak.',
+    rationale:
+        'Kırsal Bangladeş RCT\'si (n=2.364): finansal günlük tutmak, formel '
+        'finansal okuryazarlık eğitimi kadar etkili biçimde birikim ve borç '
+        'yönetimini iyileştirdi. Elle/aktif kayıt dikkati ve öz-farkındalığı '
+        'artırır.',
+    icon: Icons.receipt_long_outlined,
+    domain: TemplateDomain.budget,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Günlük',
+    metadata: const {'type': 'manual_tracking'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Islam, Nguyen, Smyth & Iqbal (2022) — RCT, 2.364 kadın, kırsal Bangladeş',
+          level: EvidenceLevel.rct,
+          finding:
+              'Finansal günlük tutma, formel finansal eğitim kadar birikim ve borç yönetimini iyileştirdi.',
+          url: 'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4012854',
+        ),
+        Citation(
+          source: 'Davydenko, Kolbuszewska & Peetz (2021) — PLOS ONE meta-analizi',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Harcama izleme/kaydetme, harcamayı azaltan öz-denetim stratejileri arasında.',
+        ),
+      ],
+      caveat:
+          'Birincil RCT düşük-gelirli kırsal kadın örneklemli; genellenebilirliği sınırlı. "Manuel > otomatik" üstünlüğü mekanizma düzeyinde/gözlemsel — doğrudan randomize karşılaştırma zayıf (bu yüzden seviye kohort\'a çekildi). Aşırı ayrıntılı kayıt yorgunluk yaratıp bıraktırabilir; basit tut.',
+    ),
+    items: const [
+      TemplateItem(name: 'Harcama anında yaz', detail: 'Tutar + ne için'),
+      TemplateItem(
+        name: 'Basit tut',
+        detail: 'Mükemmel muhasebe değil',
+        note: 'Amaç farkındalık; aşırı ayrıntı yorar.',
+      ),
+      TemplateItem(name: 'Haftada bir bak', detail: '1-2 dk gözden geçir'),
     ],
   );
 }

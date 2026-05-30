@@ -18,6 +18,7 @@ class NutritionTemplates {
         _carbCycling,
         _plantVariety,
         _fermentedFoods,
+        _periodOmega3,
       ];
 
   static final _cuttingDiet = PresetTemplate(
@@ -438,5 +439,53 @@ class NutritionTemplates {
       safety:
           'Bağışıklığı baskılanmış bireyler (transplant, kemoterapi, ileri HIV) pastörize edilmemiş fermente ürünlerden kaçınmalı (bakteremi/fungemi). SIBO\'da kombucha/mayalı fermentler, histamin intoleransında yüksek-histaminli ürünler semptom yaratabilir.',
     ),
+  );
+
+  // ── Dismenore için anti-inflamatuar omega-3 ───────────────────────────
+  static final _periodOmega3 = PresetTemplate(
+    id: 'period_omega3',
+    title: 'Dismenore için Omega-3',
+    subtitle: 'Anti-inflamatuar · 2-3 ay',
+    description:
+        'Daha uzun vadeli, anti-inflamatuar yaklaşım: 2-3 ay boyunca günlük '
+        'omega-3 (EPA+DHA) açısından zengin beslen veya balık yağı al '
+        '(çalışmalarda 300-1800 mg/gün uzun-zincirli omega-3). Bunu döngüye '
+        'değil, sürekli haftalık beslenme alışkanlığına bağla; etkiyi aylık '
+        'ağrı/ağrı-kesici günlüğüyle izle.',
+    rationale:
+        'Meta-analiz (12 çalışma, n=881): 2-3 aylık omega-3 kullanımı dismenore '
+        'ağrısını azalttı (d=-1.02) ve çalışmaların %86\'sında ağrı kesici '
+        'ihtiyacını düşürdü. Mekanizma anti-inflamatuar eikosanoid dengesi. '
+        'DÜRÜST not: çalışmaların %83\'ü "nötr" kalitede, etki abartılı olabilir.',
+    icon: Icons.set_meal_outlined,
+    domain: TemplateDomain.nutrition,
+    difficulty: TemplateDifficulty.beginner,
+    duration: '2-3 ay (sürekli)',
+    metadata: const {'dose': '300-1800mg', 'onset': 'weeks'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Snipe RMJ et al. (2024) — Nutrition & Dietetics 81(1)',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '12 çalışma (n=881) derlemesi: omega-3 ağrıyı azalttı (Cohen d -1.02); analjezik kullanımını ölçen çalışmaların %86\'sında azalma.',
+          url: 'https://onlinelibrary.wiley.com/doi/full/10.1111/1747-0080.12835',
+        ),
+      ],
+      caveat:
+          'Dahil edilen çalışmaların çoğu "nötr" kalitede ve bir kısmı plasebo-kontrolsüz pre-post tasarımdır; etki büyüklüğü abartılı olabilir. Etki günler değil haftalar-aylar içinde beklenir, akut ağrı için uygun değildir.',
+      safety:
+          'Yüksek doz balık yağı kanama süresini uzatabilir ve antikoagülanlarla etkileşebilir; kanama bozukluğu/ameliyat öncesi veya kan sulandırıcı kullanımında hekime danış. Şiddetli, ilerleyen veya yeni başlayan dismenorede sekonder nedenler için jinekolojik değerlendirme gereklidir.',
+    ),
+    items: const [
+      TemplateItem(name: '300-1800 mg/gün EPA+DHA', detail: 'Balık yağı veya yağlı balık'),
+      TemplateItem(
+        name: '2-3 ay sürekli',
+        detail: 'Döngüye değil, haftalık beslenmeye bağla',
+        note: 'Etki haftalar-aylar içinde; akut ağrı için değil.',
+      ),
+      TemplateItem(name: 'Aylık günlük', detail: 'Ağrı/ağrı-kesici takibi'),
+    ],
   );
 }
