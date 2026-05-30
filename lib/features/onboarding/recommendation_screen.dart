@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/services/onboarding_recommender.dart';
 import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/features/onboarding/onboarding_providers.dart';
+import 'package:lifeos/features/onboarding/presentation/providers/health_onboarding_provider.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -29,6 +31,42 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
   int _minutes = 15;
   bool _structure = true;
   bool _adding = false;
+  bool _seededFromOnboarding = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Pre-select the focus from the user's REAL onboarding answers so this
+    // screen opens tuned instead of blank. Best-effort: silently leaves the
+    // picker empty if onboarding state can't be read.
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _seedFocusFromOnboarding());
+  }
+
+  Future<void> _seedFocusFromOnboarding() async {
+    if (_focus != null) return; // respect an early manual pick
+    try {
+      final state = await ref.read(onboardingStateProvider.future);
+      final active = <String>{
+        for (final m in state.moduleStatuses.keys)
+          if (state.isModuleActive(m)) m,
+      };
+      if (active.isEmpty) return;
+      final health = ref.read(healthOnboardingProvider);
+      final derived = focusFromOnboarding(
+        activeModules: active,
+        healthGoalType: health.goalType,
+        sleepHoursPerNight: health.sleepHoursPerNight,
+      );
+      if (!mounted || _focus != null) return;
+      setState(() {
+        _focus = derived;
+        _seededFromOnboarding = true;
+      });
+    } catch (_) {
+      // Leave _focus null → the user picks a focus manually.
+    }
+  }
 
   static const _focusOptions = <(OnboardingFocus, String, IconData)>[
     (OnboardingFocus.sleep, 'Daha iyi uyku', Icons.bedtime_outlined),
@@ -82,6 +120,22 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
                     () => setState(() => _focus = o.$1)),
             ],
           ),
+          if (_seededFromOnboarding && _focus != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(Icons.auto_awesome, size: 14, color: LifeTokens.accent),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Onboarding cevaplarına göre seçildi — istersen değiştir.',
+                    style: LifeType.caption(context)
+                        .copyWith(color: LifeTokens.accent),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: LifeTokens.space5),
 
           if (_focus != null) ...[

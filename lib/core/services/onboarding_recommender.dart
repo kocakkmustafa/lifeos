@@ -14,6 +14,40 @@ library;
 /// The user's primary focus, derived from the onboarding "north star" step.
 enum OnboardingFocus { sleep, fitness, mind, learning, nutrition, newHabit }
 
+/// Derives the best-fit [OnboardingFocus] from the user's ACTUAL onboarding
+/// answers — the modules they activated, plus (when still available) their
+/// health goal + typical sleep — so `/recommend` opens pre-tuned instead of
+/// asking the focus question a second time.
+///
+/// Pure: plain values only (no Riverpod / DB), so the caller projects
+/// `OnboardingState.moduleStatuses` → an active-module [Set] and reads the
+/// health answers best-effort. Degrades gracefully: the health specifics are
+/// null after an app restart (the notifier resets), and the mapping falls back
+/// to a sensible module-based default. The user can always override the chip.
+///
+/// Priority: a health user with a clear deficit/goal wins (sleep deficit →
+/// sleep, body-composition goal → fitness), then generic health → fitness,
+/// then education → learning, then life → mind, else newHabit.
+OnboardingFocus focusFromOnboarding({
+  required Set<String> activeModules,
+  String? healthGoalType,
+  double? sleepHoursPerNight,
+}) {
+  final health = activeModules.contains('health');
+  if (health && sleepHoursPerNight != null && sleepHoursPerNight < 7) {
+    return OnboardingFocus.sleep;
+  }
+  if (health &&
+      healthGoalType != null &&
+      const {'cut', 'bulk', 'recomposition'}.contains(healthGoalType)) {
+    return OnboardingFocus.fitness;
+  }
+  if (health) return OnboardingFocus.fitness;
+  if (activeModules.contains('education')) return OnboardingFocus.learning;
+  if (activeModules.contains('life')) return OnboardingFocus.mind;
+  return OnboardingFocus.newHabit;
+}
+
 /// A starter recommendation: a program to enroll in (optional) + routines to
 /// add, with a science-grounded explanation of "why these".
 class OnboardingRecommendation {
