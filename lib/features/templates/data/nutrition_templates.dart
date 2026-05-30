@@ -210,6 +210,43 @@ class NutritionTemplates {
     difficulty: TemplateDifficulty.advanced,
     duration: '8-24 hafta',
     metadata: const {'carbLimit': 50, 'fatPct': 70, 'goal': 'ketosis'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Bueno NB et al. (2013) — British Journal of Nutrition 110(7)',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '12 ay+ VLCKD: düşük-yağlıya göre biraz daha fazla kilo kaybı (-0.91 kg) + TG düşüşü/HDL artışı; ANCAK LDL de yükseldi (+0.12 mmol/L).',
+          url: 'https://doi.org/10.1017/S0007114513000548',
+        ),
+        Citation(
+          source: 'Ghasemi P et al. (2024) — Nutrition & Metabolism 21:50 (GRADE)',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Tip-2 diyabette HbA1c -0.29%, TG -18 mg/dL; LDL artışı anlamlı değil. Çoğu sonuç için kanıt kalitesi düşük/çok düşük.',
+          url: 'https://doi.org/10.1186/s12986-024-00824-w',
+        ),
+        Citation(
+          source: 'Gardner CD et al. — DIETFITS, JAMA (2018)',
+          level: EvidenceLevel.rct,
+          finding:
+              '609 kişi: 12 ayda düşük-karb ile düşük-yağlı arasında kilo farkı YOK; katılımcıların <%10\'u keto kriterini sürdürebildi.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10369076/',
+        ),
+        Citation(
+          source: 'Burén J et al. (2021) — Nutrients 13(3):814 (RKÇ)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Sağlıklı genç kadınlarda ketojenik LCHF diyet LDL-kolesterolü anlamlı artırdı (zararlı lipid profili).',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8001988/',
+        ),
+      ],
+      caveat:
+          'Kanıt çoğunlukla kısa-orta vadeli (haftalar-24 ay); 5+ yıl sert sonlanım (kalp krizi/ölüm) verisi yetersiz ve çoğu sonuç için GRADE kalitesi düşük/çok düşük. LDL etkisi kişiden kişiye değişir — bireysel lipid takibi şart. Akdeniz/dengeli düşük-karb gibi diyetlere uzun-vadeli ÜSTÜNLÜĞÜ kanıtlanmış değil; fayda büyük ölçüde kilo kaybı + uyuma bağlı.',
+      safety:
+          'Doktora danışmadan başlamamalı: Tip-1 diyabet (ketoasidoz), SGLT2-inhibitörü/insülin/sülfonilüre kullananlar (öglisemik DKA — doz hekimce ayarlanmalı), gebe/emziren, akut pankreatit, ileri karaciğer/böbrek hastalığı, ailesel hiperkolesterolemi, yeme bozukluğu öyküsü. Başlangıçta ve 8-12 haftada lipid paneli kontrol ettir; böbrek taşı (~%5.9) için bol su; lif/potasyum/magnezyum/D-vitamini eksikliğine dikkat. Tip-2 diyabette ilaç dozları hızla değişebileceğinden kendi kendine uygulanmamalı.',
+    ),
     items: const [
       TemplateItem(name: 'Yağ %70', detail: 'Avokado, zeytin yağı, kuruyemiş'),
       TemplateItem(name: 'Protein %25', detail: 'Et, balık, yumurta'),
@@ -326,6 +363,29 @@ class NutritionTemplates {
     difficulty: TemplateDifficulty.expert,
     duration: '30-90 gün (protokol)',
     metadata: const {'plants': 'none', 'experimental': true},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Lennerz BS et al. (2021) — Current Developments in Nutrition 5(12)',
+          level: EvidenceLevel.cohort,
+          finding:
+              '2029 kişilik ANKET: BMI 27.2→24.3, yüksek memnuniyet — ama kendi-beyanı, kontrol grubu YOK, seçilim yanlılığı; LDL belirgin yüksek (~172 mg/dL).',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8684475/',
+        ),
+        Citation(
+          source: 'Lietz A et al. (2026) — Nutrients 18(2):348 (kapsam derlemesi)',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Kısa vadeli kilo/tokluk faydası mümkün ama LDL artışı (157→256 mg/dL\'ye kadar), lif <1 g/gün, C/D-vitamini/kalsiyum/magnezyum/iyot/folat eksiklik riski.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12845189/',
+        ),
+      ],
+      caveat:
+          'Kanıtın TAMAMI düşük kalitelidir: randomize kontrollü çalışma YOK; eldeki veriler küçük örneklemli anket/kişisel beyan ve kısa süreli gözlemler — kontrol grubu ve uzun-vadeli takip yok. Bildirilen faydalar muhtemelen seçilim yanlılığından (sadece sürdürebilen memnun kişiler) iyi görünür. Bir "moda diyeti"dir; pozitif anekdotlar nedensellik kanıtı değildir.',
+      safety:
+          'Kimler kaçınmalı: böbrek hastalığı/taş öyküsü (yüksek protein+pürin), ailesel/yüksek kolesterol veya kalp-damar hastalığı (LDL ikiye-üçe katlanabilir), gebe/emziren ve çocuklar (folat/kalsiyum/C-vitamini/lif eksikliği — gelişimsel risk), bağışıklığı baskılanmışlar (çiğ/az pişmiş et patojeni), gut. Riskler: belirgin LDL artışı, lif yokluğu (kabızlık, mikrobiyota bozulması), mikrobesin eksikliği (C-vitamini eksikliğinde skorbüt). Başlamadan hekime danışın, lipid/böbrek/mikrobesin izletin. İlaçlarınızı hekim onayı olmadan bırakmayın.',
+    ),
     items: const [
       TemplateItem(name: 'İzin verilen', detail: 'Sığır, kuzu, balık, yumurta, tereyağı'),
       TemplateItem(name: 'Süt ürünleri', detail: 'Toleranslıysa peynir, tereyağı, ekşi krema'),
@@ -351,6 +411,36 @@ class NutritionTemplates {
     difficulty: TemplateDifficulty.advanced,
     duration: '8-16 hafta',
     metadata: const {'training_carb': '4-6g/kg', 'rest_carb': '2-3g/kg'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Gejl KD, Nybo L (2021) — JISSN 18:37',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '~120 antrenmanlı sporcu: periyodik karb kısıtlaması (train-low) dayanıklılık performansını yüksek-karba göre artırmadı (anlamlı fark yok).',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8127206/',
+        ),
+        Citation(
+          source: 'Soto-Mota A et al. (2024) — Am J Clin Nutr 119',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '41 çalışma, 1379 kişi: ZAYIF bireylerde düşük-karb LDL\'yi ~41 mg/dL ARTIRIR (obezlerde düşürür).',
+          url: 'https://www.sciencedirect.com/science/article/pii/S0002916524000091',
+        ),
+        Citation(
+          source: 'Mountjoy M et al. (2023) — IOC RED-S konsensüsü',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Düşük enerji + düşük karb alımı RED-S, adet düzensizliği ve kemik kaybı riskini artırır.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10304901/',
+        ),
+      ],
+      caveat:
+          'Karb döngüsüne ÖZGÜ, dengi bir diyetle karşılaştıran uzun-süreli kaliteli RKÇ YOK; en yakın analog (dayanıklılıkta karb periyodizasyonu) null sonuçlu. Yağ kaybı görülürse nedeni karbın zamanlaması değil toplam kalori açığı + yeterli proteindir. İnternetteki "%19 insülin duyarlılığı" türü iddialar hakemli kaynakta doğrulanamadı.',
+      safety:
+          'Dikkat/kaçınma: insülin veya sülfonilüre kullanan diyabetliler (düşük-karb günlerinde ciddi hipoglisemi — doz için hekim şart), adet gören genç kadınlar ve dayanıklılık sporcuları (düşük enerji → RED-S, adet düzensizliği, kemik kaybı), gebe/emziren, yeme bozukluğu öyküsü, böbrek hastalığı, ailesel hiperkolesterolemi/yüksek-LDL zayıf bireyler. Düşük-karb günlerini sürekli 50 g altına çekmeyin; lif/kalsiyum/D-vitamini/demir/magnezyum/çinko için besin çeşitliliğini koruyun.',
+    ),
     items: const [
       TemplateItem(name: 'Antrenman günü', detail: '+50% karb, -25% yağ'),
       TemplateItem(name: 'Dinlenme günü', detail: '-25% karb, +25% yağ'),

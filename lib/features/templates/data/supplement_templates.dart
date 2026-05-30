@@ -21,6 +21,9 @@ class SupplementTemplates {
         _periodZinc,
         _prebioticFiber,
         _probioticGutBrain,
+        _vitaminD3,
+        _magnesium,
+        _omega3,
       ];
 
   static final _foundationalStack = PresetTemplate(
@@ -770,6 +773,209 @@ class SupplementTemplates {
         note: 'Etki birikimlidir; tek döngüde beklemeyin.',
       ),
       TemplateItem(name: 'UL 40 mg/gün', detail: 'Aşmayın (bakır eksikliği)'),
+    ],
+  );
+
+  // ── Standalone mikrobesinler (D3 / Magnezyum / Omega-3) ───────────────
+  static final _vitaminD3 = PresetTemplate(
+    id: 'vitamin_d3',
+    title: 'D Vitamini (D3) — Hedefli',
+    subtitle: 'Önce ölç, eksikse düzelt',
+    description:
+        'D vitamini takviyesinin faydası başlangıç düzeyine bağlıdır. En '
+        'güvenli yol: önce kan 25-OH-D düzeyini ölçtür; yalnızca düşükse '
+        'hedefe yönelik makul dozla (çoğu yetişkinde 800-2000 IU/gün) düzelt '
+        've takip ettir. "Herkes yüksek doz almalı" fikri kanıtla '
+        'desteklenmiyor.',
+    rationale:
+        'Gerçekten eksik kişilerde (güneş görmeyen yaşlılar) kalsiyumla '
+        'birlikte makul doz kalça/toplam kırık riskini ~%16 azaltır. Ama eksik '
+        'olmayan genel popülasyonda rutin yüksek doz (VITAL, 2000 IU, 5 yıl) '
+        'kanser/KV/kırık açısından fayda göstermedi.',
+    icon: Icons.wb_sunny_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Eksikse, takiple',
+    metadata: const {'measure_first': true, 'ul': 4000},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Manson JE et al. (2019) — NEJM (VITAL)',
+          level: EvidenceLevel.rct,
+          finding:
+              '25.871 yetişkin, 2000 IU/gün ~5 yıl: eksik-seçilmemiş popülasyonda kanser/major KV olayı azaltmadı.',
+          url: 'https://www.nejm.org/doi/full/10.1056/NEJMoa1809944',
+        ),
+        Citation(
+          source: 'LeBoff MS et al. (2022) — NEJM (VITAL Fractures)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Eksiklik için seçilmemiş yetişkinlerde D3 toplam/kalça kırığını azaltmadı (kalça HR 1.01).',
+          url: 'https://www.nejm.org/doi/full/10.1056/NEJMoa2202106',
+        ),
+        Citation(
+          source: 'Chakhtoura M et al. (2022) — J Clin Endocrinol Metab (umbrella)',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Kalsiyum+D, kurumda yaşayan/eksik yaşlıda kalça kırığında ~%16 azalma; toplum bireylerinde fayda yok, D tek başına düşmede artış eğilimi.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8852203/',
+        ),
+        Citation(
+          source: 'Institute of Medicine (2011) — DRI for Calcium and Vitamin D',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Yetişkin için tolere edilebilir üst sınır (UL) 4000 IU/gün; ≥50.000 IU/gün haftalarca toksisite/hiperkalsemi yapar.',
+          url: 'https://www.nationalacademies.org/read/13050/chapter/8',
+        ),
+      ],
+      caveat:
+          'Büyük RKÇ\'ler (VITAL) genelde EKSIK OLMAYAN popülasyonda yapıldı; gerçekten eksik, koyu tenli, güneş görmeyen kişilerdeki fayda yeterince temsil edilmemiş olabilir. Kırık faydası çoğunlukla KALSİYUMLA birlikte ve kurumdaki yaşlılarda görüldü. "Ne kadar çok o kadar iyi" YANLIŞ: çok yüksek bolus dozlar bazı çalışmalarda düşme/kırığı ARTIRDI.',
+      safety:
+          'Üst sınır 4000 IU/gün — rutin aşmayın; hekim önerisi olmadan mega-doz (≥10.000 IU/gün) ALMAYIN. Dikkat: hiperkalsemi/hiperparatiroidi/sarkoidoz/lenfoma (aşırı duyarlılık), böbrek taşı öyküsü (kalsiyum+D taş riskini ~%17 artırdı), tiazid/digoksin etkileşimi. Hiperkalsemi belirtileri (aşırı susama, bulantı, kabızlık, halsizlik, kafa karışıklığı) → durdurup hekime başvur. En güvenlisi: önce 25-OH-D ölçtür, yalnızca düşükse düzelt.',
+    ),
+    items: const [
+      TemplateItem(
+        name: 'Önce 25-OH-D ölçtür',
+        detail: 'Kan düzeyi',
+        note: 'Körlemesine yüksek doz değil — hedefli.',
+      ),
+      TemplateItem(name: 'Eksikse 800-2000 IU/gün', detail: 'Çoğu yetişkin için'),
+      TemplateItem(name: 'UL 4000 IU/gün', detail: 'Aşma'),
+    ],
+  );
+
+  static final _magnesium = PresetTemplate(
+    id: 'magnesium',
+    title: 'Magnezyum Takviyesi',
+    subtitle: 'Kabızlık/uyku · orta-karışık kanıt',
+    description:
+        'Magnezyum belirli durumlarda orta düzeyde fayda gösterir, "mucize" '
+        'değildir. En tutarlı fayda kabızlıkta (oksit formu). Uykuya dalmada '
+        'küçük fayda (~17 dk, düşük kalite). Kramp için anlamlı fayda olası '
+        'değil. Form önemli: sitrat/glisinat oksitten iyi emilir.',
+    rationale:
+        'Kabızlıkta magnezyum oksit plaseboya net üstün (yanıt ~%71 vs %25). '
+        'Uyku: meta-analizde uykuya dalma ~17 dk kısaldı ama kanıt düşük '
+        'kalite. Kramp: Cochrane "anlamlı fayda olası değil". Migren '
+        'profilaksisinde "muhtemelen etkili" (Grade C).',
+    icon: Icons.medication_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Endikasyona göre',
+    metadata: const {'ul_supplement': 350, 'form': 'sitrat/glisinat'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source: 'Mah J, Pitre T (2021) — BMC Complementary Medicine & Therapies',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '3 RKÇ/151 yaşlı: uykuya dalma ~17 dk kısaldı ama kanıt düşük/çok düşük kaliteli; literatür "yetersiz".',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/33865376/',
+        ),
+        Citation(
+          source: 'Garrison SR et al. (2020) — Cochrane Database (CD009402.pub3)',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '11 RKÇ/735 kişi: genel/yaşlı popülasyonda kas kramplarına anlamlı fayda "olası değil".',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/32956536/',
+        ),
+        Citation(
+          source: 'Mori S et al. (2019) — J Neurogastroenterol Motil 25(4)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Çift-kör RKÇ: magnezyum oksit kronik kabızlıkta yanıt oranı %70.6 (plasebo %25).',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6786451/',
+        ),
+        Citation(
+          source: 'NIH Office of Dietary Supplements (2022) — Magnesium Fact Sheet',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Takviye magnezyumu için üst sınır (UL) 350 mg/gün; böbrek yetmezliğinde toksisite riski.',
+          url: 'https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/',
+        ),
+      ],
+      caveat:
+          'Fayda endikasyona özgüdür (kabızlık en tutarlı); uyku/kramp için kanıt düşük/karışık. Tanısız genel bir "sağlık iksiri" değil — düzey ve gerekçe değerlendirilmeli. Form önemli: oksit zayıf emilir (laksatif etkisi buradan gelir), sitrat/glisinat daha iyi emilir.',
+      safety:
+          'Takviye üst sınırı 350 mg/gün elementer magnezyum (gıdadan geleni kapsamaz). En sık yan etki ishal. BÖBREK YETMEZLİĞİ/kronik böbrek hastalığında birikir → hayatı tehdit eden hipermagnezemi (düşük tansiyon, kas güçsüzlüğü, solunum baskılanması, kalp durması); bu grupta hekim gözetimi olmadan KULLANILMAMALI. Antibiyotik (tetrasiklin/kinolon), bifosfonat ve tiroid ilacıyla en az 2 saat arayla alın.',
+    ),
+    items: const [
+      TemplateItem(name: 'Form: sitrat/glisinat', detail: 'Oksit zayıf emilir'),
+      TemplateItem(name: 'Takviye UL 350 mg/gün', detail: 'Aşma'),
+      TemplateItem(
+        name: 'Böbrek hastalığında kullanma',
+        detail: 'Hekim gözetimi şart',
+        note: 'Hipermagnezemi riski.',
+      ),
+    ],
+  );
+
+  static final _omega3 = PresetTemplate(
+    id: 'omega3',
+    title: 'Omega-3 (EPA+DHA)',
+    subtitle: 'Trigliserit güçlü · genel KV karışık',
+    description:
+        'Omega-3 trigliserit düşürmede güçlü ve doza bağlı (>2 g/gün anlamlı, '
+        '4 g/gün ~%20-30). Ama genel kardiyovasküler korumada kanıt karışık '
+        '(REDUCE-IT olumlu ama plasebo tartışmalı; STRENGTH/VITAL nötr). Yüksek '
+        'trigliserit yoksa haftada 2 porsiyon yağlı balık çoğu kişi için daha '
+        'iyi bir yaklaşımdır.',
+    rationale:
+        'Trigliserit düşürme en sağlam kanıtlı fayda (90 RKÇ meta-analizi). '
+        'Genel KV koruma çelişkili: yüksek-doz saf EPA (REDUCE-IT) %25 azaltma '
+        'gösterdi ama mineral-yağ plasebosu faydayı abartmış olabilir; EPA+DHA '
+        '(STRENGTH/VITAL) nötr.',
+    icon: Icons.set_meal_outlined,
+    domain: TemplateDomain.supplement,
+    difficulty: TemplateDifficulty.beginner,
+    duration: 'Sürekli',
+    metadata: const {'otc_max': '1-2g', 'high_dose': 'hekim'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.rct,
+      citations: [
+        Citation(
+          source: 'Wang T et al. (2023) — J Am Heart Assoc',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '90 RKÇ/72.598 kişi: omega-3 doza bağlı trigliserit düşürür (>2 g/gün anlamlı); DHA LDL\'yi artırma eğiliminde.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10381976/',
+        ),
+        Citation(
+          source: 'Bhatt DL et al. — REDUCE-IT, NEJM (2019)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Yüksek riskli/yüksek-TG hastada 4 g/gün saf EPA major KV olayı %25 azalttı — ama mineral-yağ plasebosu tartışmalı.',
+          url: 'https://www.nejm.org/doi/full/10.1056/NEJMoa1812792',
+        ),
+        Citation(
+          source: 'Nicholls SJ et al. — STRENGTH, JAMA (2020)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Yüksek doz EPA+DHA (4 g/gün) KV olaylarda fayda göstermedi (nötr); AF riski arttı.',
+          url: 'https://jamanetwork.com/journals/jama/fullarticle/2773120',
+        ),
+        Citation(
+          source: 'Gencer B et al. (2021) — Circulation (AF meta-analizi)',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Omega-3 atriyal fibrilasyon riskini artırır; yüksek dozda (>1 g/gün) ~%49 artış.',
+          url: 'https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.121.055654',
+        ),
+      ],
+      caveat:
+          'Kanıt sonuca göre keskin ayrışıyor: trigliserit düşürme için GÜÇLÜ (meta-analiz), genel KV koruma için ÇELİŞKİLİ ve büyük ölçüde tek tartışmalı çalışmaya (REDUCE-IT) dayanıyor. Reçeteli saf EPA (icosapent etil) ≠ market balık yağı kapsülü. Faydanın çoğu yüksek dozda, ama riskler (AF, kanama) de yüksek dozda artar.',
+      safety:
+          'Reçetesiz takviyede genel olarak ≤1-2 g/gün EPA+DHA makul; 3-4 g/gün yalnızca hekim gözetiminde. Dikkat/kaçınma: atriyal fibrilasyon öyküsü (yüksek doz AF riskini ~1.5×), kan sulandırıcı (varfarin/DOAK/aspirin) veya ameliyat öncesi (kanama — ~7 gün önce kesilmesi önerilir), yüksek LDL (DHA ağırlıklı ürünler LDL\'yi biraz yükseltebilir), balık alerjisi. Üçüncü-taraf test edilmiş (saflık/tazelik) ürün tercih et; acımış balık yağı pro-oksidandır.',
+    ),
+    items: const [
+      TemplateItem(name: 'OTC ≤1-2 g/gün EPA+DHA', detail: 'Yüksek doz hekimle'),
+      TemplateItem(
+        name: 'AF/kan sulandırıcıda dikkat',
+        detail: 'Ameliyattan ~7 gün önce kes',
+      ),
+      TemplateItem(name: 'Kaliteli ürün', detail: 'Üçüncü-taraf test edilmiş'),
     ],
   );
 }
