@@ -248,6 +248,35 @@ class MiscTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Hedef başına',
     metadata: const {'framework': 'SMART'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.expertConsensus,
+      citations: [
+        Citation(
+          source: 'Doran GT (1981) — Management Review 70(11)',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'SMART akronimini türeten orijinal yazı — akademik test değil, deneyime dayalı yönetim önerisi.',
+        ),
+        Citation(
+          source: 'Locke & Latham (1990/2002) — A Theory of Goal Setting / American Psychologist',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Spesifik+ZOR hedefler performansı tutarlı artırır — ama bu, SMART\'ın "Achievable" (ulaşılabilir) bileşeniyle ÇELİŞİR.',
+          url: 'https://doi.org/10.1037/0003-066X.57.9.705',
+        ),
+        Citation(
+          source: 'Ordóñez et al. (2009) — Academy of Management Perspectives',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Hedeflerin karanlık yüzü: dar hedefler etik-dışı davranış/risk alma/motivasyon daralması tetikleyebilir.',
+          url: 'https://journals.aom.org/doi/10.5465/amp.2009.37007999',
+        ),
+      ],
+      caveat:
+          'SMART akronimi ampirik olarak test edilmemiş bir yönetim sezgisidir. Locke-Latham hedef-belirleme kuramı güçlü ampirik desteğe sahip ama bu destek SMART çerçevesine değil, "spesifik+zor hedef" ilkesine aittir. "Achievable/Gerçekçi" bileşeni kuramın temel bulgusuyla (zor hedefler daha iyi) DOĞRUDAN ÇELİŞİR. SMART bir pratik ders, kanıta dayalı protokol değil.',
+      safety:
+          'Bireysel bağlamda genel güvenli; ancak "Achievable" vurgusu hedefleri gereğinden kolay tutmayı meşrulaştırabilir — gerçek ilerleme için hedefi yeterince zor tut.',
+    ),
     items: const [
       TemplateItem(name: 'S — Specific', detail: 'Ne tam olarak başaracaksın?'),
       TemplateItem(name: 'M — Measurable', detail: 'Nasıl ölçeceksin?'),
@@ -274,6 +303,35 @@ class MiscTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '3 ay',
     metadata: const {'framework': 'OKR', 'cadence': 'quarterly'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.expertConsensus,
+      citations: [
+        Citation(
+          source: 'Doerr J (2018) — Measure What Matters',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'OKR\'ı Intel/Google örnekleriyle popülerleştiren kaynak — RCT değil, vaka çalışması/uygulayıcı deneyimi.',
+          url: 'https://www.whatmatters.com',
+        ),
+        Citation(
+          source: 'Locke & Latham (2002) — American Psychologist',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Spesifik+zor hedefler performansı belirgin artırır (kuramsal temel) — ama OKR\'ın kendi yapısını (kadans, CFR) test etmez.',
+          url: 'https://doi.org/10.1037/0003-066X.57.9.705',
+        ),
+        Citation(
+          source: 'Drucker PF (1954) — The Practice of Management (MBO)',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'OKR\'ın atası MBO\'nun kaynağı — normatif yönetim teorisi, kontrollü test değil.',
+        ),
+      ],
+      caveat:
+          'OKR doğrudan RCT ile test edilmemiş. Kanıt iki katman: (1) Locke-Latham\'ın genel hedef kuramı güçlü ama OKR\'ın özel yapısını (hizalama, kadans, CFR) test etmez; (2) Doerr/Google vaka çalışmaları seçim önyargılı (başarılılar OKR kullandığını raporlar). Etkinlik büyük ölçüde örgüt kültürü + liderlik + kadans disiplinine bağlı.',
+      safety:
+          'Bireysel: agresif "stretch" OKR\'lar gerçekçi olmayan beklentiyle tükenmişliğe yol açabilir. Ölçülemeyen değerlerin (etik, psikolojik güvenlik) yok sayılma riski; aşırı dış-hedef odağı iç motivasyonu zedeleyebilir (self-determination theory).',
+    ),
     items: const [
       TemplateItem(
         name: 'Objective',
@@ -319,6 +377,37 @@ class MiscTemplates {
     difficulty: TemplateDifficulty.expert,
     duration: '10-30 yıl',
     metadata: const {'horizon': '10+ years'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.expertConsensus,
+      citations: [
+        Citation(
+          source: 'Collins & Porras (1994) — Built to Last (HarperBusiness)',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'BHAG kavramının birincil kaynağı: 10-30 yıllık ilham verici hedef. Temeli vaka çalışması, deneysel test değil.',
+          url: 'https://www.jimcollins.com/article_topics/articles/BHAG.html',
+        ),
+        Citation(
+          source: 'Locke & Latham (2002) — American Psychologist',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Dayandığı hedef-belirleme kuramı GÜÇLÜ: spesifik+zor hedefler performansı sistematik artırır — ama ölçülebilir kısa-vadeli görevlerde.',
+          url:
+              'https://med.stanford.edu/content/dam/sm/s-spire/documents/PD.locke-and-latham-retrospective_Paper.pdf',
+        ),
+        Citation(
+          source: 'Ordóñez, Schweitzer, Galinsky & Bazerman (2009) — Academy of Management Perspectives',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Stretch hedeflerin belgelenmiş zararları: etik-dışı davranış, çarpık risk alma, dar odak, iç motivasyon kaybı.',
+          url: 'https://journals.aom.org/doi/10.5465/amp.2009.37007999',
+        ),
+      ],
+      caveat:
+          'BHAG popüler bir iş-kitabı çerçevesidir (Collins & Porras 1994), kendi başına deneysel/RCT kanıtıyla test edilmemiş — popülerliği kanıt gücü değil. Dayandığı Locke-Latham kuramı güçlü ama o kanıt ölçülebilir, kısa-vadeli görevlerde "spesifik+zor" hedefleri destekler; 10-30 yıllık "cüretkâr" vizyonlara doğrudan genellenemez. "Built to Last" tarzı çalışmalar survivorship bias\'a açıktır. İlham verici bir pusula, ama "kanıtlanmış teknik" değil makul bir hipotez.',
+      safety:
+          'Aşırı zorlu "stretch" hedeflerin belgelenmiş riskleri var (Ordóñez 2009): dar odak nedeniyle sağlık/ilişki gibi alanların ihmali, çarpık risk alma, başarısızlıkta moral çöküşü ve iç motivasyon kaybı, etik-dışı kısayollar. Güvenli kullanım: BHAG\'ı küçük geri-bildirimli ara hedeflerle destekle, "öğrenme hedefi" çerçevesi kullan, hedef-dışı alanlar (uyku/ilişki/sağlık) için koruma sınırı belirle. Kaygı/depresyon geçmişinde ulaşılamaz hedef tükenmişlik riskini büyütebilir.',
+    ),
     items: const [
       TemplateItem(
         name: '1. Görev tanımı',
@@ -357,6 +446,29 @@ class MiscTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yıllık',
     metadata: const {'areas': 8},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Diener E (1984) — Subjective well-being, Psychological Bulletin 95(3)',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Çok-alanlı iyi-oluş kavramını destekler — ama "8 alanda DENGE" mantığını doğrudan kanıtlamaz.',
+          url: 'https://doi.org/10.1037/0033-2909.95.3.542',
+        ),
+        Citation(
+          source: 'Cummins RA (1996) — Social Indicators Research 38',
+          level: EvidenceLevel.cohort,
+          finding:
+              'Yaşam-memnuniyeti alanları (kesitsel): alan sayısı kültürel/bireysel değişkendir — sabit "8 alan" evrensel değil.',
+          url: 'https://doi.org/10.1007/BF00292020',
+        ),
+      ],
+      caveat:
+          'Yaşam Çarkı (Wheel of Life) 1960\'larda bir koçluk aracı olarak geliştirildi, akademik ölçek değil. "8 alanda denge" önermesini doğrudan test eden RCT/prospektif kohort YOK. Araştırma çok-alanlı iyi-oluşu destekler ama "dengenin" tek bir alanda yüksek performansın yerini tuttuğuna dair güçlü kanıt yok. Bir öz-keşif aracı, kanıtlanmış bir reçete değil.',
+      safety:
+          'Klinik depresyon/anksiyete/travma geçmişinde yaşam alanlarını puanlamak utanç/suçluluk tetikleyebilir. Yalnızca öz-keşif ve motivasyon için kullanılmalı; terapi yerine geçmez.',
+    ),
     items: const [
       TemplateItem(name: '1. Sağlık', detail: 'Fiziksel + mental'),
       TemplateItem(name: '2. Kariyer', detail: 'İş + profesyonel gelişim'),

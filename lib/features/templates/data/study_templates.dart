@@ -165,6 +165,28 @@ class StudyTemplates {
     difficulty: TemplateDifficulty.advanced,
     duration: 'Esnek (flow süresine bağlı)',
     metadata: const {'timer': false, 'flow_dependent': true},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Csikszentmihalyi M (1990) — Flow: The Psychology of Optimal Experience',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              '"Flow" kavramının kaynağı — gerçek bir psikolojik durum, ama "flowmodoro" tekniğini test etmez.',
+        ),
+        Citation(
+          source: 'Ariga & Lleras (2011) — Cognition 118(3)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Kısa/seyrek molalar dikkati korur (deaktivasyon-reaktivasyon) — molaların faydasına deneysel destek.',
+          url: 'https://doi.org/10.1016/j.cognition.2010.12.007',
+        ),
+      ],
+      caveat:
+          'Flowmodoro, Pomodoro\'nun akış-duyarlı varyantı (flow bozulana kadar çalış, sonra mola). Bu tekniği DOĞRUDAN test eden hakemli RCT YOK. İki bileşeninin (flow + molaların dikkat yenilemesi) ayrı ayrı temeli var ama bütünün etkinliği kontrollü sınanmadı. Popüler verimlilik bloglarının iddialarını bilimsel kanıtla eşdeğer tutma.',
+      safety:
+          'Genel nüfus için güvenli. Kesintisiz uzun seanslar yorgunluk/göz/postür sorununa yol açabilir; "akışı koruma" molasız çalışmanın gerekçesi olmamalı.',
+    ),
     items: const [
       TemplateItem(name: '🌊 Flow\'a gir', detail: 'Zaman bilinci olmadan çalış'),
       TemplateItem(
@@ -193,6 +215,34 @@ class StudyTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: '3-5 saat',
     metadata: const {'study': '40-60', 'reward': 20, 'reward_type': 'media'},
+    evidence: const EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Cirillo F (2006) — The Pomodoro Technique',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Pomodoro\'nun kaynağı — hakemli sistematik kanıt değil, pratisyen kitabı. Animedoro bunun ödül-molalı varyantı.',
+        ),
+        Citation(
+          source: 'Ariga & Lleras (2011) — Cognition 118(3)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Yapılandırılmış molalar dikkati korur — ama bu KISA molalar için; uzun "ödül" molası farklı.',
+          url: 'https://doi.org/10.1016/j.cognition.2010.12.007',
+        ),
+        Citation(
+          source: 'Deci & Ryan (1985) — Intrinsic Motivation and Self-Determination',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Dış ödüller iç motivasyonu zedeleyebilir — ödül-tabanlı molanın bir riski.',
+        ),
+      ],
+      caveat:
+          'Animedoro\'yu DOĞRUDAN test eden RCT YOK. Yapılandırılmış molaların dikkat faydası için sınırlı deneysel destek var ama uzun ödül molası (~20-45 dk dizi) odaktan kopuşu DERİNLEŞTİRİP yeniden çalışmaya dönüşü zorlaştırabilir. Popüler internet trendi olması bilimsel doğrulama anlamına gelmez.',
+      safety:
+          'Uzun ödül molasının (20-45 dk dizi) çalışma ritmine zarar verip vermediğini kişisel izle. Ödül çerçevesi dizi-bağımlılığı veya erteleme davranışıyla etkileşebilir; risk bireye göre değişir.',
+    ),
     items: const [
       TemplateItem(name: '📚 40-60 dk çalışma', detail: 'Hiçbir distraction yok'),
       TemplateItem(name: '📺 20 dk anime/dizi', detail: '1 bölüm'),

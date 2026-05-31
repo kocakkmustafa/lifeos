@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "id": "bhag",
+      "verdict": "keep",
+      "citationsLookReal": true,
+      "reason": "Tüm dört kaynak gerçek ve doğru atıflı: (1) Collins & Porras 1994 \"Built to Last\" BHAG kavramının birincil kaynağıdır ve jimcollins.com BHAG makalesi gerçektir; (2) Locke & Latham 2002 American Psychologist \"35-Year Odyssey\" hedef-belirleme kuramının dönüm noktası makalesidir; (3) Ordóñez/Schweitzer/Galinsky/Bazerman 2009 AMP \"Goals Gone Wild\" gerçek ve stretch-hedef zararlarını doğru özetler; (4) survivorship bias eleştirisi meşrudur ve Built to Last bu yanlılığın ders-kitabı örneğidir.\n\nKritik nokta — ŞİŞİRME YOK: Kart BHAG'i zaten expertConsensus seviyesinde sunuyor, RCT/metaAnalysis DEĞİL. Caveat örnek niteliğinde adversaryel: popüler inanç ile kanıtı açıkça ayırıyor, kısa-vadeli laboratuvar hedef-belirleme bulgularının 10-30 yıllık 'cüretkâr' vizyonlara genellenemeyeceğini belirtiyor ve BHAG'i 'kanıtlanmış teknik değil, makul bir hipotez' olarak nitelendiriyor. Tek metaAnalysis etiketi alttaki Locke-Latham kuramına ait (ki gerçekten kümülatif/meta düzeydedir), BHAG'in kendisine değil — kart bu iki kanıt katmanını doğru biçimde duvarla ayırıyor. Downgrade tetikleyicisi (SMART/OKR/BHAG'i doğrudan kanıt olmadan 'güçlü/RCT' diye sunmak) burada gerçekleşmiyor; tam tersine kart şişirmeye aktif olarak direniyor. Seviye dürüst, düzeltme gerekmiyor.",
+      "evidenceLevel": "expertConsensus",
+      "citations": [
+        {
+          "finding": "BHAG kavramini ortaya atan birincil kaynak: 10-30 yillik, ilham verici, net, cekirdek degerlerle uyumlu 'buyuk curetkar hedef'. Ancak temeli vaka calismasidir, deneysel test degil.",
+          "source": "Collins & Porras 1994 — Built to Last: Successful Habits of Visionary Companies (HarperBusiness)",
+          "level": "expertConsensus",
+          "url": "https://www.jimcollins.com/article_topics/articles/BHAG.html"
+        },
+        {
+          "finding": "BHAG'in dayandirildigi hedef-belirleme kurami GERCEKTEN guclu: zor + spesifik hedefler 'elinden geleni yap'a karsi performansi sistematik olarak artirir (yaklasik %16 artis).",
+          "source": "Locke & Latham 2002 — American Psychologist (35-yillik kuram ozeti)",
+          "level": "metaAnalysis",
+          "url": "https://med.stanford.edu/content/dam/sm/s-spire/documents/PD.locke-and-latham-retrospective_Paper.pdf"
+        },
+        {
+          "finding": "Cok zorlu/stretch hedeflerin BELGELENMIS zararlari: etik disi davranis, carpik risk alma, dar odak (ihmal edilen alanlar), ic motivasyon kaybi, ogrenmenin sekteye ugramasi. Hedefler 'recete-gucunde ilac' gibi dikkatli dozlanmali.",
+          "source": "Ordonez, Schweitzer, Galinsky & Bazerman 2009 — Academy of Management Perspectives",
+          "level": "expertConsensus",
+          "url": "https://journals.aom.org/doi/10.5465/amp.2009.37007999"
+        },
+        {
+          "finding": "Built to Last / In Search of Excellence tarzi 'basarili sirketlerden ders' kitaplari hayatta-kalma yanlilgina (survivorship bias) acik: sadece basaranlar incelenir, basarisiz BHAG'lar sayilmaz; bu yuzden nedensellik abartilabilir.",
+          "source": "Survivorship bias — Wikipedia (yontemsel elestiri ozeti)",
+          "level": "expertConsensus",
+          "url": "https://en.wikipedia.org/wiki/Survivorship_bias"
+        }
+      ],
+      "caveat": "POPULER INANC ile KANITIN AYRIMI burada kritik. BHAG popüler bir is-kitabi cercevesidir (Collins & Porras 1994) ve kendi basina deneysel/RCT kanitiyla test edilmemistir; populerligi kanit gucu degildir. Cercevenin dayandirildigi Locke-Latham hedef-belirleme kurami gercekten guclu (metaanaliz duzeyi), AMA o kanit sinirli, olculebilir, kisa-vadeli gorevlerde 'spesifik + zor' hedefleri destekler — 10-30 yillik 'curetkar' organizasyonel vizyonlara dogrudan genellenemez. Yani SMART/OKR/BHAG gibi turevlerin her birinin kendi kaniti ayri degerlendirilmeli; alttaki kuram guclu diye turevi otomatik 'guclu' saymak hatadir. BHAG bireysel kullanimda ilham verici bir pusula olabilir, ama 'kanitlanmis bir teknik' degil, makul bir hipotezdir.",
+      "safety": "Asiri zorlu 'stretch' hedeflerin belgelenmis riskleri var (Ordonez ve ark. 2009): dar odak yuzunden saglik/iliski gibi hedef-disi alanlarin ihmali, ya hep ya hic dusuncesiyle carpik risk alma, basarisizlikta moral cokusu ve ic motivasyon kaybi, hatta kose donme/etik-disi kisayollar. Bireysel verimlilik baglaminda guvenli kullanim icin: (1) BHAG'i kucuk, geri-bildirim veren ara hedeflerle (proksimal alt-hedefler) destekle; (2) 'ogrenme hedefi' cercevesi kullan (sonuc degil, sureci hedefle) — bu, asiri baski ve etik-disi kisayol riskini azaltir; (3) hedef-disi alanlar (uyku, iliski, saglik) icin 'koruma siniri' belirle; (4) ruh sagligi gecmisi olanlarda ulasilamaz hedefin tukenmislik/depresif dusunce riskini buyutebilecegini unutma. Klinik bir kaygi/depresyon durumu varsa hedef baskisi profesyonel destekle dengelenmeli."
+    }
+  ]
+}
