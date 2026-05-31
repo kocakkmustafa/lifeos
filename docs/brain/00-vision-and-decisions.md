@@ -1,7 +1,8 @@
 # LifeOS v2 — "Yaşam Dijital İkizi" Beyin Sistemi · Vizyon + Kilitli Kararlar
 
 > Bu belge maratonun **tek doğru kaynağıdır (source of truth)**. Bağlam sıfırlansa bile buradan devam edilir.
-> Durum: ARAŞTIRMA AŞAMASI (Stage 1). Tarih: 2026-05-31.
+> Durum: ROADMAP HAZIR → inşa. Tarih: 2026-05-31.
+> ⚠ Stage-1 araştırması (5 track oybirliği) **D1'i güncelledi: Gemma 3 4B → Gemma 4 E2B/E4B** (3n yedek, 1B düşük-uç). Kesinleşmiş yığın + faz sırası: **`docs/brain/02-roadmap.md`**.
 
 ---
 
@@ -62,7 +63,7 @@ bilgilerini toplar; ilişkileri kurar; **alanlar-arası etkileri** gösterir; ka
 
 | # | Karar | Detay |
 |---|---|---|
-| D1 | **AI: cihaz-içi Gemma 3 4B** (Gemini değil) | Sıfır API maliyeti + sıfır kişisel veri çıkışı. Zayıf cihaz fallback'i araştırılacak (Gemma 3 1B). |
+| D1 | **AI: cihaz-içi Gemma ailesi** (Gemini değil) | **[Stage-1 güncelledi]** Gemma 4 E2B birincil (2.4GB) → E4B flagship (4.3GB); Gemma 3n yedek; Gemma 3 1B/270M düşük-uç metin. Sıfır API maliyeti + sıfır kişisel veri çıkışı. Gemma 4 native ses+görsel. |
 | D2 | **Embedding: EmbeddingGemma ~300M (cihazda)** | Hücreleri vektörleştirip anlamsal bağları kurar. |
 | D3 | **Çalıştırma: flutter_gemma + MediaPipe LLM Inference** | Android/iOS/macOS; ilk açılışta model indirme akışı. |
 | D4 | **Beyin kullanıcıya görünmez** | Saf arka plan zemini; tek tüketici AI (öneri+analiz). Görsel graph MVP'de yok. |
