@@ -1,0 +1,453 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import 'package:lifeos/features/brain/integrations/public_data_gateway.dart';
+
+/// HTTP GET soyutlaması — ağı INJECT edilebilir kılar (ağsız test için).
+///
+/// Dönüş: başarılı gövde (`String`) veya hata/non-200/exception durumunda
+/// `null`. Implementasyon ASLA patlamaz; tüm hatalar `null`'a indirgenir.
+typedef HttpGet = Future<String?> Function(Uri uri, {Map<String, String>? headers});
+
+/// Sağlayıcı API anahtarları. Hepsi opsiyonel — anahtar yoksa ilgili sağlayıcı
+/// zarifçe `null`/boş döner (GİZLİLİK D5: anahtarsız da çalışır, asla patlamaz).
+class PublicDataConfig {
+  /// CoinGecko demo anahtarı (varsa `x-cg-demo-api-key` header'ı eklenir).
+  final String? coinGeckoKey;
+
+  /// Finnhub anahtarı — hisse/ETF fiyatları için zorunlu (yoksa quote null).
+  final String? finnhubKey;
+
+  /// Twelve Data anahtarı (rezerve — gelecekteki fon/ETF genişlemesi için).
+  final String? twelveDataKey;
+
+  /// Marketaux anahtarı — haber için zorunlu (yoksa newsFor boş döner).
+  final String? marketauxKey;
+
+  const PublicDataConfig({
+    this.coinGeckoKey,
+    this.finnhubKey,
+    this.twelveDataKey,
+    this.marketauxKey,
+  });
+}
+
+/// `package:http` ile gerçek GET. Non-200 veya exception → `null`.
+///
+/// 10 sn timeout; ağ/DNS/format hatalarının tümü `null`'a indirgenir, böylece
+/// çağıran tek bir "veri yok" yolunu ele alır.
+Future<String?> defaultHttpGet(Uri uri, {Map<String, String>? headers}) async {
+  try {
+    final res = await http
+        .get(uri, headers: headers)
+        .timeout(const Duration(seconds: 10));
+    if (res.statusCode != 200) return null;
+    return res.body;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Gerçek HTTP'li [PublicDataGateway].
+///
+/// GİZLİLİK (kilitli karar D5): dışarı SADECE minimal, PII'siz sorgu gider —
+/// sembol (ör. 'BTC', 'THYAO.IS'), kaba enlem/boylam, döviz çifti. Kişisel
+/// hücre/grafik/akıl yürütme ASLA gönderilmez.
+///
+/// Sağlayıcılar (keysiz olanlar her zaman çalışır):
+/// * weather → Open-Meteo (KEYSİZ)
+/// * fx      → Frankfurter (KEYSİZ)
+/// * quote   → kripto görünüyorsa CoinGecko (keysiz public veya demo key),
+///   aksi halde Finnhub (`finnhubKey` yoksa null)
+/// * newsFor → Marketaux (`marketauxKey` yoksa boş liste)
+///
+/// Bir sağlayıcı için anahtar yoksa veya istek başarısızsa → zarif `null`/`[]`.
+class HttpPublicDataGateway implements PublicDataGateway {
+  final HttpGet _get;
+  final PublicDataConfig config;
+
+  HttpPublicDataGateway({
+    required HttpGet get,
+    this.config = const PublicDataConfig(),
+  }) : _get = get;
+
+  /// Gerçek ağ (`defaultHttpGet`) ile hazır fabrika.
+  factory HttpPublicDataGateway.network({
+    PublicDataConfig config = const PublicDataConfig(),
+  }) =>
+      HttpPublicDataGateway(get: defaultHttpGet, config: config);
+
+  // ---------------------------------------------------------------------------
+  // weather → Open-Meteo (KEYSİZ)
+  // https://api.open-meteo.com/v1/forecast
+  //   ?latitude=..&longitude=..&current=temperature_2m,weather_code
+  // → current.temperature_2m, current.weather_code, current.time
+  // ---------------------------------------------------------------------------
+  @override
+  Future<WeatherNow?> weather(double lat, double lon) async {
+    final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
+      'latitude': lat.toString(),
+      'longitude': lon.toString(),
+      'current': 'temperature_2m,weather_code',
+    });
+
+    final body = await _safeGet(uri);
+    if (body == null) return null;
+
+    try {
+      final json = jsonDecode(body);
+      if (json is! Map) return null;
+      final current = json['current'];
+      if (current is! Map) return null;
+
+      final temp = _asDouble(current['temperature_2m']);
+      final code = _asInt(current['weather_code']);
+      if (temp == null || code == null) return null;
+
+      return WeatherNow(
+        tempC: temp,
+        code: code,
+        description: wmoDescriptionTr(code),
+        asOf: _parseDate(current['time']) ?? DateTime.now(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // fx → Frankfurter (KEYSİZ)
+  // https://api.frankfurter.dev/v1/latest?base=BASE&symbols=QUOTE
+  // → rates[QUOTE], date
+  // ---------------------------------------------------------------------------
+  @override
+  Future<FxRate?> fx(String base, String quote) async {
+    final b = base.toUpperCase();
+    final q = quote.toUpperCase();
+
+    final uri = Uri.https('api.frankfurter.dev', '/v1/latest', {
+      'base': b,
+      'symbols': q,
+    });
+
+    final body = await _safeGet(uri);
+    if (body == null) return null;
+
+    try {
+      final json = jsonDecode(body);
+      if (json is! Map) return null;
+      final rates = json['rates'];
+      if (rates is! Map) return null;
+
+      final rate = _asDouble(rates[q]);
+      if (rate == null) return null;
+
+      return FxRate(
+        base: b,
+        quote: q,
+        rate: rate,
+        asOf: _parseDate(json['date']) ?? DateTime.now(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // quote → kripto ise CoinGecko, aksi halde Finnhub
+  // ---------------------------------------------------------------------------
+  @override
+  Future<Quote?> quote(String symbol) async {
+    final coinId = _coinGeckoId(symbol);
+    if (coinId != null) return _coinGeckoQuote(symbol, coinId);
+    return _finnhubQuote(symbol);
+  }
+
+  // CoinGecko /api/v3/simple/price
+  //   ?ids=ID&vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true
+  // → {id: {usd, usd_24h_change, last_updated_at}}
+  // Demo key varsa 'x-cg-demo-api-key' header; yoksa keysiz public denenir.
+  Future<Quote?> _coinGeckoQuote(String symbol, String coinId) async {
+    final uri = Uri.https('api.coingecko.com', '/api/v3/simple/price', {
+      'ids': coinId,
+      'vs_currencies': 'usd',
+      'include_24hr_change': 'true',
+      'include_last_updated_at': 'true',
+    });
+
+    final headers = <String, String>{'accept': 'application/json'};
+    final key = config.coinGeckoKey;
+    if (key != null && key.isNotEmpty) {
+      headers['x-cg-demo-api-key'] = key;
+    }
+
+    final body = await _safeGet(uri, headers: headers);
+    if (body == null) return null;
+
+    try {
+      final json = jsonDecode(body);
+      if (json is! Map) return null;
+      final data = json[coinId];
+      if (data is! Map) return null;
+
+      final price = _asDouble(data['usd']);
+      if (price == null) return null;
+
+      final asOf = _parseUnixSeconds(data['last_updated_at']) ?? DateTime.now();
+
+      return Quote(
+        symbol: symbol.toUpperCase(),
+        price: price,
+        currency: 'USD',
+        changePct: _asDouble(data['usd_24h_change']) ?? 0,
+        asOf: asOf,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // Finnhub /api/v1/quote?symbol=..&token=KEY
+  // → {c: current, d: change, dp: percent, h, l, o, pc: prevClose, t: unixSec}
+  // Anahtar yoksa null (zarif). t==0 → veri yok kabul edilir.
+  Future<Quote?> _finnhubQuote(String symbol) async {
+    final key = config.finnhubKey;
+    if (key == null || key.isEmpty) return null;
+
+    final uri = Uri.https('finnhub.io', '/api/v1/quote', {
+      'symbol': symbol.toUpperCase(),
+      'token': key,
+    });
+
+    final body = await _safeGet(uri);
+    if (body == null) return null;
+
+    try {
+      final json = jsonDecode(body);
+      if (json is! Map) return null;
+
+      final price = _asDouble(json['c']);
+      // Finnhub bilinmeyen sembol için tüm alanları 0 + t:0 döner.
+      if (price == null || price == 0) return null;
+
+      return Quote(
+        symbol: symbol.toUpperCase(),
+        price: price,
+        currency: 'USD',
+        changePct: _asDouble(json['dp']) ?? 0,
+        asOf: _parseUnixSeconds(json['t']) ?? DateTime.now(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // newsFor → Marketaux /v1/news/all
+  //   ?symbols=..&filter_entities=true&language=tr&api_token=KEY
+  // → data[]: {title, source, url, published_at, entities[]: {sentiment_score}}
+  // Anahtar yoksa boş liste (zarif).
+  // ---------------------------------------------------------------------------
+  @override
+  Future<List<NewsItem>> newsFor(List<String> symbols, {int limit = 10}) async {
+    final key = config.marketauxKey;
+    if (key == null || key.isEmpty) return const [];
+    if (symbols.isEmpty) return const [];
+
+    final uri = Uri.https('api.marketaux.com', '/v1/news/all', {
+      'symbols': symbols.map((s) => s.toUpperCase()).join(','),
+      'filter_entities': 'true',
+      'language': 'tr',
+      'api_token': key,
+    });
+
+    final body = await _safeGet(uri);
+    if (body == null) return const [];
+
+    try {
+      final json = jsonDecode(body);
+      if (json is! Map) return const [];
+      final data = json['data'];
+      if (data is! List) return const [];
+
+      final items = <NewsItem>[];
+      for (final raw in data) {
+        if (items.length >= limit) break;
+        if (raw is! Map) continue;
+
+        final title = raw['title'];
+        final url = raw['url'];
+        if (title is! String || url is! String) continue;
+
+        items.add(NewsItem(
+          title: title,
+          source: (raw['source'] as String?) ?? '',
+          url: url,
+          publishedAt: _parseDate(raw['published_at']) ?? DateTime.now(),
+          sentiment: _entitySentiment(raw['entities']),
+        ));
+      }
+      return items;
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// `entities[]` içindeki ilk geçerli `sentiment_score`'u döner (yoksa null).
+  static double? _entitySentiment(Object? entities) {
+    if (entities is! List) return null;
+    for (final e in entities) {
+      if (e is Map) {
+        final s = _asDouble(e['sentiment_score']);
+        if (s != null) return s;
+      }
+    }
+    return null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Yardımcılar
+  // ---------------------------------------------------------------------------
+
+  /// `_get`'i sarmalar; injekte edilen fonksiyon yine de patlasa bile null verir.
+  Future<String?> _safeGet(Uri uri, {Map<String, String>? headers}) async {
+    try {
+      return await _get(uri, headers: headers);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Sembol kripto gibi mi görünüyor? Öyleyse CoinGecko coin-id'sini döner.
+  /// Hisse sembolleri (nokta içeren ör. 'THYAO.IS' veya bilinmeyen) → null.
+  static String? _coinGeckoId(String symbol) {
+    final s = symbol.trim().toLowerCase();
+    if (s.isEmpty) return null;
+    // Borsa sembolü (ör. 'AAPL', 'THYAO.IS') kripto değildir.
+    if (s.contains('.')) return null;
+    return _cryptoIds[s];
+  }
+
+  /// Yaygın kripto sembol/isim → CoinGecko id eşlemesi.
+  static const Map<String, String> _cryptoIds = {
+    'btc': 'bitcoin',
+    'bitcoin': 'bitcoin',
+    'xbt': 'bitcoin',
+    'eth': 'ethereum',
+    'ethereum': 'ethereum',
+    'sol': 'solana',
+    'solana': 'solana',
+    'bnb': 'binancecoin',
+    'binancecoin': 'binancecoin',
+    'xrp': 'ripple',
+    'ripple': 'ripple',
+    'ada': 'cardano',
+    'cardano': 'cardano',
+    'doge': 'dogecoin',
+    'dogecoin': 'dogecoin',
+    'avax': 'avalanche-2',
+    'matic': 'matic-network',
+    'dot': 'polkadot',
+    'polkadot': 'polkadot',
+    'ltc': 'litecoin',
+    'litecoin': 'litecoin',
+    'usdt': 'tether',
+    'tether': 'tether',
+    'usdc': 'usd-coin',
+    'trx': 'tron',
+    'tron': 'tron',
+    'link': 'chainlink',
+    'chainlink': 'chainlink',
+  };
+
+  static double? _asDouble(Object? v) {
+    if (v is num) return v.toDouble();
+    if (v is String) return double.tryParse(v);
+    return null;
+  }
+
+  static int? _asInt(Object? v) {
+    if (v is int) return v;
+    if (v is num) return v.toInt();
+    if (v is String) return int.tryParse(v);
+    return null;
+  }
+
+  /// ISO-8601 (ör. '2026-05-31T20:15' veya '2026-05-29') → DateTime; aksi null.
+  static DateTime? _parseDate(Object? v) {
+    if (v is! String || v.isEmpty) return null;
+    return DateTime.tryParse(v);
+  }
+
+  /// Unix saniye (num veya String) → DateTime; 0/negatif/geçersiz → null.
+  static DateTime? _parseUnixSeconds(Object? v) {
+    final secs = _asInt(v);
+    if (secs == null || secs <= 0) return null;
+    return DateTime.fromMillisecondsSinceEpoch(secs * 1000);
+  }
+}
+
+/// WMO hava kodu (Open-Meteo `weather_code`) → kısa Türkçe açıklama.
+///
+/// Open-Meteo'nun yayınladığı WMO 4677 alt kümesini kapsar; bilinmeyen kod →
+/// genel "Bilinmeyen" döner.
+String wmoDescriptionTr(int code) {
+  switch (code) {
+    case 0:
+      return 'Açık';
+    case 1:
+      return 'Çoğunlukla açık';
+    case 2:
+      return 'Parçalı bulutlu';
+    case 3:
+      return 'Kapalı';
+    case 45:
+    case 48:
+      return 'Sisli';
+    case 51:
+      return 'Hafif çisenti';
+    case 53:
+      return 'Çisenti';
+    case 55:
+      return 'Yoğun çisenti';
+    case 56:
+    case 57:
+      return 'Dondurucu çisenti';
+    case 61:
+      return 'Hafif yağmur';
+    case 63:
+      return 'Yağmur';
+    case 65:
+      return 'Şiddetli yağmur';
+    case 66:
+    case 67:
+      return 'Dondurucu yağmur';
+    case 71:
+      return 'Hafif kar';
+    case 73:
+      return 'Kar';
+    case 75:
+      return 'Yoğun kar';
+    case 77:
+      return 'Kar taneleri';
+    case 80:
+      return 'Hafif sağanak';
+    case 81:
+      return 'Sağanak';
+    case 82:
+      return 'Şiddetli sağanak';
+    case 85:
+      return 'Hafif kar sağanağı';
+    case 86:
+      return 'Kar sağanağı';
+    case 95:
+      return 'Gök gürültülü fırtına';
+    case 96:
+    case 99:
+      return 'Dolu ile fırtına';
+    default:
+      return 'Bilinmeyen';
+  }
+}
