@@ -22,6 +22,9 @@ import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/brain_database_factory.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_service.dart';
+import 'package:lifeos/features/brain/integrations/capture_services.dart';
+import 'package:lifeos/features/brain/integrations/record_audio_capture_service.dart';
+import 'package:lifeos/features/brain/integrations/image_picker_photo_capture_service.dart';
 
 final kAppLaunchTime = DateTime.now();
 
@@ -129,6 +132,22 @@ Future<void> main() async {
           (ref) => FlutterGemmaLocalAiService(
             profile: gemmaProfileFromName(_kGemmaProfile),
           ),
+        ),
+      );
+
+      // 2b) Gerçek cihaz YAKALAMA impl'lerini DI'a tak: sesli Z-rapor (kayıt +
+      //     STT) + yemek fotoğrafı. Stub-güvenli: izin reddi/iptal → null döner,
+      //     üst katman güvenle ele alır (uygulama ASLA patlamaz). Native izin
+      //     metinleri Info.plist'te hazır (mikrofon/foto/kamera). Konum/geofence
+      //     servisi UI'sı gelince ayrıca aktive edilecek.
+      brainOverrides.add(
+        audioCaptureServiceProvider.overrideWith(
+          (ref) => RecordAudioCaptureService(),
+        ),
+      );
+      brainOverrides.add(
+        photoCaptureServiceProvider.overrideWith(
+          (ref) => ImagePickerPhotoCaptureService(),
         ),
       );
     } catch (e, s) {
