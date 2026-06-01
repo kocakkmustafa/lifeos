@@ -53,6 +53,7 @@ import 'package:lifeos/features/programs/program_detail_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
+import 'package:lifeos/features/brain/presentation/paywall_screen.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 
 final router = GoRouter(
@@ -187,6 +188,11 @@ final router = GoRouter(
         GoRoute(
             path: '/brain/settings',
             builder: (_, __) => const BrainSettingsScreen()),
+
+        // ── Planlar / Yükselt (abonelik vitrini — UI scaffold) ─────
+        GoRoute(
+            path: '/paywall',
+            builder: (_, __) => const PaywallScreen()),
         GoRoute(
             path: '/templates/play/:id',
             builder: (_, state) => TemplatePlayerScreen(

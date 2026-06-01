@@ -127,8 +127,8 @@ class SettingsScreen extends ConsumerWidget {
             isLast: false,
           ),
           _Row(
-            title: 'Premium',
-            sub: 'Plus / Pro üyelik',
+            title: 'Planlar / Yükselt',
+            sub: 'Free / Orta / Tam — 1 ay ücretsiz deneme',
             onTap: () => context.push('/paywall'),
           ),
 
