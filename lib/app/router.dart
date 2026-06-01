@@ -51,6 +51,7 @@ import 'package:lifeos/features/routines/routine_detail_screen.dart';
 import 'package:lifeos/features/programs/programs_list_screen.dart';
 import 'package:lifeos/features/programs/program_detail_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
+import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 
@@ -181,6 +182,11 @@ final router = GoRouter(
         GoRoute(
             path: '/brain/setup',
             builder: (_, __) => const BrainSetupScreen()),
+
+        // ── Brain (v2) — Beyin Ayarları (model durumu + gizlilik + sıfırla) ──
+        GoRoute(
+            path: '/brain/settings',
+            builder: (_, __) => const BrainSettingsScreen()),
         GoRoute(
             path: '/templates/play/:id',
             builder: (_, state) => TemplatePlayerScreen(
