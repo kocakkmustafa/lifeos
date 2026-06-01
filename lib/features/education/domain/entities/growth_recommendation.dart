@@ -8,7 +8,7 @@ enum RecommendationType { article, book, research, talk, podcast, video }
 enum RecommendationDifficulty { beginner, intermediate, advanced }
 
 @freezed
-class GrowthRecommendation with _$GrowthRecommendation {
+abstract class GrowthRecommendation with _$GrowthRecommendation {
   const factory GrowthRecommendation({
     required String id,
     required RecommendationType type,

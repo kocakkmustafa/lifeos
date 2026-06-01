@@ -9,7 +9,7 @@ import 'package:lifeos/application/providers/settings_providers.dart';
 part 'module_plan_provider.freezed.dart';
 
 @freezed
-class ModulePlanState with _$ModulePlanState {
+abstract class ModulePlanState with _$ModulePlanState {
   const factory ModulePlanState({
     @Default([]) List<RoutineTemplateRow> templates,
     @Default([]) List<RoutineScheduleRow> schedules,

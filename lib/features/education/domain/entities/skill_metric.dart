@@ -4,7 +4,7 @@ part 'skill_metric.freezed.dart';
 part 'skill_metric.g.dart';
 
 @freezed
-class SkillMetric with _$SkillMetric {
+abstract class SkillMetric with _$SkillMetric {
   const factory SkillMetric({
     required String skillName,
     @Default(0.0) double score, // 0-100

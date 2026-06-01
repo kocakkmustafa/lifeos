@@ -2,7 +2,7 @@
 // Do not modify
 // Check in to version control
 
-import 'package:hive_ce/hive.dart';
+import 'package:hive_ce/hive_ce.dart';
 import 'package:lifeos/features/education/data/models/growth_profile_model.dart';
 import 'package:lifeos/features/education/data/models/growth_recommendation_model.dart';
 import 'package:lifeos/features/education/data/models/skill_metric_model.dart';

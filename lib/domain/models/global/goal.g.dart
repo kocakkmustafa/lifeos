@@ -6,7 +6,7 @@ part of 'goal.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$GoalImpl _$$GoalImplFromJson(Map<String, dynamic> json) => _$GoalImpl(
+_Goal _$GoalFromJson(Map<String, dynamic> json) => _Goal(
       id: json['id'] as String,
       module: $enumDecode(_$AppModuleEnumMap, json['module']),
       title: json['title'] as String,
@@ -16,8 +16,7 @@ _$GoalImpl _$$GoalImplFromJson(Map<String, dynamic> json) => _$GoalImpl(
       description: json['description'] as String?,
     );
 
-Map<String, dynamic> _$$GoalImplToJson(_$GoalImpl instance) =>
-    <String, dynamic>{
+Map<String, dynamic> _$GoalToJson(_Goal instance) => <String, dynamic>{
       'id': instance.id,
       'module': _$AppModuleEnumMap[instance.module]!,
       'title': instance.title,

@@ -7,4 +7,16 @@ mixin _$PortfolioDaoMixin on DatabaseAccessor<AppDatabase> {
   $PortfolioAssetsTable get portfolioAssets => attachedDatabase.portfolioAssets;
   $PortfolioTransactionsTable get portfolioTransactions =>
       attachedDatabase.portfolioTransactions;
+  PortfolioDaoManager get managers => PortfolioDaoManager(this);
+}
+
+class PortfolioDaoManager {
+  final _$PortfolioDaoMixin _db;
+  PortfolioDaoManager(this._db);
+  $$PortfolioAssetsTableTableManager get portfolioAssets =>
+      $$PortfolioAssetsTableTableManager(
+          _db.attachedDatabase, _db.portfolioAssets);
+  $$PortfolioTransactionsTableTableManager get portfolioTransactions =>
+      $$PortfolioTransactionsTableTableManager(
+          _db.attachedDatabase, _db.portfolioTransactions);
 }

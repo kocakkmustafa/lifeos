@@ -6,9 +6,9 @@ part of 'growth_recommendation.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$GrowthRecommendationImpl _$$GrowthRecommendationImplFromJson(
+_GrowthRecommendation _$GrowthRecommendationFromJson(
         Map<String, dynamic> json) =>
-    _$GrowthRecommendationImpl(
+    _GrowthRecommendation(
       id: json['id'] as String,
       type: $enumDecode(_$RecommendationTypeEnumMap, json['type']),
       title: json['title'] as String,
@@ -26,8 +26,8 @@ _$GrowthRecommendationImpl _$$GrowthRecommendationImplFromJson(
       isDone: json['isDone'] as bool? ?? false,
     );
 
-Map<String, dynamic> _$$GrowthRecommendationImplToJson(
-        _$GrowthRecommendationImpl instance) =>
+Map<String, dynamic> _$GrowthRecommendationToJson(
+        _GrowthRecommendation instance) =>
     <String, dynamic>{
       'id': instance.id,
       'type': _$RecommendationTypeEnumMap[instance.type]!,

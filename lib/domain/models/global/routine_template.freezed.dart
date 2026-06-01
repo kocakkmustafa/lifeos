@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,187 +9,33 @@ part of 'routine_template.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-RoutineTemplate _$RoutineTemplateFromJson(Map<String, dynamic> json) {
-  return _RoutineTemplate.fromJson(json);
-}
 
 /// @nodoc
 mixin _$RoutineTemplate {
-  String get id => throw _privateConstructorUsedError;
-  AppModule get module => throw _privateConstructorUsedError;
-  String get title => throw _privateConstructorUsedError;
-  String? get iconKey => throw _privateConstructorUsedError;
-  String? get themeKey => throw _privateConstructorUsedError;
-
-  /// Serializes this RoutineTemplate to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  String get id;
+  AppModule get module;
+  String get title;
+  String? get iconKey;
+  String? get themeKey;
 
   /// Create a copy of RoutineTemplate
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
   $RoutineTemplateCopyWith<RoutineTemplate> get copyWith =>
-      throw _privateConstructorUsedError;
-}
+      _$RoutineTemplateCopyWithImpl<RoutineTemplate>(
+          this as RoutineTemplate, _$identity);
 
-/// @nodoc
-abstract class $RoutineTemplateCopyWith<$Res> {
-  factory $RoutineTemplateCopyWith(
-          RoutineTemplate value, $Res Function(RoutineTemplate) then) =
-      _$RoutineTemplateCopyWithImpl<$Res, RoutineTemplate>;
-  @useResult
-  $Res call(
-      {String id,
-      AppModule module,
-      String title,
-      String? iconKey,
-      String? themeKey});
-}
-
-/// @nodoc
-class _$RoutineTemplateCopyWithImpl<$Res, $Val extends RoutineTemplate>
-    implements $RoutineTemplateCopyWith<$Res> {
-  _$RoutineTemplateCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  /// Create a copy of RoutineTemplate
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? module = null,
-    Object? title = null,
-    Object? iconKey = freezed,
-    Object? themeKey = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      module: null == module
-          ? _value.module
-          : module // ignore: cast_nullable_to_non_nullable
-              as AppModule,
-      title: null == title
-          ? _value.title
-          : title // ignore: cast_nullable_to_non_nullable
-              as String,
-      iconKey: freezed == iconKey
-          ? _value.iconKey
-          : iconKey // ignore: cast_nullable_to_non_nullable
-              as String?,
-      themeKey: freezed == themeKey
-          ? _value.themeKey
-          : themeKey // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
-  }
-}
-
-/// @nodoc
-abstract class _$$RoutineTemplateImplCopyWith<$Res>
-    implements $RoutineTemplateCopyWith<$Res> {
-  factory _$$RoutineTemplateImplCopyWith(_$RoutineTemplateImpl value,
-          $Res Function(_$RoutineTemplateImpl) then) =
-      __$$RoutineTemplateImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {String id,
-      AppModule module,
-      String title,
-      String? iconKey,
-      String? themeKey});
-}
-
-/// @nodoc
-class __$$RoutineTemplateImplCopyWithImpl<$Res>
-    extends _$RoutineTemplateCopyWithImpl<$Res, _$RoutineTemplateImpl>
-    implements _$$RoutineTemplateImplCopyWith<$Res> {
-  __$$RoutineTemplateImplCopyWithImpl(
-      _$RoutineTemplateImpl _value, $Res Function(_$RoutineTemplateImpl) _then)
-      : super(_value, _then);
-
-  /// Create a copy of RoutineTemplate
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? module = null,
-    Object? title = null,
-    Object? iconKey = freezed,
-    Object? themeKey = freezed,
-  }) {
-    return _then(_$RoutineTemplateImpl(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      module: null == module
-          ? _value.module
-          : module // ignore: cast_nullable_to_non_nullable
-              as AppModule,
-      title: null == title
-          ? _value.title
-          : title // ignore: cast_nullable_to_non_nullable
-              as String,
-      iconKey: freezed == iconKey
-          ? _value.iconKey
-          : iconKey // ignore: cast_nullable_to_non_nullable
-              as String?,
-      themeKey: freezed == themeKey
-          ? _value.themeKey
-          : themeKey // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ));
-  }
-}
-
-/// @nodoc
-@JsonSerializable()
-class _$RoutineTemplateImpl implements _RoutineTemplate {
-  const _$RoutineTemplateImpl(
-      {required this.id,
-      required this.module,
-      required this.title,
-      this.iconKey,
-      this.themeKey});
-
-  factory _$RoutineTemplateImpl.fromJson(Map<String, dynamic> json) =>
-      _$$RoutineTemplateImplFromJson(json);
-
-  @override
-  final String id;
-  @override
-  final AppModule module;
-  @override
-  final String title;
-  @override
-  final String? iconKey;
-  @override
-  final String? themeKey;
-
-  @override
-  String toString() {
-    return 'RoutineTemplate(id: $id, module: $module, title: $title, iconKey: $iconKey, themeKey: $themeKey)';
-  }
+  /// Serializes this RoutineTemplate to a JSON map.
+  Map<String, dynamic> toJson();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$RoutineTemplateImpl &&
+            other is RoutineTemplate &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.module, module) || other.module == module) &&
             (identical(other.title, title) || other.title == title) &&
@@ -203,49 +49,356 @@ class _$RoutineTemplateImpl implements _RoutineTemplate {
   int get hashCode =>
       Object.hash(runtimeType, id, module, title, iconKey, themeKey);
 
-  /// Create a copy of RoutineTemplate
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  @pragma('vm:prefer-inline')
-  _$$RoutineTemplateImplCopyWith<_$RoutineTemplateImpl> get copyWith =>
-      __$$RoutineTemplateImplCopyWithImpl<_$RoutineTemplateImpl>(
-          this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$RoutineTemplateImplToJson(
-      this,
-    );
+  String toString() {
+    return 'RoutineTemplate(id: $id, module: $module, title: $title, iconKey: $iconKey, themeKey: $themeKey)';
   }
 }
 
-abstract class _RoutineTemplate implements RoutineTemplate {
-  const factory _RoutineTemplate(
-      {required final String id,
-      required final AppModule module,
-      required final String title,
-      final String? iconKey,
-      final String? themeKey}) = _$RoutineTemplateImpl;
+/// @nodoc
+abstract mixin class $RoutineTemplateCopyWith<$Res> {
+  factory $RoutineTemplateCopyWith(
+          RoutineTemplate value, $Res Function(RoutineTemplate) _then) =
+      _$RoutineTemplateCopyWithImpl;
+  @useResult
+  $Res call(
+      {String id,
+      AppModule module,
+      String title,
+      String? iconKey,
+      String? themeKey});
+}
 
-  factory _RoutineTemplate.fromJson(Map<String, dynamic> json) =
-      _$RoutineTemplateImpl.fromJson;
+/// @nodoc
+class _$RoutineTemplateCopyWithImpl<$Res>
+    implements $RoutineTemplateCopyWith<$Res> {
+  _$RoutineTemplateCopyWithImpl(this._self, this._then);
+
+  final RoutineTemplate _self;
+  final $Res Function(RoutineTemplate) _then;
+
+  /// Create a copy of RoutineTemplate
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? module = null,
+    Object? title = null,
+    Object? iconKey = freezed,
+    Object? themeKey = freezed,
+  }) {
+    return _then(_self.copyWith(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      module: null == module
+          ? _self.module
+          : module // ignore: cast_nullable_to_non_nullable
+              as AppModule,
+      title: null == title
+          ? _self.title
+          : title // ignore: cast_nullable_to_non_nullable
+              as String,
+      iconKey: freezed == iconKey
+          ? _self.iconKey
+          : iconKey // ignore: cast_nullable_to_non_nullable
+              as String?,
+      themeKey: freezed == themeKey
+          ? _self.themeKey
+          : themeKey // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// Adds pattern-matching-related methods to [RoutineTemplate].
+extension RoutineTemplatePatterns on RoutineTemplate {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_RoutineTemplate value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _RoutineTemplate() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_RoutineTemplate value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _RoutineTemplate():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_RoutineTemplate value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _RoutineTemplate() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(String id, AppModule module, String title, String? iconKey,
+            String? themeKey)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _RoutineTemplate() when $default != null:
+        return $default(
+            _that.id, _that.module, _that.title, _that.iconKey, _that.themeKey);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(String id, AppModule module, String title, String? iconKey,
+            String? themeKey)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _RoutineTemplate():
+        return $default(
+            _that.id, _that.module, _that.title, _that.iconKey, _that.themeKey);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(String id, AppModule module, String title,
+            String? iconKey, String? themeKey)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _RoutineTemplate() when $default != null:
+        return $default(
+            _that.id, _that.module, _that.title, _that.iconKey, _that.themeKey);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _RoutineTemplate implements RoutineTemplate {
+  const _RoutineTemplate(
+      {required this.id,
+      required this.module,
+      required this.title,
+      this.iconKey,
+      this.themeKey});
+  factory _RoutineTemplate.fromJson(Map<String, dynamic> json) =>
+      _$RoutineTemplateFromJson(json);
 
   @override
-  String get id;
+  final String id;
   @override
-  AppModule get module;
+  final AppModule module;
   @override
-  String get title;
+  final String title;
   @override
-  String? get iconKey;
+  final String? iconKey;
   @override
-  String? get themeKey;
+  final String? themeKey;
 
   /// Create a copy of RoutineTemplate
   /// with the given fields replaced by the non-null parameter values.
   @override
   @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$RoutineTemplateImplCopyWith<_$RoutineTemplateImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @pragma('vm:prefer-inline')
+  _$RoutineTemplateCopyWith<_RoutineTemplate> get copyWith =>
+      __$RoutineTemplateCopyWithImpl<_RoutineTemplate>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$RoutineTemplateToJson(
+      this,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _RoutineTemplate &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.module, module) || other.module == module) &&
+            (identical(other.title, title) || other.title == title) &&
+            (identical(other.iconKey, iconKey) || other.iconKey == iconKey) &&
+            (identical(other.themeKey, themeKey) ||
+                other.themeKey == themeKey));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode =>
+      Object.hash(runtimeType, id, module, title, iconKey, themeKey);
+
+  @override
+  String toString() {
+    return 'RoutineTemplate(id: $id, module: $module, title: $title, iconKey: $iconKey, themeKey: $themeKey)';
+  }
 }
+
+/// @nodoc
+abstract mixin class _$RoutineTemplateCopyWith<$Res>
+    implements $RoutineTemplateCopyWith<$Res> {
+  factory _$RoutineTemplateCopyWith(
+          _RoutineTemplate value, $Res Function(_RoutineTemplate) _then) =
+      __$RoutineTemplateCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {String id,
+      AppModule module,
+      String title,
+      String? iconKey,
+      String? themeKey});
+}
+
+/// @nodoc
+class __$RoutineTemplateCopyWithImpl<$Res>
+    implements _$RoutineTemplateCopyWith<$Res> {
+  __$RoutineTemplateCopyWithImpl(this._self, this._then);
+
+  final _RoutineTemplate _self;
+  final $Res Function(_RoutineTemplate) _then;
+
+  /// Create a copy of RoutineTemplate
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? id = null,
+    Object? module = null,
+    Object? title = null,
+    Object? iconKey = freezed,
+    Object? themeKey = freezed,
+  }) {
+    return _then(_RoutineTemplate(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      module: null == module
+          ? _self.module
+          : module // ignore: cast_nullable_to_non_nullable
+              as AppModule,
+      title: null == title
+          ? _self.title
+          : title // ignore: cast_nullable_to_non_nullable
+              as String,
+      iconKey: freezed == iconKey
+          ? _self.iconKey
+          : iconKey // ignore: cast_nullable_to_non_nullable
+              as String?,
+      themeKey: freezed == themeKey
+          ? _self.themeKey
+          : themeKey // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+// dart format on

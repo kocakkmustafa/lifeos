@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,101 +9,62 @@ part of 'module_plan_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
 /// @nodoc
 mixin _$ModulePlanState {
-  List<RoutineTemplateRow> get templates => throw _privateConstructorUsedError;
-  List<RoutineScheduleRow> get schedules => throw _privateConstructorUsedError;
-  List<RoutineTrackerLinkRow> get links => throw _privateConstructorUsedError;
-  List<TrackerDefinitionRow> get definitions =>
-      throw _privateConstructorUsedError;
-  List<GoalRow> get goals => throw _privateConstructorUsedError;
-  bool get isLoading => throw _privateConstructorUsedError;
+  List<RoutineTemplateRow> get templates;
+  List<RoutineScheduleRow> get schedules;
+  List<RoutineTrackerLinkRow> get links;
+  List<TrackerDefinitionRow> get definitions;
+  List<GoalRow> get goals;
+  bool get isLoading;
 
   /// Create a copy of ModulePlanState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
-  $ModulePlanStateCopyWith<ModulePlanState> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $ModulePlanStateCopyWith<$Res> {
-  factory $ModulePlanStateCopyWith(
-          ModulePlanState value, $Res Function(ModulePlanState) then) =
-      _$ModulePlanStateCopyWithImpl<$Res, ModulePlanState>;
-  @useResult
-  $Res call(
-      {List<RoutineTemplateRow> templates,
-      List<RoutineScheduleRow> schedules,
-      List<RoutineTrackerLinkRow> links,
-      List<TrackerDefinitionRow> definitions,
-      List<GoalRow> goals,
-      bool isLoading});
-}
-
-/// @nodoc
-class _$ModulePlanStateCopyWithImpl<$Res, $Val extends ModulePlanState>
-    implements $ModulePlanStateCopyWith<$Res> {
-  _$ModulePlanStateCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  /// Create a copy of ModulePlanState
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
+  $ModulePlanStateCopyWith<ModulePlanState> get copyWith =>
+      _$ModulePlanStateCopyWithImpl<ModulePlanState>(
+          this as ModulePlanState, _$identity);
+
   @override
-  $Res call({
-    Object? templates = null,
-    Object? schedules = null,
-    Object? links = null,
-    Object? definitions = null,
-    Object? goals = null,
-    Object? isLoading = null,
-  }) {
-    return _then(_value.copyWith(
-      templates: null == templates
-          ? _value.templates
-          : templates // ignore: cast_nullable_to_non_nullable
-              as List<RoutineTemplateRow>,
-      schedules: null == schedules
-          ? _value.schedules
-          : schedules // ignore: cast_nullable_to_non_nullable
-              as List<RoutineScheduleRow>,
-      links: null == links
-          ? _value.links
-          : links // ignore: cast_nullable_to_non_nullable
-              as List<RoutineTrackerLinkRow>,
-      definitions: null == definitions
-          ? _value.definitions
-          : definitions // ignore: cast_nullable_to_non_nullable
-              as List<TrackerDefinitionRow>,
-      goals: null == goals
-          ? _value.goals
-          : goals // ignore: cast_nullable_to_non_nullable
-              as List<GoalRow>,
-      isLoading: null == isLoading
-          ? _value.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ) as $Val);
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is ModulePlanState &&
+            const DeepCollectionEquality().equals(other.templates, templates) &&
+            const DeepCollectionEquality().equals(other.schedules, schedules) &&
+            const DeepCollectionEquality().equals(other.links, links) &&
+            const DeepCollectionEquality()
+                .equals(other.definitions, definitions) &&
+            const DeepCollectionEquality().equals(other.goals, goals) &&
+            (identical(other.isLoading, isLoading) ||
+                other.isLoading == isLoading));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(templates),
+      const DeepCollectionEquality().hash(schedules),
+      const DeepCollectionEquality().hash(links),
+      const DeepCollectionEquality().hash(definitions),
+      const DeepCollectionEquality().hash(goals),
+      isLoading);
+
+  @override
+  String toString() {
+    return 'ModulePlanState(templates: $templates, schedules: $schedules, links: $links, definitions: $definitions, goals: $goals, isLoading: $isLoading)';
   }
 }
 
 /// @nodoc
-abstract class _$$ModulePlanStateImplCopyWith<$Res>
-    implements $ModulePlanStateCopyWith<$Res> {
-  factory _$$ModulePlanStateImplCopyWith(_$ModulePlanStateImpl value,
-          $Res Function(_$ModulePlanStateImpl) then) =
-      __$$ModulePlanStateImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $ModulePlanStateCopyWith<$Res> {
+  factory $ModulePlanStateCopyWith(
+          ModulePlanState value, $Res Function(ModulePlanState) _then) =
+      _$ModulePlanStateCopyWithImpl;
   @useResult
   $Res call(
       {List<RoutineTemplateRow> templates,
@@ -115,12 +76,12 @@ abstract class _$$ModulePlanStateImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$ModulePlanStateImplCopyWithImpl<$Res>
-    extends _$ModulePlanStateCopyWithImpl<$Res, _$ModulePlanStateImpl>
-    implements _$$ModulePlanStateImplCopyWith<$Res> {
-  __$$ModulePlanStateImplCopyWithImpl(
-      _$ModulePlanStateImpl _value, $Res Function(_$ModulePlanStateImpl) _then)
-      : super(_value, _then);
+class _$ModulePlanStateCopyWithImpl<$Res>
+    implements $ModulePlanStateCopyWith<$Res> {
+  _$ModulePlanStateCopyWithImpl(this._self, this._then);
+
+  final ModulePlanState _self;
+  final $Res Function(ModulePlanState) _then;
 
   /// Create a copy of ModulePlanState
   /// with the given fields replaced by the non-null parameter values.
@@ -134,39 +95,220 @@ class __$$ModulePlanStateImplCopyWithImpl<$Res>
     Object? goals = null,
     Object? isLoading = null,
   }) {
-    return _then(_$ModulePlanStateImpl(
+    return _then(_self.copyWith(
       templates: null == templates
-          ? _value._templates
+          ? _self.templates
           : templates // ignore: cast_nullable_to_non_nullable
               as List<RoutineTemplateRow>,
       schedules: null == schedules
-          ? _value._schedules
+          ? _self.schedules
           : schedules // ignore: cast_nullable_to_non_nullable
               as List<RoutineScheduleRow>,
       links: null == links
-          ? _value._links
+          ? _self.links
           : links // ignore: cast_nullable_to_non_nullable
               as List<RoutineTrackerLinkRow>,
       definitions: null == definitions
-          ? _value._definitions
+          ? _self.definitions
           : definitions // ignore: cast_nullable_to_non_nullable
               as List<TrackerDefinitionRow>,
       goals: null == goals
-          ? _value._goals
+          ? _self.goals
           : goals // ignore: cast_nullable_to_non_nullable
               as List<GoalRow>,
       isLoading: null == isLoading
-          ? _value.isLoading
+          ? _self.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
               as bool,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [ModulePlanState].
+extension ModulePlanStatePatterns on ModulePlanState {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_ModulePlanState value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _ModulePlanState() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_ModulePlanState value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _ModulePlanState():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_ModulePlanState value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _ModulePlanState() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            List<RoutineTemplateRow> templates,
+            List<RoutineScheduleRow> schedules,
+            List<RoutineTrackerLinkRow> links,
+            List<TrackerDefinitionRow> definitions,
+            List<GoalRow> goals,
+            bool isLoading)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _ModulePlanState() when $default != null:
+        return $default(_that.templates, _that.schedules, _that.links,
+            _that.definitions, _that.goals, _that.isLoading);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            List<RoutineTemplateRow> templates,
+            List<RoutineScheduleRow> schedules,
+            List<RoutineTrackerLinkRow> links,
+            List<TrackerDefinitionRow> definitions,
+            List<GoalRow> goals,
+            bool isLoading)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _ModulePlanState():
+        return $default(_that.templates, _that.schedules, _that.links,
+            _that.definitions, _that.goals, _that.isLoading);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            List<RoutineTemplateRow> templates,
+            List<RoutineScheduleRow> schedules,
+            List<RoutineTrackerLinkRow> links,
+            List<TrackerDefinitionRow> definitions,
+            List<GoalRow> goals,
+            bool isLoading)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _ModulePlanState() when $default != null:
+        return $default(_that.templates, _that.schedules, _that.links,
+            _that.definitions, _that.goals, _that.isLoading);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 
-class _$ModulePlanStateImpl implements _ModulePlanState {
-  const _$ModulePlanStateImpl(
+class _ModulePlanState implements ModulePlanState {
+  const _ModulePlanState(
       {final List<RoutineTemplateRow> templates = const [],
       final List<RoutineScheduleRow> schedules = const [],
       final List<RoutineTrackerLinkRow> links = const [],
@@ -228,16 +370,19 @@ class _$ModulePlanStateImpl implements _ModulePlanState {
   @JsonKey()
   final bool isLoading;
 
+  /// Create a copy of ModulePlanState
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'ModulePlanState(templates: $templates, schedules: $schedules, links: $links, definitions: $definitions, goals: $goals, isLoading: $isLoading)';
-  }
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$ModulePlanStateCopyWith<_ModulePlanState> get copyWith =>
+      __$ModulePlanStateCopyWithImpl<_ModulePlanState>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$ModulePlanStateImpl &&
+            other is _ModulePlanState &&
             const DeepCollectionEquality()
                 .equals(other._templates, _templates) &&
             const DeepCollectionEquality()
@@ -260,42 +405,76 @@ class _$ModulePlanStateImpl implements _ModulePlanState {
       const DeepCollectionEquality().hash(_goals),
       isLoading);
 
+  @override
+  String toString() {
+    return 'ModulePlanState(templates: $templates, schedules: $schedules, links: $links, definitions: $definitions, goals: $goals, isLoading: $isLoading)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$ModulePlanStateCopyWith<$Res>
+    implements $ModulePlanStateCopyWith<$Res> {
+  factory _$ModulePlanStateCopyWith(
+          _ModulePlanState value, $Res Function(_ModulePlanState) _then) =
+      __$ModulePlanStateCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {List<RoutineTemplateRow> templates,
+      List<RoutineScheduleRow> schedules,
+      List<RoutineTrackerLinkRow> links,
+      List<TrackerDefinitionRow> definitions,
+      List<GoalRow> goals,
+      bool isLoading});
+}
+
+/// @nodoc
+class __$ModulePlanStateCopyWithImpl<$Res>
+    implements _$ModulePlanStateCopyWith<$Res> {
+  __$ModulePlanStateCopyWithImpl(this._self, this._then);
+
+  final _ModulePlanState _self;
+  final $Res Function(_ModulePlanState) _then;
+
   /// Create a copy of ModulePlanState
   /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
-  _$$ModulePlanStateImplCopyWith<_$ModulePlanStateImpl> get copyWith =>
-      __$$ModulePlanStateImplCopyWithImpl<_$ModulePlanStateImpl>(
-          this, _$identity);
+  $Res call({
+    Object? templates = null,
+    Object? schedules = null,
+    Object? links = null,
+    Object? definitions = null,
+    Object? goals = null,
+    Object? isLoading = null,
+  }) {
+    return _then(_ModulePlanState(
+      templates: null == templates
+          ? _self._templates
+          : templates // ignore: cast_nullable_to_non_nullable
+              as List<RoutineTemplateRow>,
+      schedules: null == schedules
+          ? _self._schedules
+          : schedules // ignore: cast_nullable_to_non_nullable
+              as List<RoutineScheduleRow>,
+      links: null == links
+          ? _self._links
+          : links // ignore: cast_nullable_to_non_nullable
+              as List<RoutineTrackerLinkRow>,
+      definitions: null == definitions
+          ? _self._definitions
+          : definitions // ignore: cast_nullable_to_non_nullable
+              as List<TrackerDefinitionRow>,
+      goals: null == goals
+          ? _self._goals
+          : goals // ignore: cast_nullable_to_non_nullable
+              as List<GoalRow>,
+      isLoading: null == isLoading
+          ? _self.isLoading
+          : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+    ));
+  }
 }
 
-abstract class _ModulePlanState implements ModulePlanState {
-  const factory _ModulePlanState(
-      {final List<RoutineTemplateRow> templates,
-      final List<RoutineScheduleRow> schedules,
-      final List<RoutineTrackerLinkRow> links,
-      final List<TrackerDefinitionRow> definitions,
-      final List<GoalRow> goals,
-      final bool isLoading}) = _$ModulePlanStateImpl;
-
-  @override
-  List<RoutineTemplateRow> get templates;
-  @override
-  List<RoutineScheduleRow> get schedules;
-  @override
-  List<RoutineTrackerLinkRow> get links;
-  @override
-  List<TrackerDefinitionRow> get definitions;
-  @override
-  List<GoalRow> get goals;
-  @override
-  bool get isLoading;
-
-  /// Create a copy of ModulePlanState
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ModulePlanStateImplCopyWith<_$ModulePlanStateImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
+// dart format on

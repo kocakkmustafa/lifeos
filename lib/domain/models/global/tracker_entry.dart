@@ -5,7 +5,7 @@ part 'tracker_entry.freezed.dart';
 part 'tracker_entry.g.dart';
 
 @freezed
-class TrackerEntry with _$TrackerEntry {
+abstract class TrackerEntry with _$TrackerEntry {
   const factory TrackerEntry({
     required String id,
     required DateTime entryAt,
