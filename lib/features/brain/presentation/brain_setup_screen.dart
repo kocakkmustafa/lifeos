@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/providers/identity_provider.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/domain/identity_brain_seeder.dart';
 import 'package:lifeos/features/brain/domain/onboarding_seeder.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -100,7 +102,13 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
     var count = 0;
     try {
       final cells = seedFromOnboarding(answers, now: DateTime.now());
-      for (final cell in cells) {
+      // Kimlik profilini de tohumla (yaş/cinsiyet/biyometri/uyku/aktivite/hedef)
+      // → beyin demografiyi bilir; daha önce HİÇ ulaşmıyordu (denetim boşluğu).
+      final identityCells = seedCellsFromIdentity(
+        ref.read(identityProvider),
+        now: DateTime.now(),
+      );
+      for (final cell in [...cells, ...identityCells]) {
         await repo.upsertCell(cell);
         // AI yoksa indexAndLink güvenli no-op — deterministik tohumlama bozulmaz.
         await brain.indexAndLink(cell);
