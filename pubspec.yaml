@@ -56,6 +56,14 @@ dependencies:
   awesome_notifications: ^0.10.1
   path_provider: ^2.1.5
   image_picker: ^1.2.1
+  # Brain v2 capture I/O (real impls behind capture_services.dart abstractions):
+  # audio (Z-report voice) = record, location/geofence = geolocator.
+  # image_picker (above) already covers food-photo capture. Each real impl is a
+  # SEPARATE file that the DI layer can override onto the safe stub providers.
+  # record 7.x needs Dart >=3.12; this toolchain is 3.11, so pinned to the 6.x
+  # line (last supporting Dart 3.11). Bump to ^7 once the SDK floor rises.
+  record: ^6.2.1
+  geolocator: ^14.0.2
   fl_chart: ^1.1.1
   table_calendar: ^3.2.0
   timeago: ^3.7.1
