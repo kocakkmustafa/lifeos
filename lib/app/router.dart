@@ -53,7 +53,6 @@ import 'package:lifeos/features/programs/program_detail_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
-import 'package:lifeos/features/brain/presentation/paywall_screen.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 
 final router = GoRouter(
@@ -189,10 +188,10 @@ final router = GoRouter(
             path: '/brain/settings',
             builder: (_, __) => const BrainSettingsScreen()),
 
-        // ── Planlar / Yükselt (abonelik vitrini — UI scaffold) ─────
-        GoRoute(
-            path: '/paywall',
-            builder: (_, __) => const PaywallScreen()),
+        // NOT: '/paywall' YALNIZCA settingsRoutes'taki GERÇEK IAP paywall'ında
+        // kayıtlı. Buradaki brain stub-paywall route'u kaldırıldı (çift kayıttı;
+        // ileride sıralama değişirse satın-almasız paywall'ı sessizce devreye
+        // sokabilirdi). Brain PaywallScreen widget'ı duruyor (ileride kullanılır).
         GoRoute(
             path: '/templates/play/:id',
             builder: (_, state) => TemplatePlayerScreen(
