@@ -11,86 +11,138 @@ class $CellsTable extends Cells with TableInfo<$CellsTable, CellRow> {
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _familyMeta = const VerificationMeta('family');
   @override
   late final GeneratedColumn<String> family = GeneratedColumn<String>(
-      'family', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'family',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _domainMeta = const VerificationMeta('domain');
   @override
   late final GeneratedColumn<String> domain = GeneratedColumn<String>(
-      'domain', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'domain',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _kindMeta = const VerificationMeta('kind');
   @override
   late final GeneratedColumn<String> kind = GeneratedColumn<String>(
-      'kind', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _labelMeta = const VerificationMeta('label');
   @override
   late final GeneratedColumn<String> label = GeneratedColumn<String>(
-      'label', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _occurredAtMeta =
-      const VerificationMeta('occurredAt');
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta(
+    'occurredAt',
+  );
   @override
   late final GeneratedColumn<int> occurredAt = GeneratedColumn<int>(
-      'occurred_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _recordedAtMeta =
-      const VerificationMeta('recordedAt');
+    'occurred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordedAtMeta = const VerificationMeta(
+    'recordedAt',
+  );
   @override
   late final GeneratedColumn<int> recordedAt = GeneratedColumn<int>(
-      'recorded_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _provenanceMeta =
-      const VerificationMeta('provenance');
+    'recorded_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _provenanceMeta = const VerificationMeta(
+    'provenance',
+  );
   @override
   late final GeneratedColumn<String> provenance = GeneratedColumn<String>(
-      'provenance', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _confidenceMeta =
-      const VerificationMeta('confidence');
+    'provenance',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _confidenceMeta = const VerificationMeta(
+    'confidence',
+  );
   @override
   late final GeneratedColumn<double> confidence = GeneratedColumn<double>(
-      'confidence', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _dataJsonMeta =
-      const VerificationMeta('dataJson');
+    'confidence',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dataJsonMeta = const VerificationMeta(
+    'dataJson',
+  );
   @override
   late final GeneratedColumn<String> dataJson = GeneratedColumn<String>(
-      'data_json', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _vectorJsonMeta =
-      const VerificationMeta('vectorJson');
+    'data_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _vectorJsonMeta = const VerificationMeta(
+    'vectorJson',
+  );
   @override
   late final GeneratedColumn<String> vectorJson = GeneratedColumn<String>(
-      'vector_json', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'vector_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        family,
-        domain,
-        kind,
-        label,
-        occurredAt,
-        recordedAt,
-        provenance,
-        confidence,
-        dataJson,
-        vectorJson
-      ];
+    id,
+    family,
+    domain,
+    kind,
+    label,
+    occurredAt,
+    recordedAt,
+    provenance,
+    confidence,
+    dataJson,
+    vectorJson,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'cells';
   @override
-  VerificationContext validateIntegrity(Insertable<CellRow> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<CellRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -99,72 +151,82 @@ class $CellsTable extends Cells with TableInfo<$CellsTable, CellRow> {
       context.missing(_idMeta);
     }
     if (data.containsKey('family')) {
-      context.handle(_familyMeta,
-          family.isAcceptableOrUnknown(data['family']!, _familyMeta));
+      context.handle(
+        _familyMeta,
+        family.isAcceptableOrUnknown(data['family']!, _familyMeta),
+      );
     } else if (isInserting) {
       context.missing(_familyMeta);
     }
     if (data.containsKey('domain')) {
-      context.handle(_domainMeta,
-          domain.isAcceptableOrUnknown(data['domain']!, _domainMeta));
+      context.handle(
+        _domainMeta,
+        domain.isAcceptableOrUnknown(data['domain']!, _domainMeta),
+      );
     } else if (isInserting) {
       context.missing(_domainMeta);
     }
     if (data.containsKey('kind')) {
       context.handle(
-          _kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
     } else if (isInserting) {
       context.missing(_kindMeta);
     }
     if (data.containsKey('label')) {
       context.handle(
-          _labelMeta, label.isAcceptableOrUnknown(data['label']!, _labelMeta));
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
     } else if (isInserting) {
       context.missing(_labelMeta);
     }
     if (data.containsKey('occurred_at')) {
       context.handle(
-          _occurredAtMeta,
-          occurredAt.isAcceptableOrUnknown(
-              data['occurred_at']!, _occurredAtMeta));
+        _occurredAtMeta,
+        occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_occurredAtMeta);
     }
     if (data.containsKey('recorded_at')) {
       context.handle(
-          _recordedAtMeta,
-          recordedAt.isAcceptableOrUnknown(
-              data['recorded_at']!, _recordedAtMeta));
+        _recordedAtMeta,
+        recordedAt.isAcceptableOrUnknown(data['recorded_at']!, _recordedAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_recordedAtMeta);
     }
     if (data.containsKey('provenance')) {
       context.handle(
-          _provenanceMeta,
-          provenance.isAcceptableOrUnknown(
-              data['provenance']!, _provenanceMeta));
+        _provenanceMeta,
+        provenance.isAcceptableOrUnknown(data['provenance']!, _provenanceMeta),
+      );
     } else if (isInserting) {
       context.missing(_provenanceMeta);
     }
     if (data.containsKey('confidence')) {
       context.handle(
-          _confidenceMeta,
-          confidence.isAcceptableOrUnknown(
-              data['confidence']!, _confidenceMeta));
+        _confidenceMeta,
+        confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta),
+      );
     } else if (isInserting) {
       context.missing(_confidenceMeta);
     }
     if (data.containsKey('data_json')) {
-      context.handle(_dataJsonMeta,
-          dataJson.isAcceptableOrUnknown(data['data_json']!, _dataJsonMeta));
+      context.handle(
+        _dataJsonMeta,
+        dataJson.isAcceptableOrUnknown(data['data_json']!, _dataJsonMeta),
+      );
     } else if (isInserting) {
       context.missing(_dataJsonMeta);
     }
     if (data.containsKey('vector_json')) {
       context.handle(
-          _vectorJsonMeta,
-          vectorJson.isAcceptableOrUnknown(
-              data['vector_json']!, _vectorJsonMeta));
+        _vectorJsonMeta,
+        vectorJson.isAcceptableOrUnknown(data['vector_json']!, _vectorJsonMeta),
+      );
     }
     return context;
   }
@@ -175,28 +237,50 @@ class $CellsTable extends Cells with TableInfo<$CellsTable, CellRow> {
   CellRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return CellRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      family: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}family'])!,
-      domain: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}domain'])!,
-      kind: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
-      label: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}label'])!,
-      occurredAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}occurred_at'])!,
-      recordedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}recorded_at'])!,
-      provenance: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}provenance'])!,
-      confidence: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}confidence'])!,
-      dataJson: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}data_json'])!,
-      vectorJson: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}vector_json']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      family: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}family'],
+      )!,
+      domain: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}domain'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      occurredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at'],
+      )!,
+      recordedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}recorded_at'],
+      )!,
+      provenance: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}provenance'],
+      )!,
+      confidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}confidence'],
+      )!,
+      dataJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data_json'],
+      )!,
+      vectorJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vector_json'],
+      ),
     );
   }
 
@@ -232,18 +316,19 @@ class CellRow extends DataClass implements Insertable<CellRow> {
 
   /// İsteğe bağlı embedding — `List<double>` → JSON string.
   final String? vectorJson;
-  const CellRow(
-      {required this.id,
-      required this.family,
-      required this.domain,
-      required this.kind,
-      required this.label,
-      required this.occurredAt,
-      required this.recordedAt,
-      required this.provenance,
-      required this.confidence,
-      required this.dataJson,
-      this.vectorJson});
+  const CellRow({
+    required this.id,
+    required this.family,
+    required this.domain,
+    required this.kind,
+    required this.label,
+    required this.occurredAt,
+    required this.recordedAt,
+    required this.provenance,
+    required this.confidence,
+    required this.dataJson,
+    this.vectorJson,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -281,8 +366,10 @@ class CellRow extends DataClass implements Insertable<CellRow> {
     );
   }
 
-  factory CellRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory CellRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CellRow(
       id: serializer.fromJson<String>(json['id']),
@@ -316,31 +403,31 @@ class CellRow extends DataClass implements Insertable<CellRow> {
     };
   }
 
-  CellRow copyWith(
-          {String? id,
-          String? family,
-          String? domain,
-          String? kind,
-          String? label,
-          int? occurredAt,
-          int? recordedAt,
-          String? provenance,
-          double? confidence,
-          String? dataJson,
-          Value<String?> vectorJson = const Value.absent()}) =>
-      CellRow(
-        id: id ?? this.id,
-        family: family ?? this.family,
-        domain: domain ?? this.domain,
-        kind: kind ?? this.kind,
-        label: label ?? this.label,
-        occurredAt: occurredAt ?? this.occurredAt,
-        recordedAt: recordedAt ?? this.recordedAt,
-        provenance: provenance ?? this.provenance,
-        confidence: confidence ?? this.confidence,
-        dataJson: dataJson ?? this.dataJson,
-        vectorJson: vectorJson.present ? vectorJson.value : this.vectorJson,
-      );
+  CellRow copyWith({
+    String? id,
+    String? family,
+    String? domain,
+    String? kind,
+    String? label,
+    int? occurredAt,
+    int? recordedAt,
+    String? provenance,
+    double? confidence,
+    String? dataJson,
+    Value<String?> vectorJson = const Value.absent(),
+  }) => CellRow(
+    id: id ?? this.id,
+    family: family ?? this.family,
+    domain: domain ?? this.domain,
+    kind: kind ?? this.kind,
+    label: label ?? this.label,
+    occurredAt: occurredAt ?? this.occurredAt,
+    recordedAt: recordedAt ?? this.recordedAt,
+    provenance: provenance ?? this.provenance,
+    confidence: confidence ?? this.confidence,
+    dataJson: dataJson ?? this.dataJson,
+    vectorJson: vectorJson.present ? vectorJson.value : this.vectorJson,
+  );
   CellRow copyWithCompanion(CellsCompanion data) {
     return CellRow(
       id: data.id.present ? data.id.value : this.id,
@@ -348,17 +435,22 @@ class CellRow extends DataClass implements Insertable<CellRow> {
       domain: data.domain.present ? data.domain.value : this.domain,
       kind: data.kind.present ? data.kind.value : this.kind,
       label: data.label.present ? data.label.value : this.label,
-      occurredAt:
-          data.occurredAt.present ? data.occurredAt.value : this.occurredAt,
-      recordedAt:
-          data.recordedAt.present ? data.recordedAt.value : this.recordedAt,
-      provenance:
-          data.provenance.present ? data.provenance.value : this.provenance,
-      confidence:
-          data.confidence.present ? data.confidence.value : this.confidence,
+      occurredAt: data.occurredAt.present
+          ? data.occurredAt.value
+          : this.occurredAt,
+      recordedAt: data.recordedAt.present
+          ? data.recordedAt.value
+          : this.recordedAt,
+      provenance: data.provenance.present
+          ? data.provenance.value
+          : this.provenance,
+      confidence: data.confidence.present
+          ? data.confidence.value
+          : this.confidence,
       dataJson: data.dataJson.present ? data.dataJson.value : this.dataJson,
-      vectorJson:
-          data.vectorJson.present ? data.vectorJson.value : this.vectorJson,
+      vectorJson: data.vectorJson.present
+          ? data.vectorJson.value
+          : this.vectorJson,
     );
   }
 
@@ -381,8 +473,19 @@ class CellRow extends DataClass implements Insertable<CellRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, family, domain, kind, label, occurredAt,
-      recordedAt, provenance, confidence, dataJson, vectorJson);
+  int get hashCode => Object.hash(
+    id,
+    family,
+    domain,
+    kind,
+    label,
+    occurredAt,
+    recordedAt,
+    provenance,
+    confidence,
+    dataJson,
+    vectorJson,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -440,16 +543,16 @@ class CellsCompanion extends UpdateCompanion<CellRow> {
     required String dataJson,
     this.vectorJson = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        family = Value(family),
-        domain = Value(domain),
-        kind = Value(kind),
-        label = Value(label),
-        occurredAt = Value(occurredAt),
-        recordedAt = Value(recordedAt),
-        provenance = Value(provenance),
-        confidence = Value(confidence),
-        dataJson = Value(dataJson);
+  }) : id = Value(id),
+       family = Value(family),
+       domain = Value(domain),
+       kind = Value(kind),
+       label = Value(label),
+       occurredAt = Value(occurredAt),
+       recordedAt = Value(recordedAt),
+       provenance = Value(provenance),
+       confidence = Value(confidence),
+       dataJson = Value(dataJson);
   static Insertable<CellRow> custom({
     Expression<String>? id,
     Expression<String>? family,
@@ -480,19 +583,20 @@ class CellsCompanion extends UpdateCompanion<CellRow> {
     });
   }
 
-  CellsCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? family,
-      Value<String>? domain,
-      Value<String>? kind,
-      Value<String>? label,
-      Value<int>? occurredAt,
-      Value<int>? recordedAt,
-      Value<String>? provenance,
-      Value<double>? confidence,
-      Value<String>? dataJson,
-      Value<String?>? vectorJson,
-      Value<int>? rowid}) {
+  CellsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? family,
+    Value<String>? domain,
+    Value<String>? kind,
+    Value<String>? label,
+    Value<int>? occurredAt,
+    Value<int>? recordedAt,
+    Value<String>? provenance,
+    Value<double>? confidence,
+    Value<String>? dataJson,
+    Value<String?>? vectorJson,
+    Value<int>? rowid,
+  }) {
     return CellsCompanion(
       id: id ?? this.id,
       family: family ?? this.family,
@@ -579,81 +683,130 @@ class $EdgesTable extends Edges with TableInfo<$EdgesTable, EdgeRow> {
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _fromCellIdMeta =
-      const VerificationMeta('fromCellId');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fromCellIdMeta = const VerificationMeta(
+    'fromCellId',
+  );
   @override
   late final GeneratedColumn<String> fromCellId = GeneratedColumn<String>(
-      'from_cell_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _toCellIdMeta =
-      const VerificationMeta('toCellId');
+    'from_cell_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _toCellIdMeta = const VerificationMeta(
+    'toCellId',
+  );
   @override
   late final GeneratedColumn<String> toCellId = GeneratedColumn<String>(
-      'to_cell_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'to_cell_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
   late final GeneratedColumn<String> type = GeneratedColumn<String>(
-      'type', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _weightMeta = const VerificationMeta('weight');
   @override
   late final GeneratedColumn<double> weight = GeneratedColumn<double>(
-      'weight', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _confidenceMeta =
-      const VerificationMeta('confidence');
+    'weight',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _confidenceMeta = const VerificationMeta(
+    'confidence',
+  );
   @override
   late final GeneratedColumn<double> confidence = GeneratedColumn<double>(
-      'confidence', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _provenanceMeta =
-      const VerificationMeta('provenance');
+    'confidence',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _provenanceMeta = const VerificationMeta(
+    'provenance',
+  );
   @override
   late final GeneratedColumn<String> provenance = GeneratedColumn<String>(
-      'provenance', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _rationaleMeta =
-      const VerificationMeta('rationale');
+    'provenance',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rationaleMeta = const VerificationMeta(
+    'rationale',
+  );
   @override
   late final GeneratedColumn<String> rationale = GeneratedColumn<String>(
-      'rationale', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _validFromMeta =
-      const VerificationMeta('validFrom');
+    'rationale',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _validFromMeta = const VerificationMeta(
+    'validFrom',
+  );
   @override
   late final GeneratedColumn<int> validFrom = GeneratedColumn<int>(
-      'valid_from', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _validToMeta =
-      const VerificationMeta('validTo');
+    'valid_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _validToMeta = const VerificationMeta(
+    'validTo',
+  );
   @override
   late final GeneratedColumn<int> validTo = GeneratedColumn<int>(
-      'valid_to', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
+    'valid_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        fromCellId,
-        toCellId,
-        type,
-        weight,
-        confidence,
-        provenance,
-        rationale,
-        validFrom,
-        validTo
-      ];
+    id,
+    fromCellId,
+    toCellId,
+    type,
+    weight,
+    confidence,
+    provenance,
+    rationale,
+    validFrom,
+    validTo,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'edges';
   @override
-  VerificationContext validateIntegrity(Insertable<EdgeRow> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<EdgeRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -663,57 +816,72 @@ class $EdgesTable extends Edges with TableInfo<$EdgesTable, EdgeRow> {
     }
     if (data.containsKey('from_cell_id')) {
       context.handle(
+        _fromCellIdMeta,
+        fromCellId.isAcceptableOrUnknown(
+          data['from_cell_id']!,
           _fromCellIdMeta,
-          fromCellId.isAcceptableOrUnknown(
-              data['from_cell_id']!, _fromCellIdMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_fromCellIdMeta);
     }
     if (data.containsKey('to_cell_id')) {
-      context.handle(_toCellIdMeta,
-          toCellId.isAcceptableOrUnknown(data['to_cell_id']!, _toCellIdMeta));
+      context.handle(
+        _toCellIdMeta,
+        toCellId.isAcceptableOrUnknown(data['to_cell_id']!, _toCellIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_toCellIdMeta);
     }
     if (data.containsKey('type')) {
       context.handle(
-          _typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
     } else if (isInserting) {
       context.missing(_typeMeta);
     }
     if (data.containsKey('weight')) {
-      context.handle(_weightMeta,
-          weight.isAcceptableOrUnknown(data['weight']!, _weightMeta));
+      context.handle(
+        _weightMeta,
+        weight.isAcceptableOrUnknown(data['weight']!, _weightMeta),
+      );
     } else if (isInserting) {
       context.missing(_weightMeta);
     }
     if (data.containsKey('confidence')) {
       context.handle(
-          _confidenceMeta,
-          confidence.isAcceptableOrUnknown(
-              data['confidence']!, _confidenceMeta));
+        _confidenceMeta,
+        confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta),
+      );
     } else if (isInserting) {
       context.missing(_confidenceMeta);
     }
     if (data.containsKey('provenance')) {
       context.handle(
-          _provenanceMeta,
-          provenance.isAcceptableOrUnknown(
-              data['provenance']!, _provenanceMeta));
+        _provenanceMeta,
+        provenance.isAcceptableOrUnknown(data['provenance']!, _provenanceMeta),
+      );
     } else if (isInserting) {
       context.missing(_provenanceMeta);
     }
     if (data.containsKey('rationale')) {
-      context.handle(_rationaleMeta,
-          rationale.isAcceptableOrUnknown(data['rationale']!, _rationaleMeta));
+      context.handle(
+        _rationaleMeta,
+        rationale.isAcceptableOrUnknown(data['rationale']!, _rationaleMeta),
+      );
     }
     if (data.containsKey('valid_from')) {
-      context.handle(_validFromMeta,
-          validFrom.isAcceptableOrUnknown(data['valid_from']!, _validFromMeta));
+      context.handle(
+        _validFromMeta,
+        validFrom.isAcceptableOrUnknown(data['valid_from']!, _validFromMeta),
+      );
     }
     if (data.containsKey('valid_to')) {
-      context.handle(_validToMeta,
-          validTo.isAcceptableOrUnknown(data['valid_to']!, _validToMeta));
+      context.handle(
+        _validToMeta,
+        validTo.isAcceptableOrUnknown(data['valid_to']!, _validToMeta),
+      );
     }
     return context;
   }
@@ -724,26 +892,46 @@ class $EdgesTable extends Edges with TableInfo<$EdgesTable, EdgeRow> {
   EdgeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return EdgeRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      fromCellId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}from_cell_id'])!,
-      toCellId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}to_cell_id'])!,
-      type: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}type'])!,
-      weight: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}weight'])!,
-      confidence: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}confidence'])!,
-      provenance: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}provenance'])!,
-      rationale: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}rationale']),
-      validFrom: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}valid_from']),
-      validTo: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}valid_to']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      fromCellId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}from_cell_id'],
+      )!,
+      toCellId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}to_cell_id'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      weight: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}weight'],
+      )!,
+      confidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}confidence'],
+      )!,
+      provenance: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}provenance'],
+      )!,
+      rationale: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rationale'],
+      ),
+      validFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}valid_from'],
+      ),
+      validTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}valid_to'],
+      ),
     );
   }
 
@@ -772,17 +960,18 @@ class EdgeRow extends DataClass implements Insertable<EdgeRow> {
 
   /// validTo — ms since epoch (UTC), nullable.
   final int? validTo;
-  const EdgeRow(
-      {required this.id,
-      required this.fromCellId,
-      required this.toCellId,
-      required this.type,
-      required this.weight,
-      required this.confidence,
-      required this.provenance,
-      this.rationale,
-      this.validFrom,
-      this.validTo});
+  const EdgeRow({
+    required this.id,
+    required this.fromCellId,
+    required this.toCellId,
+    required this.type,
+    required this.weight,
+    required this.confidence,
+    required this.provenance,
+    this.rationale,
+    this.validFrom,
+    this.validTo,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -826,8 +1015,10 @@ class EdgeRow extends DataClass implements Insertable<EdgeRow> {
     );
   }
 
-  factory EdgeRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory EdgeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return EdgeRow(
       id: serializer.fromJson<String>(json['id']),
@@ -859,41 +1050,44 @@ class EdgeRow extends DataClass implements Insertable<EdgeRow> {
     };
   }
 
-  EdgeRow copyWith(
-          {String? id,
-          String? fromCellId,
-          String? toCellId,
-          String? type,
-          double? weight,
-          double? confidence,
-          String? provenance,
-          Value<String?> rationale = const Value.absent(),
-          Value<int?> validFrom = const Value.absent(),
-          Value<int?> validTo = const Value.absent()}) =>
-      EdgeRow(
-        id: id ?? this.id,
-        fromCellId: fromCellId ?? this.fromCellId,
-        toCellId: toCellId ?? this.toCellId,
-        type: type ?? this.type,
-        weight: weight ?? this.weight,
-        confidence: confidence ?? this.confidence,
-        provenance: provenance ?? this.provenance,
-        rationale: rationale.present ? rationale.value : this.rationale,
-        validFrom: validFrom.present ? validFrom.value : this.validFrom,
-        validTo: validTo.present ? validTo.value : this.validTo,
-      );
+  EdgeRow copyWith({
+    String? id,
+    String? fromCellId,
+    String? toCellId,
+    String? type,
+    double? weight,
+    double? confidence,
+    String? provenance,
+    Value<String?> rationale = const Value.absent(),
+    Value<int?> validFrom = const Value.absent(),
+    Value<int?> validTo = const Value.absent(),
+  }) => EdgeRow(
+    id: id ?? this.id,
+    fromCellId: fromCellId ?? this.fromCellId,
+    toCellId: toCellId ?? this.toCellId,
+    type: type ?? this.type,
+    weight: weight ?? this.weight,
+    confidence: confidence ?? this.confidence,
+    provenance: provenance ?? this.provenance,
+    rationale: rationale.present ? rationale.value : this.rationale,
+    validFrom: validFrom.present ? validFrom.value : this.validFrom,
+    validTo: validTo.present ? validTo.value : this.validTo,
+  );
   EdgeRow copyWithCompanion(EdgesCompanion data) {
     return EdgeRow(
       id: data.id.present ? data.id.value : this.id,
-      fromCellId:
-          data.fromCellId.present ? data.fromCellId.value : this.fromCellId,
+      fromCellId: data.fromCellId.present
+          ? data.fromCellId.value
+          : this.fromCellId,
       toCellId: data.toCellId.present ? data.toCellId.value : this.toCellId,
       type: data.type.present ? data.type.value : this.type,
       weight: data.weight.present ? data.weight.value : this.weight,
-      confidence:
-          data.confidence.present ? data.confidence.value : this.confidence,
-      provenance:
-          data.provenance.present ? data.provenance.value : this.provenance,
+      confidence: data.confidence.present
+          ? data.confidence.value
+          : this.confidence,
+      provenance: data.provenance.present
+          ? data.provenance.value
+          : this.provenance,
       rationale: data.rationale.present ? data.rationale.value : this.rationale,
       validFrom: data.validFrom.present ? data.validFrom.value : this.validFrom,
       validTo: data.validTo.present ? data.validTo.value : this.validTo,
@@ -918,8 +1112,18 @@ class EdgeRow extends DataClass implements Insertable<EdgeRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, fromCellId, toCellId, type, weight,
-      confidence, provenance, rationale, validFrom, validTo);
+  int get hashCode => Object.hash(
+    id,
+    fromCellId,
+    toCellId,
+    type,
+    weight,
+    confidence,
+    provenance,
+    rationale,
+    validFrom,
+    validTo,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -973,13 +1177,13 @@ class EdgesCompanion extends UpdateCompanion<EdgeRow> {
     this.validFrom = const Value.absent(),
     this.validTo = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        fromCellId = Value(fromCellId),
-        toCellId = Value(toCellId),
-        type = Value(type),
-        weight = Value(weight),
-        confidence = Value(confidence),
-        provenance = Value(provenance);
+  }) : id = Value(id),
+       fromCellId = Value(fromCellId),
+       toCellId = Value(toCellId),
+       type = Value(type),
+       weight = Value(weight),
+       confidence = Value(confidence),
+       provenance = Value(provenance);
   static Insertable<EdgeRow> custom({
     Expression<String>? id,
     Expression<String>? fromCellId,
@@ -1008,18 +1212,19 @@ class EdgesCompanion extends UpdateCompanion<EdgeRow> {
     });
   }
 
-  EdgesCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? fromCellId,
-      Value<String>? toCellId,
-      Value<String>? type,
-      Value<double>? weight,
-      Value<double>? confidence,
-      Value<String>? provenance,
-      Value<String?>? rationale,
-      Value<int?>? validFrom,
-      Value<int?>? validTo,
-      Value<int>? rowid}) {
+  EdgesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? fromCellId,
+    Value<String>? toCellId,
+    Value<String>? type,
+    Value<double>? weight,
+    Value<double>? confidence,
+    Value<String>? provenance,
+    Value<String?>? rationale,
+    Value<int?>? validFrom,
+    Value<int?>? validTo,
+    Value<int>? rowid,
+  }) {
     return EdgesCompanion(
       id: id ?? this.id,
       fromCellId: fromCellId ?? this.fromCellId,
@@ -1101,14 +1306,23 @@ class $VectorsTable extends Vectors with TableInfo<$VectorsTable, VectorRow> {
   static const VerificationMeta _cellIdMeta = const VerificationMeta('cellId');
   @override
   late final GeneratedColumn<String> cellId = GeneratedColumn<String>(
-      'cell_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _vectorJsonMeta =
-      const VerificationMeta('vectorJson');
+    'cell_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _vectorJsonMeta = const VerificationMeta(
+    'vectorJson',
+  );
   @override
   late final GeneratedColumn<String> vectorJson = GeneratedColumn<String>(
-      'vector_json', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'vector_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [cellId, vectorJson];
   @override
@@ -1117,21 +1331,25 @@ class $VectorsTable extends Vectors with TableInfo<$VectorsTable, VectorRow> {
   String get actualTableName => $name;
   static const String $name = 'vectors';
   @override
-  VerificationContext validateIntegrity(Insertable<VectorRow> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<VectorRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('cell_id')) {
-      context.handle(_cellIdMeta,
-          cellId.isAcceptableOrUnknown(data['cell_id']!, _cellIdMeta));
+      context.handle(
+        _cellIdMeta,
+        cellId.isAcceptableOrUnknown(data['cell_id']!, _cellIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_cellIdMeta);
     }
     if (data.containsKey('vector_json')) {
       context.handle(
-          _vectorJsonMeta,
-          vectorJson.isAcceptableOrUnknown(
-              data['vector_json']!, _vectorJsonMeta));
+        _vectorJsonMeta,
+        vectorJson.isAcceptableOrUnknown(data['vector_json']!, _vectorJsonMeta),
+      );
     } else if (isInserting) {
       context.missing(_vectorJsonMeta);
     }
@@ -1144,10 +1362,14 @@ class $VectorsTable extends Vectors with TableInfo<$VectorsTable, VectorRow> {
   VectorRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return VectorRow(
-      cellId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}cell_id'])!,
-      vectorJson: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}vector_json'])!,
+      cellId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cell_id'],
+      )!,
+      vectorJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vector_json'],
+      )!,
     );
   }
 
@@ -1178,8 +1400,10 @@ class VectorRow extends DataClass implements Insertable<VectorRow> {
     );
   }
 
-  factory VectorRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory VectorRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return VectorRow(
       cellId: serializer.fromJson<String>(json['cellId']),
@@ -1196,14 +1420,15 @@ class VectorRow extends DataClass implements Insertable<VectorRow> {
   }
 
   VectorRow copyWith({String? cellId, String? vectorJson}) => VectorRow(
-        cellId: cellId ?? this.cellId,
-        vectorJson: vectorJson ?? this.vectorJson,
-      );
+    cellId: cellId ?? this.cellId,
+    vectorJson: vectorJson ?? this.vectorJson,
+  );
   VectorRow copyWithCompanion(VectorsCompanion data) {
     return VectorRow(
       cellId: data.cellId.present ? data.cellId.value : this.cellId,
-      vectorJson:
-          data.vectorJson.present ? data.vectorJson.value : this.vectorJson,
+      vectorJson: data.vectorJson.present
+          ? data.vectorJson.value
+          : this.vectorJson,
     );
   }
 
@@ -1239,8 +1464,8 @@ class VectorsCompanion extends UpdateCompanion<VectorRow> {
     required String cellId,
     required String vectorJson,
     this.rowid = const Value.absent(),
-  })  : cellId = Value(cellId),
-        vectorJson = Value(vectorJson);
+  }) : cellId = Value(cellId),
+       vectorJson = Value(vectorJson);
   static Insertable<VectorRow> custom({
     Expression<String>? cellId,
     Expression<String>? vectorJson,
@@ -1253,8 +1478,11 @@ class VectorsCompanion extends UpdateCompanion<VectorRow> {
     });
   }
 
-  VectorsCompanion copyWith(
-      {Value<String>? cellId, Value<String>? vectorJson, Value<int>? rowid}) {
+  VectorsCompanion copyWith({
+    Value<String>? cellId,
+    Value<String>? vectorJson,
+    Value<int>? rowid,
+  }) {
     return VectorsCompanion(
       cellId: cellId ?? this.cellId,
       vectorJson: vectorJson ?? this.vectorJson,
@@ -1301,34 +1529,36 @@ abstract class _$BrainDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [cells, edges, vectors];
 }
 
-typedef $$CellsTableCreateCompanionBuilder = CellsCompanion Function({
-  required String id,
-  required String family,
-  required String domain,
-  required String kind,
-  required String label,
-  required int occurredAt,
-  required int recordedAt,
-  required String provenance,
-  required double confidence,
-  required String dataJson,
-  Value<String?> vectorJson,
-  Value<int> rowid,
-});
-typedef $$CellsTableUpdateCompanionBuilder = CellsCompanion Function({
-  Value<String> id,
-  Value<String> family,
-  Value<String> domain,
-  Value<String> kind,
-  Value<String> label,
-  Value<int> occurredAt,
-  Value<int> recordedAt,
-  Value<String> provenance,
-  Value<double> confidence,
-  Value<String> dataJson,
-  Value<String?> vectorJson,
-  Value<int> rowid,
-});
+typedef $$CellsTableCreateCompanionBuilder =
+    CellsCompanion Function({
+      required String id,
+      required String family,
+      required String domain,
+      required String kind,
+      required String label,
+      required int occurredAt,
+      required int recordedAt,
+      required String provenance,
+      required double confidence,
+      required String dataJson,
+      Value<String?> vectorJson,
+      Value<int> rowid,
+    });
+typedef $$CellsTableUpdateCompanionBuilder =
+    CellsCompanion Function({
+      Value<String> id,
+      Value<String> family,
+      Value<String> domain,
+      Value<String> kind,
+      Value<String> label,
+      Value<int> occurredAt,
+      Value<int> recordedAt,
+      Value<String> provenance,
+      Value<double> confidence,
+      Value<String> dataJson,
+      Value<String?> vectorJson,
+      Value<int> rowid,
+    });
 
 class $$CellsTableFilterComposer
     extends Composer<_$BrainDatabase, $CellsTable> {
@@ -1340,37 +1570,59 @@ class $$CellsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get family => $composableBuilder(
-      column: $table.family, builder: (column) => ColumnFilters(column));
+    column: $table.family,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get domain => $composableBuilder(
-      column: $table.domain, builder: (column) => ColumnFilters(column));
+    column: $table.domain,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get kind => $composableBuilder(
-      column: $table.kind, builder: (column) => ColumnFilters(column));
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get label => $composableBuilder(
-      column: $table.label, builder: (column) => ColumnFilters(column));
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get occurredAt => $composableBuilder(
-      column: $table.occurredAt, builder: (column) => ColumnFilters(column));
+    column: $table.occurredAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get recordedAt => $composableBuilder(
-      column: $table.recordedAt, builder: (column) => ColumnFilters(column));
+    column: $table.recordedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get provenance => $composableBuilder(
-      column: $table.provenance, builder: (column) => ColumnFilters(column));
+    column: $table.provenance,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get confidence => $composableBuilder(
-      column: $table.confidence, builder: (column) => ColumnFilters(column));
+    column: $table.confidence,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get dataJson => $composableBuilder(
-      column: $table.dataJson, builder: (column) => ColumnFilters(column));
+    column: $table.dataJson,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get vectorJson => $composableBuilder(
-      column: $table.vectorJson, builder: (column) => ColumnFilters(column));
+    column: $table.vectorJson,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$CellsTableOrderingComposer
@@ -1383,37 +1635,59 @@ class $$CellsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get family => $composableBuilder(
-      column: $table.family, builder: (column) => ColumnOrderings(column));
+    column: $table.family,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get domain => $composableBuilder(
-      column: $table.domain, builder: (column) => ColumnOrderings(column));
+    column: $table.domain,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get kind => $composableBuilder(
-      column: $table.kind, builder: (column) => ColumnOrderings(column));
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get label => $composableBuilder(
-      column: $table.label, builder: (column) => ColumnOrderings(column));
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get occurredAt => $composableBuilder(
-      column: $table.occurredAt, builder: (column) => ColumnOrderings(column));
+    column: $table.occurredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get recordedAt => $composableBuilder(
-      column: $table.recordedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.recordedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get provenance => $composableBuilder(
-      column: $table.provenance, builder: (column) => ColumnOrderings(column));
+    column: $table.provenance,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get confidence => $composableBuilder(
-      column: $table.confidence, builder: (column) => ColumnOrderings(column));
+    column: $table.confidence,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get dataJson => $composableBuilder(
-      column: $table.dataJson, builder: (column) => ColumnOrderings(column));
+    column: $table.dataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get vectorJson => $composableBuilder(
-      column: $table.vectorJson, builder: (column) => ColumnOrderings(column));
+    column: $table.vectorJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CellsTableAnnotationComposer
@@ -1441,38 +1715,52 @@ class $$CellsTableAnnotationComposer
       $composableBuilder(column: $table.label, builder: (column) => column);
 
   GeneratedColumn<int> get occurredAt => $composableBuilder(
-      column: $table.occurredAt, builder: (column) => column);
+    column: $table.occurredAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get recordedAt => $composableBuilder(
-      column: $table.recordedAt, builder: (column) => column);
+    column: $table.recordedAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get provenance => $composableBuilder(
-      column: $table.provenance, builder: (column) => column);
+    column: $table.provenance,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get confidence => $composableBuilder(
-      column: $table.confidence, builder: (column) => column);
+    column: $table.confidence,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get dataJson =>
       $composableBuilder(column: $table.dataJson, builder: (column) => column);
 
   GeneratedColumn<String> get vectorJson => $composableBuilder(
-      column: $table.vectorJson, builder: (column) => column);
+    column: $table.vectorJson,
+    builder: (column) => column,
+  );
 }
 
-class $$CellsTableTableManager extends RootTableManager<
-    _$BrainDatabase,
-    $CellsTable,
-    CellRow,
-    $$CellsTableFilterComposer,
-    $$CellsTableOrderingComposer,
-    $$CellsTableAnnotationComposer,
-    $$CellsTableCreateCompanionBuilder,
-    $$CellsTableUpdateCompanionBuilder,
-    (CellRow, BaseReferences<_$BrainDatabase, $CellsTable, CellRow>),
-    CellRow,
-    PrefetchHooks Function()> {
+class $$CellsTableTableManager
+    extends
+        RootTableManager<
+          _$BrainDatabase,
+          $CellsTable,
+          CellRow,
+          $$CellsTableFilterComposer,
+          $$CellsTableOrderingComposer,
+          $$CellsTableAnnotationComposer,
+          $$CellsTableCreateCompanionBuilder,
+          $$CellsTableUpdateCompanionBuilder,
+          (CellRow, BaseReferences<_$BrainDatabase, $CellsTable, CellRow>),
+          CellRow,
+          PrefetchHooks Function()
+        > {
   $$CellsTableTableManager(_$BrainDatabase db, $CellsTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -1481,107 +1769,112 @@ class $$CellsTableTableManager extends RootTableManager<
               $$CellsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$CellsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> family = const Value.absent(),
-            Value<String> domain = const Value.absent(),
-            Value<String> kind = const Value.absent(),
-            Value<String> label = const Value.absent(),
-            Value<int> occurredAt = const Value.absent(),
-            Value<int> recordedAt = const Value.absent(),
-            Value<String> provenance = const Value.absent(),
-            Value<double> confidence = const Value.absent(),
-            Value<String> dataJson = const Value.absent(),
-            Value<String?> vectorJson = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              CellsCompanion(
-            id: id,
-            family: family,
-            domain: domain,
-            kind: kind,
-            label: label,
-            occurredAt: occurredAt,
-            recordedAt: recordedAt,
-            provenance: provenance,
-            confidence: confidence,
-            dataJson: dataJson,
-            vectorJson: vectorJson,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String family,
-            required String domain,
-            required String kind,
-            required String label,
-            required int occurredAt,
-            required int recordedAt,
-            required String provenance,
-            required double confidence,
-            required String dataJson,
-            Value<String?> vectorJson = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              CellsCompanion.insert(
-            id: id,
-            family: family,
-            domain: domain,
-            kind: kind,
-            label: label,
-            occurredAt: occurredAt,
-            recordedAt: recordedAt,
-            provenance: provenance,
-            confidence: confidence,
-            dataJson: dataJson,
-            vectorJson: vectorJson,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> family = const Value.absent(),
+                Value<String> domain = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<int> occurredAt = const Value.absent(),
+                Value<int> recordedAt = const Value.absent(),
+                Value<String> provenance = const Value.absent(),
+                Value<double> confidence = const Value.absent(),
+                Value<String> dataJson = const Value.absent(),
+                Value<String?> vectorJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CellsCompanion(
+                id: id,
+                family: family,
+                domain: domain,
+                kind: kind,
+                label: label,
+                occurredAt: occurredAt,
+                recordedAt: recordedAt,
+                provenance: provenance,
+                confidence: confidence,
+                dataJson: dataJson,
+                vectorJson: vectorJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String family,
+                required String domain,
+                required String kind,
+                required String label,
+                required int occurredAt,
+                required int recordedAt,
+                required String provenance,
+                required double confidence,
+                required String dataJson,
+                Value<String?> vectorJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CellsCompanion.insert(
+                id: id,
+                family: family,
+                domain: domain,
+                kind: kind,
+                label: label,
+                occurredAt: occurredAt,
+                recordedAt: recordedAt,
+                provenance: provenance,
+                confidence: confidence,
+                dataJson: dataJson,
+                vectorJson: vectorJson,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$CellsTableProcessedTableManager = ProcessedTableManager<
-    _$BrainDatabase,
-    $CellsTable,
-    CellRow,
-    $$CellsTableFilterComposer,
-    $$CellsTableOrderingComposer,
-    $$CellsTableAnnotationComposer,
-    $$CellsTableCreateCompanionBuilder,
-    $$CellsTableUpdateCompanionBuilder,
-    (CellRow, BaseReferences<_$BrainDatabase, $CellsTable, CellRow>),
-    CellRow,
-    PrefetchHooks Function()>;
-typedef $$EdgesTableCreateCompanionBuilder = EdgesCompanion Function({
-  required String id,
-  required String fromCellId,
-  required String toCellId,
-  required String type,
-  required double weight,
-  required double confidence,
-  required String provenance,
-  Value<String?> rationale,
-  Value<int?> validFrom,
-  Value<int?> validTo,
-  Value<int> rowid,
-});
-typedef $$EdgesTableUpdateCompanionBuilder = EdgesCompanion Function({
-  Value<String> id,
-  Value<String> fromCellId,
-  Value<String> toCellId,
-  Value<String> type,
-  Value<double> weight,
-  Value<double> confidence,
-  Value<String> provenance,
-  Value<String?> rationale,
-  Value<int?> validFrom,
-  Value<int?> validTo,
-  Value<int> rowid,
-});
+typedef $$CellsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BrainDatabase,
+      $CellsTable,
+      CellRow,
+      $$CellsTableFilterComposer,
+      $$CellsTableOrderingComposer,
+      $$CellsTableAnnotationComposer,
+      $$CellsTableCreateCompanionBuilder,
+      $$CellsTableUpdateCompanionBuilder,
+      (CellRow, BaseReferences<_$BrainDatabase, $CellsTable, CellRow>),
+      CellRow,
+      PrefetchHooks Function()
+    >;
+typedef $$EdgesTableCreateCompanionBuilder =
+    EdgesCompanion Function({
+      required String id,
+      required String fromCellId,
+      required String toCellId,
+      required String type,
+      required double weight,
+      required double confidence,
+      required String provenance,
+      Value<String?> rationale,
+      Value<int?> validFrom,
+      Value<int?> validTo,
+      Value<int> rowid,
+    });
+typedef $$EdgesTableUpdateCompanionBuilder =
+    EdgesCompanion Function({
+      Value<String> id,
+      Value<String> fromCellId,
+      Value<String> toCellId,
+      Value<String> type,
+      Value<double> weight,
+      Value<double> confidence,
+      Value<String> provenance,
+      Value<String?> rationale,
+      Value<int?> validFrom,
+      Value<int?> validTo,
+      Value<int> rowid,
+    });
 
 class $$EdgesTableFilterComposer
     extends Composer<_$BrainDatabase, $EdgesTable> {
@@ -1593,34 +1886,54 @@ class $$EdgesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get fromCellId => $composableBuilder(
-      column: $table.fromCellId, builder: (column) => ColumnFilters(column));
+    column: $table.fromCellId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get toCellId => $composableBuilder(
-      column: $table.toCellId, builder: (column) => ColumnFilters(column));
+    column: $table.toCellId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get type => $composableBuilder(
-      column: $table.type, builder: (column) => ColumnFilters(column));
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get weight => $composableBuilder(
-      column: $table.weight, builder: (column) => ColumnFilters(column));
+    column: $table.weight,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get confidence => $composableBuilder(
-      column: $table.confidence, builder: (column) => ColumnFilters(column));
+    column: $table.confidence,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get provenance => $composableBuilder(
-      column: $table.provenance, builder: (column) => ColumnFilters(column));
+    column: $table.provenance,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get rationale => $composableBuilder(
-      column: $table.rationale, builder: (column) => ColumnFilters(column));
+    column: $table.rationale,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get validFrom => $composableBuilder(
-      column: $table.validFrom, builder: (column) => ColumnFilters(column));
+    column: $table.validFrom,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get validTo => $composableBuilder(
-      column: $table.validTo, builder: (column) => ColumnFilters(column));
+    column: $table.validTo,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$EdgesTableOrderingComposer
@@ -1633,34 +1946,54 @@ class $$EdgesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get fromCellId => $composableBuilder(
-      column: $table.fromCellId, builder: (column) => ColumnOrderings(column));
+    column: $table.fromCellId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get toCellId => $composableBuilder(
-      column: $table.toCellId, builder: (column) => ColumnOrderings(column));
+    column: $table.toCellId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get type => $composableBuilder(
-      column: $table.type, builder: (column) => ColumnOrderings(column));
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get weight => $composableBuilder(
-      column: $table.weight, builder: (column) => ColumnOrderings(column));
+    column: $table.weight,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get confidence => $composableBuilder(
-      column: $table.confidence, builder: (column) => ColumnOrderings(column));
+    column: $table.confidence,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get provenance => $composableBuilder(
-      column: $table.provenance, builder: (column) => ColumnOrderings(column));
+    column: $table.provenance,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get rationale => $composableBuilder(
-      column: $table.rationale, builder: (column) => ColumnOrderings(column));
+    column: $table.rationale,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get validFrom => $composableBuilder(
-      column: $table.validFrom, builder: (column) => ColumnOrderings(column));
+    column: $table.validFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get validTo => $composableBuilder(
-      column: $table.validTo, builder: (column) => ColumnOrderings(column));
+    column: $table.validTo,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$EdgesTableAnnotationComposer
@@ -1676,7 +2009,9 @@ class $$EdgesTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get fromCellId => $composableBuilder(
-      column: $table.fromCellId, builder: (column) => column);
+    column: $table.fromCellId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get toCellId =>
       $composableBuilder(column: $table.toCellId, builder: (column) => column);
@@ -1688,10 +2023,14 @@ class $$EdgesTableAnnotationComposer
       $composableBuilder(column: $table.weight, builder: (column) => column);
 
   GeneratedColumn<double> get confidence => $composableBuilder(
-      column: $table.confidence, builder: (column) => column);
+    column: $table.confidence,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get provenance => $composableBuilder(
-      column: $table.provenance, builder: (column) => column);
+    column: $table.provenance,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get rationale =>
       $composableBuilder(column: $table.rationale, builder: (column) => column);
@@ -1703,20 +2042,24 @@ class $$EdgesTableAnnotationComposer
       $composableBuilder(column: $table.validTo, builder: (column) => column);
 }
 
-class $$EdgesTableTableManager extends RootTableManager<
-    _$BrainDatabase,
-    $EdgesTable,
-    EdgeRow,
-    $$EdgesTableFilterComposer,
-    $$EdgesTableOrderingComposer,
-    $$EdgesTableAnnotationComposer,
-    $$EdgesTableCreateCompanionBuilder,
-    $$EdgesTableUpdateCompanionBuilder,
-    (EdgeRow, BaseReferences<_$BrainDatabase, $EdgesTable, EdgeRow>),
-    EdgeRow,
-    PrefetchHooks Function()> {
+class $$EdgesTableTableManager
+    extends
+        RootTableManager<
+          _$BrainDatabase,
+          $EdgesTable,
+          EdgeRow,
+          $$EdgesTableFilterComposer,
+          $$EdgesTableOrderingComposer,
+          $$EdgesTableAnnotationComposer,
+          $$EdgesTableCreateCompanionBuilder,
+          $$EdgesTableUpdateCompanionBuilder,
+          (EdgeRow, BaseReferences<_$BrainDatabase, $EdgesTable, EdgeRow>),
+          EdgeRow,
+          PrefetchHooks Function()
+        > {
   $$EdgesTableTableManager(_$BrainDatabase db, $EdgesTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -1725,87 +2068,92 @@ class $$EdgesTableTableManager extends RootTableManager<
               $$EdgesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$EdgesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> fromCellId = const Value.absent(),
-            Value<String> toCellId = const Value.absent(),
-            Value<String> type = const Value.absent(),
-            Value<double> weight = const Value.absent(),
-            Value<double> confidence = const Value.absent(),
-            Value<String> provenance = const Value.absent(),
-            Value<String?> rationale = const Value.absent(),
-            Value<int?> validFrom = const Value.absent(),
-            Value<int?> validTo = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              EdgesCompanion(
-            id: id,
-            fromCellId: fromCellId,
-            toCellId: toCellId,
-            type: type,
-            weight: weight,
-            confidence: confidence,
-            provenance: provenance,
-            rationale: rationale,
-            validFrom: validFrom,
-            validTo: validTo,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String fromCellId,
-            required String toCellId,
-            required String type,
-            required double weight,
-            required double confidence,
-            required String provenance,
-            Value<String?> rationale = const Value.absent(),
-            Value<int?> validFrom = const Value.absent(),
-            Value<int?> validTo = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              EdgesCompanion.insert(
-            id: id,
-            fromCellId: fromCellId,
-            toCellId: toCellId,
-            type: type,
-            weight: weight,
-            confidence: confidence,
-            provenance: provenance,
-            rationale: rationale,
-            validFrom: validFrom,
-            validTo: validTo,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> fromCellId = const Value.absent(),
+                Value<String> toCellId = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<double> weight = const Value.absent(),
+                Value<double> confidence = const Value.absent(),
+                Value<String> provenance = const Value.absent(),
+                Value<String?> rationale = const Value.absent(),
+                Value<int?> validFrom = const Value.absent(),
+                Value<int?> validTo = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EdgesCompanion(
+                id: id,
+                fromCellId: fromCellId,
+                toCellId: toCellId,
+                type: type,
+                weight: weight,
+                confidence: confidence,
+                provenance: provenance,
+                rationale: rationale,
+                validFrom: validFrom,
+                validTo: validTo,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String fromCellId,
+                required String toCellId,
+                required String type,
+                required double weight,
+                required double confidence,
+                required String provenance,
+                Value<String?> rationale = const Value.absent(),
+                Value<int?> validFrom = const Value.absent(),
+                Value<int?> validTo = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EdgesCompanion.insert(
+                id: id,
+                fromCellId: fromCellId,
+                toCellId: toCellId,
+                type: type,
+                weight: weight,
+                confidence: confidence,
+                provenance: provenance,
+                rationale: rationale,
+                validFrom: validFrom,
+                validTo: validTo,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$EdgesTableProcessedTableManager = ProcessedTableManager<
-    _$BrainDatabase,
-    $EdgesTable,
-    EdgeRow,
-    $$EdgesTableFilterComposer,
-    $$EdgesTableOrderingComposer,
-    $$EdgesTableAnnotationComposer,
-    $$EdgesTableCreateCompanionBuilder,
-    $$EdgesTableUpdateCompanionBuilder,
-    (EdgeRow, BaseReferences<_$BrainDatabase, $EdgesTable, EdgeRow>),
-    EdgeRow,
-    PrefetchHooks Function()>;
-typedef $$VectorsTableCreateCompanionBuilder = VectorsCompanion Function({
-  required String cellId,
-  required String vectorJson,
-  Value<int> rowid,
-});
-typedef $$VectorsTableUpdateCompanionBuilder = VectorsCompanion Function({
-  Value<String> cellId,
-  Value<String> vectorJson,
-  Value<int> rowid,
-});
+typedef $$EdgesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BrainDatabase,
+      $EdgesTable,
+      EdgeRow,
+      $$EdgesTableFilterComposer,
+      $$EdgesTableOrderingComposer,
+      $$EdgesTableAnnotationComposer,
+      $$EdgesTableCreateCompanionBuilder,
+      $$EdgesTableUpdateCompanionBuilder,
+      (EdgeRow, BaseReferences<_$BrainDatabase, $EdgesTable, EdgeRow>),
+      EdgeRow,
+      PrefetchHooks Function()
+    >;
+typedef $$VectorsTableCreateCompanionBuilder =
+    VectorsCompanion Function({
+      required String cellId,
+      required String vectorJson,
+      Value<int> rowid,
+    });
+typedef $$VectorsTableUpdateCompanionBuilder =
+    VectorsCompanion Function({
+      Value<String> cellId,
+      Value<String> vectorJson,
+      Value<int> rowid,
+    });
 
 class $$VectorsTableFilterComposer
     extends Composer<_$BrainDatabase, $VectorsTable> {
@@ -1817,10 +2165,14 @@ class $$VectorsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get cellId => $composableBuilder(
-      column: $table.cellId, builder: (column) => ColumnFilters(column));
+    column: $table.cellId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get vectorJson => $composableBuilder(
-      column: $table.vectorJson, builder: (column) => ColumnFilters(column));
+    column: $table.vectorJson,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$VectorsTableOrderingComposer
@@ -1833,10 +2185,14 @@ class $$VectorsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get cellId => $composableBuilder(
-      column: $table.cellId, builder: (column) => ColumnOrderings(column));
+    column: $table.cellId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get vectorJson => $composableBuilder(
-      column: $table.vectorJson, builder: (column) => ColumnOrderings(column));
+    column: $table.vectorJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$VectorsTableAnnotationComposer
@@ -1852,23 +2208,32 @@ class $$VectorsTableAnnotationComposer
       $composableBuilder(column: $table.cellId, builder: (column) => column);
 
   GeneratedColumn<String> get vectorJson => $composableBuilder(
-      column: $table.vectorJson, builder: (column) => column);
+    column: $table.vectorJson,
+    builder: (column) => column,
+  );
 }
 
-class $$VectorsTableTableManager extends RootTableManager<
-    _$BrainDatabase,
-    $VectorsTable,
-    VectorRow,
-    $$VectorsTableFilterComposer,
-    $$VectorsTableOrderingComposer,
-    $$VectorsTableAnnotationComposer,
-    $$VectorsTableCreateCompanionBuilder,
-    $$VectorsTableUpdateCompanionBuilder,
-    (VectorRow, BaseReferences<_$BrainDatabase, $VectorsTable, VectorRow>),
-    VectorRow,
-    PrefetchHooks Function()> {
+class $$VectorsTableTableManager
+    extends
+        RootTableManager<
+          _$BrainDatabase,
+          $VectorsTable,
+          VectorRow,
+          $$VectorsTableFilterComposer,
+          $$VectorsTableOrderingComposer,
+          $$VectorsTableAnnotationComposer,
+          $$VectorsTableCreateCompanionBuilder,
+          $$VectorsTableUpdateCompanionBuilder,
+          (
+            VectorRow,
+            BaseReferences<_$BrainDatabase, $VectorsTable, VectorRow>,
+          ),
+          VectorRow,
+          PrefetchHooks Function()
+        > {
   $$VectorsTableTableManager(_$BrainDatabase db, $VectorsTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -1877,45 +2242,48 @@ class $$VectorsTableTableManager extends RootTableManager<
               $$VectorsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$VectorsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> cellId = const Value.absent(),
-            Value<String> vectorJson = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              VectorsCompanion(
-            cellId: cellId,
-            vectorJson: vectorJson,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String cellId,
-            required String vectorJson,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              VectorsCompanion.insert(
-            cellId: cellId,
-            vectorJson: vectorJson,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> cellId = const Value.absent(),
+                Value<String> vectorJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VectorsCompanion(
+                cellId: cellId,
+                vectorJson: vectorJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String cellId,
+                required String vectorJson,
+                Value<int> rowid = const Value.absent(),
+              }) => VectorsCompanion.insert(
+                cellId: cellId,
+                vectorJson: vectorJson,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$VectorsTableProcessedTableManager = ProcessedTableManager<
-    _$BrainDatabase,
-    $VectorsTable,
-    VectorRow,
-    $$VectorsTableFilterComposer,
-    $$VectorsTableOrderingComposer,
-    $$VectorsTableAnnotationComposer,
-    $$VectorsTableCreateCompanionBuilder,
-    $$VectorsTableUpdateCompanionBuilder,
-    (VectorRow, BaseReferences<_$BrainDatabase, $VectorsTable, VectorRow>),
-    VectorRow,
-    PrefetchHooks Function()>;
+typedef $$VectorsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BrainDatabase,
+      $VectorsTable,
+      VectorRow,
+      $$VectorsTableFilterComposer,
+      $$VectorsTableOrderingComposer,
+      $$VectorsTableAnnotationComposer,
+      $$VectorsTableCreateCompanionBuilder,
+      $$VectorsTableUpdateCompanionBuilder,
+      (VectorRow, BaseReferences<_$BrainDatabase, $VectorsTable, VectorRow>),
+      VectorRow,
+      PrefetchHooks Function()
+    >;
 
 class $BrainDatabaseManager {
   final _$BrainDatabase _db;

@@ -48,6 +48,10 @@ class EncryptedDbMigrator {
     final encryptedDb = AppDatabase.forTesting(NativeDatabase(
       encryptedFile,
       setup: (db) {
+        // sqlite3mc: select SQLCipher v4 scheme before the key (no-op on a
+        // plain SQLite build).
+        db.execute("PRAGMA cipher = 'sqlcipher'");
+        db.execute('PRAGMA legacy = 4');
         // Escape key content to prevent SQL injection in PRAGMA.
         db.execute("PRAGMA key = '${escapeSqlCipherKey(encryptionKey)}'");
       },

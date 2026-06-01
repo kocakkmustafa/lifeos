@@ -6,7 +6,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 // ignore: depend_on_referenced_packages
 import 'package:sqlite3/sqlite3.dart';
-import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
@@ -158,9 +157,6 @@ class MigrationOrchestrator {
             );
 
             // Open/create temp encrypted target
-            if (Platform.isAndroid) {
-              await applyWorkaroundToOpenSqlCipherOnOldAndroidVersions();
-            }
             final cachebase = (await getTemporaryDirectory()).path;
             sqlite3.tempDirectory = cachebase;
 
@@ -168,6 +164,9 @@ class MigrationOrchestrator {
               NativeDatabase(
                 tempFile,
                 setup: (db) {
+                  // sqlite3mc: pick SQLCipher v4 scheme before the key.
+                  db.execute("PRAGMA cipher = 'sqlcipher'");
+                  db.execute('PRAGMA legacy = 4');
                   // Escape key content to prevent SQL injection in PRAGMA.
                   db.execute("PRAGMA key = '${escapeSqlCipherKey(key)}'");
                   db.execute('PRAGMA journal_mode = WAL');
@@ -212,6 +211,9 @@ class MigrationOrchestrator {
                 NativeDatabase(
                   tempFile,
                   setup: (db) {
+                    // sqlite3mc: pick SQLCipher v4 scheme before the key.
+                    db.execute("PRAGMA cipher = 'sqlcipher'");
+                    db.execute('PRAGMA legacy = 4');
                     // Escape key content to prevent SQL injection in PRAGMA.
                     db.execute("PRAGMA key = '${escapeSqlCipherKey(key)}'");
                     db.execute('PRAGMA foreign_keys = ON');

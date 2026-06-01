@@ -189,8 +189,9 @@ class DailyHealthDataAdapter extends TypeAdapter<DailyHealthData> {
       fitnessProgramName: fields[0] as String,
       fitnessProgress: (fields[1] as num).toDouble(),
       isFitnessCompleted: fields[2] as bool,
-      workoutDurationMinutes:
-          fields[3] == null ? 0 : (fields[3] as num).toInt(),
+      workoutDurationMinutes: fields[3] == null
+          ? 0
+          : (fields[3] as num).toInt(),
       caloriesBurned: fields[4] == null ? 0 : (fields[4] as num).toInt(),
       exercises: fields[5] == null
           ? const []

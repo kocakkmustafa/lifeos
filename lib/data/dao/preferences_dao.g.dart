@@ -13,5 +13,7 @@ class PreferencesDaoManager {
   PreferencesDaoManager(this._db);
   $$UserPreferencesTableTableManager get userPreferences =>
       $$UserPreferencesTableTableManager(
-          _db.attachedDatabase, _db.userPreferences);
+        _db.attachedDatabase,
+        _db.userPreferences,
+      );
 }

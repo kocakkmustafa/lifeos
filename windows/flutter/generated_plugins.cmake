@@ -7,11 +7,11 @@ list(APPEND FLUTTER_PLUGIN_LIST
   awesome_notifications
   connectivity_plus
   file_selector_windows
+  flutter_gemma
   flutter_secure_storage_windows
   permission_handler_windows
   sentry_flutter
   speech_to_text_windows
-  sqlcipher_flutter_libs
   url_launcher_windows
 )
 

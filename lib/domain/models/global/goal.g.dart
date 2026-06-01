@@ -7,24 +7,24 @@ part of 'goal.dart';
 // **************************************************************************
 
 _Goal _$GoalFromJson(Map<String, dynamic> json) => _Goal(
-      id: json['id'] as String,
-      module: $enumDecode(_$AppModuleEnumMap, json['module']),
-      title: json['title'] as String,
-      goalType: json['goalType'] as String,
-      metricKey: json['metricKey'] as String?,
-      targetValue: (json['targetValue'] as num?)?.toDouble(),
-      description: json['description'] as String?,
-    );
+  id: json['id'] as String,
+  module: $enumDecode(_$AppModuleEnumMap, json['module']),
+  title: json['title'] as String,
+  goalType: json['goalType'] as String,
+  metricKey: json['metricKey'] as String?,
+  targetValue: (json['targetValue'] as num?)?.toDouble(),
+  description: json['description'] as String?,
+);
 
 Map<String, dynamic> _$GoalToJson(_Goal instance) => <String, dynamic>{
-      'id': instance.id,
-      'module': _$AppModuleEnumMap[instance.module]!,
-      'title': instance.title,
-      'goalType': instance.goalType,
-      'metricKey': instance.metricKey,
-      'targetValue': instance.targetValue,
-      'description': instance.description,
-    };
+  'id': instance.id,
+  'module': _$AppModuleEnumMap[instance.module]!,
+  'title': instance.title,
+  'goalType': instance.goalType,
+  'metricKey': instance.metricKey,
+  'targetValue': instance.targetValue,
+  'description': instance.description,
+};
 
 const _$AppModuleEnumMap = {
   AppModule.health: 'health',

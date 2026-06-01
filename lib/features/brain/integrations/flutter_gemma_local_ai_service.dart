@@ -1,14 +1,14 @@
-// REQUIRES flutter_gemma (pubspec'e eklenemedi: flutter_gemma >=0.15.x
-// transitively `sqlite3 ^3.x` ister; LifeOS `drift 2.21.0` üzerinden
-// `sqlite3 ^2.4.3` (=2.x) pinler + `sqlcipher_flutter_libs` ile şifreli DB
-// kullanır. İki ana sürüm karşılıklı dışlayan. flutter_gemma'yı eklemek için
-// önce SQLCipher'lı DB yığınının `sqlite3 ^3.x` destekleyen bir drift sürümüne
-// taşınması gerekir — bu, store-ready v1.5.0 build'i için ayrı/riskli bir iş.)
+// flutter_gemma ARTIK pubspec'te (^0.16.3) — bağımlılık çakışması GİDERİLDİ
+// (drift 2.33 + sqlite3 3.3 + sqlite3mc göçü, unblock 3/N). Bu dosya yine de
+// GÜVENLİ İSKELET olarak kalır: gerçek `flutter_gemma` importu BİLEREK yorumlu
+// (aktivasyon ayrı bir adım — model indirme/yükleme + DI override testi ister).
+// O adıma kadar sınıf [LocalAiServiceStub] gibi güvenli boş döner, `dart
+// analyze` temiz, uygulama derlenir.
 //
-// ÇÖZÜM YOLU (bağımlılık çakışması giderildiğinde):
-//   1. pubspec.yaml → `flutter_gemma: ^0.16.3` ekle, `flutter pub get`.
+// AKTİVASYON YOLU (ayrı adımda):
+//   1. (TAMAM) pubspec.yaml → `flutter_gemma: ^0.16.3`, `flutter pub get`.
 //   2. Bu dosyanın başına `import 'package:flutter_gemma/flutter_gemma.dart';`
-//      ekle.
+//      ekle (şimdilik yorumlu/yok).
 //   3. Aşağıdaki `// FG:` ile işaretli her TODO bloğunda, yerine konan iskelet
 //      kodu DOĞRULANMIŞ flutter_gemma 0.16.x çağrılarıyla değiştir. Çağrı
 //      adları/imzaları yorumlarda verildi (pub.dev + GitHub README ile teyitli).

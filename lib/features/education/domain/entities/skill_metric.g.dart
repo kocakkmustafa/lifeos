@@ -7,11 +7,11 @@ part of 'skill_metric.dart';
 // **************************************************************************
 
 _SkillMetric _$SkillMetricFromJson(Map<String, dynamic> json) => _SkillMetric(
-      skillName: json['skillName'] as String,
-      score: (json['score'] as num?)?.toDouble() ?? 0.0,
-      trendDirection: json['trendDirection'] as String? ?? 'stable',
-      lastUpdated: DateTime.parse(json['lastUpdated'] as String),
-    );
+  skillName: json['skillName'] as String,
+  score: (json['score'] as num?)?.toDouble() ?? 0.0,
+  trendDirection: json['trendDirection'] as String? ?? 'stable',
+  lastUpdated: DateTime.parse(json['lastUpdated'] as String),
+);
 
 Map<String, dynamic> _$SkillMetricToJson(_SkillMetric instance) =>
     <String, dynamic>{

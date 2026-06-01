@@ -15,8 +15,12 @@ class PortfolioDaoManager {
   PortfolioDaoManager(this._db);
   $$PortfolioAssetsTableTableManager get portfolioAssets =>
       $$PortfolioAssetsTableTableManager(
-          _db.attachedDatabase, _db.portfolioAssets);
+        _db.attachedDatabase,
+        _db.portfolioAssets,
+      );
   $$PortfolioTransactionsTableTableManager get portfolioTransactions =>
       $$PortfolioTransactionsTableTableManager(
-          _db.attachedDatabase, _db.portfolioTransactions);
+        _db.attachedDatabase,
+        _db.portfolioTransactions,
+      );
 }

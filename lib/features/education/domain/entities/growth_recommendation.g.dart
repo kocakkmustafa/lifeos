@@ -7,42 +7,45 @@ part of 'growth_recommendation.dart';
 // **************************************************************************
 
 _GrowthRecommendation _$GrowthRecommendationFromJson(
-        Map<String, dynamic> json) =>
-    _GrowthRecommendation(
-      id: json['id'] as String,
-      type: $enumDecode(_$RecommendationTypeEnumMap, json['type']),
-      title: json['title'] as String,
-      description: json['description'] as String,
-      sourceName: json['sourceName'] as String,
-      url: json['url'] as String,
-      reasonTag: json['reasonTag'] as String,
-      relatedSkill: json['relatedSkill'] as String,
-      estimatedMinutes: (json['estimatedMinutes'] as num?)?.toInt() ?? 10,
-      difficulty: $enumDecodeNullable(
-              _$RecommendationDifficultyEnumMap, json['difficulty']) ??
-          RecommendationDifficulty.intermediate,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      isSaved: json['isSaved'] as bool? ?? false,
-      isDone: json['isDone'] as bool? ?? false,
-    );
+  Map<String, dynamic> json,
+) => _GrowthRecommendation(
+  id: json['id'] as String,
+  type: $enumDecode(_$RecommendationTypeEnumMap, json['type']),
+  title: json['title'] as String,
+  description: json['description'] as String,
+  sourceName: json['sourceName'] as String,
+  url: json['url'] as String,
+  reasonTag: json['reasonTag'] as String,
+  relatedSkill: json['relatedSkill'] as String,
+  estimatedMinutes: (json['estimatedMinutes'] as num?)?.toInt() ?? 10,
+  difficulty:
+      $enumDecodeNullable(
+        _$RecommendationDifficultyEnumMap,
+        json['difficulty'],
+      ) ??
+      RecommendationDifficulty.intermediate,
+  createdAt: DateTime.parse(json['createdAt'] as String),
+  isSaved: json['isSaved'] as bool? ?? false,
+  isDone: json['isDone'] as bool? ?? false,
+);
 
 Map<String, dynamic> _$GrowthRecommendationToJson(
-        _GrowthRecommendation instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'type': _$RecommendationTypeEnumMap[instance.type]!,
-      'title': instance.title,
-      'description': instance.description,
-      'sourceName': instance.sourceName,
-      'url': instance.url,
-      'reasonTag': instance.reasonTag,
-      'relatedSkill': instance.relatedSkill,
-      'estimatedMinutes': instance.estimatedMinutes,
-      'difficulty': _$RecommendationDifficultyEnumMap[instance.difficulty]!,
-      'createdAt': instance.createdAt.toIso8601String(),
-      'isSaved': instance.isSaved,
-      'isDone': instance.isDone,
-    };
+  _GrowthRecommendation instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'type': _$RecommendationTypeEnumMap[instance.type]!,
+  'title': instance.title,
+  'description': instance.description,
+  'sourceName': instance.sourceName,
+  'url': instance.url,
+  'reasonTag': instance.reasonTag,
+  'relatedSkill': instance.relatedSkill,
+  'estimatedMinutes': instance.estimatedMinutes,
+  'difficulty': _$RecommendationDifficultyEnumMap[instance.difficulty]!,
+  'createdAt': instance.createdAt.toIso8601String(),
+  'isSaved': instance.isSaved,
+  'isDone': instance.isDone,
+};
 
 const _$RecommendationTypeEnumMap = {
   RecommendationType.article: 'article',

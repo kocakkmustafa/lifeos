@@ -6,7 +6,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 // ignore: depend_on_referenced_packages
 import 'package:sqlite3/sqlite3.dart';
-import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/encrypted_db_migrator.dart';
@@ -35,10 +34,6 @@ Future<QueryExecutor> _openDatabaseWithRetry() async {
       final encryptedFile =
           File(p.join(dbFolder.path, 'lifeos_encrypted.sqlite'));
 
-      if (Platform.isAndroid) {
-        await applyWorkaroundToOpenSqlCipherOnOldAndroidVersions();
-      }
-
       // 1. Get or generate encryption key
       final key = await EncryptionKeyManager.getOrGenerateKey();
 
@@ -61,14 +56,27 @@ Future<QueryExecutor> _openDatabaseWithRetry() async {
       return NativeDatabase.createInBackground(
         encryptedFile,
         setup: (db) {
+          // SQLite3MultipleCiphers (sqlite3mc) — select the SQLCipher scheme and
+          // its v4 KDF/page layout BEFORE the key so existing stock-SQLCipher-v4
+          // databases (written by the old sqlcipher_flutter_libs stack) open
+          // transparently. These pragmas are a no-op on a plain SQLite build.
+          db.execute("PRAGMA cipher = 'sqlcipher'");
+          db.execute('PRAGMA legacy = 4');
+
           // Apply encryption key (escaped to prevent SQL injection in PRAGMA).
           db.execute("PRAGMA key = '${escapeSqlCipherKey(key)}'");
 
-          // Verify encryption in debug mode
+          // Verify encryption in debug mode. Under sqlite3mc, `PRAGMA cipher`
+          // echoes the active scheme (non-empty ⇒ encryption engaged). sqlite3
+          // 3.x rows are column-name maps, so read the first value positionally
+          // via `rows` (List<List<Object?>>) rather than Row's String index.
           if (kDebugMode) {
-            final result = db.select('PRAGMA cipher_version');
-            if (result.isNotEmpty && result.first.isNotEmpty) {
-              debugPrint('[DB] SQLCipher active: ${result.first[0]}');
+            final rows = db.select('PRAGMA cipher').rows;
+            final scheme = (rows.isNotEmpty && rows.first.isNotEmpty)
+                ? rows.first.first?.toString()
+                : null;
+            if (scheme != null && scheme.isNotEmpty) {
+              debugPrint('[DB] SQLCipher (sqlite3mc) active: $scheme');
             } else {
               debugPrint('[DB] WARNING: SQLCipher NOT active!');
             }

@@ -233,18 +233,23 @@ class DatabaseIntegrityChecker {
       }
     }
 
-    // Cipher version
+    // Cipher scheme (sqlite3mc): `PRAGMA cipher` echoes the active cipher name
+    // (e.g. "sqlcipher"). A non-empty value ⇒ encryption is engaged. This
+    // replaced the old `PRAGMA cipher_version` (an sqlcipher_flutter_libs-only
+    // pragma) after the migration to SQLite3MultipleCiphers.
     try {
-      final result = await db.customSelect('PRAGMA cipher_version').getSingle();
-      final version = result.data.values.first?.toString();
+      final result = await db.customSelect('PRAGMA cipher').getSingle();
+      final scheme = result.data.values.isEmpty
+          ? null
+          : result.data.values.first?.toString();
       checks.add(VerificationCheck(
-        name: 'cipher_version',
-        passed: version != null && version.isNotEmpty,
-        detail: version ?? 'NOT FOUND',
+        name: 'cipher_scheme',
+        passed: scheme != null && scheme.isNotEmpty,
+        detail: scheme == null || scheme.isEmpty ? 'NOT ACTIVE' : scheme,
       ));
     } catch (e) {
       checks.add(VerificationCheck(
-        name: 'cipher_version',
+        name: 'cipher_scheme',
         passed: false,
         detail: 'ERROR: $e',
       ));

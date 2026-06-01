@@ -108,9 +108,17 @@ void main() {
           reason: 'Original should be renamed');
       expect(await File('${plaintextFile.path}.backup').exists(), true);
 
+      // Read back with the SAME cipher config the app uses (sqlite3mc:
+      // SQLCipher scheme + legacy v4 BEFORE the key). With the bundled
+      // SQLite3MultipleCiphers the migrator now writes a genuinely encrypted
+      // file, so the cipher pragmas are required to decrypt it on read-back.
       final targetDb = AppDatabase.forTesting(NativeDatabase(
         encryptedFile,
-        setup: (db) => db.execute("PRAGMA key = '$key'"),
+        setup: (db) {
+          db.execute("PRAGMA cipher = 'sqlcipher'");
+          db.execute('PRAGMA legacy = 4');
+          db.execute("PRAGMA key = '$key'");
+        },
       ));
 
       final targetRows = await targetDb.select(targetDb.appSettings).get();

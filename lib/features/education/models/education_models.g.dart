@@ -228,16 +228,19 @@ class EducationCourseAdapter extends TypeAdapter<EducationCourse> {
       id: fields[0] as String,
       title: fields[1] as String,
       description: fields[2] as String,
-      weeklyHoursTarget:
-          fields[3] == null ? 5.0 : (fields[3] as num).toDouble(),
-      completedHoursThisWeek:
-          fields[4] == null ? 0.0 : (fields[4] as num).toDouble(),
+      weeklyHoursTarget: fields[3] == null
+          ? 5.0
+          : (fields[3] as num).toDouble(),
+      completedHoursThisWeek: fields[4] == null
+          ? 0.0
+          : (fields[4] as num).toDouble(),
       estimatedCompletionDate: fields[5] as DateTime?,
       modules: fields[6] == null
           ? const []
           : (fields[6] as List).cast<EducationModule>(),
-      skillTree:
-          fields[7] == null ? const [] : (fields[7] as List).cast<SkillNode>(),
+      skillTree: fields[7] == null
+          ? const []
+          : (fields[7] as List).cast<SkillNode>(),
       priority: fields[8] == null
           ? CoursePriority.medium
           : fields[8] as CoursePriority,
@@ -353,12 +356,14 @@ class EducationDailySnapshotAdapter
     };
     return EducationDailySnapshot(
       date: fields[0] as DateTime,
-      totalStudyTimeHours:
-          fields[1] == null ? 0.0 : (fields[1] as num).toDouble(),
+      totalStudyTimeHours: fields[1] == null
+          ? 0.0
+          : (fields[1] as num).toDouble(),
       tasksCompleted: fields[2] == null ? 0 : (fields[2] as num).toInt(),
       tasksTotal: fields[3] == null ? 0 : (fields[3] as num).toInt(),
-      completedTaskIds:
-          fields[4] == null ? const [] : (fields[4] as List).cast<String>(),
+      completedTaskIds: fields[4] == null
+          ? const []
+          : (fields[4] as List).cast<String>(),
       moodScore: fields[5] == null ? 0.0 : (fields[5] as num).toDouble(),
     );
   }

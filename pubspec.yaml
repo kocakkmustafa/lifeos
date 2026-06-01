@@ -19,7 +19,10 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.5.0+9
 
 environment:
-  sdk: '>=3.3.0 <4.0.0'
+  # Raised for the Brain v2 unblock stack: flutter_gemma 0.16.x wants >=3.6.0,
+  # json_serializable 6.13.x wants >=3.9.0, and drift 2.33 wants >=3.10.0 — so
+  # the binding floor is drift's 3.10.0. (Toolchain in use is Dart 3.11.)
+  sdk: '>=3.10.0 <4.0.0'
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -57,9 +60,15 @@ dependencies:
   table_calendar: ^3.2.0
   timeago: ^3.7.1
   logging: ^1.2.0
-  drift: ^2.21.0
-  sqlcipher_flutter_libs: ^0.6.0+1
-  sqlite3: ^2.9.4
+  # Brain v2 unblock 3/N: drift 2.33 ships sqlite3 ^3.x support; combined with
+  # flutter_gemma's sqlite3 ^3.3.0 they resolve together at sqlite3 3.3.x.
+  # sqlcipher_flutter_libs REMOVED — encryption now via the bundled
+  # SQLite3MultipleCiphers native (drift's official `source: sqlite3mc` hook,
+  # see the `hooks:` block at the bottom of this file). PRAGMA cipher='sqlcipher'
+  # + PRAGMA legacy=4 in db_factory.dart open existing stock-v4 SQLCipher DBs
+  # transparently (no custom kdf_iter/page_size in LifeOS).
+  drift: ^2.33.0
+  sqlite3: ^3.3.1
   path: ^1.9.1
   crypto: ^3.0.7
   rxdart: ^0.28.0
@@ -77,14 +86,13 @@ dependencies:
   # injected via --dart-define=SENTRY_DSN=...). Strict opt-out by default
   # via privacy settings.
   sentry_flutter: ^9.6.0
-  # NOTE (Brain v2 / on-device AI): `flutter_gemma` was the intended engine but
-  # CANNOT be added yet — flutter_gemma >=0.15.x transitively requires
-  # `sqlite3 ^3.x` for its RAG/vector-store, while LifeOS pins `sqlite3 ^2.9.4`
-  # via `drift 2.21.0` (which requires `sqlite3 ^2.4.3`) + `sqlcipher_flutter_libs`.
-  # The two are mutually exclusive major versions. Adding flutter_gemma requires
-  # first migrating the SQLCipher-encrypted DB stack to a drift version that
-  # supports `sqlite3 ^3.x`. See
-  # lib/features/brain/integrations/flutter_gemma_local_ai_service.dart (skeleton).
+  # Brain v2 / on-device AI: now UNBLOCKED (drift 2.33 + sqlite3 3.3 above).
+  # flutter_gemma drives the on-device Gemma engine + EmbeddingGemma (RAG).
+  # The engine wrapper at
+  # lib/features/brain/integrations/flutter_gemma_local_ai_service.dart is still
+  # a SAFE SKELETON (its flutter_gemma import stays commented until activation —
+  # a separate step). Pinned to avoid the package's fast-moving API surprises.
+  flutter_gemma: ^0.16.3
 
 dev_dependencies:
   flutter_test:
@@ -105,7 +113,18 @@ dev_dependencies:
   json_serializable: ^6.8.0
   hive_ce_generator: ^1.8.1
   flutter_launcher_icons: ^0.14.4
-  drift_dev: ^2.21.2
+  drift_dev: ^2.33.0
+
+# Native-asset hook: build the `sqlite3` package against SQLite3MultipleCiphers
+# (sqlite3mc) instead of vanilla SQLite. This bundles an encryption-capable
+# SQLite at link time (replacing the removed sqlcipher_flutter_libs). With
+# `PRAGMA cipher='sqlcipher'; PRAGMA legacy=4;` it opens existing SQLCipher v4
+# databases transparently. Official drift guidance:
+# https://drift.simonbinder.eu/platforms/encryption/
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

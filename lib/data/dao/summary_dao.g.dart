@@ -15,8 +15,12 @@ class SummaryDaoManager {
   SummaryDaoManager(this._db);
   $$WeeklySummariesTableTableManager get weeklySummaries =>
       $$WeeklySummariesTableTableManager(
-          _db.attachedDatabase, _db.weeklySummaries);
+        _db.attachedDatabase,
+        _db.weeklySummaries,
+      );
   $$MonthlySummariesTableTableManager get monthlySummaries =>
       $$MonthlySummariesTableTableManager(
-          _db.attachedDatabase, _db.monthlySummaries);
+        _db.attachedDatabase,
+        _db.monthlySummaries,
+      );
 }

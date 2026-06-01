@@ -5,10 +5,10 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   awesome_notifications
   file_selector_linux
+  flutter_gemma
   flutter_secure_storage_linux
   gtk
   sentry_flutter
-  sqlcipher_flutter_libs
   url_launcher_linux
 )
 
