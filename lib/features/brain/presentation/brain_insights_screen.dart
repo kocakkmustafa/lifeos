@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -25,17 +26,38 @@ const List<String> kTrackedMetricKinds = <String>[
   'workout',
 ];
 
+/// Beyin içgörü görünümü: alanlar-arası örüntüler + (kind → okunur etiket)
+/// haritası. Etiketler kartlarda ham `kind` yerine insan-okur ad gösterir.
+class BrainInsightsView {
+  final List<CrossMetricInsight> insights;
+  final Map<String, String> labels;
+  const BrainInsightsView({required this.insights, required this.labels});
+
+  static const BrainInsightsView empty =
+      BrainInsightsView(insights: [], labels: {});
+}
+
 /// `/brain/insights` ekranının taradığı alanlar-arası örüntüler.
 ///
-/// [family] anahtarı = izlenen metrik listesi → repo değişse de doğru tarama.
-/// Saf [BrainInsightService] üstüne kurulu; Gemma'ya HİÇ dokunmaz (deterministik).
+/// Sabit [kTrackedMetricKinds] + beyinde GERÇEKTEN bulunan tüm `measurement`
+/// kind'leri **DİNAMİK** keşfedilir → kullanıcının ELLE girdiği rutin verisi
+/// (RoutineBrainSync köprüsü) ve Z-rapor metrikleri de korele edilir. Saf
+/// [BrainInsightService] üstüne kurulu; Gemma'ya HİÇ dokunmaz → model olmadan,
+/// simülatörde bile çalışır.
 final brainCrossMetricInsightsProvider =
-    FutureProvider.family<List<CrossMetricInsight>, List<String>>(
-  (ref, metricKinds) async {
-    final repo = ref.watch(brainRepositoryProvider);
-    return BrainInsightService(repo).scan(metricKinds);
-  },
-);
+    FutureProvider<BrainInsightsView>((ref) async {
+  final repo = ref.watch(brainRepositoryProvider);
+  // Beyindeki tüm ölçüm hücrelerinden mevcut kind + okunur etiketleri keşfet.
+  final cells = await repo.queryCells(family: CellFamily.measurement);
+  final kinds = <String>{...kTrackedMetricKinds};
+  final labels = <String, String>{};
+  for (final c in cells) {
+    kinds.add(c.kind);
+    if (c.label != c.kind) labels[c.kind] = c.label; // anlamlı etiketi tut
+  }
+  final insights = await BrainInsightService(repo).scan(kinds.toList());
+  return BrainInsightsView(insights: insights, labels: labels);
+});
 
 /// `/brain/insights` — Beyin İçgörü ekranı.
 ///
@@ -91,8 +113,7 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final insightsAsync =
-        ref.watch(brainCrossMetricInsightsProvider(kTrackedMetricKinds));
+    final insightsAsync = ref.watch(brainCrossMetricInsightsProvider);
 
     return LifePageScaffold(
       topBar: const LifeTopBar(leftLabel: 'Beyin'),
@@ -124,20 +145,20 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
                 style: LifeType.caption(context),
               ),
             ),
-            data: (insights) {
-              if (insights.isEmpty) {
+            data: (view) {
+              if (view.insights.isEmpty) {
                 return const EmptyState(
                   icon: Icons.insights_outlined,
                   message:
                       'Yeterli veri toplandıkça örüntüler burada belirir.\n'
-                      'Birkaç günlük rapor sonrası beyin, alanlar arası '
-                      'bağları yüzeye çıkarmaya başlar.',
+                      'Rutinlerini birkaç gün işaretledikçe beyin, alanlar '
+                      'arası bağları yüzeye çıkarmaya başlar.',
                 );
               }
               return Column(
                 children: [
-                  for (final ins in insights) ...[
-                    _InsightCard(insight: ins),
+                  for (final ins in view.insights) ...[
+                    _InsightCard(insight: ins, labels: view.labels),
                     const SizedBox(height: LifeTokens.space3),
                   ],
                 ],
@@ -201,9 +222,39 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
 /// Tek bir alanlar-arası örüntü kartı: "X ↔ Y" + r/n + verdict rozeti + dürüst
 /// "korelasyon ≠ nedensellik" notu.
 class _InsightCard extends StatelessWidget {
-  const _InsightCard({required this.insight});
+  const _InsightCard({required this.insight, this.labels = const {}});
 
   final CrossMetricInsight insight;
+
+  /// kind → okunur etiket (rutin adı / Z-rapor). Yoksa kanonik Türkçe ada düşer.
+  final Map<String, String> labels;
+
+  /// Bilinen kanonik metrik kind'leri için Türkçe görünen ad.
+  static const Map<String, String> _canonicalLabel = {
+    'water': 'Su',
+    'sleep': 'Uyku',
+    'steps': 'Adım',
+    'mood': 'Ruh hali',
+    'workout': 'Antrenman',
+    'weight': 'Kilo',
+    'caffeine': 'Kafein',
+    'screen_time': 'Ekran süresi',
+    'meditation': 'Meditasyon',
+    'reading': 'Okuma',
+    'gratitude': 'Şükran',
+    'energy': 'Enerji',
+  };
+
+  String _label(String kind) =>
+      labels[kind] ?? _canonicalLabel[kind] ?? _prettify(kind);
+
+  /// Etiketsiz `kind`'i okunur hâle getirir: `routine_` ön-eki + `_`→boşluk.
+  static String _prettify(String kind) {
+    var s = kind.startsWith('routine_') ? kind.substring(8) : kind;
+    s = s.replaceAll('_', ' ').trim();
+    if (s.isEmpty) return kind;
+    return s[0].toUpperCase() + s.substring(1);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -223,7 +274,7 @@ class _InsightCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${insight.metricA} ↔ ${insight.metricB}',
+                  '${_label(insight.metricA)} ↔ ${_label(insight.metricB)}',
                   style: LifeType.h2(context).copyWith(fontSize: 16),
                 ),
               ),

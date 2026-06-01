@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
+import 'package:lifeos/features/brain/routine_brain_sync.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// A compact "RUTİNLERİM" section for the Today screen.
@@ -54,9 +55,14 @@ class TodayRoutinesSection extends ConsumerWidget {
                   meta: '${_moduleLabel(r.moduleType)} · ${r.frequency}',
                   isKind: r.streakType == 'flexible',
                   onComplete: () async {
+                    final completedAt = DateTime.now();
                     await ref
                         .read(routineRepositoryProvider)
-                        .markCompleted(r.id, DateTime.now());
+                        .markCompleted(r.id, completedAt);
+                    // Beyin köprüsü: tamamlama beyni besler (içgörü için).
+                    await ref
+                        .read(routineBrainSyncProvider)
+                        .ingestCompletion(routineId: r.id, date: completedAt);
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,

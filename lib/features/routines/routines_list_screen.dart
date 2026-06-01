@@ -8,6 +8,7 @@ import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/brain/routine_brain_sync.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Provides the user's active routines from the canonical `Routines`
@@ -166,9 +167,14 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                   routine: r,
                   onTap: () => context.push('/routines/${r.id}'),
                   onComplete: () async {
+                    final completedAt = DateTime.now();
                     await ref
                         .read(routineRepositoryProvider)
-                        .markCompleted(r.id, DateTime.now());
+                        .markCompleted(r.id, completedAt);
+                    // Beyin köprüsü: tamamlama beyni besler (içgörü için).
+                    await ref
+                        .read(routineBrainSyncProvider)
+                        .ingestCompletion(routineId: r.id, date: completedAt);
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,

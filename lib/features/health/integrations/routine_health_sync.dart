@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/features/brain/routine_brain_sync.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 
@@ -78,10 +79,15 @@ HealthRoutineHint? healthHintForMetadata(String routineId, String metadataJson) 
 /// met. A safe no-op when the platform health service is unavailable (no
 /// device, no permission), so it never throws on a simulator.
 class RoutineHealthSync {
-  RoutineHealthSync(this._health, this._repo);
+  RoutineHealthSync(this._health, this._repo, {RoutineBrainSync? brainSync})
+      : _brainSync = brainSync;
 
   final HealthPlatformService _health;
   final RoutineRepository _repo;
+
+  /// Opsiyonel beyin köprüsü — otomatik tamamlanan rutinleri beyne de işler
+  /// (null ise yalnız RoutineLogs'a yazılır; geriye dönük uyumlu).
+  final RoutineBrainSync? _brainSync;
 
   /// Returns the number of routines auto-completed.
   Future<int> syncToday({DateTime? now}) async {
@@ -118,6 +124,8 @@ class RoutineHealthSync {
     );
     for (final id in ids) {
       await _repo.markCompleted(id, today);
+      // Beyin köprüsü: otomatik (HealthKit) tamamlama da beyni besler (varsa).
+      await _brainSync?.ingestCompletion(routineId: id, date: today);
     }
     return ids.length;
   }
@@ -127,5 +135,6 @@ final routineHealthSyncProvider = Provider<RoutineHealthSync>((ref) {
   return RoutineHealthSync(
     ref.watch(healthPlatformServiceProvider),
     ref.watch(routineRepositoryProvider),
+    brainSync: ref.watch(routineBrainSyncProvider),
   );
 });

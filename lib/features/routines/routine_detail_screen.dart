@@ -13,6 +13,7 @@ import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/routines/widgets/routine_heatmap.dart';
 import 'package:lifeos/features/routines/widgets/value_checkin_sheet.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/brain/routine_brain_sync.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Loads a single routine + its log history for the detail screen.
@@ -207,10 +208,18 @@ class RoutineDetailScreen extends ConsumerWidget {
                     value = result.value;
                     note = result.note;
                   }
+                  final completedAt = DateTime.now();
                   await ref
                       .read(routineRepositoryProvider)
-                      .markCompleted(r.id, DateTime.now(),
+                      .markCompleted(r.id, completedAt,
                           value: value, note: note);
+                  // Beyin köprüsü: elle giriş beyni de besler → içgörü/öneri.
+                  await ref.read(routineBrainSyncProvider).ingestCompletion(
+                        routineId: r.id,
+                        date: completedAt,
+                        value: value,
+                        note: note,
+                      );
                   // ignore: unused_result
                   ref.refresh(_routineDetailProvider(routineId));
                   // ignore: unused_result

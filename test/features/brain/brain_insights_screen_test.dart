@@ -108,8 +108,9 @@ void main() {
     expect(find.text('ÖRÜNTÜLER'), findsOneWidget);
     expect(find.text('BEYNE SOR'), findsOneWidget);
 
-    // sleep ↔ mood güçlü örüntü kartı + verdict rozeti.
-    expect(find.text('sleep ↔ mood'), findsOneWidget);
+    // sleep ↔ mood güçlü örüntü kartı + verdict rozeti. Kart artık ham `kind`
+    // yerine okunur kanonik etiket gösterir (sleep→Uyku, mood→Ruh hali).
+    expect(find.text('Uyku ↔ Ruh hali'), findsOneWidget);
     expect(find.text('Güçlü'), findsOneWidget);
 
     // Disclaimer dipnotu daima var.
