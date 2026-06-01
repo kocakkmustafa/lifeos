@@ -1,0 +1,651 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/z_report_pipeline.dart';
+import 'package:lifeos/features/brain/integrations/capture_services.dart';
+import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// `/brain/z-report` — akşam "günü kapat" yakalama ekranı (LifeOS v2 beyni).
+///
+/// Üç bölüm:
+///  1. **Sesli rapor** — kayıt başlat/durdur ([audioCaptureServiceProvider]).
+///     Durunca [LocalAiService.transcribe] transkripti DÜZENLENEBİLİR bir
+///     TextField'a düşürür; model yokken transcribe '' döner → kullanıcı elle
+///     yazabilir.
+///  2. **Yemek fotoğrafı** — çek/galeriden seç ([photoCaptureServiceProvider]),
+///     küçük önizleme(ler). [LocalAiService.describeImage] stub'da boş → "AI
+///     hazır olunca otomatik analiz" notu.
+///  3. **Günü işle** — [BrainService.ingestZReport] çağırır; kaç hücre oluştu +
+///     varsa onay bekleyen metrikler gösterilir.
+///
+/// [BrainInsightsScreen] ile aynı iskelet: [LifePageScaffold] + [LifeTopBar],
+/// async durumlar `setState` ile; renk/tipo yalnız tokens'tan. Beyin
+/// domain/data mantığına DOKUNMAZ — yalnız facade'i (brainServiceProvider)
+/// ve yakalama soyutlamalarını kullanır.
+class ZReportScreen extends ConsumerStatefulWidget {
+  const ZReportScreen({super.key});
+
+  @override
+  ConsumerState<ZReportScreen> createState() => _ZReportScreenState();
+}
+
+class _ZReportScreenState extends ConsumerState<ZReportScreen> {
+  final TextEditingController _transcriptCtrl = TextEditingController();
+
+  /// Seçilen/çekilen yemek fotoğrafı dosya yolları (birden çok eklenebilir).
+  final List<String> _photoPaths = <String>[];
+
+  bool _recording = false;
+  bool _transcribing = false;
+  bool _ingesting = false;
+
+  /// Son işleme sonucu (null = henüz işlenmedi).
+  ZReportResult? _result;
+
+  /// İşleme boş transkript+foto nedeniyle atlandıysa nazik bilgi.
+  bool _emptyNote = false;
+
+  @override
+  void dispose() {
+    _transcriptCtrl.dispose();
+    super.dispose();
+  }
+
+  // ── Sesli rapor ────────────────────────────────────────────────────
+  Future<void> _toggleRecording() async {
+    final audio = ref.read(audioCaptureServiceProvider);
+    if (_recording) {
+      // Durdur → ses yolu → transkribe.
+      setState(() {
+        _recording = false;
+        _transcribing = true;
+      });
+      String? path;
+      try {
+        path = await audio.stop();
+      } catch (_) {
+        path = null;
+      }
+      String text = '';
+      if (path != null && path.isNotEmpty) {
+        try {
+          text = await ref.read(localAiServiceProvider).transcribe(path);
+        } catch (_) {
+          text = '';
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _transcribing = false;
+        // Model yoksa transcribe '' döner → mevcut metni koru, üzerine yazma.
+        if (text.trim().isNotEmpty) {
+          final existing = _transcriptCtrl.text.trim();
+          _transcriptCtrl.text =
+              existing.isEmpty ? text : '$existing\n$text';
+        }
+      });
+    } else {
+      try {
+        await audio.start();
+      } catch (_) {
+        // İzin/plugin yoksa sessizce yut — kullanıcı elle yazabilir.
+      }
+      if (!mounted) return;
+      setState(() => _recording = true);
+    }
+  }
+
+  // ── Yemek fotoğrafı ────────────────────────────────────────────────
+  Future<void> _addPhoto({required bool fromGallery}) async {
+    final photo = ref.read(photoCaptureServiceProvider);
+    String? path;
+    try {
+      path = fromGallery
+          ? await photo.pickFromGallery()
+          : await photo.takePhoto();
+    } catch (_) {
+      path = null;
+    }
+    if (!mounted) return;
+    if (path != null && path.isNotEmpty) {
+      setState(() => _photoPaths.add(path!));
+    }
+  }
+
+  void _removePhoto(int index) {
+    setState(() => _photoPaths.removeAt(index));
+  }
+
+  // ── Günü işle ──────────────────────────────────────────────────────
+  Future<void> _ingest() async {
+    if (_ingesting) return;
+    final transcript = _transcriptCtrl.text.trim();
+    FocusScope.of(context).unfocus();
+
+    // Hiç girdi yoksa (ne metin ne foto) → nazik bilgi, beyne dokunma.
+    if (transcript.isEmpty && _photoPaths.isEmpty) {
+      setState(() {
+        _emptyNote = true;
+        _result = null;
+      });
+      return;
+    }
+
+    setState(() {
+      _ingesting = true;
+      _emptyNote = false;
+      _result = null;
+    });
+
+    ZReportResult? result;
+    try {
+      final now = DateTime.now();
+      final day = DateTime(now.year, now.month, now.day);
+      result = await ref
+          .read(brainServiceProvider)
+          .ingestZReport(transcript, day: day);
+    } catch (_) {
+      // Beyin patlamaz: hata = boş sonuç (model yok / çıkarım başarısız).
+      result = const ZReportResult(cells: [], needsConfirmation: []);
+    }
+    if (!mounted) return;
+    setState(() {
+      _ingesting = false;
+      _result = result;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LifePageScaffold(
+      topBar: const LifeTopBar(leftLabel: 'Z-Rapor'),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+        children: [
+          Text('Günü beyne işle',
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          const SizedBox(height: 6),
+          Text(
+            'Akşam birkaç cümleyle gününü anlat — beyin, yalnızca SENİN '
+            'verinden, cihazında gizli kalarak öğrenir.',
+            style: LifeType.caption(context),
+          ),
+          const SizedBox(height: LifeTokens.space6),
+
+          // ── 1. Sesli rapor ─────────────────────────────────────────
+          Text('🎙 SESLİ RAPOR', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space3),
+          Text(
+            'Kaydı başlat, gününü anlat, durdur. Çözümlenince aşağıdaki metni '
+            'düzenleyebilir — ya da elle de yazabilirsin.',
+            style: LifeType.caption(context),
+          ),
+          const SizedBox(height: LifeTokens.space3),
+          _RecordControl(
+            recording: _recording,
+            transcribing: _transcribing,
+            onTap: (_recording || !_transcribing) ? _toggleRecording : null,
+          ),
+          const SizedBox(height: LifeTokens.space3),
+          _TranscriptField(
+            controller: _transcriptCtrl,
+            enabled: !_transcribing && !_ingesting,
+          ),
+
+          const SizedBox(height: LifeTokens.space6),
+
+          // ── 2. Yemek fotoğrafı ─────────────────────────────────────
+          Text('🍽 YEMEK FOTOĞRAFI', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space3),
+          Text(
+            'Öğünlerini fotoğrafla — AI hazır olunca her kareyi otomatik '
+            'analiz eder (yemek sınıfı + porsiyon).',
+            style: LifeType.caption(context),
+          ),
+          const SizedBox(height: LifeTokens.space3),
+          Row(
+            children: [
+              Expanded(
+                child: LifeButton.ghost(
+                  label: 'Fotoğraf çek',
+                  icon: Icons.photo_camera_outlined,
+                  onPressed: _ingesting
+                      ? null
+                      : () => _addPhoto(fromGallery: false),
+                ),
+              ),
+              const SizedBox(width: LifeTokens.space3),
+              Expanded(
+                child: LifeButton.ghost(
+                  label: 'Galeriden seç',
+                  icon: Icons.photo_library_outlined,
+                  onPressed: _ingesting
+                      ? null
+                      : () => _addPhoto(fromGallery: true),
+                ),
+              ),
+            ],
+          ),
+          if (_photoPaths.isNotEmpty) ...[
+            const SizedBox(height: LifeTokens.space3),
+            _PhotoStrip(paths: _photoPaths, onRemove: _removePhoto),
+            const SizedBox(height: LifeTokens.space2),
+            Text(
+              'AI hazır olunca otomatik analiz edilir.',
+              style: LifeType.caption(context).copyWith(
+                fontSize: 12,
+                color: LifeTokens.inkTertiary,
+              ),
+            ),
+          ],
+
+          const SizedBox(height: LifeTokens.space6),
+
+          // ── 3. Günü işle ───────────────────────────────────────────
+          Text('📝 GÜNÜ İŞLE', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space3),
+          SizedBox(
+            width: double.infinity,
+            child: LifeButton.accent(
+              label: _ingesting ? 'Beyin işliyor…' : 'Günü beyne işle',
+              icon: Icons.auto_awesome,
+              onPressed: _ingesting ? null : _ingest,
+            ),
+          ),
+          if (_ingesting) ...[
+            const SizedBox(height: LifeTokens.space4),
+            const Center(child: CircularProgressIndicator()),
+          ],
+          if (_emptyNote) ...[
+            const SizedBox(height: LifeTokens.space4),
+            const _InfoCard(
+              icon: Icons.edit_note_outlined,
+              message:
+                  'İşlemek için önce gününü birkaç cümleyle anlat ya da bir '
+                  'yemek fotoğrafı ekle.',
+            ),
+          ],
+          if (_result != null) ...[
+            const SizedBox(height: LifeTokens.space4),
+            _ResultView(result: _result!),
+          ],
+
+          // ── Disclaimer dipnotu ─────────────────────────────────────
+          const SizedBox(height: LifeTokens.space7),
+          Container(
+            padding: const EdgeInsets.only(top: 16),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: LifeTokens.line)),
+            ),
+            child: Text(
+              'Yakalanan veriler cihazında kalır. Öneriler bilgilendirme '
+              'amaçlıdır; teşhis/yatırım tavsiyesi değildir.',
+              style: LifeType.caption(context).copyWith(fontSize: 11),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kayıt başlat/durdur kontrolü — kayıt halindeyken kırmızı pulse göstergesi.
+class _RecordControl extends StatelessWidget {
+  const _RecordControl({
+    required this.recording,
+    required this.transcribing,
+    required this.onTap,
+  });
+
+  final bool recording;
+  final bool transcribing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final String label;
+    if (transcribing) {
+      label = 'Çözümleniyor…';
+    } else if (recording) {
+      label = 'Kaydı durdur';
+    } else {
+      label = 'Kaydı başlat';
+    }
+
+    return Row(
+      children: [
+        Expanded(
+          child: LifeButton(
+            label: label,
+            icon: recording ? Icons.stop_rounded : Icons.mic_none_rounded,
+            style:
+                recording ? LifeButtonStyle.accent : LifeButtonStyle.primary,
+            onPressed: transcribing ? null : onTap,
+          ),
+        ),
+        if (recording) ...[
+          const SizedBox(width: LifeTokens.space4),
+          const _RecordingPulse(),
+        ] else if (transcribing) ...[
+          const SizedBox(width: LifeTokens.space4),
+          const SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Kayıt sırasında pulse eden kırmızı nokta + "Kaydediliyor" etiketi.
+class _RecordingPulse extends StatefulWidget {
+  const _RecordingPulse();
+
+  @override
+  State<_RecordingPulse> createState() => _RecordingPulseState();
+}
+
+class _RecordingPulseState extends State<_RecordingPulse>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FadeTransition(
+          opacity: Tween<double>(begin: 0.35, end: 1).animate(_ctrl),
+          child: Container(
+            width: 10,
+            height: 10,
+            decoration: const BoxDecoration(
+              color: LifeTokens.danger,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          'Kaydediliyor',
+          style: LifeType.caption(context).copyWith(
+            fontSize: 12,
+            color: LifeTokens.danger,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Düzenlenebilir transkript alanı — bgInset, hairline, çok satırlı.
+class _TranscriptField extends StatelessWidget {
+  const _TranscriptField({required this.controller, required this.enabled});
+
+  final TextEditingController controller;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      enabled: enabled,
+      minLines: 3,
+      maxLines: 8,
+      keyboardType: TextInputType.multiline,
+      style: LifeType.body(context).copyWith(fontSize: 15),
+      decoration: InputDecoration(
+        hintText: 'Bugün ne yaptın? Örn. "2 litre su içtim, 8 bin adım '
+            'attım, akşam 30 dakika yürüdüm…"',
+        hintStyle: LifeType.body(context).copyWith(
+          fontSize: 15,
+          color: LifeTokens.inkTertiary,
+        ),
+        filled: true,
+        fillColor: LifeTokens.bgInset,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+          borderSide: const BorderSide(color: LifeTokens.line),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+          borderSide: const BorderSide(color: LifeTokens.line),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+          borderSide: const BorderSide(color: LifeTokens.accent),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+          borderSide: const BorderSide(color: LifeTokens.line),
+        ),
+      ),
+    );
+  }
+}
+
+/// Eklenen yemek fotoğraflarının yatay şeridi — küçük önizleme + kaldır.
+class _PhotoStrip extends StatelessWidget {
+  const _PhotoStrip({required this.paths, required this.onRemove});
+
+  final List<String> paths;
+  final ValueChanged<int> onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 84,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: paths.length,
+        separatorBuilder: (_, __) => const SizedBox(width: LifeTokens.space2),
+        itemBuilder: (context, i) => _PhotoThumb(
+          path: paths[i],
+          onRemove: () => onRemove(i),
+        ),
+      ),
+    );
+  }
+}
+
+class _PhotoThumb extends StatelessWidget {
+  const _PhotoThumb({required this.path, required this.onRemove});
+
+  final String path;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Container(
+          width: 84,
+          height: 84,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: LifeTokens.bgInset,
+            borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+            border: Border.all(color: LifeTokens.line),
+          ),
+          child: Image.file(
+            File(path),
+            fit: BoxFit.cover,
+            // Dosya yoksa/okunamazsa (test/fake path) zarif düş — patlamaz.
+            errorBuilder: (context, error, stack) => const Center(
+              child: Icon(
+                Icons.restaurant_outlined,
+                size: 22,
+                color: LifeTokens.inkTertiary,
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 2,
+          right: 2,
+          child: InkWell(
+            onTap: onRemove,
+            borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+            child: Container(
+              padding: const EdgeInsets.all(2),
+              decoration: const BoxDecoration(
+                color: LifeTokens.inkPrimary,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.close,
+                size: 12,
+                color: LifeTokens.bgPrimary,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// İşleme sonucu — oluşan hücre sayısı + (varsa) onay bekleyen metrikler.
+class _ResultView extends StatelessWidget {
+  const _ResultView({required this.result});
+
+  final ZReportResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final cells = result.cells;
+    if (cells.isEmpty) {
+      // Çıkarım hiç metrik üretmedi (model yok / metin yapılandırılamadı).
+      return const _InfoCard(
+        icon: Icons.cloud_download_outlined,
+        message:
+            'Bu rapordan henüz ölçülebilir bir şey çıkarılamadı. AI beynin '
+            'indirildiğinde gününü otomatik olarak yapılandırır.',
+      );
+    }
+
+    final confirm = result.needsConfirmation;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AiCard(
+          body: '${cells.length} ölçüm beyne işlendi. Günün, alanlar-arası '
+              'örüntülerin bir parçası oldu.',
+          roleTag: 'BEYİN · İŞLENDİ',
+        ),
+        const SizedBox(height: LifeTokens.space3),
+        for (final cell in cells)
+          MetricRow(
+            label: _labelFor(cell),
+            value: _valueFor(cell),
+          ),
+        if (confirm.isNotEmpty) ...[
+          const SizedBox(height: LifeTokens.space4),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: LifeTokens.bgInset,
+              borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+              border: Border.all(color: LifeTokens.warning),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.help_outline,
+                    size: 18, color: LifeTokens.warning),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Şu metrikler onay bekliyor (çift sayım şüphesi): '
+                    '${confirm.join(", ")}.',
+                    style: LifeType.body(context).copyWith(
+                      fontSize: 14,
+                      color: LifeTokens.inkSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  String _labelFor(Cell cell) {
+    final label = cell.label.trim();
+    return label.isEmpty ? cell.kind : label;
+  }
+
+  String _valueFor(Cell cell) {
+    final value = cell.data['value'];
+    final unit = cell.data['unit'];
+    final unitStr = (unit is String && unit.isNotEmpty) ? ' $unit' : '';
+    if (value is num) {
+      // Tam sayıyı süssüz göster (2.0 → "2"), ondalığı 1 hane.
+      final asInt = value.truncateToDouble() == value;
+      final num shown = asInt ? value.toInt() : value;
+      return '$shown$unitStr';
+    }
+    return '${value ?? '—'}$unitStr';
+  }
+}
+
+/// Bilgilendirici kart (boş girdi / model yok) — bgInset, tertiary ikon.
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.icon, required this.message});
+
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: LifeTokens.inkTertiary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: LifeType.body(context).copyWith(
+                fontSize: 14,
+                color: LifeTokens.inkSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

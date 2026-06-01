@@ -51,6 +51,7 @@ import 'package:lifeos/features/routines/routine_detail_screen.dart';
 import 'package:lifeos/features/programs/programs_list_screen.dart';
 import 'package:lifeos/features/programs/program_detail_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
+import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/home',
@@ -169,6 +170,11 @@ final router = GoRouter(
         GoRoute(
             path: '/brain/insights',
             builder: (_, __) => const BrainInsightsScreen()),
+
+        // ── Brain (v2) — Z-Rapor (akşam günlük yakalama) ───────────
+        GoRoute(
+            path: '/brain/z-report',
+            builder: (_, __) => const ZReportScreen()),
         GoRoute(
             path: '/templates/play/:id',
             builder: (_, state) => TemplatePlayerScreen(

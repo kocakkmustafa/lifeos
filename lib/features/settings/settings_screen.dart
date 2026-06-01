@@ -76,6 +76,11 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/brain/insights'),
           ),
           _Row(
+            title: 'Z-Rapor (Günlük)',
+            sub: 'Akşam sesli/yazılı raporla günü beyne işle',
+            onTap: () => context.push('/brain/z-report'),
+          ),
+          _Row(
             title: 'Programlar',
             sub: 'Çok günlük programlar — 21 gün sabah reset, vb.',
             onTap: () => context.push('/programs'),

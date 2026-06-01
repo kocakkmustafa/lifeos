@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:lifeos/features/brain/brain_providers.dart';
+import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
+import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
+import 'package:lifeos/features/brain/domain/semantic_index.dart';
+import 'package:lifeos/features/brain/integrations/capture_services.dart';
+import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+
+/// Konfigüre edilebilir sahte ses yakalama — `stop()` istenen yolu döndürür,
+/// böylece transkripsiyon dalı (model varmış gibi) gerçek plugin/izin olmadan
+/// test edilir.
+class _FakeAudio implements AudioCaptureService {
+  _FakeAudio({this.stopPath = '/tmp/a.m4a'});
+
+  final String? stopPath;
+  bool recording = false;
+
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<void> start() async => recording = true;
+  @override
+  Future<String?> stop() async {
+    recording = false;
+    return stopPath;
+  }
+
+  @override
+  Future<bool> isRecording() async => recording;
+}
+
+/// Konfigüre edilebilir sahte foto yakalama — `takePhoto`/`pickFromGallery`
+/// sabit bir yol döndürür (gerçek dosya gerektirmez; Image.file errorBuilder
+/// ile zarif düşer).
+class _FakePhoto implements PhotoCaptureService {
+  static const String path = '/tmp/meal.jpg';
+
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<String?> takePhoto() async => path;
+  @override
+  Future<String?> pickFromGallery() async => path;
+}
+
+/// Model VARMIŞ gibi davranan sahte cihaz-içi AI:
+///  * `transcribe` → sabit transkript ("2 litre su içtim"),
+///  * `extractStructured` → tek `water` metriği,
+///  * `embed` → sabit [1,0] (indeksleme dalı çalışır).
+class _FakeAi implements LocalAiService {
+  _FakeAi({this.transcript = '2 litre su içtim'});
+
+  final String transcript;
+
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<AiModelInfo> activeModel() async => AiModelInfo.none;
+  @override
+  Future<String> generate(String prompt,
+          {int maxTokens = 1024, double temperature = 0.7}) async =>
+      '';
+  @override
+  Future<List<double>> embed(String text) async => const [1.0, 0.0];
+  @override
+  Future<Map<String, Object?>> extractStructured(
+          String prompt, Map<String, Object?> jsonSchema) async =>
+      const {
+        'metrics': [
+          {
+            'metricKind': 'water',
+            'domain': 'health',
+            'value': 2,
+            'kind': 'increment',
+            'unit': 'L',
+          }
+        ],
+      };
+  @override
+  Future<String> transcribe(String audioPath, {String locale = 'tr-TR'}) async =>
+      transcript;
+  @override
+  Future<String> describeImage(String imagePath, String prompt) async => '';
+}
+
+/// Test yüzeyini uzun tutar → kısa Z-Rapor ekranı tek ekrana sığar, ListView
+/// içindeki "Günü beyne işle" butonu ekran-dışı kalmaz (tap güvenli).
+void _useTallView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1000, 3000);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+Widget _harness({
+  required InMemoryBrainRepository repo,
+  required SemanticIndex index,
+  required LocalAiService ai,
+  AudioCaptureService? audio,
+  PhotoCaptureService? photo,
+}) {
+  return ProviderScope(
+    overrides: [
+      brainRepositoryProvider.overrideWithValue(repo),
+      semanticIndexProvider.overrideWithValue(index),
+      localAiServiceProvider.overrideWithValue(ai),
+      audioCaptureServiceProvider.overrideWithValue(audio ?? _FakeAudio()),
+      photoCaptureServiceProvider.overrideWithValue(photo ?? _FakePhoto()),
+    ],
+    child: const MaterialApp(home: ZReportScreen()),
+  );
+}
+
+void main() {
+  testWidgets('ekran exception\'sız render olur ve 3 bölüm görünür',
+      (tester) async {
+    _useTallView(tester);
+    await tester.pumpWidget(
+      _harness(
+        repo: InMemoryBrainRepository(),
+        index: InMemorySemanticIndex(),
+        ai: _FakeAi(),
+      ),
+    );
+    await tester.pump();
+
+    // Başlık + üç bölüm etiketi render oldu.
+    expect(find.text('Günü beyne işle'), findsWidgets);
+    expect(find.text('🎙 SESLİ RAPOR'), findsOneWidget);
+    expect(find.text('🍽 YEMEK FOTOĞRAFI'), findsOneWidget);
+    expect(find.text('📝 GÜNÜ İŞLE'), findsOneWidget);
+
+    // Kayıt başlat butonu + işle butonu var.
+    expect(find.widgetWithText(LifeButton, 'Kaydı başlat'), findsOneWidget);
+    expect(
+        find.widgetWithText(LifeButton, 'Günü beyne işle'), findsOneWidget);
+
+    // Disclaimer dipnotu daima var.
+    expect(
+      find.textContaining('teşhis/yatırım tavsiyesi'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('boş girdi + "Günü işle" → nazik bilgi, beyne dokunmaz',
+      (tester) async {
+    _useTallView(tester);
+    final repo = InMemoryBrainRepository();
+    final index = InMemorySemanticIndex();
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, ai: _FakeAi()),
+    );
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // Hiç girdi yok → nazik bilgi, hücre oluşmadı.
+    expect(find.textContaining('önce gününü birkaç cümleyle anlat'),
+        findsOneWidget);
+    expect(await repo.cellCount(), 0);
+  });
+
+  testWidgets(
+      'elle yazılan transkript + "Günü işle" → ingestZReport çağrılır, sonuç gösterilir',
+      (tester) async {
+    _useTallView(tester);
+    final repo = InMemoryBrainRepository();
+    final index = InMemorySemanticIndex();
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, ai: _FakeAi()),
+    );
+    await tester.pump();
+
+    // Transkripti elle yaz (model olmadan da yazılabilir akışı).
+    await tester.enterText(
+        find.byType(TextField), 'bugün 2 litre su içtim');
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
+    await tester.pump(); // setState: _ingesting = true
+    await tester.pump(const Duration(milliseconds: 50)); // ingest future çözülür
+
+    // ingestZReport çalıştı → en az bir ölçüm hücresi beyne yazıldı.
+    final cells = await repo.queryCells();
+    expect(cells, isNotEmpty);
+    expect(cells.any((c) => c.kind == 'water'), isTrue);
+
+    // Sonuç UI'da görünür: "N ölçüm beyne işlendi" + metrik satırı + indeks dolu.
+    expect(find.textContaining('ölçüm beyne işlendi'), findsOneWidget);
+    expect(find.text('water'), findsOneWidget);
+    expect(await index.size(), greaterThan(0));
+  });
+
+  testWidgets('kayıt başlat → durdur: transkript alanına düşer (transcribe)',
+      (tester) async {
+    _useTallView(tester);
+    await tester.pumpWidget(
+      _harness(
+        repo: InMemoryBrainRepository(),
+        index: InMemorySemanticIndex(),
+        ai: _FakeAi(transcript: '2 litre su içtim'),
+        audio: _FakeAudio(stopPath: '/tmp/a.m4a'),
+      ),
+    );
+    await tester.pump();
+
+    // Başlat → kayıt göstergesi belirir.
+    await tester.tap(find.widgetWithText(LifeButton, 'Kaydı başlat'));
+    await tester.pump();
+    expect(find.text('Kaydediliyor'), findsOneWidget);
+    expect(find.widgetWithText(LifeButton, 'Kaydı durdur'), findsOneWidget);
+
+    // Durdur → transcribe future çözülür → metin TextField'a düşer.
+    await tester.tap(find.widgetWithText(LifeButton, 'Kaydı durdur'));
+    await tester.pump(); // setState: _transcribing = true
+    await tester.pump(const Duration(milliseconds: 50)); // transcribe çözülür
+
+    expect(find.text('2 litre su içtim'), findsOneWidget);
+  });
+}
