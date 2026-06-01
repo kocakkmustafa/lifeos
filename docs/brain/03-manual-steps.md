@@ -4,6 +4,16 @@
 > eklenir; **tamamı bittiğinde tek liste halinde sana sunulur.** Şimdilik hiçbiri inşayı bloklamıyor
 > (anahtarsız tüm yapıyı kuruyorum).
 
+## ⚠ BİLİNEN BLOKER — on-device Gemma 4 bağımlılık çakışması (KARAR GEREKİR)
+`flutter_gemma >=0.15.x` (Gemma 4 için gerekli) transitively **`sqlite3 ^3.x`** ister; LifeOS ise
+`drift 2.21.0` + `sqlcipher_flutter_libs` üzerinden **`sqlite3 ^2.x`** pinler → **karşılıklı dışlayan**, eklenemiyor.
+- **Mevcut durum:** Gemma 4 impl'i güvenli SKELETON olarak yazıldı (`flutter_gemma_local_ai_service.dart`); çakışma
+  giderilince tek-dosya değişiklikle devreye girer. Beynin geri kalanı (165+ test) bundan ETKİLENMEZ — stub ile çalışır.
+- **✅ KARAR VERİLDİ (kullanıcı): drift 2.33 + sqlite3mc göçü** (araştırma: çakışma "drift çok eski" sorunu — drift 2.33 + sqlite3 3.3 + flutter_gemma 0.16.3 birlikte çözülür; stok SQLCipher ayarları → veri şeffaf korunur). Tam plan: `docs/brain/research/gemma-dep-resolution.md`. **Bir agent göçü yürütüyor (tam doğrulama + başarısızsa revert).**
+- [ ] **MANUEL (göç sonrası):** Flutter SDK **≥3.6.0** olmalı (flutter_gemma şartı) — değilse `flutter upgrade`.
+- [ ] **MANUEL (cihazda):** mevcut şifreli verisi olan bir cihazda **gerçek-veri göç testi** (SQLCipher→sqlite3mc, `cipher=sqlcipher`+`legacy=4`). Test env'de taze DB ile doğrulandı; gerçek kullanıcı verisi cihazda teyit edilmeli.
+- [ ] **MANUEL (native):** flutter_gemma için Android minSdk/NDK + iOS min sürüm/Podfile ayarları (agent raporundan).
+
 ## 🔑 Kimlik / Token / API Key
 - [ ] **HuggingFace access token** — Gemma 4 (E2B/E4B) + EmbeddingGemma + Gemma 3n model indirme için (gated modeller). *Faz 1 (cihaz POC) için gerekir.*
 - [ ] **CoinGecko Demo API key** (ücretsiz kayıt) — kripto fiyat. *Faz 6.*
