@@ -4,15 +4,17 @@
 > eklenir; **tamamı bittiğinde tek liste halinde sana sunulur.** Şimdilik hiçbiri inşayı bloklamıyor
 > (anahtarsız tüm yapıyı kuruyorum).
 
-## ⚠ BİLİNEN BLOKER — on-device Gemma 4 bağımlılık çakışması (KARAR GEREKİR)
+## ✅ ÇÖZÜLEN BLOKER — on-device Gemma 4 bağımlılık çakışması (zincir tamam, cihaz adımları kaldı)
 `flutter_gemma >=0.15.x` (Gemma 4 için gerekli) transitively **`sqlite3 ^3.x`** ister; LifeOS ise
 `drift 2.21.0` + `sqlcipher_flutter_libs` üzerinden **`sqlite3 ^2.x`** pinler → **karşılıklı dışlayan**, eklenemiyor.
 - **Mevcut durum:** Gemma 4 impl'i güvenli SKELETON olarak yazıldı (`flutter_gemma_local_ai_service.dart`); çakışma
   giderilince tek-dosya değişiklikle devreye girer. Beynin geri kalanı (165+ test) bundan ETKİLENMEZ — stub ile çalışır.
-- **✅ KARAR VERİLDİ (kullanıcı): drift 2.33 + sqlite3mc göçü** (araştırma: çakışma "drift çok eski" sorunu — drift 2.33 + sqlite3 3.3 + flutter_gemma 0.16.3 birlikte çözülür; stok SQLCipher ayarları → veri şeffaf korunur). Tam plan: `docs/brain/research/gemma-dep-resolution.md`. **Bir agent göçü yürütüyor (tam doğrulama + başarısızsa revert).**
-- [ ] **MANUEL (göç sonrası):** Flutter SDK **≥3.6.0** olmalı (flutter_gemma şartı) — değilse `flutter upgrade`.
-- [ ] **MANUEL (cihazda):** mevcut şifreli verisi olan bir cihazda **gerçek-veri göç testi** (SQLCipher→sqlite3mc, `cipher=sqlcipher`+`legacy=4`). Test env'de taze DB ile doğrulandı; gerçek kullanıcı verisi cihazda teyit edilmeli.
-- [ ] **MANUEL (native):** flutter_gemma için Android minSdk/NDK + iOS min sürüm/Podfile ayarları (agent raporundan).
+- **✅ ÇÖZÜLDÜ (3-adımlı zincir, sıfır regresyon, A/B-kanıtlı):** Hive→Hive CE (d3f6f15) → freezed 2→3 (4e20fb9) → drift 2.33 + sqlite3 3.3.2 + sqlite3mc + **flutter_gemma 0.16.3 ÇÖZÜLDÜ** (dc307b9). sqlcipher_flutter_libs kaldırıldı; db açılışına `cipher=sqlcipher`+`legacy=4`. SDK floor →3.10 (toolchain 3.11). **on-device Gemma 4 yolu AÇIK.** Skeleton aktivasyonu sürüyor.
+- ⚠ **BONUS:** sqlite3 2.x'te `PRAGMA key` host/test'te sessiz no-op'muş (test DB'leri DÜZ METİNDİ) → sqlite3mc ile şifreleme artık her yerde GERÇEKTEN aktif.
+- [ ] **MANUEL — EN KRİTİK (cihazda):** mevcut SQLCipher-v4 verili kutu/DB olan bir cihazda uygulamayı aç → `cipher=sqlcipher`+`legacy=4` ile stok-v4 DB'nin şeffaf açıldığını + verinin korunduğunu doğrula. (Host testi geçti; gerçek cihaz verisi ŞART — R1.)
+- [ ] **MANUEL (iOS/macOS):** `cd ios && pod install` + `cd macos && pod install` (Podfile.lock hâlâ eski SQLCipher 4.10 + sqlcipher_flutter_libs pod'larını listeliyor → sqlite3mc native'ine geç). `pod deintegrate && pod install` gerekebilir.
+- [ ] **MANUEL (CI/native):** `flutter build ios` / `apk` / `macos --release` ile sqlite3mc native'inin (hooks/native-assets) doğru bundle edildiğini doğrula.
+- [ ] **MANUEL (opsiyonel):** `android/app/proguard-rules.pro`'daki `net.sqlcipher.**` keep kuralları artık zararsız → temizlenebilir.
 
 ## 🔑 Kimlik / Token / API Key
 - [ ] **HuggingFace access token** — Gemma 4 (E2B/E4B) + EmbeddingGemma + Gemma 3n model indirme için (gated modeller). *Faz 1 (cihaz POC) için gerekir.*
