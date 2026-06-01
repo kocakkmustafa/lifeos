@@ -71,6 +71,11 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/routines/insights'),
           ),
           _Row(
+            title: 'Beyin Kurulumu',
+            sub: 'Sağlık profili + şu-anki/hayalimdeki ben + hedeflerle beyni tohumla',
+            onTap: () => context.push('/brain/setup'),
+          ),
+          _Row(
             title: 'Beyin İçgörüleri',
             sub: 'Alanlar-arası örüntüler + beyne kişisel soru sor',
             onTap: () => context.push('/brain/insights'),

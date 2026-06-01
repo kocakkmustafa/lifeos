@@ -51,6 +51,7 @@ import 'package:lifeos/features/routines/routine_detail_screen.dart';
 import 'package:lifeos/features/programs/programs_list_screen.dart';
 import 'package:lifeos/features/programs/program_detail_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
+import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 
 final router = GoRouter(
@@ -175,6 +176,11 @@ final router = GoRouter(
         GoRoute(
             path: '/brain/z-report',
             builder: (_, __) => const ZReportScreen()),
+
+        // ── Brain (v2) — Beyin Kurulumu (ilk açılış anketi) ────────
+        GoRoute(
+            path: '/brain/setup',
+            builder: (_, __) => const BrainSetupScreen()),
         GoRoute(
             path: '/templates/play/:id',
             builder: (_, state) => TemplatePlayerScreen(
