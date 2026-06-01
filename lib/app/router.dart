@@ -35,7 +35,6 @@ import 'package:lifeos/features/templates/screens/template_preview_screen.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/features/legal/legal_screen.dart';
 // Legacy analytics_screen.dart removed; /analytics now redirects to /weekly.
-import 'package:lifeos/features/ai_companion/ai_companion_screen.dart';
 import 'package:lifeos/features/onboarding/screens/persona_selection_screen.dart';
 import 'package:lifeos/features/onboarding/screens/medical_disclaimer_screen.dart';
 
@@ -323,12 +322,6 @@ final router = GoRouter(
 
         // ── Analytics (legacy) → redirects to Weekly Summary
         GoRoute(path: '/analytics', redirect: (_, __) => '/weekly'),
-
-        // ── AI Companion — chat with on-device Gemma assistant ──
-        GoRoute(
-            path: '/ai-companion',
-            builder: (_, __) => const AiCompanionScreen()),
-        GoRoute(path: '/ai-chat', redirect: (_, __) => '/ai-companion'),
 
         // ── Persona Selection (7-archetype onboarding extension) ──
         GoRoute(
