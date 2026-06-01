@@ -44,4 +44,10 @@
 - (Şimdilik gerek yok. Bir MCP/oturum gerektiğinde buraya eklerim + sana söylerim.)
 
 ---
-*Son güncelleme: 2026-05-31 · Durum: foundation inşası sürüyor.*
+## 🔨 Kalan build + ürün kararları (kod hazır, senin kararın/store'un gerekir)
+- [ ] **first-run wiring (ÜRÜN KARARI):** `/brain/setup` ekranı hazır + Ayarlar'dan erişilebilir. İlk açılışta OTOMATİK gösterilsin mi? Mevcut bir onboarding (`/recommend`, evidence-library arkı) zaten var → çakışmamak için: brain-setup'ı mevcut onboarding'in İÇİNE bir adım olarak mı, ayrı ilk-açılış mı, yoksa sadece banner/öneri mi? Karar verince küçük bir router-redirect/main wiring eklenir.
+- [ ] **IAP satın-alma wiring:** Paywall UI + `TierPolicy` gating hazır. Gerçek satın-alma için `in_app_purchase` plugin'i + ASC/Play'de 3 ürün (Free aslında ürün değil; Orta + Tam abonelik ürünleri) + satın-alma/restore akışı + tier'ın kalıcı saklanması (hangi katmanda olduğu). Store ürünleri tanımlanınca bağlanır.
+- [ ] **Capture DI aktivasyonu:** gerçek yakalama impl'leri (record/image_picker/geolocator) yazıldı ama provider varsayılanları hâlâ stub. Native izinler eklenince `audioCaptureServiceProvider`/`photoCaptureServiceProvider`/`locationServiceProvider`'ı app/di'da gerçek impl'lerle override et (her dosyada yöntem yorumda).
+
+---
+*Son güncelleme: 2026-06-01 · Durum: backend+AI+entegrasyon+6 UI ekranı KOD-TAM (67+ commit, 208+ test); kalan = bu manuel/store/ürün adımları.*
