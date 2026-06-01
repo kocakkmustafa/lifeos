@@ -411,8 +411,9 @@ class _AnswerView extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'AI beynin henüz hazır değil — model indirildiğinde, '
-                'yalnızca senin verine dayalı kişiye özel bir cevap verir.',
+                'Sohbet için cihaz-içi AI modeli gerekir (Ayarlar → "Beyin '
+                'AI\'sını indir"). O zamana dek yukarıdaki ÖRÜNTÜLER bölümü, '
+                'rutinlerini işaretledikçe verinden çıkan bağları gösterir.',
                 style: LifeType.body(context).copyWith(
                   fontSize: 14,
                   color: LifeTokens.inkSecondary,

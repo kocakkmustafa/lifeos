@@ -172,10 +172,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    // Stub embed boş → grounded=false → "henüz hazır değil" fallback.
+    // Stub embed boş → grounded=false → dürüst fallback: sohbet için model
+    // gerekir + deterministik ÖRÜNTÜLER bölümüne yönlendirir (dead-end değil).
     expect(
-      find.textContaining('AI beynin henüz hazır değil'),
+      find.textContaining('cihaz-içi AI modeli gerekir'),
       findsOneWidget,
     );
+    expect(find.textContaining('ÖRÜNTÜLER'), findsWidgets);
   });
 }
