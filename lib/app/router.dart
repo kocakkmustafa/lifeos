@@ -50,6 +50,7 @@ import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/routines/routine_detail_screen.dart';
 import 'package:lifeos/features/programs/programs_list_screen.dart';
 import 'package:lifeos/features/programs/program_detail_screen.dart';
+import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/home',
@@ -163,6 +164,11 @@ final router = GoRouter(
         GoRoute(
             path: '/routines/insights',
             builder: (_, __) => const RoutineInsightsScreen()),
+
+        // ── Brain (v2) — kişiye özel içgörü + "beyne sor" ──────────
+        GoRoute(
+            path: '/brain/insights',
+            builder: (_, __) => const BrainInsightsScreen()),
         GoRoute(
             path: '/templates/play/:id',
             builder: (_, state) => TemplatePlayerScreen(
