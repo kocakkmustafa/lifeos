@@ -16,6 +16,17 @@
 - [ ] **MANUEL (CI/native):** `flutter build ios` / `apk` / `macos --release` ile sqlite3mc native'inin (hooks/native-assets) doğru bundle edildiğini doğrula.
 - [ ] **MANUEL (opsiyonel):** `android/app/proguard-rules.pro`'daki `net.sqlcipher.**` keep kuralları artık zararsız → temizlenebilir.
 
+## 🧩 flutter_gemma native kurulum (cihazda AI çalıştırma — Adım 1)
+> Kaynak: flutter_gemma 0.16.3 README "Setup". Kodu + güvenli config'i HAZIRLADIM; senin elinle kalan = `pod install` + (gerekirse) statik linkleme.
+- ✅ **iOS config ÖN-UYGULANDI (kod tarafı):**
+  - `Info.plist` → `NSLocalNetworkUsageDescription` eklendi (MediaPipe/LiteRT-LM çıkarımı için). `CADisableMinimumFrameDurationOnPhone` + mic/photo/camera zaten vardı.
+  - `Runner.entitlements` → **3 genişletilmiş bellek yetkisi** eklendi (`extended-virtual-addressing` + `increased-memory-limit` + `increased-debugging-memory-limit`). **KRİTİK:** yoksa iOS, 2.4GB+ modeli yüklerken uygulamayı OOM-kill eder. Standart cihaz yetenekleri → ücretsiz hesapla da imzalanır.
+  - `platform :ios, '16.0'` zaten ayarlı (MediaPipe GenAI ≥16.0 ister). ✅
+  - Mic izin metnindeki eski "Gemini" ifadesi "tamamen cihazda işlenir" olarak düzeltildi (gizlilik doğruluğu).
+- [ ] **MANUEL (iOS — ŞART):** `cd ios && pod install` (yukarıdaki sqlite3mc pod adımıyla BİRLEŞİK; bir kez yeter). Native LiteRT-LM kütüphaneleri `hook/build.dart` (Native Assets) ile build'de iner — ek adım yok.
+- [ ] **MANUEL (iOS — KOŞULLU):** model yüklenirken dyld/framework hatası alırsan `ios/Podfile`'da `use_frameworks!` → `use_frameworks! :linkage => :static` yap + `pod deintegrate && pod install`. (Önceden yapmadım: diğer pod'ları — Supabase/Sentry/sqlite3mc — kırabilir; yalnız gerekirse uygula = risksiz yol.)
+- [ ] **MANUEL (Android — Android testine geçince):** `android/app/src/main/AndroidManifest.xml` içine `</application>` ÜSTÜNE GPU için OpenCL native-lib satırları ekle (`libOpenCL.so` + `-car` + `-pixel`, hepsi `required="false"`). Atlanırsa CPU'ya düşer (çalışır, yavaş). Opsiyonel: `build.gradle.kts`'e `ndk { abiFilters += "arm64-v8a" }` (boyut/uyum; x86 emülatörü dışlar). minSdk=26 ✅ yeterli.
+
 ## 🔑 Kimlik / Token / API Key
 - ✅ **ÇÖZÜLDÜ — Gemma model `.task`/`.litertlm` URL'leri DOLDURULDU.** `GemmaModelSpec.forProfile()` artık flutter_gemma 0.16.3'ün KENDİ test edilmiş kataloğundan (example `Model` enum + `rag/embedding_models.dart`) gerçek URL'leri taşıyor: basic=Gemma 3 1B `.task`, standard=Gemma 4 E2B `.litertlm`, full=Gemma 4 E4B `.litertlm`, embedder=EmbeddingGemma 300M. fileType de `.litertlm`'e düzeltildi (Gemma 4 .task değil). `dart analyze` temiz.
 - [ ] **HuggingFace access token** — `--dart-define=HUGGINGFACE_TOKEN=hf_...` ile geçilir. **ÖNEMLİ NÜANS:** ana üretim modelleri **Gemma 4 E2B/E4B UNGATED** (needsAuth:false) → **token'SIZ iner**, yani çekirdek üretim/görsel/ses token gerektirmez. Token YALNIZCA (a) **EmbeddingGemma 300M** (RAG semantik arama, gated) ve (b) **Gemma 3 1B fallback** (≤4GB cihaz, gated) için lazım. Token boşken: ana AI çalışır, sadece RAG-embedding + 1B-fallback devre dışı (servis güvenli boş döner). *Tam deneyim (RAG) için önerilir; çekirdek için zorunlu değil.*
