@@ -26,8 +26,12 @@ mixin _$RoutineTemplate {
   String? get iconKey => throw _privateConstructorUsedError;
   String? get themeKey => throw _privateConstructorUsedError;
 
+  /// Serializes this RoutineTemplate to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of RoutineTemplate
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $RoutineTemplateCopyWith<RoutineTemplate> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -56,6 +60,8 @@ class _$RoutineTemplateCopyWithImpl<$Res, $Val extends RoutineTemplate>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of RoutineTemplate
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -114,6 +120,8 @@ class __$$RoutineTemplateImplCopyWithImpl<$Res>
       _$RoutineTemplateImpl _value, $Res Function(_$RoutineTemplateImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of RoutineTemplate
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -190,12 +198,14 @@ class _$RoutineTemplateImpl implements _RoutineTemplate {
                 other.themeKey == themeKey));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode =>
       Object.hash(runtimeType, id, module, title, iconKey, themeKey);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of RoutineTemplate
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$RoutineTemplateImplCopyWith<_$RoutineTemplateImpl> get copyWith =>
@@ -231,8 +241,11 @@ abstract class _RoutineTemplate implements RoutineTemplate {
   String? get iconKey;
   @override
   String? get themeKey;
+
+  /// Create a copy of RoutineTemplate
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$RoutineTemplateImplCopyWith<_$RoutineTemplateImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

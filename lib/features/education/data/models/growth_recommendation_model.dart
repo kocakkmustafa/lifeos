@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/education/domain/entities/growth_recommendation.dart';
 
 part 'growth_recommendation_model.g.dart';

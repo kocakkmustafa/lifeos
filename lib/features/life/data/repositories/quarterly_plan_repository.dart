@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
 
 /// Offline-first repository for Quarterly Plans using Hive.

@@ -5636,9 +5636,9 @@ final class $$TrackersTableReferences
                   db.trackers.id, db.fieldDefinitions.trackerId));
 
   $$FieldDefinitionsTableProcessedTableManager get fieldDefinitionsRefs {
-    final manager =
-        $$FieldDefinitionsTableTableManager($_db, $_db.fieldDefinitions)
-            .filter((f) => f.trackerId.id($_item.id));
+    final manager = $$FieldDefinitionsTableTableManager(
+            $_db, $_db.fieldDefinitions)
+        .filter((f) => f.trackerId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache =
         $_typedResult.readTableOrNull(_fieldDefinitionsRefsTable($_db));
@@ -5654,7 +5654,7 @@ final class $$TrackersTableReferences
 
   $$EntriesTableProcessedTableManager get entriesRefs {
     final manager = $$EntriesTableTableManager($_db, $_db.entries)
-        .filter((f) => f.trackerId.id($_item.id));
+        .filter((f) => f.trackerId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_entriesRefsTable($_db));
     return ProcessedTableManager(
@@ -5904,7 +5904,8 @@ class $$TrackersTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (fieldDefinitionsRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<Tracker, $TrackersTable,
+                            FieldDefinition>(
                         currentTable: table,
                         referencedTable: $$TrackersTableReferences
                             ._fieldDefinitionsRefsTable(db),
@@ -5916,7 +5917,7 @@ class $$TrackersTableTableManager extends RootTableManager<
                                 .where((e) => e.trackerId == item.id),
                         typedResults: items),
                   if (entriesRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<Tracker, $TrackersTable, Entry>(
                         currentTable: table,
                         referencedTable:
                             $$TrackersTableReferences._entriesRefsTable(db),
@@ -5980,10 +5981,11 @@ final class $$FieldDefinitionsTableReferences extends BaseReferences<
       db.trackers.createAlias(
           $_aliasNameGenerator(db.fieldDefinitions.trackerId, db.trackers.id));
 
-  $$TrackersTableProcessedTableManager? get trackerId {
-    if ($_item.trackerId == null) return null;
+  $$TrackersTableProcessedTableManager get trackerId {
+    final $_column = $_itemColumn<String>('tracker_id')!;
+
     final manager = $$TrackersTableTableManager($_db, $_db.trackers)
-        .filter((f) => f.id($_item.trackerId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_trackerIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -6298,10 +6300,11 @@ final class $$EntriesTableReferences
   static $TrackersTable _trackerIdTable(_$AppDatabase db) => db.trackers
       .createAlias($_aliasNameGenerator(db.entries.trackerId, db.trackers.id));
 
-  $$TrackersTableProcessedTableManager? get trackerId {
-    if ($_item.trackerId == null) return null;
+  $$TrackersTableProcessedTableManager get trackerId {
+    final $_column = $_itemColumn<String>('tracker_id')!;
+
     final manager = $$TrackersTableTableManager($_db, $_db.trackers)
-        .filter((f) => f.id($_item.trackerId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_trackerIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -6629,7 +6632,7 @@ final class $$PortfolioAssetsTableReferences extends BaseReferences<
       get portfolioTransactionsRefs {
     final manager = $$PortfolioTransactionsTableTableManager(
             $_db, $_db.portfolioTransactions)
-        .filter((f) => f.assetId.id($_item.id));
+        .filter((f) => f.assetId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache =
         $_typedResult.readTableOrNull(_portfolioTransactionsRefsTable($_db));
@@ -6909,7 +6912,8 @@ class $$PortfolioAssetsTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (portfolioTransactionsRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<PortfolioAsset,
+                            $PortfolioAssetsTable, PortfolioTransaction>(
                         currentTable: table,
                         referencedTable: $$PortfolioAssetsTableReferences
                             ._portfolioTransactionsRefsTable(db),
@@ -6977,11 +6981,12 @@ final class $$PortfolioTransactionsTableReferences extends BaseReferences<
       db.portfolioAssets.createAlias($_aliasNameGenerator(
           db.portfolioTransactions.assetId, db.portfolioAssets.id));
 
-  $$PortfolioAssetsTableProcessedTableManager? get assetId {
-    if ($_item.assetId == null) return null;
+  $$PortfolioAssetsTableProcessedTableManager get assetId {
+    final $_column = $_itemColumn<String>('asset_id')!;
+
     final manager =
         $$PortfolioAssetsTableTableManager($_db, $_db.portfolioAssets)
-            .filter((f) => f.id($_item.assetId!));
+            .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(

@@ -19,7 +19,9 @@ mixin _$TodayRoutineItem {
   RoutineTemplateRow get template => throw _privateConstructorUsedError;
   List<TodayTrackerItem> get trackers => throw _privateConstructorUsedError;
 
-  @JsonKey(ignore: true)
+  /// Create a copy of TodayRoutineItem
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $TodayRoutineItemCopyWith<TodayRoutineItem> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -43,6 +45,8 @@ class _$TodayRoutineItemCopyWithImpl<$Res, $Val extends TodayRoutineItem>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of TodayRoutineItem
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -81,6 +85,8 @@ class __$$TodayRoutineItemImplCopyWithImpl<$Res>
       $Res Function(_$TodayRoutineItemImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of TodayRoutineItem
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -137,7 +143,9 @@ class _$TodayRoutineItemImpl implements _TodayRoutineItem {
       const DeepCollectionEquality().hash(template),
       const DeepCollectionEquality().hash(_trackers));
 
-  @JsonKey(ignore: true)
+  /// Create a copy of TodayRoutineItem
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$TodayRoutineItemImplCopyWith<_$TodayRoutineItemImpl> get copyWith =>
@@ -154,8 +162,11 @@ abstract class _TodayRoutineItem implements TodayRoutineItem {
   RoutineTemplateRow get template;
   @override
   List<TodayTrackerItem> get trackers;
+
+  /// Create a copy of TodayRoutineItem
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$TodayRoutineItemImplCopyWith<_$TodayRoutineItemImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -165,7 +176,9 @@ mixin _$TodayTrackerItem {
   TrackerDefinitionRow get definition => throw _privateConstructorUsedError;
   double? get targetValue => throw _privateConstructorUsedError;
 
-  @JsonKey(ignore: true)
+  /// Create a copy of TodayTrackerItem
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $TodayTrackerItemCopyWith<TodayTrackerItem> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -189,6 +202,8 @@ class _$TodayTrackerItemCopyWithImpl<$Res, $Val extends TodayTrackerItem>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of TodayTrackerItem
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -227,6 +242,8 @@ class __$$TodayTrackerItemImplCopyWithImpl<$Res>
       $Res Function(_$TodayTrackerItemImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of TodayTrackerItem
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -276,7 +293,9 @@ class _$TodayTrackerItemImpl implements _TodayTrackerItem {
   int get hashCode => Object.hash(runtimeType,
       const DeepCollectionEquality().hash(definition), targetValue);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of TodayTrackerItem
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$TodayTrackerItemImplCopyWith<_$TodayTrackerItemImpl> get copyWith =>
@@ -293,8 +312,11 @@ abstract class _TodayTrackerItem implements TodayTrackerItem {
   TrackerDefinitionRow get definition;
   @override
   double? get targetValue;
+
+  /// Create a copy of TodayTrackerItem
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$TodayTrackerItemImplCopyWith<_$TodayTrackerItemImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -304,7 +326,9 @@ mixin _$TodayModuleSection {
   AppModule get module => throw _privateConstructorUsedError;
   List<TodayRoutineItem> get routines => throw _privateConstructorUsedError;
 
-  @JsonKey(ignore: true)
+  /// Create a copy of TodayModuleSection
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $TodayModuleSectionCopyWith<TodayModuleSection> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -328,6 +352,8 @@ class _$TodayModuleSectionCopyWithImpl<$Res, $Val extends TodayModuleSection>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of TodayModuleSection
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -366,6 +392,8 @@ class __$$TodayModuleSectionImplCopyWithImpl<$Res>
       $Res Function(_$TodayModuleSectionImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of TodayModuleSection
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -420,7 +448,9 @@ class _$TodayModuleSectionImpl implements _TodayModuleSection {
   int get hashCode => Object.hash(
       runtimeType, module, const DeepCollectionEquality().hash(_routines));
 
-  @JsonKey(ignore: true)
+  /// Create a copy of TodayModuleSection
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$TodayModuleSectionImplCopyWith<_$TodayModuleSectionImpl> get copyWith =>
@@ -438,8 +468,11 @@ abstract class _TodayModuleSection implements TodayModuleSection {
   AppModule get module;
   @override
   List<TodayRoutineItem> get routines;
+
+  /// Create a copy of TodayModuleSection
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$TodayModuleSectionImplCopyWith<_$TodayModuleSectionImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

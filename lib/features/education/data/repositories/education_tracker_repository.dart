@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
 import 'package:lifeos/features/education/data/models/education_tracker_model.dart';
 

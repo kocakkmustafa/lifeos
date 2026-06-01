@@ -31,8 +31,12 @@ mixin _$TrackerEntry {
   String get source => throw _privateConstructorUsedError;
   String? get note => throw _privateConstructorUsedError;
 
+  /// Serializes this TrackerEntry to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of TrackerEntry
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $TrackerEntryCopyWith<TrackerEntry> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -66,6 +70,8 @@ class _$TrackerEntryCopyWithImpl<$Res, $Val extends TrackerEntry>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of TrackerEntry
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -154,6 +160,8 @@ class __$$TrackerEntryImplCopyWithImpl<$Res>
       _$TrackerEntryImpl _value, $Res Function(_$TrackerEntryImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of TrackerEntry
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -280,12 +288,14 @@ class _$TrackerEntryImpl implements _TrackerEntry {
             (identical(other.note, note) || other.note == note));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, entryAt, module, trackerKey,
       valueNum, valueInt, valueBool, valueText, source, note);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of TrackerEntry
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$TrackerEntryImplCopyWith<_$TrackerEntryImpl> get copyWith =>
@@ -335,8 +345,11 @@ abstract class _TrackerEntry implements TrackerEntry {
   String get source;
   @override
   String? get note;
+
+  /// Create a copy of TrackerEntry
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$TrackerEntryImplCopyWith<_$TrackerEntryImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

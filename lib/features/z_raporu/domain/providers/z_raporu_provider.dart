@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:uuid/uuid.dart';
 import 'package:lifeos/features/journal/journal_logic.dart';
 import 'package:lifeos/features/z_raporu/domain/models/z_report_entry.dart';

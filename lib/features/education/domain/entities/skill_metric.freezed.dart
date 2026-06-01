@@ -26,8 +26,12 @@ mixin _$SkillMetric {
       throw _privateConstructorUsedError; // up, down, stable
   DateTime get lastUpdated => throw _privateConstructorUsedError;
 
+  /// Serializes this SkillMetric to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of SkillMetric
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $SkillMetricCopyWith<SkillMetric> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -55,6 +59,8 @@ class _$SkillMetricCopyWithImpl<$Res, $Val extends SkillMetric>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of SkillMetric
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -107,6 +113,8 @@ class __$$SkillMetricImplCopyWithImpl<$Res>
       _$SkillMetricImpl _value, $Res Function(_$SkillMetricImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of SkillMetric
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -180,12 +188,14 @@ class _$SkillMetricImpl implements _SkillMetric {
                 other.lastUpdated == lastUpdated));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode =>
       Object.hash(runtimeType, skillName, score, trendDirection, lastUpdated);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of SkillMetric
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$SkillMetricImplCopyWith<_$SkillMetricImpl> get copyWith =>
@@ -212,13 +222,16 @@ abstract class _SkillMetric implements SkillMetric {
   @override
   String get skillName;
   @override
-  double get score;
-  @override // 0-100
-  String get trendDirection;
-  @override // up, down, stable
-  DateTime get lastUpdated;
+  double get score; // 0-100
   @override
-  @JsonKey(ignore: true)
+  String get trendDirection; // up, down, stable
+  @override
+  DateTime get lastUpdated;
+
+  /// Create a copy of SkillMetric
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$SkillMetricImplCopyWith<_$SkillMetricImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

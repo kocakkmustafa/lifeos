@@ -7745,7 +7745,7 @@ final class $$PortfolioAssetsTableReferences extends BaseReferences<
       get portfolioTransactionsRefs {
     final manager = $$PortfolioTransactionsTableTableManager(
             $_db, $_db.portfolioTransactions)
-        .filter((f) => f.assetId.id($_item.id));
+        .filter((f) => f.assetId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache =
         $_typedResult.readTableOrNull(_portfolioTransactionsRefsTable($_db));
@@ -8039,7 +8039,8 @@ class $$PortfolioAssetsTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (portfolioTransactionsRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<PortfolioAsset,
+                            $PortfolioAssetsTable, PortfolioTransaction>(
                         currentTable: table,
                         referencedTable: $$PortfolioAssetsTableReferences
                             ._portfolioTransactionsRefsTable(db),
@@ -8103,11 +8104,12 @@ final class $$PortfolioTransactionsTableReferences extends BaseReferences<
       db.portfolioAssets.createAlias($_aliasNameGenerator(
           db.portfolioTransactions.assetId, db.portfolioAssets.id));
 
-  $$PortfolioAssetsTableProcessedTableManager? get assetId {
-    if ($_item.assetId == null) return null;
+  $$PortfolioAssetsTableProcessedTableManager get assetId {
+    final $_column = $_itemColumn<String>('asset_id')!;
+
     final manager =
         $$PortfolioAssetsTableTableManager($_db, $_db.portfolioAssets)
-            .filter((f) => f.id($_item.assetId!));
+            .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(

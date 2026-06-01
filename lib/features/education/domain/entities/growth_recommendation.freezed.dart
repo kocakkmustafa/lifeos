@@ -36,8 +36,12 @@ mixin _$GrowthRecommendation {
   bool get isSaved => throw _privateConstructorUsedError;
   bool get isDone => throw _privateConstructorUsedError;
 
+  /// Serializes this GrowthRecommendation to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of GrowthRecommendation
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $GrowthRecommendationCopyWith<GrowthRecommendation> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -75,6 +79,8 @@ class _$GrowthRecommendationCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of GrowthRecommendation
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -181,6 +187,8 @@ class __$$GrowthRecommendationImplCopyWithImpl<$Res>
       $Res Function(_$GrowthRecommendationImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of GrowthRecommendation
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -341,7 +349,7 @@ class _$GrowthRecommendationImpl implements _GrowthRecommendation {
             (identical(other.isDone, isDone) || other.isDone == isDone));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -359,7 +367,9 @@ class _$GrowthRecommendationImpl implements _GrowthRecommendation {
       isSaved,
       isDone);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of GrowthRecommendation
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$GrowthRecommendationImplCopyWith<_$GrowthRecommendationImpl>
@@ -407,10 +417,10 @@ abstract class _GrowthRecommendation implements GrowthRecommendation {
   @override
   String get url;
   @override
-  String get reasonTag;
-  @override // why recommended (e.g. "Aligns with ML Engineer goal")
-  String get relatedSkill;
-  @override // e.g. "System Design"
+  String get reasonTag; // why recommended (e.g. "Aligns with ML Engineer goal")
+  @override
+  String get relatedSkill; // e.g. "System Design"
+  @override
   int get estimatedMinutes;
   @override
   RecommendationDifficulty get difficulty;
@@ -420,8 +430,11 @@ abstract class _GrowthRecommendation implements GrowthRecommendation {
   bool get isSaved;
   @override
   bool get isDone;
+
+  /// Create a copy of GrowthRecommendation
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$GrowthRecommendationImplCopyWith<_$GrowthRecommendationImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

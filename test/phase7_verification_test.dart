@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/models/health/workout_session.dart';
 import 'package:lifeos/domain/models/health/recovery_log.dart';

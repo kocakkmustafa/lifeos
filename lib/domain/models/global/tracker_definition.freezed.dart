@@ -31,8 +31,12 @@ mixin _$TrackerDefinition {
   double? get step => throw _privateConstructorUsedError;
   bool get isActive => throw _privateConstructorUsedError;
 
+  /// Serializes this TrackerDefinition to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of TrackerDefinition
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $TrackerDefinitionCopyWith<TrackerDefinition> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -66,6 +70,8 @@ class _$TrackerDefinitionCopyWithImpl<$Res, $Val extends TrackerDefinition>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of TrackerDefinition
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -154,6 +160,8 @@ class __$$TrackerDefinitionImplCopyWithImpl<$Res>
       $Res Function(_$TrackerDefinitionImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of TrackerDefinition
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -277,12 +285,14 @@ class _$TrackerDefinitionImpl implements _TrackerDefinition {
                 other.isActive == isActive));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, key, module, type,
       aggregation, unit, min, max, step, isActive);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of TrackerDefinition
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$TrackerDefinitionImplCopyWith<_$TrackerDefinitionImpl> get copyWith =>
@@ -333,8 +343,11 @@ abstract class _TrackerDefinition implements TrackerDefinition {
   double? get step;
   @override
   bool get isActive;
+
+  /// Create a copy of TrackerDefinition
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$TrackerDefinitionImplCopyWith<_$TrackerDefinitionImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

@@ -24,7 +24,9 @@ mixin _$ModulePlanState {
   List<GoalRow> get goals => throw _privateConstructorUsedError;
   bool get isLoading => throw _privateConstructorUsedError;
 
-  @JsonKey(ignore: true)
+  /// Create a copy of ModulePlanState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $ModulePlanStateCopyWith<ModulePlanState> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -54,6 +56,8 @@ class _$ModulePlanStateCopyWithImpl<$Res, $Val extends ModulePlanState>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of ModulePlanState
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -118,6 +122,8 @@ class __$$ModulePlanStateImplCopyWithImpl<$Res>
       _$ModulePlanStateImpl _value, $Res Function(_$ModulePlanStateImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of ModulePlanState
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -254,7 +260,9 @@ class _$ModulePlanStateImpl implements _ModulePlanState {
       const DeepCollectionEquality().hash(_goals),
       isLoading);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of ModulePlanState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$ModulePlanStateImplCopyWith<_$ModulePlanStateImpl> get copyWith =>
@@ -283,8 +291,11 @@ abstract class _ModulePlanState implements ModulePlanState {
   List<GoalRow> get goals;
   @override
   bool get isLoading;
+
+  /// Create a copy of ModulePlanState
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$ModulePlanStateImplCopyWith<_$ModulePlanStateImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

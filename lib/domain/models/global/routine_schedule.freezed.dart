@@ -25,8 +25,12 @@ mixin _$RoutineSchedule {
   int get weekMask => throw _privateConstructorUsedError;
   bool get isEnabled => throw _privateConstructorUsedError;
 
+  /// Serializes this RoutineSchedule to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of RoutineSchedule
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $RoutineScheduleCopyWith<RoutineSchedule> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -50,6 +54,8 @@ class _$RoutineScheduleCopyWithImpl<$Res, $Val extends RoutineSchedule>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of RoutineSchedule
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -98,6 +104,8 @@ class __$$RoutineScheduleImplCopyWithImpl<$Res>
       _$RoutineScheduleImpl _value, $Res Function(_$RoutineScheduleImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of RoutineSchedule
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -168,12 +176,14 @@ class _$RoutineScheduleImpl implements _RoutineSchedule {
                 other.isEnabled == isEnabled));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode =>
       Object.hash(runtimeType, id, routineId, weekMask, isEnabled);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of RoutineSchedule
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$RoutineScheduleImplCopyWith<_$RoutineScheduleImpl> get copyWith =>
@@ -206,8 +216,11 @@ abstract class _RoutineSchedule implements RoutineSchedule {
   int get weekMask;
   @override
   bool get isEnabled;
+
+  /// Create a copy of RoutineSchedule
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$RoutineScheduleImplCopyWith<_$RoutineScheduleImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

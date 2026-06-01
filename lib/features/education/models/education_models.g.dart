@@ -8,7 +8,7 @@ part of 'education_models.dart';
 
 class SkillNodeAdapter extends TypeAdapter<SkillNode> {
   @override
-  final int typeId = 103;
+  final typeId = 103;
 
   @override
   SkillNode read(BinaryReader reader) {
@@ -21,9 +21,11 @@ class SkillNodeAdapter extends TypeAdapter<SkillNode> {
       title: fields[1] as String,
       description: fields[2] as String,
       parentId: fields[3] as String?,
-      masteryLevel: fields[4] as SkillMasteryLevel,
-      progressPercent: fields[5] as double,
-      isUnlocked: fields[6] as bool,
+      masteryLevel: fields[4] == null
+          ? SkillMasteryLevel.novice
+          : fields[4] as SkillMasteryLevel,
+      progressPercent: fields[5] == null ? 0.0 : (fields[5] as num).toDouble(),
+      isUnlocked: fields[6] == null ? false : fields[6] as bool,
     );
   }
 
@@ -60,7 +62,7 @@ class SkillNodeAdapter extends TypeAdapter<SkillNode> {
 
 class EducationTaskAdapter extends TypeAdapter<EducationTask> {
   @override
-  final int typeId = 104;
+  final typeId = 104;
 
   @override
   EducationTask read(BinaryReader reader) {
@@ -73,11 +75,15 @@ class EducationTaskAdapter extends TypeAdapter<EducationTask> {
       title: fields[1] as String,
       courseId: fields[2] as String,
       dueDate: fields[3] as DateTime?,
-      estimatedDuration: fields[4] as Duration,
-      priority: fields[5] as CoursePriority,
-      status: fields[6] as TaskStatus,
+      estimatedDuration: fields[4] == null
+          ? const Duration(minutes: 30)
+          : fields[4] as Duration,
+      priority: fields[5] == null
+          ? CoursePriority.medium
+          : fields[5] as CoursePriority,
+      status: fields[6] == null ? TaskStatus.todo : fields[6] as TaskStatus,
       difficultyTag: fields[7] as String?,
-      isAssignment: fields[8] as bool,
+      isAssignment: fields[8] == null ? false : fields[8] as bool,
       createdAt: fields[9] as DateTime?,
     );
   }
@@ -121,7 +127,7 @@ class EducationTaskAdapter extends TypeAdapter<EducationTask> {
 
 class EducationLessonAdapter extends TypeAdapter<EducationLesson> {
   @override
-  final int typeId = 105;
+  final typeId = 105;
 
   @override
   EducationLesson read(BinaryReader reader) {
@@ -133,7 +139,7 @@ class EducationLessonAdapter extends TypeAdapter<EducationLesson> {
       id: fields[0] as String,
       title: fields[1] as String,
       duration: fields[2] as Duration,
-      isCompleted: fields[3] as bool,
+      isCompleted: fields[3] == null ? false : fields[3] as bool,
       contentSummary: fields[4] as String?,
     );
   }
@@ -167,7 +173,7 @@ class EducationLessonAdapter extends TypeAdapter<EducationLesson> {
 
 class EducationModuleAdapter extends TypeAdapter<EducationModule> {
   @override
-  final int typeId = 106;
+  final typeId = 106;
 
   @override
   EducationModule read(BinaryReader reader) {
@@ -179,7 +185,7 @@ class EducationModuleAdapter extends TypeAdapter<EducationModule> {
       id: fields[0] as String,
       title: fields[1] as String,
       lessons: (fields[2] as List).cast<EducationLesson>(),
-      progress: fields[3] as double,
+      progress: fields[3] == null ? 0.0 : (fields[3] as num).toDouble(),
     );
   }
 
@@ -210,7 +216,7 @@ class EducationModuleAdapter extends TypeAdapter<EducationModule> {
 
 class EducationCourseAdapter extends TypeAdapter<EducationCourse> {
   @override
-  final int typeId = 107;
+  final typeId = 107;
 
   @override
   EducationCourse read(BinaryReader reader) {
@@ -222,15 +228,22 @@ class EducationCourseAdapter extends TypeAdapter<EducationCourse> {
       id: fields[0] as String,
       title: fields[1] as String,
       description: fields[2] as String,
-      weeklyHoursTarget: fields[3] as double,
-      completedHoursThisWeek: fields[4] as double,
+      weeklyHoursTarget:
+          fields[3] == null ? 5.0 : (fields[3] as num).toDouble(),
+      completedHoursThisWeek:
+          fields[4] == null ? 0.0 : (fields[4] as num).toDouble(),
       estimatedCompletionDate: fields[5] as DateTime?,
-      modules: (fields[6] as List).cast<EducationModule>(),
-      skillTree: (fields[7] as List).cast<SkillNode>(),
-      priority: fields[8] as CoursePriority,
+      modules: fields[6] == null
+          ? const []
+          : (fields[6] as List).cast<EducationModule>(),
+      skillTree:
+          fields[7] == null ? const [] : (fields[7] as List).cast<SkillNode>(),
+      priority: fields[8] == null
+          ? CoursePriority.medium
+          : fields[8] as CoursePriority,
       iconEmoji: fields[9] as String?,
-      isArchived: fields[10] as bool,
-      manualProgress: fields[11] as double,
+      isArchived: fields[10] == null ? false : fields[10] as bool,
+      manualProgress: fields[11] == null ? 0.0 : (fields[11] as num).toDouble(),
     );
   }
 
@@ -277,7 +290,7 @@ class EducationCourseAdapter extends TypeAdapter<EducationCourse> {
 
 class FocusSessionAdapter extends TypeAdapter<FocusSession> {
   @override
-  final int typeId = 108;
+  final typeId = 108;
 
   @override
   FocusSession read(BinaryReader reader) {
@@ -291,7 +304,7 @@ class FocusSessionAdapter extends TypeAdapter<FocusSession> {
       taskId: fields[2] as String?,
       startTime: fields[3] as DateTime,
       endTime: fields[4] as DateTime,
-      focusScore: fields[5] as int,
+      focusScore: fields[5] == null ? 5 : (fields[5] as num).toInt(),
       notes: fields[6] as String?,
     );
   }
@@ -330,7 +343,7 @@ class FocusSessionAdapter extends TypeAdapter<FocusSession> {
 class EducationDailySnapshotAdapter
     extends TypeAdapter<EducationDailySnapshot> {
   @override
-  final int typeId = 109;
+  final typeId = 109;
 
   @override
   EducationDailySnapshot read(BinaryReader reader) {
@@ -340,11 +353,13 @@ class EducationDailySnapshotAdapter
     };
     return EducationDailySnapshot(
       date: fields[0] as DateTime,
-      totalStudyTimeHours: fields[1] as double,
-      tasksCompleted: fields[2] as int,
-      tasksTotal: fields[3] as int,
-      completedTaskIds: (fields[4] as List).cast<String>(),
-      moodScore: fields[5] as double,
+      totalStudyTimeHours:
+          fields[1] == null ? 0.0 : (fields[1] as num).toDouble(),
+      tasksCompleted: fields[2] == null ? 0 : (fields[2] as num).toInt(),
+      tasksTotal: fields[3] == null ? 0 : (fields[3] as num).toInt(),
+      completedTaskIds:
+          fields[4] == null ? const [] : (fields[4] as List).cast<String>(),
+      moodScore: fields[5] == null ? 0.0 : (fields[5] as num).toDouble(),
     );
   }
 
@@ -379,7 +394,7 @@ class EducationDailySnapshotAdapter
 
 class PlannedScheduleItemAdapter extends TypeAdapter<PlannedScheduleItem> {
   @override
-  final int typeId = 110;
+  final typeId = 110;
 
   @override
   PlannedScheduleItem read(BinaryReader reader) {
@@ -390,10 +405,10 @@ class PlannedScheduleItemAdapter extends TypeAdapter<PlannedScheduleItem> {
     return PlannedScheduleItem(
       id: fields[0] as String,
       courseId: fields[1] as String,
-      dayOfWeek: fields[2] as int,
+      dayOfWeek: (fields[2] as num).toInt(),
       startTime: fields[3] as DateTime,
       endTime: fields[4] as DateTime,
-      isRecurring: fields[5] as bool,
+      isRecurring: fields[5] == null ? true : fields[5] as bool,
     );
   }
 
@@ -428,7 +443,7 @@ class PlannedScheduleItemAdapter extends TypeAdapter<PlannedScheduleItem> {
 
 class CoursePriorityAdapter extends TypeAdapter<CoursePriority> {
   @override
-  final int typeId = 100;
+  final typeId = 100;
 
   @override
   CoursePriority read(BinaryReader reader) {
@@ -449,13 +464,10 @@ class CoursePriorityAdapter extends TypeAdapter<CoursePriority> {
     switch (obj) {
       case CoursePriority.high:
         writer.writeByte(0);
-        break;
       case CoursePriority.medium:
         writer.writeByte(1);
-        break;
       case CoursePriority.low:
         writer.writeByte(2);
-        break;
     }
   }
 
@@ -472,7 +484,7 @@ class CoursePriorityAdapter extends TypeAdapter<CoursePriority> {
 
 class TaskStatusAdapter extends TypeAdapter<TaskStatus> {
   @override
-  final int typeId = 101;
+  final typeId = 101;
 
   @override
   TaskStatus read(BinaryReader reader) {
@@ -495,16 +507,12 @@ class TaskStatusAdapter extends TypeAdapter<TaskStatus> {
     switch (obj) {
       case TaskStatus.todo:
         writer.writeByte(0);
-        break;
       case TaskStatus.inProgress:
         writer.writeByte(1);
-        break;
       case TaskStatus.completed:
         writer.writeByte(2);
-        break;
       case TaskStatus.archived:
         writer.writeByte(3);
-        break;
     }
   }
 
@@ -521,7 +529,7 @@ class TaskStatusAdapter extends TypeAdapter<TaskStatus> {
 
 class SkillMasteryLevelAdapter extends TypeAdapter<SkillMasteryLevel> {
   @override
-  final int typeId = 102;
+  final typeId = 102;
 
   @override
   SkillMasteryLevel read(BinaryReader reader) {
@@ -546,19 +554,14 @@ class SkillMasteryLevelAdapter extends TypeAdapter<SkillMasteryLevel> {
     switch (obj) {
       case SkillMasteryLevel.novice:
         writer.writeByte(0);
-        break;
       case SkillMasteryLevel.beginner:
         writer.writeByte(1);
-        break;
       case SkillMasteryLevel.competent:
         writer.writeByte(2);
-        break;
       case SkillMasteryLevel.proficient:
         writer.writeByte(3);
-        break;
       case SkillMasteryLevel.expert:
         writer.writeByte(4);
-        break;
     }
   }
 

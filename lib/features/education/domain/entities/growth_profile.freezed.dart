@@ -33,8 +33,12 @@ mixin _$GrowthProfile {
       throw _privateConstructorUsedError; // low, medium, high
   DateTime get lastUpdated => throw _privateConstructorUsedError;
 
+  /// Serializes this GrowthProfile to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of GrowthProfile
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $GrowthProfileCopyWith<GrowthProfile> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -66,6 +70,8 @@ class _$GrowthProfileCopyWithImpl<$Res, $Val extends GrowthProfile>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of GrowthProfile
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -142,6 +148,8 @@ class __$$GrowthProfileImplCopyWithImpl<$Res>
       _$GrowthProfileImpl _value, $Res Function(_$GrowthProfileImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of GrowthProfile
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -278,7 +286,7 @@ class _$GrowthProfileImpl implements _GrowthProfile {
                 other.lastUpdated == lastUpdated));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -291,7 +299,9 @@ class _$GrowthProfileImpl implements _GrowthProfile {
       focusIntensity,
       lastUpdated);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of GrowthProfile
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$GrowthProfileImplCopyWith<_$GrowthProfileImpl> get copyWith =>
@@ -324,19 +334,22 @@ abstract class _GrowthProfile implements GrowthProfile {
   @override
   List<String> get interests;
   @override
-  String get skillLevel;
-  @override // beginner, intermediate, advanced
+  String get skillLevel; // beginner, intermediate, advanced
+  @override
   int get timeHorizonMonths;
   @override
-  String get learningPreference;
-  @override // reading, video, podcast, mixed
-  List<int> get preferredStudyHours;
-  @override // 0-23
-  String get focusIntensity;
-  @override // low, medium, high
-  DateTime get lastUpdated;
+  String get learningPreference; // reading, video, podcast, mixed
   @override
-  @JsonKey(ignore: true)
+  List<int> get preferredStudyHours; // 0-23
+  @override
+  String get focusIntensity; // low, medium, high
+  @override
+  DateTime get lastUpdated;
+
+  /// Create a copy of GrowthProfile
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$GrowthProfileImplCopyWith<_$GrowthProfileImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

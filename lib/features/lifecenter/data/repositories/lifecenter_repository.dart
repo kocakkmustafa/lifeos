@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/lifecenter/data/models/lifecenter_models.dart';
 
 /// Offline-first repository for LifeCenter entries and alignment snapshots.

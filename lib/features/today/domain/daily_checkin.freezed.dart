@@ -26,8 +26,12 @@ mixin _$DailyCheckIn {
   bool get finance => throw _privateConstructorUsedError;
   int get updatedAtEpochMs => throw _privateConstructorUsedError;
 
+  /// Serializes this DailyCheckIn to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of DailyCheckIn
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $DailyCheckInCopyWith<DailyCheckIn> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -56,6 +60,8 @@ class _$DailyCheckInCopyWithImpl<$Res, $Val extends DailyCheckIn>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of DailyCheckIn
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -114,6 +120,8 @@ class __$$DailyCheckInImplCopyWithImpl<$Res>
       _$DailyCheckInImpl _value, $Res Function(_$DailyCheckInImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of DailyCheckIn
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -195,12 +203,14 @@ class _$DailyCheckInImpl implements _DailyCheckIn {
                 other.updatedAtEpochMs == updatedAtEpochMs));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode =>
       Object.hash(runtimeType, dateKey, gym, diet, finance, updatedAtEpochMs);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of DailyCheckIn
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$DailyCheckInImplCopyWith<_$DailyCheckInImpl> get copyWith =>
@@ -226,8 +236,8 @@ abstract class _DailyCheckIn implements DailyCheckIn {
       _$DailyCheckInImpl.fromJson;
 
   @override
-  String get dateKey;
-  @override // yyyy-MM-dd
+  String get dateKey; // yyyy-MM-dd
+  @override
   bool get gym;
   @override
   bool get diet;
@@ -235,8 +245,11 @@ abstract class _DailyCheckIn implements DailyCheckIn {
   bool get finance;
   @override
   int get updatedAtEpochMs;
+
+  /// Create a copy of DailyCheckIn
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$DailyCheckInImplCopyWith<_$DailyCheckInImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

@@ -25,8 +25,12 @@ mixin _$RoutineTrackerLink {
   String get trackerDefinitionId => throw _privateConstructorUsedError;
   double? get targetValue => throw _privateConstructorUsedError;
 
+  /// Serializes this RoutineTrackerLink to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of RoutineTrackerLink
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $RoutineTrackerLinkCopyWith<RoutineTrackerLink> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -54,6 +58,8 @@ class _$RoutineTrackerLinkCopyWithImpl<$Res, $Val extends RoutineTrackerLink>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of RoutineTrackerLink
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -106,6 +112,8 @@ class __$$RoutineTrackerLinkImplCopyWithImpl<$Res>
       $Res Function(_$RoutineTrackerLinkImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of RoutineTrackerLink
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -175,12 +183,14 @@ class _$RoutineTrackerLinkImpl implements _RoutineTrackerLink {
                 other.targetValue == targetValue));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode =>
       Object.hash(runtimeType, id, routineId, trackerDefinitionId, targetValue);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of RoutineTrackerLink
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$RoutineTrackerLinkImplCopyWith<_$RoutineTrackerLinkImpl> get copyWith =>
@@ -213,8 +223,11 @@ abstract class _RoutineTrackerLink implements RoutineTrackerLink {
   String get trackerDefinitionId;
   @override
   double? get targetValue;
+
+  /// Create a copy of RoutineTrackerLink
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$RoutineTrackerLinkImplCopyWith<_$RoutineTrackerLinkImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

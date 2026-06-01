@@ -16509,7 +16509,7 @@ final class $$UserProfilesTableReferences
 
   $$HealthProfilesTableProcessedTableManager get healthProfilesRefs {
     final manager = $$HealthProfilesTableTableManager($_db, $_db.healthProfiles)
-        .filter((f) => f.userId.id($_item.id));
+        .filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_healthProfilesRefsTable($_db));
     return ProcessedTableManager(
@@ -16525,7 +16525,7 @@ final class $$UserProfilesTableReferences
   $$WorkoutProgramsTableProcessedTableManager get workoutProgramsRefs {
     final manager =
         $$WorkoutProgramsTableTableManager($_db, $_db.workoutPrograms)
-            .filter((f) => f.userId.id($_item.id));
+            .filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache =
         $_typedResult.readTableOrNull(_workoutProgramsRefsTable($_db));
@@ -16543,7 +16543,7 @@ final class $$UserProfilesTableReferences
   $$EducationProfilesTableProcessedTableManager get educationProfilesRefs {
     final manager =
         $$EducationProfilesTableTableManager($_db, $_db.educationProfiles)
-            .filter((f) => f.userId.id($_item.id));
+            .filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache =
         $_typedResult.readTableOrNull(_educationProfilesRefsTable($_db));
@@ -16560,7 +16560,7 @@ final class $$UserProfilesTableReferences
   $$FinanceProfilesTableProcessedTableManager get financeProfilesRefs {
     final manager =
         $$FinanceProfilesTableTableManager($_db, $_db.financeProfiles)
-            .filter((f) => f.userId.id($_item.id));
+            .filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache =
         $_typedResult.readTableOrNull(_financeProfilesRefsTable($_db));
@@ -16576,7 +16576,7 @@ final class $$UserProfilesTableReferences
 
   $$LifeProfilesTableProcessedTableManager get lifeProfilesRefs {
     final manager = $$LifeProfilesTableTableManager($_db, $_db.lifeProfiles)
-        .filter((f) => f.userId.id($_item.id));
+        .filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_lifeProfilesRefsTable($_db));
     return ProcessedTableManager(
@@ -17006,7 +17006,8 @@ class $$UserProfilesTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (healthProfilesRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<UserProfileData,
+                            $UserProfilesTable, HealthProfileData>(
                         currentTable: table,
                         referencedTable: $$UserProfilesTableReferences
                             ._healthProfilesRefsTable(db),
@@ -17018,7 +17019,8 @@ class $$UserProfilesTableTableManager extends RootTableManager<
                             referencedItems.where((e) => e.userId == item.id),
                         typedResults: items),
                   if (workoutProgramsRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<UserProfileData,
+                            $UserProfilesTable, WorkoutProgramData>(
                         currentTable: table,
                         referencedTable: $$UserProfilesTableReferences
                             ._workoutProgramsRefsTable(db),
@@ -17030,7 +17032,8 @@ class $$UserProfilesTableTableManager extends RootTableManager<
                             referencedItems.where((e) => e.userId == item.id),
                         typedResults: items),
                   if (educationProfilesRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<UserProfileData,
+                            $UserProfilesTable, EducationProfileData>(
                         currentTable: table,
                         referencedTable: $$UserProfilesTableReferences
                             ._educationProfilesRefsTable(db),
@@ -17042,7 +17045,8 @@ class $$UserProfilesTableTableManager extends RootTableManager<
                             referencedItems.where((e) => e.userId == item.id),
                         typedResults: items),
                   if (financeProfilesRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<UserProfileData,
+                            $UserProfilesTable, FinanceProfileData>(
                         currentTable: table,
                         referencedTable: $$UserProfilesTableReferences
                             ._financeProfilesRefsTable(db),
@@ -17054,7 +17058,8 @@ class $$UserProfilesTableTableManager extends RootTableManager<
                             referencedItems.where((e) => e.userId == item.id),
                         typedResults: items),
                   if (lifeProfilesRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<UserProfileData,
+                            $UserProfilesTable, LifeProfileData>(
                         currentTable: table,
                         referencedTable: $$UserProfilesTableReferences
                             ._lifeProfilesRefsTable(db),
@@ -17276,10 +17281,11 @@ final class $$HealthProfilesTableReferences extends BaseReferences<
       db.userProfiles.createAlias(
           $_aliasNameGenerator(db.healthProfiles.userId, db.userProfiles.id));
 
-  $$UserProfilesTableProcessedTableManager? get userId {
-    if ($_item.userId == null) return null;
+  $$UserProfilesTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<String>('user_id')!;
+
     final manager = $$UserProfilesTableTableManager($_db, $_db.userProfiles)
-        .filter((f) => f.id($_item.userId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_userIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -17582,10 +17588,11 @@ final class $$WorkoutProgramsTableReferences extends BaseReferences<
       db.userProfiles.createAlias(
           $_aliasNameGenerator(db.workoutPrograms.userId, db.userProfiles.id));
 
-  $$UserProfilesTableProcessedTableManager? get userId {
-    if ($_item.userId == null) return null;
+  $$UserProfilesTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<String>('user_id')!;
+
     final manager = $$UserProfilesTableTableManager($_db, $_db.userProfiles)
-        .filter((f) => f.id($_item.userId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_userIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -17599,9 +17606,9 @@ final class $$WorkoutProgramsTableReferences extends BaseReferences<
                   db.workoutPrograms.id, db.workoutExercises.programId));
 
   $$WorkoutExercisesTableProcessedTableManager get workoutExercisesRefs {
-    final manager =
-        $$WorkoutExercisesTableTableManager($_db, $_db.workoutExercises)
-            .filter((f) => f.programId.id($_item.id));
+    final manager = $$WorkoutExercisesTableTableManager(
+            $_db, $_db.workoutExercises)
+        .filter((f) => f.programId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache =
         $_typedResult.readTableOrNull(_workoutExercisesRefsTable($_db));
@@ -17903,7 +17910,8 @@ class $$WorkoutProgramsTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (workoutExercisesRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<WorkoutProgramData,
+                            $WorkoutProgramsTable, WorkoutExerciseData>(
                         currentTable: table,
                         referencedTable: $$WorkoutProgramsTableReferences
                             ._workoutExercisesRefsTable(db),
@@ -17971,11 +17979,12 @@ final class $$WorkoutExercisesTableReferences extends BaseReferences<
       db.workoutPrograms.createAlias($_aliasNameGenerator(
           db.workoutExercises.programId, db.workoutPrograms.id));
 
-  $$WorkoutProgramsTableProcessedTableManager? get programId {
-    if ($_item.programId == null) return null;
+  $$WorkoutProgramsTableProcessedTableManager get programId {
+    final $_column = $_itemColumn<String>('program_id')!;
+
     final manager =
         $$WorkoutProgramsTableTableManager($_db, $_db.workoutPrograms)
-            .filter((f) => f.id($_item.programId!));
+            .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_programIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -19404,10 +19413,11 @@ final class $$EducationProfilesTableReferences extends BaseReferences<
       db.userProfiles.createAlias($_aliasNameGenerator(
           db.educationProfiles.userId, db.userProfiles.id));
 
-  $$UserProfilesTableProcessedTableManager? get userId {
-    if ($_item.userId == null) return null;
+  $$UserProfilesTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<String>('user_id')!;
+
     final manager = $$UserProfilesTableTableManager($_db, $_db.userProfiles)
-        .filter((f) => f.id($_item.userId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_userIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -19718,7 +19728,7 @@ final class $$CoursesTableReferences
 
   $$StudyProgramsTableProcessedTableManager get studyProgramsRefs {
     final manager = $$StudyProgramsTableTableManager($_db, $_db.studyPrograms)
-        .filter((f) => f.courseId.id($_item.id));
+        .filter((f) => f.courseId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_studyProgramsRefsTable($_db));
     return ProcessedTableManager(
@@ -19733,7 +19743,7 @@ final class $$CoursesTableReferences
 
   $$StudyDailyLogsTableProcessedTableManager get studyDailyLogsRefs {
     final manager = $$StudyDailyLogsTableTableManager($_db, $_db.studyDailyLogs)
-        .filter((f) => f.courseId.id($_item.id));
+        .filter((f) => f.courseId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_studyDailyLogsRefsTable($_db));
     return ProcessedTableManager(
@@ -20009,7 +20019,8 @@ class $$CoursesTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (studyProgramsRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<CourseData, $CoursesTable,
+                            StudyProgramData>(
                         currentTable: table,
                         referencedTable: $$CoursesTableReferences
                             ._studyProgramsRefsTable(db),
@@ -20021,7 +20032,8 @@ class $$CoursesTableTableManager extends RootTableManager<
                             referencedItems.where((e) => e.courseId == item.id),
                         typedResults: items),
                   if (studyDailyLogsRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<CourseData, $CoursesTable,
+                            StudyDailyLogData>(
                         currentTable: table,
                         referencedTable: $$CoursesTableReferences
                             ._studyDailyLogsRefsTable(db),
@@ -20083,10 +20095,11 @@ final class $$StudyProgramsTableReferences extends BaseReferences<_$AppDatabase,
       db.courses.createAlias(
           $_aliasNameGenerator(db.studyPrograms.courseId, db.courses.id));
 
-  $$CoursesTableProcessedTableManager? get courseId {
-    if ($_item.courseId == null) return null;
+  $$CoursesTableProcessedTableManager get courseId {
+    final $_column = $_itemColumn<String>('course_id')!;
+
     final manager = $$CoursesTableTableManager($_db, $_db.courses)
-        .filter((f) => f.id($_item.courseId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_courseIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -20393,10 +20406,11 @@ final class $$StudyDailyLogsTableReferences extends BaseReferences<
       db.courses.createAlias(
           $_aliasNameGenerator(db.studyDailyLogs.courseId, db.courses.id));
 
-  $$CoursesTableProcessedTableManager? get courseId {
-    if ($_item.courseId == null) return null;
+  $$CoursesTableProcessedTableManager get courseId {
+    final $_column = $_itemColumn<String>('course_id')!;
+
     final manager = $$CoursesTableTableManager($_db, $_db.courses)
-        .filter((f) => f.id($_item.courseId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_courseIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -20726,10 +20740,11 @@ final class $$FinanceProfilesTableReferences extends BaseReferences<
       db.userProfiles.createAlias(
           $_aliasNameGenerator(db.financeProfiles.userId, db.userProfiles.id));
 
-  $$UserProfilesTableProcessedTableManager? get userId {
-    if ($_item.userId == null) return null;
+  $$UserProfilesTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<String>('user_id')!;
+
     final manager = $$UserProfilesTableTableManager($_db, $_db.userProfiles)
-        .filter((f) => f.id($_item.userId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_userIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -21799,10 +21814,11 @@ final class $$LifeProfilesTableReferences
       db.userProfiles.createAlias(
           $_aliasNameGenerator(db.lifeProfiles.userId, db.userProfiles.id));
 
-  $$UserProfilesTableProcessedTableManager? get userId {
-    if ($_item.userId == null) return null;
+  $$UserProfilesTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<String>('user_id')!;
+
     final manager = $$UserProfilesTableTableManager($_db, $_db.userProfiles)
-        .filter((f) => f.id($_item.userId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_userIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -22176,7 +22192,7 @@ final class $$LongTermGoalsTableReferences extends BaseReferences<_$AppDatabase,
   $$GoalProgressLogsTableProcessedTableManager get goalProgressLogsRefs {
     final manager =
         $$GoalProgressLogsTableTableManager($_db, $_db.goalProgressLogs)
-            .filter((f) => f.goalId.id($_item.id));
+            .filter((f) => f.goalId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache =
         $_typedResult.readTableOrNull(_goalProgressLogsRefsTable($_db));
@@ -22440,7 +22456,8 @@ class $$LongTermGoalsTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (goalProgressLogsRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<LongTermGoalData,
+                            $LongTermGoalsTable, GoalProgressLogData>(
                         currentTable: table,
                         referencedTable: $$LongTermGoalsTableReferences
                             ._goalProgressLogsRefsTable(db),
@@ -22502,10 +22519,11 @@ final class $$GoalProgressLogsTableReferences extends BaseReferences<
       db.longTermGoals.createAlias($_aliasNameGenerator(
           db.goalProgressLogs.goalId, db.longTermGoals.id));
 
-  $$LongTermGoalsTableProcessedTableManager? get goalId {
-    if ($_item.goalId == null) return null;
+  $$LongTermGoalsTableProcessedTableManager get goalId {
+    final $_column = $_itemColumn<String>('goal_id')!;
+
     final manager = $$LongTermGoalsTableTableManager($_db, $_db.longTermGoals)
-        .filter((f) => f.id($_item.goalId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_goalIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -23015,7 +23033,7 @@ final class $$RoutinesTableReferences
 
   $$RoutineLogsTableProcessedTableManager get routineLogsRefs {
     final manager = $$RoutineLogsTableTableManager($_db, $_db.routineLogs)
-        .filter((f) => f.routineId.id($_item.id));
+        .filter((f) => f.routineId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_routineLogsRefsTable($_db));
     return ProcessedTableManager(
@@ -23300,7 +23318,8 @@ class $$RoutinesTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (routineLogsRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<RoutineData, $RoutinesTable,
+                            RoutineLogData>(
                         currentTable: table,
                         referencedTable:
                             $$RoutinesTableReferences._routineLogsRefsTable(db),
@@ -23365,10 +23384,11 @@ final class $$RoutineLogsTableReferences
       db.routines.createAlias(
           $_aliasNameGenerator(db.routineLogs.routineId, db.routines.id));
 
-  $$RoutinesTableProcessedTableManager? get routineId {
-    if ($_item.routineId == null) return null;
+  $$RoutinesTableProcessedTableManager get routineId {
+    final $_column = $_itemColumn<String>('routine_id')!;
+
     final manager = $$RoutinesTableTableManager($_db, $_db.routines)
-        .filter((f) => f.id($_item.routineId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_routineIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -23701,7 +23721,7 @@ final class $$ProgramsTableReferences
 
   $$ProgramDaysTableProcessedTableManager get programDaysRefs {
     final manager = $$ProgramDaysTableTableManager($_db, $_db.programDays)
-        .filter((f) => f.programId.id($_item.id));
+        .filter((f) => f.programId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_programDaysRefsTable($_db));
     return ProcessedTableManager(
@@ -23716,9 +23736,9 @@ final class $$ProgramsTableReferences
               db.programs.id, db.programEnrollments.programId));
 
   $$ProgramEnrollmentsTableProcessedTableManager get programEnrollmentsRefs {
-    final manager =
-        $$ProgramEnrollmentsTableTableManager($_db, $_db.programEnrollments)
-            .filter((f) => f.programId.id($_item.id));
+    final manager = $$ProgramEnrollmentsTableTableManager(
+            $_db, $_db.programEnrollments)
+        .filter((f) => f.programId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache =
         $_typedResult.readTableOrNull(_programEnrollmentsRefsTable($_db));
@@ -24012,7 +24032,8 @@ class $$ProgramsTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (programDaysRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<ProgramData, $ProgramsTable,
+                            ProgramDayData>(
                         currentTable: table,
                         referencedTable:
                             $$ProgramsTableReferences._programDaysRefsTable(db),
@@ -24024,7 +24045,8 @@ class $$ProgramsTableTableManager extends RootTableManager<
                                 .where((e) => e.programId == item.id),
                         typedResults: items),
                   if (programEnrollmentsRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<ProgramData, $ProgramsTable,
+                            ProgramEnrollmentData>(
                         currentTable: table,
                         referencedTable: $$ProgramsTableReferences
                             ._programEnrollmentsRefsTable(db),
@@ -24090,10 +24112,11 @@ final class $$ProgramDaysTableReferences
       db.programs.createAlias(
           $_aliasNameGenerator(db.programDays.programId, db.programs.id));
 
-  $$ProgramsTableProcessedTableManager? get programId {
-    if ($_item.programId == null) return null;
+  $$ProgramsTableProcessedTableManager get programId {
+    final $_column = $_itemColumn<String>('program_id')!;
+
     final manager = $$ProgramsTableTableManager($_db, $_db.programs)
-        .filter((f) => f.id($_item.programId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_programIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -24425,10 +24448,11 @@ final class $$ProgramEnrollmentsTableReferences extends BaseReferences<
       db.programs.createAlias($_aliasNameGenerator(
           db.programEnrollments.programId, db.programs.id));
 
-  $$ProgramsTableProcessedTableManager? get programId {
-    if ($_item.programId == null) return null;
+  $$ProgramsTableProcessedTableManager get programId {
+    final $_column = $_itemColumn<String>('program_id')!;
+
     final manager = $$ProgramsTableTableManager($_db, $_db.programs)
-        .filter((f) => f.id($_item.programId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_programIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
