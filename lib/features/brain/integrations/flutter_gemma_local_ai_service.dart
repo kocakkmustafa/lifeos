@@ -117,24 +117,32 @@ class GemmaModelSpec {
 
   /// Profilden somut spec'e — model seçiminin TEK kaynağı.
   ///
-  /// URL'ler PLACEHOLDER (HuggingFace repo yolları kuruluma/secrets'a taşınır).
-  /// Gerçek dosya adlarını HF model kartından doldur (örn.
-  /// `google/gemma-3n-E2B-it-litert-lm`). URL boşken o profil indirilmez ve
-  /// servis güvenli boş döner.
+  /// URL'ler flutter_gemma 0.16.3'ün KENDİ test edilmiş model kataloğundan
+  /// alınmıştır (example `Model` enum + `rag/embedding_models.dart` — yazarın
+  /// doğruladığı çalışan değerler):
+  ///   * basic    → Gemma 3 1B IT int4 `.task`     (gemmaIt, ~0.5GB, GATED)
+  ///   * standard → Gemma 4 E2B IT  `.litertlm`    (gemma4,  ~2.4GB, UNGATED)
+  ///   * full     → Gemma 4 E4B IT  `.litertlm`    (gemma4,  ~4.3GB, UNGATED, +ses)
+  /// **Ana üretim (standard/full) token'SIZ iner** (needsAuth:false). Yalnız
+  /// embedder (EmbeddingGemma 300M) + 1B fallback GATED → HF token onları ister.
   factory GemmaModelSpec.forProfile(GemmaModelProfile profile) {
     switch (profile) {
       case GemmaModelProfile.basic:
         return const GemmaModelSpec(
           modelId: 'gemma-3-1b',
           tier: AiTier.basic,
-          downloadUrl: '', // FG: HF .task/.litertlm URL'i (1B, metin)
+          // Gemma 3 1B IT int4 (~0.5GB, yalnız metin) — ≤4GB cihaz fallback'i.
+          // GATED (needsAuth:true) → HF token gerekir. modelType gemmaIt: native
+          // tool-token YOK; bu yüzden functionCall yeteneği VERİLMEDİ →
+          // extractStructured JSON-only fallback'e gider (1B için doğru yol).
+          downloadUrl:
+              'https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.task',
           modelType: ModelType.gemmaIt,
           fileType: ModelFileType.task,
           capabilities: {
             AiCapability.generate,
-            AiCapability.functionCall,
           },
-          maxTokens: 2048,
+          maxTokens: 1024, // 1B int4 .task derlenmiş KV-cache tavanı (example=1024)
           supportImage: false,
           supportAudio: false,
         );
@@ -142,9 +150,14 @@ class GemmaModelSpec {
         return const GemmaModelSpec(
           modelId: 'gemma-4-e2b',
           tier: AiTier.standard,
-          downloadUrl: '', // FG: HF .task/.litertlm URL'i (Gemma 4 E2B)
+          // Gemma 4 E2B IT (~2.4GB) — metin + görsel + native function-calling
+          // token'ları (ModelType.gemma4). UNGATED (needsAuth:false → token'sız
+          // iner). .litertlm build ses encoder de içerir ama ses yeteneği
+          // tiering gereği `full`'a saklandı (bu tier yalnız görsel).
+          downloadUrl:
+              'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm',
           modelType: ModelType.gemma4,
-          fileType: ModelFileType.task,
+          fileType: ModelFileType.litertlm,
           capabilities: {
             AiCapability.generate,
             AiCapability.functionCall,
@@ -158,14 +171,18 @@ class GemmaModelSpec {
         return const GemmaModelSpec(
           modelId: 'gemma-4-e4b',
           tier: AiTier.full,
-          downloadUrl: '', // FG: HF .task/.litertlm URL'i (Gemma 4 E4B)
+          // Gemma 4 E4B IT (~4.3GB) — TAM çok-modlu: metin + görsel + native ses.
+          // UNGATED (needsAuth:false). .litertlm build native ses encoder içerir
+          // (.task İÇERMEZ → transcribe/ses için .litertlm ŞART).
+          downloadUrl:
+              'https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm',
           modelType: ModelType.gemma4,
-          fileType: ModelFileType.task,
+          fileType: ModelFileType.litertlm,
           capabilities: {
             AiCapability.generate,
             AiCapability.functionCall,
             AiCapability.vision,
-            AiCapability.transcribe, // E4B native ses
+            AiCapability.transcribe, // E4B native ses (yalnız .litertlm)
           },
           maxTokens: 4096,
           supportImage: true,

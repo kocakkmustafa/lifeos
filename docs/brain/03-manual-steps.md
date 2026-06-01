@@ -17,8 +17,8 @@
 - [ ] **MANUEL (opsiyonel):** `android/app/proguard-rules.pro`'daki `net.sqlcipher.**` keep kuralları artık zararsız → temizlenebilir.
 
 ## 🔑 Kimlik / Token / API Key
-- [ ] **HuggingFace access token** — Gemma 4 (E2B/E4B) + EmbeddingGemma + Gemma 3n model indirme için (gated modeller). `--dart-define=HUGGINGFACE_TOKEN=hf_...` ile geçilir. *Gerçek AI için zorunlu; boşken servis güvenli boş döner (uygulama çalışır).*
-- [ ] **Gemma model `.task`/`.litertlm` URL'leri:** `lib/features/brain/integrations/flutter_gemma_local_ai_service.dart` → `GemmaModelSpec.forProfile()` içindeki BOŞ `downloadUrl` placeholder'larını gerçek HF model-dosya URL'leriyle doldur (Gemma 4 E2B/E4B, Gemma 3 1B + EmbeddingGemma 300M). flutter_gemma model kataloğu / HF model kartlarından. (Boşken o profil indirilmez = kasıtlı güvenli.)
+- ✅ **ÇÖZÜLDÜ — Gemma model `.task`/`.litertlm` URL'leri DOLDURULDU.** `GemmaModelSpec.forProfile()` artık flutter_gemma 0.16.3'ün KENDİ test edilmiş kataloğundan (example `Model` enum + `rag/embedding_models.dart`) gerçek URL'leri taşıyor: basic=Gemma 3 1B `.task`, standard=Gemma 4 E2B `.litertlm`, full=Gemma 4 E4B `.litertlm`, embedder=EmbeddingGemma 300M. fileType de `.litertlm`'e düzeltildi (Gemma 4 .task değil). `dart analyze` temiz.
+- [ ] **HuggingFace access token** — `--dart-define=HUGGINGFACE_TOKEN=hf_...` ile geçilir. **ÖNEMLİ NÜANS:** ana üretim modelleri **Gemma 4 E2B/E4B UNGATED** (needsAuth:false) → **token'SIZ iner**, yani çekirdek üretim/görsel/ses token gerektirmez. Token YALNIZCA (a) **EmbeddingGemma 300M** (RAG semantik arama, gated) ve (b) **Gemma 3 1B fallback** (≤4GB cihaz, gated) için lazım. Token boşken: ana AI çalışır, sadece RAG-embedding + 1B-fallback devre dışı (servis güvenli boş döner). *Tam deneyim (RAG) için önerilir; çekirdek için zorunlu değil.*
 - [ ] **CoinGecko Demo API key** (ücretsiz kayıt) — kripto fiyat. *Faz 6.*
 - [ ] **Finnhub API key** (ücretsiz) — global hisse/ETF + haber. *Faz 6.*
 - [ ] **Twelve Data API key** (ücretsiz) — global hisse yedek. *Faz 6.*
@@ -50,4 +50,4 @@
 - [ ] **Capture DI aktivasyonu:** gerçek yakalama impl'leri (record/image_picker/geolocator) yazıldı ama provider varsayılanları hâlâ stub. Native izinler eklenince `audioCaptureServiceProvider`/`photoCaptureServiceProvider`/`locationServiceProvider`'ı app/di'da gerçek impl'lerle override et (her dosyada yöntem yorumda).
 
 ---
-*Son güncelleme: 2026-06-01 · Durum: backend+AI+entegrasyon+6 UI ekranı KOD-TAM (67+ commit, 208+ test); kalan = bu manuel/store/ürün adımları.*
+*Son güncelleme: 2026-06-01 · Durum: backend+AI+entegrasyon+6 UI ekranı KOD-TAM (70+ commit, 212 test); model URL'leri DOLDU (Adım 1 [BEN] tamam); PR #105 açık (main←feat/brain-v2). Kalan = cihazda çalıştırma (pod install + token + cihaz) + manuel/store/ürün adımları.*
