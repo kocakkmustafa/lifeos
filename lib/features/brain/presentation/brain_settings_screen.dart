@@ -32,7 +32,7 @@ final brainCellCountProvider = FutureProvider<int>(
 ///     dışarı çıkmaz vurgusu (en üstte, [AiCard]).
 ///  2. **🧩 AI model durumu** — [brainModelStatusProvider] ile aktif model /
 ///     tier / yetenekler; model yoksa "henüz indirilmedi" + indir butonu
-///     (şimdilik bilgi snackbar'ı; gerçek indirme token + model URL ister).
+///     (gerçek indirmeyi tetikler: isAvailable → ensureReady → indir + yükle).
 ///  3. **📊 Beyin istatistiği** — [brainCellCountProvider] ile hücre sayısı.
 ///  4. **🗑 Beyni sıfırla** — onay dialog'u → tüm hücreleri sil (queryCells →
 ///     removeCell), geri bildirim.
@@ -51,21 +51,49 @@ class BrainSettingsScreen extends ConsumerStatefulWidget {
 
 class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
   bool _resetting = false;
+  bool _preparing = false;
 
-  // ── AI beynini indir ──────────────────────────────────────────────
+  // ── AI beynini indir + yükle ──────────────────────────────────────
   //
-  // Gerçek indirme runtime + HuggingFace token + model URL'leri ister; bu
-  // henüz yapılandırılmadı. Burada yalnızca durumu tazeler + nazikçe bilgi
-  // veririz (LocalAiService'te çağrılabilir bir indirme metodu yok).
-  void _downloadModel() {
+  // Model URL'leri YAPILANDIRILDI (GemmaModelSpec, flutter_gemma kataloğu). Bu
+  // buton GERÇEK indirmeyi tetikler: isAvailable() → ensureReady() (tek-uçuş
+  // guard'lı → aynı anda açık olabilen otomatik indirmeyle çakışmaz) → indir +
+  // yükle. İlk model büyük (standard ~2.4GB) olduğundan async + "hazırlanıyor"
+  // durumu gösterilir. (Canlı % ilerleme çubuğu ileri polish; şimdilik durum
+  // loaded/none olarak güncellenir.)
+  Future<void> _downloadModel() async {
+    if (_preparing) return;
     final messenger = ScaffoldMessenger.of(context);
-    // Durumu tazele — model dünyası değişirse kullanıcı güncel görsün.
-    ref.invalidate(brainModelStatusProvider);
+    setState(() => _preparing = true);
     messenger.showSnackBar(
       const SnackBar(
         content: Text(
-          'Model indirme: HuggingFace token + model URL\'leri gerekir — '
-          'kurulum tamamlandığında aktif olur.',
+          'AI modeli indiriliyor/yükleniyor… İlk model büyük (~2.4GB) — '
+          'Wi-Fi önerilir. Tamamlanınca durum güncellenir.',
+        ),
+      ),
+    );
+
+    final ai = ref.read(localAiServiceProvider);
+    var ok = false;
+    try {
+      // ensureReady'yi tetikler (indir + yükle); model/ağ/bellek yoksa servis
+      // güvenli false döner, ASLA patlamaz.
+      ok = await ai.isAvailable();
+    } catch (_) {
+      ok = false;
+    }
+
+    if (!mounted) return;
+    setState(() => _preparing = false);
+    ref.invalidate(brainModelStatusProvider);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'AI beyni hazır ✅ — öneriler artık cihazda üretilecek.'
+              : 'Model yüklenemedi. Gereken: ağ + yeterli cihaz belleği '
+                  '(embedder/1B için HuggingFace token). Tekrar deneyebilirsin.',
         ),
       ),
     );
@@ -214,11 +242,15 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           SizedBox(
             width: double.infinity,
             child: LifeButton(
-              label: 'Beyin AI\'sını indir',
+              label: _preparing ? 'Hazırlanıyor…' : 'Beyin AI\'sını indir',
               icon: Icons.download_outlined,
-              onPressed: _downloadModel,
+              onPressed: _preparing ? null : _downloadModel,
             ),
           ),
+          if (_preparing) ...[
+            const SizedBox(height: LifeTokens.space4),
+            const Center(child: CircularProgressIndicator()),
+          ],
 
           const SizedBox(height: LifeTokens.space6),
 

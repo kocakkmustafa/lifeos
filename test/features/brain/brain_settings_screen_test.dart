@@ -175,7 +175,7 @@ void main() {
   });
 
   testWidgets(
-      '"Beyin AI\'sını indir" → bilgi snackbar\'ı (token + URL gerekir)',
+      '"Beyin AI\'sını indir" → GERÇEK indirme/yükleme tetikler (stub değil)',
       (tester) async {
     _useTallView(tester);
     final repo = await _populatedRepo(count: 1);
@@ -184,9 +184,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     await tester.tap(find.widgetWithText(LifeButton, 'Beyin AI\'sını indir'));
-    await tester.pump(); // snackbar belirir
+    await tester.pump(); // "indiriliyor/yükleniyor…" snackbar #1 belirir
 
-    expect(find.textContaining('HuggingFace token'), findsOneWidget);
+    // Buton artık STUB DEĞİL: ensureReady (indir+yükle) yolunu tetikler →
+    // kullanıcıya "indiriliyor" bilgisi verilir. (Stub AI olduğundan akış
+    // sonunda güvenli başarısızlık döner, ama tetiklenen yol GERÇEK.)
+    expect(find.textContaining('indiriliyor'), findsOneWidget);
+
+    // Async akış otursun (stub isAvailable=false çözülür) → patlama yok.
+    await tester.pump(const Duration(milliseconds: 50));
   });
 
   testWidgets(
