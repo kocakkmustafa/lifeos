@@ -17,7 +17,8 @@
 - [ ] **MANUEL (opsiyonel):** `android/app/proguard-rules.pro`'daki `net.sqlcipher.**` keep kuralları artık zararsız → temizlenebilir.
 
 ## 🔑 Kimlik / Token / API Key
-- [ ] **HuggingFace access token** — Gemma 4 (E2B/E4B) + EmbeddingGemma + Gemma 3n model indirme için (gated modeller). *Faz 1 (cihaz POC) için gerekir.*
+- [ ] **HuggingFace access token** — Gemma 4 (E2B/E4B) + EmbeddingGemma + Gemma 3n model indirme için (gated modeller). `--dart-define=HUGGINGFACE_TOKEN=hf_...` ile geçilir. *Gerçek AI için zorunlu; boşken servis güvenli boş döner (uygulama çalışır).*
+- [ ] **Gemma model `.task`/`.litertlm` URL'leri:** `lib/features/brain/integrations/flutter_gemma_local_ai_service.dart` → `GemmaModelSpec.forProfile()` içindeki BOŞ `downloadUrl` placeholder'larını gerçek HF model-dosya URL'leriyle doldur (Gemma 4 E2B/E4B, Gemma 3 1B + EmbeddingGemma 300M). flutter_gemma model kataloğu / HF model kartlarından. (Boşken o profil indirilmez = kasıtlı güvenli.)
 - [ ] **CoinGecko Demo API key** (ücretsiz kayıt) — kripto fiyat. *Faz 6.*
 - [ ] **Finnhub API key** (ücretsiz) — global hisse/ETF + haber. *Faz 6.*
 - [ ] **Twelve Data API key** (ücretsiz) — global hisse yedek. *Faz 6.*
