@@ -66,6 +66,31 @@ enum GemmaModelProfile {
   full,
 }
 
+/// `--dart-define=GEMMA_PROFILE=basic|standard|full` değerini profile çevirir.
+///
+/// Tanınmayan/boş/null değer → [fallback] (varsayılan **standard** = Gemma 4
+/// E2B). Cihaz testinde flagship'te tam çok-modlu (E4B + native ses) yolu
+/// denemek için `full` geçilebilir; ≤4GB cihazda `basic` (1B).
+///
+/// NOT (polish): ileride bunun yerini cihaz-RAM otomatik tiering'i alabilir
+/// (`device_info_plus` ile fiziksel bellek → profil). Şimdilik açık seçim +
+/// güvenli fallback (yeni bağımlılık eklemeden, sıfır risk).
+GemmaModelProfile gemmaProfileFromName(
+  String? name, {
+  GemmaModelProfile fallback = GemmaModelProfile.standard,
+}) {
+  switch (name?.trim().toLowerCase()) {
+    case 'basic':
+      return GemmaModelProfile.basic;
+    case 'standard':
+      return GemmaModelProfile.standard;
+    case 'full':
+      return GemmaModelProfile.full;
+    default:
+      return fallback;
+  }
+}
+
 /// Bir [GemmaModelProfile] için somut model parametreleri (model dosyası,
 /// indirme URL'i, yetenekler). flutter_gemma'ya geçirilecek tek gerçek kaynak.
 ///

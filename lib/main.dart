@@ -32,6 +32,13 @@ final kAppLaunchTime = DateTime.now();
 const String _kHuggingFaceToken =
     String.fromEnvironment('HUGGINGFACE_TOKEN', defaultValue: '');
 
+/// Cihaz-içi AI model profili — `--dart-define=GEMMA_PROFILE=basic|standard|full`.
+/// Boş → varsayılan **standard** (Gemma 4 E2B). Flagship'te tam çok-modlu (E4B +
+/// native ses) testi için `full`; ≤4GB cihaz için `basic` (1B). (İleride cihaz-RAM
+/// otomatik tiering'i bunun yerini alabilir.)
+const String _kGemmaProfile =
+    String.fromEnvironment('GEMMA_PROFILE', defaultValue: '');
+
 /// Sentry DSN injected at build time via `--dart-define=SENTRY_DSN=<dsn>`.
 /// Empty string disables Sentry — used in CI / local dev so we don't pollute
 /// the production project with synthetic errors.
@@ -119,7 +126,9 @@ Future<void> main() async {
       //    zaman güvenli (model indirmesi ileride lazy ensureReady ile olur).
       brainOverrides.add(
         localAiServiceProvider.overrideWith(
-          (ref) => FlutterGemmaLocalAiService(),
+          (ref) => FlutterGemmaLocalAiService(
+            profile: gemmaProfileFromName(_kGemmaProfile),
+          ),
         ),
       );
     } catch (e, s) {
