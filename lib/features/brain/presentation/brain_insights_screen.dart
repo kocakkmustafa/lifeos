@@ -4,71 +4,139 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/shared/design/atoms.dart';
-import 'package:lifeos/shared/design/tokens.dart';
+// tokens.dart kendi LifeDomain enum'unu tanımlar; biz beynin LifeDomain'ini
+// (cell.dart) kullanıyoruz → çakışmayı önlemek için tokens'ınkini gizle.
+import 'package:lifeos/shared/design/tokens.dart' hide LifeDomain;
 
-/// Beynin alanlar-arası içgörü taramasında izlediği ölçüm metrikleri.
-///
-/// Bunlar Z-rapor / yakalama hattının ürettiği `measurement` hücrelerinin
-/// `kind` anahtarlarıdır. Liste büyüdükçe (yeni metrik eklendikçe) burası
-/// genişler; motor yalnız İKİ metriğin de ölçüldüğü ortak günleri hizalar,
-/// yetersiz veride sessizce atlar.
+/// Beynin alanlar-arası içgörü taramasında izlediği temel ölçüm metrikleri.
+/// Beyinde gerçekten bulunan tüm `measurement` kind'leriyle birleşir (dinamik).
 const List<String> kTrackedMetricKinds = <String>[
-  'sleep',
-  'mood',
-  'water',
-  'steps',
-  'weight',
-  'screen_time',
-  'caffeine',
-  'workout',
+  'sleep', 'mood', 'energy', 'water', 'steps', 'weight',
+  'screen_time', 'caffeine', 'workout', 'cycle_phase',
 ];
 
-/// Beyin içgörü görünümü: alanlar-arası örüntüler + (kind → okunur etiket)
-/// haritası. Etiketler kartlarda ham `kind` yerine insan-okur ad gösterir.
+/// Beyin içgörü görünümü — Cross-Domain Insights ekranının tüm verisi.
 class BrainInsightsView {
   final List<CrossMetricInsight> insights;
-  final Map<String, String> labels;
-  const BrainInsightsView({required this.insights, required this.labels});
 
-  static const BrainInsightsView empty =
-      BrainInsightsView(insights: [], labels: {});
+  /// kind → okunur etiket (rutin adı / Z-rapor / kanonik).
+  final Map<String, String> labels;
+
+  /// kind → ait olduğu yaşam alanı (nokta rengi için).
+  final Map<String, LifeDomain> domains;
+
+  /// kind → günlük değer serisi (sparkline için, tarih ASC).
+  final Map<String, List<double>> series;
+
+  const BrainInsightsView({
+    required this.insights,
+    required this.labels,
+    required this.domains,
+    required this.series,
+  });
+
+  static const BrainInsightsView empty = BrainInsightsView(
+    insights: [],
+    labels: {},
+    domains: {},
+    series: {},
+  );
 }
 
-/// `/brain/insights` ekranının taradığı alanlar-arası örüntüler.
-///
-/// Sabit [kTrackedMetricKinds] + beyinde GERÇEKTEN bulunan tüm `measurement`
-/// kind'leri **DİNAMİK** keşfedilir → kullanıcının ELLE girdiği rutin verisi
-/// (RoutineBrainSync köprüsü) ve Z-rapor metrikleri de korele edilir. Saf
-/// [BrainInsightService] üstüne kurulu; Gemma'ya HİÇ dokunmaz → model olmadan,
-/// simülatörde bile çalışır.
+String _dayKey(DateTime d) =>
+    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+/// `/brain/insights` çapraz-alan örüntüleri. Sabit [kTrackedMetricKinds] +
+/// beyinde GERÇEKTEN bulunan tüm `measurement` kind'leri DİNAMİK keşfedilir →
+/// elle girilen rutin/mood/cycle verisi de korele edilir. Saf
+/// [BrainInsightService]; Gemma'ya HİÇ dokunmaz → model olmadan da çalışır.
 final brainCrossMetricInsightsProvider =
     FutureProvider<BrainInsightsView>((ref) async {
   final repo = ref.watch(brainRepositoryProvider);
-  // Beyindeki tüm ölçüm hücrelerinden mevcut kind + okunur etiketleri keşfet.
   final cells = await repo.queryCells(family: CellFamily.measurement);
+
   final kinds = <String>{...kTrackedMetricKinds};
   final labels = <String, String>{};
+  final domains = <String, LifeDomain>{};
+  final byKindDay = <String, Map<String, double>>{};
+
   for (final c in cells) {
     kinds.add(c.kind);
-    if (c.label != c.kind) labels[c.kind] = c.label; // anlamlı etiketi tut
+    if (c.label != c.kind) labels[c.kind] = c.label;
+    domains[c.kind] = c.domain;
+    final v = c.data['value'];
+    if (v is num) {
+      (byKindDay[c.kind] ??= <String, double>{})[_dayKey(c.occurredAt)] =
+          v.toDouble(); // gün-içi son kazanır
+    }
   }
+
+  final series = <String, List<double>>{};
+  byKindDay.forEach((kind, dayMap) {
+    final days = dayMap.keys.toList()..sort();
+    series[kind] = [for (final d in days) dayMap[d]!];
+  });
+
   final insights = await BrainInsightService(repo).scan(kinds.toList());
-  return BrainInsightsView(insights: insights, labels: labels);
+  return BrainInsightsView(
+    insights: insights,
+    labels: labels,
+    domains: domains,
+    series: series,
+  );
 });
 
-/// `/brain/insights` — Beyin İçgörü ekranı.
-///
-/// İki bölüm:
-///  1. **İçgörüler** — kullanıcının KENDİ verisinden dürüstçe derecelenmiş
-///     alanlar-arası örüntüler ("X ↔ Y", r/n + verdict, korelasyon≠nedensellik).
-///  2. **Beyne sor** — serbest soru → GraphRAG + cihaz-içi Gemma; model yoksa
-///     deterministik fallback (asla boş ekran).
-///
-/// [RoutineInsightsScreen] ile aynı iskelet: [LifePageScaffold] + [LifeTopBar],
-/// async durumlar `.when` ile; renk/tipo yalnız tokens'tan.
+// ─────────────────────────────────────────────────────────────────────────
+// Etiket + renk + cümle yardımcıları
+// ─────────────────────────────────────────────────────────────────────────
+
+const Map<String, String> _canonicalLabel = {
+  'water': 'Su', 'sleep': 'Uyku', 'steps': 'Adım', 'mood': 'Ruh hali',
+  'workout': 'Antrenman', 'weight': 'Kilo', 'caffeine': 'Kafein',
+  'screen_time': 'Ekran süresi', 'meditation': 'Meditasyon',
+  'reading': 'Okuma', 'gratitude': 'Şükran', 'energy': 'Enerji',
+  'cycle_phase': 'Döngü fazı',
+};
+
+String _metricLabel(Map<String, String> labels, String kind) {
+  final l = labels[kind] ?? _canonicalLabel[kind];
+  if (l != null) return l;
+  var s = kind.startsWith('routine_') ? kind.substring(8) : kind;
+  s = s.replaceAll('_', ' ').trim();
+  return s.isEmpty ? kind : '${s[0].toUpperCase()}${s.substring(1)}';
+}
+
+Color _domainColor(LifeDomain? d) {
+  switch (d) {
+    case LifeDomain.health:
+      return LifeTokens.domainHealth;
+    case LifeDomain.finance:
+      return LifeTokens.domainFinance;
+    case LifeDomain.education:
+      return LifeTokens.domainEducation;
+    case LifeDomain.life:
+      return LifeTokens.domainLife;
+    case LifeDomain.vehicle:
+      return LifeTokens.domainVehicle;
+    case null:
+      return LifeTokens.inkTertiary;
+  }
+}
+
+/// Yön-farkında, dürüst Türkçe içgörü cümlesi (nedensellik İMA ETMEZ).
+String _insightSentence(CrossMetricInsight ins, String a, String b) {
+  return ins.r >= 0
+      ? '"$a" yükseldikçe "$b" da yükselme eğiliminde.'
+      : '"$a" yükseldikçe "$b" düşme eğiliminde.';
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Ekran
+// ─────────────────────────────────────────────────────────────────────────
+
+/// `/brain/insights` — Çapraz-Alan İçgörüleri (Claude Design v2).
 class BrainInsightsScreen extends ConsumerStatefulWidget {
   const BrainInsightsScreen({super.key});
 
@@ -82,6 +150,14 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
 
   bool _asking = false;
   BrainAnswer? _answer;
+
+  /// "Güçlü" filtresi (|r| ≥ 0.7).
+  bool _strongOnly = false;
+
+  /// Kullanıcının "yanlış · gizle" dediği örüntüler (oturum-içi).
+  final Set<String> _hidden = <String>{};
+
+  String _key(CrossMetricInsight i) => '${i.metricA}__${i.metricB}';
 
   @override
   void dispose() {
@@ -101,7 +177,6 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
     try {
       result = await ref.read(brainServiceProvider).answer(query);
     } catch (_) {
-      // Beyin patlamaz: hata = "henüz hazır değil" deterministik fallback.
       result = const BrainAnswer(text: '', usedCells: [], grounded: false);
     }
     if (!mounted) return;
@@ -120,55 +195,34 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [
-          Text('Beyin İçgörüleri',
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
-          const SizedBox(height: 6),
-          Text(
-            'Beynin, yalnızca SENİN verinden örüntüler arar — cihazında, '
-            'gizli kalarak.',
-            style: LifeType.caption(context),
-          ),
-          const SizedBox(height: LifeTokens.space6),
+          // ── Hero ──────────────────────────────────────────────────
+          Text('Çapraz örüntüler.',
+              style: LifeType.h1(context).copyWith(fontSize: 28)),
+          const SizedBox(height: LifeTokens.space2),
 
-          // ── 1. İçgörü bölümü ───────────────────────────────────────
-          Text('ÖRÜNTÜLER', style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space3),
           insightsAsync.when(
             loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
+              padding: EdgeInsets.symmetric(vertical: 28),
               child: Center(child: CircularProgressIndicator()),
             ),
             error: (e, _) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                'İçgörüler yüklenemedi: $e',
-                style: LifeType.caption(context),
-              ),
+              child: Text('İçgörüler yüklenemedi: $e',
+                  style: LifeType.caption(context)),
             ),
-            data: (view) {
-              if (view.insights.isEmpty) {
-                return const EmptyState(
-                  icon: Icons.insights_outlined,
-                  message:
-                      'Yeterli veri toplandıkça örüntüler burada belirir.\n'
-                      'Rutinlerini birkaç gün işaretledikçe beyin, alanlar '
-                      'arası bağları yüzeye çıkarmaya başlar.',
-                );
-              }
-              return Column(
-                children: [
-                  for (final ins in view.insights) ...[
-                    _InsightCard(insight: ins, labels: view.labels),
-                    const SizedBox(height: LifeTokens.space3),
-                  ],
-                ],
-              );
-            },
+            data: (view) => _InsightsSection(
+              view: view,
+              strongOnly: _strongOnly,
+              hidden: _hidden,
+              onToggleStrong: () =>
+                  setState(() => _strongOnly = !_strongOnly),
+              onHide: (i) => setState(() => _hidden.add(_key(i))),
+            ),
           ),
 
           const SizedBox(height: LifeTokens.space6),
 
-          // ── 2. Beyne sor bölümü ────────────────────────────────────
+          // ── Beyne sor ─────────────────────────────────────────────
           Text('BEYNE SOR', style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           Text(
@@ -177,11 +231,7 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space3),
-          _AskField(
-            controller: _askCtrl,
-            enabled: !_asking,
-            onSubmit: _ask,
-          ),
+          _AskField(controller: _askCtrl, enabled: !_asking, onSubmit: _ask),
           const SizedBox(height: LifeTokens.space3),
           SizedBox(
             width: double.infinity,
@@ -200,7 +250,6 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
             _AnswerView(answer: _answer!),
           ],
 
-          // ── Disclaimer dipnotu ─────────────────────────────────────
           const SizedBox(height: LifeTokens.space7),
           Container(
             padding: const EdgeInsets.only(top: 16),
@@ -219,81 +268,269 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
   }
 }
 
-/// Tek bir alanlar-arası örüntü kartı: "X ↔ Y" + r/n + verdict rozeti + dürüst
-/// "korelasyon ≠ nedensellik" notu.
-class _InsightCard extends StatelessWidget {
-  const _InsightCard({required this.insight, this.labels = const {}});
+/// İçgörü bölümü: AI özet satırı + filtre çipleri + örüntü satırları + dipnot.
+class _InsightsSection extends StatelessWidget {
+  const _InsightsSection({
+    required this.view,
+    required this.strongOnly,
+    required this.hidden,
+    required this.onToggleStrong,
+    required this.onHide,
+  });
 
-  final CrossMetricInsight insight;
+  final BrainInsightsView view;
+  final bool strongOnly;
+  final Set<String> hidden;
+  final VoidCallback onToggleStrong;
+  final void Function(CrossMetricInsight) onHide;
 
-  /// kind → okunur etiket (rutin adı / Z-rapor). Yoksa kanonik Türkçe ada düşer.
-  final Map<String, String> labels;
-
-  /// Bilinen kanonik metrik kind'leri için Türkçe görünen ad.
-  static const Map<String, String> _canonicalLabel = {
-    'water': 'Su',
-    'sleep': 'Uyku',
-    'steps': 'Adım',
-    'mood': 'Ruh hali',
-    'workout': 'Antrenman',
-    'weight': 'Kilo',
-    'caffeine': 'Kafein',
-    'screen_time': 'Ekran süresi',
-    'meditation': 'Meditasyon',
-    'reading': 'Okuma',
-    'gratitude': 'Şükran',
-    'energy': 'Enerji',
-  };
-
-  String _label(String kind) =>
-      labels[kind] ?? _canonicalLabel[kind] ?? _prettify(kind);
-
-  /// Etiketsiz `kind`'i okunur hâle getirir: `routine_` ön-eki + `_`→boşluk.
-  static String _prettify(String kind) {
-    var s = kind.startsWith('routine_') ? kind.substring(8) : kind;
-    s = s.replaceAll('_', ' ').trim();
-    if (s.isEmpty) return kind;
-    return s[0].toUpperCase() + s.substring(1);
-  }
+  bool _isStrong(CrossMetricInsight i) => i.r.abs() >= 0.7;
+  String _key(CrossMetricInsight i) => '${i.metricA}__${i.metricB}';
 
   @override
   Widget build(BuildContext context) {
-    final rStr = insight.r.toStringAsFixed(2);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
-        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifeTokens.line),
+    final all = view.insights.where((i) => !hidden.contains(_key(i))).toList();
+
+    if (all.isEmpty) {
+      return const EmptyState(
+        icon: Icons.insights_outlined,
+        message: 'Yeterli veri toplandıkça örüntüler burada belirir.\n'
+            'Rutin, mood ve uyku işaretledikçe beyin, alanlar arası bağları '
+            'yüzeye çıkarmaya başlar.',
+      );
+    }
+
+    final strongN = all.where(_isStrong).length;
+    final shown = strongOnly ? all.where(_isStrong).toList() : all;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // AI özet satırı (italic, accent kenar).
+        Container(
+          padding: const EdgeInsets.only(left: 12),
+          decoration: const BoxDecoration(
+            border: Border(left: BorderSide(color: LifeTokens.accent, width: 2)),
+          ),
+          child: Text(
+            '${all.length} ilişki yakaladım — $strongN güçlü işaret. '
+            'Hangisine bakmak istersin?',
+            style: LifeType.h2(context).copyWith(
+              fontSize: 15,
+              fontStyle: FontStyle.italic,
+              fontWeight: FontWeight.w400,
+              color: LifeTokens.inkSecondary,
+              height: 1.5,
+            ),
+          ),
+        ),
+        const SizedBox(height: LifeTokens.space4),
+
+        // Filtre çipleri.
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            _FilterChip(
+              label: 'Tümü · ${all.length}',
+              on: !strongOnly,
+              onTap: strongOnly ? onToggleStrong : () {},
+            ),
+            _FilterChip(
+              label: 'Güçlü · $strongN',
+              on: strongOnly,
+              onTap: onToggleStrong,
+            ),
+          ],
+        ),
+        const SizedBox(height: LifeTokens.space4),
+
+        Text('SON 90 GÜN', style: LifeType.sectionLabel(context)),
+        const SizedBox(height: LifeTokens.space2),
+
+        if (shown.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text('Bu filtrede güçlü örüntü yok.',
+                style: LifeType.caption(context)),
+          )
+        else
+          for (final ins in shown)
+            _InsightRow(
+              insight: ins,
+              labelA: _metricLabel(view.labels, ins.metricA),
+              labelB: _metricLabel(view.labels, ins.metricB),
+              colorA: _domainColor(view.domains[ins.metricA]),
+              colorB: _domainColor(view.domains[ins.metricB]),
+              seriesA: view.series[ins.metricA] ?? const [],
+              seriesB: view.series[ins.metricB] ?? const [],
+              onHide: () => onHide(ins),
+            ),
+
+        const SizedBox(height: LifeTokens.space4),
+        Container(
+          padding: const EdgeInsets.only(top: 16),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: LifeTokens.line)),
+          ),
+          child: Text(
+            'Örüntüler korelasyondur. Güç ≥ 0.7 sağlam · 0.5–0.7 olası. '
+            'Nedensellik ima etmez — birlikte değişen sinyallerdir.',
+            style: LifeType.caption(context).copyWith(
+              fontSize: 11,
+              color: LifeTokens.inkTertiary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tek bir örüntü satırı: 2 alan-noktası + tag + italic cümle + güç; tıkla →
+/// genişle (açıklama + 2 sparkline + gizle).
+class _InsightRow extends StatefulWidget {
+  const _InsightRow({
+    required this.insight,
+    required this.labelA,
+    required this.labelB,
+    required this.colorA,
+    required this.colorB,
+    required this.seriesA,
+    required this.seriesB,
+    required this.onHide,
+  });
+
+  final CrossMetricInsight insight;
+  final String labelA;
+  final String labelB;
+  final Color colorA;
+  final Color colorB;
+  final List<double> seriesA;
+  final List<double> seriesB;
+  final VoidCallback onHide;
+
+  @override
+  State<_InsightRow> createState() => _InsightRowState();
+}
+
+class _InsightRowState extends State<_InsightRow> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final ins = widget.insight;
+    final conf = ins.r.abs().toStringAsFixed(2);
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => setState(() => _expanded = !_expanded),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        margin: EdgeInsets.symmetric(vertical: _expanded ? 8 : 0),
+        padding: EdgeInsets.all(_expanded ? 14 : 0),
+        decoration: BoxDecoration(
+          color: _expanded ? LifeTokens.bgElevated : null,
+          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+          border: Border(
+            top: _expanded
+                ? BorderSide.none
+                : const BorderSide(color: LifeTokens.line),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: _expanded ? 0 : 14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _DomainDots(a: widget.colorA, b: widget.colorB),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${widget.labelA} × ${widget.labelB}'.toUpperCase(),
+                          style: LifeType.sectionLabel(context)
+                              .copyWith(fontSize: 10),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _insightSentence(ins, widget.labelA, widget.labelB),
+                          style: LifeType.h2(context).copyWith(
+                            fontSize: 15,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w400,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(conf, style: LifeType.numCaption(context)),
+                      Text('güç',
+                          style: LifeType.sectionLabel(context)
+                              .copyWith(fontSize: 9)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            if (_expanded) _detail(context, ins),
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _detail(BuildContext context, CrossMetricInsight ins) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 24, top: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            '${ins.note}\n${ins.n} ortak günde ölçüldü (r = '
+            '${ins.r.toStringAsFixed(2)}).',
+            style: LifeType.caption(context).copyWith(
+              fontSize: 12.5,
+              color: LifeTokens.inkSecondary,
+              height: 1.55,
+            ),
+          ),
+          const SizedBox(height: LifeTokens.space3),
           Row(
             children: [
               Expanded(
-                child: Text(
-                  '${_label(insight.metricA)} ↔ ${_label(insight.metricB)}',
-                  style: LifeType.h2(context).copyWith(fontSize: 16),
+                child: _MiniChart(
+                  label: widget.labelA,
+                  data: widget.seriesA,
+                  color: widget.colorA,
                 ),
               ),
-              const SizedBox(width: 8),
-              _VerdictBadge(verdict: insight.verdict),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _MiniChart(
+                  label: widget.labelB,
+                  data: widget.seriesB,
+                  color: widget.colorB,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            'r = $rStr · n = ${insight.n} gözlem',
-            style: LifeType.numCaption(context),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            insight.note,
-            style: LifeType.caption(context).copyWith(
-              fontSize: 12,
-              color: LifeTokens.inkTertiary,
-            ),
+          const SizedBox(height: LifeTokens.space3),
+          GestureDetector(
+            onTap: widget.onHide,
+            child: Text('Yanlış · gizle',
+                style: LifeType.caption(context)
+                    .copyWith(color: LifeTokens.inkTertiary)),
           ),
         ],
       ),
@@ -301,40 +538,142 @@ class _InsightCard extends StatelessWidget {
   }
 }
 
-/// Verdict rozeti — strong=accent (terracotta), candidate=amber. Diğerleri
-/// (zaten filtrelendiği için pratikte gelmez) tertiary çizgiyle gösterilir.
-class _VerdictBadge extends StatelessWidget {
-  const _VerdictBadge({required this.verdict});
-
-  final CorrelationVerdict verdict;
+/// İki alan-noktası, aralarında ince dikey bağ.
+class _DomainDots extends StatelessWidget {
+  const _DomainDots({required this.a, required this.b});
+  final Color a;
+  final Color b;
 
   @override
   Widget build(BuildContext context) {
-    final (label, color) = switch (verdict) {
-      CorrelationVerdict.strong => ('Güçlü', LifeTokens.accent),
-      CorrelationVerdict.candidate => ('Aday', LifeTokens.warning),
-      CorrelationVerdict.weak => ('Zayıf', LifeTokens.inkTertiary),
-      CorrelationVerdict.insufficient => ('Yetersiz', LifeTokens.inkTertiary),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+    Widget dot(Color c) => Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Column(
+        children: [
+          dot(a),
+          Container(width: 1, height: 8, color: LifeTokens.inkTertiary),
+          dot(b),
+        ],
       ),
-      child: Text(
-        label,
-        style: LifeType.body(context).copyWith(
-          fontSize: 12,
-          color: color,
-          fontWeight: FontWeight.w600,
+    );
+  }
+}
+
+/// Etiketli mini sparkline kartı.
+class _MiniChart extends StatelessWidget {
+  const _MiniChart({required this.label, required this.data, required this.color});
+  final String label;
+  final List<double> data;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final last = data.length > 14 ? data.sublist(data.length - 14) : data;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgPrimary,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label.toUpperCase(),
+              style: LifeType.sectionLabel(context).copyWith(fontSize: 9),
+              maxLines: 1, overflow: TextOverflow.ellipsis),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 28,
+            width: double.infinity,
+            child: last.length < 2
+                ? Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('yetersiz veri',
+                        style: LifeType.caption(context)
+                            .copyWith(fontSize: 10, color: LifeTokens.inkTertiary)),
+                  )
+                : CustomPaint(painter: _SparkPainter(last, color)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SparkPainter extends CustomPainter {
+  _SparkPainter(this.data, this.color);
+  final List<double> data;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    var lo = data.first, hi = data.first;
+    for (final v in data) {
+      if (v < lo) lo = v;
+      if (v > hi) hi = v;
+    }
+    final span = (hi - lo).abs() < 1e-9 ? 1.0 : (hi - lo);
+    final dx = data.length > 1 ? size.width / (data.length - 1) : size.width;
+    final path = Path();
+    for (var i = 0; i < data.length; i++) {
+      final x = dx * i;
+      final y = size.height - ((data[i] - lo) / span) * size.height;
+      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SparkPainter old) =>
+      old.data != data || old.color != color;
+}
+
+/// Yatay scroll edilebilir filtre çipi (pill).
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({required this.label, required this.on, required this.onTap});
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: on ? LifeTokens.inkPrimary : Colors.transparent,
+          borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+          border: Border.all(
+              color: on ? LifeTokens.inkPrimary : LifeTokens.line),
+        ),
+        child: Text(
+          label,
+          style: LifeType.body(context).copyWith(
+            fontSize: 12,
+            color: on ? LifeTokens.bgPrimary : LifeTokens.inkSecondary,
+          ),
         ),
       ),
     );
   }
 }
 
-/// "Beyne sor" giriş alanı — bgInset, hairline, gönderim klavyeden de tetiklenir.
+/// "Beyne sor" giriş alanı.
 class _AskField extends StatelessWidget {
   const _AskField({
     required this.controller,
@@ -358,16 +697,12 @@ class _AskField extends StatelessWidget {
       style: LifeType.body(context).copyWith(fontSize: 15),
       decoration: InputDecoration(
         hintText: 'Beynine bir soru sor…',
-        hintStyle: LifeType.body(context).copyWith(
-          fontSize: 15,
-          color: LifeTokens.inkTertiary,
-        ),
+        hintStyle: LifeType.body(context)
+            .copyWith(fontSize: 15, color: LifeTokens.inkTertiary),
         filled: true,
         fillColor: LifeTokens.bgInset,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 12,
-        ),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
           borderSide: const BorderSide(color: LifeTokens.line),
@@ -385,11 +720,9 @@ class _AskField extends StatelessWidget {
   }
 }
 
-/// Beynin cevabı. grounded ise [AiCard] (AI sesi) + "dayandığı N hücre" notu;
-/// değilse dürüst deterministik fallback metni.
+/// Beynin cevabı (grounded → AiCard; değilse dürüst fallback).
 class _AnswerView extends StatelessWidget {
   const _AnswerView({required this.answer});
-
   final BrainAnswer answer;
 
   @override
@@ -412,19 +745,16 @@ class _AnswerView extends StatelessWidget {
             Expanded(
               child: Text(
                 'Sohbet için cihaz-içi AI modeli gerekir (Ayarlar → "Beyin '
-                'AI\'sını indir"). O zamana dek yukarıdaki ÖRÜNTÜLER bölümü, '
+                'AI\'sını indir"). O zamana dek yukarıdaki örüntüler, '
                 'rutinlerini işaretledikçe verinden çıkan bağları gösterir.',
-                style: LifeType.body(context).copyWith(
-                  fontSize: 14,
-                  color: LifeTokens.inkSecondary,
-                ),
+                style: LifeType.body(context)
+                    .copyWith(fontSize: 14, color: LifeTokens.inkSecondary),
               ),
             ),
           ],
         ),
       );
     }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

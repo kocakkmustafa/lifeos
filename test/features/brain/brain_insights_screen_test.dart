@@ -92,9 +92,19 @@ Widget _harness({
   );
 }
 
+/// Uzun test yüzeyi → tüm ListView içeriği (hero + örüntüler + BEYNE SOR +
+/// dipnot) tek karede render olur (lazy ListView off-screen build etmez).
+void _useTallView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1200, 7000);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 void main() {
   testWidgets('ekran exception\'sız render olur ve içgörü kartı görünür',
       (tester) async {
+    _useTallView(tester);
     final (repo, index) = await _populated();
     await tester.pumpWidget(
       _harness(repo: repo, index: index, ai: _FakeAi()),
@@ -103,15 +113,16 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    // Başlık + bölüm etiketleri render oldu.
-    expect(find.text('Beyin İçgörüleri'), findsOneWidget);
-    expect(find.text('ÖRÜNTÜLER'), findsOneWidget);
+    // Hero + bölüm etiketleri render oldu (Cross-Domain Insights v2 tasarımı).
+    expect(find.text('Çapraz örüntüler.'), findsOneWidget);
+    expect(find.text('SON 90 GÜN'), findsOneWidget);
     expect(find.text('BEYNE SOR'), findsOneWidget);
 
-    // sleep ↔ mood güçlü örüntü kartı + verdict rozeti. Kart artık ham `kind`
-    // yerine okunur kanonik etiket gösterir (sleep→Uyku, mood→Ruh hali).
-    expect(find.text('Uyku ↔ Ruh hali'), findsOneWidget);
-    expect(find.text('Güçlü'), findsOneWidget);
+    // sleep × mood güçlü örüntü satırı: tag (okunur kanonik etiket) + yön-cümle +
+    // güç değeri (|r|≈1.00) + "Güçlü · N" filtre çipi.
+    expect(find.text('UYKU × RUH HALI'), findsOneWidget);
+    expect(find.textContaining('yükselme eğiliminde'), findsOneWidget);
+    expect(find.textContaining('Güçlü · 1'), findsOneWidget);
 
     // Disclaimer dipnotu daima var.
     expect(
@@ -122,6 +133,7 @@ void main() {
 
   testWidgets('beyne-sor akışı (grounded): cevap + dayanak hücre notu gösterir',
       (tester) async {
+    _useTallView(tester);
     final (repo, index) = await _populated();
     await tester.pumpWidget(
       _harness(repo: repo, index: index, ai: _FakeAi(gen: 'test cevabı')),
@@ -142,6 +154,7 @@ void main() {
 
   testWidgets('boş repo → nazik boş-durum görünür, ekran patlamaz',
       (tester) async {
+    _useTallView(tester);
     final repo = InMemoryBrainRepository();
     final index = InMemorySemanticIndex();
     await tester.pumpWidget(
@@ -160,6 +173,7 @@ void main() {
 
   testWidgets('model yok (stub): beyne-sor deterministik fallback gösterir',
       (tester) async {
+    _useTallView(tester);
     final (repo, index) = await _populated();
     await tester.pumpWidget(
       _harness(repo: repo, index: index, ai: const LocalAiServiceStub()),
@@ -173,11 +187,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     // Stub embed boş → grounded=false → dürüst fallback: sohbet için model
-    // gerekir + deterministik ÖRÜNTÜLER bölümüne yönlendirir (dead-end değil).
+    // gerekir + deterministik örüntülere yönlendirir (dead-end değil).
     expect(
       find.textContaining('cihaz-içi AI modeli gerekir'),
       findsOneWidget,
     );
-    expect(find.textContaining('ÖRÜNTÜLER'), findsWidgets);
+    expect(find.textContaining('örüntüler'), findsWidgets);
   });
 }
