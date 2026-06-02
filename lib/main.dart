@@ -44,19 +44,12 @@ const String _kHuggingFaceToken =
 const String _kGemmaProfile =
     String.fromEnvironment('GEMMA_PROFILE', defaultValue: '');
 
-/// Dış public-veri sağlayıcı anahtarları (kripto/hisse/haber). Hepsi opsiyonel —
-/// anahtarsız ilgili sağlayıcı zarifçe null döner; keysiz olanlar (Open-Meteo
-/// hava, Frankfurter kur) yine çalışır. `--dart-define=COINGECKO_API_KEY=...` vb.
-/// PII taşımaz (yalnız public fiyat/haber); externalData yeteneği (Tam katman)
-/// altında tüketilir.
+/// Dış public-veri için TEK anahtar: CoinGecko (kripto). Hisse (Yahoo), haber
+/// (Yahoo), hava (Open-Meteo), kur (Frankfurter) KEYSİZ çalışır → başka anahtar
+/// gerekmez. Anahtarsız CoinGecko da public tier'da çalışır. PII taşımaz (yalnız
+/// public fiyat); externalData yeteneği (Tam katman) altında tüketilir.
 const String _kCoinGeckoKey =
     String.fromEnvironment('COINGECKO_API_KEY', defaultValue: '');
-const String _kFinnhubKey =
-    String.fromEnvironment('FINNHUB_API_KEY', defaultValue: '');
-const String _kTwelveDataKey =
-    String.fromEnvironment('TWELVE_DATA_API_KEY', defaultValue: '');
-const String _kMarketauxKey =
-    String.fromEnvironment('MARKETAUX_API_KEY', defaultValue: '');
 
 /// Sentry DSN injected at build time via `--dart-define=SENTRY_DSN=<dsn>`.
 /// Empty string disables Sentry — used in CI / local dev so we don't pollute
@@ -176,9 +169,6 @@ Future<void> main() async {
           (ref) => HttpPublicDataGateway.network(
             config: PublicDataConfig(
               coinGeckoKey: _kCoinGeckoKey.isEmpty ? null : _kCoinGeckoKey,
-              finnhubKey: _kFinnhubKey.isEmpty ? null : _kFinnhubKey,
-              twelveDataKey: _kTwelveDataKey.isEmpty ? null : _kTwelveDataKey,
-              marketauxKey: _kMarketauxKey.isEmpty ? null : _kMarketauxKey,
             ),
           ),
         ),

@@ -15,23 +15,13 @@ typedef HttpGet = Future<String?> Function(Uri uri, {Map<String, String>? header
 /// zarifçe `null`/boş döner (GİZLİLİK D5: anahtarsız da çalışır, asla patlamaz).
 class PublicDataConfig {
   /// CoinGecko demo anahtarı (varsa `x-cg-demo-api-key` header'ı eklenir).
+  /// TEK finans anahtarı budur; hisse (Yahoo) + haber (Yahoo) + hava (Open-Meteo)
+  /// + kur (Frankfurter) KEYSİZ çalışır → başka sağlayıcı anahtarı GEREKMEZ.
+  /// Anahtarsız CoinGecko da public tier'da çalışır.
   final String? coinGeckoKey;
-
-  /// Finnhub anahtarı — hisse/ETF fiyatları için zorunlu (yoksa quote null).
-  final String? finnhubKey;
-
-  /// Twelve Data anahtarı (rezerve — gelecekteki fon/ETF genişlemesi için).
-  final String? twelveDataKey;
-
-  /// (ARTIK GEREKMEZ) Marketaux anahtarı — haber Finnhub company-news'e taşındı;
-  /// alan geriye-uyum için duruyor. Hisse + haber tek `finnhubKey` ile gelir.
-  final String? marketauxKey;
 
   const PublicDataConfig({
     this.coinGeckoKey,
-    this.finnhubKey,
-    this.twelveDataKey,
-    this.marketauxKey,
   });
 }
 
@@ -61,9 +51,8 @@ Future<String?> defaultHttpGet(Uri uri, {Map<String, String>? headers}) async {
 /// * weather → Open-Meteo (KEYSİZ)
 /// * fx      → Frankfurter (KEYSİZ)
 /// * quote   → kripto görünüyorsa CoinGecko; aksi halde **Yahoo Finance**
-///   (KEYSİZ, ~global borsa — ticker son-ekiyle .IS/.L/.DE/.T/.HK…) → boşsa
-///   Finnhub (ABD, `finnhubKey`) yedek
-/// * newsFor → Finnhub company-news (`finnhubKey` yoksa boş liste)
+///   (KEYSİZ, ~global borsa — ticker son-ekiyle .IS/.L/.DE/.T/.HK…)
+/// * newsFor → **Yahoo Finance** search haberi (KEYSİZ, ~global)
 ///
 /// Bir sağlayıcı için anahtar yoksa veya istek başarısızsa → zarif `null`/`[]`.
 class HttpPublicDataGateway implements PublicDataGateway {
@@ -158,15 +147,15 @@ class HttpPublicDataGateway implements PublicDataGateway {
   }
 
   // ---------------------------------------------------------------------------
-  // quote → kripto ise CoinGecko; aksi halde Yahoo (keysiz global) → Finnhub yedek
+  // quote → kripto ise CoinGecko; aksi halde Yahoo Finance (KEYSİZ, ~global)
   // ---------------------------------------------------------------------------
   @override
   Future<Quote?> quote(String symbol) async {
     final coinId = _coinGeckoId(symbol);
     if (coinId != null) return _coinGeckoQuote(symbol, coinId);
-    // Global hisse/ETF: önce Yahoo (keysiz, ~tüm borsalar ticker son-ekiyle —
-    // .IS/.L/.DE/.T/.HK…); boş dönerse Finnhub'a (ABD, keyli) düş.
-    return await _yahooQuote(symbol) ?? await _finnhubQuote(symbol);
+    // Global hisse/ETF: Yahoo (keysiz, ~tüm borsalar ticker son-ekiyle —
+    // .IS/.L/.DE/.T/.HK…). Finnhub ELENDİ → finans için ek anahtar gerekmez.
+    return _yahooQuote(symbol);
   }
 
   // CoinGecko /api/v3/simple/price
@@ -207,41 +196,6 @@ class HttpPublicDataGateway implements PublicDataGateway {
         currency: 'USD',
         changePct: _asDouble(data['usd_24h_change']) ?? 0,
         asOf: asOf,
-      );
-    } catch (_) {
-      return null;
-    }
-  }
-
-  // Finnhub /api/v1/quote?symbol=..&token=KEY
-  // → {c: current, d: change, dp: percent, h, l, o, pc: prevClose, t: unixSec}
-  // Anahtar yoksa null (zarif). t==0 → veri yok kabul edilir.
-  Future<Quote?> _finnhubQuote(String symbol) async {
-    final key = config.finnhubKey;
-    if (key == null || key.isEmpty) return null;
-
-    final uri = Uri.https('finnhub.io', '/api/v1/quote', {
-      'symbol': symbol.toUpperCase(),
-      'token': key,
-    });
-
-    final body = await _safeGet(uri);
-    if (body == null) return null;
-
-    try {
-      final json = jsonDecode(body);
-      if (json is! Map) return null;
-
-      final price = _asDouble(json['c']);
-      // Finnhub bilinmeyen sembol için tüm alanları 0 + t:0 döner.
-      if (price == null || price == 0) return null;
-
-      return Quote(
-        symbol: symbol.toUpperCase(),
-        price: price,
-        currency: 'USD',
-        changePct: _asDouble(json['dp']) ?? 0,
-        asOf: _parseUnixSeconds(json['t']) ?? DateTime.now(),
       );
     } catch (_) {
       return null;
@@ -298,51 +252,47 @@ class HttpPublicDataGateway implements PublicDataGateway {
   }
 
   // ---------------------------------------------------------------------------
-  // newsFor → Finnhub /api/v1/company-news?symbol=..&from=..&to=..&token=KEY
-  //   → [{headline, source, url, datetime (unix s), summary, ...}]
-  // Hisse fiyatıyla AYNI Finnhub anahtarını kullanır (free tier 60/dk ≫ Marketaux
-  // 100/gün) → ek key/rotasyon GEREKMEZ. Anahtar yoksa boş liste (zarif).
+  // newsFor → Yahoo Finance search (KEYSİZ, ~GLOBAL haber)
+  //   query1.finance.yahoo.com/v1/finance/search?q=SYMBOL&newsCount=N&quotesCount=0
+  //   → json['news']: [{title, publisher, link, providerPublishTime (unix s)}]
+  // Finnhub ELENDİ → ANAHTAR GEREKMEZ. UA header'lı; başarısızlık → boş liste.
   // ---------------------------------------------------------------------------
   @override
   Future<List<NewsItem>> newsFor(List<String> symbols, {int limit = 10}) async {
-    final key = config.finnhubKey;
-    if (key == null || key.isEmpty) return const [];
     if (symbols.isEmpty) return const [];
 
-    final now = DateTime.now();
-    String d(DateTime t) =>
-        '${t.year}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}';
-    final to = d(now);
-    final from = d(now.subtract(const Duration(days: 14)));
-
     final items = <NewsItem>[];
-    // Kota dostu: en fazla 3 sembol sorgula, sonuçları birleştir.
+    final seen = <String>{}; // aynı haber url'sini tekrar ekleme
+    // En fazla 3 sembol sorgula, sonuçları birleştir.
     for (final symbol in symbols.take(3)) {
-      final uri = Uri.https('finnhub.io', '/api/v1/company-news', {
-        'symbol': symbol.toUpperCase(),
-        'from': from,
-        'to': to,
-        'token': key,
+      final uri = Uri.https('query1.finance.yahoo.com', '/v1/finance/search', {
+        'q': symbol.toUpperCase(),
+        'newsCount': '$limit',
+        'quotesCount': '0',
       });
-      final body = await _safeGet(uri);
+      final body = await _safeGet(uri,
+          headers: const {'User-Agent': 'Mozilla/5.0 (compatible; LifeOS/1.0)'});
       if (body == null) continue;
       try {
         final json = jsonDecode(body);
-        if (json is! List) continue;
-        for (final raw in json) {
+        if (json is! Map) continue;
+        final news = json['news'];
+        if (news is! List) continue;
+        for (final raw in news) {
           if (raw is! Map) continue;
-          final title = raw['headline'];
-          final url = raw['url'];
+          final title = raw['title'];
+          final url = raw['link'];
           if (title is! String || url is! String || title.isEmpty) continue;
-          final dt = raw['datetime'];
+          if (!seen.add(url)) continue; // tekrarı atla
+          final t = raw['providerPublishTime'];
           items.add(NewsItem(
             title: title,
-            source: (raw['source'] as String?) ?? '',
+            source: (raw['publisher'] as String?) ?? '',
             url: url,
-            publishedAt: dt is num
-                ? DateTime.fromMillisecondsSinceEpoch(dt.toInt() * 1000)
+            publishedAt: t is num
+                ? DateTime.fromMillisecondsSinceEpoch(t.toInt() * 1000)
                 : DateTime.now(),
-            sentiment: null, // Finnhub free-tier haberi makale-bazlı skor vermez
+            sentiment: null, // Yahoo haberi makale-bazlı duygu skoru vermez
           ));
         }
       } catch (_) {

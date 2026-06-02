@@ -19,56 +19,19 @@ const _frankfurterBody = '''
 {"amount": 1.0, "base": "USD", "date": "2026-05-29", "rates": {"TRY": 45.886}}
 ''';
 
-const _finnhubBody = '''
-{"c": 201.5, "d": 1.5, "dp": 0.75, "h": 203.0, "l": 199.0, "o": 200.0, "pc": 200.0, "t": 1780258939}
-''';
-
 const _coinGeckoBody = '''
 {"bitcoin": {"usd": 73635.0, "usd_24h_change": -0.3036, "last_updated_at": 1780258939}}
 ''';
 
-const _marketauxBody = '''
+/// Yahoo Finance search canned gövde (news array; providerPublishTime unix s, en yeni önce).
+const _yahooNewsBody = '''
 {
-  "meta": {"found": 3, "returned": 3, "limit": 3, "page": 1},
-  "data": [
-    {
-      "uuid": "a1",
-      "title": "Apple yeni ürün tanıttı",
-      "description": "d1",
-      "url": "https://news.example/a1",
-      "published_at": "2026-05-31T10:00:00.000000Z",
-      "source": "example.com",
-      "entities": [{"symbol": "AAPL", "name": "Apple", "sentiment_score": 0.5681}]
-    },
-    {
-      "uuid": "a2",
-      "title": "Piyasa analizi",
-      "description": "d2",
-      "url": "https://news.example/a2",
-      "published_at": "2026-05-31T09:00:00.000000Z",
-      "source": "finans.example",
-      "entities": [{"symbol": "AAPL", "name": "Apple", "sentiment_score": -0.2}]
-    },
-    {
-      "uuid": "a3",
-      "title": "Üçüncü haber",
-      "description": "d3",
-      "url": "https://news.example/a3",
-      "published_at": "2026-05-31T08:00:00.000000Z",
-      "source": "haber.example",
-      "entities": []
-    }
+  "news": [
+    {"title": "Apple yeni ürün tanıttı", "publisher": "example.com", "link": "https://news.example/a1", "providerPublishTime": 1780000000},
+    {"title": "İkinci haber", "publisher": "biz.example", "link": "https://news.example/a2", "providerPublishTime": 1779900000},
+    {"title": "Üçüncü haber", "publisher": "fin.example", "link": "https://news.example/a3", "providerPublishTime": 1779800000}
   ]
 }
-''';
-
-/// Finnhub company-news canned gövde (array; datetime unix saniye, en yeni önce).
-const _finnhubNewsBody = '''
-[
-  {"headline": "Apple yeni ürün tanıttı", "source": "example.com", "url": "https://news.example/a1", "datetime": 1780000000, "summary": "x"},
-  {"headline": "İkinci haber", "source": "biz.example", "url": "https://news.example/a2", "datetime": 1779900000, "summary": "y"},
-  {"headline": "Üçüncü haber", "source": "fin.example", "url": "https://news.example/a3", "datetime": 1779800000, "summary": "z"}
-]
 ''';
 
 /// Host'a göre canned gövde döndüren sahte HttpGet üretir.
@@ -81,16 +44,12 @@ HttpGet _cannedGet({List<Uri>? captured}) {
         return _openMeteoBody;
       case 'api.frankfurter.dev':
         return _frankfurterBody;
-      case 'finnhub.io':
-        return uri.path.contains('company-news')
-            ? _finnhubNewsBody
-            : _finnhubBody;
       case 'query1.finance.yahoo.com':
-        return _yahooBody;
+        return uri.path.contains('/finance/search')
+            ? _yahooNewsBody
+            : _yahooBody;
       case 'api.coingecko.com':
         return _coinGeckoBody;
-      case 'api.marketaux.com':
-        return _marketauxBody;
       default:
         return null;
     }
@@ -119,12 +78,6 @@ const _yahooBody = '''
   }
 }
 ''';
-
-/// Yahoo boş döner (yedek/fallback testi) → yalnız finnhub.io canned döner.
-HttpGet _yahooNullGet = (Uri uri, {Map<String, String>? headers}) async {
-  if (uri.host == 'finnhub.io') return _finnhubBody;
-  return null; // Yahoo dahil diğer her şey null
-};
 
 void main() {
   group('HttpPublicDataGateway — weather (Open-Meteo, keysiz)', () {
@@ -172,7 +125,7 @@ void main() {
     });
   });
 
-  group('HttpPublicDataGateway — quote (Yahoo global birincil + Finnhub yedek)', () {
+  group('HttpPublicDataGateway — quote (Yahoo global, keysiz)', () {
     test('hisse sembolü → Yahoo (KEYSİZ, global borsa) parse', () async {
       final gw = HttpPublicDataGateway(get: _cannedGet()); // key gerekmez
       final q = await gw.quote('THYAO.IS');
@@ -186,20 +139,8 @@ void main() {
           DateTime.fromMillisecondsSinceEpoch(1780258939 * 1000));
     });
 
-    test('Yahoo boş → Finnhub yedek (keyli, ABD)', () async {
-      final gw = HttpPublicDataGateway(
-        get: _yahooNullGet,
-        config: const PublicDataConfig(finnhubKey: 'demo'),
-      );
-      final q = await gw.quote('AAPL');
-
-      expect(q, isNotNull);
-      expect(q!.price, 201.5); // Finnhub canned değeri
-      expect(q.currency, 'USD');
-    });
-
-    test('Yahoo boş + Finnhub key YOK → null (zarif)', () async {
-      final gw = HttpPublicDataGateway(get: _yahooNullGet);
+    test('Yahoo boş → null (zarif, fallback yok)', () async {
+      final gw = HttpPublicDataGateway(get: _nullGet);
       expect(await gw.quote('AAPL'), isNull);
     });
   });
@@ -224,37 +165,31 @@ void main() {
     });
   });
 
-  group('HttpPublicDataGateway — newsFor (Finnhub company-news)', () {
-    test('key VERİLİ + canned → haber parse (en yeni önce)', () async {
-      final gw = HttpPublicDataGateway(
-        get: _cannedGet(),
-        config: const PublicDataConfig(finnhubKey: 'demo'),
-      );
+  group('HttpPublicDataGateway — newsFor (Yahoo search, keysiz)', () {
+    test('canned → haber parse (keysiz, en yeni önce)', () async {
+      final gw = HttpPublicDataGateway(get: _cannedGet());
       final news = await gw.newsFor(const ['AAPL']);
 
       expect(news, hasLength(3));
       expect(news.first.title, 'Apple yeni ürün tanıttı');
       expect(news.first.source, 'example.com');
       expect(news.first.url, 'https://news.example/a1');
-      expect(news.first.sentiment, isNull); // Finnhub free-tier sentiment vermez
+      expect(news.first.sentiment, isNull); // Yahoo makale-bazlı skor vermez
     });
 
     test('limit uygulanır', () async {
-      final gw = HttpPublicDataGateway(
-        get: _cannedGet(),
-        config: const PublicDataConfig(finnhubKey: 'demo'),
-      );
+      final gw = HttpPublicDataGateway(get: _cannedGet());
       final news = await gw.newsFor(const ['AAPL'], limit: 2);
       expect(news, hasLength(2));
     });
 
-    test('key YOK → boş liste (graceful)', () async {
+    test('boş sembol listesi → istek atılmaz, boş liste', () async {
       final captured = <Uri>[];
       final gw = HttpPublicDataGateway(get: _cannedGet(captured: captured));
-      final news = await gw.newsFor(const ['AAPL']);
+      final news = await gw.newsFor(const []);
 
       expect(news, isEmpty);
-      expect(captured, isEmpty); // key yokken hiç istek atılmamalı
+      expect(captured, isEmpty); // sembol yokken hiç istek atılmamalı
     });
   });
 
@@ -274,19 +209,13 @@ void main() {
       expect(await gw.quote('BTC'), isNull);
     });
 
-    test('quote (Finnhub, key verili) → null', () async {
-      final gw = HttpPublicDataGateway(
-        get: _nullGet,
-        config: const PublicDataConfig(finnhubKey: 'demo'),
-      );
+    test('quote (Yahoo hisse) → null', () async {
+      final gw = HttpPublicDataGateway(get: _nullGet);
       expect(await gw.quote('AAPL'), isNull);
     });
 
-    test('newsFor (key verili) → boş liste', () async {
-      final gw = HttpPublicDataGateway(
-        get: _nullGet,
-        config: const PublicDataConfig(marketauxKey: 'demo'),
-      );
+    test('newsFor → boş liste', () async {
+      final gw = HttpPublicDataGateway(get: _nullGet);
       expect(await gw.newsFor(const ['AAPL']), isEmpty);
     });
   });
@@ -305,19 +234,14 @@ void main() {
       expect(await gw.fx('USD', 'TRY'), isNull);
     });
 
-    test('Finnhub bilinmeyen sembol (c==0) → null', () async {
+    test('Yahoo boş result → quote null', () async {
       final gw = HttpPublicDataGateway(
-        get: badBody('{"c":0,"d":0,"dp":0,"pc":0,"t":0}'),
-        config: const PublicDataConfig(finnhubKey: 'demo'),
-      );
+          get: badBody('{"chart":{"result":[],"error":null}}'));
       expect(await gw.quote('NOPE'), isNull);
     });
 
-    test('data dizisi yoksa → newsFor boş', () async {
-      final gw = HttpPublicDataGateway(
-        get: badBody('{"meta":{}}'),
-        config: const PublicDataConfig(marketauxKey: 'demo'),
-      );
+    test('news alanı yoksa → newsFor boş', () async {
+      final gw = HttpPublicDataGateway(get: badBody('{"meta":{}}'));
       expect(await gw.newsFor(const ['AAPL']), isEmpty);
     });
   });
