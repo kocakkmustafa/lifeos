@@ -23,7 +23,8 @@ class PublicDataConfig {
   /// Twelve Data anahtarı (rezerve — gelecekteki fon/ETF genişlemesi için).
   final String? twelveDataKey;
 
-  /// Marketaux anahtarı — haber için zorunlu (yoksa newsFor boş döner).
+  /// (ARTIK GEREKMEZ) Marketaux anahtarı — haber Finnhub company-news'e taşındı;
+  /// alan geriye-uyum için duruyor. Hisse + haber tek `finnhubKey` ile gelir.
   final String? marketauxKey;
 
   const PublicDataConfig({
@@ -61,7 +62,7 @@ Future<String?> defaultHttpGet(Uri uri, {Map<String, String>? headers}) async {
 /// * fx      → Frankfurter (KEYSİZ)
 /// * quote   → kripto görünüyorsa CoinGecko (keysiz public veya demo key),
 ///   aksi halde Finnhub (`finnhubKey` yoksa null)
-/// * newsFor → Marketaux (`marketauxKey` yoksa boş liste)
+/// * newsFor → Finnhub company-news (`finnhubKey` yoksa boş liste)
 ///
 /// Bir sağlayıcı için anahtar yoksa veya istek başarısızsa → zarif `null`/`[]`.
 class HttpPublicDataGateway implements PublicDataGateway {
@@ -245,66 +246,59 @@ class HttpPublicDataGateway implements PublicDataGateway {
   }
 
   // ---------------------------------------------------------------------------
-  // newsFor → Marketaux /v1/news/all
-  //   ?symbols=..&filter_entities=true&language=tr&api_token=KEY
-  // → data[]: {title, source, url, published_at, entities[]: {sentiment_score}}
-  // Anahtar yoksa boş liste (zarif).
+  // newsFor → Finnhub /api/v1/company-news?symbol=..&from=..&to=..&token=KEY
+  //   → [{headline, source, url, datetime (unix s), summary, ...}]
+  // Hisse fiyatıyla AYNI Finnhub anahtarını kullanır (free tier 60/dk ≫ Marketaux
+  // 100/gün) → ek key/rotasyon GEREKMEZ. Anahtar yoksa boş liste (zarif).
   // ---------------------------------------------------------------------------
   @override
   Future<List<NewsItem>> newsFor(List<String> symbols, {int limit = 10}) async {
-    final key = config.marketauxKey;
+    final key = config.finnhubKey;
     if (key == null || key.isEmpty) return const [];
     if (symbols.isEmpty) return const [];
 
-    final uri = Uri.https('api.marketaux.com', '/v1/news/all', {
-      'symbols': symbols.map((s) => s.toUpperCase()).join(','),
-      'filter_entities': 'true',
-      'language': 'tr',
-      'api_token': key,
-    });
+    final now = DateTime.now();
+    String d(DateTime t) =>
+        '${t.year}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}';
+    final to = d(now);
+    final from = d(now.subtract(const Duration(days: 14)));
 
-    final body = await _safeGet(uri);
-    if (body == null) return const [];
-
-    try {
-      final json = jsonDecode(body);
-      if (json is! Map) return const [];
-      final data = json['data'];
-      if (data is! List) return const [];
-
-      final items = <NewsItem>[];
-      for (final raw in data) {
-        if (items.length >= limit) break;
-        if (raw is! Map) continue;
-
-        final title = raw['title'];
-        final url = raw['url'];
-        if (title is! String || url is! String) continue;
-
-        items.add(NewsItem(
-          title: title,
-          source: (raw['source'] as String?) ?? '',
-          url: url,
-          publishedAt: _parseDate(raw['published_at']) ?? DateTime.now(),
-          sentiment: _entitySentiment(raw['entities']),
-        ));
-      }
-      return items;
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  /// `entities[]` içindeki ilk geçerli `sentiment_score`'u döner (yoksa null).
-  static double? _entitySentiment(Object? entities) {
-    if (entities is! List) return null;
-    for (final e in entities) {
-      if (e is Map) {
-        final s = _asDouble(e['sentiment_score']);
-        if (s != null) return s;
+    final items = <NewsItem>[];
+    // Kota dostu: en fazla 3 sembol sorgula, sonuçları birleştir.
+    for (final symbol in symbols.take(3)) {
+      final uri = Uri.https('finnhub.io', '/api/v1/company-news', {
+        'symbol': symbol.toUpperCase(),
+        'from': from,
+        'to': to,
+        'token': key,
+      });
+      final body = await _safeGet(uri);
+      if (body == null) continue;
+      try {
+        final json = jsonDecode(body);
+        if (json is! List) continue;
+        for (final raw in json) {
+          if (raw is! Map) continue;
+          final title = raw['headline'];
+          final url = raw['url'];
+          if (title is! String || url is! String || title.isEmpty) continue;
+          final dt = raw['datetime'];
+          items.add(NewsItem(
+            title: title,
+            source: (raw['source'] as String?) ?? '',
+            url: url,
+            publishedAt: dt is num
+                ? DateTime.fromMillisecondsSinceEpoch(dt.toInt() * 1000)
+                : DateTime.now(),
+            sentiment: null, // Finnhub free-tier haberi makale-bazlı skor vermez
+          ));
+        }
+      } catch (_) {
+        // bu sembolü atla, diğerlerine devam
       }
     }
-    return null;
+    items.sort((a, b) => b.publishedAt.compareTo(a.publishedAt)); // en yeni önce
+    return items.length > limit ? items.sublist(0, limit) : items;
   }
 
   // ---------------------------------------------------------------------------

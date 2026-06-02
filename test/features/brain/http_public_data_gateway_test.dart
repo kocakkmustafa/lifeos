@@ -62,6 +62,15 @@ const _marketauxBody = '''
 }
 ''';
 
+/// Finnhub company-news canned gövde (array; datetime unix saniye, en yeni önce).
+const _finnhubNewsBody = '''
+[
+  {"headline": "Apple yeni ürün tanıttı", "source": "example.com", "url": "https://news.example/a1", "datetime": 1780000000, "summary": "x"},
+  {"headline": "İkinci haber", "source": "biz.example", "url": "https://news.example/a2", "datetime": 1779900000, "summary": "y"},
+  {"headline": "Üçüncü haber", "source": "fin.example", "url": "https://news.example/a3", "datetime": 1779800000, "summary": "z"}
+]
+''';
+
 /// Host'a göre canned gövde döndüren sahte HttpGet üretir.
 /// [captured] verilirse her çağrılan Uri kaydedilir (PII/parametre denetimi).
 HttpGet _cannedGet({List<Uri>? captured}) {
@@ -73,7 +82,9 @@ HttpGet _cannedGet({List<Uri>? captured}) {
       case 'api.frankfurter.dev':
         return _frankfurterBody;
       case 'finnhub.io':
-        return _finnhubBody;
+        return uri.path.contains('company-news')
+            ? _finnhubNewsBody
+            : _finnhubBody;
       case 'api.coingecko.com':
         return _coinGeckoBody;
       case 'api.marketaux.com':
@@ -180,11 +191,11 @@ void main() {
     });
   });
 
-  group('HttpPublicDataGateway — newsFor (Marketaux)', () {
-    test('key VERİLİ + canned → haber parse + sentiment', () async {
+  group('HttpPublicDataGateway — newsFor (Finnhub company-news)', () {
+    test('key VERİLİ + canned → haber parse (en yeni önce)', () async {
       final gw = HttpPublicDataGateway(
         get: _cannedGet(),
-        config: const PublicDataConfig(marketauxKey: 'demo'),
+        config: const PublicDataConfig(finnhubKey: 'demo'),
       );
       final news = await gw.newsFor(const ['AAPL']);
 
@@ -192,14 +203,13 @@ void main() {
       expect(news.first.title, 'Apple yeni ürün tanıttı');
       expect(news.first.source, 'example.com');
       expect(news.first.url, 'https://news.example/a1');
-      expect(news.first.sentiment, closeTo(0.5681, 1e-9));
-      expect(news.last.sentiment, isNull); // boş entities → null
+      expect(news.first.sentiment, isNull); // Finnhub free-tier sentiment vermez
     });
 
     test('limit uygulanır', () async {
       final gw = HttpPublicDataGateway(
         get: _cannedGet(),
-        config: const PublicDataConfig(marketauxKey: 'demo'),
+        config: const PublicDataConfig(finnhubKey: 'demo'),
       );
       final news = await gw.newsFor(const ['AAPL'], limit: 2);
       expect(news, hasLength(2));
