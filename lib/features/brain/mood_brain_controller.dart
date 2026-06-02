@@ -77,6 +77,33 @@ class MoodBrainController {
     );
   }
 
+  /// Son [days] günün mood girdileri (en yeni → en eski) — geçmiş ekranı için.
+  /// mood + energy ayrı hücrelerdir; güne göre eşlenir.
+  Future<List<MoodEntry>> history({int days = 30}) async {
+    final moodCells =
+        await _brain.repo.queryCells(family: CellFamily.measurement, kind: 'mood');
+    final energyCells = await _brain.repo
+        .queryCells(family: CellFamily.measurement, kind: 'energy');
+    final energyByDay = <String, int>{
+      for (final c in energyCells)
+        _dayKey(c.occurredAt): (c.data['value'] as num?)?.toInt() ?? 0,
+    };
+    final out = <MoodEntry>[];
+    for (final c in moodCells) {
+      final v = c.data['value'];
+      if (v is! num) continue;
+      final factors = c.data['factors'];
+      out.add(MoodEntry(
+        mood: v.toInt(),
+        energy: energyByDay[_dayKey(c.occurredAt)] ?? 0,
+        factors: factors is List ? factors.map((e) => '$e').toList() : const [],
+        date: c.occurredAt,
+      ));
+    }
+    out.sort((a, b) => b.date.compareTo(a.date)); // en yeni önce
+    return out.take(days).toList();
+  }
+
   String _dayKey(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }
@@ -90,4 +117,9 @@ final moodBrainControllerProvider = Provider<MoodBrainController>(
 /// Submit sonrası `ref.invalidate(moodTodayProvider)` ile tazelenir.
 final moodTodayProvider = FutureProvider<MoodEntry?>(
   (ref) => ref.watch(moodBrainControllerProvider).entryFor(DateTime.now()),
+);
+
+/// Son 30 günün mood geçmişi (geçmiş ekranı / sparkline).
+final moodHistoryProvider = FutureProvider<List<MoodEntry>>(
+  (ref) => ref.watch(moodBrainControllerProvider).history(),
 );

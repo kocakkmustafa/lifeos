@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/routines/widgets/today_routines_section.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/features/brain/presentation/mood_checkin.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -62,6 +63,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             body:
                 '"Dün az uyudun; bugün yoğun kardiyoyu atla, 20 dakika yürüyüş yeterli."',
           ),
+          const SizedBox(height: LifeTokens.space6),
+          const MoodCheckInCard(),
           const SizedBox(height: LifeTokens.space6),
           Text('BUGÜNKÜ RİTÜEL', style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
