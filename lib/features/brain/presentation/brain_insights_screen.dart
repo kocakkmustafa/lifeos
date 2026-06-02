@@ -9,6 +9,7 @@ import 'package:lifeos/shared/design/atoms.dart';
 // tokens.dart kendi LifeDomain enum'unu tanımlar; biz beynin LifeDomain'ini
 // (cell.dart) kullanıyoruz → çakışmayı önlemek için tokens'ınkini gizle.
 import 'package:lifeos/shared/design/tokens.dart' hide LifeDomain;
+import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 
 /// Beynin alanlar-arası içgörü taramasında izlediği temel ölçüm metrikleri.
 /// Beyinde gerçekten bulunan tüm `measurement` kind'leriyle birleşir (dinamik).
@@ -138,7 +139,10 @@ String _insightSentence(CrossMetricInsight ins, String a, String b) {
 
 /// `/brain/insights` — Çapraz-Alan İçgörüleri (Claude Design v2).
 class BrainInsightsScreen extends ConsumerStatefulWidget {
-  const BrainInsightsScreen({super.key});
+  /// Tab modu (İçgörü sekmesi): alt 4-tab bar gösterilir, geri butonu yok.
+  /// Pushed mod (Ayarlar → Beyin içgörüleri): tab-bar yok, geri otomatik.
+  final bool asTab;
+  const BrainInsightsScreen({super.key, this.asTab = false});
 
   @override
   ConsumerState<BrainInsightsScreen> createState() =>
@@ -192,6 +196,8 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
 
     return LifePageScaffold(
       topBar: const LifeTopBar(leftLabel: 'Beyin'),
+      bottomBar:
+          widget.asTab ? const LifeMainTabs(activeId: 'insights') : null,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [

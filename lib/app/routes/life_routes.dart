@@ -6,7 +6,7 @@ import 'package:lifeos/features/brain/presentation/domain_content_screen.dart';
 import 'package:lifeos/features/life/screens/goal_setting_screen.dart';
 import 'package:lifeos/features/vehicle/vehicle_screen.dart';
 import 'package:lifeos/features/z_raporu/z_raporu_screen.dart';
-import 'package:lifeos/features/insights/cross_domain_insights_screen.dart';
+import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/life/screens/breathing_screen.dart';
 import 'package:lifeos/features/templates/universal_template_screen.dart';
 import 'package:lifeos/features/life/presentation/screens/habits_screen.dart';
@@ -63,7 +63,7 @@ final List<RouteBase> lifeRoutes = [
   // ── Cross-Domain Insights ───────────────────────────
   GoRoute(
       path: '/insights/cross-domain',
-      builder: (_, __) => const CrossDomainInsightsScreen()),
+      builder: (_, __) => const BrainInsightsScreen(asTab: true)),
 
   // ── Breathing ────────────────────────────────────────
   GoRoute(
