@@ -34,6 +34,20 @@ const _yahooNewsBody = '''
 }
 ''';
 
+/// Finnhub quote canned gövde (ABD/USD — Yahoo boşken yedek için).
+const _finnhubBody = '''
+{"c": 201.5, "d": 1.5, "dp": 0.75, "h": 203.0, "l": 199.0, "o": 200.0, "pc": 200.0, "t": 1780258939}
+''';
+
+/// Finnhub company-news canned gövde. a1 url'si Yahoo ile ÇAKIŞIR (tekilleşme testi);
+/// f1 YENİ + en yeni zaman (birleşme + sıralama testi).
+const _finnhubNewsBody = '''
+[
+  {"headline": "Finnhub özel haberi", "source": "fin.us", "url": "https://news.example/f1", "datetime": 1780050000, "summary": "x"},
+  {"headline": "Apple yeni ürün tanıttı", "source": "example.com", "url": "https://news.example/a1", "datetime": 1780000000, "summary": "dup"}
+]
+''';
+
 /// Host'a göre canned gövde döndüren sahte HttpGet üretir.
 /// [captured] verilirse her çağrılan Uri kaydedilir (PII/parametre denetimi).
 HttpGet _cannedGet({List<Uri>? captured}) {
@@ -48,6 +62,10 @@ HttpGet _cannedGet({List<Uri>? captured}) {
         return uri.path.contains('/finance/search')
             ? _yahooNewsBody
             : _yahooBody;
+      case 'finnhub.io':
+        return uri.path.contains('company-news')
+            ? _finnhubNewsBody
+            : _finnhubBody;
       case 'api.coingecko.com':
         return _coinGeckoBody;
       default:
@@ -58,6 +76,12 @@ HttpGet _cannedGet({List<Uri>? captured}) {
 
 /// Her zaman null (ağ hatası simülasyonu).
 Future<String?> _nullGet(Uri uri, {Map<String, String>? headers}) async => null;
+
+/// Yahoo boş döner ama finnhub.io dolu — quote fallback testi.
+HttpGet _yahooNullFinnhubOk = (Uri uri, {Map<String, String>? headers}) async {
+  if (uri.host == 'finnhub.io') return _finnhubBody;
+  return null; // Yahoo dahil diğer her şey null
+};
 
 /// Yahoo Finance chart canned gövde (BIST örneği — TRY para birimi, son-ekli sembol).
 const _yahooBody = '''
@@ -125,7 +149,7 @@ void main() {
     });
   });
 
-  group('HttpPublicDataGateway — quote (Yahoo global, keysiz)', () {
+  group('HttpPublicDataGateway — quote (Yahoo global → Finnhub yedek)', () {
     test('hisse sembolü → Yahoo (KEYSİZ, global borsa) parse', () async {
       final gw = HttpPublicDataGateway(get: _cannedGet()); // key gerekmez
       final q = await gw.quote('THYAO.IS');
@@ -139,7 +163,19 @@ void main() {
           DateTime.fromMillisecondsSinceEpoch(1780258939 * 1000));
     });
 
-    test('Yahoo boş → null (zarif, fallback yok)', () async {
+    test('Yahoo boş → Finnhub yedek (keyli, ABD/USD)', () async {
+      final gw = HttpPublicDataGateway(
+        get: _yahooNullFinnhubOk,
+        config: const PublicDataConfig(finnhubKey: 'demo'),
+      );
+      final q = await gw.quote('AAPL');
+
+      expect(q, isNotNull);
+      expect(q!.price, 201.5); // _finnhubBody
+      expect(q.currency, 'USD');
+    });
+
+    test('Yahoo boş + Finnhub key YOK → null (zarif)', () async {
       final gw = HttpPublicDataGateway(get: _nullGet);
       expect(await gw.quote('AAPL'), isNull);
     });
@@ -165,22 +201,38 @@ void main() {
     });
   });
 
-  group('HttpPublicDataGateway — newsFor (Yahoo search, keysiz)', () {
-    test('canned → haber parse (keysiz, en yeni önce)', () async {
-      final gw = HttpPublicDataGateway(get: _cannedGet());
+  group('HttpPublicDataGateway — newsFor (Yahoo + Finnhub birleşik)', () {
+    test('Finnhub anahtarsız → yalnız Yahoo (keysiz, 3 haber)', () async {
+      final gw = HttpPublicDataGateway(get: _cannedGet()); // key yok
       final news = await gw.newsFor(const ['AAPL']);
 
-      expect(news, hasLength(3));
+      expect(news, hasLength(3)); // sadece Yahoo
       expect(news.first.title, 'Apple yeni ürün tanıttı');
-      expect(news.first.source, 'example.com');
       expect(news.first.url, 'https://news.example/a1');
-      expect(news.first.sentiment, isNull); // Yahoo makale-bazlı skor vermez
+      expect(news.first.sentiment, isNull);
     });
 
-    test('limit uygulanır', () async {
-      final gw = HttpPublicDataGateway(get: _cannedGet());
+    test('Yahoo + Finnhub BİRLEŞİR, url tekil, en yeni önce', () async {
+      final gw = HttpPublicDataGateway(
+        get: _cannedGet(),
+        config: const PublicDataConfig(finnhubKey: 'demo'),
+      );
+      final news = await gw.newsFor(const ['AAPL']);
+
+      // Yahoo 3 (a1,a2,a3) + Finnhub 2 (f1 yeni, a1 tekrar) → a1 tekilleşir = 4.
+      expect(news, hasLength(4));
+      expect(news.first.title, 'Finnhub özel haberi'); // 1780050000 en yeni
+      expect(news.map((n) => n.url), contains('https://news.example/f1'));
+      expect(news.where((n) => n.url == 'https://news.example/a1'), hasLength(1));
+    });
+
+    test('limit birleşik sonuca uygulanır', () async {
+      final gw = HttpPublicDataGateway(
+        get: _cannedGet(),
+        config: const PublicDataConfig(finnhubKey: 'demo'),
+      );
       final news = await gw.newsFor(const ['AAPL'], limit: 2);
-      expect(news, hasLength(2));
+      expect(news, hasLength(2)); // 4 tekil → ilk 2
     });
 
     test('boş sembol listesi → istek atılmaz, boş liste', () async {

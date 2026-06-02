@@ -38,4 +38,5 @@ exec flutter run "$@" \
   --dart-define=GEMINI_API_KEY="${GEMINI_API_KEY:-}" \
   --dart-define=GEMINI_MODEL="${GEMINI_MODEL:-gemini-1.5-flash}" \
   --dart-define=SENTRY_DSN="${SENTRY_DSN:-}" \
-  --dart-define=COINGECKO_API_KEY="${COINGECKO_API_KEY:-}"
+  --dart-define=COINGECKO_API_KEY="${COINGECKO_API_KEY:-}" \
+  --dart-define=FINNHUB_API_KEY="${FINNHUB_API_KEY:-}"
