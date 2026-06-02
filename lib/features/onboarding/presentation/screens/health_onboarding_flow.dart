@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/onboarding/presentation/providers/health_onboarding_provider.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class HealthOnboardingFlow extends ConsumerStatefulWidget {
   const HealthOnboardingFlow({super.key});
@@ -52,16 +53,44 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
         duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
   }
 
+  // Warm-paper styled input decoration, matching the rest of the app.
+  InputDecoration _fieldDecoration(String label, {String? suffix}) {
+    return InputDecoration(
+      labelText: label,
+      suffixText: suffix,
+      labelStyle: LifeType.body(context).copyWith(
+        fontSize: 14,
+        color: LifeTokens.inkSecondary,
+      ),
+      filled: true,
+      fillColor: LifeTokens.bgInset,
+      border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+          borderSide: const BorderSide(color: LifeTokens.line)),
+      enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+          borderSide: const BorderSide(color: LifeTokens.line)),
+      focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+          borderSide: const BorderSide(color: LifeTokens.accent)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(healthOnboardingProvider);
     final notifier = ref.read(healthOnboardingProvider.notifier);
 
     return Scaffold(
+      backgroundColor: LifeTokens.bgPrimary,
       appBar: AppBar(
-        title: const Text('Health Identity'),
+        backgroundColor: LifeTokens.bgPrimary,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: LifeTokens.bgPrimary,
+        title: Text('Sağlık Kimliği', style: LifeType.h2(context)),
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(Icons.close, color: LifeTokens.inkPrimary),
           onPressed: () => context.pop(),
         ),
       ),
@@ -89,8 +118,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   // ── 1. Basic Info ────────────────────────────────────────────────────────
   Widget _buildStep1BasicInfo(HealthOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Basic Information',
-      description: 'We need this to compute your BMR and TDEE accurately.',
+      title: 'Temel Bilgiler',
+      description: 'BMR ve TDEE\'ni doğru hesaplamak için bunlara ihtiyacımız var.',
       canGoBack: false,
       onNext: () {
         final age = int.tryParse(_ageCtrl.text);
@@ -102,7 +131,7 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
           _nextPage();
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Please fill all fields')));
+              const SnackBar(content: Text('Lütfen tüm alanları doldur')));
         }
       },
       child: Column(
@@ -111,33 +140,46 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
             children: [
               Expanded(
                 child: RadioListTile<bool>(
-                  title: const Text('Male'),
+                  title: Text('Erkek', style: LifeType.body(context)),
                   value: true,
                   groupValue: _isMale,
+                  activeColor: LifeTokens.accent,
+                  contentPadding: EdgeInsets.zero,
                   onChanged: (v) => setState(() => _isMale = v!),
                 ),
               ),
               Expanded(
                 child: RadioListTile<bool>(
-                  title: const Text('Female'),
+                  title: Text('Kadın', style: LifeType.body(context)),
                   value: false,
                   groupValue: _isMale,
+                  activeColor: LifeTokens.accent,
+                  contentPadding: EdgeInsets.zero,
                   onChanged: (v) => setState(() => _isMale = v!),
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 8),
           TextField(
               controller: _ageCtrl,
-              decoration: const InputDecoration(labelText: 'Age'),
+              cursorColor: LifeTokens.accent,
+              style: LifeType.body(context),
+              decoration: _fieldDecoration('Yaş'),
               keyboardType: TextInputType.number),
+          const SizedBox(height: 12),
           TextField(
               controller: _heightCtrl,
-              decoration: const InputDecoration(labelText: 'Height (cm)'),
+              cursorColor: LifeTokens.accent,
+              style: LifeType.body(context),
+              decoration: _fieldDecoration('Boy', suffix: 'cm'),
               keyboardType: TextInputType.number),
+          const SizedBox(height: 12),
           TextField(
               controller: _weightCtrl,
-              decoration: const InputDecoration(labelText: 'Weight (kg)'),
+              cursorColor: LifeTokens.accent,
+              style: LifeType.body(context),
+              decoration: _fieldDecoration('Kilo', suffix: 'kg'),
               keyboardType: TextInputType.number),
         ],
       ),
@@ -147,33 +189,42 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   // ── 2. Medical ───────────────────────────────────────────────────────────
   Widget _buildStep2Medical(HealthOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Medical History',
-      description: 'Any active illnesses, allergies, or medications?',
+      title: 'Tıbbi Geçmiş',
+      description: 'Aktif bir rahatsızlık, alerji veya ilaç var mı?',
       onBack: _prevPage,
       onNext: () {
         // We'll skip complex list builders for MVP UI speed and just advance
         notifier.setMedical(illnesses: [], medications: [], allergies: []);
         _nextPage();
       },
-      child: const Center(child: Text('Add Medical Items (Optional)')),
+      child: Center(
+          child: Text('Tıbbi Öğe Ekle (Opsiyonel)',
+              style: LifeType.caption(context))),
     );
   }
 
   // ── 3. Goal ──────────────────────────────────────────────────────────────
   Widget _buildStep3Goal(
       HealthOnboardingNotifier notifier, String? currentGoal) {
-    final goals = ['Cut', 'Bulk', 'Maintain', 'Recomposition'];
+    const goals = [
+      ('Cut', 'Yağ Yakımı'),
+      ('Bulk', 'Kütle Artışı'),
+      ('Maintain', 'Koruma'),
+      ('Recomposition', 'Rekompozisyon'),
+    ];
     return _WizardPage(
-      title: 'Primary Goal',
-      description: 'What are you trying to achieve?',
+      title: 'Birincil Hedef',
+      description: 'Neyi başarmaya çalışıyorsun?',
       onBack: _prevPage,
       onNext: currentGoal == null ? null : _nextPage,
       child: Column(
         children: goals.map((g) {
           return RadioListTile<String>(
-            title: Text(g),
-            value: g.toLowerCase(),
+            title: Text(g.$2, style: LifeType.body(context)),
+            value: g.$1.toLowerCase(),
             groupValue: currentGoal?.toLowerCase(),
+            activeColor: LifeTokens.accent,
+            contentPadding: EdgeInsets.zero,
             onChanged: (v) {
               if (v != null) {
                 notifier.setGoalType(v);
@@ -188,8 +239,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   // ── 4. Activity ──────────────────────────────────────────────────────────
   Widget _buildStep4Activity(HealthOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Activity Level',
-      description: 'How active are you on average?',
+      title: 'Aktivite Seviyesi',
+      description: 'Ortalama ne kadar aktifsin?',
       onBack: _prevPage,
       onNext: () {
         notifier.setActivityFactor(_activityFactor);
@@ -198,24 +249,32 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
       child: Column(
         children: [
           RadioListTile<double>(
-              title: const Text('Sedentary (1.2)'),
+              title: Text('Hareketsiz (1.2)', style: LifeType.body(context)),
               value: 1.2,
               groupValue: _activityFactor,
+              activeColor: LifeTokens.accent,
+              contentPadding: EdgeInsets.zero,
               onChanged: (v) => setState(() => _activityFactor = v!)),
           RadioListTile<double>(
-              title: const Text('Light (1.375)'),
+              title: Text('Hafif (1.375)', style: LifeType.body(context)),
               value: 1.375,
               groupValue: _activityFactor,
+              activeColor: LifeTokens.accent,
+              contentPadding: EdgeInsets.zero,
               onChanged: (v) => setState(() => _activityFactor = v!)),
           RadioListTile<double>(
-              title: const Text('Moderate (1.55)'),
+              title: Text('Orta (1.55)', style: LifeType.body(context)),
               value: 1.55,
               groupValue: _activityFactor,
+              activeColor: LifeTokens.accent,
+              contentPadding: EdgeInsets.zero,
               onChanged: (v) => setState(() => _activityFactor = v!)),
           RadioListTile<double>(
-              title: const Text('Active (1.725)'),
+              title: Text('Aktif (1.725)', style: LifeType.body(context)),
               value: 1.725,
               groupValue: _activityFactor,
+              activeColor: LifeTokens.accent,
+              contentPadding: EdgeInsets.zero,
               onChanged: (v) => setState(() => _activityFactor = v!)),
         ],
       ),
@@ -224,18 +283,24 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
 
   // ── 5. Diet Pref ─────────────────────────────────────────────────────────
   Widget _buildStep5DietPref(HealthOnboardingNotifier notifier, String? pref) {
-    final prefs = ['Balanced', 'High Protein', 'Low Carb'];
+    const prefs = [
+      ('Balanced', 'Dengeli'),
+      ('High Protein', 'Yüksek Protein'),
+      ('Low Carb', 'Düşük Karbonhidrat'),
+    ];
     return _WizardPage(
-      title: 'Diet Preference',
-      description: 'How do you prefer your macronutrients distributed?',
+      title: 'Beslenme Tercihi',
+      description: 'Makro besinlerini nasıl dağıtmayı tercih edersin?',
       onBack: _prevPage,
       onNext: pref == null ? null : _nextPage,
       child: Column(
         children: prefs
             .map((p) => RadioListTile<String>(
-                  title: Text(p),
-                  value: p.toLowerCase(),
+                  title: Text(p.$2, style: LifeType.body(context)),
+                  value: p.$1.toLowerCase(),
                   groupValue: pref?.toLowerCase(),
+                  activeColor: LifeTokens.accent,
+                  contentPadding: EdgeInsets.zero,
                   onChanged: (v) {
                     if (v != null) notifier.setDietPreference(v);
                   },
@@ -249,24 +314,25 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   Widget _buildStep6WorkoutConfig(
       HealthOnboardingNotifier notifier, String? split, int? freq) {
     return _WizardPage(
-      title: 'Workout Structure',
-      description: 'Define your weekly training split.',
+      title: 'Antrenman Yapısı',
+      description: 'Haftalık antrenman bölümünü tanımla.',
       onBack: _prevPage,
       onNext: () {
         notifier.setWorkoutStructure(
             splitType: split ?? 'Push/Pull/Legs', weeklyFrequency: freq ?? 4);
         _nextPage();
       },
-      child: const Center(
-          child: Text('Draft Split Config... Select Next for now.')),
+      child: Center(
+          child: Text('Bölüm yapısı taslağı... Şimdilik İleri\'ye dokun.',
+              style: LifeType.caption(context))),
     );
   }
 
   // ── 7. Exercise Builder ──────────────────────────────────────────────────
   Widget _buildStep7ExerciseBuilder(HealthOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Exercise Builder',
-      description: 'Select your specific exercises per day.',
+      title: 'Egzersiz Oluşturucu',
+      description: 'Her gün için egzersizlerini seç.',
       onBack: _prevPage,
       onNext: () {
         // Skip for MVP, assume default list mapped
@@ -282,16 +348,17 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
         });
         _nextPage();
       },
-      child: const Center(
-          child: Text('Build routine... Select Next to skip to Cardio')),
+      child: Center(
+          child: Text('Rutin oluştur... Kardiyoya geçmek için İleri\'ye dokun',
+              style: LifeType.caption(context))),
     );
   }
 
   // ── 8. Cardio ────────────────────────────────────────────────────────────
   Widget _buildStep8Cardio(HealthOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Cardio Target',
-      description: 'Target minutes per week.',
+      title: 'Kardiyo Hedefi',
+      description: 'Haftalık hedef dakika.',
       onBack: _prevPage,
       onNext: () {
         final val = int.tryParse(_cardioCtrl.text) ?? 0;
@@ -300,7 +367,9 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
       },
       child: TextField(
           controller: _cardioCtrl,
-          decoration: const InputDecoration(labelText: 'Minutes / Week'),
+          cursorColor: LifeTokens.accent,
+          style: LifeType.body(context),
+          decoration: _fieldDecoration('Dakika / Hafta'),
           keyboardType: TextInputType.number),
     );
   }
@@ -312,8 +381,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
       _hydrationCtrl.text = recommendedMl.toString();
     }
     return _WizardPage(
-      title: 'Hydration Target',
-      description: 'We suggest 35ml per kg of bodyweight.',
+      title: 'Su Hedefi',
+      description: 'Vücut ağırlığının her kg\'ı için 35ml öneriyoruz.',
       onBack: _prevPage,
       onNext: () {
         final val = int.tryParse(_hydrationCtrl.text) ?? 2000;
@@ -322,8 +391,9 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
       },
       child: TextField(
           controller: _hydrationCtrl,
-          decoration:
-              const InputDecoration(labelText: 'Ml / Day', suffixText: 'ml'),
+          cursorColor: LifeTokens.accent,
+          style: LifeType.body(context),
+          decoration: _fieldDecoration('Ml / Gün', suffix: 'ml'),
           keyboardType: TextInputType.number),
     );
   }
@@ -335,8 +405,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
       _sleepCtrl.text = recommendedHours.toString();
     }
     return _WizardPage(
-      title: 'Sleep Target',
-      description: 'Aim for 7-9 hours per night.',
+      title: 'Uyku Hedefi',
+      description: 'Gece başına 7-9 saat hedefle.',
       onBack: _prevPage,
       onNext: () {
         final val = double.tryParse(_sleepCtrl.text) ?? 8.0;
@@ -345,8 +415,9 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
       },
       child: TextField(
           controller: _sleepCtrl,
-          decoration:
-              const InputDecoration(labelText: 'Hours', suffixText: 'hrs'),
+          cursorColor: LifeTokens.accent,
+          style: LifeType.body(context),
+          decoration: _fieldDecoration('Saat', suffix: 'saat'),
           keyboardType: const TextInputType.numberWithOptions(decimal: true)),
     );
   }
@@ -355,8 +426,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   Widget _buildStep11FinalSubmit(
       HealthOnboardingState state, HealthOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Review & Build Engine',
-      description: 'Here are your calculated baselines.',
+      title: 'Gözden Geçir & Motoru Kur',
+      description: 'Hesaplanan referans değerlerin burada.',
       onBack: _prevPage,
       onNext: state.isSubmitting
           ? null
@@ -366,21 +437,49 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
                 context.go('/health'); // Navigate to health dashboard
               }
             },
-      nextLabel: state.isSubmitting ? 'Building...' : 'Complete Onboarding',
+      nextLabel: state.isSubmitting ? 'Oluşturuluyor...' : 'Kurulumu Tamamla',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (state.error != null)
-            Text(state.error!, style: const TextStyle(color: Color(0xFFA84A3A))),
-          Text('BMR: ${state.bmr?.toStringAsFixed(0)} kcal'),
-          Text('TDEE: ${state.tdee?.toStringAsFixed(0)} kcal'),
-          const Divider(),
-          Text('Goal: ${state.goalType?.toUpperCase()}'),
-          Text(
-              'Target Calories: ${state.targetCalories?.toStringAsFixed(0)} kcal'),
-          Text('Protein: ${state.targetProteinG}g'),
-          Text('Fats: ${state.targetFatsG}g'),
-          Text('Carbs: ${state.targetCarbsG}g'),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(state.error!,
+                  style: LifeType.body(context).copyWith(
+                    fontSize: 13,
+                    color: LifeTokens.danger,
+                  )),
+            ),
+          _buildSummaryRow('BMR', '${state.bmr?.toStringAsFixed(0)} kcal'),
+          _buildSummaryRow('TDEE', '${state.tdee?.toStringAsFixed(0)} kcal'),
+          const Divider(color: LifeTokens.line, height: 28),
+          _buildSummaryRow('Hedef', state.goalType?.toUpperCase() ?? ''),
+          _buildSummaryRow('Hedef Kalori',
+              '${state.targetCalories?.toStringAsFixed(0)} kcal'),
+          _buildSummaryRow('Protein', '${state.targetProteinG}g'),
+          _buildSummaryRow('Yağ', '${state.targetFatsG}g'),
+          _buildSummaryRow('Karbonhidrat', '${state.targetCarbsG}g'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label,
+              style: LifeType.body(context).copyWith(
+                fontSize: 14,
+                color: LifeTokens.inkSecondary,
+              )),
+          Text(value,
+              style: LifeType.numInline(context).copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              )),
         ],
       ),
     );
@@ -405,7 +504,7 @@ class _WizardPage extends StatelessWidget {
     this.onBack,
     this.onNext,
     this.canGoBack = true,
-    this.nextLabel = 'Next',
+    this.nextLabel = 'İleri',
   });
 
   @override
@@ -415,17 +514,9 @@ class _WizardPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.bold)),
+          Text(title, style: LifeType.h1(context)),
           const SizedBox(height: 8),
-          Text(description,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(color: const Color(0xFF8A887F))),
+          Text(description, style: LifeType.caption(context)),
           const SizedBox(height: 32),
           Expanded(child: SingleChildScrollView(child: child)),
           const SizedBox(height: 16),
@@ -433,12 +524,39 @@ class _WizardPage extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               if (canGoBack)
-                TextButton(onPressed: onBack, child: const Text('Back'))
+                TextButton(
+                    onPressed: onBack,
+                    style: TextButton.styleFrom(
+                      foregroundColor: LifeTokens.inkSecondary,
+                    ),
+                    child: Text('Geri',
+                        style: LifeType.body(context).copyWith(
+                          fontSize: 14,
+                          color: LifeTokens.inkSecondary,
+                        )))
               else
                 const SizedBox.shrink(),
               FilledButton(
                 onPressed: onNext,
-                child: Text(nextLabel),
+                style: FilledButton.styleFrom(
+                  backgroundColor: LifeTokens.accent,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: LifeTokens.bgInset,
+                  disabledForegroundColor: LifeTokens.inkTertiary,
+                  elevation: 0,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                  shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(LifeTokens.radiusCard)),
+                ),
+                child: Text(nextLabel,
+                    style: LifeType.body(context).copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color:
+                          onNext == null ? LifeTokens.inkTertiary : Colors.white,
+                    )),
               ),
             ],
           )
