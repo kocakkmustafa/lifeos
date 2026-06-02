@@ -2,106 +2,234 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/services/streak_service.dart';
+import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
+import 'package:lifeos/features/finance/providers/finance_dashboard_provider.dart';
+import 'package:lifeos/features/life/providers/habit_provider.dart';
+import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/home` — five life-domain rows.
 ///
 /// Rewritten 1:1 against `Main Flow.html` → screen-home (Claude Design V2).
-/// Each row is a thin notebook entry: small domain dot + label, an italic
-/// AI one-liner, mono metrics, and a hairline-thin sparkline. No cards, no
-/// shadows, no glass.
+/// Each row is a thin notebook entry: small domain dot + label, an optional
+/// AI one-liner, and mono metrics. No cards, no shadows, no glass.
+///
+/// Every metric below is bound to a real provider. Elements without a real
+/// data source (fake sparklines, invented specifics, mock weekly series) are
+/// intentionally omitted rather than fabricated.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final date = ref.watch(todayDateProvider);
+
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: '5 alan · 29 Nis',
+      topBar: LifeTopBar(
+        leftLabel: '5 alan · ${_formatDayMonth(date)}',
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-        children: const [
-          _DomainRow(
-            domain: LifeDomain.health,
-            label: 'Sağlık',
-            aiLine: '"Bugün iyi durumdasın."',
-            metrics: ['Readiness 78', 'Streak 12 gün'],
-            spark: [18, 16, 20, 12, 14, 9, 15, 10, 7, 11, 5, 8, 4],
-            pending: true,
-            route: '/health',
-          ),
-          _DomainRow(
-            domain: LifeDomain.finance,
-            label: 'Finans',
-            aiLine: '"Bu ay +%2.3"',
-            metrics: ['Net değer ₺248.120', 'Bütçe %68'],
-            spark: [22, 20, 21, 16, 17, 14, 15, 11, 9, 12, 8, 7, 5],
-            pending: true,
-            route: '/finance',
-          ),
-          _DomainRow(
-            domain: LifeDomain.education,
-            label: 'Eğitim',
-            aiLine: '"12 saat çalışma · 4 kurs aktif"',
-            metrics: ['Bu hafta 12s 20d', 'hedef 15s'],
-            metricColors: [null, LifeTokens.inkTertiary],
-            spark: [15, 18, 12, 20, 16, 8, 12, 18, 10, 14, 16, 9, 12],
-            route: '/education',
-          ),
-          _DomainRow(
-            domain: LifeDomain.life,
-            label: 'Yaşam',
-            aiLine: '"Hizalama 8.2/10 · 3 hedef aktif"',
-            metrics: ['Son 7 gün 7.9 ort.'],
-            spark: [14, 12, 15, 11, 13, 10, 9, 12, 8, 11, 9, 7, 8],
-            route: '/life-dashboard',
-          ),
-          _DomainRow(
-            domain: LifeDomain.vehicle,
-            label: 'Araç · Honda Civic',
-            aiLine: '"92.400 km · servis 3 hafta sonra"',
-            metrics: ['Bu ay 1.240 km', '5.6 lt/100km'],
-            spark: [12, 18, 14, 20, 16, 18, 11, 15, 17, 13, 18, 14, 16],
-            pending: true,
-            isLast: true,
-            route: '/vehicle',
-          ),
+        children: [
+          _buildHealthRow(context, ref, date),
+          _buildFinanceRow(context, ref),
+          _buildEducationRow(context, ref, date),
+          _buildLifeRow(context, ref, date),
+          _buildVehicleRow(context, ref),
         ],
       ),
     );
   }
+
+  // ── Health ─────────────────────────────────────────────────────────
+  Widget _buildHealthRow(BuildContext context, WidgetRef ref, DateTime date) {
+    final health = ref.watch(healthAggregatesProvider(date));
+    final streak =
+        StreakService.computeModuleStreak(module: 'health').currentStreak;
+
+    final metrics = <String>['${health.dietKcal} kcal'];
+    if (health.sleepTstMinutes > 0) {
+      metrics.add('${health.sleepHours.toStringAsFixed(1)}s uyku');
+    }
+    if (streak > 0) {
+      metrics.add('Seri $streak gün');
+    }
+
+    return _DomainRow(
+      domain: LifeDomain.health,
+      label: 'Sağlık',
+      metrics: metrics,
+      route: '/health',
+    );
+  }
+
+  // ── Finance ────────────────────────────────────────────────────────
+  Widget _buildFinanceRow(BuildContext context, WidgetRef ref) {
+    final vmAsync = ref.watch(financeDashboardVMProvider);
+
+    return vmAsync.when(
+      loading: () => const _DomainRow(
+        domain: LifeDomain.finance,
+        label: 'Finans',
+        metrics: [],
+        route: '/finance',
+      ),
+      error: (_, __) => const _DomainRow(
+        domain: LifeDomain.finance,
+        label: 'Finans',
+        metrics: [],
+        route: '/finance',
+      ),
+      data: (vm) {
+        final pct = vm.monthlyChangePercent;
+        final sign = pct >= 0 ? '+' : '';
+        return _DomainRow(
+          domain: LifeDomain.finance,
+          label: 'Finans',
+          metrics: [
+            vm.formattedNetWorth,
+            '$sign${pct.toStringAsFixed(1)}%',
+          ],
+          metricColors: const [null, LifeTokens.inkTertiary],
+          // The one row with a real series.
+          spark: vm.history.map((s) => s.y).toList(),
+          route: '/finance',
+        );
+      },
+    );
+  }
+
+  // ── Education ──────────────────────────────────────────────────────
+  Widget _buildEducationRow(
+      BuildContext context, WidgetRef ref, DateTime date) {
+    final summary = ref.watch(educationSummaryProvider(date));
+
+    final metrics = <String>['${summary.totalMinutes} dk bugün'];
+    if (summary.totalTasks > 0) {
+      metrics.add('${summary.completedTasks}/${summary.totalTasks} görev');
+    }
+
+    return _DomainRow(
+      domain: LifeDomain.education,
+      label: 'Eğitim',
+      metrics: metrics,
+      metricColors: const [null, LifeTokens.inkTertiary],
+      route: '/education',
+    );
+  }
+
+  // ── Life ───────────────────────────────────────────────────────────
+  Widget _buildLifeRow(BuildContext context, WidgetRef ref, DateTime date) {
+    final alignment = ref.watch(alignmentScoreProvider(date));
+    final habitCount = ref.watch(habitProvider).habits.length;
+
+    final metrics = <String>[
+      'Hizalama ${(alignment.score / 10).toStringAsFixed(1)}/10',
+    ];
+    if (habitCount > 0) {
+      metrics.add('$habitCount alışkanlık');
+    }
+
+    return _DomainRow(
+      domain: LifeDomain.life,
+      label: 'Yaşam',
+      aiLine: alignment.suggestion.isNotEmpty
+          ? '"${alignment.suggestion}"'
+          : null,
+      metrics: metrics,
+      route: '/life-dashboard',
+    );
+  }
+
+  // ── Vehicle ────────────────────────────────────────────────────────
+  Widget _buildVehicleRow(BuildContext context, WidgetRef ref) {
+    final vehicles = ref.watch(vehicleProvider);
+
+    if (vehicles.isEmpty) {
+      return const _DomainRow(
+        domain: LifeDomain.vehicle,
+        label: 'Araç',
+        metrics: ['araç eklenmedi'],
+        metricColors: [LifeTokens.inkTertiary],
+        isLast: true,
+        route: '/vehicle',
+      );
+    }
+
+    final v = vehicles.first;
+    final label = '${v.make} ${v.model}'.trim();
+    final metrics = <String>[
+      '${v.mileage.toStringAsFixed(0)} km',
+    ];
+    if (v.nextServiceDate != null) {
+      metrics.add('servis ${_formatDayMonth(v.nextServiceDate!)}');
+    }
+
+    return _DomainRow(
+      domain: LifeDomain.vehicle,
+      label: label.isEmpty ? 'Araç' : 'Araç · $label',
+      metrics: metrics,
+      metricColors: metrics.length > 1
+          ? const [null, LifeTokens.inkTertiary]
+          : null,
+      isLast: true,
+      route: '/vehicle',
+    );
+  }
 }
+
+// ── Turkish day · month formatter ─────────────────────────────────────
+//
+// e.g. DateTime(2025, 4, 29) → "29 Nis". Local to this screen; matches the
+// abbreviation style used across the other domain screens.
+const List<String> _trMonthsShort = [
+  'Oca',
+  'Şub',
+  'Mar',
+  'Nis',
+  'May',
+  'Haz',
+  'Tem',
+  'Ağu',
+  'Eyl',
+  'Eki',
+  'Kas',
+  'Ara',
+];
+
+String _formatDayMonth(DateTime d) => '${d.day} ${_trMonthsShort[d.month - 1]}';
 
 class _DomainRow extends StatelessWidget {
   final LifeDomain domain;
   final String label;
-  final String aiLine;
+  final String? aiLine;
   final List<String> metrics;
   final List<Color?>? metricColors;
-  final List<double> spark;
-  final bool pending;
+  final List<double>? spark;
   final bool isLast;
   final String route;
 
   const _DomainRow({
     required this.domain,
     required this.label,
-    required this.aiLine,
     required this.metrics,
-    required this.spark,
     required this.route,
+    this.aiLine,
     this.metricColors,
-    this.pending = false,
+    this.spark,
     this.isLast = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final spark = this.spark;
     return InkWell(
       onTap: () => context.push(route),
       child: Container(
@@ -125,25 +253,27 @@ class _DomainRow extends StatelessWidget {
                   label.toUpperCase(),
                   style: LifeType.sectionLabel(context),
                 ),
-                const Spacer(),
-                if (pending)
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: LifeTokens.accent,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              aiLine,
-              style: LifeType.aiVoice(context).copyWith(fontSize: 16),
-            ),
-            const SizedBox(height: 8),
-            _MetricsLine(metrics: metrics, colors: metricColors),
+            if (aiLine != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                aiLine!,
+                style: LifeType.aiVoice(context).copyWith(fontSize: 16),
+              ),
+            ],
+            if (metrics.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              _MetricsLine(metrics: metrics, colors: metricColors),
+            ],
+            if (spark != null && spark.length >= 2) ...[
+              const SizedBox(height: 12),
+              Sparkline(
+                values: spark,
+                color: LifeTokens.domain(domain),
+                height: 24,
+              ),
+            ],
           ],
         ),
       ),

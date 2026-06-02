@@ -2,6 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/services/streak_service.dart';
+import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
+import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
+import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
+import 'package:lifeos/features/life/providers/habit_provider.dart';
+import 'package:lifeos/features/life/providers/quarterly_plan_provider.dart';
+import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -9,8 +17,8 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// `/life-dashboard` — Claude Design V2.
 ///
 /// Hero: vertical alignment scale (dot positioned on a 110px axis) +
-/// big "8.2 / 10" score. Pill nav · alignment slider · today rituals ·
-/// inline journal.
+/// big "x / 10" score. Pill nav · alignment readout · today rituals ·
+/// inline journal. All values bind to real providers.
 class LifeDashboardScreen extends ConsumerStatefulWidget {
   const LifeDashboardScreen({super.key});
 
@@ -21,17 +29,7 @@ class LifeDashboardScreen extends ConsumerStatefulWidget {
 
 class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
   int _pill = 0;
-  double _alignmentToday = 0.8;
-  final List<({String label, bool done})> _rituals = [
-    (label: 'Sabah ritüeli (15 dk)', done: true),
-    (label: 'Eşle 30 dk konuşma', done: true),
-    (label: 'Telefonsuz akşam yemeği', done: false),
-    (label: 'Şükran notu (3 madde)', done: false),
-  ];
-  final _journalCtrl = TextEditingController(
-    text:
-        'Sonbaharın gelmesi tuhaf bir sakinlik veriyor. Vizyon dokümanını hafta sonu tekrar açacağım.',
-  );
+  final _journalCtrl = TextEditingController();
 
   static const _pills = [
     'Bugün',
@@ -49,6 +47,9 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final date = ref.watch(todayDateProvider);
+    final suggestion = ref.watch(alignmentScoreProvider(date)).suggestion;
+
     return LifePageScaffold(
       topBar: const LifeTopBar(
         leftLabel: 'Alanlar · Yaşam',
@@ -59,12 +60,13 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           _hero(context),
-          const SizedBox(height: LifeTokens.space5),
-          const AiCard(
-            roleTag: 'PSİKOLOG',
-            body:
-                '"Hedeflerinin %70\'i önümüzdeki 3 ayda. Rota netleşmiş gözüküyor."',
-          ),
+          if (suggestion.trim().isNotEmpty) ...[
+            const SizedBox(height: LifeTokens.space5),
+            AiCard(
+              roleTag: 'PSİKOLOG',
+              body: suggestion,
+            ),
+          ],
           const SizedBox(height: LifeTokens.space4),
           PillNav(
             items: _pills,
@@ -95,27 +97,33 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
   List<Widget> _pillContent(BuildContext context) {
     switch (_pill) {
       case 1:
-        return _goalsList();
+        return _goalsList(context);
       case 2:
         return _alignmentSlider(context);
       case 3:
-        return _characterList();
+        return _characterList(context);
       case 4:
-        return _visionList();
+        return _visionList(context);
       case 0:
       default:
         return _todayContent(context);
     }
   }
 
-  /// 0 — Bugün: hizalama slider + alışkanlık + journal.
+  /// 0 — Bugün: hizalama okuması (read-only) + alışkanlık + journal.
   List<Widget> _todayContent(BuildContext context) {
+    final date = ref.watch(todayDateProvider);
+    final score = ref.watch(alignmentScoreProvider(date)).score;
+    final habitState = ref.watch(habitProvider);
+
     return [
       Text(
         'BUGÜN DEĞERLERİNLE NE KADAR HİZALIYDIN?',
         style: LifeType.sectionLabel(context),
       ),
       const SizedBox(height: LifeTokens.space3),
+      // Read-only: alignment is computed from your logged activity, not a
+      // manual slider. The thumb reflects today's score (0..1).
       SliderTheme(
         data: SliderThemeData(
           activeTrackColor: LifeTokens.inkPrimary,
@@ -130,13 +138,13 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
               const RoundSliderOverlayShape(overlayRadius: 18),
         ),
         child: Slider(
-          value: _alignmentToday,
-          onChanged: (v) => setState(() => _alignmentToday = v),
+          value: (score / 100).clamp(0.0, 1.0),
+          onChanged: null,
         ),
       ),
       const SizedBox(height: 8),
       Text(
-        '1 — uzaktım · 10 — tam hizada',
+        '1 — uzaktım · 10 — tam hizada · bugün ${(score / 10).toStringAsFixed(1)}',
         style: LifeType.caption(context).copyWith(
           fontSize: 12,
           color: LifeTokens.inkTertiary,
@@ -146,16 +154,26 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
       Text('BUGÜNKÜ ALIŞKANLIKLAR',
           style: LifeType.sectionLabel(context)),
       const SizedBox(height: LifeTokens.space2),
-      for (var i = 0; i < _rituals.length; i++)
-        RitualCheckbox(
-          label: _rituals[i].label,
-          done: _rituals[i].done,
-          showBottomBorder: i == _rituals.length - 1,
-          onChanged: (v) => setState(() => _rituals[i] = (
-            label: _rituals[i].label,
-            done: v,
-          )),
-        ),
+      if (habitState.habits.isEmpty)
+        EmptyState(
+          message: habitState.isLoading
+              ? 'Alışkanlıklar yükleniyor…'
+              : 'Henüz alışkanlık yok.',
+          cta: habitState.isLoading ? null : 'Alışkanlık ekle',
+          onCta: habitState.isLoading
+              ? null
+              : () => context.push('/life/habits'),
+        )
+      else
+        for (var i = 0; i < habitState.habits.length; i++)
+          RitualCheckbox(
+            label: habitState.habits[i].name,
+            done: habitState.todayStatus[habitState.habits[i].id] ?? false,
+            showBottomBorder: i == habitState.habits.length - 1,
+            onChanged: (_) => ref
+                .read(habitProvider.notifier)
+                .toggleHabit(habitState.habits[i].id),
+          ),
       const SizedBox(height: LifeTokens.space5),
       Text('BUGÜNKÜ JOURNAL', style: LifeType.sectionLabel(context)),
       const SizedBox(height: LifeTokens.space2),
@@ -163,109 +181,154 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     ];
   }
 
-  /// 1 — Hedefler: aktif yaşam hedefleri.
-  List<Widget> _goalsList() {
-    return const [
-      TimelineRow(
-        time: '%80',
-        title: 'Sağlıklı yaşam tarzı',
-        detail: '4 alışkanlık aktif · streak 18 gün',
-        trailing: 'aktif',
-        done: true,
-      ),
-      TimelineRow(
-        time: '%55',
-        title: 'Kariyer — Tech lead\'e geçiş',
-        detail: 'Flutter mastery + mentor verme',
-        trailing: 'aktif',
-        done: true,
-      ),
-      TimelineRow(
-        time: '%40',
-        title: 'İlişki — eşle haftalık 1 plan',
-        detail: '3/4 hafta',
-        trailing: 'aktif',
-        done: true,
-      ),
-      TimelineRow(
-        time: '%12',
-        title: 'Yeni dil — İspanyolca',
-        detail: 'Daha yeni başladım',
-        trailing: 'aktif',
-        done: true,
-      ),
+  /// 1 — Hedefler: aktif çeyreklik plan hedefleri.
+  List<Widget> _goalsList(BuildContext context) {
+    final planState = ref.watch(quarterlyPlanProvider);
+    final plan = planState.activePlan;
+    final goals = plan?.goals ?? const <QuarterlyGoal>[];
+
+    if (goals.isEmpty) {
+      return [
+        EmptyState(
+          message: planState.isLoading
+              ? 'Hedefler yükleniyor…'
+              : 'Aktif çeyreklik plan yok.',
+          cta: planState.isLoading ? null : 'Çeyreklik plan oluştur',
+          onCta: planState.isLoading
+              ? null
+              : () => context.push('/life/quarterly-plan'),
+        ),
+      ];
+    }
+
+    final rows = <Widget>[];
+    for (var i = 0; i < goals.length; i++) {
+      final g = goals[i];
+      final pct = (g.progressFraction * 100).round();
+      final detailParts = <String>[];
+      if (g.description != null && g.description!.trim().isNotEmpty) {
+        detailParts.add(g.description!.trim());
+      }
+      detailParts.add(
+        '${_fmt(g.currentValue)}/${_fmt(g.targetValue)}'
+        '${g.unit.isNotEmpty ? ' ${g.unit}' : ''}',
+      );
+      rows.add(
+        TimelineRow(
+          time: '%$pct',
+          title: g.title,
+          detail: detailParts.join(' · '),
+          trailing: g.module,
+        ),
+      );
+    }
+
+    // Summary row — total goals + overall progress (computed by the plan).
+    final overallPct = ((plan?.overallProgress ?? 0) * 100).round();
+    rows.add(
       TimelineRow(
         time: 'TOPLAM',
-        title: 'Bu çeyrek',
-        detail: '4 hedef · ortalama %47',
-        trailing: 'B-',
+        title: plan?.title ?? 'Bu çeyrek',
+        detail:
+            '${goals.length} hedef · ortalama %$overallPct · hafta ${plan?.currentWeek ?? 0}/12',
+        trailing: '%$overallPct',
         showBottomBorder: true,
       ),
-    ];
+    );
+    return rows;
   }
 
-  /// 2 — Hizalama: detaylı değer skalası.
+  /// Format a goal value without a trailing ".0" for whole numbers.
+  static String _fmt(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+
+  /// 2 — Hizalama: persistli günlük hizalama anlık-görüntülerinden (snapshot)
+  /// hesaplanan haftalık ortalama trendi.
   List<Widget> _alignmentSlider(BuildContext context) {
+    final today = ref.watch(todayDateProvider);
+    // Ensure today's score is computed + persisted (side-effect of the
+    // provider) before we read snapshots back, and rebuild when it changes.
+    ref.watch(alignmentScoreProvider(today));
+
+    final repo = ref.read(lifeCenterRepoProvider);
+    final base = DateTime(today.year, today.month, today.day);
+
+    // Average of persisted snapshots within the given inclusive day window
+    // [startOffset..endOffset] days ago. Returns null when no snapshot exists.
+    double? weeklyAvg(int startOffset, int endOffset) {
+      final scores = <int>[];
+      for (var d = startOffset; d <= endOffset; d++) {
+        final snap = repo.getSnapshot(base.subtract(Duration(days: d)));
+        if (snap != null) scores.add(snap.score);
+      }
+      if (scores.isEmpty) return null;
+      return scores.reduce((a, b) => a + b) / scores.length;
+    }
+
+    String fmtAvg(double? v) =>
+        v == null ? '—' : (v / 10).toStringAsFixed(1);
+
+    final thisWeek = weeklyAvg(0, 6);
+    final lastWeek = weeklyAvg(7, 13);
+    final twoWeeks = weeklyAvg(14, 20);
+    final threeWeeks = weeklyAvg(21, 27);
+
+    // Monthly average across all persisted snapshots in the last 28 days.
+    final monthAvg = weeklyAvg(0, 27);
+    final hasMonth = monthAvg != null;
+    final rising = thisWeek != null &&
+        lastWeek != null &&
+        thisWeek >= lastWeek;
+
     return [
       Text('AYLIK HİZALAMA TRENDİ', style: LifeType.sectionLabel(context)),
       const SizedBox(height: LifeTokens.space3),
-      const TimelineRow(time: 'Bu hafta', title: 'Ortalama', trailing: '8.2'),
-      const TimelineRow(time: 'Geçen hafta', title: 'Ortalama', trailing: '7.6'),
-      const TimelineRow(time: '2 hafta önce', title: 'Ortalama', trailing: '7.9'),
-      const TimelineRow(
-          time: '3 hafta önce', title: 'Ortalama', trailing: '6.8'),
-      const TimelineRow(
+      TimelineRow(
+          time: 'Bu hafta', title: 'Ortalama', trailing: fmtAvg(thisWeek)),
+      TimelineRow(
+          time: 'Geçen hafta', title: 'Ortalama', trailing: fmtAvg(lastWeek)),
+      TimelineRow(
+          time: '2 hafta önce', title: 'Ortalama', trailing: fmtAvg(twoWeeks)),
+      TimelineRow(
+          time: '3 hafta önce',
+          title: 'Ortalama',
+          trailing: fmtAvg(threeWeeks)),
+      TimelineRow(
         time: 'Aylık',
-        title: 'Ortalama 7.6 · trend yükseliş',
-        trailing: '↗',
+        title: hasMonth
+            ? 'Ortalama ${fmtAvg(monthAvg)} · trend ${rising ? 'yükseliş' : 'düşüş'}'
+            : 'Henüz yeterli veri yok',
+        trailing: hasMonth ? (rising ? '↗' : '↘') : '—',
         showBottomBorder: true,
       ),
     ];
   }
 
-  /// 3 — Karakter: özellik panosu.
-  List<Widget> _characterList() {
-    return const [
-      TimelineRow(time: '9.0', title: 'Sabır', detail: 'DCA disiplini · meditasyon serisi'),
-      TimelineRow(
-          time: '8.8', title: 'Disiplin', detail: 'Sabah 7 kalkış · habit %82'),
-      TimelineRow(
-          time: '6.5', title: 'Cesaret', detail: '4 ay statik · yeni adım yok ⚠️'),
-      TimelineRow(
-          time: '8.4', title: 'Şefkat', detail: 'Şükran journal "eş" %62'),
-      TimelineRow(
-          time: '7.8', title: 'Merak', detail: '14 kitap · 3 aktif kurs'),
-      TimelineRow(
-          time: '8.7',
-          title: 'Bütünlük',
-          detail: 'Söz tutma %91',
-          showBottomBorder: true),
+  /// 3 — Karakter: dedike "Karakter çiftliği" aracına yönlendir.
+  ///
+  /// Bu panonun arkasında gerçek bir özellik (trait) deposu yok; eski mock
+  /// skorlar kaldırıldı. Gerçek özellikler dedike ekranda yönetiliyor.
+  List<Widget> _characterList(BuildContext context) {
+    return [
+      EmptyState(
+        icon: Icons.person_outline,
+        message: 'Karakter özelliklerini dedike çiftlik ekranında yönet.',
+        cta: 'Karakter çiftliğini aç',
+        onCta: () => context.push('/life/character'),
+      ),
     ];
   }
 
-  /// 4 — Vizyon: yıl bazlı vizyonlar.
-  List<Widget> _visionList() {
-    return const [
-      TimelineRow(
-        time: '1 yıl',
-        title: '"Tech lead promosyonu + ilk yatırım turu"',
-        detail: 'Son edit: 12 Şub',
-      ),
-      TimelineRow(
-        time: '3 yıl',
-        title: '"Kendi ürünümü pazara çıkardım"',
-        detail: 'Son edit: 28 Oca',
-      ),
-      TimelineRow(
-        time: '5 yıl',
-        title: '"Pasif gelir aile bütçesini karşılıyor"',
-        detail: 'Son edit: Ocak',
-      ),
-      TimelineRow(
-        time: '10 yıl',
-        title: '"Coğrafi özgürlük + 1 sosyal etki projesi"',
-        detail: 'Son edit: Aralık',
-        showBottomBorder: true,
+  /// 4 — Vizyon: dedike "Vizyon defteri" aracına yönlendir.
+  ///
+  /// Vizyonlar için gerçek bir depo yok; eski mock vizyonlar kaldırıldı.
+  List<Widget> _visionList(BuildContext context) {
+    return [
+      EmptyState(
+        icon: Icons.visibility_outlined,
+        message: '1/3/5/10 yıl vizyonlarını dedike defterde yaz.',
+        cta: 'Vizyon defterini aç',
+        onCta: () => context.push('/life/vision'),
       ),
     ];
   }
@@ -413,12 +476,18 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
   }
 
   Widget _hero(BuildContext context) {
+    final date = ref.watch(todayDateProvider);
+    final score = ref.watch(alignmentScoreProvider(date)).score;
+    final habitCount = ref.watch(habitProvider).habits.length;
+    // Recovery-aware overall streak across health/education/finance/journal.
+    final streak = StreakService.computeOverallStreak().longestStreak;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const SizedBox(
+        SizedBox(
           width: 36,
-          child: _AlignmentAxis(value: 0.82, height: 110),
+          child: _AlignmentAxis(value: score / 100, height: 110),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -434,7 +503,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Text('8.2',
+                  Text((score / 10).toStringAsFixed(1),
                       style:
                           LifeType.numLarge(context).copyWith(fontSize: 32)),
                   const SizedBox(width: 6),
@@ -449,7 +518,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                '3 hedef aktif · 18 günlük seri',
+                '$habitCount hedef aktif · $streak günlük seri',
                 style:
                     LifeType.caption(context).copyWith(fontSize: 13),
               ),
@@ -488,18 +557,65 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
         ),
         Align(
           alignment: Alignment.centerRight,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text(
-              'Kaydet →',
-              style: LifeType.body(context).copyWith(
-                fontSize: 13,
-                color: LifeTokens.accent,
+          child: InkWell(
+            onTap: _saveJournal,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text(
+                'Kaydet →',
+                style: LifeType.body(context).copyWith(
+                  fontSize: 13,
+                  color: LifeTokens.accent,
+                ),
               ),
             ),
           ),
         ),
       ],
+    );
+  }
+
+  void _saveJournal() {
+    final text = _journalCtrl.text.trim();
+    if (text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Bugün aklından neler geçiyor?',
+            style:
+                LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
+          ),
+          backgroundColor: LifeTokens.danger,
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
+      return;
+    }
+
+    final firstLine = text.split('\n').first.trim();
+    final title = firstLine.isEmpty ? 'Günlük' : firstLine;
+
+    ref.read(journalProvider.notifier).addEntry(
+          JournalEntry.create(
+            date: DateTime.now(),
+            title: title,
+            content: text,
+          ),
+        );
+
+    _journalCtrl.clear();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Günlük kaydedildi',
+          style: LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
+        ),
+        backgroundColor: LifeTokens.success,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
     );
   }
 }

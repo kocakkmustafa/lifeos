@@ -2,22 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/services/streak_service.dart';
+import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
+import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
+import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
+import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
 import 'package:lifeos/features/routines/widgets/today_routines_section.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
 import 'package:lifeos/features/brain/presentation/mood_checkin.dart';
+import 'package:lifeos/features/vehicle/models/vehicle_model.dart';
+import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/today` — the heart screen of LifeOS.
 ///
-/// Rewritten 1:1 against `Main Flow.html` → screen-today (Claude Design V2):
-///   greeting · italic AI line · ritual strip · 5 domain rows · quick-add
-///   chips · mood slider · journal + AI reflection · Z-Raporu CTA.
-///
-/// Data is still seeded from the design copy while the new shell is
-/// validated; the existing daily-summary / ritual providers will be
-/// re-wired in once the visual layout is approved.
+/// Layout (Claude Design V2): greeting · AI coach line · mood check-in ·
+/// cycle section · today's routines · 5 domain rows · quick-add chips ·
+/// journal · Z-Raporu CTA. Every value is sourced from a real provider;
+/// elements without a real data source are intentionally omitted.
 class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
@@ -26,19 +32,7 @@ class TodayScreen extends ConsumerStatefulWidget {
 }
 
 class _TodayScreenState extends ConsumerState<TodayScreen> {
-  final List<({String label, bool done})> _rituals = [
-    (label: 'Sabah supplement\'ları', done: true),
-    (label: '10 dakika meditasyon', done: true),
-    (label: '2 litre su', done: false),
-    (label: '15 dakika okuma', done: false),
-    (label: 'Akşam ilaç', done: false),
-  ];
-
-  double _mood = 0.62;
-  final _journalCtrl = TextEditingController(
-    text:
-        'Sabah toplantısı iyi geçti, ama öğleden sonra konsantrasyon zorlaştı. Belki dün yeterince uyumadığım için.',
-  );
+  final _journalCtrl = TextEditingController();
 
   @override
   void dispose() {
@@ -48,32 +42,36 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final date = ref.watch(todayDateProvider);
+    final health = ref.watch(healthAggregatesProvider(date));
+    final finance = ref.watch(financeSummaryProvider(date));
+    final education = ref.watch(educationSummaryProvider(date));
+    final alignment = ref.watch(alignmentScoreProvider(date));
+    final vehicles = ref.watch(vehicleProvider);
+
+    final streak = StreakService.computeOverallStreak();
+    final coachLine = alignment.suggestion.trim();
+
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: '29 Nisan · Çarşamba',
+      topBar: LifeTopBar(
+        leftLabel: _turkishDate(date),
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'today'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         children: [
-          _greeting(context),
+          _greeting(context, streakDays: streak.currentStreak),
           const SizedBox(height: LifeTokens.space5),
-          const AiCard(
-            roleTag: 'KOÇ',
-            body:
-                '"Dün az uyudun; bugün yoğun kardiyoyu atla, 20 dakika yürüyüş yeterli."',
-          ),
-          const SizedBox(height: LifeTokens.space6),
+          if (coachLine.isNotEmpty) ...[
+            AiCard(roleTag: 'KOÇ', body: coachLine),
+            const SizedBox(height: LifeTokens.space6),
+          ],
           const MoodCheckInCard(),
           const SizedBox(height: LifeTokens.space6),
           // Opt-in olmadıkça kendini gizler (SizedBox.shrink); profil varsa faz
           // kartını, kapı Ayarlar'dan açıldıysa opt-in/formu gösterir.
           const CycleSection(),
-          Text('BUGÜNKÜ RİTÜEL', style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          ..._ritualList(),
-          const SizedBox(height: LifeTokens.space6),
           const TodayRoutinesSection(),
           const SizedBox(height: LifeTokens.space6),
           Text('BUGÜN ALANLARINDA', style: LifeType.sectionLabel(context)),
@@ -82,39 +80,41 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             context,
             domain: LifeDomain.health,
             label: 'Sağlık',
-            metrics: const ['7.240 adım', '1.890 kcal', 'uyku 7s 12d'],
+            metrics: _healthMetrics(health),
             onTap: () => context.push('/health'),
           ),
           _domainRow(
             context,
             domain: LifeDomain.finance,
             label: 'Finans',
-            pending: true,
-            metrics: const ['+₺420 bugün', 'bütçe %68'],
-            metricColors: const [LifeTokens.success, null],
+            metrics: ['${_signedTry(finance.dailyNet)} bugün'],
+            metricColors: [
+              finance.dailyNet > 0 ? LifeTokens.success : null,
+            ],
             onTap: () => context.push('/finance'),
           ),
           _domainRow(
             context,
             domain: LifeDomain.education,
             label: 'Eğitim',
-            metrics: const ['1 pomodoro', '2 görev bekliyor'],
-            metricColors: const [null, LifeTokens.inkTertiary],
+            metrics: [
+              '${education.totalTasks - education.completedTasks} görev bekliyor',
+            ],
+            metricColors: const [LifeTokens.inkTertiary],
             onTap: () => context.push('/education'),
           ),
           _domainRow(
             context,
             domain: LifeDomain.life,
             label: 'Yaşam',
-            metrics: const ['hizalama 8/10'],
+            metrics: ['hizalama ${(alignment.score / 10).round()}/10'],
             onTap: () => context.push('/life-dashboard'),
           ),
           _domainRow(
             context,
             domain: LifeDomain.vehicle,
             label: 'Araç',
-            pending: true,
-            metrics: const ['92.400 km', 'servis 3 hafta sonra'],
+            metrics: _vehicleMetrics(vehicles),
             isLast: true,
             onTap: () => context.push('/vehicle'),
           ),
@@ -123,26 +123,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           const SizedBox(height: LifeTokens.space2),
           _quickChips(),
           const SizedBox(height: LifeTokens.space6),
-          Text('RUH HALİ', style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          _moodTrack(),
-          const SizedBox(height: LifeTokens.space3),
-          Text(
-            '"bugün nasıl hissediyorsun?"',
-            style: LifeType.aiVoice(context).copyWith(
-              fontSize: 14,
-              color: LifeTokens.inkSecondary,
-            ),
-          ),
-          const SizedBox(height: LifeTokens.space6),
           Text('GÜNLÜK', style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _journal(context),
-          const SizedBox(height: LifeTokens.space4),
-          const AiCard(
-            body:
-                '"Bunu okudum. Dünkü yazınla birlikte şu örüntüyü görüyorum: 6 saatten az uyuduğun günlerin %80\'inde \'konsantrasyon\' kelimesini kullanıyorsun."',
-          ),
           const SizedBox(height: LifeTokens.space6),
           _zReportCta(context),
         ],
@@ -150,31 +133,90 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     );
   }
 
+  // ── Turkish date label ────────────────────────────────────────────
+  static const _trMonths = [
+    'Ocak',
+    'Şubat',
+    'Mart',
+    'Nisan',
+    'Mayıs',
+    'Haziran',
+    'Temmuz',
+    'Ağustos',
+    'Eylül',
+    'Ekim',
+    'Kasım',
+    'Aralık',
+  ];
+  static const _trWeekdays = [
+    'Pazartesi',
+    'Salı',
+    'Çarşamba',
+    'Perşembe',
+    'Cuma',
+    'Cumartesi',
+    'Pazar',
+  ];
+
+  String _turkishDate(DateTime date) {
+    final month = _trMonths[date.month - 1];
+    final weekday = _trWeekdays[date.weekday - 1];
+    return '${date.day} $month · $weekday';
+  }
+
+  // ── Domain metric builders ────────────────────────────────────────
+  List<String> _healthMetrics(HealthAggregates health) {
+    final metrics = <String>['${health.dietKcal} kcal'];
+    final totalMin = health.sleepTstMinutes.round();
+    if (totalMin > 0) {
+      final h = totalMin ~/ 60;
+      final m = totalMin % 60;
+      metrics.add('uyku ${h}s ${m}d');
+    }
+    return metrics;
+  }
+
+  List<String> _vehicleMetrics(List<Vehicle> vehicles) {
+    if (vehicles.isEmpty) return const ['araç eklenmedi'];
+    final v = vehicles.first;
+    final metrics = <String>['${v.mileage.round()} km'];
+    final service = v.nextServiceDate;
+    if (service != null) {
+      metrics.add('servis ${_turkishDate(service)}');
+    }
+    return metrics;
+  }
+
+  String _signedTry(double value) {
+    final sign = value > 0 ? '+' : (value < 0 ? '-' : '');
+    return '$sign₺${value.abs().round()}';
+  }
+
   // ── Greeting ──────────────────────────────────────────────────────
-  Widget _greeting(BuildContext context) {
+  Widget _greeting(BuildContext context, {required int streakDays}) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Günaydın,\nKaan.', style: LifeType.hero(context)),
-              const SizedBox(height: 6),
-              Text(
-                '15° · hafif bulutlu · İstanbul',
-                style: LifeType.caption(context).copyWith(fontSize: 12),
-              ),
-            ],
+          child: Text('${_timeGreeting()}.', style: LifeType.hero(context)),
+        ),
+        if (streakDays > 0) ...[
+          const SizedBox(width: LifeTokens.space3),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: _streakChip(context, days: streakDays),
           ),
-        ),
-        const SizedBox(width: LifeTokens.space3),
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: _streakChip(context, days: 12),
-        ),
+        ],
       ],
     );
+  }
+
+  String _timeGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour >= 5 && hour < 12) return 'Günaydın';
+    if (hour >= 12 && hour < 18) return 'Tünaydın';
+    if (hour >= 18 && hour < 22) return 'İyi akşamlar';
+    return 'İyi geceler';
   }
 
   Widget _streakChip(BuildContext context, {required int days}) {
@@ -201,23 +243,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         ],
       ),
     );
-  }
-
-  // ── Ritual list ───────────────────────────────────────────────────
-  List<Widget> _ritualList() {
-    return [
-      for (var i = 0; i < _rituals.length; i++)
-        RitualCheckbox(
-          label: _rituals[i].label,
-          done: _rituals[i].done,
-          showTopBorder: true,
-          showBottomBorder: i == _rituals.length - 1,
-          onChanged: (v) => setState(() => _rituals[i] = (
-            label: _rituals[i].label,
-            done: v,
-          )),
-        ),
-    ];
   }
 
   // ── Domain row ────────────────────────────────────────────────────
@@ -328,25 +353,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     );
   }
 
-  // ── Mood track ────────────────────────────────────────────────────
-  Widget _moodTrack() {
-    return SliderTheme(
-      data: SliderThemeData(
-        activeTrackColor: LifeTokens.inkPrimary,
-        inactiveTrackColor: LifeTokens.bgInset,
-        thumbColor: LifeTokens.inkPrimary,
-        overlayColor: LifeTokens.inkPrimary.withValues(alpha: 0.1),
-        trackHeight: 4,
-        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
-        overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
-      ),
-      child: Slider(
-        value: _mood,
-        onChanged: (v) => setState(() => _mood = v),
-      ),
-    );
-  }
-
   // ── Journal ───────────────────────────────────────────────────────
   Widget _journal(BuildContext context) {
     return Column(
@@ -377,7 +383,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         Align(
           alignment: Alignment.centerRight,
           child: InkWell(
-            onTap: () {},
+            onTap: _saveJournal,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
@@ -391,6 +397,28 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Future<void> _saveJournal() async {
+    final text = _journalCtrl.text.trim();
+    if (text.isEmpty) return;
+
+    final firstLine = text.split('\n').first.trim();
+    final title = firstLine.isEmpty ? 'Günlük' : firstLine;
+
+    await ref.read(journalProvider.notifier).addEntry(
+          JournalEntry.create(
+            date: DateTime.now(),
+            title: title,
+            content: text,
+          ),
+        );
+
+    if (!mounted) return;
+    _journalCtrl.clear();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Günlük kaydedildi')),
     );
   }
 
