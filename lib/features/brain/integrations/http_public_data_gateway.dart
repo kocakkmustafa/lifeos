@@ -60,8 +60,9 @@ Future<String?> defaultHttpGet(Uri uri, {Map<String, String>? headers}) async {
 /// Sağlayıcılar (keysiz olanlar her zaman çalışır):
 /// * weather → Open-Meteo (KEYSİZ)
 /// * fx      → Frankfurter (KEYSİZ)
-/// * quote   → kripto görünüyorsa CoinGecko (keysiz public veya demo key),
-///   aksi halde Finnhub (`finnhubKey` yoksa null)
+/// * quote   → kripto görünüyorsa CoinGecko; aksi halde **Yahoo Finance**
+///   (KEYSİZ, ~global borsa — ticker son-ekiyle .IS/.L/.DE/.T/.HK…) → boşsa
+///   Finnhub (ABD, `finnhubKey`) yedek
 /// * newsFor → Finnhub company-news (`finnhubKey` yoksa boş liste)
 ///
 /// Bir sağlayıcı için anahtar yoksa veya istek başarısızsa → zarif `null`/`[]`.
@@ -157,13 +158,15 @@ class HttpPublicDataGateway implements PublicDataGateway {
   }
 
   // ---------------------------------------------------------------------------
-  // quote → kripto ise CoinGecko, aksi halde Finnhub
+  // quote → kripto ise CoinGecko; aksi halde Yahoo (keysiz global) → Finnhub yedek
   // ---------------------------------------------------------------------------
   @override
   Future<Quote?> quote(String symbol) async {
     final coinId = _coinGeckoId(symbol);
     if (coinId != null) return _coinGeckoQuote(symbol, coinId);
-    return _finnhubQuote(symbol);
+    // Global hisse/ETF: önce Yahoo (keysiz, ~tüm borsalar ticker son-ekiyle —
+    // .IS/.L/.DE/.T/.HK…); boş dönerse Finnhub'a (ABD, keyli) düş.
+    return await _yahooQuote(symbol) ?? await _finnhubQuote(symbol);
   }
 
   // CoinGecko /api/v3/simple/price
@@ -239,6 +242,55 @@ class HttpPublicDataGateway implements PublicDataGateway {
         currency: 'USD',
         changePct: _asDouble(json['dp']) ?? 0,
         asOf: _parseUnixSeconds(json['t']) ?? DateTime.now(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // _yahooQuote → Yahoo Finance chart (KEYSİZ, ~GLOBAL)
+  //   query1.finance.yahoo.com/v8/finance/chart/SYMBOL?interval=1d&range=1d
+  //   → chart.result[0].meta: {regularMarketPrice, previousClose/chartPreviousClose,
+  //     currency, regularMarketTime}. Borsa ticker SON-EKİYLE gelir:
+  //     BIST=.IS · Londra=.L · XETRA=.DE · Paris=.PA · Tokyo=.T · HK=.HK · Toronto=.TO …
+  //   Resmi-DEĞİL: UA header'lı; başarısızlık/boş → null (quote() Finnhub'a düşer).
+  // ---------------------------------------------------------------------------
+  Future<Quote?> _yahooQuote(String symbol) async {
+    final sym = symbol.toUpperCase();
+    final uri = Uri.https(
+        'query1.finance.yahoo.com', '/v8/finance/chart/$sym', const {
+      'interval': '1d',
+      'range': '1d',
+    });
+    final body = await _safeGet(uri,
+        headers: const {'User-Agent': 'Mozilla/5.0 (compatible; LifeOS/1.0)'});
+    if (body == null) return null;
+    try {
+      final json = jsonDecode(body);
+      if (json is! Map) return null;
+      final chart = json['chart'];
+      if (chart is! Map) return null;
+      final result = chart['result'];
+      if (result is! List || result.isEmpty) return null;
+      final first = result.first;
+      if (first is! Map) return null;
+      final meta = first['meta'];
+      if (meta is! Map) return null;
+
+      final price = _asDouble(meta['regularMarketPrice']);
+      if (price == null || price == 0) return null;
+      final prev = _asDouble(meta['previousClose']) ??
+          _asDouble(meta['chartPreviousClose']);
+      final changePct =
+          (prev != null && prev != 0) ? (price - prev) / prev * 100 : 0.0;
+
+      return Quote(
+        symbol: sym,
+        price: price,
+        currency: (meta['currency'] as String?) ?? 'USD',
+        changePct: changePct,
+        asOf: _parseUnixSeconds(meta['regularMarketTime']) ?? DateTime.now(),
       );
     } catch (_) {
       return null;

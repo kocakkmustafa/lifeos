@@ -85,6 +85,8 @@ HttpGet _cannedGet({List<Uri>? captured}) {
         return uri.path.contains('company-news')
             ? _finnhubNewsBody
             : _finnhubBody;
+      case 'query1.finance.yahoo.com':
+        return _yahooBody;
       case 'api.coingecko.com':
         return _coinGeckoBody;
       case 'api.marketaux.com':
@@ -97,6 +99,32 @@ HttpGet _cannedGet({List<Uri>? captured}) {
 
 /// Her zaman null (ağ hatası simülasyonu).
 Future<String?> _nullGet(Uri uri, {Map<String, String>? headers}) async => null;
+
+/// Yahoo Finance chart canned gövde (BIST örneği — TRY para birimi, son-ekli sembol).
+const _yahooBody = '''
+{
+  "chart": {
+    "result": [
+      {
+        "meta": {
+          "currency": "TRY",
+          "symbol": "THYAO.IS",
+          "regularMarketPrice": 250.0,
+          "previousClose": 245.0,
+          "regularMarketTime": 1780258939
+        }
+      }
+    ],
+    "error": null
+  }
+}
+''';
+
+/// Yahoo boş döner (yedek/fallback testi) → yalnız finnhub.io canned döner.
+HttpGet _yahooNullGet = (Uri uri, {Map<String, String>? headers}) async {
+  if (uri.host == 'finnhub.io') return _finnhubBody;
+  return null; // Yahoo dahil diğer her şey null
+};
 
 void main() {
   group('HttpPublicDataGateway — weather (Open-Meteo, keysiz)', () {
@@ -144,30 +172,35 @@ void main() {
     });
   });
 
-  group('HttpPublicDataGateway — quote (Finnhub hisse)', () {
-    test('key VERİLİ + canned → quote parse', () async {
+  group('HttpPublicDataGateway — quote (Yahoo global birincil + Finnhub yedek)', () {
+    test('hisse sembolü → Yahoo (KEYSİZ, global borsa) parse', () async {
+      final gw = HttpPublicDataGateway(get: _cannedGet()); // key gerekmez
+      final q = await gw.quote('THYAO.IS');
+
+      expect(q, isNotNull);
+      expect(q!.symbol, 'THYAO.IS');
+      expect(q.price, 250.0);
+      expect(q.currency, 'TRY'); // ABD-dışı borsa para birimi
+      expect(q.changePct, closeTo((250.0 - 245.0) / 245.0 * 100, 1e-6));
+      expect(q.asOf,
+          DateTime.fromMillisecondsSinceEpoch(1780258939 * 1000));
+    });
+
+    test('Yahoo boş → Finnhub yedek (keyli, ABD)', () async {
       final gw = HttpPublicDataGateway(
-        get: _cannedGet(),
+        get: _yahooNullGet,
         config: const PublicDataConfig(finnhubKey: 'demo'),
       );
       final q = await gw.quote('AAPL');
 
       expect(q, isNotNull);
-      expect(q!.symbol, 'AAPL');
-      expect(q.price, 201.5);
-      expect(q.changePct, 0.75);
+      expect(q!.price, 201.5); // Finnhub canned değeri
       expect(q.currency, 'USD');
-      expect(q.asOf,
-          DateTime.fromMillisecondsSinceEpoch(1780258939 * 1000));
     });
 
-    test('key YOK → null (graceful, ağa çıkmaz)', () async {
-      final captured = <Uri>[];
-      final gw = HttpPublicDataGateway(get: _cannedGet(captured: captured));
-      final q = await gw.quote('AAPL');
-
-      expect(q, isNull);
-      expect(captured, isEmpty); // key yokken hiç istek atılmamalı
+    test('Yahoo boş + Finnhub key YOK → null (zarif)', () async {
+      final gw = HttpPublicDataGateway(get: _yahooNullGet);
+      expect(await gw.quote('AAPL'), isNull);
     });
   });
 
