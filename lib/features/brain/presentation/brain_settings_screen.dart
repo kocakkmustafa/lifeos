@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -255,6 +256,32 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── 3. Beyin istatistiği ───────────────────────────────────
+          // ── Regl / döngü takibi (opt-in, gizli başlar) ─────────────
+          Text('🩸 REGL / DÖNGÜ TAKİBİ', style: LifeType.sectionLabel(context)),
+          const SizedBox(height: LifeTokens.space2),
+          Text(
+            'Tamamen cihazında kalır. Açarsan Bugün ekranında bir döngü kartı '
+            'belirir; faz bilgisi mood/uyku ile birlikte içgörüye katılır.',
+            style: LifeType.caption(context),
+          ),
+          const SizedBox(height: LifeTokens.space3),
+          SizedBox(
+            width: double.infinity,
+            child: LifeButton.ghost(
+              label: 'Döngü takibini aç',
+              icon: Icons.favorite_border,
+              onPressed: () {
+                ref.read(cycleGateOpenController.notifier).state = true;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Bugün ekranında döngü kartı açıldı.'),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: LifeTokens.space6),
+
           Text('📊 BEYİN İSTATİSTİĞİ', style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           countAsync.when(
