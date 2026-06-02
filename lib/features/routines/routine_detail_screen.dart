@@ -13,6 +13,7 @@ import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/routines/widgets/routine_heatmap.dart';
 import 'package:lifeos/features/routines/widgets/value_checkin_sheet.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/brain/presentation/streak_views.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -119,31 +120,17 @@ class RoutineDetailScreen extends ConsumerWidget {
 
               const SizedBox(height: LifeTokens.space6),
 
-              // Streak stats
-              Row(children: [
-                _StatBlock(
-                    label: _isAvoid(r) ? 'Temiz seri' : 'Mevcut seri',
-                    value: '${stats.currentStreak} gün'),
-                const SizedBox(width: 12),
-                _StatBlock(
-                    label: 'En uzun seri',
-                    value: '${stats.longestStreak} gün'),
-                const SizedBox(width: 12),
-                _StatBlock(
-                    label: 'Son 30 gün',
-                    value: '${stats.last30Count} tamamlama'),
-              ]),
+              // Streak — affedici görünüm (Claude Design): mevcut/en uzun seri +
+              // freeze rozeti + (kırıldıysa) "yeniden başla" pozitif tonu.
+              StreakStatusBar(
+                current: stats.currentStreak,
+                longest: stats.longestStreak,
+                freezeActive: stats.freezeActive,
+              ),
 
-              // Kind-streak grace / recovery copy (2-Day Rule — Lally 2010)
-              if (r.streakType == 'flexible' && stats.currentStreak > 0) ...[
-                const SizedBox(height: 12),
-                _GraceNote(
-                    freezeActive: stats.freezeActive, isAvoid: _isAvoid(r)),
-              ],
-
-              // Milestone badges — 7 / 30 / 100-day achievements (best streak)
+              // Kilometre taşı rozetleri (7 / 30 / 100 gün).
               const SizedBox(height: LifeTokens.space4),
-              _MilestoneBadges(longestStreak: stats.longestStreak),
+              MilestoneBadges(best: stats.longestStreak),
 
               const SizedBox(height: LifeTokens.space6),
 
@@ -417,19 +404,6 @@ class RoutineDetailScreen extends ConsumerWidget {
     return Icons.check_box_outlined;
   }
 
-  /// Whether the routine is an avoidance ("Bırakma") habit — drives the
-  /// "clean day" streak framing and recovery copy.
-  static bool _isAvoid(Routine r) {
-    try {
-      final decoded = jsonDecode(r.metadataJson);
-      if (decoded is Map<String, dynamic>) {
-        final t = decoded['type'];
-        if (t is Map<String, dynamic>) return t['kind'] == 'avoid';
-      }
-    } catch (_) {}
-    return false;
-  }
-
   /// Render a small attribution block when this routine was created
   /// from a preset template — shows the framework + author + rationale
   /// in a muted card. Returns an empty list when no source data.
@@ -694,114 +668,6 @@ class _Stats {
 
 /// Recovery copy for the kind ("Nazik") streak's one grace day — makes the
 /// otherwise-invisible 2-Day Rule visible and motivational. Echoes the
-/// Lally (2010) finding that a single missed day does not break habit
-/// formation (cited in the seed templates' evidence cards).
-class _GraceNote extends StatelessWidget {
-  final bool freezeActive;
-  final bool isAvoid;
-  const _GraceNote({required this.freezeActive, this.isAvoid = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = freezeActive ? LifeTokens.warning : LifeTokens.success;
-    final icon = freezeActive
-        ? Icons.shield_moon_outlined
-        : Icons.volunteer_activism_outlined;
-    final String text;
-    if (isAvoid) {
-      text = freezeActive
-          ? 'Bir kez kaydın — bugün temiz kal, serin sürsün. Tek bir kayma her şeyi bozmaz.'
-          : 'Nazik streak: 1 kayma hakkın var. Bir kez kayarsan seri kırılmaz — ertesi gün temize dön.';
-    } else {
-      text = freezeActive
-          ? 'Telafi günün devrede — serini korumak için bugün tamamla. Bir günü kaçırmak alışkanlığı bozmaz, ama "iki kez üst üste atlama".'
-          : 'Nazik streak: haftada 1 telafi hakkın var. Bir günü kaçırırsan seri kırılmaz — ertesi gün geri dön, yeter.';
-    }
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.25)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 15, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              text,
-              style: LifeType.caption(context).copyWith(height: 1.4),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Milestone achievement badges at psychologically salient streak counts
-/// (7 / 30 / 100 days), based on the best streak ever reached. Earned badges
-/// glow in the accent colour; unreached ones show a muted lock as a goal.
-class _MilestoneBadges extends StatelessWidget {
-  final int longestStreak;
-  const _MilestoneBadges({required this.longestStreak});
-
-  static const _milestones = [
-    (7, 'İlk Hafta', Icons.looks_one_outlined),
-    (30, 'Bir Ay', Icons.workspace_premium_outlined),
-    (100, 'Yüz Gün', Icons.military_tech_outlined),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (final m in _milestones) ...[
-          Expanded(child: _badge(context, m.$1, m.$2, m.$3)),
-          if (m.$1 != 100) const SizedBox(width: 8),
-        ],
-      ],
-    );
-  }
-
-  Widget _badge(BuildContext context, int days, String label, IconData icon) {
-    final earned = longestStreak >= days;
-    final color = earned ? LifeTokens.accent : LifeTokens.inkTertiary;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        color: earned
-            ? LifeTokens.accent.withValues(alpha: 0.10)
-            : LifeTokens.bgInset,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: earned
-              ? LifeTokens.accent.withValues(alpha: 0.30)
-              : LifeTokens.line,
-        ),
-      ),
-      child: Column(
-        children: [
-          Icon(earned ? icon : Icons.lock_outline, size: 18, color: color),
-          const SizedBox(height: 4),
-          Text(
-            '$days',
-            style: LifeType.numInline(context)
-                .copyWith(color: color, fontWeight: FontWeight.w700),
-          ),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: LifeType.caption(context).copyWith(fontSize: 10, color: color),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// 7-day rolling completion-rate trend over the last 12 weeks. Smooths the
 /// fragile binary streak into a line so a single missed day doesn't visually
 /// erase progress — a documented retention lever vs. raw streak graphs.
@@ -912,39 +778,3 @@ class _Pill extends StatelessWidget {
   }
 }
 
-class _StatBlock extends StatelessWidget {
-  final String label;
-  final String value;
-  const _StatBlock({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: LifeTokens.accentSoft.withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label.toUpperCase(),
-                style: LifeType.caption(context).copyWith(
-                  fontSize: 10,
-                  letterSpacing: 0.8,
-                  fontWeight: FontWeight.w600,
-                  color: LifeTokens.inkSecondary,
-                )),
-            const SizedBox(height: 4),
-            Text(value,
-                style: LifeType.h1(context).copyWith(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                )),
-          ],
-        ),
-      ),
-    );
-  }
-}
