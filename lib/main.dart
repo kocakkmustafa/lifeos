@@ -25,6 +25,8 @@ import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_servic
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/brain/integrations/record_audio_capture_service.dart';
 import 'package:lifeos/features/brain/integrations/image_picker_photo_capture_service.dart';
+import 'package:lifeos/features/brain/integrations/public_data_gateway.dart';
+import 'package:lifeos/features/brain/integrations/http_public_data_gateway.dart';
 
 final kAppLaunchTime = DateTime.now();
 
@@ -41,6 +43,20 @@ const String _kHuggingFaceToken =
 /// otomatik tiering'i bunun yerini alabilir.)
 const String _kGemmaProfile =
     String.fromEnvironment('GEMMA_PROFILE', defaultValue: '');
+
+/// Dış public-veri sağlayıcı anahtarları (kripto/hisse/haber). Hepsi opsiyonel —
+/// anahtarsız ilgili sağlayıcı zarifçe null döner; keysiz olanlar (Open-Meteo
+/// hava, Frankfurter kur) yine çalışır. `--dart-define=COINGECKO_API_KEY=...` vb.
+/// PII taşımaz (yalnız public fiyat/haber); externalData yeteneği (Tam katman)
+/// altında tüketilir.
+const String _kCoinGeckoKey =
+    String.fromEnvironment('COINGECKO_API_KEY', defaultValue: '');
+const String _kFinnhubKey =
+    String.fromEnvironment('FINNHUB_API_KEY', defaultValue: '');
+const String _kTwelveDataKey =
+    String.fromEnvironment('TWELVE_DATA_API_KEY', defaultValue: '');
+const String _kMarketauxKey =
+    String.fromEnvironment('MARKETAUX_API_KEY', defaultValue: '');
 
 /// Sentry DSN injected at build time via `--dart-define=SENTRY_DSN=<dsn>`.
 /// Empty string disables Sentry — used in CI / local dev so we don't pollute
@@ -148,6 +164,23 @@ Future<void> main() async {
       brainOverrides.add(
         photoCaptureServiceProvider.overrideWith(
           (ref) => ImagePickerPhotoCaptureService(),
+        ),
+      );
+
+      // 2c) Dış public-veri ağ geçidini GERÇEK HTTP impl'iyle tak (stub yerine).
+      //     Anahtarlar dart-define'dan; anahtarsız sağlayıcı zarifçe null döner
+      //     (keysiz Open-Meteo/Frankfurter yine çalışır). PII'siz public veri
+      //     (fiyat/haber/hava/kur); externalData yeteneği (Tam katman) altında.
+      brainOverrides.add(
+        publicDataGatewayProvider.overrideWith(
+          (ref) => HttpPublicDataGateway.network(
+            config: PublicDataConfig(
+              coinGeckoKey: _kCoinGeckoKey.isEmpty ? null : _kCoinGeckoKey,
+              finnhubKey: _kFinnhubKey.isEmpty ? null : _kFinnhubKey,
+              twelveDataKey: _kTwelveDataKey.isEmpty ? null : _kTwelveDataKey,
+              marketauxKey: _kMarketauxKey.isEmpty ? null : _kMarketauxKey,
+            ),
+          ),
         ),
       );
     } catch (e, s) {

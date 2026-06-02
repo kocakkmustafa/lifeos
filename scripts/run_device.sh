@@ -36,4 +36,8 @@ exec flutter run "$@" \
   --dart-define=SUPABASE_URL="${SUPABASE_URL:-}" \
   --dart-define=SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY:-}" \
   --dart-define=GEMINI_API_KEY="${GEMINI_API_KEY:-}" \
-  --dart-define=SENTRY_DSN="${SENTRY_DSN:-}"
+  --dart-define=SENTRY_DSN="${SENTRY_DSN:-}" \
+  --dart-define=COINGECKO_API_KEY="${COINGECKO_API_KEY:-}" \
+  --dart-define=FINNHUB_API_KEY="${FINNHUB_API_KEY:-}" \
+  --dart-define=TWELVE_DATA_API_KEY="${TWELVE_DATA_API_KEY:-}" \
+  --dart-define=MARKETAUX_API_KEY="${MARKETAUX_API_KEY:-}"
