@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/models/identity_models.dart';
 import 'package:lifeos/core/providers/identity_provider.dart';
+import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/domain/identity_brain_seeder.dart';
 import 'package:lifeos/features/onboarding/widgets/claude_design.dart';
 import 'package:lifeos/features/onboarding/widgets/dosed_tag_input.dart';
 import 'package:lifeos/features/onboarding/widgets/numeric_field.dart';
@@ -94,6 +96,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final consent = await _showConsentDialog(context);
     if (consent != true) return;
     await ref.read(identityProvider.notifier).saveIdentity();
+    // Beyin köprüsü (herkese ulaşır): kimlik profilini — yaş/cinsiyet/biyometri/
+    // uyku/aktivite/hastalık/ilaç — beyne tohumla. Kararlı `idn:` id'leri →
+    // idempotent (brain-setup'ta yeniden tohumlansa da çakışmaz). ASLA patlamaz.
+    try {
+      final brain = ref.read(brainServiceProvider);
+      final cells =
+          seedCellsFromIdentity(ref.read(identityProvider), now: DateTime.now());
+      for (final cell in cells) {
+        await brain.repo.upsertCell(cell);
+        await brain.indexAndLink(cell); // model yoksa güvenli no-op
+      }
+    } catch (_) {
+      // beyin tohumlama onboarding'i ASLA bloklamaz
+    }
     if (!mounted) return;
     if (context.canPop()) {
       context.pop();
