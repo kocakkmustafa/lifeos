@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -42,9 +43,10 @@ class _FinanceQuickEntryScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: 'Finans · Yeni işlem',
+        leftLabel: l10n.financeTopBarNewEntry,
         trailing: [
           IconButton(
             icon: const Icon(Icons.close, size: 18),
@@ -62,15 +64,16 @@ class _FinanceQuickEntryScreenState
           const SizedBox(height: LifeTokens.space5),
           _amountDisplay(context),
           const SizedBox(height: LifeTokens.space4),
-          _field(context, 'Açıklama', 'Migros · Akmerkez'),
-          _field(context, 'Tarih', 'Bugün · 18:42'),
-          _field(context, 'Hesap', 'Garanti · Bonus',
+          _field(context, l10n.financeQuickFieldDescription, 'Migros · Akmerkez'),
+          _field(context, l10n.financeQuickFieldDate, 'Bugün · 18:42'),
+          _field(context, l10n.financeQuickFieldAccount, 'Garanti · Bonus',
               trailingIcon: Icons.keyboard_arrow_down),
-          _field(context, 'Etiket', '+ etiket ekle', placeholder: true),
+          _field(context, l10n.financeQuickFieldTag,
+              l10n.financeQuickAddTagPlaceholder, placeholder: true),
           const SizedBox(height: LifeTokens.space5),
           _aiSuggestion(context),
           const SizedBox(height: LifeTokens.space5),
-          Text('KATEGORİ', style: LifeType.sectionLabel(context)),
+          Text(l10n.financeQuickCategoryLabel, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _categoryGrid(context),
           const SizedBox(height: LifeTokens.space5),
@@ -87,7 +90,7 @@ class _FinanceQuickEntryScreenState
                 onTap: () {},
                 child: Center(
                   child: Text(
-                    'İşlemi kaydet',
+                    l10n.financeQuickSaveButton,
                     style: LifeType.body(context).copyWith(
                       fontSize: 14,
                       color: LifeTokens.bgPrimary,
@@ -104,8 +107,13 @@ class _FinanceQuickEntryScreenState
   }
 
   Widget _segmentControl(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final opts = const [_TxType.expense, _TxType.income, _TxType.transfer];
-    const labels = ['Gider', 'Gelir', 'Transfer'];
+    final labels = [
+      l10n.financeQuickSegmentExpense,
+      l10n.financeQuickSegmentIncome,
+      l10n.financeQuickSegmentTransfer,
+    ];
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -218,6 +226,7 @@ class _FinanceQuickEntryScreenState
   }
 
   Widget _aiSuggestion(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -244,12 +253,12 @@ class _FinanceQuickEntryScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '"Market" kategorisi olarak işaretledim.',
+                  l10n.financeQuickAiCategorized,
                   style: LifeType.aiVoice(context).copyWith(fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Konum + tutar + saat → Migros marketi pattern\'iyle eşleşti. Yanlışsa aşağıdan değiştir.',
+                  l10n.financeQuickAiCategorizedDetail,
                   style: LifeType.caption(context).copyWith(fontSize: 13),
                 ),
               ],

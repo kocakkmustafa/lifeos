@@ -142,10 +142,11 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
   }
 
   Widget _header(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('TOPLAM HEDEF İLERLEMESİ',
+        Text(l10n.financeGoalsHeaderLabel,
             style: LifeType.sectionLabel(context)),
         const SizedBox(height: 6),
         Row(
