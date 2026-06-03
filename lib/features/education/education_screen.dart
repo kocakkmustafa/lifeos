@@ -22,14 +22,20 @@ class EducationScreen extends ConsumerStatefulWidget {
 
 class _EducationScreenState extends ConsumerState<EducationScreen> {
   int _pill = 0;
-  static const _pills = [
-    'Bugün',
-    'Kurslar',
-    'Kitaplar',
-    'Pomodoro',
-    'Plan',
-    'Değerlendirme',
-  ];
+
+  /// Display-only nav labels; selection is index-driven (`_pill`), so these
+  /// are localized at build time without affecting any state comparison.
+  List<String> _pillLabels(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      l10n.educationPillToday,
+      l10n.educationPillCourses,
+      l10n.educationPillBooks,
+      l10n.educationPillPomodoro,
+      l10n.educationPillPlan,
+      l10n.educationPillReview,
+    ];
+  }
 
   static const _weekDays = [
     ('Pzt', '2s 30d', false),
@@ -61,7 +67,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
           ),
           const SizedBox(height: LifeTokens.space4),
           PillNav(
-            items: _pills,
+            items: _pillLabels(context),
             selectedIndex: _pill,
             onChanged: (i) => setState(() => _pill = i),
           ),

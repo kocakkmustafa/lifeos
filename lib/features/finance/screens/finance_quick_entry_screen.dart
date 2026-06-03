@@ -30,16 +30,32 @@ class _FinanceQuickEntryScreenState
   bool _editingDecimal = false;
   int _categoryIdx = 0;
 
-  static const _categories = [
-    ('Market', Icons.shopping_basket_outlined),
-    ('Yemek', Icons.restaurant_outlined),
-    ('Ulaşım', Icons.directions_car_outlined),
-    ('Faturalar', Icons.receipt_long_outlined),
-    ('Sağlık', Icons.health_and_safety_outlined),
-    ('Eğlence', Icons.celebration_outlined),
-    ('Eğitim', Icons.menu_book_outlined),
-    ('Diğer', Icons.more_horiz),
+  // Display-only category labels; selection is index-based (`_categoryIdx`),
+  // so labels are localized at build time without affecting any comparison.
+  static const _categoryIcons = [
+    Icons.shopping_basket_outlined,
+    Icons.restaurant_outlined,
+    Icons.directions_car_outlined,
+    Icons.receipt_long_outlined,
+    Icons.health_and_safety_outlined,
+    Icons.celebration_outlined,
+    Icons.menu_book_outlined,
+    Icons.more_horiz,
   ];
+
+  List<String> _categoryLabels(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      l10n.financeCategoryGroceries,
+      l10n.financeCategoryFood,
+      l10n.financeCategoryTransport,
+      l10n.financeCategoryBills,
+      l10n.financeCategoryHealth,
+      l10n.financeCategoryEntertainment,
+      l10n.financeCategoryEducation,
+      l10n.financeCategoryOther,
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -270,6 +286,7 @@ class _FinanceQuickEntryScreenState
   }
 
   Widget _categoryGrid(BuildContext context) {
+    final labels = _categoryLabels(context);
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -278,7 +295,7 @@ class _FinanceQuickEntryScreenState
       crossAxisSpacing: 10,
       childAspectRatio: 1.05,
       children: [
-        for (var i = 0; i < _categories.length; i++)
+        for (var i = 0; i < _categoryIcons.length; i++)
           GestureDetector(
             onTap: () => setState(() => _categoryIdx = i),
             child: Container(
@@ -298,7 +315,7 @@ class _FinanceQuickEntryScreenState
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
-                    _categories[i].$2,
+                    _categoryIcons[i],
                     size: 22,
                     color: i == _categoryIdx
                         ? LifeTokens.bgPrimary
@@ -306,7 +323,7 @@ class _FinanceQuickEntryScreenState
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _categories[i].$1,
+                    labels[i],
                     style: LifeType.caption(context).copyWith(
                       fontSize: 12,
                       color: i == _categoryIdx

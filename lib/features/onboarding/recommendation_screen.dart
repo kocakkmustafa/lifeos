@@ -69,14 +69,26 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
     }
   }
 
-  static const _focusOptions = <(OnboardingFocus, String, IconData)>[
-    (OnboardingFocus.sleep, 'Daha iyi uyku', Icons.bedtime_outlined),
-    (OnboardingFocus.fitness, 'Hareket', Icons.fitness_center),
-    (OnboardingFocus.mind, 'Zihin / stres', Icons.self_improvement_outlined),
-    (OnboardingFocus.learning, 'Öğrenme / odak', Icons.menu_book_outlined),
-    (OnboardingFocus.nutrition, 'Beslenme', Icons.restaurant_menu),
-    (OnboardingFocus.newHabit, 'Yeni alışkanlık', Icons.eco_outlined),
-  ];
+  // Identity is the [OnboardingFocus] enum (compared via `_focus == o.$1`);
+  // only the displayed label is localized at build time.
+  List<(OnboardingFocus, String, IconData)> _focusOptions(
+      BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      (OnboardingFocus.sleep, l10n.onboardingRecoFocusSleep,
+          Icons.bedtime_outlined),
+      (OnboardingFocus.fitness, l10n.onboardingRecoFocusFitness,
+          Icons.fitness_center),
+      (OnboardingFocus.mind, l10n.onboardingRecoFocusMind,
+          Icons.self_improvement_outlined),
+      (OnboardingFocus.learning, l10n.onboardingRecoFocusLearning,
+          Icons.menu_book_outlined),
+      (OnboardingFocus.nutrition, l10n.onboardingRecoFocusNutrition,
+          Icons.restaurant_menu),
+      (OnboardingFocus.newHabit, l10n.onboardingRecoFocusNewHabit,
+          Icons.eco_outlined),
+    ];
+  }
 
   static const _programNames = <String, String>{
     'seed.sleep-reset-7': '7 Günlük Uyku Reset',
@@ -117,7 +129,7 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final o in _focusOptions)
+              for (final o in _focusOptions(context))
                 _chip(o.$2, o.$3, _focus == o.$1,
                     () => setState(() => _focus = o.$1)),
             ],

@@ -32,12 +32,23 @@ final routineAnalyticsProvider = FutureProvider<RoutineAnalytics>((ref) async {
 class RoutineInsightsScreen extends ConsumerWidget {
   const RoutineInsightsScreen({super.key});
 
-  static const _moduleLabels = <String, String>{
-    'health': 'Sağlık',
-    'life': 'Yaşam',
-    'education': 'Eğitim',
-    'finance': 'Finans',
-  };
+  /// Localized display label for a stable module key (lookup stays on the
+  /// key; only the rendered text is localized). Unknown keys fall through to
+  /// the raw key at the call site.
+  static String? _moduleLabel(AppLocalizations l10n, String key) {
+    switch (key) {
+      case 'health':
+        return l10n.routinesModuleHealth;
+      case 'life':
+        return l10n.routinesModuleLife;
+      case 'education':
+        return l10n.routinesModuleEducation;
+      case 'finance':
+        return l10n.routinesModuleFinance;
+      default:
+        return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -103,8 +114,8 @@ class RoutineInsightsScreen extends ConsumerWidget {
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
                 for (final e in modules)
-                  _moduleBar(context, _moduleLabels[e.key] ?? e.key, e.value,
-                      a.totalCompletions),
+                  _moduleBar(context, _moduleLabel(l10n, e.key) ?? e.key,
+                      e.value, a.totalCompletions),
               ],
               const SizedBox(height: LifeTokens.space6),
               Text(l10n.routinesHealthSectionLabel,

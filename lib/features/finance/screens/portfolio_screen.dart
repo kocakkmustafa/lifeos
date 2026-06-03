@@ -21,14 +21,17 @@ class PortfolioScreen extends ConsumerStatefulWidget {
 
 class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   int _pill = 1; // "Portföy" selected
-  static const _pills = [
-    'Bugün',
-    'Portföy',
-    'Bütçe',
-    'Hedefler',
-    'Abonelikler',
-    'Haberler',
-  ];
+
+  /// Display-only nav labels; navigation is index-driven (`_pill`), so these
+  /// are localized at build time without affecting any state comparison.
+  static List<String> _financePills(AppLocalizations l10n) => [
+        l10n.financePillToday,
+        l10n.financePillPortfolio,
+        l10n.financePillBudget,
+        l10n.financePillGoals,
+        l10n.financePillSubscriptions,
+        l10n.financePillNews,
+      ];
 
   // 30-day trend, sourced from the design's stylised polyline.
   static const _trend = [
@@ -72,7 +75,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
           PillNav(
-            items: _pills,
+            items: _financePills(l10n),
             selectedIndex: _pill,
             onChanged: (i) {
               setState(() => _pill = i);
