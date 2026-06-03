@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -52,7 +53,9 @@ class _GratitudeJournalScreenState
       await prefs.setString('gratitude_${today}_l3', _c3.text.trim());
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bugünün şükranı kaydedildi.')),
+        SnackBar(
+            content:
+                Text(AppLocalizations.of(context)!.lifeGratitudeSaved)),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -70,14 +73,14 @@ class _GratitudeJournalScreenState
   @override
   Widget build(BuildContext context) {
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Yaşam · Şükran',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.lifeTopBarGratitude,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('Bugünün şükranı.',
+          Text(AppLocalizations.of(context)!.lifeGratitudeTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 12),
           Container(
@@ -94,13 +97,17 @@ class _GratitudeJournalScreenState
           ),
           const SizedBox(height: 24),
           Text(
-            '"Bugün için 3 şey..."',
+            AppLocalizations.of(context)!.lifeGratitudePrompt,
             style: LifeType.aiVoice(context).copyWith(fontSize: 16),
           ),
           const SizedBox(height: 24),
-          _row(context, '01', _c1, hint: 'İlk şey...'),
-          _row(context, '02', _c2, hint: 'İkinci şey...'),
-          _row(context, '03', _c3, hint: 'Üçüncü şey...', isLast: true),
+          _row(context, '01', _c1,
+              hint: AppLocalizations.of(context)!.lifeGratitudeHint1),
+          _row(context, '02', _c2,
+              hint: AppLocalizations.of(context)!.lifeGratitudeHint2),
+          _row(context, '03', _c3,
+              hint: AppLocalizations.of(context)!.lifeGratitudeHint3,
+              isLast: true),
           const SizedBox(height: 22),
           Row(
             children: [
@@ -125,7 +132,7 @@ class _GratitudeJournalScreenState
                   padding:
                       const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
                 ),
-                child: const Text('Atla'),
+                child: Text(AppLocalizations.of(context)!.lifeGratitudeSkip),
               ),
             ],
           ),
@@ -152,7 +159,8 @@ class _GratitudeJournalScreenState
             ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('SON 7 GÜNÜN ÖRÜNTÜSÜ', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.lifeGratitudeLast7DaysPattern,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           Text(
             '"Çoğunluk \'eş\', \'sabah\', \'kitap\', \'yürüyüş\' geçiyor. Tekrar eden insanlar ve anlar — fark ettin mi?"',

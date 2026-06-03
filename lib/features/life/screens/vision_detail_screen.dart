@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/features/life/models/life_models.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -15,16 +16,17 @@ class VisionDetailScreen extends StatelessWidget {
 
   const VisionDetailScreen({super.key, required this.vision});
 
-  String _timeframeLabel(VisionTimeframe t) {
+  String _timeframeLabel(BuildContext context, VisionTimeframe t) {
+    final l10n = AppLocalizations.of(context)!;
     switch (t) {
       case VisionTimeframe.year1:
-        return '1 yıl sonra.';
+        return l10n.lifeVisionYear1;
       case VisionTimeframe.year3:
-        return '3 yıl sonra.';
+        return l10n.lifeVisionYear3;
       case VisionTimeframe.year5:
-        return '5 yıl sonra.';
+        return l10n.lifeVisionYear5;
       case VisionTimeframe.year10:
-        return '10 yıl sonra.';
+        return l10n.lifeVisionYear10;
     }
   }
 
@@ -32,14 +34,14 @@ class VisionDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final paras = _paragraphs();
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Yaşam · Vizyon',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.lifeTopBarVision,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(_timeframeLabel(vision.timeframe),
+          Text(_timeframeLabel(context, vision.timeframe),
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 12),
           Container(
@@ -64,7 +66,7 @@ class VisionDetailScreen extends StatelessWidget {
                 'YAZILMA · ARA 2025 · SON GÖZDEN GEÇİRME · 12 NİS 2026',
                 style: LifeType.sectionLabel(context).copyWith(fontSize: 11),
               ),
-              Text('Düzenle',
+              Text(AppLocalizations.of(context)!.lifeVisionEdit,
                   style: LifeType.body(context).copyWith(
                     fontSize: 13,
                     color: LifeTokens.accent,
@@ -102,7 +104,13 @@ class VisionDetailScreen extends StatelessWidget {
             spacing: 6,
             runSpacing: 6,
             children: [
-              for (final p in const ['+ aile', '+ yer', '+ iş', '+ alışkanlık', '+ ilişki'])
+              for (final p in [
+                AppLocalizations.of(context)!.lifeVisionChipFamily,
+                AppLocalizations.of(context)!.lifeVisionChipPlace,
+                AppLocalizations.of(context)!.lifeVisionChipWork,
+                AppLocalizations.of(context)!.lifeVisionChipHabit,
+                AppLocalizations.of(context)!.lifeVisionChipRelationship,
+              ])
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -125,7 +133,7 @@ class VisionDetailScreen extends StatelessWidget {
               border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
             child: Text(
-              'Vizyon, hedeflerini ve hizalama panelini besler. Hedef hizalamayı gör →',
+              AppLocalizations.of(context)!.lifeVisionFooter,
               style: LifeType.caption(context).copyWith(fontSize: 12),
             ),
           ),

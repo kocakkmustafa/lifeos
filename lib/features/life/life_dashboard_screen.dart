@@ -32,14 +32,6 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
   int _pill = 0;
   final _journalCtrl = TextEditingController();
 
-  static const _pills = [
-    'Bugün',
-    'Hedefler',
-    'Hizalama',
-    'Karakter',
-    'Vizyon',
-  ];
-
   @override
   void dispose() {
     _journalCtrl.dispose();
@@ -50,6 +42,14 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
   Widget build(BuildContext context) {
     final date = ref.watch(todayDateProvider);
     final suggestion = ref.watch(alignmentScoreProvider(date)).suggestion;
+    final l10n = AppLocalizations.of(context)!;
+    final pills = [
+      l10n.lifePillToday,
+      l10n.lifePillGoals,
+      l10n.lifePillAlignment,
+      l10n.lifePillCharacter,
+      l10n.lifePillVision,
+    ];
 
     return LifePageScaffold(
       topBar: LifeTopBar(
@@ -70,7 +70,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
           ],
           const SizedBox(height: LifeTokens.space4),
           PillNav(
-            items: _pills,
+            items: pills,
             selectedIndex: _pill,
             onChanged: (i) => setState(() => _pill = i),
           ),
@@ -510,7 +510,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'BU AY HİZALAMA',
+                AppLocalizations.of(context)!.lifeHeroAlignmentThisMonth,
                 style: LifeType.sectionLabel(context),
               ),
               const SizedBox(height: 6),

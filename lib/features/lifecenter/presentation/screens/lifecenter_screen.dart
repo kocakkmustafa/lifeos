@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 import 'package:lifeos/app/di/exports/lifecenter_models.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class LifeCenterScreen extends ConsumerStatefulWidget {
@@ -29,7 +30,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
     final entries = ref.watch(lifeCenterEntriesProvider(date));
 
     return GlassScreenScaffold(
-      title: 'Yaşam Merkezi',
+      title: AppLocalizations.of(context)!.lifeCenterScreenTitle,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         child: Column(
@@ -40,23 +41,38 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
               child: Column(
                 children: [
                   Text(
-                    'GÜNLÜK UYUM',
+                    AppLocalizations.of(context)!.lifeCenterDailyAlignment,
                     style: LifeType.sectionLabel(context),
                   ),
                   const SizedBox(height: 16),
                   _AlignmentRing(score: alignment.score),
                   const SizedBox(height: 16),
                   // Score breakdown
-                  _buildScoreRow(context, 'Eğitim',
-                      alignment.educationScore, LifeTokens.accent),
-                  _buildScoreRow(context, 'Sağlık',
-                      alignment.healthScore, LifeTokens.success),
-                  _buildScoreRow(context, 'Finans',
-                      alignment.financeScore, LifeTokens.warning),
-                  _buildScoreRow(context, 'Yaşam Merkezi',
-                      alignment.lifeCenterScore, LifeTokens.domainLife),
-                  _buildScoreRow(context, 'Uyku',
-                      alignment.sleepScore, LifeTokens.success),
+                  _buildScoreRow(
+                      context,
+                      AppLocalizations.of(context)!.lifeCenterScoreEducation,
+                      alignment.educationScore,
+                      LifeTokens.accent),
+                  _buildScoreRow(
+                      context,
+                      AppLocalizations.of(context)!.lifeCenterScoreHealth,
+                      alignment.healthScore,
+                      LifeTokens.success),
+                  _buildScoreRow(
+                      context,
+                      AppLocalizations.of(context)!.lifeCenterScoreFinance,
+                      alignment.financeScore,
+                      LifeTokens.warning),
+                  _buildScoreRow(
+                      context,
+                      AppLocalizations.of(context)!.lifeCenterScoreLifeCenter,
+                      alignment.lifeCenterScore,
+                      LifeTokens.domainLife),
+                  _buildScoreRow(
+                      context,
+                      AppLocalizations.of(context)!.lifeCenterScoreSleep,
+                      alignment.sleepScore,
+                      LifeTokens.success),
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.all(10),
@@ -93,7 +109,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'BUGÜN UZUN VADELİ HEDEFLERİN İÇİN NE YAPTIN?',
+                    AppLocalizations.of(context)!.lifeCenterLongTermQuestion,
                     style: LifeType.sectionLabel(context),
                   ),
                   const SizedBox(height: 12),
@@ -103,7 +119,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                     style: LifeType.body(context),
                     decoration: InputDecoration(
                       hintText:
-                          'Örn. 2 saat sınav çalıştım, 3 iş başvurusu gönderdim...',
+                          AppLocalizations.of(context)!.lifeCenterEntryHint,
                       hintStyle: LifeType.body(context).copyWith(
                           color: LifeTokens.inkTertiary, fontSize: 13),
                       filled: true,
@@ -121,7 +137,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                   const SizedBox(height: 12),
 
                   // Category chips
-                  Text('KATEGORİ',
+                  Text(AppLocalizations.of(context)!.lifeCenterCategory,
                       style: LifeType.sectionLabel(context)),
                   const SizedBox(height: 8),
                   Wrap(
@@ -168,7 +184,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                     child: ElevatedButton.icon(
                       onPressed: _addEntry,
                       icon: const Icon(Icons.add, size: 18),
-                      label: Text('Kayıt ekle',
+                      label: Text(AppLocalizations.of(context)!.lifeCenterAddEntry,
                           style: LifeType.body(context)
                               .copyWith(fontWeight: FontWeight.w600)),
                       style: ElevatedButton.styleFrom(
@@ -199,7 +215,7 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 child: Center(
                   child: Text(
-                    'Henüz kayıt yok. İlerlemeni yansıt.',
+                    AppLocalizations.of(context)!.lifeCenterNoEntries,
                     style: LifeType.caption(context).copyWith(
                         color: LifeTokens.inkTertiary, fontSize: 13),
                   ),
@@ -291,7 +307,8 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
     if (text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('İlerlemen hakkında bir şey yaz',
+          content: Text(
+              AppLocalizations.of(context)!.lifeCenterEmptyEntryWarning,
               style: LifeType.body(context)
                   .copyWith(color: LifeTokens.bgPrimary)),
           backgroundColor: LifeTokens.danger,

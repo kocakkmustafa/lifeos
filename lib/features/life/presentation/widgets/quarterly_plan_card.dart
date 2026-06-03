@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
 import 'package:lifeos/features/life/providers/quarterly_plan_provider.dart';
 import 'package:lifeos/features/life/presentation/screens/quarterly_plan_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Compact card for the Life dashboard showing quarterly plan summary.
 /// Displays current week, mini progress bars for top 4 goals.
@@ -95,7 +96,7 @@ class QuarterlyPlanCard extends ConsumerWidget {
                   // Goal mini bars (max 4)
                   if (plan.goals.isEmpty)
                     Text(
-                      'Henuz hedef eklenmedi',
+                      AppLocalizations.of(context)!.lifeQpCardNoGoals,
                       style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.3),
                           fontSize: 12),
