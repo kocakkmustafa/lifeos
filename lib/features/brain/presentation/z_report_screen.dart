@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/z_report_pipeline.dart';
@@ -164,26 +165,26 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
   @override
   Widget build(BuildContext context) {
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Z-Rapor'),
+      topBar: LifeTopBar(
+          leftLabel: AppLocalizations.of(context)!.brainZReportTopBar),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [
-          Text('Günü beyne işle',
+          Text(AppLocalizations.of(context)!.brainZReportTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 6),
           Text(
-            'Akşam birkaç cümleyle gününü anlat — beyin, yalnızca SENİN '
-            'verinden, cihazında gizli kalarak öğrenir.',
+            AppLocalizations.of(context)!.brainZReportSubtitle,
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space6),
 
           // ── 1. Sesli rapor ─────────────────────────────────────────
-          Text('🎙 SESLİ RAPOR', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.brainZReportVoiceSection,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           Text(
-            'Kaydı başlat, gününü anlat, durdur. Çözümlenince aşağıdaki metni '
-            'düzenleyebilir — ya da elle de yazabilirsin.',
+            AppLocalizations.of(context)!.brainZReportVoiceDesc,
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space3),
@@ -201,11 +202,11 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── 2. Yemek fotoğrafı ─────────────────────────────────────
-          Text('🍽 YEMEK FOTOĞRAFI', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.brainZReportFoodSection,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           Text(
-            'Öğünlerini fotoğrafla — AI hazır olunca her kareyi otomatik '
-            'analiz eder (yemek sınıfı + porsiyon).',
+            AppLocalizations.of(context)!.brainZReportFoodDesc,
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space3),
@@ -213,7 +214,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
             children: [
               Expanded(
                 child: LifeButton.ghost(
-                  label: 'Fotoğraf çek',
+                  label: AppLocalizations.of(context)!.brainZReportTakePhoto,
                   icon: Icons.photo_camera_outlined,
                   onPressed: _ingesting
                       ? null
@@ -223,7 +224,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
               const SizedBox(width: LifeTokens.space3),
               Expanded(
                 child: LifeButton.ghost(
-                  label: 'Galeriden seç',
+                  label: AppLocalizations.of(context)!.brainZReportPickGallery,
                   icon: Icons.photo_library_outlined,
                   onPressed: _ingesting
                       ? null
@@ -237,7 +238,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
             _PhotoStrip(paths: _photoPaths, onRemove: _removePhoto),
             const SizedBox(height: LifeTokens.space2),
             Text(
-              'AI hazır olunca otomatik analiz edilir.',
+              AppLocalizations.of(context)!.brainZReportAutoAnalyzed,
               style: LifeType.caption(context).copyWith(
                 fontSize: 12,
                 color: LifeTokens.inkTertiary,
@@ -248,12 +249,15 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── 3. Günü işle ───────────────────────────────────────────
-          Text('📝 GÜNÜ İŞLE', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.brainZReportProcessSection,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           SizedBox(
             width: double.infinity,
             child: LifeButton.accent(
-              label: _ingesting ? 'Beyin işliyor…' : 'Günü beyne işle',
+              label: _ingesting
+                  ? AppLocalizations.of(context)!.brainZReportProcessing
+                  : AppLocalizations.of(context)!.brainZReportTitle,
               icon: Icons.auto_awesome,
               onPressed: _ingesting ? null : _ingest,
             ),
@@ -264,11 +268,9 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
           ],
           if (_emptyNote) ...[
             const SizedBox(height: LifeTokens.space4),
-            const _InfoCard(
+            _InfoCard(
               icon: Icons.edit_note_outlined,
-              message:
-                  'İşlemek için önce gününü birkaç cümleyle anlat ya da bir '
-                  'yemek fotoğrafı ekle.',
+              message: AppLocalizations.of(context)!.brainZReportEmptyNote,
             ),
           ],
           if (_result != null) ...[
@@ -284,8 +286,7 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
               border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
             child: Text(
-              'Yakalanan veriler cihazında kalır. Öneriler bilgilendirme '
-              'amaçlıdır; teşhis/yatırım tavsiyesi değildir.',
+              AppLocalizations.of(context)!.brainZReportDisclaimer,
               style: LifeType.caption(context).copyWith(fontSize: 11),
             ),
           ),
@@ -311,11 +312,11 @@ class _RecordControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final String label;
     if (transcribing) {
-      label = 'Çözümleniyor…';
+      label = AppLocalizations.of(context)!.brainZReportTranscribing;
     } else if (recording) {
-      label = 'Kaydı durdur';
+      label = AppLocalizations.of(context)!.brainZReportStopRecording;
     } else {
-      label = 'Kaydı başlat';
+      label = AppLocalizations.of(context)!.brainZReportStartRecording;
     }
 
     return Row(
@@ -384,7 +385,7 @@ class _RecordingPulseState extends State<_RecordingPulse>
         ),
         const SizedBox(width: 8),
         Text(
-          'Kaydediliyor',
+          AppLocalizations.of(context)!.brainZReportRecordingPulse,
           style: LifeType.caption(context).copyWith(
             fontSize: 12,
             color: LifeTokens.danger,
@@ -412,8 +413,7 @@ class _TranscriptField extends StatelessWidget {
       keyboardType: TextInputType.multiline,
       style: LifeType.body(context).copyWith(fontSize: 15),
       decoration: InputDecoration(
-        hintText: 'Bugün ne yaptın? Örn. "2 litre su içtim, 8 bin adım '
-            'attım, akşam 30 dakika yürüdüm…"',
+        hintText: AppLocalizations.of(context)!.brainZReportTranscriptHint,
         hintStyle: LifeType.body(context).copyWith(
           fontSize: 15,
           color: LifeTokens.inkTertiary,
@@ -537,11 +537,9 @@ class _ResultView extends StatelessWidget {
     final cells = result.cells;
     if (cells.isEmpty) {
       // Çıkarım hiç metrik üretmedi (model yok / metin yapılandırılamadı).
-      return const _InfoCard(
+      return _InfoCard(
         icon: Icons.cloud_download_outlined,
-        message:
-            'Bu rapordan henüz ölçülebilir bir şey çıkarılamadı. AI beynin '
-            'indirildiğinde gününü otomatik olarak yapılandırır.',
+        message: AppLocalizations.of(context)!.brainZReportNoMetrics,
       );
     }
 
@@ -550,9 +548,9 @@ class _ResultView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AiCard(
-          body: '${cells.length} ölçüm beyne işlendi. Günün, alanlar-arası '
-              'örüntülerin bir parçası oldu.',
-          roleTag: 'BEYİN · İŞLENDİ',
+          body: AppLocalizations.of(context)!
+              .brainZReportResultProcessed(cells.length),
+          roleTag: AppLocalizations.of(context)!.brainZReportResultRoleTag,
         ),
         const SizedBox(height: LifeTokens.space3),
         for (final cell in cells)
@@ -578,8 +576,8 @@ class _ResultView extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Şu metrikler onay bekliyor (çift sayım şüphesi): '
-                    '${confirm.join(", ")}.',
+                    AppLocalizations.of(context)!
+                        .brainZReportNeedsConfirmation(confirm.join(", ")),
                     style: LifeType.body(context).copyWith(
                       fontSize: 14,
                       color: LifeTokens.inkSecondary,

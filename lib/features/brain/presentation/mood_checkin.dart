@@ -11,6 +11,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
@@ -121,11 +122,13 @@ class _MoodError extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'Şu an okunamadı. Verilerin cihazda güvende.',
+          AppLocalizations.of(context)!.brainMoodErrorRead,
           style: LifeType.body(context),
         ),
         const SizedBox(height: LifeTokens.space3),
-        LifeButton.ghost(label: 'Tekrar dene', onPressed: onRetry),
+        LifeButton.ghost(
+            label: AppLocalizations.of(context)!.brainMoodRetry,
+            onPressed: onRetry),
       ],
     );
   }
@@ -148,21 +151,26 @@ class _MoodSummary extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text('BUGÜN', style: LifeType.sectionLabel(context)),
+            Text(AppLocalizations.of(context)!.brainMoodTodayLabel,
+                style: LifeType.sectionLabel(context)),
             GestureDetector(
               onTap: () => _edit(ref),
               behavior: HitTestBehavior.opaque,
               child: Text(
-                'düzenle',
+                AppLocalizations.of(context)!.brainMoodEditLink,
                 style: LifeType.caption(context).copyWith(color: LifeTokens.accent),
               ),
             ),
           ],
         ),
         const SizedBox(height: LifeTokens.space3),
-        MetricRow(label: 'Ruh halin', value: moodLabel),
+        MetricRow(
+            label: AppLocalizations.of(context)!.brainMoodRow,
+            value: moodLabel),
         const SizedBox(height: LifeTokens.space2),
-        MetricRow(label: 'Enerji', value: energyLabel),
+        MetricRow(
+            label: AppLocalizations.of(context)!.brainEnergyRow,
+            value: energyLabel),
         if (entry.factors.isNotEmpty) ...<Widget>[
           const SizedBox(height: LifeTokens.space3),
           Wrap(
@@ -241,11 +249,13 @@ class _MoodEntryForm extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('BUGÜN NASILSIN?', style: LifeType.sectionLabel(context)),
+        Text(AppLocalizations.of(context)!.brainMoodFormTitle,
+            style: LifeType.sectionLabel(context)),
         const SizedBox(height: LifeTokens.space4),
 
         // RUH HALİ
-        Text('Ruh hali', style: LifeType.caption(context)),
+        Text(AppLocalizations.of(context)!.brainMoodLabel,
+            style: LifeType.caption(context)),
         const SizedBox(height: LifeTokens.space2),
         _LevelScale(
           selected: draft.mood,
@@ -258,7 +268,8 @@ class _MoodEntryForm extends ConsumerWidget {
         const SizedBox(height: LifeTokens.space4),
 
         // ENERJİ
-        Text('Enerji', style: LifeType.caption(context)),
+        Text(AppLocalizations.of(context)!.brainEnergyRow,
+            style: LifeType.caption(context)),
         const SizedBox(height: LifeTokens.space2),
         _LevelScale(
           selected: draft.energy,
@@ -278,9 +289,12 @@ class _MoodEntryForm extends ConsumerWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text('Etkileyen faktörler', style: LifeType.caption(context)),
+              Text(AppLocalizations.of(context)!.brainMoodFactorsLabel,
+                  style: LifeType.caption(context)),
               Text(
-                factorsOpen ? 'gizle' : 'ekle',
+                factorsOpen
+                    ? AppLocalizations.of(context)!.brainMoodFactorsHide
+                    : AppLocalizations.of(context)!.brainMoodFactorsAdd,
                 style: LifeType.caption(context).copyWith(color: LifeTokens.accent),
               ),
             ],
@@ -311,7 +325,9 @@ class _MoodEntryForm extends ConsumerWidget {
 
         // KAYDET
         LifeButton.accent(
-          label: submitting ? 'Kaydediliyor…' : 'Kaydet',
+          label: submitting
+              ? AppLocalizations.of(context)!.brainMoodSaving
+              : AppLocalizations.of(context)!.brainMoodSave,
           onPressed: (draft.canSubmit && !submitting)
               ? () => _submit(ref, draft)
               : null,
@@ -437,19 +453,21 @@ class MoodHistoryScreen extends ConsumerWidget {
     final AsyncValue<List<MoodEntry>> history = ref.watch(moodHistoryProvider);
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Ruh hali',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.brainMoodLabel,
         showBack: true,
       ),
       child: history.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const EmptyState(
-          message: 'Bağlanılamadı. Verilerin cihazda güvende.',
+        error: (_, __) => EmptyState(
+          message:
+              AppLocalizations.of(context)!.brainMoodHistoryDisconnected,
         ),
         data: (List<MoodEntry> entries) {
           if (entries.isEmpty) {
-            return const EmptyState(
-              message: 'Henüz mood kaydın yok. İlk girişini yap.',
+            return EmptyState(
+              message:
+                  AppLocalizations.of(context)!.brainMoodHistoryEmpty,
             );
           }
           return ListView(
@@ -458,16 +476,18 @@ class MoodHistoryScreen extends ConsumerWidget {
               vertical: LifeTokens.space4,
             ),
             children: <Widget>[
-              Text('Son 30 gün', style: LifeType.h2(context)),
+              Text(AppLocalizations.of(context)!.brainMoodHistoryLast30,
+                  style: LifeType.h2(context)),
               const SizedBox(height: LifeTokens.space2),
               Text(
-                'Ruh halin gün gün. Yükseklik = daha iyi.',
+                AppLocalizations.of(context)!.brainMoodHistorySubtitle,
                 style: LifeType.caption(context),
               ),
               const SizedBox(height: LifeTokens.space5),
               _MoodSparkline(entries: entries),
               const SizedBox(height: LifeTokens.space6),
-              Text('SON GİRİŞLER', style: LifeType.sectionLabel(context)),
+              Text(AppLocalizations.of(context)!.brainMoodHistoryRecentEntries,
+                  style: LifeType.sectionLabel(context)),
               const SizedBox(height: LifeTokens.space3),
               for (final MoodEntry e in entries.take(10))
                 Padding(
@@ -475,8 +495,11 @@ class MoodHistoryScreen extends ConsumerWidget {
                       const EdgeInsets.only(bottom: LifeTokens.space2),
                   child: MetricRow(
                     label: _formatDate(e.date),
-                    value:
-                        '${_kMoodLabels[(e.mood - 1).clamp(0, 4)]} · enerji ${e.energy}/5',
+                    value: AppLocalizations.of(context)!
+                        .brainMoodHistoryEntryValue(
+                      _kMoodLabels[(e.mood - 1).clamp(0, 4)],
+                      e.energy,
+                    ),
                   ),
                 ),
             ],

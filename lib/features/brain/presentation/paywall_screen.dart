@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/brain/domain/subscription_tier.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -24,15 +25,16 @@ class PaywallScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Planlar'),
+      topBar: LifeTopBar(
+          leftLabel: AppLocalizations.of(context)!.brainPaywallTopBar),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [
-          Text('Planlar', style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(AppLocalizations.of(context)!.brainPaywallTopBar,
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 6),
           Text(
-            'Beynini ne kadar açacağını sen seç. Her zaman tek dokunuşla '
-            'yükseltebilir ya da düşürebilirsin.',
+            AppLocalizations.of(context)!.brainPaywallSubtitle,
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space5),
@@ -56,9 +58,7 @@ class PaywallScreen extends ConsumerWidget {
               border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
             child: Text(
-              'Abonelikler App Store / Google Play üzerinden yönetilir; '
-              'dilediğin an iptal edebilirsin. Beynin her planda %100 '
-              'cihazında ve şifreli kalır.',
+              AppLocalizations.of(context)!.brainPaywallFootnote,
               style: LifeType.caption(context).copyWith(fontSize: 11),
             ),
           ),
@@ -123,6 +123,66 @@ const List<({AppCapability cap, String label})> _capabilityRows = [
   (cap: AppCapability.unlimitedHistory, label: 'Sınırsız geçmiş'),
 ];
 
+/// Plan adı/tagline/CTA — yerelleştirilmiş metin tier'dan türer. Sabit
+/// `_planSpecs` yapısı yalnız kimlik/kapı taşır; görünen metin burada çözülür
+/// (const veri katmanı l10n bağlamı taşıyamaz).
+String _planName(BuildContext context, SubscriptionTier tier) {
+  final l10n = AppLocalizations.of(context)!;
+  switch (tier) {
+    case SubscriptionTier.free:
+      return l10n.brainPaywallPlanFreeName;
+    case SubscriptionTier.mid:
+      return l10n.brainPaywallPlanMidName;
+    case SubscriptionTier.full:
+      return l10n.brainPaywallPlanFullName;
+  }
+}
+
+String _planTagline(BuildContext context, SubscriptionTier tier) {
+  final l10n = AppLocalizations.of(context)!;
+  switch (tier) {
+    case SubscriptionTier.free:
+      return l10n.brainPaywallPlanFreeTagline;
+    case SubscriptionTier.mid:
+      return l10n.brainPaywallPlanMidTagline;
+    case SubscriptionTier.full:
+      return l10n.brainPaywallPlanFullTagline;
+  }
+}
+
+String _planCta(BuildContext context, SubscriptionTier tier) {
+  final l10n = AppLocalizations.of(context)!;
+  switch (tier) {
+    case SubscriptionTier.free:
+      return l10n.brainPaywallPlanFreeCta;
+    case SubscriptionTier.mid:
+      return l10n.brainPaywallPlanMidCta;
+    case SubscriptionTier.full:
+      return l10n.brainPaywallPlanFullCta;
+  }
+}
+
+/// Yetenek etiketi — yerelleştirilmiş metin yetenek türünden türer.
+String _capabilityLabel(BuildContext context, AppCapability cap) {
+  final l10n = AppLocalizations.of(context)!;
+  switch (cap) {
+    case AppCapability.multiDomain:
+      return l10n.brainPaywallCapMultiDomain;
+    case AppCapability.aiBrain:
+      return l10n.brainPaywallCapAiBrain;
+    case AppCapability.crossDomainInsight:
+      return l10n.brainPaywallCapCrossDomain;
+    case AppCapability.voiceZReport:
+      return l10n.brainPaywallCapVoiceZReport;
+    case AppCapability.photoAnalysis:
+      return l10n.brainPaywallCapPhotoAnalysis;
+    case AppCapability.externalData:
+      return l10n.brainPaywallCapExternalData;
+    case AppCapability.unlimitedHistory:
+      return l10n.brainPaywallCapUnlimitedHistory;
+  }
+}
+
 /// "1 ay ücretsiz deneme — tüm alanlar açık." üst vurgusu (accentSoft zemin).
 class _TrialBanner extends StatelessWidget {
   const _TrialBanner();
@@ -150,12 +210,16 @@ class _TrialBanner extends StatelessWidget {
                   fontSize: 14,
                   color: LifeTokens.inkPrimary,
                 ),
-                children: const [
+                children: [
                   TextSpan(
-                    text: '1 ay ücretsiz deneme',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    text:
+                        AppLocalizations.of(context)!.brainPaywallTrialBannerBold,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  TextSpan(text: ' — tüm alanlar açık.'),
+                  TextSpan(
+                    text:
+                        AppLocalizations.of(context)!.brainPaywallTrialBannerRest,
+                  ),
                 ],
               ),
             ),
@@ -178,10 +242,9 @@ class _PlanCard extends StatelessWidget {
     // Gerçek satın-alma henüz yok: in_app_purchase plugin + store ürünleri
     // ayrı bir manuel adımdır. Şimdilik nazikçe bilgi veriyoruz.
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Abonelik satın alma yakında — store kurulumu tamamlandığında '
-          'aktif olur.',
+          AppLocalizations.of(context)!.brainPaywallPurchaseSoon,
         ),
       ),
     );
@@ -208,7 +271,7 @@ class _PlanCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(spec.name, style: LifeType.h2(context)),
+              Text(_planName(context, spec.tier), style: LifeType.h2(context)),
               if (highlighted) ...[
                 const SizedBox(width: 10),
                 const _RecommendedBadge(),
@@ -217,7 +280,7 @@ class _PlanCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            spec.tagline,
+            _planTagline(context, spec.tier),
             style: LifeType.caption(context).copyWith(fontSize: 13),
           ),
 
@@ -225,7 +288,8 @@ class _PlanCard extends StatelessWidget {
           if (spec.tier == SubscriptionTier.free) ...[
             const SizedBox(height: LifeTokens.space2),
             Text(
-              'Tek alan · Son $kFreeHistoryDays gün',
+              AppLocalizations.of(context)!
+                  .brainPaywallFreeLimitNote(kFreeHistoryDays),
               style: LifeType.caption(context).copyWith(
                 fontSize: 12,
                 color: LifeTokens.inkTertiary,
@@ -238,7 +302,7 @@ class _PlanCard extends StatelessWidget {
           // ── Özellik listesi: her yetenek için ✓/✗ ────────────────
           for (final row in _capabilityRows)
             _FeatureRow(
-              label: row.label,
+              label: _capabilityLabel(context, row.cap),
               included: TierPolicy.allows(spec.tier, row.cap),
             ),
 
@@ -248,7 +312,7 @@ class _PlanCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: LifeButton(
-              label: spec.ctaLabel,
+              label: _planCta(context, spec.tier),
               icon: highlighted ? Icons.arrow_forward : null,
               style: highlighted
                   ? LifeButtonStyle.accent
@@ -275,7 +339,7 @@ class _RecommendedBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
       ),
       child: Text(
-        'Önerilen',
+        AppLocalizations.of(context)!.brainPaywallRecommendedBadge,
         style: LifeType.caption(context).copyWith(
           fontSize: 11,
           color: Colors.white,

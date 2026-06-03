@@ -7,6 +7,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 
@@ -59,9 +60,13 @@ class StreakStatusBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        MetricRow(label: 'Mevcut seri', value: _days(current)),
+        MetricRow(
+            label: AppLocalizations.of(context)!.brainStreakCurrent,
+            value: _days(context, current)),
         const SizedBox(height: LifeTokens.space2),
-        MetricRow(label: 'En uzun', value: _days(longest)),
+        MetricRow(
+            label: AppLocalizations.of(context)!.brainStreakLongest,
+            value: _days(context, longest)),
 
         if (freezeActive) ...<Widget>[
           const SizedBox(height: LifeTokens.space3),
@@ -71,7 +76,7 @@ class StreakStatusBar extends StatelessWidget {
         if (restart) ...<Widget>[
           const SizedBox(height: LifeTokens.space3),
           Text(
-            'Yeniden başla — en iyin $longest gündü 💪',
+            AppLocalizations.of(context)!.brainStreakRestart(longest),
             style: LifeType.body(context).copyWith(color: LifeTokens.inkSecondary),
           ),
         ],
@@ -79,7 +84,9 @@ class StreakStatusBar extends StatelessWidget {
     );
   }
 
-  String _days(int n) => n == 1 ? '1 gün' : '$n gün';
+  String _days(BuildContext context, int n) => n == 1
+      ? AppLocalizations.of(context)!.brainStreakOneDay
+      : AppLocalizations.of(context)!.brainStreakDays(n);
 }
 
 class _FreezeBanner extends StatelessWidget {
@@ -102,7 +109,7 @@ class _FreezeBanner extends StatelessWidget {
           const SizedBox(width: LifeTokens.space2),
           Flexible(
             child: Text(
-              'Dondurucu aktif — serin korunuyor',
+              AppLocalizations.of(context)!.brainStreakFreezeActive,
               style: LifeType.caption(context).copyWith(color: LifeTokens.inkPrimary),
             ),
           ),
@@ -133,7 +140,7 @@ class StreakHeatmap extends StatelessWidget {
   Widget build(BuildContext context) {
     if (days.isEmpty) {
       return Text(
-        'Henüz veri yok. İlk gününü tamamla.',
+        AppLocalizations.of(context)!.brainStreakHeatmapEmpty,
         style: LifeType.caption(context),
       );
     }
@@ -254,9 +261,15 @@ class _Legend extends StatelessWidget {
       spacing: LifeTokens.space4,
       runSpacing: LifeTokens.space2,
       children: <Widget>[
-        _LegendItem(status: DayStatus.completed, label: 'tamamlandı'),
-        _LegendItem(status: DayStatus.skipped, label: 'atlandı'),
-        _LegendItem(status: DayStatus.missed, label: 'kaçırıldı'),
+        _LegendItem(
+            status: DayStatus.completed,
+            label: AppLocalizations.of(context)!.brainStreakLegendCompleted),
+        _LegendItem(
+            status: DayStatus.skipped,
+            label: AppLocalizations.of(context)!.brainStreakLegendSkipped),
+        _LegendItem(
+            status: DayStatus.missed,
+            label: AppLocalizations.of(context)!.brainStreakLegendMissed),
       ],
     );
   }
@@ -348,7 +361,7 @@ class _Badge extends StatelessWidget {
           ),
           const SizedBox(height: LifeTokens.space1),
           Text(
-            'gün',
+            AppLocalizations.of(context)!.brainStreakBadgeDay,
             style: LifeType.numCaption(context).copyWith(
               color: reached ? LifeTokens.inkSecondary : LifeTokens.inkTertiary,
             ),

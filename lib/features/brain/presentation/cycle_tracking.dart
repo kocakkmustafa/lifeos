@@ -18,6 +18,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/brain/cycle_brain_controller.dart';
@@ -142,19 +143,19 @@ class CycleOptInCard extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('Regl / döngü takip etmek ister misin?', style: LifeType.h2(context)),
+        Text(AppLocalizations.of(context)!.brainCycleOptInQuestion,
+            style: LifeType.h2(context)),
         const SizedBox(height: LifeTokens.space3),
 
         // Gizlilik cümlesi — AiCard ile yumuşak, vurgulu.
-        const AiCard(
-          body: 'Tamamen cihazında kalır, dışarı çıkmaz. '
-              'İstediğin an kapatır ve tüm veriyi silebilirsin.',
+        AiCard(
+          body: AppLocalizations.of(context)!.brainCycleOptInPrivacy,
         ),
         const SizedBox(height: LifeTokens.space4),
 
         // Evet / Hayır / Atla
         LifeButton.accent(
-          label: 'Evet, kur',
+          label: AppLocalizations.of(context)!.brainCycleOptInYes,
           onPressed: () =>
               ref.read(_formOpenProvider.notifier).state = true,
         ),
@@ -163,14 +164,14 @@ class CycleOptInCard extends ConsumerWidget {
           children: <Widget>[
             Expanded(
               child: LifeButton.ghost(
-                label: 'Hayır',
+                label: AppLocalizations.of(context)!.brainCycleOptInNo,
                 onPressed: () => _dismiss(ref),
               ),
             ),
             const SizedBox(width: LifeTokens.space2),
             Expanded(
               child: LifeButton.ghost(
-                label: 'Şimdilik atla',
+                label: AppLocalizations.of(context)!.brainCycleOptInSkip,
                 onPressed: () => _dismiss(ref),
               ),
             ),
@@ -224,11 +225,13 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('DÖNGÜ KURULUMU', style: LifeType.sectionLabel(context)),
+        Text(AppLocalizations.of(context)!.brainCycleSetupTitle,
+            style: LifeType.sectionLabel(context)),
         const SizedBox(height: LifeTokens.space4),
 
         // Ortalama döngü uzunluğu
-        Text('Ortalama döngü uzunluğu', style: LifeType.caption(context)),
+        Text(AppLocalizations.of(context)!.brainCycleAvgLength,
+            style: LifeType.caption(context)),
         const SizedBox(height: LifeTokens.space2),
         _CycleStepper(
           value: _cycleLength,
@@ -240,7 +243,8 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
         const SizedBox(height: LifeTokens.space4),
 
         // Son adet başlangıcı
-        Text('Son adet başlangıcı', style: LifeType.caption(context)),
+        Text(AppLocalizations.of(context)!.brainCycleLastPeriodStart,
+            style: LifeType.caption(context)),
         const SizedBox(height: LifeTokens.space2),
         _DateField(
           value: _lastStart,
@@ -250,7 +254,8 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
         const SizedBox(height: LifeTokens.space4),
 
         // Düzenlilik (tek-seçim)
-        Text('Düzenlilik', style: LifeType.caption(context)),
+        Text(AppLocalizations.of(context)!.brainCycleRegularityLabel,
+            style: LifeType.caption(context)),
         const SizedBox(height: LifeTokens.space2),
         Wrap(
           spacing: LifeTokens.space2,
@@ -270,13 +275,14 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text('Durum (opsiyonel)', style: LifeType.caption(context)),
+            Text(AppLocalizations.of(context)!.brainCycleStatusOptional,
+                style: LifeType.caption(context)),
             if (_status != null)
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => setState(() => _status = null),
                 child: Text(
-                  'temizle',
+                  AppLocalizations.of(context)!.brainCycleClear,
                   style:
                       LifeType.caption(context).copyWith(color: LifeTokens.accent),
                 ),
@@ -302,7 +308,9 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
         const SizedBox(height: LifeTokens.space5),
 
         LifeButton.accent(
-          label: _submitting ? 'Kaydediliyor…' : 'Kaydet',
+          label: _submitting
+              ? AppLocalizations.of(context)!.brainCycleSaving
+              : AppLocalizations.of(context)!.brainCycleSave,
           onPressed: _submitting ? null : _submit,
         ),
       ],
@@ -373,7 +381,8 @@ class _CycleStepper extends StatelessWidget {
             label: '−',
             onTap: value > min ? () => onChanged(value - 1) : null,
           ),
-          Text('$value gün', style: LifeType.h2(context)),
+          Text(AppLocalizations.of(context)!.brainCycleStepperDays(value),
+              style: LifeType.h2(context)),
           _StepperButton(
             label: '+',
             onTap: value < max ? () => onChanged(value + 1) : null,
@@ -437,7 +446,7 @@ class _DateField extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
             Text(_format(value), style: LifeType.body(context)),
-            Text('değiştir',
+            Text(AppLocalizations.of(context)!.brainCycleChange,
                 style: LifeType.caption(context).copyWith(color: LifeTokens.accent)),
           ],
         ),
@@ -470,12 +479,13 @@ class CycleStatusCard extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text('BUGÜNKÜ FAZ', style: LifeType.sectionLabel(context)),
+            Text(AppLocalizations.of(context)!.brainCycleTodaysPhase,
+                style: LifeType.sectionLabel(context)),
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => _edit(context),
               child: Text(
-                'Düzenle',
+                AppLocalizations.of(context)!.brainCycleEdit,
                 style: LifeType.caption(context).copyWith(color: LifeTokens.accent),
               ),
             ),
@@ -503,12 +513,19 @@ class CycleStatusCard extends ConsumerWidget {
 
         const SizedBox(height: LifeTokens.space4),
 
-        MetricRow(label: 'Döngü uzunluğu', value: '${profile.cycleLength} gün'),
+        MetricRow(
+            label: AppLocalizations.of(context)!.brainCycleLengthRow,
+            value: AppLocalizations.of(context)!
+                .brainCycleLengthDaysValue(profile.cycleLength)),
         const SizedBox(height: LifeTokens.space2),
-        MetricRow(label: 'Düzenlilik', value: profile.regularity),
+        MetricRow(
+            label: AppLocalizations.of(context)!.brainCycleRegularityLabel,
+            value: profile.regularity),
         if (profile.status != null) ...<Widget>[
           const SizedBox(height: LifeTokens.space2),
-          MetricRow(label: 'Durum', value: profile.status!),
+          MetricRow(
+              label: AppLocalizations.of(context)!.brainCycleStatusRow,
+              value: profile.status!),
         ],
       ],
     );

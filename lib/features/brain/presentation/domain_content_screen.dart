@@ -10,6 +10,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 
@@ -80,7 +81,7 @@ class DomainContentScreen extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: onAdd,
                   child: Text(
-                    '+ Ekle',
+                    AppLocalizations.of(context)!.brainDomainAddAction,
                     style:
                         LifeType.caption(context).copyWith(color: LifeTokens.accent),
                   ),
@@ -226,8 +227,9 @@ class DailySummaryView extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
     if (stats.isEmpty && (note == null || note!.isEmpty)) {
-      return const EmptyState(
-        message: 'Bugün için henüz özet yok. Gün ilerledikçe dolacak.',
+      return EmptyState(
+        message:
+            AppLocalizations.of(context)!.brainDomainDailySummaryEmpty,
       );
     }
 
@@ -237,7 +239,8 @@ class DailySummaryView extends StatelessWidget {
         vertical: LifeTokens.space4,
       ),
       children: <Widget>[
-        Text('BUGÜN', style: LifeType.sectionLabel(context)),
+        Text(AppLocalizations.of(context)!.brainDomainTodayLabel,
+            style: LifeType.sectionLabel(context)),
         const SizedBox(height: LifeTokens.space3),
         for (int i = 0; i < stats.length; i++) ...<Widget>[
           _StatRow(stat: stats[i]),
