@@ -7,6 +7,7 @@ import 'package:lifeos/features/education/domain/services/plan_suggestion_servic
 import 'package:lifeos/features/education/data/models/education_plan_model.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Plan Generator: time budget, focus mode, include routine → suggested items → edit → save.
 class PlanGeneratorSheet extends ConsumerStatefulWidget {
@@ -80,13 +81,13 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('PLAN OLUŞTURUCU',
+            Text(AppLocalizations.of(context)!.educationPlanGenLabel,
                 style: LifeType.sectionLabel(context)),
             const SizedBox(height: 6),
-            Text('Yarın için plan',
+            Text(AppLocalizations.of(context)!.educationPlanGenTitle,
                 style: LifeType.h1(context).copyWith(fontSize: 20)),
             const SizedBox(height: 16),
-            Text('Zaman bütçesi',
+            Text(AppLocalizations.of(context)!.educationPlanGenTimeBudget,
                 style:
                     LifeType.caption(context).copyWith(fontSize: 12)),
             const SizedBox(height: 6),
@@ -116,7 +117,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
               }).toList(),
             ),
             const SizedBox(height: 12),
-            Text('Odak',
+            Text(AppLocalizations.of(context)!.educationPlanGenFocus,
                 style:
                     LifeType.caption(context).copyWith(fontSize: 12)),
             const SizedBox(height: 6),
@@ -147,7 +148,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text('Rutin bloklarını dahil et',
+              title: Text(AppLocalizations.of(context)!.educationPlanGenIncludeRoutineBlocks,
                   style: LifeType.body(context).copyWith(fontSize: 14)),
               value: _includeRoutine,
               onChanged: (v) => setState(() => _includeRoutine = v),
@@ -155,7 +156,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
             ),
             const SizedBox(height: 12),
             LifeButton.accent(
-              label: 'Oluştur',
+              label: AppLocalizations.of(context)!.educationPlanGenGenerate,
               icon: Icons.auto_awesome,
               onPressed: () => _generate(ref),
             ),
@@ -168,7 +169,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                   child: ExpansionTile(
                     tilePadding: EdgeInsets.zero,
                     title: Text(
-                      'Neden bu plan?',
+                      AppLocalizations.of(context)!.educationPlanGenWhyThisPlan,
                       style: LifeType.caption(context).copyWith(
                           color: LifeTokens.success,
                           fontWeight: FontWeight.w600),
@@ -197,7 +198,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
                 const SizedBox(height: 6),
               ],
               Text(
-                'Toplam: ${_items.fold<int>(0, (s, i) => s + i.plannedMinutes)} dk',
+                AppLocalizations.of(context)!.educationPlanGenTotalMinutes(_items.fold<int>(0, (s, i) => s + i.plannedMinutes)),
                 style: LifeType.numCaption(context),
               ),
               const SizedBox(height: 8),
@@ -269,7 +270,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
               }),
               const SizedBox(height: 16),
               LifeButton.accent(
-                label: 'Yarınki planı kaydet',
+                label: AppLocalizations.of(context)!.educationPlanGenSaveTomorrowPlan,
                 onPressed: _items.isEmpty ? null : () => _save(ref),
               ),
             ],
@@ -282,11 +283,11 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
   String _focusLabel(PlanFocusMode m) {
     switch (m) {
       case PlanFocusMode.balanced:
-        return 'Dengeli';
+        return AppLocalizations.of(context)!.educationPlanFocusBalanced;
       case PlanFocusMode.deadlineFirst:
-        return 'Teslim önce';
+        return AppLocalizations.of(context)!.educationPlanFocusDeadlineFirst;
       case PlanFocusMode.goalFirst:
-        return 'Hedef önce';
+        return AppLocalizations.of(context)!.educationPlanFocusGoalFirst;
     }
   }
 }

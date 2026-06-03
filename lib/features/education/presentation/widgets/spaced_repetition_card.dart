@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:lifeos/features/education/domain/services/spaced_repetition_service.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Anki-style card flip review widget.
 class SpacedRepetitionReviewCard extends StatefulWidget {
@@ -79,7 +80,7 @@ class _SpacedRepetitionReviewCardState
           _responseButtons(),
         ] else ...[
           const SizedBox(height: 12),
-          Text('Görmek için karta dokun',
+          Text(AppLocalizations.of(context)!.educationSrcTapToReveal,
               style: LifeType.caption(context)),
         ],
       ],
@@ -108,7 +109,7 @@ class _SpacedRepetitionReviewCardState
             ),
             const SizedBox(height: 6),
             Text(
-              'Tekrar #${widget.item.repetitionCount} • Aralık: ${widget.item.intervalDays}g',
+              AppLocalizations.of(context)!.educationSrcRepetitionInterval(widget.item.repetitionCount, widget.item.intervalDays),
               style: LifeType.numCaption(context),
             ),
           ],
@@ -136,7 +137,7 @@ class _SpacedRepetitionReviewCardState
                   color: LifeTokens.warning, size: 36),
               const SizedBox(height: 14),
               Text(
-                widget.item.description ?? 'Açıklama yok',
+                widget.item.description ?? AppLocalizations.of(context)!.educationSrcNoDescription,
                 style: LifeType.body(context),
                 textAlign: TextAlign.center,
               ),
@@ -150,13 +151,13 @@ class _SpacedRepetitionReviewCardState
   Widget _responseButtons() {
     return Row(
       children: [
-        _responseButton('Tekrar', LifeTokens.danger, ReviewResponse.again),
+        _responseButton(AppLocalizations.of(context)!.educationSrcResponseAgain, LifeTokens.danger, ReviewResponse.again),
         const SizedBox(width: 8),
-        _responseButton('Zor', LifeTokens.warning, ReviewResponse.hard),
+        _responseButton(AppLocalizations.of(context)!.educationSrcResponseHard, LifeTokens.warning, ReviewResponse.hard),
         const SizedBox(width: 8),
-        _responseButton('İyi', LifeTokens.accent, ReviewResponse.good),
+        _responseButton(AppLocalizations.of(context)!.educationSrcResponseGood, LifeTokens.accent, ReviewResponse.good),
         const SizedBox(width: 8),
-        _responseButton('Kolay', LifeTokens.success, ReviewResponse.easy),
+        _responseButton(AppLocalizations.of(context)!.educationSrcResponseEasy, LifeTokens.success, ReviewResponse.easy),
       ],
     );
   }

@@ -4,6 +4,7 @@ import 'package:lifeos/features/education/domain/providers/education_dashboard_p
 import 'package:lifeos/features/education/domain/services/education_analytics_service.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Education Insights bottom sheet: summary, top/behind tracker, deadline risk, recommendations, Weekly Review & Study Coach.
 class EducationInsightsSheet extends ConsumerWidget {
@@ -33,27 +34,27 @@ class EducationInsightsSheet extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('İÇGÖRÜLER',
+                    Text(AppLocalizations.of(context)!.educationInsightsLabel,
                         style: LifeType.sectionLabel(context)),
                     const SizedBox(height: 6),
-                    Text('Eğitim İçgörüleri',
+                    Text(AppLocalizations.of(context)!.educationInsightsTitle,
                         style: LifeType.h1(context).copyWith(fontSize: 20)),
                     const SizedBox(height: 4),
-                    Text(_rangeLabel(range),
+                    Text(_rangeLabel(context, range),
                         style: LifeType.caption(context)),
                     const SizedBox(height: 16),
                     _Section(
-                      title: 'BU PERİYOT',
+                      title: AppLocalizations.of(context)!.educationInsightsThisPeriod,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${(a.totalMinutes / 60).toStringAsFixed(1)}sa çalışma · hedefin %${a.completionRatePercent.toStringAsFixed(0)}',
+                            AppLocalizations.of(context)!.educationInsightsStudyVsGoal((a.totalMinutes / 60).toStringAsFixed(1), a.completionRatePercent.toStringAsFixed(0)),
                             style: LifeType.body(context),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${a.totalTasksCompleted}/${a.totalTasksInRange} görev tamamlandı',
+                            AppLocalizations.of(context)!.educationInsightsTasksCompleted(a.totalTasksCompleted, a.totalTasksInRange),
                             style: LifeType.caption(context),
                           ),
                         ],
@@ -63,13 +64,13 @@ class EducationInsightsSheet extends ConsumerWidget {
                     if (a.topTrackerByMinutes != null ||
                         a.bottomTrackerByCompletionRate != null)
                       _Section(
-                        title: 'TAKİPÇİLER',
+                        title: AppLocalizations.of(context)!.educationInsightsTrackers,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (a.topTrackerByMinutes != null)
                               Text(
-                                'En çok: ${a.topTrackerByMinutes!.title}',
+                                AppLocalizations.of(context)!.educationInsightsTopTracker(a.topTrackerByMinutes!.title),
                                 style: LifeType.caption(context).copyWith(
                                     color: LifeTokens.success),
                               ),
@@ -78,7 +79,7 @@ class EducationInsightsSheet extends ConsumerWidget {
                               Padding(
                                 padding: const EdgeInsets.only(top: 2),
                                 child: Text(
-                                  'Geride: ${a.behindTrackers.first.title} (${a.behindTrackers.first.behindByMinutes}dk)',
+                                  AppLocalizations.of(context)!.educationInsightsBehindTracker(a.behindTrackers.first.title, a.behindTrackers.first.behindByMinutes),
                                   style: LifeType.caption(context).copyWith(
                                       color: LifeTokens.accent),
                                 ),
@@ -90,15 +91,15 @@ class EducationInsightsSheet extends ConsumerWidget {
                         a.bottomTrackerByCompletionRate != null)
                       const SizedBox(height: 16),
                     _Section(
-                      title: 'TESLİM RİSKİ',
+                      title: AppLocalizations.of(context)!.educationInsightsDeadlineRisk,
                       child: Text(
-                        '${a.riskCounts.overdue} gecikmiş · ${a.riskCounts.dueSoon} yakında · ${a.riskCounts.ok} planında',
+                        AppLocalizations.of(context)!.educationInsightsRiskCounts(a.riskCounts.overdue, a.riskCounts.dueSoon, a.riskCounts.ok),
                         style: LifeType.caption(context),
                       ),
                     ),
                     const SizedBox(height: 16),
                     _Section(
-                      title: 'ÖNERİLER',
+                      title: AppLocalizations.of(context)!.educationInsightsRecommendations,
                       child: _buildRecommendations(context, a, c),
                     ),
                     const SizedBox(height: 16),
@@ -108,7 +109,7 @@ class EducationInsightsSheet extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: LifeButton.ghost(
-                            label: 'Haftalık',
+                            label: AppLocalizations.of(context)!.educationInsightsWeekly,
                             icon: Icons.summarize,
                             onPressed: () => _showWeeklyReview(context, ref),
                           ),
@@ -116,7 +117,7 @@ class EducationInsightsSheet extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: LifeButton.ghost(
-                            label: 'Koç',
+                            label: AppLocalizations.of(context)!.educationInsightsCoach,
                             icon: Icons.school,
                             onPressed: () =>
                                 _showStudyCoach(context, ref, a, c),
@@ -153,14 +154,14 @@ class EducationInsightsSheet extends ConsumerWidget {
     );
   }
 
-  static String _rangeLabel(EducationTimeRange range) {
+  static String _rangeLabel(BuildContext context, EducationTimeRange range) {
     switch (range) {
       case EducationTimeRange.week:
-        return 'Bu hafta';
+        return AppLocalizations.of(context)!.educationInsightsRangeWeek;
       case EducationTimeRange.month:
-        return 'Bu ay';
+        return AppLocalizations.of(context)!.educationInsightsRangeMonth;
       case EducationTimeRange.year:
-        return 'Bu yıl';
+        return AppLocalizations.of(context)!.educationInsightsRangeYear;
     }
   }
 
@@ -169,21 +170,21 @@ class EducationInsightsSheet extends ConsumerWidget {
     final bullets = <String>[];
     if (a.remainingMinutesToTarget > 60) {
       bullets.add(
-          'Bu periyotta hedefe ulaşmak için ${(a.remainingMinutesToTarget / 60).toStringAsFixed(0)}sa ekle.');
+          AppLocalizations.of(context)!.educationInsightsRecAddHours((a.remainingMinutesToTarget / 60).toStringAsFixed(0)));
     }
     if (a.behindTrackers.isNotEmpty) {
       bullets.add(
-          '"${a.behindTrackers.first.title}"e odaklan — ${a.behindTrackers.first.behindByMinutes}dk geride.');
+          AppLocalizations.of(context)!.educationInsightsRecFocusBehind(a.behindTrackers.first.title, a.behindTrackers.first.behindByMinutes));
     }
     if (a.nextDeadlines.isNotEmpty) {
       bullets.add(
-          '${a.nextDeadlines.first.title} yakında bitiyor — zaman ayır.');
+          AppLocalizations.of(context)!.educationInsightsRecDeadlineSoon(a.nextDeadlines.first.title));
     }
     if (c.consistencyPercent < 50 && c.totalDaysInRange > 0) {
       bullets.add(
-          'Daha fazla gün çalışarak tutarlılık inşa et (%${c.consistencyPercent.toStringAsFixed(0)}).');
+          AppLocalizations.of(context)!.educationInsightsRecBuildConsistency(c.consistencyPercent.toStringAsFixed(0)));
     }
-    if (bullets.isEmpty) bullets.add('Devam et — planındasın.');
+    if (bullets.isEmpty) bullets.add(AppLocalizations.of(context)!.educationInsightsRecOnTrack);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: bullets
@@ -233,13 +234,13 @@ class _CloudBackupSection extends ConsumerWidget {
     final syncService = ref.watch(educationSyncServiceProvider);
     return settingsAsync.when(
       data: (s) => _Section(
-        title: 'BULUT YEDEK',
+        title: AppLocalizations.of(context)!.educationInsightsCloudBackup,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text('Eğitim verilerini senkronize et',
+              title: Text(AppLocalizations.of(context)!.educationInsightsSyncData,
                   style: LifeType.caption(context)),
               value: s.cloudSyncEnabled,
               onChanged: (v) async {
@@ -252,7 +253,7 @@ class _CloudBackupSection extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  'Son sync: ${_formatDate(s.lastSyncAt!)}',
+                  AppLocalizations.of(context)!.educationInsightsLastSync(_formatDate(context, s.lastSyncAt!)),
                   style: LifeType.numCaption(context),
                 ),
               ),
@@ -264,10 +265,10 @@ class _CloudBackupSection extends ConsumerWidget {
     );
   }
 
-  static String _formatDate(DateTime d) {
+  static String _formatDate(BuildContext context, DateTime d) {
     final now = DateTime.now();
     if (d.day == now.day && d.month == now.month && d.year == now.year) {
-      return 'Bugün ${d.hour}:${d.minute.toString().padLeft(2, '0')}';
+      return AppLocalizations.of(context)!.educationInsightsTodayAt(d.hour, d.minute.toString().padLeft(2, '0'));
     }
     return '${d.day}/${d.month}/${d.year}';
   }
@@ -314,29 +315,29 @@ class _WeeklyReviewContent extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('HAFTALIK DEĞERLENDIRME',
+                Text(AppLocalizations.of(context)!.educationWeeklyReviewSheetLabel,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 6),
-                Text('Bu haftanın özeti',
+                Text(AppLocalizations.of(context)!.educationWeeklyReviewSheetSummaryTitle,
                     style: LifeType.h1(context).copyWith(fontSize: 18)),
                 const SizedBox(height: 12),
                 Text(
-                    'Öne çıkanlar: ${(a.totalMinutes / 60).toStringAsFixed(1)}sa çalışma. ${a.topTrackerByMinutes != null ? "En çok odak: ${a.topTrackerByMinutes!.title}." : ""}',
+                    AppLocalizations.of(context)!.educationWeeklyReviewSheetHighlights((a.totalMinutes / 60).toStringAsFixed(1), a.topTrackerByMinutes != null ? AppLocalizations.of(context)!.educationWeeklyReviewSheetTopFocus(a.topTrackerByMinutes!.title) : ""),
                     style: LifeType.caption(context)),
                 const SizedBox(height: 10),
                 Text(
-                    'Tutarlılık: %${c.consistencyPercent.toStringAsFixed(0)} gün (seri ${c.currentStreakDays}, en iyi ${c.bestStreakDays}).',
+                    AppLocalizations.of(context)!.educationWeeklyReviewSheetConsistency(c.consistencyPercent.toStringAsFixed(0), c.currentStreakDays, c.bestStreakDays),
                     style: LifeType.caption(context)),
                 if (a.behindTrackers.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
-                        'Sorun: ${a.behindTrackers.first.title} ${a.behindTrackers.first.behindByMinutes}dk geride.',
+                        AppLocalizations.of(context)!.educationWeeklyReviewSheetProblem(a.behindTrackers.first.title, a.behindTrackers.first.behindByMinutes),
                         style: LifeType.caption(context).copyWith(
                             color: LifeTokens.accent)),
                   ),
                 const SizedBox(height: 12),
-                Text('Gelecek hafta: İvmeyi koru. Yaklaşan görevlere zaman ayır.',
+                Text(AppLocalizations.of(context)!.educationWeeklyReviewSheetNextWeek,
                     style: LifeType.caption(context).copyWith(
                         color: LifeTokens.success)),
               ],
@@ -365,32 +366,32 @@ class _StudyCoachContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final wentWell = <String>[
       if (analytics.completionRatePercent >= 70)
-        'Bu periyotta hedefini karşılıyor/aşıyorsun.',
+        AppLocalizations.of(context)!.educationStudyCoachMeetingGoal,
       if (consistency.currentStreakDays >= 2)
-        '${consistency.currentStreakDays} günlük serin var.',
+        AppLocalizations.of(context)!.educationStudyCoachStreak(consistency.currentStreakDays),
       if (analytics.totalTasksCompleted > 0)
-        '${analytics.totalTasksCompleted} görev tamamlandı.',
+        AppLocalizations.of(context)!.educationStudyCoachTasksDone(analytics.totalTasksCompleted),
     ];
     if (wentWell.isEmpty) {
-      wentWell.add('Çalışma süresi kaydettin — her bit önemli.');
+      wentWell.add(AppLocalizations.of(context)!.educationStudyCoachLoggedTime);
     }
 
     final toFix = <String>[
       if (analytics.remainingMinutesToTarget > 60)
-        'Hedefe ulaşmak için ${(analytics.remainingMinutesToTarget / 60).toStringAsFixed(0)}sa ekle.',
+        AppLocalizations.of(context)!.educationStudyCoachAddHoursToGoal((analytics.remainingMinutesToTarget / 60).toStringAsFixed(0)),
       if (analytics.behindTrackers.isNotEmpty)
-        '"${analytics.behindTrackers.first.title}" konusunda yetiş.',
+        AppLocalizations.of(context)!.educationStudyCoachCatchUp(analytics.behindTrackers.first.title),
       if (analytics.riskCounts.overdue > 0)
-        '${analytics.riskCounts.overdue} gecikmiş görev var.',
+        AppLocalizations.of(context)!.educationStudyCoachOverdueTasks(analytics.riskCounts.overdue),
       if (consistency.consistencyPercent < 40)
-        'Tutarlılık için daha fazla gün çalış.',
+        AppLocalizations.of(context)!.educationStudyCoachConsistencyMoreDays,
     ];
 
     final nextActions = <String>[
       if (analytics.nextDeadlines.isNotEmpty)
-        '"${analytics.nextDeadlines.first.title}"i planına ekle.',
-      'Yarın için en yüksek öncelikli takipçine zaman ayır.',
-      'Haftalık rutinini gözden geçir.',
+        AppLocalizations.of(context)!.educationStudyCoachAddToplan(analytics.nextDeadlines.first.title),
+      AppLocalizations.of(context)!.educationStudyCoachAllocateTomorrow,
+      AppLocalizations.of(context)!.educationStudyCoachReviewRoutine,
     ];
 
     return Container(
@@ -407,12 +408,12 @@ class _StudyCoachContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('ÇALIŞMA KOÇU', style: LifeType.sectionLabel(context)),
+            Text(AppLocalizations.of(context)!.educationStudyCoachLabel, style: LifeType.sectionLabel(context)),
             const SizedBox(height: 6),
-            Text('Koç tavsiyeleri',
+            Text(AppLocalizations.of(context)!.educationStudyCoachTitle,
                 style: LifeType.h1(context).copyWith(fontSize: 18)),
             const SizedBox(height: 16),
-            Text('İYİ GİDEN',
+            Text(AppLocalizations.of(context)!.educationStudyCoachWentWell,
                 style: LifeType.sectionLabel(context).copyWith(
                     color: LifeTokens.success)),
             const SizedBox(height: 4),
@@ -420,17 +421,17 @@ class _StudyCoachContent extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 2),
                 child: Text('• $s', style: LifeType.caption(context)))),
             const SizedBox(height: 14),
-            Text('GELİŞTİRİLMESİ GEREKEN',
+            Text(AppLocalizations.of(context)!.educationStudyCoachToImprove,
                 style: LifeType.sectionLabel(context).copyWith(
                     color: LifeTokens.accent)),
             const SizedBox(height: 4),
-            ...(toFix.isEmpty ? ['Büyük sorun yok — devam.'] : toFix).map(
+            ...(toFix.isEmpty ? [AppLocalizations.of(context)!.educationStudyCoachNoBigIssues] : toFix).map(
                 (s) => Padding(
                     padding: const EdgeInsets.only(bottom: 2),
                     child:
                         Text('• $s', style: LifeType.caption(context)))),
             const SizedBox(height: 14),
-            Text('SONRAKİ EYLEMLER',
+            Text(AppLocalizations.of(context)!.educationStudyCoachNextActions,
                 style: LifeType.sectionLabel(context).copyWith(
                     color: LifeTokens.success)),
             const SizedBox(height: 4),

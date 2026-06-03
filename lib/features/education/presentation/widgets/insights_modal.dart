@@ -5,6 +5,7 @@ import 'package:lifeos/features/education/domain/services/analytics_service.dart
 import 'package:lifeos/features/education/presentation/screens/weekly_review_screen.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class InsightsModal extends ConsumerWidget {
   const InsightsModal({super.key});
@@ -68,7 +69,7 @@ class InsightsModal extends ConsumerWidget {
                 _buildStudyCoachSection(context),
                 const SizedBox(height: 20),
                 LifeButton.accent(
-                  label: 'Tam Haftalık İnceleme (Premium)',
+                  label: AppLocalizations.of(context)!.educationInsightsModalFullWeeklyReview,
                   onPressed: () {
                     Navigator.push(
                         context,
@@ -86,9 +87,9 @@ class InsightsModal extends ConsumerWidget {
 
   Widget _buildSummarySection(BuildContext context,
       EducationDashboardMetrics metrics, PlatformDateRange range) {
-    String label = 'BU PERİYOT';
-    if (range.type == TimeRangeType.week) label = 'BU HAFTA';
-    if (range.type == TimeRangeType.month) label = 'BU AY';
+    String label = AppLocalizations.of(context)!.educationInsightsModalThisPeriod;
+    if (range.type == TimeRangeType.week) label = AppLocalizations.of(context)!.educationInsightsModalThisWeek;
+    if (range.type == TimeRangeType.month) label = AppLocalizations.of(context)!.educationInsightsModalThisMonth;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,13 +99,13 @@ class InsightsModal extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _statItem(context, 'Toplam', metrics.totalHoursFormatted,
+            _statItem(context, AppLocalizations.of(context)!.educationInsightsModalStatTotal, metrics.totalHoursFormatted,
                 LifeTokens.inkPrimary),
-            _statItem(context, 'Görev', '${metrics.tasksCompletedInRange}',
+            _statItem(context, AppLocalizations.of(context)!.educationInsightsModalStatTasks, '${metrics.tasksCompletedInRange}',
                 LifeTokens.success),
             _statItem(
                 context,
-                'Tamamlama',
+                AppLocalizations.of(context)!.educationInsightsModalStatCompletion,
                 '${(metrics.goalCompletionRate * 100).toInt()}%',
                 LifeTokens.accent),
           ],
@@ -134,7 +135,7 @@ class InsightsModal extends ConsumerWidget {
           const Icon(Icons.check_circle,
               color: LifeTokens.success, size: 20),
           const SizedBox(width: 12),
-          Text('Acil teslim riski yok.',
+          Text(AppLocalizations.of(context)!.educationInsightsModalAcuteNoRisk,
               style: LifeType.body(context)
                   .copyWith(fontWeight: FontWeight.w600)),
         ],
@@ -160,16 +161,16 @@ class InsightsModal extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Teslim Riski Uyarısı',
+                Text(AppLocalizations.of(context)!.educationInsightsModalDeadlineRiskWarning,
                     style: LifeType.body(context).copyWith(
                         fontWeight: FontWeight.w700,
                         color: LifeTokens.danger)),
                 const SizedBox(height: 4),
                 Text(
-                    '"${next.title}" yakında bitiyor. Bu konuda şu an gerideyiz.',
+                    AppLocalizations.of(context)!.educationInsightsModalDeadlineRiskBody(next.title),
                     style: LifeType.caption(context)),
                 const SizedBox(height: 6),
-                Text('Risk Olasılığı: %68',
+                Text(AppLocalizations.of(context)!.educationInsightsModalRiskProbability,
                     style: LifeType.caption(context).copyWith(
                         fontWeight: FontWeight.w700,
                         color: LifeTokens.danger)),
@@ -190,7 +191,7 @@ class InsightsModal extends ConsumerWidget {
             const Icon(Icons.psychology,
                 color: LifeTokens.accent, size: 18),
             const SizedBox(width: 8),
-            Text('Çalışma Koçu',
+            Text(AppLocalizations.of(context)!.educationInsightsModalStudyCoach,
                 style: LifeType.body(context).copyWith(
                     fontWeight: FontWeight.w700, fontSize: 16)),
             const Spacer(),
@@ -210,11 +211,11 @@ class InsightsModal extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 10),
-        Text('• Pazartesileri tutarlılığın harika! Bu ivmeyi koru.',
+        Text(AppLocalizations.of(context)!.educationInsightsModalCoachTip1,
             style: LifeType.caption(context)),
         const SizedBox(height: 2),
         Text(
-            '• 2 Finans seansı kaçırdın. Haftasonuna yeniden planlamayı düşün.',
+            AppLocalizations.of(context)!.educationInsightsModalCoachTip2,
             style: LifeType.caption(context)),
       ],
     );

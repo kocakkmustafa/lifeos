@@ -5,6 +5,7 @@ import 'package:lifeos/domain/models/education/daily_task_progress.dart';
 import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Front screen for an individual education task.
 /// Shows task info, progress slider, minutes input, history, mark completed.
@@ -40,9 +41,9 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     final task = tasks.where((t) => t.id == widget.taskId).firstOrNull;
     if (task == null) {
       return GlassScreenScaffold(
-        title: 'Görev',
+        title: AppLocalizations.of(context)!.educationTaskDetailTitleFallback,
         child: Center(
-          child: Text('Görev bulunamadı.',
+          child: Text(AppLocalizations.of(context)!.educationTaskDetailNotFound,
               style: LifeType.body(context)
                   .copyWith(color: LifeTokens.inkTertiary)),
         ),
@@ -99,13 +100,13 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         Icons.timer_outlined,
                         task.estimatedDurationMin != null
                             ? '~${task.estimatedDurationMin} dk'
-                            : 'Tahmin yok',
+                            : AppLocalizations.of(context)!.educationTaskDetailNoEstimate,
                         LifeTokens.accent,
                       ),
                       const SizedBox(width: 12),
                       _infoChip(
                         Icons.check_circle_outline,
-                        isCompleted ? 'Tamamlandı' : 'Devam ediyor',
+                        isCompleted ? AppLocalizations.of(context)!.educationTaskDetailCompleted : AppLocalizations.of(context)!.educationTaskDetailInProgress,
                         isCompleted ? LifeTokens.success : LifeTokens.warning,
                       ),
                     ],
@@ -115,7 +116,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     children: [
                       _infoChip(
                         Icons.access_time,
-                        'Bugün $totalMinutes dk çalışıldı',
+                        AppLocalizations.of(context)!.educationTaskDetailMinutesWorkedToday(totalMinutes),
                         LifeTokens.success,
                       ),
                     ],
@@ -134,7 +135,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'İLERLEME',
+                        AppLocalizations.of(context)!.educationTaskDetailProgress,
                         style: LifeType.sectionLabel(context),
                       ),
                       Text(
@@ -183,7 +184,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'ÇALIŞMA OTURUMU EKLE',
+                    AppLocalizations.of(context)!.educationTaskDetailAddSession,
                     style: LifeType.sectionLabel(context),
                   ),
                   const SizedBox(height: 12),
@@ -196,7 +197,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                           style: LifeType.numInline(context).copyWith(
                               fontSize: 16),
                           decoration: InputDecoration(
-                            hintText: 'Dakika',
+                            hintText: AppLocalizations.of(context)!.educationTaskDetailMinutesHint,
                             hintStyle: LifeType.body(context)
                                 .copyWith(color: LifeTokens.inkTertiary),
                             prefixIcon: const Icon(Icons.timer,
@@ -231,7 +232,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     child: ElevatedButton.icon(
                       onPressed: isCompleted ? null : _logWorkSession,
                       icon: const Icon(Icons.add, size: 18),
-                      label: Text('Oturum ekle',
+                      label: Text(AppLocalizations.of(context)!.educationTaskDetailAddSessionButton,
                           style: LifeType.body(context)
                               .copyWith(fontWeight: FontWeight.w600)),
                       style: ElevatedButton.styleFrom(
@@ -257,7 +258,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 child: ElevatedButton.icon(
                   onPressed: () => _markCompleted(),
                   icon: const Icon(Icons.check_circle, size: 20),
-                  label: Text('Tamamlandı olarak işaretle',
+                  label: Text(AppLocalizations.of(context)!.educationTaskDetailMarkCompleted,
                       style: LifeType.body(context)
                           .copyWith(fontWeight: FontWeight.w600)),
                   style: ElevatedButton.styleFrom(
@@ -288,7 +289,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         color: LifeTokens.success, size: 20),
                     const SizedBox(width: 8),
                     Text(
-                      'Görev tamamlandı',
+                      AppLocalizations.of(context)!.educationTaskDetailTaskCompleted,
                       style: LifeType.body(context).copyWith(
                           color: LifeTokens.success,
                           fontWeight: FontWeight.w600,
@@ -302,7 +303,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
             // ── Today's History ──────────────────────────────
             if (taskEntries.isNotEmpty) ...[
               Text(
-                'BUGÜNKÜ ETKİNLİK',
+                AppLocalizations.of(context)!.educationTaskDetailTodayActivity,
                 style: LifeType.sectionLabel(context),
               ),
               const SizedBox(height: 12),
@@ -379,8 +380,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 children: [
                   Text(
                     entry.completed
-                        ? 'Tamamlandı'
-                        : '${entry.progressPercent.toInt()}% · ${entry.minutesWorked} dk çalışıldı',
+                        ? AppLocalizations.of(context)!.educationTaskDetailCompleted
+                        : AppLocalizations.of(context)!.educationTaskDetailHistoryProgress(entry.progressPercent.toInt(), entry.minutesWorked),
                     style: LifeType.body(context).copyWith(fontSize: 12),
                   ),
                   Text(time,
@@ -423,7 +424,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          '$minutes dk · %${_sliderValue.toInt()} kaydedildi',
+          AppLocalizations.of(context)!.educationTaskDetailSnackSaved(minutes, _sliderValue.toInt()),
           style: LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
         ),
         backgroundColor: LifeTokens.accent,
@@ -457,7 +458,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Görev tamamlandı',
+        content: Text(AppLocalizations.of(context)!.educationTaskDetailTaskCompleted,
             style: LifeType.body(context)
                 .copyWith(color: LifeTokens.bgPrimary)),
         backgroundColor: LifeTokens.success,

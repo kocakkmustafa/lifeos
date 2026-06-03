@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/providers/education_provider.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class WeeklyPlanningScreen extends ConsumerStatefulWidget {
   const WeeklyPlanningScreen({super.key});
@@ -40,16 +41,16 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
     }
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Eğitim · Haftalık Plan'),
+      topBar: LifeTopBar(leftLabel: AppLocalizations.of(context)!.educationWeeklyPlanAppBar),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('HAFTALIK HEDEF',
+            Text(AppLocalizations.of(context)!.educationWeeklyPlanGoalLabel,
                 style: LifeType.sectionLabel(context)),
             const SizedBox(height: 6),
-            Text('Hedefini belirle.',
+            Text(AppLocalizations.of(context)!.educationWeeklyPlanSetGoal,
                 style: LifeType.h1(context).copyWith(fontSize: 24)),
             const SizedBox(height: 16),
             TextField(
@@ -57,7 +58,7 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
               keyboardType: TextInputType.number,
               style: LifeType.body(context),
               decoration: InputDecoration(
-                labelText: 'Toplam haftalık saat',
+                labelText: AppLocalizations.of(context)!.educationWeeklyPlanTotalHours,
                 labelStyle: LifeType.caption(context),
                 filled: true,
                 fillColor: LifeTokens.bgInset,
@@ -70,17 +71,17 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
               ),
             ),
             const SizedBox(height: LifeTokens.space5),
-            Text('ZAMAN AYIR',
+            Text(AppLocalizations.of(context)!.educationWeeklyPlanAllocate,
                 style: LifeType.sectionLabel(context)),
             const SizedBox(height: 6),
-            Text('Hedef saatlerini aktif derslere dağıt.',
+            Text(AppLocalizations.of(context)!.educationWeeklyPlanDistribute,
                 style: LifeType.caption(context)),
             const SizedBox(height: 12),
             if (courses.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Center(
-                  child: Text('Planlanacak ders yok.',
+                  child: Text(AppLocalizations.of(context)!.educationWeeklyPlanNoCourses,
                       style: LifeType.body(context).copyWith(
                           color: LifeTokens.inkTertiary)),
                 ),
@@ -140,12 +141,12 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
             }),
             const SizedBox(height: 24),
             LifeButton.accent(
-              label: 'Haftalık Planı Kaydet',
+              label: AppLocalizations.of(context)!.educationWeeklyPlanSave,
               onPressed: () {
                 ref.read(educationProvider.notifier)
                     .updateWeeklyPlan(_courseAllocations);
                 ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Plan kaydedildi!')));
+                    SnackBar(content: Text(AppLocalizations.of(context)!.educationWeeklyPlanSaved)));
                 Navigator.pop(context);
               },
             ),

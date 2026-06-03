@@ -5,6 +5,7 @@ import 'package:lifeos/features/education/domain/providers/education_dashboard_p
 import 'package:lifeos/features/education/data/models/education_tracker_model.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Full Add/Edit Tracker bottom sheet: type, title, weekly/monthly/yearly targets,
 /// optional deadline, priority, link, notes.
@@ -75,8 +76,8 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
     final title = _title.text.trim();
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Başlık gerekli'),
+        SnackBar(
+            content: Text(AppLocalizations.of(context)!.educationTrackerSheetTitleRequired),
             backgroundColor: LifeTokens.danger),
       );
       return;
@@ -167,13 +168,13 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(isEdit ? 'TAKİPÇİ DÜZENLE' : 'TAKİPÇİ EKLE',
+            Text(isEdit ? AppLocalizations.of(context)!.educationTrackerSheetEditLabel : AppLocalizations.of(context)!.educationTrackerSheetAddLabel,
                 style: LifeType.sectionLabel(context)),
             const SizedBox(height: 6),
-            Text(isEdit ? 'Takipçiyi Güncelle' : 'Yeni Takipçi',
+            Text(isEdit ? AppLocalizations.of(context)!.educationTrackerSheetUpdateTitle : AppLocalizations.of(context)!.educationTrackerSheetNewTitle,
                 style: LifeType.h1(context).copyWith(fontSize: 20)),
             const SizedBox(height: 16),
-            Text('Tür',
+            Text(AppLocalizations.of(context)!.educationTrackerSheetType,
                 style:
                     LifeType.caption(context).copyWith(fontSize: 12)),
             const SizedBox(height: 6),
@@ -193,7 +194,7 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _title,
-              decoration: _inputDecoration(context, 'Başlık'),
+              decoration: _inputDecoration(context, AppLocalizations.of(context)!.educationTrackerSheetTitle),
               style: LifeType.body(context),
             ),
             const SizedBox(height: 12),
@@ -203,7 +204,7 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                   child: TextFormField(
                     controller: _weeklyHours,
                     decoration:
-                        _inputDecoration(context, 'Haftalık (saat)'),
+                        _inputDecoration(context, AppLocalizations.of(context)!.educationTrackerSheetWeeklyHours),
                     style: LifeType.body(context),
                     keyboardType: TextInputType.number,
                     onChanged: (v) =>
@@ -215,7 +216,7 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                   child: TextFormField(
                     controller: _monthlyHours,
                     decoration:
-                        _inputDecoration(context, 'Aylık (saat)'),
+                        _inputDecoration(context, AppLocalizations.of(context)!.educationTrackerSheetMonthlyHours),
                     style: LifeType.body(context),
                     keyboardType: TextInputType.number,
                     onChanged: (v) => setState(
@@ -227,7 +228,7 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                   child: TextFormField(
                     controller: _yearlyHours,
                     decoration:
-                        _inputDecoration(context, 'Yıllık (saat)'),
+                        _inputDecoration(context, AppLocalizations.of(context)!.educationTrackerSheetYearlyHours),
                     style: LifeType.body(context),
                     keyboardType: TextInputType.number,
                     onChanged: (v) =>
@@ -252,13 +253,13 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Son tarih (opsiyonel)',
+                        Text(AppLocalizations.of(context)!.educationTrackerSheetDeadlineOptional,
                             style: LifeType.caption(context)
                                 .copyWith(fontSize: 12)),
                         Text(
                           _deadline != null
                               ? '${_deadline!.day}/${_deadline!.month}/${_deadline!.year}'
-                              : 'Yok',
+                              : AppLocalizations.of(context)!.educationTrackerSheetNone,
                           style: LifeType.body(context),
                         ),
                       ],
@@ -267,7 +268,7 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                   if (_deadline != null)
                     TextButton(
                       onPressed: () => setState(() => _deadline = null),
-                      child: Text('Temizle',
+                      child: Text(AppLocalizations.of(context)!.educationTrackerSheetClear,
                           style: LifeType.body(context)
                               .copyWith(color: LifeTokens.danger)),
                     ),
@@ -283,7 +284,7 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
                       );
                       if (d != null) setState(() => _deadline = d);
                     },
-                    child: Text('Seç',
+                    child: Text(AppLocalizations.of(context)!.educationTrackerSheetPick,
                         style: LifeType.body(context)
                             .copyWith(color: LifeTokens.accent)),
                   ),
@@ -291,7 +292,7 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            Text('Öncelik',
+            Text(AppLocalizations.of(context)!.educationTrackerSheetPriority,
                 style:
                     LifeType.caption(context).copyWith(fontSize: 12)),
             const SizedBox(height: 6),
@@ -322,7 +323,7 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _link,
-              decoration: _inputDecoration(context, 'Link (opsiyonel)'),
+              decoration: _inputDecoration(context, AppLocalizations.of(context)!.educationTrackerSheetLinkOptional),
               style: LifeType.body(context),
               keyboardType: TextInputType.url,
             ),
@@ -330,12 +331,12 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
             TextFormField(
               controller: _notes,
               maxLines: 2,
-              decoration: _inputDecoration(context, 'Notlar (opsiyonel)'),
+              decoration: _inputDecoration(context, AppLocalizations.of(context)!.educationTrackerSheetNotesOptional),
               style: LifeType.body(context),
             ),
             const SizedBox(height: 24),
             LifeButton.accent(
-              label: isEdit ? 'Kaydet' : 'Takipçi Ekle',
+              label: isEdit ? AppLocalizations.of(context)!.educationTrackerSheetSave : AppLocalizations.of(context)!.educationTrackerSheetAddTracker,
               onPressed: _save,
             ),
           ],
@@ -347,15 +348,15 @@ class _AddEditTrackerSheetState extends ConsumerState<AddEditTrackerSheet> {
   String _typeLabel(EducationTrackerType e) {
     switch (e) {
       case EducationTrackerType.university_course:
-        return 'Üniversite dersi';
+        return AppLocalizations.of(context)!.educationTrackerTypeUniversityCourse;
       case EducationTrackerType.online_course:
-        return 'Online kurs';
+        return AppLocalizations.of(context)!.educationTrackerTypeOnlineCourse;
       case EducationTrackerType.exam_prep:
-        return 'Sınav hazırlığı';
+        return AppLocalizations.of(context)!.educationTrackerTypeExamPrep;
       case EducationTrackerType.reading:
-        return 'Okuma';
+        return AppLocalizations.of(context)!.educationTrackerTypeReading;
       case EducationTrackerType.project_learning:
-        return 'Proje öğrenimi';
+        return AppLocalizations.of(context)!.educationTrackerTypeProjectLearning;
     }
   }
 }

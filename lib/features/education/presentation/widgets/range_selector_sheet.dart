@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class RangeSelectorSheet extends ConsumerWidget {
   const RangeSelectorSheet({super.key});
@@ -23,28 +24,28 @@ class RangeSelectorSheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('ARALIK', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.educationRangeLabel, style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
-          Text('Aralık Seç',
+          Text(AppLocalizations.of(context)!.educationRangeSelectTitle,
               style: LifeType.h1(context).copyWith(fontSize: 20)),
           const SizedBox(height: 16),
           Center(
             child: SegmentedButton<TimeRangeType>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: TimeRangeType.week,
-                  label: Text('Hafta'),
-                  icon: Icon(Icons.calendar_view_week),
+                  label: Text(AppLocalizations.of(context)!.educationRangeWeek),
+                  icon: const Icon(Icons.calendar_view_week),
                 ),
                 ButtonSegment(
                   value: TimeRangeType.month,
-                  label: Text('Ay'),
-                  icon: Icon(Icons.calendar_view_month),
+                  label: Text(AppLocalizations.of(context)!.educationRangeMonth),
+                  icon: const Icon(Icons.calendar_view_month),
                 ),
                 ButtonSegment(
                   value: TimeRangeType.year,
-                  label: Text('Yıl'),
-                  icon: Icon(Icons.calendar_today),
+                  label: Text(AppLocalizations.of(context)!.educationRangeYear),
+                  icon: const Icon(Icons.calendar_today),
                 ),
               ],
               selected: {rangeState.type},

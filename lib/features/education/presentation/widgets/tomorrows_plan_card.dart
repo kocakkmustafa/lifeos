@@ -5,6 +5,7 @@ import 'package:lifeos/features/education/presentation/providers/education_provi
 import 'package:lifeos/features/education/presentation/widgets/plan_generator_sheet.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class TomorrowsPlanCard extends ConsumerWidget {
   const TomorrowsPlanCard({super.key});
@@ -31,7 +32,7 @@ class TomorrowsPlanCard extends ConsumerWidget {
                   const Icon(Icons.next_plan_outlined,
                       color: LifeTokens.inkSecondary, size: 18),
                   const SizedBox(width: 8),
-                  Text('YARINKİ PLAN',
+                  Text(AppLocalizations.of(context)!.educationTomorrowPlanCardTitle,
                       style: LifeType.sectionLabel(context)),
                 ],
               ),
@@ -62,7 +63,7 @@ class TomorrowsPlanCard extends ConsumerWidget {
                     padding: EdgeInsets.all(16),
                     child: CircularProgressIndicator(
                         color: LifeTokens.accent))),
-            error: (e, s) => Text('Plan yüklenemedi: $e',
+            error: (e, s) => Text(AppLocalizations.of(context)!.educationTomorrowPlanLoadError(e),
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger)),
             data: (plan) {
@@ -89,7 +90,7 @@ class TomorrowsPlanCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Yarın için plan yok.',
+            AppLocalizations.of(context)!.educationTomorrowPlanEmpty,
             textAlign: TextAlign.center,
             style: LifeType.body(context).copyWith(
                 color: LifeTokens.inkSecondary,
@@ -97,7 +98,7 @@ class TomorrowsPlanCard extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           LifeButton.accent(
-            label: 'Akıllı Plan Oluştur',
+            label: AppLocalizations.of(context)!.educationTomorrowPlanGenerateSmart,
             onPressed: () {
               showModalBottomSheet(
                 context: context,
@@ -112,7 +113,7 @@ class TomorrowsPlanCard extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'AI, hedeflere ve teslim tarihlerine göre zamanı bütçeleyecek.',
+            AppLocalizations.of(context)!.educationTomorrowPlanBudgetHint,
             textAlign: TextAlign.center,
             style: LifeType.caption(context).copyWith(fontSize: 11),
           ),
@@ -137,7 +138,7 @@ class TomorrowsPlanCard extends ConsumerWidget {
                     BorderRadius.circular(LifeTokens.radiusPill),
               ),
               child: Text(
-                'Odak: ${plan.focusMode.toString().split('.').last}',
+                AppLocalizations.of(context)!.educationTomorrowPlanFocus(plan.focusMode.toString().split('.').last),
                 style: LifeType.caption(context).copyWith(
                     fontSize: 11,
                     color: LifeTokens.accent,
@@ -195,7 +196,7 @@ class TomorrowsPlanCard extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Neden? Odak modu "Teslim Önce" ayarlandığı için sınav önceliklendirildi.',
+                  AppLocalizations.of(context)!.educationTomorrowPlanWhyDeadlineFirst,
                   style: LifeType.caption(context).copyWith(fontSize: 11),
                 ),
               ),
