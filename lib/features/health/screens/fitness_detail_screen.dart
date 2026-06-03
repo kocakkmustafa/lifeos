@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/models/health_models.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -20,17 +21,17 @@ class FitnessDetailScreen extends ConsumerWidget {
     final bodyCompAsync = ref.watch(bodyCompositionProvider(date));
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Sağlık · Antrenman',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.healthTrainingTopBarLabel,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('FİTNESS & VÜCUT',
+          Text(AppLocalizations.of(context)!.healthFitnessBodyHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
-          Text('Antrenman ve form.',
+          Text(AppLocalizations.of(context)!.healthTrainingFormTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 16),
           Container(
@@ -49,7 +50,7 @@ class FitnessDetailScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('HAFTALIK İLERLEME',
+          Text(AppLocalizations.of(context)!.healthWeeklyProgressHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           Container(
@@ -60,11 +61,11 @@ class FitnessDetailScreen extends ConsumerWidget {
               border: Border.all(color: LifeTokens.line),
             ),
             alignment: Alignment.center,
-            child: Text('Sparkline (yakında)',
+            child: Text(AppLocalizations.of(context)!.healthSparklineSoon,
                 style: LifeType.caption(context)),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('ANTRENMAN PROGRAMI',
+          Text(AppLocalizations.of(context)!.healthTrainingProgramHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           fitnessAsync.when(
@@ -76,12 +77,12 @@ class FitnessDetailScreen extends ConsumerWidget {
                     .copyWith(color: LifeTokens.danger)),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('VÜCUT KOMPOZİSYONU',
+          Text(AppLocalizations.of(context)!.healthBodyCompositionHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           bodyCompAsync.when(
             data: (data) => data == null
-                ? Text('Henüz veri yok.',
+                ? Text(AppLocalizations.of(context)!.healthNoDataYet,
                     style: LifeType.body(context)
                         .copyWith(color: LifeTokens.inkTertiary))
                 : _bodyCompRow(context, data),
@@ -109,11 +110,11 @@ class FitnessDetailScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(data.workoutPlanName ?? 'Plan yok',
+                Text(data.workoutPlanName ?? AppLocalizations.of(context)!.healthNoPlan,
                     style: LifeType.body(context)
                         .copyWith(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                Text('${data.activeMinutes} aktif dakika',
+                Text(AppLocalizations.of(context)!.healthActiveMinutes(data.activeMinutes),
                     style: LifeType.caption(context)),
               ],
             ),
@@ -142,9 +143,12 @@ class FitnessDetailScreen extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _stat(context, 'Ağırlık', '${data.weight} kg'),
-          _stat(context, 'Yağ', '${data.bodyFatPercentage ?? '-'}%'),
-          _stat(context, 'Kas', '${data.muscleMassPercentage ?? '-'}%'),
+          _stat(context, AppLocalizations.of(context)!.healthStatWeight,
+              '${data.weight} kg'),
+          _stat(context, AppLocalizations.of(context)!.healthStatFat,
+              '${data.bodyFatPercentage ?? '-'}%'),
+          _stat(context, AppLocalizations.of(context)!.healthStatMuscle,
+              '${data.muscleMassPercentage ?? '-'}%'),
         ],
       ),
     );

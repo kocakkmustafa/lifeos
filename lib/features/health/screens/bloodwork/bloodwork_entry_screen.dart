@@ -121,7 +121,7 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
     if (!mounted) return;
     context.pop(result);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('${_marker.shortName} kaydedildi'),
+      content: Text(l10n.healthMarkerSavedSnack(_marker.shortName)),
       backgroundColor: GlassTheme.primary,
     ));
   }
@@ -141,7 +141,7 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
               color: GlassTheme.textPrimary, size: 22),
           onPressed: () => context.pop(),
         ),
-        title: Text('Yeni kayıt',
+        title: Text(AppLocalizations.of(context)!.healthBloodworkEntryTitle,
             style: GlassTheme.manrope(
                 fontSize: 18, fontWeight: FontWeight.w600)),
       ),
@@ -173,7 +173,7 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Marker',
+                              Text(AppLocalizations.of(context)!.healthMarkerLabel,
                                   style: GlassTheme.label.copyWith(
                                       color: GlassTheme.textTertiary)),
                               const SizedBox(height: 2),
@@ -272,9 +272,9 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
                       controller: _noteCtrl,
                       maxLines: 3,
                       style: GlassTheme.bodyLarge,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         border: InputBorder.none,
-                        hintText: 'Not (opsiyonel)',
+                        hintText: AppLocalizations.of(context)!.healthNoteOptionalHint,
                         hintStyle: GlassTheme.bodyMedium,
                       ),
                     ),
@@ -330,7 +330,7 @@ class _LiveStatus extends StatelessWidget {
                   fontWeight: FontWeight.w600)),
           const SizedBox(width: 8),
           Text(
-            _hint(status, marker),
+            _hint(context, status, marker),
             style: GlassTheme.bodySmall,
           ),
         ],
@@ -338,7 +338,7 @@ class _LiveStatus extends StatelessWidget {
     );
   }
 
-  String _hint(BloodMarkerStatus s, BloodMarker m) {
+  String _hint(BuildContext context, BloodMarkerStatus s, BloodMarker m) {
     final oLow = m.optimalLow ?? m.refLow;
     final oHigh = m.optimalHigh ?? m.refHigh;
     switch (s) {
@@ -347,7 +347,7 @@ class _LiveStatus extends StatelessWidget {
       case BloodMarkerStatus.high:
         return '> ${m.refHigh} ${m.unit}';
       case BloodMarkerStatus.borderline:
-        return 'Optimal dışı';
+        return AppLocalizations.of(context)!.healthStatusOutOfOptimal;
       case BloodMarkerStatus.optimal:
         return '${oLow.toStringAsFixed(oLow < 10 ? 1 : 0)}–'
             '${oHigh.toStringAsFixed(oHigh < 10 ? 1 : 0)} ${m.unit}';
@@ -398,7 +398,7 @@ class _MarkerPickerSheetState extends State<_MarkerPickerSheet> {
               onChanged: (v) => setState(() => _query = v),
               style: GlassTheme.bodyLarge,
               decoration: InputDecoration(
-                hintText: 'Marker ara…',
+                hintText: AppLocalizations.of(context)!.healthMarkerSearchHint,
                 hintStyle: GlassTheme.bodyMedium,
                 prefixIcon: const Icon(Icons.search_rounded,
                     color: GlassTheme.textTertiary),

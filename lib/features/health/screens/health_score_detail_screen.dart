@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/models/health_score_models.dart';
 import 'package:lifeos/features/health/providers/health_engine_provider.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
@@ -22,24 +23,27 @@ class HealthScoreDetailScreen extends ConsumerWidget {
         scoreResult ?? ref.watch(healthScoreEngineProvider(date)).valueOrNull;
 
     if (result == null) {
-      return const LifePageScaffold(
-        topBar: LifeTopBar(leftLabel: 'Sağlık · Wellness Skoru'),
-        child: Center(
+      return LifePageScaffold(
+        topBar: LifeTopBar(
+            leftLabel: AppLocalizations.of(context)!.healthWellnessTopBarLabel),
+        child: const Center(
             child: CircularProgressIndicator(color: LifeTokens.accent)),
       );
     }
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Sağlık · Wellness Skoru'),
+      topBar: LifeTopBar(
+          leftLabel: AppLocalizations.of(context)!.healthWellnessTopBarLabel),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Wellness Skoru',
+            Text(AppLocalizations.of(context)!.healthWellnessScoreTitle,
                 style: LifeType.h1(context).copyWith(fontSize: 24)),
             const SizedBox(height: 4),
-            Text('Günlük hazır olma durumu', style: LifeType.caption(context)),
+            Text(AppLocalizations.of(context)!.healthDailyReadinessSubtitle,
+                style: LifeType.caption(context)),
             const SizedBox(height: LifeTokens.space5),
 
             // Üst skor
@@ -54,7 +58,7 @@ class HealthScoreDetailScreen extends ConsumerWidget {
                       color: _getScoreColor(result.overallScore),
                     ),
                   ),
-                  Text('Toplam Wellness',
+                  Text(AppLocalizations.of(context)!.healthTotalWellness,
                       textAlign: TextAlign.center,
                       style: LifeType.caption(context)),
                 ],
@@ -80,7 +84,8 @@ class HealthScoreDetailScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Düşük güven (${(result.confidence * 100).toInt()}%). Bazı veriler eksik (Uyku, HRV veya Aktivite).',
+                        AppLocalizations.of(context)!.healthLowConfidenceWarning(
+                            (result.confidence * 100).toInt()),
                         style: LifeType.body(context).copyWith(fontSize: 13),
                       ),
                     ),
@@ -88,7 +93,8 @@ class HealthScoreDetailScreen extends ConsumerWidget {
                 ),
               ),
 
-            Text('ALAN DAĞILIMI', style: LifeType.sectionLabel(context)),
+            Text(AppLocalizations.of(context)!.healthDomainDistribution,
+                style: LifeType.sectionLabel(context)),
             const SizedBox(height: 12),
 
             ...result.breakdown.map((item) => _buildBreakdownCard(context, item)),
@@ -98,7 +104,7 @@ class HealthScoreDetailScreen extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Text(
-                  'Bilgi amaçlıdır; tıbbi tavsiye değildir.',
+                  AppLocalizations.of(context)!.healthMedicalDisclaimer,
                   style: LifeType.caption(context).copyWith(fontSize: 12),
                 ),
               ),
@@ -153,7 +159,8 @@ class HealthScoreDetailScreen extends ConsumerWidget {
             style: LifeType.body(context).copyWith(fontSize: 14),
           ),
           const Divider(height: 24, color: LifeTokens.line),
-          Text('Faktörler', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.healthFactors,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
           ...item.reasons.map((r) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
@@ -170,7 +177,8 @@ class HealthScoreDetailScreen extends ConsumerWidget {
               )),
           const SizedBox(height: 12),
           if (item.nextActions.isNotEmpty) ...[
-            Text('Öneri', style: LifeType.sectionLabel(context)),
+            Text(AppLocalizations.of(context)!.healthSuggestion,
+                style: LifeType.sectionLabel(context)),
             const SizedBox(height: 6),
             ...item.nextActions.map((a) => Row(
                   children: [

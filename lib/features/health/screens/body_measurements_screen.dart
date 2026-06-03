@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -34,8 +35,8 @@ class BodyMeasurementsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Sağlık · Vücut',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.healthBodyTopBarLabel,
         sync: SyncStatus.synced,
       ),
       child: ListView(
@@ -44,7 +45,7 @@ class BodyMeasurementsScreen extends StatelessWidget {
           Text('SON ÖLÇÜM · BU SABAH 07:14',
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
-          Text('Vücut takibi.',
+          Text(AppLocalizations.of(context)!.healthBodyTrackingTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 12),
           Container(
@@ -72,7 +73,8 @@ class BodyMeasurementsScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('KİLO TRENDİ · 90 GÜN', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.healthWeightTrend90d,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           const Sparkline(
             values: [
@@ -100,7 +102,8 @@ class BodyMeasurementsScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('SON 5 ÖLÇÜM', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.healthLast5Measurements,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           for (final m in _measurements)
             Container(
@@ -133,7 +136,7 @@ class BodyMeasurementsScreen extends StatelessWidget {
                   side: const BorderSide(color: LifeTokens.accent),
                   shape: const StadiumBorder(),
                 ),
-                child: const Text('+ Yeni ölçüm'),
+                child: Text(AppLocalizations.of(context)!.healthNewMeasurementButton),
               ),
               OutlinedButton(
                 onPressed: () {},
@@ -142,7 +145,7 @@ class BodyMeasurementsScreen extends StatelessWidget {
                   side: const BorderSide(color: LifeTokens.line),
                   shape: const StadiumBorder(),
                 ),
-                child: const Text('Akıllı tartıdan al'),
+                child: Text(AppLocalizations.of(context)!.healthFromSmartScale),
               ),
             ],
           ),

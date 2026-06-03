@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/app/di/exports/health_models.dart';
 import 'package:lifeos/features/health/providers/health_management_providers.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
@@ -18,9 +19,9 @@ class MedsManagementScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        title: const Text(
-          'İlaç & Supplement',
-          style: TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600),
+        title: Text(
+          AppLocalizations.of(context)!.healthMedsManagementTitle,
+          style: const TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600),
         ),
         backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,
         elevation: 0,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/models/health_models.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -30,17 +31,17 @@ class _MedicationDetailScreenState
     final medsAsync = ref.watch(medicationProvider(date));
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Sağlık · İlaç',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.healthMedTopBarLabel,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('İLAÇ & SUPPLEMENT',
+          Text(AppLocalizations.of(context)!.healthMedSupplementHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
-          Text('Bugünün programı.',
+          Text(AppLocalizations.of(context)!.healthTodaysScheduleTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 16),
           const AiCard(
@@ -49,13 +50,13 @@ class _MedicationDetailScreenState
                 '"Bugün 4 doz planlandı — Magnezyumu antibiyotikten 2 saat ayır."',
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('BUGÜNÜN PROGRAMI',
+          Text(AppLocalizations.of(context)!.healthTodaysScheduleHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           medsAsync.when(
             data: (meds) {
               if (meds.isEmpty) {
-                return Text('Bugün için ilaç planlı değil.',
+                return Text(AppLocalizations.of(context)!.healthNoMedsToday,
                     style: LifeType.body(context)
                         .copyWith(color: LifeTokens.inkTertiary));
               }
@@ -88,13 +89,13 @@ class _MedicationDetailScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Etkileşim uyarısı',
+                      Text(AppLocalizations.of(context)!.healthInteractionWarning,
                           style: LifeType.body(context).copyWith(
                               color: LifeTokens.accent,
                               fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
                       Text(
-                        'Magnezyum ve antibiyotikler 2 saat içinde alınırsa etkileşim olası.',
+                        AppLocalizations.of(context)!.healthInteractionWarningBody,
                         style: LifeType.caption(context),
                       ),
                     ],
@@ -104,7 +105,7 @@ class _MedicationDetailScreenState
             ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('SUPPLEMENT STACK',
+          Text(AppLocalizations.of(context)!.healthSupplementStackHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           Container(
@@ -216,7 +217,8 @@ class _MedicationDetailScreenState
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                              content: Text('İlaç kaydedilemedi: $e')),
+                              content: Text(AppLocalizations.of(context)!
+                                  .healthMedSaveFailedSnack(e.toString()))),
                         );
                       } finally {
                         if (mounted) {
