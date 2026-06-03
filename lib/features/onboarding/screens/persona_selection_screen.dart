@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 
 /// Keys used in the (now secure) settings store for the persona feature.
@@ -166,7 +167,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      'KİMLİK SEÇİMİ',
+                      AppLocalizations.of(context)!.onboardingPersonaHeaderLabel,
                       style: TextStyle(
                         color: muted,
                         fontSize: 12,
@@ -184,7 +185,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Sen kimsin?',
+                    AppLocalizations.of(context)!.onboardingPersonaTitle,
                     style: TextStyle(
                       color: fg,
                       fontSize: 32,
@@ -194,9 +195,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Seçimin LifeOS\'u senin etrafında kurar — '
-                    'dashboard\'lar, varsayılan hedefler ve '
-                    'AI önerileri buna göre şekillenir.',
+                    AppLocalizations.of(context)!.onboardingPersonaSubtitle,
                     style: TextStyle(
                       color: muted,
                       fontSize: 14,
@@ -259,8 +258,10 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                           ),
                         )
                       : Text(_selected == null
-                          ? 'BİR KİMLİK SEÇ'
-                          : 'KİMLİĞİMİ ONAYLA →'),
+                          ? AppLocalizations.of(context)!
+                              .onboardingPersonaConfirmEmpty
+                          : AppLocalizations.of(context)!
+                              .onboardingPersonaConfirmSelected),
                 ),
               ),
             ),

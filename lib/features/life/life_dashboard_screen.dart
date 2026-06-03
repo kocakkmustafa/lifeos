@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/streak_service.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
@@ -51,8 +52,8 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     final suggestion = ref.watch(alignmentScoreProvider(date)).suggestion;
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Alanlar · Yaşam',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.lifeTopBarHome,
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
@@ -63,7 +64,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
           if (suggestion.trim().isNotEmpty) ...[
             const SizedBox(height: LifeTokens.space5),
             AiCard(
-              roleTag: 'PSİKOLOG',
+              roleTag: AppLocalizations.of(context)!.lifeRoleTagPsychologist,
               body: suggestion,
             ),
           ],
@@ -79,7 +80,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: ChipAtom(
-              label: '+ Yaşam ekle',
+              label: AppLocalizations.of(context)!.lifeAddLife,
               accent: true,
               leading: Icons.add,
               onTap: () => _openHubSheet(context),
@@ -118,7 +119,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
 
     return [
       Text(
-        'BUGÜN DEĞERLERİNLE NE KADAR HİZALIYDIN?',
+        AppLocalizations.of(context)!.lifeTodayAlignmentQuestion,
         style: LifeType.sectionLabel(context),
       ),
       const SizedBox(height: LifeTokens.space3),
@@ -151,15 +152,17 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
         ),
       ),
       const SizedBox(height: LifeTokens.space5),
-      Text('BUGÜNKÜ ALIŞKANLIKLAR',
+      Text(AppLocalizations.of(context)!.lifeTodayHabits,
           style: LifeType.sectionLabel(context)),
       const SizedBox(height: LifeTokens.space2),
       if (habitState.habits.isEmpty)
         EmptyState(
           message: habitState.isLoading
-              ? 'Alışkanlıklar yükleniyor…'
-              : 'Henüz alışkanlık yok.',
-          cta: habitState.isLoading ? null : 'Alışkanlık ekle',
+              ? AppLocalizations.of(context)!.lifeHabitsLoading
+              : AppLocalizations.of(context)!.lifeNoHabitsYet,
+          cta: habitState.isLoading
+              ? null
+              : AppLocalizations.of(context)!.lifeAddHabit,
           onCta: habitState.isLoading
               ? null
               : () => context.push('/life/habits'),
@@ -175,7 +178,8 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
                 .toggleHabit(habitState.habits[i].id),
           ),
       const SizedBox(height: LifeTokens.space5),
-      Text('BUGÜNKÜ JOURNAL', style: LifeType.sectionLabel(context)),
+      Text(AppLocalizations.of(context)!.lifeTodayJournal,
+          style: LifeType.sectionLabel(context)),
       const SizedBox(height: LifeTokens.space2),
       _journal(context),
     ];
@@ -191,9 +195,11 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
       return [
         EmptyState(
           message: planState.isLoading
-              ? 'Hedefler yükleniyor…'
-              : 'Aktif çeyreklik plan yok.',
-          cta: planState.isLoading ? null : 'Çeyreklik plan oluştur',
+              ? AppLocalizations.of(context)!.lifeGoalsLoading
+              : AppLocalizations.of(context)!.lifeNoActiveQuarterlyPlan,
+          cta: planState.isLoading
+              ? null
+              : AppLocalizations.of(context)!.lifeCreateQuarterlyPlanCta,
           onCta: planState.isLoading
               ? null
               : () => context.push('/life/quarterly-plan'),
@@ -227,8 +233,8 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     final overallPct = ((plan?.overallProgress ?? 0) * 100).round();
     rows.add(
       TimelineRow(
-        time: 'TOPLAM',
-        title: plan?.title ?? 'Bu çeyrek',
+        time: AppLocalizations.of(context)!.lifeGoalTotal,
+        title: plan?.title ?? AppLocalizations.of(context)!.lifeThisQuarter,
         detail:
             '${goals.length} hedef · ortalama %$overallPct · hafta ${plan?.currentWeek ?? 0}/12',
         trailing: '%$overallPct',
@@ -280,24 +286,31 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
         lastWeek != null &&
         thisWeek >= lastWeek;
 
+    final l10n = AppLocalizations.of(context)!;
     return [
-      Text('AYLIK HİZALAMA TRENDİ', style: LifeType.sectionLabel(context)),
+      Text(l10n.lifeMonthlyAlignmentTrend, style: LifeType.sectionLabel(context)),
       const SizedBox(height: LifeTokens.space3),
       TimelineRow(
-          time: 'Bu hafta', title: 'Ortalama', trailing: fmtAvg(thisWeek)),
+          time: l10n.lifeTrendThisWeek,
+          title: l10n.lifeTrendAverage,
+          trailing: fmtAvg(thisWeek)),
       TimelineRow(
-          time: 'Geçen hafta', title: 'Ortalama', trailing: fmtAvg(lastWeek)),
+          time: l10n.lifeTrendLastWeek,
+          title: l10n.lifeTrendAverage,
+          trailing: fmtAvg(lastWeek)),
       TimelineRow(
-          time: '2 hafta önce', title: 'Ortalama', trailing: fmtAvg(twoWeeks)),
+          time: l10n.lifeTrendTwoWeeksAgo,
+          title: l10n.lifeTrendAverage,
+          trailing: fmtAvg(twoWeeks)),
       TimelineRow(
-          time: '3 hafta önce',
-          title: 'Ortalama',
+          time: l10n.lifeTrendThreeWeeksAgo,
+          title: l10n.lifeTrendAverage,
           trailing: fmtAvg(threeWeeks)),
       TimelineRow(
-        time: 'Aylık',
+        time: l10n.lifeTrendMonthly,
         title: hasMonth
-            ? 'Ortalama ${fmtAvg(monthAvg)} · trend ${rising ? 'yükseliş' : 'düşüş'}'
-            : 'Henüz yeterli veri yok',
+            ? '${l10n.lifeTrendAverage} ${fmtAvg(monthAvg)} · trend ${rising ? l10n.lifeTrendRising : l10n.lifeTrendFalling}'
+            : l10n.lifeTrendNotEnoughData,
         trailing: hasMonth ? (rising ? '↗' : '↘') : '—',
         showBottomBorder: true,
       ),
@@ -312,8 +325,8 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     return [
       EmptyState(
         icon: Icons.person_outline,
-        message: 'Karakter özelliklerini dedike çiftlik ekranında yönet.',
-        cta: 'Karakter çiftliğini aç',
+        message: AppLocalizations.of(context)!.lifeCharacterEmptyMessage,
+        cta: AppLocalizations.of(context)!.lifeOpenCharacterFarm,
         onCta: () => context.push('/life/character'),
       ),
     ];
@@ -326,8 +339,8 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     return [
       EmptyState(
         icon: Icons.visibility_outlined,
-        message: '1/3/5/10 yıl vizyonlarını dedike defterde yaz.',
-        cta: 'Vizyon defterini aç',
+        message: AppLocalizations.of(context)!.lifeVisionEmptyMessage,
+        cta: AppLocalizations.of(context)!.lifeOpenVisionNotebook,
         onCta: () => context.push('/life/vision'),
       ),
     ];
@@ -345,6 +358,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
+        final l10n = AppLocalizations.of(ctx)!;
         return SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
@@ -363,68 +377,69 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Yaşam · Ekle',
-                    style: LifeType.h2(context).copyWith(fontSize: 18)),
+                Text(l10n.lifeHubTitle,
+                    style: LifeType.h2(ctx).copyWith(fontSize: 18)),
                 const SizedBox(height: 4),
-                Text('Hedef, şablon, araç — tümü tek menüde.',
-                    style: LifeType.caption(context)),
+                Text(l10n.lifeHubSubtitle,
+                    style: LifeType.caption(ctx)),
                 const SizedBox(height: LifeTokens.space4),
 
-                Text('HEDEF & YÖNETİM',
-                    style: LifeType.sectionLabel(context)),
+                Text(l10n.lifeHubSectionGoalMgmt,
+                    style: LifeType.sectionLabel(ctx)),
                 const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.flag, 'Yeni hedef',
-                    'SMART hedef oluştur', '/life/goals/new'),
-                _sheetRow(ctx, Icons.calendar_month, 'Çeyreklik plan',
-                    '12 hafta · vizyon → görev', '/life/quarterly-plan'),
-                _sheetRow(ctx, Icons.task_alt, 'Alışkanlıklar',
-                    'Takip + ilerleme', '/life/habits'),
+                _sheetRow(ctx, Icons.flag, l10n.lifeHubNewGoal,
+                    l10n.lifeHubNewGoalSub, '/life/goals/new'),
+                _sheetRow(ctx, Icons.calendar_month, l10n.lifeHubQuarterlyPlan,
+                    l10n.lifeHubQuarterlyPlanSub, '/life/quarterly-plan'),
+                _sheetRow(ctx, Icons.task_alt, l10n.lifeHubHabits,
+                    l10n.lifeHubHabitsSub, '/life/habits'),
 
                 const SizedBox(height: LifeTokens.space5),
-                Text('YAŞAM ŞABLONLARI',
-                    style: LifeType.sectionLabel(context)),
+                Text(l10n.lifeHubSectionTemplates,
+                    style: LifeType.sectionLabel(ctx)),
                 const SizedBox(height: 8),
                 _sheetRow(ctx, Icons.check_circle_outline,
-                    'Alışkanlık çerçeveleri',
+                    l10n.lifeHubHabitFrameworks,
                     'Atomic Habits, 75 Hard, Tiny Habits',
                     '/templates/library/habit'),
                 _sheetRow(ctx, Icons.self_improvement,
-                    'Meditasyon programları',
+                    l10n.lifeHubMeditationPrograms,
                     'Mindfulness, Vipassana, Loving-Kindness',
                     '/templates/library/meditation'),
-                _sheetRow(ctx, Icons.air, 'Nefes egzersizleri',
+                _sheetRow(ctx, Icons.air, l10n.lifeHubBreathingExercises,
                     'Box, 4-7-8, Wim Hof, Coherent',
                     '/templates/library/breathing'),
-                _sheetRow(ctx, Icons.menu_book, 'Şükran & journal',
+                _sheetRow(ctx, Icons.menu_book,
+                    l10n.lifeHubGratitudeJournalTemplate,
                     'Şükran, Stoik, Morning Pages',
                     '/templates/library/gratitude'),
                 _sheetRow(ctx, Icons.flag_outlined,
-                    'Hedef çerçeveleri',
+                    l10n.lifeHubGoalFrameworks,
                     'SMART, OKR, BHAG, Whole Life',
                     '/templates/library/goal'),
 
                 const SizedBox(height: LifeTokens.space5),
-                Text('YAŞAM ARAÇLARI',
-                    style: LifeType.sectionLabel(context)),
+                Text(l10n.lifeHubSectionTools,
+                    style: LifeType.sectionLabel(ctx)),
                 const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.layers, 'Projeler',
-                    'Aktif çeyrek projeler', '/life/project'),
-                _sheetRow(ctx, Icons.person_outline, 'Karakter çiftliği',
-                    '6 özellik · uzun-vade alışkanlık', '/life/character'),
-                _sheetRow(ctx, Icons.visibility, 'Vizyon defteri',
-                    '1/3/5/10 yıl hayalleri', '/life/vision'),
+                _sheetRow(ctx, Icons.layers, l10n.lifeHubProjects,
+                    l10n.lifeHubProjectsSub, '/life/project'),
+                _sheetRow(ctx, Icons.person_outline, l10n.lifeHubCharacterFarm,
+                    l10n.lifeHubCharacterFarmSub, '/life/character'),
+                _sheetRow(ctx, Icons.visibility, l10n.lifeHubVisionNotebook,
+                    l10n.lifeHubVisionNotebookSub, '/life/vision'),
                 _sheetRow(ctx, Icons.calculate_outlined,
-                    'Özgürlük simülatörü',
-                    'Pasif gelir vs gider runway', '/life/freedom'),
-                _sheetRow(ctx, Icons.edit_note, 'Yaşam günlüğü',
-                    'Anlık his + günlük yansıma',
+                    l10n.lifeHubFreedomSimulator,
+                    l10n.lifeHubFreedomSimulatorSub, '/life/freedom'),
+                _sheetRow(ctx, Icons.edit_note, l10n.lifeHubLifeJournal,
+                    l10n.lifeHubLifeJournalSub,
                     '/life/lifestyle-journal'),
-                _sheetRow(ctx, Icons.spa, 'Nefes egzersizleri',
-                    'Pratik ekranı', '/life/breathing'),
-                _sheetRow(ctx, Icons.favorite_outline, 'Şükran günlüğü',
-                    '3 madde · akşam ritüeli', '/life/gratitude'),
-                _sheetRow(ctx, Icons.bedtime, 'Meditasyon programları',
-                    '6 program · 7-30 gün', '/life/meditation',
+                _sheetRow(ctx, Icons.spa, l10n.lifeHubBreathingExercises,
+                    l10n.lifeHubBreathingSub, '/life/breathing'),
+                _sheetRow(ctx, Icons.favorite_outline, l10n.lifeHubGratitudeJournal,
+                    l10n.lifeHubGratitudeJournalSub, '/life/gratitude'),
+                _sheetRow(ctx, Icons.bedtime, l10n.lifeHubMeditationPrograms,
+                    l10n.lifeHubMeditationProgramsSub, '/life/meditation',
                     isLast: true),
               ],
             ),
@@ -546,7 +561,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
               border: InputBorder.none,
               isCollapsed: true,
               contentPadding: EdgeInsets.zero,
-              hintText: 'Bugün aklından neler geçiyor?',
+              hintText: AppLocalizations.of(context)!.lifeJournalHint,
               hintStyle: LifeType.body(context).copyWith(
                 fontSize: 14,
                 color: LifeTokens.inkTertiary,
@@ -562,7 +577,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
-                'Kaydet →',
+                AppLocalizations.of(context)!.lifeSaveArrow,
                 style: LifeType.body(context).copyWith(
                   fontSize: 13,
                   color: LifeTokens.accent,
@@ -581,7 +596,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Bugün aklından neler geçiyor?',
+            AppLocalizations.of(context)!.lifeJournalHint,
             style:
                 LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
           ),
@@ -595,7 +610,8 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     }
 
     final firstLine = text.split('\n').first.trim();
-    final title = firstLine.isEmpty ? 'Günlük' : firstLine;
+    final title =
+        firstLine.isEmpty ? AppLocalizations.of(context)!.lifeJournalDefaultTitle : firstLine;
 
     ref.read(journalProvider.notifier).addEntry(
           JournalEntry.create(
@@ -609,7 +625,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Günlük kaydedildi',
+          AppLocalizations.of(context)!.lifeJournalSaved,
           style: LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
         ),
         backgroundColor: LifeTokens.success,

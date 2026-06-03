@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/providers/identity_provider.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
@@ -63,6 +64,7 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
     // await öncesi messenger + router'ı yakala (context.mounted güvenliği).
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     final answers = OnboardingAnswers(
       diseases: List<String>.from(_diseases),
@@ -81,11 +83,8 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
     // Hiç bilgi yoksa → nazikçe uyar, beyne dokunma.
     if (answers.isEmpty) {
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Beynini oluşturmak için en az bir bilgi ekle '
-            '(hastalık, hedef ya da "şu anki ben").',
-          ),
+        SnackBar(
+          content: Text(l10n.brainSetupNeedAtLeastOne),
         ),
       );
       return;
@@ -125,7 +124,7 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
     });
 
     messenger.showSnackBar(
-      SnackBar(content: Text('Beynin $count bilgiyle kuruldu.')),
+      SnackBar(content: Text(l10n.brainSetupBuiltSnack(count))),
     );
 
     // Kısa bir başarı anı sonrası ana sayfaya geç.
@@ -142,59 +141,58 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
   @override
   Widget build(BuildContext context) {
     final seeded = _seededCount;
+    final l10n = AppLocalizations.of(context)!;
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Beyin Kurulumu'),
+      topBar: LifeTopBar(leftLabel: l10n.brainSetupTopBar),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [
-          Text('Beynini tohumla',
+          Text(l10n.brainSetupTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 6),
           Text(
-            'Verdiğin bilgiler CİHAZINDA kalır; sana özel beynini oluşturur. '
-            'Hiçbiri buluta gönderilmez — istediğin kadarını paylaş, hepsi '
-            'opsiyonel.',
+            l10n.brainSetupSubtitle,
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space6),
 
           // ── Sağlık profili ─────────────────────────────────────────
-          Text('🩺 SAĞLIK PROFİLİ', style: LifeType.sectionLabel(context)),
+          Text(l10n.brainSetupHealthSection,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           Text(
-            'Beynin önerilerini güvenli tutması için — eklediklerin teşhis '
-            'değil, yalnızca bağlamdır.',
+            l10n.brainSetupHealthDesc,
             style: LifeType.caption(context).copyWith(fontSize: 12),
           ),
           const SizedBox(height: LifeTokens.space4),
 
           _TagSection(
-            label: 'Hastalıklar',
-            hint: 'Örn. Tip 2 diyabet',
+            label: l10n.brainSetupDiseasesLabel,
+            hint: l10n.brainSetupDiseasesHint,
             items: _diseases,
             onAdd: (v) => setState(() => _diseases.add(v)),
             onRemove: (i) => setState(() => _diseases.removeAt(i)),
           ),
           const SizedBox(height: LifeTokens.space4),
           _TagSection(
-            label: 'Alerjiler',
-            hint: 'Örn. Fıstık, polen',
+            label: l10n.brainSetupAllergiesLabel,
+            hint: l10n.brainSetupAllergiesHint,
             items: _allergies,
             onAdd: (v) => setState(() => _allergies.add(v)),
             onRemove: (i) => setState(() => _allergies.removeAt(i)),
           ),
           const SizedBox(height: LifeTokens.space4),
           _TagSection(
-            label: 'İlaçlar',
-            hint: 'Örn. Metformin',
+            label: l10n.brainSetupMedicationsLabel,
+            hint: l10n.brainSetupMedicationsHint,
             items: _medications,
             onAdd: (v) => setState(() => _medications.add(v)),
             onRemove: (i) => setState(() => _medications.removeAt(i)),
           ),
           const SizedBox(height: LifeTokens.space4),
           _TagSection(
-            label: 'Takviyeler',
-            hint: 'Örn. D vitamini, omega-3',
+            label: l10n.brainSetupSupplementsLabel,
+            hint: l10n.brainSetupSupplementsHint,
             items: _supplements,
             onAdd: (v) => setState(() => _supplements.add(v)),
             onRemove: (i) => setState(() => _supplements.removeAt(i)),
@@ -203,38 +201,41 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── Şu anki ben ────────────────────────────────────────────
-          Text('🪞 ŞU ANKİ BEN', style: LifeType.sectionLabel(context)),
+          Text(l10n.brainSetupCurrentSelfSection,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           _MultilineField(
             controller: _currentSelfCtrl,
             enabled: !_seeding,
-            hint: 'Şu an kendini nasıl tanımlarsın?',
+            hint: l10n.brainSetupCurrentSelfHint,
           ),
 
           const SizedBox(height: LifeTokens.space6),
 
           // ── Hayalimdeki ben ────────────────────────────────────────
-          Text('✨ HAYALİMDEKİ BEN', style: LifeType.sectionLabel(context)),
+          Text(l10n.brainSetupDreamSelfSection,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           _MultilineField(
             controller: _dreamSelfCtrl,
             enabled: !_seeding,
-            hint: 'Olmak istediğin?',
+            hint: l10n.brainSetupDreamSelfHint,
           ),
 
           const SizedBox(height: LifeTokens.space6),
 
           // ── Hedefler ───────────────────────────────────────────────
-          Text('🎯 HEDEFLER', style: LifeType.sectionLabel(context)),
+          Text(l10n.brainSetupGoalsSection,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           Text(
-            'Somut ya da soyut olabilir.',
+            l10n.brainSetupGoalsDesc,
             style: LifeType.caption(context).copyWith(fontSize: 12),
           ),
           const SizedBox(height: LifeTokens.space4),
           _TagSection(
-            label: 'Hedeflerin',
-            hint: 'Maraton koşmak / Daha az ekran…',
+            label: l10n.brainSetupGoalsLabel,
+            hint: l10n.brainSetupGoalsHint,
             items: _goals,
             onAdd: (v) => setState(() => _goals.add(v)),
             onRemove: (i) => setState(() => _goals.removeAt(i)),
@@ -246,7 +247,9 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
           SizedBox(
             width: double.infinity,
             child: LifeButton.accent(
-              label: _seeding ? 'Beyin kuruluyor…' : 'Beynimi oluştur',
+              label: _seeding
+                  ? l10n.brainSetupSeeding
+                  : l10n.brainSetupBuildButton,
               icon: Icons.auto_awesome,
               onPressed: _seeding ? null : _seed,
             ),
@@ -255,7 +258,7 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
           SizedBox(
             width: double.infinity,
             child: LifeButton.ghost(
-              label: 'Şimdilik geç',
+              label: l10n.brainSetupSkipButton,
               onPressed: _seeding ? null : _skip,
             ),
           ),
@@ -268,11 +271,9 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
             const SizedBox(height: LifeTokens.space4),
             AiCard(
               body: seeded > 0
-                  ? 'Beynin $seeded bilgiyle kuruldu. Artık günlerini '
-                      'yalnızca senin verinden okumaya hazır.'
-                  : 'Beyne eklenecek bilgi bulunamadı. Dilersen alanları '
-                      'doldurup tekrar dene.',
-              roleTag: 'BEYİN · KURULDU',
+                  ? l10n.brainSetupResultSuccess(seeded)
+                  : l10n.brainSetupResultEmpty,
+              roleTag: l10n.brainSetupResultRoleTag,
             ),
           ],
 
@@ -284,8 +285,7 @@ class _BrainSetupScreenState extends ConsumerState<BrainSetupScreen> {
               border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
             child: Text(
-              'Verdiğin bilgiler cihazında kalır. Öneriler bilgilendirme '
-              'amaçlıdır; teşhis/yatırım tavsiyesi değildir.',
+              l10n.brainSetupDisclaimer,
               style: LifeType.caption(context).copyWith(fontSize: 11),
             ),
           ),
@@ -389,7 +389,7 @@ class _TagSectionState extends State<_TagSection> {
             ),
             const SizedBox(width: LifeTokens.space2),
             LifeButton(
-              label: 'Ekle',
+              label: AppLocalizations.of(context)!.brainSetupAddButton,
               icon: Icons.add,
               onPressed: _submit,
             ),

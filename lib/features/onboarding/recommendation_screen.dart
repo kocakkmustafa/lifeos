@@ -9,6 +9,7 @@ import 'package:lifeos/features/onboarding/onboarding_providers.dart';
 import 'package:lifeos/features/onboarding/presentation/providers/health_onboarding_provider.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -100,14 +101,15 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
             .toList();
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Senin için öneri'),
+      topBar: LifeTopBar(
+          leftLabel: AppLocalizations.of(context)!.onboardingRecoTopBar),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [
-          Text('Nereden başlayalım?',
+          Text(AppLocalizations.of(context)!.onboardingRecoTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 6),
-          Text('Bir alan seç — bilim-destekli bir başlangıç seti önereyim.',
+          Text(AppLocalizations.of(context)!.onboardingRecoSubtitle,
               style: LifeType.caption(context)),
           const SizedBox(height: LifeTokens.space5),
 
@@ -128,7 +130,7 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Onboarding cevaplarına göre seçildi — istersen değiştir.',
+                    AppLocalizations.of(context)!.onboardingRecoSeededNote,
                     style: LifeType.caption(context)
                         .copyWith(color: LifeTokens.accent),
                   ),
@@ -139,14 +141,18 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
           const SizedBox(height: LifeTokens.space5),
 
           if (_focus != null) ...[
-            Text('GÜNLÜK ZAMAN', style: LifeType.sectionLabel(context)),
+            Text(AppLocalizations.of(context)!.onboardingRecoDailyTimeLabel,
+                style: LifeType.sectionLabel(context)),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              _chip('Az · 5 dk', Icons.timer_outlined, _minutes == 5,
+              _chip(AppLocalizations.of(context)!.onboardingRecoTimeLow,
+                  Icons.timer_outlined, _minutes == 5,
                   () => setState(() => _minutes = 5)),
-              _chip('Orta · 15 dk', Icons.timer_outlined, _minutes == 15,
+              _chip(AppLocalizations.of(context)!.onboardingRecoTimeMedium,
+                  Icons.timer_outlined, _minutes == 15,
                   () => setState(() => _minutes = 15)),
-              _chip('Bol · 45 dk', Icons.timer_outlined, _minutes == 45,
+              _chip(AppLocalizations.of(context)!.onboardingRecoTimeHigh,
+                  Icons.timer_outlined, _minutes == 45,
                   () => setState(() => _minutes = 45)),
             ]),
             const SizedBox(height: 6),
@@ -155,9 +161,11 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
               value: _structure,
               onChanged: (v) => setState(() => _structure = v),
               activeColor: LifeTokens.accent,
-              title: Text('Rehberli program istiyorum',
+              title: Text(
+                  AppLocalizations.of(context)!.onboardingRecoStructureTitle,
                   style: LifeType.body(context)),
-              subtitle: Text('Çok günlü, kademeli bir yolculuk ekler.',
+              subtitle: Text(
+                  AppLocalizations.of(context)!.onboardingRecoStructureSubtitle,
                   style: LifeType.caption(context)),
             ),
             const SizedBox(height: LifeTokens.space5),
@@ -179,7 +187,7 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
                     Icon(Icons.auto_awesome_outlined,
                         size: 14, color: LifeTokens.accent),
                     const SizedBox(width: 6),
-                    Text('SENİN İÇİN',
+                    Text(AppLocalizations.of(context)!.onboardingRecoForYouLabel,
                         style: LifeType.sectionLabel(context)
                             .copyWith(color: LifeTokens.accent)),
                   ]),
@@ -192,14 +200,16 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
             const SizedBox(height: LifeTokens.space5),
             if (rec.programId != null &&
                 _programNames[rec.programId] != null) ...[
-              Text('PROGRAM', style: LifeType.sectionLabel(context)),
+              Text(AppLocalizations.of(context)!.onboardingRecoProgramLabel,
+                  style: LifeType.sectionLabel(context)),
               const SizedBox(height: 8),
               _itemTile(Icons.event_repeat, _programNames[rec.programId]!,
-                  'Rehberli yolculuk'),
+                  AppLocalizations.of(context)!.onboardingRecoProgramSubtitle),
               const SizedBox(height: LifeTokens.space5),
             ],
             if (templates.isNotEmpty) ...[
-              Text('RUTİNLER', style: LifeType.sectionLabel(context)),
+              Text(AppLocalizations.of(context)!.onboardingRecoRoutinesLabel,
+                  style: LifeType.sectionLabel(context)),
               const SizedBox(height: 8),
               for (final t in templates)
                 _itemTile(t.icon, t.title,
@@ -220,7 +230,7 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
                       height: 18,
                       width: 18,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text('Hepsini ekle',
+                  : Text(AppLocalizations.of(context)!.onboardingRecoAddAllButton,
                       style: LifeType.body(context).copyWith(
                         color: LifeTokens.bgPrimary,
                         fontWeight: FontWeight.w600,
@@ -232,7 +242,7 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
             child: TextButton(
               onPressed: _adding ? null : _skip,
               child: Text(
-                'Şimdilik geç',
+                AppLocalizations.of(context)!.onboardingRecoSkip,
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.inkSecondary),
               ),

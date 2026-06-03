@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -60,9 +61,10 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Finans · Portföy',
+      topBar: LifeTopBar(
+        leftLabel: l10n.financeTopBarPortfolio,
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
@@ -106,17 +108,17 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                 '"Çeşitlendirmen iyi. Ancak USD pozisyonun toplam %38 — kur riskinin yüksek tarafında."',
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('TAHSİSAT', style: LifeType.sectionLabel(context)),
+          Text(l10n.financePortfolioSectionAllocation, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _allocationBar(),
           const SizedBox(height: LifeTokens.space3),
           _legend(context),
           const SizedBox(height: LifeTokens.space5),
-          Text('POZİSYONLAR', style: LifeType.sectionLabel(context)),
+          Text(l10n.financePortfolioSectionHoldings, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           for (final h in _holdings) _holdingRow(context, h),
           const SizedBox(height: LifeTokens.space5),
-          Text('AYLIK ÖZET', style: LifeType.sectionLabel(context)),
+          Text(l10n.financePortfolioSectionMonthlySummary, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           _monthlyGrid(context),
         ],
@@ -125,10 +127,11 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   }
 
   Widget _bigStat(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('NET DEĞER', style: LifeType.sectionLabel(context)),
+        Text(l10n.financePortfolioNetWorthLabel, style: LifeType.sectionLabel(context)),
         const SizedBox(height: 6),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -147,7 +150,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          'son 30 gün',
+          l10n.financePortfolioLast30Days,
           style: LifeType.caption(context).copyWith(fontSize: 12),
         ),
       ],

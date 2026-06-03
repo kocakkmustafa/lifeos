@@ -58,7 +58,10 @@ class HouseholdScreen extends ConsumerWidget {
       _showSupabaseOffline(context);
       return;
     }
-    final name = await _askText(context, title: 'Hane oluştur', hint: 'Ev');
+    final l10n = AppLocalizations.of(context)!;
+    final name = await _askText(context,
+        title: l10n.settingsHouseholdCreateDialogTitle,
+        hint: l10n.settingsHouseholdCreateDialogHint);
     if (name == null) return;
     try {
       await service.create(name: name);
@@ -75,14 +78,16 @@ class HouseholdScreen extends ConsumerWidget {
       _showSupabaseOffline(context);
       return;
     }
-    final code = await _askText(context, title: 'Kodla katıl', hint: 'XXX-XXXX');
+    final l10n = AppLocalizations.of(context)!;
+    final code = await _askText(context,
+        title: l10n.settingsHouseholdJoinDialogTitle, hint: 'XXX-XXXX');
     if (code == null) return;
     try {
       await service.joinByCode(code.toUpperCase());
       ref.invalidate(myHouseholdsProvider);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Haneye katıldın.')),
+        SnackBar(content: Text(l10n.settingsHouseholdJoinedSnack)),
       );
     } catch (e) {
       if (!context.mounted) return;
@@ -91,10 +96,11 @@ class HouseholdScreen extends ConsumerWidget {
   }
 
   void _showSupabaseOffline(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Hane paylaşımı için önce bir hesap aç — Ayarlar → Hesap.',
+          l10n.settingsHouseholdOfflineSnack,
         ),
       ),
     );
@@ -109,6 +115,7 @@ class HouseholdScreen extends ConsumerWidget {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) {
+        final l10n = AppLocalizations.of(ctx)!;
         return AlertDialog(
           backgroundColor: LifeTokens.bgPrimary,
           title: Text(title, style: LifeType.h2(ctx)),
@@ -129,12 +136,12 @@ class HouseholdScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Vazgeç'),
+              child: Text(l10n.settingsDialogDismissButton),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, controller.text.trim()),
               style: FilledButton.styleFrom(backgroundColor: LifeTokens.accent),
-              child: const Text('Tamam'),
+              child: Text(l10n.settingsDialogConfirmButton),
             ),
           ],
         );
@@ -153,6 +160,7 @@ class _EmptyHousehold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
       children: [
@@ -176,9 +184,11 @@ class _EmptyHousehold extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 18),
-        Text('Hane.', style: LifeType.h1(context).copyWith(fontSize: 24)),
+        Text(l10n.settingsHouseholdEmptyHero,
+            style: LifeType.h1(context).copyWith(fontSize: 24)),
         const SizedBox(height: 8),
-        Text('HENÜZ HANE YOK', style: LifeType.sectionLabel(context)),
+        Text(l10n.settingsHouseholdEmptyLabel,
+            style: LifeType.sectionLabel(context)),
         const SizedBox(height: 26),
         Container(
           padding: const EdgeInsets.only(left: 14),
@@ -188,7 +198,7 @@ class _EmptyHousehold extends StatelessWidget {
             ),
           ),
           child: Text(
-            '"Bir hane oluştur — eşin, çocuğun, konuğun istediğin alanları seninle paylaşabilir."',
+            l10n.settingsHouseholdEmptyQuote,
             style: LifeType.aiVoice(context).copyWith(fontSize: 16),
           ),
         ),
@@ -200,7 +210,7 @@ class _EmptyHousehold extends StatelessWidget {
             minimumSize: const Size.fromHeight(48),
             shape: const StadiumBorder(),
           ),
-          child: const Text('Hane oluştur'),
+          child: Text(l10n.settingsHouseholdCreateButton),
         ),
         const SizedBox(height: 10),
         OutlinedButton(
@@ -211,7 +221,7 @@ class _EmptyHousehold extends StatelessWidget {
             minimumSize: const Size.fromHeight(48),
             shape: const StadiumBorder(),
           ),
-          child: const Text('Kodla katıl'),
+          child: Text(l10n.settingsHouseholdJoinButton),
         ),
       ],
     );
@@ -287,6 +297,7 @@ class _HouseholdDetailViewState extends ConsumerState<_HouseholdDetailView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 14, 24, 28),
       children: [
@@ -314,11 +325,11 @@ class _HouseholdDetailViewState extends ConsumerState<_HouseholdDetailView> {
           ],
         ),
         const SizedBox(height: 18),
-        Text('Hane: ${widget.household.name}.',
+        Text(l10n.settingsHouseholdDetailHero(widget.household.name),
             style: LifeType.h1(context).copyWith(fontSize: 24)),
         const SizedBox(height: 8),
         Text(
-          '${(_members ?? const []).length} ÜYE · 5 PAYLAŞIM',
+          l10n.settingsHouseholdMembersShares((_members ?? const []).length),
           style: LifeType.sectionLabel(context),
         ),
         const SizedBox(height: 22),
@@ -354,7 +365,7 @@ class _HouseholdDetailViewState extends ConsumerState<_HouseholdDetailView> {
             border: Border(top: BorderSide(color: LifeTokens.line)),
           ),
           child: Text(
-            'Paylaşım gerçek zamanlıdır; bir üyenin yaptığı kayıt herkeste anında görünür. Sahip her zaman tüm verilere erişebilir.',
+            l10n.settingsHouseholdFooter,
             style: LifeType.caption(context).copyWith(fontSize: 12),
           ),
         ),
@@ -368,6 +379,7 @@ class _OwnerStubCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 19.5, vertical: 21.5),
       decoration: BoxDecoration(
@@ -386,9 +398,10 @@ class _OwnerStubCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Sen', style: LifeType.h2(context).copyWith(fontSize: 16)),
+                    Text(l10n.settingsHouseholdSelf,
+                        style: LifeType.h2(context).copyWith(fontSize: 16)),
                     const SizedBox(height: 2),
-                    Text('"sahip"',
+                    Text(l10n.settingsHouseholdRoleOwnerQuoted,
                         style: LifeType.aiVoice(context).copyWith(
                           fontSize: 13,
                           color: LifeTokens.inkTertiary,
@@ -425,19 +438,20 @@ class _MemberCard extends StatelessWidget {
     return n.isNotEmpty ? n[0].toUpperCase() : '?';
   }
 
-  String get _roleLabel {
+  String _roleLabel(AppLocalizations l10n) {
     switch (member.role) {
       case HouseholdRole.owner:
-        return 'sahip';
+        return l10n.settingsHouseholdRoleOwner;
       case HouseholdRole.partner:
-        return 'eş';
+        return l10n.settingsHouseholdRolePartner;
       case HouseholdRole.guest:
-        return 'konuk';
+        return l10n.settingsHouseholdRoleGuest;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: EdgeInsets.symmetric(
@@ -472,7 +486,7 @@ class _MemberCard extends StatelessWidget {
                     Text(member.userId.substring(0, member.userId.length > 12 ? 12 : member.userId.length),
                         style: LifeType.h2(context).copyWith(fontSize: 16)),
                     const SizedBox(height: 2),
-                    Text('"$_roleLabel"',
+                    Text(l10n.settingsHouseholdRoleQuoted(_roleLabel(l10n)),
                         style: LifeType.aiVoice(context).copyWith(
                           fontSize: 13,
                           color: LifeTokens.inkTertiary,
@@ -481,7 +495,8 @@ class _MemberCard extends StatelessWidget {
                 ),
               ),
               Text(
-                'üye\n${member.joinedAt.toLocal().toIso8601String().substring(0, 7)}',
+                l10n.settingsHouseholdMemberSince(
+                    member.joinedAt.toLocal().toIso8601String().substring(0, 7)),
                 style: LifeType.numCaption(context).copyWith(
                   fontSize: 10.5,
                   color: LifeTokens.inkTertiary,
@@ -501,7 +516,9 @@ class _MemberCard extends StatelessWidget {
           ])
             _ShareRow(
               domain: d,
-              level: _isOwner ? 'tam erişim' : 'salt-okunur',
+              level: _isOwner
+                  ? l10n.settingsHouseholdShareLevelFull
+                  : l10n.settingsHouseholdShareLevelReadOnly,
               on: _isOwner,
             ),
         ],
@@ -550,23 +567,24 @@ class _ShareRowState extends State<_ShareRow> {
     _on = widget.on;
   }
 
-  String get _domainLabel {
+  String _domainLabel(AppLocalizations l10n) {
     switch (widget.domain) {
       case LifeDomain.finance:
-        return 'Finans';
+        return l10n.settingsDomainFinance;
       case LifeDomain.life:
-        return 'Yaşam';
+        return l10n.settingsDomainLife;
       case LifeDomain.health:
-        return 'Sağlık';
+        return l10n.settingsDomainHealth;
       case LifeDomain.vehicle:
-        return 'Araç';
+        return l10n.settingsDomainVehicle;
       case LifeDomain.education:
-        return 'Takvim';
+        return l10n.settingsDomainCalendar;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 11),
       decoration: const BoxDecoration(
@@ -580,7 +598,7 @@ class _ShareRowState extends State<_ShareRow> {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(
-                  _domainLabel,
+                  _domainLabel(l10n),
                   style: LifeType.numCaption(context).copyWith(
                     fontSize: 11,
                     letterSpacing: 0.08 * 11,
@@ -591,7 +609,7 @@ class _ShareRowState extends State<_ShareRow> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  _on ? widget.level : 'paylaşılmıyor',
+                  _on ? widget.level : l10n.settingsHouseholdShareNotShared,
                   style: LifeType.aiVoice(context).copyWith(
                     fontSize: 12,
                     color: _on
@@ -645,6 +663,7 @@ class _InviteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (code == null) {
       return GestureDetector(
         onTap: loading ? null : onGenerate,
@@ -657,7 +676,9 @@ class _InviteCard extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      loading ? 'Davet kodu üretiliyor…' : 'Davet kodu üret',
+                      loading
+                          ? l10n.settingsHouseholdGenerateInviteLoading
+                          : l10n.settingsHouseholdGenerateInvite,
                       style: LifeType.h2(context).copyWith(fontSize: 16),
                     ),
                     const SizedBox(width: 4),
@@ -670,7 +691,7 @@ class _InviteCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '"Kod 72 saat geçerli. Yeni üye yalnızca senin verdiğin izinleri görür."',
+                  l10n.settingsHouseholdInviteHintQuote,
                   style: LifeType.aiVoice(context).copyWith(
                     fontSize: 13,
                     color: LifeTokens.inkTertiary,
@@ -693,7 +714,7 @@ class _InviteCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '"Bu kodu paylaş — bir kişi katılana kadar geçerli."',
+            l10n.settingsHouseholdShareCodeQuote,
             textAlign: TextAlign.center,
             style: LifeType.aiVoice(context).copyWith(
               fontSize: 14,
@@ -714,7 +735,7 @@ class _InviteCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '72 saat geçerli',
+            l10n.settingsHouseholdCodeValid72h,
             textAlign: TextAlign.center,
             style: LifeType.numCaption(context).copyWith(
               fontSize: 11,
@@ -732,7 +753,7 @@ class _InviteCard extends StatelessWidget {
                     side: const BorderSide(color: LifeTokens.inkPrimary),
                     shape: const StadiumBorder(),
                   ),
-                  child: const Text('Kopyala'),
+                  child: Text(l10n.settingsHouseholdCopyButton),
                 ),
               ),
               const SizedBox(width: 8),
@@ -744,7 +765,7 @@ class _InviteCard extends StatelessWidget {
                     foregroundColor: LifeTokens.bgPrimary,
                     shape: const StadiumBorder(),
                   ),
-                  child: const Text('Paylaş'),
+                  child: Text(l10n.settingsHouseholdShareButton),
                 ),
               ),
             ],

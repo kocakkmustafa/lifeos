@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
 
@@ -30,13 +31,14 @@ class _AddVehicleDialogState extends ConsumerState<AddVehicleDialog> {
   }
 
   void _submit() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_nameController.text.isEmpty ||
         _makeController.text.isEmpty ||
         _modelController.text.isEmpty ||
         _yearController.text.isEmpty ||
         _mileageController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lutfen tum alanlari doldurun')),
+        SnackBar(content: Text(l10n.miscVehicleAllFieldsRequired)),
       );
       return;
     }
@@ -66,6 +68,7 @@ class _AddVehicleDialogState extends ConsumerState<AddVehicleDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Dialog(
       backgroundColor: Colors.transparent,
       child: Container(
@@ -76,22 +79,22 @@ class _AddVehicleDialogState extends ConsumerState<AddVehicleDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Yeni Arac Ekle',
+              Text(
+                l10n.miscAddVehicleTitle,
                 style: GlassTheme.headingSmall,
               ),
               const SizedBox(height: 20),
-              _buildTextField('Arac Adi', _nameController, hint: 'Daily Driver'),
+              _buildTextField(l10n.miscVehicleNameLabel, _nameController, hint: 'Daily Driver'),
               const SizedBox(height: 12),
-              _buildTextField('Marka', _makeController, hint: 'Toyota'),
+              _buildTextField(l10n.miscVehicleMakeLabel, _makeController, hint: 'Toyota'),
               const SizedBox(height: 12),
-              _buildTextField('Model', _modelController, hint: 'Corolla'),
+              _buildTextField(l10n.miscVehicleModelLabel, _modelController, hint: 'Corolla'),
               const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
                     child: _buildTextField(
-                      'Yil',
+                      l10n.miscVehicleYearLabel,
                       _yearController,
                       hint: '2021',
                       keyboardType: TextInputType.number,
@@ -100,7 +103,7 @@ class _AddVehicleDialogState extends ConsumerState<AddVehicleDialog> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildTextField(
-                      'Kilometre',
+                      l10n.miscVehicleMileageLabel,
                       _mileageController,
                       hint: '45000',
                       keyboardType: TextInputType.number,
@@ -109,7 +112,7 @@ class _AddVehicleDialogState extends ConsumerState<AddVehicleDialog> {
                 ],
               ),
               const SizedBox(height: 12),
-              const Text('Yakit Tipi', style: GlassTheme.bodySmall),
+              Text(l10n.miscVehicleFuelTypeLabel, style: GlassTheme.bodySmall),
               const SizedBox(height: 8),
               Container(
                 decoration: GlassTheme.cardDecoration(),
@@ -163,7 +166,7 @@ class _AddVehicleDialogState extends ConsumerState<AddVehicleDialog> {
                             ),
                           )
                         : Text(
-                            'Arac Ekle',
+                            l10n.miscAddVehicleButton,
                             style: GlassTheme.headingSmall.copyWith(
                               color: Colors.white,
                               fontSize: 15,

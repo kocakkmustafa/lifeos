@@ -12,6 +12,7 @@ import 'package:lifeos/domain/models/cross_module/routine_log.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/routines/widgets/routine_heatmap.dart';
 import 'package:lifeos/features/routines/widgets/value_checkin_sheet.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/brain/presentation/streak_views.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
@@ -42,10 +43,11 @@ class RoutineDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(_routineDetailProvider(routineId));
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Rutin'),
+      topBar: LifeTopBar(leftLabel: l10n.routinesDetailTopBarTitle),
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
@@ -88,12 +90,13 @@ class RoutineDetailScreen extends ConsumerWidget {
                       color: LifeTokens.inkSecondary),
                   if (r.critical)
                     _Pill(
-                        label: 'Kritik',
+                        label: l10n.routinesPillCritical,
                         icon: Icons.priority_high,
                         color: LifeTokens.accent),
                   _Pill(
-                      label:
-                          r.streakType == 'flexible' ? 'Nazik streak' : 'Sıkı streak',
+                      label: r.streakType == 'flexible'
+                          ? l10n.routinesPillGentleStreak
+                          : l10n.routinesPillStrictStreak,
                       icon: r.streakType == 'flexible'
                           ? Icons.spa
                           : Icons.local_fire_department,
@@ -135,7 +138,7 @@ class RoutineDetailScreen extends ConsumerWidget {
               const SizedBox(height: LifeTokens.space6),
 
               // Heatmap
-              Text('SON 12 HAFTA',
+              Text(l10n.routinesHeatmapSectionLabel,
                   style: LifeType.sectionLabel(context)),
               const SizedBox(height: LifeTokens.space2),
               RoutineHeatmap(completedDates: completedDates),
@@ -144,7 +147,7 @@ class RoutineDetailScreen extends ConsumerWidget {
 
               // Consistency trend — 7-day rolling completion rate (smooths the
               // fragile binary streak so one missed day doesn't erase progress)
-              Text('TUTARLILIK · 7 GÜNLÜK ORTALAMA',
+              Text(l10n.routinesConsistencySectionLabel,
                   style: LifeType.sectionLabel(context)),
               const SizedBox(height: LifeTokens.space2),
               _ConsistencyChart(completedDates: completedDates),
@@ -164,7 +167,7 @@ class RoutineDetailScreen extends ConsumerWidget {
                 },
                 icon: Icon(Icons.edit_outlined,
                     size: 18, color: LifeTokens.accent),
-                label: Text('Düzenle',
+                label: Text(l10n.routinesEditButton,
                     style: LifeType.body(context).copyWith(
                         color: LifeTokens.accent,
                         fontWeight: FontWeight.w600)),
@@ -219,7 +222,7 @@ class RoutineDetailScreen extends ConsumerWidget {
                   ));
                 },
                 icon: const Icon(Icons.check_circle, size: 20),
-                label: Text('Bugün tamamla',
+                label: Text(l10n.routinesCompleteTodayButton,
                     style: LifeType.body(context).copyWith(
                       color: LifeTokens.bgPrimary,
                       fontWeight: FontWeight.w600,
@@ -276,7 +279,7 @@ class RoutineDetailScreen extends ConsumerWidget {
                 icon: Icon(Icons.delete_outline,
                     size: 18,
                     color: LifeTokens.danger.withValues(alpha: 0.85)),
-                label: Text('Rutini sil',
+                label: Text(l10n.routinesDeleteRoutineButton,
                     style: LifeType.body(context).copyWith(
                         color: LifeTokens.danger.withValues(alpha: 0.85))),
               ),
@@ -447,7 +450,7 @@ class RoutineDetailScreen extends ConsumerWidget {
                   color: LifeTokens.inkSecondary.withValues(alpha: 0.9)),
               const SizedBox(width: 6),
               Text(
-                'ŞABLON KAYNAĞI',
+                AppLocalizations.of(context)!.routinesTemplateSourceLabel,
                 style: LifeType.caption(context).copyWith(
                   fontSize: 10,
                   letterSpacing: 0.8,
@@ -513,7 +516,7 @@ class RoutineDetailScreen extends ConsumerWidget {
                   size: 14, color: LifeTokens.accent),
               const SizedBox(width: 6),
               Text(
-                'KİMLİK · NEDEN',
+                AppLocalizations.of(context)!.routinesIdentityLabel,
                 style: LifeType.caption(context).copyWith(
                   fontSize: 10,
                   letterSpacing: 0.8,
@@ -547,7 +550,8 @@ class RoutineDetailScreen extends ConsumerWidget {
     if (withNotes.isEmpty) return const [];
     final recent = withNotes.take(5);
     return [
-      Text('NOTLAR', style: LifeType.sectionLabel(context)),
+      Text(AppLocalizations.of(context)!.routinesNotesLabel,
+          style: LifeType.sectionLabel(context)),
       const SizedBox(height: LifeTokens.space2),
       for (final l in recent)
         Container(
@@ -702,7 +706,7 @@ class _ConsistencyChart extends StatelessWidget {
     final spots = _series();
     if (!spots.any((s) => s.y > 0)) {
       return Text(
-        'Birkaç gün tamamladıkça tutarlılık eğrin burada belirir.',
+        AppLocalizations.of(context)!.routinesConsistencyChartEmpty,
         style: LifeType.caption(context),
       );
     }

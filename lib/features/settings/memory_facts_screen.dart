@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/settings/ai-memory` — Claude Design V2.
@@ -44,6 +45,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final facts = ref.watch(memoryFactsProvider);
     final filtered = _filter == null
         ? facts
@@ -57,12 +59,12 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
     }
 
     final categoryDefs = <(String? key, String label)>[
-      (null, 'Tümü · ${facts.length}'),
-      ('health', 'Sağlık · ${counts['health'] ?? 0}'),
-      ('finance', 'Finans · ${counts['finance'] ?? 0}'),
-      ('education', 'Eğitim · ${counts['education'] ?? 0}'),
-      ('life', 'Yaşam · ${counts['life'] ?? 0}'),
-      ('vehicle', 'Araç · ${counts['vehicle'] ?? 0}'),
+      (null, l10n.settingsMemoryFilterAll(facts.length)),
+      ('health', l10n.settingsMemoryFilterHealth(counts['health'] ?? 0)),
+      ('finance', l10n.settingsMemoryFilterFinance(counts['finance'] ?? 0)),
+      ('education', l10n.settingsMemoryFilterEducation(counts['education'] ?? 0)),
+      ('life', l10n.settingsMemoryFilterLife(counts['life'] ?? 0)),
+      ('vehicle', l10n.settingsMemoryFilterVehicle(counts['vehicle'] ?? 0)),
     ];
 
     return Scaffold(
@@ -108,11 +110,11 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
                 children: [
                   // Hero
-                  Text('AI\'ın hatırladığı.',
+                  Text(l10n.settingsMemoryHero,
                       style: LifeType.h1(context).copyWith(fontSize: 24)),
                   const SizedBox(height: 8),
                   Text(
-                    '${facts.length} GERÇEK KAYITLI',
+                    l10n.settingsMemoryFactsCount(facts.length),
                     style: LifeType.sectionLabel(context),
                   ),
                   const SizedBox(height: 20),
@@ -132,7 +134,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                             onSubmitted: (_) => _add(),
                             style: LifeType.body(context).copyWith(fontSize: 15),
                             decoration: InputDecoration(
-                              hintText: 'Yeni bir gerçek ekle...',
+                              hintText: l10n.settingsMemoryComposerHint,
                               hintStyle: LifeType.body(context).copyWith(
                                 fontSize: 15,
                                 fontStyle: FontStyle.italic,
@@ -182,7 +184,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        '"Bunu yaşam kategorisinde, %72 güvenle kaydedeceğim. Sonraki sohbette dikkate alacağım."',
+                        l10n.settingsMemoryAddPreviewQuote,
                         style: LifeType.aiVoice(context).copyWith(
                           fontSize: 13,
                           color: LifeTokens.inkPrimary,
@@ -250,7 +252,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                       border: Border(top: BorderSide(color: LifeTokens.line)),
                     ),
                     child: Text(
-                      'AI bu gerçekleri her yanıt öncesi okur ve sana özel hale getirir.',
+                      l10n.settingsMemoryFooter,
                       style: LifeType.caption(context).copyWith(fontSize: 12),
                     ),
                   ),
@@ -290,14 +292,14 @@ class _FactRow extends StatelessWidget {
     }
   }
 
-  String _label(String? cat) {
+  String _label(AppLocalizations l10n, String? cat) {
     switch (cat) {
       case 'health':
         return 'Sağlık';
       case 'finance':
         return 'Finans';
       case 'education':
-        return 'Eğitim';
+        return l10n.settingsDomainEducation;
       case 'vehicle':
         return 'Araç';
       default:
@@ -307,6 +309,7 @@ class _FactRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final domain = _domainFor(fact.category);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
@@ -325,7 +328,7 @@ class _FactRow extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(top: 3),
               child: Text(
-                _label(fact.category).toUpperCase(),
+                _label(l10n, fact.category).toUpperCase(),
                 style: LifeType.numCaption(context).copyWith(
                   fontSize: 10,
                   letterSpacing: 0.06 * 10,

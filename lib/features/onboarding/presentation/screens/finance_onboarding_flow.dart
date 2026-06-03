@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/onboarding/presentation/providers/finance_onboarding_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -61,7 +62,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: LifeTokens.bgPrimary,
-        title: Text('Finans Kurulumu', style: LifeType.h2(context)),
+        title: Text(AppLocalizations.of(context)!.onboardingFinanceAppBarTitle,
+            style: LifeType.h2(context)),
         leading: _currentPage > 0
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_ios_new,
@@ -73,7 +75,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
           TextButton(
             onPressed: () => context.go('/finance'),
             child: Text(
-              'Atla',
+              AppLocalizations.of(context)!.onboardingFinanceSkip,
               style: LifeType.body(context).copyWith(
                 fontSize: 14,
                 color: LifeTokens.inkSecondary,
@@ -132,25 +134,25 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   Widget _buildStep1Identity(
       FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Gelir Türü',
-      subtitle: 'Birincil gelirini nasıl elde ediyorsun?',
+      title: AppLocalizations.of(context)!.onboardingFinanceStep1Title,
+      subtitle: AppLocalizations.of(context)!.onboardingFinanceStep1Subtitle,
       onNext: _nextPage,
       child: Column(
         children: [
           _buildOptionTile(
-              'Maaş',
+              AppLocalizations.of(context)!.onboardingFinanceIncomeSalary,
               'salary',
               state.incomeType,
               (v) =>
                   notifier.setIdentity(v, state.payFrequency, state.currency)),
           _buildOptionTile(
-              'Serbest Çalışan',
+              AppLocalizations.of(context)!.onboardingFinanceIncomeSelfEmployed,
               'self_employed',
               state.incomeType,
               (v) =>
                   notifier.setIdentity(v, state.payFrequency, state.currency)),
           _buildOptionTile(
-              'Karma',
+              AppLocalizations.of(context)!.onboardingFinanceIncomeMixed,
               'mixed',
               state.incomeType,
               (v) =>
@@ -158,14 +160,24 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
           const SizedBox(height: 24),
           Align(
               alignment: Alignment.centerLeft,
-              child: Text('ÖDEME SIKLIĞI',
+              child: Text(
+                  AppLocalizations.of(context)!.onboardingFinancePayFreqLabel,
                   style: LifeType.sectionLabel(context))),
           const SizedBox(height: 10),
-          _buildOptionTile('Haftalık', 'weekly', state.payFrequency,
+          _buildOptionTile(
+              AppLocalizations.of(context)!.onboardingFinancePayWeekly,
+              'weekly',
+              state.payFrequency,
               (v) => notifier.setIdentity(state.incomeType, v, state.currency)),
-          _buildOptionTile('İki Haftalık', 'biweekly', state.payFrequency,
+          _buildOptionTile(
+              AppLocalizations.of(context)!.onboardingFinancePayBiweekly,
+              'biweekly',
+              state.payFrequency,
               (v) => notifier.setIdentity(state.incomeType, v, state.currency)),
-          _buildOptionTile('Aylık', 'monthly', state.payFrequency,
+          _buildOptionTile(
+              AppLocalizations.of(context)!.onboardingFinancePayMonthly,
+              'monthly',
+              state.payFrequency,
               (v) => notifier.setIdentity(state.incomeType, v, state.currency)),
         ],
       ),

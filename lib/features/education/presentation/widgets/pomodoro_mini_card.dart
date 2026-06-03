@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lifeos/features/education/presentation/screens/pomodoro_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Compact Pomodoro card for the Today / Education dashboard.
@@ -22,6 +23,7 @@ class PomodoroMiniCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return InkWell(
       onTap: () {
         Navigator.of(context).push(
@@ -66,7 +68,8 @@ class PomodoroMiniCard extends StatelessWidget {
                 children: [
                   if (isTimerActive)
                     Text(
-                      'Aktif — ${_formatRemaining(remainingSeconds)}',
+                      l10n.educationPomodoroMiniActive(
+                          _formatRemaining(remainingSeconds)),
                       style: LifeType.body(context).copyWith(
                         color: LifeTokens.accent,
                         fontSize: 13,
@@ -75,7 +78,7 @@ class PomodoroMiniCard extends StatelessWidget {
                     )
                   else
                     Text(
-                      'Pomodoro',
+                      l10n.educationPomodoroMiniLabel,
                       style: LifeType.body(context).copyWith(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -83,7 +86,8 @@ class PomodoroMiniCard extends StatelessWidget {
                     ),
                   const SizedBox(height: 2),
                   Text(
-                    'Bugün: $completedSessions oturum ($focusMinutes dk)',
+                    l10n.educationPomodoroMiniTodaySessions(
+                        completedSessions, focusMinutes),
                     style: LifeType.caption(context).copyWith(fontSize: 11),
                   ),
                 ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
@@ -65,13 +66,11 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
   Future<void> _downloadModel() async {
     if (_preparing) return;
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
     setState(() => _preparing = true);
     messenger.showSnackBar(
-      const SnackBar(
-        content: Text(
-          'AI modeli indiriliyor/yükleniyor… İlk model büyük (~2.4GB) — '
-          'Wi-Fi önerilir. Tamamlanınca durum güncellenir.',
-        ),
+      SnackBar(
+        content: Text(l10n.brainSettingsDownloadSnack),
       ),
     );
 
@@ -92,9 +91,8 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
       SnackBar(
         content: Text(
           ok
-              ? 'AI beyni hazır ✅ — öneriler artık cihazda üretilecek.'
-              : 'Model yüklenemedi. Gereken: ağ + yeterli cihaz belleği '
-                  '(embedder/1B için HuggingFace token). Tekrar deneyebilirsin.',
+              ? l10n.brainSettingsDownloadSuccess
+              : l10n.brainSettingsDownloadFailed,
         ),
       ),
     );
@@ -106,6 +104,7 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
 
     // await öncesi messenger'ı yakala (context.mounted güvenliği).
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     final confirmed = await _confirmReset();
     if (confirmed != true) return;
@@ -131,7 +130,7 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
     ref.invalidate(brainCellCountProvider);
 
     messenger.showSnackBar(
-      const SnackBar(content: Text('Beynin sıfırlandı.')),
+      SnackBar(content: Text(l10n.brainSettingsResetDone)),
     );
   }
 
@@ -149,7 +148,8 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
             const Icon(Icons.warning_amber_rounded,
                 color: LifeTokens.danger, size: 22),
             const SizedBox(width: 8),
-            Text('Beyni sıfırla', style: LifeType.h2(ctx)),
+            Text(AppLocalizations.of(ctx)!.brainSettingsResetButton,
+                style: LifeType.h2(ctx)),
           ],
         ),
         content: Column(
@@ -157,13 +157,12 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Beynindeki TÜM bilgi hücreleri (sağlık profili, hedefler, '
-              'işlenen günler, çıkarılan örüntüler) kalıcı olarak silinir.',
+              AppLocalizations.of(ctx)!.brainSettingsResetDialogBody,
               style: LifeType.body(ctx).copyWith(fontSize: 14),
             ),
             const SizedBox(height: 8),
             Text(
-              'Bu işlem geri alınamaz.',
+              AppLocalizations.of(ctx)!.brainSettingsResetIrreversible,
               style: LifeType.caption(ctx)
                   .copyWith(fontSize: 12, color: LifeTokens.danger),
             ),
@@ -173,7 +172,7 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
-              'İptal',
+              AppLocalizations.of(ctx)!.brainSettingsCancel,
               style:
                   LifeType.body(ctx).copyWith(color: LifeTokens.inkTertiary),
             ),
@@ -188,7 +187,7 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
               ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Beyni sıfırla'),
+            child: Text(AppLocalizations.of(ctx)!.brainSettingsResetButton),
           ),
         ],
       ),
@@ -201,29 +200,31 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
     final countAsync = ref.watch(brainCellCountProvider);
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Beyin Ayarları'),
+      topBar: LifeTopBar(
+          leftLabel: AppLocalizations.of(context)!.brainSettingsTopBar),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [
-          Text('Beyin Ayarları',
+          Text(AppLocalizations.of(context)!.brainSettingsTopBar,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 6),
           Text(
-            'Cihaz-içi beyninin durumu, gizliliği ve yönetimi — hepsi senin '
-            'kontrolünde.',
+            AppLocalizations.of(context)!.brainSettingsSubtitle,
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space6),
 
           // ── 1. Gizlilik (en üstte) ─────────────────────────────────
-          Text('🔒 GİZLİLİK', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.brainSettingsPrivacySection,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           const _PrivacyCard(),
 
           const SizedBox(height: LifeTokens.space6),
 
           // ── 2. AI model durumu ─────────────────────────────────────
-          Text('🧩 AI MODEL DURUMU', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.brainSettingsAiModelSection,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           statusAsync.when(
             loading: () => const Padding(
@@ -232,7 +233,8 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
             ),
             error: (e, _) => _InfoCard(
               icon: Icons.error_outline,
-              message: 'Model durumu okunamadı: $e',
+              message: AppLocalizations.of(context)!
+                  .brainSettingsModelReadError('$e'),
             ),
             data: (status) => _ModelStatusView(
               available: status.available,
@@ -243,7 +245,9 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           SizedBox(
             width: double.infinity,
             child: LifeButton(
-              label: _preparing ? 'Hazırlanıyor…' : 'Beyin AI\'sını indir',
+              label: _preparing
+                  ? AppLocalizations.of(context)!.brainSettingsPreparing
+                  : AppLocalizations.of(context)!.brainSettingsDownloadAi,
               icon: Icons.download_outlined,
               onPressed: _preparing ? null : _downloadModel,
             ),
@@ -257,24 +261,25 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
 
           // ── 3. Beyin istatistiği ───────────────────────────────────
           // ── Regl / döngü takibi (opt-in, gizli başlar) ─────────────
-          Text('🩸 REGL / DÖNGÜ TAKİBİ', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.brainSettingsCycleSection,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           Text(
-            'Tamamen cihazında kalır. Açarsan Bugün ekranında bir döngü kartı '
-            'belirir; faz bilgisi mood/uyku ile birlikte içgörüye katılır.',
+            AppLocalizations.of(context)!.brainSettingsCycleDesc,
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space3),
           SizedBox(
             width: double.infinity,
             child: LifeButton.ghost(
-              label: 'Döngü takibini aç',
+              label: AppLocalizations.of(context)!.brainSettingsOpenCycleTracking,
               icon: Icons.favorite_border,
               onPressed: () {
                 ref.read(cycleGateOpenController.notifier).state = true;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Bugün ekranında döngü kartı açıldı.'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context)!
+                        .brainSettingsCycleCardOpened),
                   ),
                 );
               },
@@ -282,7 +287,8 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           ),
           const SizedBox(height: LifeTokens.space6),
 
-          Text('📊 BEYİN İSTATİSTİĞİ', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.brainSettingsStatsSection,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           countAsync.when(
             loading: () => const Padding(
@@ -291,7 +297,8 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
             ),
             error: (e, _) => _InfoCard(
               icon: Icons.error_outline,
-              message: 'Hücre sayısı okunamadı: $e',
+              message: AppLocalizations.of(context)!
+                  .brainSettingsCellCountReadError('$e'),
             ),
             data: (count) => _CellCountView(count: count),
           ),
@@ -299,18 +306,20 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── 4. Beyni sıfırla ───────────────────────────────────────
-          Text('🗑 BEYNİ SIFIRLA', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.brainSettingsResetSection,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           Text(
-            'Beynindeki tüm bilgi hücrelerini kalıcı olarak siler. '
-            'Geri alınamaz — dikkatli ol.',
+            AppLocalizations.of(context)!.brainSettingsResetDesc,
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space3),
           SizedBox(
             width: double.infinity,
             child: LifeButton(
-              label: _resetting ? 'Sıfırlanıyor…' : 'Beyni sıfırla',
+              label: _resetting
+                  ? AppLocalizations.of(context)!.brainSettingsResetting
+                  : AppLocalizations.of(context)!.brainSettingsResetButton,
               icon: Icons.delete_outline,
               style: LifeButtonStyle.ghost,
               onPressed: _resetting ? null : _resetBrain,
@@ -329,8 +338,7 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
               border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
             child: Text(
-              'Beynin cihazında, şifreli kalır. Öneriler bilgilendirme '
-              'amaçlıdır; teşhis/yatırım tavsiyesi değildir.',
+              AppLocalizations.of(context)!.brainSettingsDisclaimer,
               style: LifeType.caption(context).copyWith(fontSize: 11),
             ),
           ),
@@ -362,8 +370,7 @@ class _PrivacyCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Beynin %100 cihazında, şifreli (sqlite3mc). Hiçbir kişisel veri '
-              'dışarı çıkmaz. Yalnız fiyat/haber/hava için anonim sorgu gider.',
+              AppLocalizations.of(context)!.brainSettingsPrivacyCard,
               style: LifeType.body(context).copyWith(
                 fontSize: 14,
                 color: LifeTokens.inkPrimary,
@@ -390,37 +397,40 @@ class _ModelStatusView extends StatelessWidget {
   Widget build(BuildContext context) {
     // Hazır değil / model yok → nazik "henüz indirilmedi" durumu.
     if (!available || model.tier == AiTier.none || !model.downloaded) {
-      return const _InfoCard(
+      return _InfoCard(
         icon: Icons.cloud_download_outlined,
-        message:
-            'AI beyni henüz indirilmedi. İndirdiğinde günlerini otomatik '
-            'yapılandırır ve beyne kişisel sorular sorabilirsin. O zamana '
-            'dek beyin yalnızca senin elle verdiğin bilgiden örüntü çıkarır.',
+        message: AppLocalizations.of(context)!.brainSettingsModelNotDownloaded,
       );
     }
 
     // Model var → durum satırları + yetenekler.
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        MetricRow(label: 'Model', value: model.modelId),
-        MetricRow(label: 'Katman', value: _tierLabel(model.tier)),
+        MetricRow(label: l10n.brainSettingsModelLabel, value: model.modelId),
         MetricRow(
-          label: 'Durum',
+            label: l10n.brainSettingsTierLabel,
+            value: _tierLabel(context, model.tier)),
+        MetricRow(
+          label: l10n.brainSettingsStatusLabel,
           value: model.loaded
-              ? 'Yüklü'
-              : (model.downloaded ? 'İndirildi' : 'İndirilmedi'),
+              ? l10n.brainSettingsStatusLoaded
+              : (model.downloaded
+                  ? l10n.brainSettingsStatusDownloaded
+                  : l10n.brainSettingsStatusNotDownloaded),
         ),
         if (model.capabilities.isNotEmpty) ...[
           const SizedBox(height: LifeTokens.space3),
-          Text('Yetenekler', style: LifeType.sectionLabel(context)),
+          Text(l10n.brainSettingsCapabilitiesLabel,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           Wrap(
             spacing: LifeTokens.space2,
             runSpacing: LifeTokens.space2,
             children: [
               for (final cap in model.capabilities)
-                ChipAtom(label: _capabilityLabel(cap)),
+                ChipAtom(label: _capabilityLabel(context, cap)),
             ],
           ),
         ],
@@ -428,20 +438,26 @@ class _ModelStatusView extends StatelessWidget {
     );
   }
 
-  static String _tierLabel(AiTier tier) => switch (tier) {
-        AiTier.basic => 'Temel (yalnız metin)',
-        AiTier.standard => 'Standart (metin + RAG)',
-        AiTier.full => 'Tam (çok-modlu)',
-        AiTier.none => 'Yok',
-      };
+  static String _tierLabel(BuildContext context, AiTier tier) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (tier) {
+      AiTier.basic => l10n.brainTierBasic,
+      AiTier.standard => l10n.brainTierStandard,
+      AiTier.full => l10n.brainTierFull,
+      AiTier.none => l10n.brainTierNone,
+    };
+  }
 
-  static String _capabilityLabel(AiCapability cap) => switch (cap) {
-        AiCapability.generate => 'Metin üretimi',
-        AiCapability.embed => 'Anlamsal arama',
-        AiCapability.functionCall => 'Yapılandırılmış çıkarım',
-        AiCapability.transcribe => 'Sesi metne çevirme',
-        AiCapability.vision => 'Görsel anlama',
-      };
+  static String _capabilityLabel(BuildContext context, AiCapability cap) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (cap) {
+      AiCapability.generate => l10n.brainCapabilityGenerate,
+      AiCapability.embed => l10n.brainCapabilityEmbed,
+      AiCapability.functionCall => l10n.brainCapabilityFunctionCall,
+      AiCapability.transcribe => l10n.brainCapabilityTranscribe,
+      AiCapability.vision => l10n.brainCapabilityVision,
+    };
+  }
 }
 
 /// Beyne işlenen hücre sayısının insan-okur özeti.
@@ -453,11 +469,9 @@ class _CellCountView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (count == 0) {
-      return const _InfoCard(
+      return _InfoCard(
         icon: Icons.psychology_outlined,
-        message:
-            'Beyninde henüz bilgi hücresi yok. "Beyin Kurulumu" ile tohumla '
-            'ya da "Z-Rapor" ile gününü işle.',
+        message: AppLocalizations.of(context)!.brainSettingsCellCountEmpty,
       );
     }
     return Container(
@@ -476,7 +490,7 @@ class _CellCountView extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Beyninde $count bilgi hücresi var.',
+              AppLocalizations.of(context)!.brainSettingsCellCount(count),
               style: LifeType.body(context).copyWith(
                 fontSize: 14,
                 color: LifeTokens.inkPrimary,

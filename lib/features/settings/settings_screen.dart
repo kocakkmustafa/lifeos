@@ -6,6 +6,7 @@ import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/theme_mode_provider.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -20,20 +21,23 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+    final l10n = AppLocalizations.of(context)!;
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Ayarlar',
+      topBar: LifeTopBar(
+        leftLabel: l10n.settingsTopBarTitle,
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'me'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('Ben.', style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(l10n.settingsHeroTitle,
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 10),
 
           // ── Görünüm ──────────────────────────────────────
-          Text('GÖRÜNÜM', style: LifeType.sectionLabel(context)),
+          Text(l10n.settingsSectionAppearance,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _ThemeSegment(
             mode: themeMode,
@@ -43,175 +47,181 @@ class SettingsScreen extends ConsumerWidget {
 
           // ── Profil ───────────────────────────────────────
           const SizedBox(height: LifeTokens.space5),
-          Text('PROFİL', style: LifeType.sectionLabel(context)),
+          Text(l10n.settingsSectionProfile,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _Row(
-            title: 'Kimliğin',
-            sub: 'Biyometriler, hedef, sleep window',
+            title: l10n.settingsRowIdentityTitle,
+            sub: l10n.settingsRowIdentitySub,
             onTap: () => context.push('/settings/profile'),
           ),
           _Row(
-            title: 'Mentor Persona',
-            sub: 'AI koçluk tonunu seç',
+            title: l10n.settingsRowMentorPersonaTitle,
+            sub: l10n.settingsRowMentorPersonaSub,
             onTap: () => context.push('/settings/mentor-persona'),
           ),
           _Row(
-            title: 'AI Hafıza',
-            sub: 'AI\'ın senin hakkında hatırladığı gerçekler',
+            title: l10n.settingsRowAiMemoryTitle,
+            sub: l10n.settingsRowAiMemorySub,
             onTap: () => context.push('/settings/ai-memory'),
           ),
           _Row(
-            title: 'Rutinlerim',
-            sub: 'Aktif rutinleri gör, tamamla, düzenle',
+            title: l10n.settingsRowRoutinesTitle,
+            sub: l10n.settingsRowRoutinesSub,
             onTap: () => context.push('/routines'),
           ),
           _Row(
-            title: 'İçgörüler',
-            sub: 'Tutarlılık, en istikrarlı rutin, modül dağılımı',
+            title: l10n.settingsRowInsightsTitle,
+            sub: l10n.settingsRowInsightsSub,
             onTap: () => context.push('/routines/insights'),
           ),
           _Row(
-            title: 'Beyin Kurulumu',
-            sub: 'Sağlık profili + şu-anki/hayalimdeki ben + hedeflerle beyni tohumla',
+            title: l10n.settingsRowBrainSetupTitle,
+            sub: l10n.settingsRowBrainSetupSub,
             onTap: () => context.push('/brain/setup'),
           ),
           _Row(
-            title: 'Beyin İçgörüleri',
-            sub: 'Alanlar-arası örüntüler + beyne kişisel soru sor',
+            title: l10n.settingsRowBrainInsightsTitle,
+            sub: l10n.settingsRowBrainInsightsSub,
             onTap: () => context.push('/brain/insights'),
           ),
           _Row(
-            title: 'Z-Rapor (Günlük)',
-            sub: 'Akşam sesli/yazılı raporla günü beyne işle',
+            title: l10n.settingsRowZReportTitle,
+            sub: l10n.settingsRowZReportSub,
             onTap: () => context.push('/brain/z-report'),
           ),
           _Row(
-            title: 'Beyin Ayarları',
-            sub: 'Model durumu + indirme + gizlilik + beyni sıfırla',
+            title: l10n.settingsRowBrainSettingsTitle,
+            sub: l10n.settingsRowBrainSettingsSub,
             onTap: () => context.push('/brain/settings'),
           ),
           _Row(
-            title: 'Programlar',
-            sub: 'Çok günlük programlar — 21 gün sabah reset, vb.',
+            title: l10n.settingsRowProgramsTitle,
+            sub: l10n.settingsRowProgramsSub,
             onTap: () => context.push('/programs'),
           ),
           _Row(
-            title: 'Hane',
-            sub: 'Aile / eşle veri paylaşımı',
+            title: l10n.settingsRowHouseholdTitle,
+            sub: l10n.settingsRowHouseholdSub,
             onTap: () => context.push('/settings/household'),
           ),
 
           // ── Finans ───────────────────────────────────────
           const SizedBox(height: LifeTokens.space5),
-          Text('FİNANS', style: LifeType.sectionLabel(context)),
+          Text(l10n.settingsSectionFinance,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _Row(
-            title: 'Otomatik kategori kuralları',
-            sub: 'Merchant → kategori atama',
+            title: l10n.settingsRowCategoryRulesTitle,
+            sub: l10n.settingsRowCategoryRulesSub,
             onTap: () => context.push('/settings/finance-rules'),
           ),
           _Row(
-            title: 'Abonelikler',
-            sub: 'Aktif + kullanılmayan abonelik takibi',
+            title: l10n.settingsRowSubscriptionsTitle,
+            sub: l10n.settingsRowSubscriptionsSub,
             onTap: () => context.push('/finance/subscriptions'),
           ),
 
           // ── Hesap ────────────────────────────────────────
           const SizedBox(height: LifeTokens.space5),
-          Text('HESAP', style: LifeType.sectionLabel(context)),
+          Text(l10n.settingsSectionAccount,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _Row(
-            title: 'Giriş yap / Kayıt ol',
-            sub: 'Bulut senkronizasyonu için',
+            title: l10n.settingsRowSignInTitle,
+            sub: l10n.settingsRowSignInSub,
             onTap: () => context.push('/auth'),
             isLast: false,
           ),
           _Row(
-            title: 'Planlar / Yükselt',
-            sub: 'Free / Orta / Tam — 1 ay ücretsiz deneme',
+            title: l10n.settingsRowPlansTitle,
+            sub: l10n.settingsRowPlansSub,
             onTap: () => context.push('/paywall'),
           ),
 
           // ── Veri ─────────────────────────────────────────
           const SizedBox(height: LifeTokens.space5),
-          Text('VERİ', style: LifeType.sectionLabel(context)),
+          Text(l10n.settingsSectionData,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _Row(
-            title: 'Kategoriler',
-            sub: 'Aktif + arşivli takip kategorileri',
+            title: l10n.settingsRowCategoriesTitle,
+            sub: l10n.settingsRowCategoriesSub,
             onTap: () => context.push('/categories'),
           ),
           _Row(
-            title: 'Şablon kütüphanesi',
-            sub: '60+ hazır plan · antrenman, beslenme, finans, alışkanlık',
+            title: l10n.settingsRowTemplateLibraryTitle,
+            sub: l10n.settingsRowTemplateLibrarySub,
             onTap: () => context.push('/templates/library'),
           ),
           _Row(
-            title: 'Şimdi senkronize et',
-            sub: 'Bulutla manuel sync',
+            title: l10n.settingsRowSyncNowTitle,
+            sub: l10n.settingsRowSyncNowSub,
             onTap: () async {
               await SyncService.syncNow();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                      content: Text('Senkronizasyon başlatıldı.')),
+                  SnackBar(
+                      content: Text(l10n.settingsSyncStartedSnack)),
                 );
               }
             },
           ),
           _Row(
-            title: 'Dışa aktar',
-            sub: 'JSON / CSV indirme',
+            title: l10n.settingsRowExportTitle,
+            sub: l10n.settingsRowExportSub,
             onTap: () => context.push('/settings/export'),
           ),
           _Row(
-            title: 'Yedek',
-            sub: 'iCloud / Google Drive',
+            title: l10n.settingsRowBackupTitle,
+            sub: l10n.settingsRowBackupSub,
             onTap: () => context.push('/settings/backup'),
           ),
           _Row(
-            title: 'Arşiv',
-            sub: 'Tüm aylık raporlar',
+            title: l10n.settingsRowArchiveTitle,
+            sub: l10n.settingsRowArchiveSub,
             onTap: () => context.push('/settings/archive-center'),
           ),
 
           // ── Geliştirici / Tanılama ───────────────────────
           const SizedBox(height: LifeTokens.space5),
-          Text('TANILAMA', style: LifeType.sectionLabel(context)),
+          Text(l10n.settingsSectionDiagnostics,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _Row(
-            title: 'Tanılama',
-            sub: 'App health logs, crash reports',
+            title: l10n.settingsRowDiagnosticsTitle,
+            sub: l10n.settingsRowDiagnosticsSub,
             onTap: () => context.push('/settings/diagnostics'),
           ),
           _Row(
-            title: 'Sağlık logları',
-            sub: 'Detaylı app health journal',
+            title: l10n.settingsRowHealthLogsTitle,
+            sub: l10n.settingsRowHealthLogsSub,
             onTap: () => context.push('/settings/health-logs'),
           ),
           _Row(
-            title: 'Gizlilik',
-            sub: 'KVKK & Sentry opt-out',
+            title: l10n.settingsRowPrivacyTitle,
+            sub: l10n.settingsRowPrivacySub,
             onTap: () => context.push('/settings/privacy'),
           ),
           _Row(
-            title: 'Gizlilik politikası',
-            sub: 'Veri kullanımı, KVKK, GDPR',
+            title: l10n.settingsRowPrivacyPolicyTitle,
+            sub: l10n.settingsRowPrivacyPolicySub,
             onTap: () => context.push('/legal/privacy'),
           ),
           _Row(
-            title: 'Kullanım koşulları',
-            sub: 'Hizmet şartları, abonelik kuralları',
+            title: l10n.settingsRowTermsTitle,
+            sub: l10n.settingsRowTermsSub,
             onTap: () => context.push('/legal/terms'),
           ),
 
           // ── Hesap işlemleri ──────────────────────────────
           const SizedBox(height: LifeTokens.space5),
-          Text('HESAP İŞLEMLERİ', style: LifeType.sectionLabel(context)),
+          Text(l10n.settingsSectionAccountActions,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _Row(
-            title: 'Hesabımı kalıcı olarak sil',
-            sub: 'Tüm verilerin silinir. Geri alınamaz.',
+            title: l10n.settingsRowDeleteAccountTitle,
+            sub: l10n.settingsRowDeleteAccountSub,
             onTap: () => _showDeleteAccountDialog(context, ref),
             isLast: true,
           ),
@@ -223,7 +233,7 @@ class SettingsScreen extends ConsumerWidget {
               border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
             child: Text(
-              'LifeOS v1.5.0 · Offline-first kişisel yaşam işletim sistemi.',
+              l10n.settingsAppFooter,
               style: LifeType.caption(context).copyWith(fontSize: 11),
             ),
           ),
@@ -234,6 +244,8 @@ class SettingsScreen extends ConsumerWidget {
 
   Future<void> _showDeleteAccountDialog(
       BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmWord = l10n.settingsDeleteConfirmWord;
     final confirmCtrl = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
@@ -247,39 +259,40 @@ class SettingsScreen extends ConsumerWidget {
             const Icon(Icons.warning_amber_rounded,
                 color: LifeTokens.danger, size: 22),
             const SizedBox(width: 8),
-            Text('Hesabı sil', style: LifeType.h2(ctx)),
+            Text(l10n.settingsDeleteDialogTitle, style: LifeType.h2(ctx)),
           ],
         ),
         content: StatefulBuilder(
           builder: (ctx, setState) {
             final canDelete =
-                confirmCtrl.text.trim().toUpperCase() == 'SİL';
+                confirmCtrl.text.trim().toUpperCase() ==
+                    confirmWord.toUpperCase();
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Hesabını silersen şunlar olur:',
+                  l10n.settingsDeleteDialogIntro,
                   style: LifeType.body(ctx).copyWith(fontSize: 14),
                 ),
                 const SizedBox(height: 8),
-                Text('• Tüm verilerin (alışkanlık, hedef, log) silinir.',
+                Text(l10n.settingsDeleteDialogBulletData,
                     style: LifeType.caption(ctx).copyWith(fontSize: 12)),
                 Text(
-                    '• Aktif aboneliğin VARSA App Store/Play\'den ayrıca iptal etmen gerekir.',
+                    l10n.settingsDeleteDialogBulletSubscription,
                     style: LifeType.caption(ctx).copyWith(fontSize: 12)),
-                Text('• Bu işlem geri alınamaz.',
+                Text(l10n.settingsDeleteDialogBulletIrreversible,
                     style: LifeType.caption(ctx).copyWith(
                         fontSize: 12, color: LifeTokens.danger)),
                 const SizedBox(height: 14),
-                Text('Onaylamak için aşağıya "SİL" yaz:',
+                Text(l10n.settingsDeleteConfirmPrompt,
                     style: LifeType.caption(ctx).copyWith(fontSize: 12)),
                 const SizedBox(height: 8),
                 TextField(
                   controller: confirmCtrl,
                   textCapitalization: TextCapitalization.characters,
                   decoration: InputDecoration(
-                    hintText: 'SİL',
+                    hintText: confirmWord,
                     filled: true,
                     fillColor: LifeTokens.bgInset,
                     border: OutlineInputBorder(
@@ -295,7 +308,7 @@ class SettingsScreen extends ConsumerWidget {
                   children: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
-                      child: Text('İptal',
+                      child: Text(l10n.settingsCancelButton,
                           style: LifeType.body(ctx).copyWith(
                               color: LifeTokens.inkTertiary)),
                     ),
@@ -313,7 +326,7 @@ class SettingsScreen extends ConsumerWidget {
                       onPressed: canDelete
                           ? () => Navigator.pop(ctx, true)
                           : null,
-                      child: const Text('Hesabımı sil'),
+                      child: Text(l10n.settingsDeleteAccountButton),
                     ),
                   ],
                 ),
@@ -329,8 +342,8 @@ class SettingsScreen extends ConsumerWidget {
       await ref.read(authServiceProvider).deleteAccount();
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Hesabın silindi. Çıkış yapılıyor...')),
+        SnackBar(
+            content: Text(l10n.settingsAccountDeletedSnack)),
       );
       await Future.delayed(const Duration(seconds: 1));
       if (context.mounted) {
@@ -339,7 +352,7 @@ class SettingsScreen extends ConsumerWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Hesap silinemedi: $e')),
+        SnackBar(content: Text(l10n.settingsAccountDeleteFailedSnack(e))),
       );
     }
   }
@@ -386,6 +399,7 @@ class _ThemeSegment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -395,9 +409,9 @@ class _ThemeSegment extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _btn(context, ThemeMode.system, 'Sistem'),
-          _btn(context, ThemeMode.light, 'Açık'),
-          _btn(context, ThemeMode.dark, 'Koyu'),
+          _btn(context, ThemeMode.system, l10n.settingsThemeSystem),
+          _btn(context, ThemeMode.light, l10n.settingsThemeLight),
+          _btn(context, ThemeMode.dark, l10n.settingsThemeDark),
         ],
       ),
     );

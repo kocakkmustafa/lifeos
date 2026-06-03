@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/onboarding/presentation/providers/health_onboarding_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class HealthOnboardingFlow extends ConsumerStatefulWidget {
@@ -88,7 +89,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: LifeTokens.bgPrimary,
-        title: Text('Sağlık Kimliği', style: LifeType.h2(context)),
+        title: Text(AppLocalizations.of(context)!.onboardingHealthAppBarTitle,
+            style: LifeType.h2(context)),
         leading: IconButton(
           icon: const Icon(Icons.close, color: LifeTokens.inkPrimary),
           onPressed: () => context.pop(),
@@ -118,8 +120,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   // ── 1. Basic Info ────────────────────────────────────────────────────────
   Widget _buildStep1BasicInfo(HealthOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Temel Bilgiler',
-      description: 'BMR ve TDEE\'ni doğru hesaplamak için bunlara ihtiyacımız var.',
+      title: AppLocalizations.of(context)!.onboardingHealthStep1Title,
+      description: AppLocalizations.of(context)!.onboardingHealthStep1Desc,
       canGoBack: false,
       onNext: () {
         final age = int.tryParse(_ageCtrl.text);
@@ -130,8 +132,9 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
               age: age, isMale: _isMale, heightCm: h, weightKg: w);
           _nextPage();
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Lütfen tüm alanları doldur')));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(
+                  AppLocalizations.of(context)!.onboardingHealthFillAllError)));
         }
       },
       child: Column(
@@ -140,7 +143,9 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
             children: [
               Expanded(
                 child: RadioListTile<bool>(
-                  title: Text('Erkek', style: LifeType.body(context)),
+                  title: Text(
+                      AppLocalizations.of(context)!.onboardingHealthGenderMale,
+                      style: LifeType.body(context)),
                   value: true,
                   groupValue: _isMale,
                   activeColor: LifeTokens.accent,
@@ -150,7 +155,9 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
               ),
               Expanded(
                 child: RadioListTile<bool>(
-                  title: Text('Kadın', style: LifeType.body(context)),
+                  title: Text(
+                      AppLocalizations.of(context)!.onboardingHealthGenderFemale,
+                      style: LifeType.body(context)),
                   value: false,
                   groupValue: _isMale,
                   activeColor: LifeTokens.accent,
@@ -165,21 +172,26 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
               controller: _ageCtrl,
               cursorColor: LifeTokens.accent,
               style: LifeType.body(context),
-              decoration: _fieldDecoration('Yaş'),
+              decoration: _fieldDecoration(
+                  AppLocalizations.of(context)!.onboardingHealthFieldAge),
               keyboardType: TextInputType.number),
           const SizedBox(height: 12),
           TextField(
               controller: _heightCtrl,
               cursorColor: LifeTokens.accent,
               style: LifeType.body(context),
-              decoration: _fieldDecoration('Boy', suffix: 'cm'),
+              decoration: _fieldDecoration(
+                  AppLocalizations.of(context)!.onboardingHealthFieldHeight,
+                  suffix: 'cm'),
               keyboardType: TextInputType.number),
           const SizedBox(height: 12),
           TextField(
               controller: _weightCtrl,
               cursorColor: LifeTokens.accent,
               style: LifeType.body(context),
-              decoration: _fieldDecoration('Kilo', suffix: 'kg'),
+              decoration: _fieldDecoration(
+                  AppLocalizations.of(context)!.onboardingHealthFieldWeight,
+                  suffix: 'kg'),
               keyboardType: TextInputType.number),
         ],
       ),
@@ -189,8 +201,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   // ── 2. Medical ───────────────────────────────────────────────────────────
   Widget _buildStep2Medical(HealthOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Tıbbi Geçmiş',
-      description: 'Aktif bir rahatsızlık, alerji veya ilaç var mı?',
+      title: AppLocalizations.of(context)!.onboardingHealthStep2Title,
+      description: AppLocalizations.of(context)!.onboardingHealthStep2Desc,
       onBack: _prevPage,
       onNext: () {
         // We'll skip complex list builders for MVP UI speed and just advance
@@ -198,7 +210,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
         _nextPage();
       },
       child: Center(
-          child: Text('Tıbbi Öğe Ekle (Opsiyonel)',
+          child: Text(
+              AppLocalizations.of(context)!.onboardingHealthAddMedicalItem,
               style: LifeType.caption(context))),
     );
   }
@@ -206,15 +219,16 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   // ── 3. Goal ──────────────────────────────────────────────────────────────
   Widget _buildStep3Goal(
       HealthOnboardingNotifier notifier, String? currentGoal) {
-    const goals = [
-      ('Cut', 'Yağ Yakımı'),
-      ('Bulk', 'Kütle Artışı'),
-      ('Maintain', 'Koruma'),
-      ('Recomposition', 'Rekompozisyon'),
+    final l10n = AppLocalizations.of(context)!;
+    final goals = [
+      ('Cut', l10n.onboardingHealthGoalCut),
+      ('Bulk', l10n.onboardingHealthGoalBulk),
+      ('Maintain', l10n.onboardingHealthGoalMaintain),
+      ('Recomposition', l10n.onboardingHealthGoalRecomp),
     ];
     return _WizardPage(
-      title: 'Birincil Hedef',
-      description: 'Neyi başarmaya çalışıyorsun?',
+      title: l10n.onboardingHealthStep3Title,
+      description: l10n.onboardingHealthStep3Desc,
       onBack: _prevPage,
       onNext: currentGoal == null ? null : _nextPage,
       child: Column(
@@ -239,8 +253,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   // ── 4. Activity ──────────────────────────────────────────────────────────
   Widget _buildStep4Activity(HealthOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Aktivite Seviyesi',
-      description: 'Ortalama ne kadar aktifsin?',
+      title: AppLocalizations.of(context)!.onboardingHealthStep4Title,
+      description: AppLocalizations.of(context)!.onboardingHealthStep4Desc,
       onBack: _prevPage,
       onNext: () {
         notifier.setActivityFactor(_activityFactor);
@@ -249,28 +263,37 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
       child: Column(
         children: [
           RadioListTile<double>(
-              title: Text('Hareketsiz (1.2)', style: LifeType.body(context)),
+              title: Text(
+                  AppLocalizations.of(context)!
+                      .onboardingHealthActivitySedentary,
+                  style: LifeType.body(context)),
               value: 1.2,
               groupValue: _activityFactor,
               activeColor: LifeTokens.accent,
               contentPadding: EdgeInsets.zero,
               onChanged: (v) => setState(() => _activityFactor = v!)),
           RadioListTile<double>(
-              title: Text('Hafif (1.375)', style: LifeType.body(context)),
+              title: Text(
+                  AppLocalizations.of(context)!.onboardingHealthActivityLight,
+                  style: LifeType.body(context)),
               value: 1.375,
               groupValue: _activityFactor,
               activeColor: LifeTokens.accent,
               contentPadding: EdgeInsets.zero,
               onChanged: (v) => setState(() => _activityFactor = v!)),
           RadioListTile<double>(
-              title: Text('Orta (1.55)', style: LifeType.body(context)),
+              title: Text(
+                  AppLocalizations.of(context)!.onboardingHealthActivityModerate,
+                  style: LifeType.body(context)),
               value: 1.55,
               groupValue: _activityFactor,
               activeColor: LifeTokens.accent,
               contentPadding: EdgeInsets.zero,
               onChanged: (v) => setState(() => _activityFactor = v!)),
           RadioListTile<double>(
-              title: Text('Aktif (1.725)', style: LifeType.body(context)),
+              title: Text(
+                  AppLocalizations.of(context)!.onboardingHealthActivityActive,
+                  style: LifeType.body(context)),
               value: 1.725,
               groupValue: _activityFactor,
               activeColor: LifeTokens.accent,
@@ -283,14 +306,15 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
 
   // ── 5. Diet Pref ─────────────────────────────────────────────────────────
   Widget _buildStep5DietPref(HealthOnboardingNotifier notifier, String? pref) {
-    const prefs = [
-      ('Balanced', 'Dengeli'),
-      ('High Protein', 'Yüksek Protein'),
-      ('Low Carb', 'Düşük Karbonhidrat'),
+    final l10n = AppLocalizations.of(context)!;
+    final prefs = [
+      ('Balanced', l10n.onboardingHealthDietBalanced),
+      ('High Protein', l10n.onboardingHealthDietHighProtein),
+      ('Low Carb', l10n.onboardingHealthDietLowCarb),
     ];
     return _WizardPage(
-      title: 'Beslenme Tercihi',
-      description: 'Makro besinlerini nasıl dağıtmayı tercih edersin?',
+      title: l10n.onboardingHealthStep5Title,
+      description: l10n.onboardingHealthStep5Desc,
       onBack: _prevPage,
       onNext: pref == null ? null : _nextPage,
       child: Column(
@@ -314,8 +338,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   Widget _buildStep6WorkoutConfig(
       HealthOnboardingNotifier notifier, String? split, int? freq) {
     return _WizardPage(
-      title: 'Antrenman Yapısı',
-      description: 'Haftalık antrenman bölümünü tanımla.',
+      title: AppLocalizations.of(context)!.onboardingHealthStep6Title,
+      description: AppLocalizations.of(context)!.onboardingHealthStep6Desc,
       onBack: _prevPage,
       onNext: () {
         notifier.setWorkoutStructure(
@@ -323,7 +347,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
         _nextPage();
       },
       child: Center(
-          child: Text('Bölüm yapısı taslağı... Şimdilik İleri\'ye dokun.',
+          child: Text(
+              AppLocalizations.of(context)!.onboardingHealthStep6Placeholder,
               style: LifeType.caption(context))),
     );
   }
@@ -331,8 +356,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   // ── 7. Exercise Builder ──────────────────────────────────────────────────
   Widget _buildStep7ExerciseBuilder(HealthOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Egzersiz Oluşturucu',
-      description: 'Her gün için egzersizlerini seç.',
+      title: AppLocalizations.of(context)!.onboardingHealthStep7Title,
+      description: AppLocalizations.of(context)!.onboardingHealthStep7Desc,
       onBack: _prevPage,
       onNext: () {
         // Skip for MVP, assume default list mapped
@@ -349,7 +374,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
         _nextPage();
       },
       child: Center(
-          child: Text('Rutin oluştur... Kardiyoya geçmek için İleri\'ye dokun',
+          child: Text(
+              AppLocalizations.of(context)!.onboardingHealthStep7Placeholder,
               style: LifeType.caption(context))),
     );
   }
@@ -357,8 +383,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   // ── 8. Cardio ────────────────────────────────────────────────────────────
   Widget _buildStep8Cardio(HealthOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Kardiyo Hedefi',
-      description: 'Haftalık hedef dakika.',
+      title: AppLocalizations.of(context)!.onboardingHealthStep8Title,
+      description: AppLocalizations.of(context)!.onboardingHealthStep8Desc,
       onBack: _prevPage,
       onNext: () {
         final val = int.tryParse(_cardioCtrl.text) ?? 0;
@@ -369,7 +395,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
           controller: _cardioCtrl,
           cursorColor: LifeTokens.accent,
           style: LifeType.body(context),
-          decoration: _fieldDecoration('Dakika / Hafta'),
+          decoration: _fieldDecoration(
+              AppLocalizations.of(context)!.onboardingHealthFieldMinPerWeek),
           keyboardType: TextInputType.number),
     );
   }
@@ -381,8 +408,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
       _hydrationCtrl.text = recommendedMl.toString();
     }
     return _WizardPage(
-      title: 'Su Hedefi',
-      description: 'Vücut ağırlığının her kg\'ı için 35ml öneriyoruz.',
+      title: AppLocalizations.of(context)!.onboardingHealthStep9Title,
+      description: AppLocalizations.of(context)!.onboardingHealthStep9Desc,
       onBack: _prevPage,
       onNext: () {
         final val = int.tryParse(_hydrationCtrl.text) ?? 2000;
@@ -393,7 +420,9 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
           controller: _hydrationCtrl,
           cursorColor: LifeTokens.accent,
           style: LifeType.body(context),
-          decoration: _fieldDecoration('Ml / Gün', suffix: 'ml'),
+          decoration: _fieldDecoration(
+              AppLocalizations.of(context)!.onboardingHealthFieldMlPerDay,
+              suffix: 'ml'),
           keyboardType: TextInputType.number),
     );
   }
@@ -405,8 +434,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
       _sleepCtrl.text = recommendedHours.toString();
     }
     return _WizardPage(
-      title: 'Uyku Hedefi',
-      description: 'Gece başına 7-9 saat hedefle.',
+      title: AppLocalizations.of(context)!.onboardingHealthStep10Title,
+      description: AppLocalizations.of(context)!.onboardingHealthStep10Desc,
       onBack: _prevPage,
       onNext: () {
         final val = double.tryParse(_sleepCtrl.text) ?? 8.0;
@@ -417,7 +446,9 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
           controller: _sleepCtrl,
           cursorColor: LifeTokens.accent,
           style: LifeType.body(context),
-          decoration: _fieldDecoration('Saat', suffix: 'saat'),
+          decoration: _fieldDecoration(
+              AppLocalizations.of(context)!.onboardingHealthFieldHours,
+              suffix: 'saat'),
           keyboardType: const TextInputType.numberWithOptions(decimal: true)),
     );
   }
@@ -426,8 +457,8 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
   Widget _buildStep11FinalSubmit(
       HealthOnboardingState state, HealthOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Gözden Geçir & Motoru Kur',
-      description: 'Hesaplanan referans değerlerin burada.',
+      title: AppLocalizations.of(context)!.onboardingHealthStep11Title,
+      description: AppLocalizations.of(context)!.onboardingHealthStep11Desc,
       onBack: _prevPage,
       onNext: state.isSubmitting
           ? null
@@ -437,7 +468,9 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
                 context.go('/health'); // Navigate to health dashboard
               }
             },
-      nextLabel: state.isSubmitting ? 'Oluşturuluyor...' : 'Kurulumu Tamamla',
+      nextLabel: state.isSubmitting
+          ? AppLocalizations.of(context)!.onboardingHealthSubmitBuilding
+          : AppLocalizations.of(context)!.onboardingHealthSubmitButton,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -453,12 +486,21 @@ class _HealthOnboardingFlowState extends ConsumerState<HealthOnboardingFlow> {
           _buildSummaryRow('BMR', '${state.bmr?.toStringAsFixed(0)} kcal'),
           _buildSummaryRow('TDEE', '${state.tdee?.toStringAsFixed(0)} kcal'),
           const Divider(color: LifeTokens.line, height: 28),
-          _buildSummaryRow('Hedef', state.goalType?.toUpperCase() ?? ''),
-          _buildSummaryRow('Hedef Kalori',
+          _buildSummaryRow(
+              AppLocalizations.of(context)!.onboardingHealthSummaryGoal,
+              state.goalType?.toUpperCase() ?? ''),
+          _buildSummaryRow(
+              AppLocalizations.of(context)!.onboardingHealthSummaryTargetCalories,
               '${state.targetCalories?.toStringAsFixed(0)} kcal'),
-          _buildSummaryRow('Protein', '${state.targetProteinG}g'),
-          _buildSummaryRow('Yağ', '${state.targetFatsG}g'),
-          _buildSummaryRow('Karbonhidrat', '${state.targetCarbsG}g'),
+          _buildSummaryRow(
+              AppLocalizations.of(context)!.onboardingHealthSummaryProtein,
+              '${state.targetProteinG}g'),
+          _buildSummaryRow(
+              AppLocalizations.of(context)!.onboardingHealthSummaryFat,
+              '${state.targetFatsG}g'),
+          _buildSummaryRow(
+              AppLocalizations.of(context)!.onboardingHealthSummaryCarbs,
+              '${state.targetCarbsG}g'),
         ],
       ),
     );
@@ -529,7 +571,7 @@ class _WizardPage extends StatelessWidget {
                     style: TextButton.styleFrom(
                       foregroundColor: LifeTokens.inkSecondary,
                     ),
-                    child: Text('Geri',
+                    child: Text(AppLocalizations.of(context)!.onboardingWizardBack,
                         style: LifeType.body(context).copyWith(
                           fontSize: 14,
                           color: LifeTokens.inkSecondary,

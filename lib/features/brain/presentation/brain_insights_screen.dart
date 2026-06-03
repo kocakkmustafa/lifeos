@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -126,11 +127,12 @@ Color _domainColor(LifeDomain? d) {
   }
 }
 
-/// Yön-farkında, dürüst Türkçe içgörü cümlesi (nedensellik İMA ETMEZ).
-String _insightSentence(CrossMetricInsight ins, String a, String b) {
+/// Yön-farkında, dürüst içgörü cümlesi (nedensellik İMA ETMEZ).
+String _insightSentence(
+    BuildContext context, CrossMetricInsight ins, String a, String b) {
   return ins.r >= 0
-      ? '"$a" yükseldikçe "$b" da yükselme eğiliminde.'
-      : '"$a" yükseldikçe "$b" düşme eğiliminde.';
+      ? AppLocalizations.of(context)!.brainInsightSentencePositive(a, b)
+      : AppLocalizations.of(context)!.brainInsightSentenceNegative(a, b);
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -195,14 +197,15 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
     final insightsAsync = ref.watch(brainCrossMetricInsightsProvider);
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Beyin'),
+      topBar:
+          LifeTopBar(leftLabel: AppLocalizations.of(context)!.brainTopBarLabel),
       bottomBar:
           widget.asTab ? const LifeMainTabs(activeId: 'insights') : null,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [
           // ── Hero ──────────────────────────────────────────────────
-          Text('Çapraz örüntüler.',
+          Text(AppLocalizations.of(context)!.brainCrossPatternsHero,
               style: LifeType.h1(context).copyWith(fontSize: 28)),
           const SizedBox(height: LifeTokens.space2),
 
@@ -213,7 +216,8 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
             ),
             error: (e, _) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text('İçgörüler yüklenemedi: $e',
+              child: Text(
+                  AppLocalizations.of(context)!.brainInsightsLoadError('$e'),
                   style: LifeType.caption(context)),
             ),
             data: (view) => _InsightsSection(
@@ -229,11 +233,11 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
           const SizedBox(height: LifeTokens.space6),
 
           // ── Beyne sor ─────────────────────────────────────────────
-          Text('BEYNE SOR', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.brainAskSectionLabel,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           Text(
-            'Kendi yaşam verine dayalı bir soru sor — örn. "en iyi uyuduğum '
-            'günlerde ne yapıyorum?"',
+            AppLocalizations.of(context)!.brainAskHelper,
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space3),
@@ -242,7 +246,9 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
           SizedBox(
             width: double.infinity,
             child: LifeButton.accent(
-              label: _asking ? 'Beyin düşünüyor…' : 'Beyne sor',
+              label: _asking
+                  ? AppLocalizations.of(context)!.brainAskThinking
+                  : AppLocalizations.of(context)!.brainAskButton,
               icon: Icons.auto_awesome,
               onPressed: _asking ? null : _ask,
             ),
@@ -263,8 +269,7 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
               border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
             child: Text(
-              'Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi '
-              'değildir.',
+              AppLocalizations.of(context)!.brainDisclaimerShort,
               style: LifeType.caption(context).copyWith(fontSize: 11),
             ),
           ),
@@ -298,11 +303,9 @@ class _InsightsSection extends StatelessWidget {
     final all = view.insights.where((i) => !hidden.contains(_key(i))).toList();
 
     if (all.isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.insights_outlined,
-        message: 'Yeterli veri toplandıkça örüntüler burada belirir.\n'
-            'Rutin, mood ve uyku işaretledikçe beyin, alanlar arası bağları '
-            'yüzeye çıkarmaya başlar.',
+        message: AppLocalizations.of(context)!.brainInsightsEmpty,
       );
     }
 
@@ -319,8 +322,8 @@ class _InsightsSection extends StatelessWidget {
             border: Border(left: BorderSide(color: LifeTokens.accent, width: 2)),
           ),
           child: Text(
-            '${all.length} ilişki yakaladım — $strongN güçlü işaret. '
-            'Hangisine bakmak istersin?',
+            AppLocalizations.of(context)!
+                .brainInsightsSummary(all.length, strongN),
             style: LifeType.h2(context).copyWith(
               fontSize: 15,
               fontStyle: FontStyle.italic,
@@ -338,12 +341,12 @@ class _InsightsSection extends StatelessWidget {
           runSpacing: 6,
           children: [
             _FilterChip(
-              label: 'Tümü · ${all.length}',
+              label: AppLocalizations.of(context)!.brainFilterAll(all.length),
               on: !strongOnly,
               onTap: strongOnly ? onToggleStrong : () {},
             ),
             _FilterChip(
-              label: 'Güçlü · $strongN',
+              label: AppLocalizations.of(context)!.brainFilterStrong(strongN),
               on: strongOnly,
               onTap: onToggleStrong,
             ),
@@ -351,13 +354,14 @@ class _InsightsSection extends StatelessWidget {
         ),
         const SizedBox(height: LifeTokens.space4),
 
-        Text('SON 90 GÜN', style: LifeType.sectionLabel(context)),
+        Text(AppLocalizations.of(context)!.brainInsightsLast90Days,
+            style: LifeType.sectionLabel(context)),
         const SizedBox(height: LifeTokens.space2),
 
         if (shown.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text('Bu filtrede güçlü örüntü yok.',
+            child: Text(AppLocalizations.of(context)!.brainNoStrongInFilter,
                 style: LifeType.caption(context)),
           )
         else
@@ -380,8 +384,7 @@ class _InsightsSection extends StatelessWidget {
             border: Border(top: BorderSide(color: LifeTokens.line)),
           ),
           child: Text(
-            'Örüntüler korelasyondur. Güç ≥ 0.7 sağlam · 0.5–0.7 olası. '
-            'Nedensellik ima etmez — birlikte değişen sinyallerdir.',
+            AppLocalizations.of(context)!.brainCorrelationFootnote,
             style: LifeType.caption(context).copyWith(
               fontSize: 11,
               color: LifeTokens.inkTertiary,
@@ -465,7 +468,8 @@ class _InsightRowState extends State<_InsightRow> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          _insightSentence(ins, widget.labelA, widget.labelB),
+                          _insightSentence(
+                              context, ins, widget.labelA, widget.labelB),
                           style: LifeType.h2(context).copyWith(
                             fontSize: 15,
                             fontStyle: FontStyle.italic,
@@ -481,7 +485,7 @@ class _InsightRowState extends State<_InsightRow> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(conf, style: LifeType.numCaption(context)),
-                      Text('güç',
+                      Text(AppLocalizations.of(context)!.brainInsightStrengthLabel,
                           style: LifeType.sectionLabel(context)
                               .copyWith(fontSize: 9)),
                     ],
@@ -503,8 +507,8 @@ class _InsightRowState extends State<_InsightRow> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${ins.note}\n${ins.n} ortak günde ölçüldü (r = '
-            '${ins.r.toStringAsFixed(2)}).',
+            AppLocalizations.of(context)!.brainInsightDetailMeasured(
+                ins.note, ins.n, ins.r.toStringAsFixed(2)),
             style: LifeType.caption(context).copyWith(
               fontSize: 12.5,
               color: LifeTokens.inkSecondary,
@@ -534,7 +538,7 @@ class _InsightRowState extends State<_InsightRow> {
           const SizedBox(height: LifeTokens.space3),
           GestureDetector(
             onTap: widget.onHide,
-            child: Text('Yanlış · gizle',
+            child: Text(AppLocalizations.of(context)!.brainInsightHideWrong,
                 style: LifeType.caption(context)
                     .copyWith(color: LifeTokens.inkTertiary)),
           ),
@@ -600,7 +604,8 @@ class _MiniChart extends StatelessWidget {
             child: last.length < 2
                 ? Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('yetersiz veri',
+                    child: Text(
+                        AppLocalizations.of(context)!.brainMiniChartInsufficient,
                         style: LifeType.caption(context)
                             .copyWith(fontSize: 10, color: LifeTokens.inkTertiary)),
                   )
@@ -702,7 +707,7 @@ class _AskField extends StatelessWidget {
       onSubmitted: (_) => onSubmit(),
       style: LifeType.body(context).copyWith(fontSize: 15),
       decoration: InputDecoration(
-        hintText: 'Beynine bir soru sor…',
+        hintText: AppLocalizations.of(context)!.brainAskFieldHint,
         hintStyle: LifeType.body(context)
             .copyWith(fontSize: 15, color: LifeTokens.inkTertiary),
         filled: true,
@@ -750,9 +755,7 @@ class _AnswerView extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Sohbet için cihaz-içi AI modeli gerekir (Ayarlar → "Beyin '
-                'AI\'sını indir"). O zamana dek yukarıdaki örüntüler, '
-                'rutinlerini işaretledikçe verinden çıkan bağları gösterir.',
+                AppLocalizations.of(context)!.brainAnswerNeedsModel,
                 style: LifeType.body(context)
                     .copyWith(fontSize: 14, color: LifeTokens.inkSecondary),
               ),
@@ -764,10 +767,13 @@ class _AnswerView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AiCard(body: answer.text, roleTag: 'BEYİN'),
+        AiCard(
+            body: answer.text,
+            roleTag: AppLocalizations.of(context)!.brainAnswerRoleTag),
         const SizedBox(height: 6),
         Text(
-          'Dayandığı ${answer.usedCells.length} hücre — yalnızca senin verin.',
+          AppLocalizations.of(context)!
+              .brainAnswerGroundedCells(answer.usedCells.length),
           style: LifeType.numCaption(context),
         ),
       ],

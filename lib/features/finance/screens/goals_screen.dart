@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -74,9 +75,10 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Finans · Hedefler',
+      topBar: LifeTopBar(
+        leftLabel: l10n.financeTopBarGoals,
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
@@ -107,19 +109,19 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           const SizedBox(height: LifeTokens.space5),
           _header(context),
           const SizedBox(height: LifeTokens.space5),
-          const AiCard(
-            roleTag: 'REHBER',
+          AiCard(
+            roleTag: l10n.financeRoleTagGuide,
             body:
                 '"Acil fon hedefin son 60 günde %18 büyüdü. Bu hızda Eylül\'de tamamlanır — yatırım hedefini öne çekebiliriz."',
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('AKTİF HEDEFLER', style: LifeType.sectionLabel(context)),
+          Text(l10n.financeGoalsSectionActive, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           for (final g in _goals) ...[
             _goalBlock(context, g),
             const SizedBox(height: LifeTokens.space5),
           ],
-          Text('TAMAMLANAN', style: LifeType.sectionLabel(context)),
+          Text(l10n.financeGoalsSectionCompleted, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           for (final c in _completed) _completedRow(context, c),
           const SizedBox(height: LifeTokens.space5),
@@ -127,11 +129,11 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
             spacing: 8,
             children: [
               ChipAtom(
-                  label: '+ yeni hedef',
+                  label: l10n.financeGoalsNewGoalChip,
                   accent: true,
                   leading: Icons.add,
                   onTap: () {}),
-              ChipAtom(label: 'arşiv', onTap: () {}),
+              ChipAtom(label: l10n.financeGoalsArchiveChip, onTap: () {}),
             ],
           ),
         ],

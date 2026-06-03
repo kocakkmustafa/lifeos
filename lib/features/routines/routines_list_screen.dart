@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -46,14 +47,15 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(activeRoutinesProvider);
 
+    final l10n = AppLocalizations.of(context)!;
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Rutinlerim'),
+      topBar: LifeTopBar(leftLabel: l10n.routinesTopBarTitle),
       floatingAction: FloatingActionButton.extended(
         onPressed: () => context.push('/routines/new'),
         backgroundColor: LifeTokens.accent,
         foregroundColor: LifeTokens.bgPrimary,
         icon: const Icon(Icons.add, size: 18),
-        label: Text('Yeni rutin',
+        label: Text(l10n.routinesNewFab,
             style: LifeType.body(context).copyWith(
               color: LifeTokens.bgPrimary,
               fontWeight: FontWeight.w600,
@@ -96,7 +98,7 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Aktif rutinler',
+                          l10n.routinesActiveHeading,
                           style: LifeType.h1(context).copyWith(fontSize: 24),
                         ),
                         const SizedBox(height: 4),
@@ -109,7 +111,7 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                         TextField(
                           onChanged: (v) => setState(() => _query = v),
                           decoration: InputDecoration(
-                            hintText: 'Rutin ara…',
+                            hintText: l10n.routinesSearchHint,
                             hintStyle: LifeType.body(context).copyWith(
                                 color: LifeTokens.inkSecondary),
                             prefixIcon: const Icon(Icons.search, size: 18),
@@ -152,7 +154,7 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                             padding: const EdgeInsets.only(top: 28),
                             child: Center(
                               child: Text(
-                                'Filtrelere uyan rutin yok',
+                                l10n.routinesNoFilterMatch,
                                 style: LifeType.caption(context),
                               ),
                             ),
@@ -209,6 +211,7 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
   }
 
   Widget _emptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -220,12 +223,12 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                 color: LifeTokens.inkSecondary.withValues(alpha: 0.7)),
             const SizedBox(height: 16),
             Text(
-              'Henüz rutinin yok',
+              l10n.routinesEmptyTitle,
               style: LifeType.h1(context).copyWith(fontSize: 20),
             ),
             const SizedBox(height: 8),
             Text(
-              'Şablon kütüphanesinden seç ya da sıfırdan kendine özel rutin yarat.',
+              l10n.routinesEmptySubtitle,
               style: LifeType.caption(context),
               textAlign: TextAlign.center,
             ),
@@ -233,7 +236,7 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
             FilledButton.icon(
               onPressed: () => context.push('/templates/library'),
               icon: const Icon(Icons.library_books_outlined, size: 18),
-              label: const Text('Şablonlara göz at'),
+              label: Text(l10n.routinesBrowseTemplates),
               style: FilledButton.styleFrom(
                 backgroundColor: LifeTokens.accent,
                 foregroundColor: LifeTokens.bgPrimary,
@@ -252,19 +255,20 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
   }
 
   Future<bool?> _confirmDelete(BuildContext context, String name) {
+    final l10n = AppLocalizations.of(context)!;
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Rutini sil?'),
+        title: Text(l10n.routinesDeleteDialogTitle),
         content: Text('"$name" silinecek. Bu işlem geri alınabilir değil.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Vazgeç')),
+              child: Text(l10n.routinesCancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: LifeTokens.danger),
-            child: const Text('Sil'),
+            child: Text(l10n.routinesDelete),
           ),
         ],
       ),
@@ -324,6 +328,7 @@ class _RoutineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -380,7 +385,7 @@ class _RoutineCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(left: 4),
                       child: Tooltip(
-                        message: 'Nazik streak: 1 atlama serbest',
+                        message: l10n.routinesGentleStreakTooltip,
                         child: Icon(Icons.spa,
                             size: 14,
                             color: LifeTokens.inkSecondary
@@ -402,19 +407,19 @@ class _RoutineCard extends StatelessWidget {
             onPressed: onComplete,
             icon: Icon(Icons.check_circle_outline,
                 color: LifeTokens.accent, size: 22),
-            tooltip: 'Bugün tamamla',
+            tooltip: l10n.routinesCompleteTodayTooltip,
           ),
           PopupMenuButton<String>(
             onSelected: (v) {
               if (v == 'delete') onDelete();
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'delete',
                 child: Row(children: [
-                  Icon(Icons.delete_outline, size: 18),
-                  SizedBox(width: 10),
-                  Text('Sil'),
+                  const Icon(Icons.delete_outline, size: 18),
+                  const SizedBox(width: 10),
+                  Text(l10n.routinesDelete),
                 ]),
               ),
             ],

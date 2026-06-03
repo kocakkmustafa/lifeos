@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -48,9 +49,10 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Finans · Bütçe',
+      topBar: LifeTopBar(
+        leftLabel: l10n.financeTopBarBudget,
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
@@ -81,20 +83,20 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           const SizedBox(height: LifeTokens.space5),
           _header(context),
           const SizedBox(height: LifeTokens.space5),
-          const AiCard(
-            roleTag: 'PLANLAYICI',
+          AiCard(
+            roleTag: l10n.financeRoleTagPlanner,
             body:
                 '"Yemek-dışarıda kategorisi 4 gün önce sınırı aştı. Marketten ev yemeği planlasak ay sonunu rahat geçeriz."',
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('KATEGORİLER', style: LifeType.sectionLabel(context)),
+          Text(l10n.financeBudgetSectionCategories, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           for (final cat in _categories) ...[
             _categoryBlock(context, cat),
             const SizedBox(height: LifeTokens.space4),
           ],
           const SizedBox(height: LifeTokens.space2),
-          Text('SABİT HARCAMALAR (otomatik)',
+          Text(l10n.financeBudgetSectionFixedExpenses,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           for (final r in _recurring) _recurringRow(context, r),
