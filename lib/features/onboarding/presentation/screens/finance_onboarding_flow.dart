@@ -194,8 +194,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
       _expenseCtrl.text = state.monthlyFixedExpense.toStringAsFixed(0);
     }
     return _WizardPage(
-      title: 'Aylık Rakamlar',
-      subtitle: 'Yaklaşık aylık tutarlarını gir.',
+      title: AppLocalizations.of(context)!.onboardingFinanceStep2Title,
+      subtitle: AppLocalizations.of(context)!.onboardingFinanceStep2Subtitle,
       onNext: () {
         final income = double.tryParse(_incomeCtrl.text) ?? 0;
         final expense = double.tryParse(_expenseCtrl.text) ?? 0;
@@ -204,9 +204,15 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
       },
       child: Column(
         children: [
-          _buildTextField(_incomeCtrl, 'Aylık Gelir', prefix: '\$ '),
+          _buildTextField(_incomeCtrl,
+              AppLocalizations.of(context)!.onboardingFinanceFieldMonthlyIncome,
+              prefix: '\$ '),
           const SizedBox(height: 16),
-          _buildTextField(_expenseCtrl, 'Aylık Sabit Giderler', prefix: '\$ '),
+          _buildTextField(
+              _expenseCtrl,
+              AppLocalizations.of(context)!
+                  .onboardingFinanceFieldMonthlyFixedExpense,
+              prefix: '\$ '),
           const SizedBox(height: 16),
           if (state.monthlyIncome > 0)
             Container(
@@ -219,7 +225,9 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Günlük Net Bütçe',
+                  Text(
+                      AppLocalizations.of(context)!
+                          .onboardingFinanceDailyNetBudget,
                       style: LifeType.body(context).copyWith(
                         fontSize: 14,
                         color: LifeTokens.inkSecondary,
@@ -242,19 +250,19 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   Widget _buildStep3Debt(
       FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Yükümlülükler',
-      subtitle: 'Aktif borcun veya süregelen yükümlülüğün var mı?',
+      title: AppLocalizations.of(context)!.onboardingFinanceStep3Title,
+      subtitle: AppLocalizations.of(context)!.onboardingFinanceStep3Subtitle,
       onNext: _nextPage,
       child: Column(
         children: [
           _buildOptionTile(
-              'Borç Yok',
+              AppLocalizations.of(context)!.onboardingFinanceDebtNo,
               'no',
               state.hasDebt ? 'yes' : 'no',
               (v) => notifier.setDebt(
                   false, state.debtNotes, state.obligationLevel)),
           _buildOptionTile(
-              'Borç Var',
+              AppLocalizations.of(context)!.onboardingFinanceDebtYes,
               'yes',
               state.hasDebt ? 'yes' : 'no',
               (v) => notifier.setDebt(
@@ -262,14 +270,24 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
           const SizedBox(height: 24),
           Align(
               alignment: Alignment.centerLeft,
-              child: Text('YÜKÜMLÜLÜK SEVİYESİ',
+              child: Text(
+                  AppLocalizations.of(context)!.onboardingFinanceObligationLabel,
                   style: LifeType.sectionLabel(context))),
           const SizedBox(height: 10),
-          _buildOptionTile('Düşük', 'low', state.obligationLevel,
+          _buildOptionTile(
+              AppLocalizations.of(context)!.onboardingFinanceLevelLow,
+              'low',
+              state.obligationLevel,
               (v) => notifier.setDebt(state.hasDebt, state.debtNotes, v)),
-          _buildOptionTile('Orta', 'medium', state.obligationLevel,
+          _buildOptionTile(
+              AppLocalizations.of(context)!.onboardingFinanceLevelMedium,
+              'medium',
+              state.obligationLevel,
               (v) => notifier.setDebt(state.hasDebt, state.debtNotes, v)),
-          _buildOptionTile('Yüksek', 'high', state.obligationLevel,
+          _buildOptionTile(
+              AppLocalizations.of(context)!.onboardingFinanceLevelHigh,
+              'high',
+              state.obligationLevel,
               (v) => notifier.setDebt(state.hasDebt, state.debtNotes, v)),
         ],
       ),
@@ -280,34 +298,47 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   Widget _buildStep4Risk(
       FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Risk Profili',
-      subtitle: 'Yatırım riskine ne kadar rahat yaklaşıyorsun?',
+      title: AppLocalizations.of(context)!.onboardingFinanceStep4Title,
+      subtitle: AppLocalizations.of(context)!.onboardingFinanceStep4Subtitle,
       onNext: _nextPage,
       child: Column(
         children: [
-          _buildOptionTile('Korumacı', 'conservative', state.riskProfile,
+          _buildOptionTile(
+              AppLocalizations.of(context)!.onboardingFinanceRiskConservative,
+              'conservative',
+              state.riskProfile,
               (v) => notifier.setRisk(v, state.investmentHorizon)),
-          _buildOptionTile('Dengeli', 'balanced', state.riskProfile,
+          _buildOptionTile(
+              AppLocalizations.of(context)!.onboardingFinanceRiskBalanced,
+              'balanced',
+              state.riskProfile,
               (v) => notifier.setRisk(v, state.investmentHorizon)),
-          _buildOptionTile('Agresif', 'aggressive', state.riskProfile,
+          _buildOptionTile(
+              AppLocalizations.of(context)!.onboardingFinanceRiskAggressive,
+              'aggressive',
+              state.riskProfile,
               (v) => notifier.setRisk(v, state.investmentHorizon)),
           const SizedBox(height: 24),
           Align(
               alignment: Alignment.centerLeft,
-              child: Text('YATIRIM VADESİ',
+              child: Text(
+                  AppLocalizations.of(context)!.onboardingFinanceHorizonLabel,
                   style: LifeType.sectionLabel(context))),
           const SizedBox(height: 10),
           _buildOptionTile(
-              'Kısa (< 2 yıl)',
+              AppLocalizations.of(context)!.onboardingFinanceHorizonShort,
               'short',
               state.investmentHorizon,
               (v) => notifier.setRisk(state.riskProfile, v)),
           _buildOptionTile(
-              'Orta (2-5 yıl)',
+              AppLocalizations.of(context)!.onboardingFinanceHorizonMedium,
               'medium',
               state.investmentHorizon,
               (v) => notifier.setRisk(state.riskProfile, v)),
-          _buildOptionTile('Uzun (5+ yıl)', 'long', state.investmentHorizon,
+          _buildOptionTile(
+              AppLocalizations.of(context)!.onboardingFinanceHorizonLong,
+              'long',
+              state.investmentHorizon,
               (v) => notifier.setRisk(state.riskProfile, v)),
         ],
       ),
@@ -318,8 +349,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   Widget _buildStep5Portfolio(
       FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Portföy',
-      subtitle: 'İstersen mevcut varlıklarını ekle. Bu adımı atlayabilirsin.',
+      title: AppLocalizations.of(context)!.onboardingFinanceStep5Title,
+      subtitle: AppLocalizations.of(context)!.onboardingFinanceStep5Subtitle,
       onNext: _nextPage,
       child: Column(
         children: [
@@ -361,7 +392,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
           Align(
             alignment: Alignment.centerLeft,
             child: LifeButton.ghost(
-              label: 'Varlık Ekle',
+              label: AppLocalizations.of(context)!.onboardingFinanceAddAsset,
               icon: Icons.add,
               onPressed: () => _showAddAssetDialog(notifier),
             ),
@@ -375,15 +406,15 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   Widget _buildStep6Targets(
       FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Tasarruf Hedefleri',
-      subtitle: 'Finansal hedeflerini belirle.',
+      title: AppLocalizations.of(context)!.onboardingFinanceStep6Title,
+      subtitle: AppLocalizations.of(context)!.onboardingFinanceStep6Subtitle,
       onNext: _nextPage,
       child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Tasarruf Oranı',
+              Text(AppLocalizations.of(context)!.onboardingFinanceSavingsRate,
                   style: LifeType.body(context)
                       .copyWith(fontWeight: FontWeight.w600)),
               Text('${state.targetSavingsRatePercent.toStringAsFixed(0)}%',
@@ -414,7 +445,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Acil Durum Fonu',
+              Text(AppLocalizations.of(context)!.onboardingFinanceEmergencyFund,
                   style: LifeType.body(context)
                       .copyWith(fontWeight: FontWeight.w600)),
               Text('${state.emergencyFundMonths} ay',
@@ -443,9 +474,12 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
           ),
           const SizedBox(height: 24),
           if (state.monthlyIncome > 0) ...[
-            _buildSummaryRow('Aylık Tasarruf',
+            _buildSummaryRow(
+                AppLocalizations.of(context)!.onboardingFinanceMonthlySavings,
                 '\$${state.monthlySavings.toStringAsFixed(2)}'),
-            _buildSummaryRow('Acil Durum Fonu Hedefi',
+            _buildSummaryRow(
+                AppLocalizations.of(context)!
+                    .onboardingFinanceEmergencyFundTarget,
                 '\$${state.emergencyFundTarget.toStringAsFixed(0)}'),
           ],
         ],
@@ -457,8 +491,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   Widget _buildStep7Review(
       FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Gözden Geçir & Oluştur',
-      subtitle: 'Finans ortamın hazır.',
+      title: AppLocalizations.of(context)!.onboardingFinanceStep7Title,
+      subtitle: AppLocalizations.of(context)!.onboardingFinanceStep7Subtitle,
       onNext: state.isSubmitting
           ? null
           : () async {
@@ -476,7 +510,9 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
                 );
               }
             },
-      nextLabel: state.isSubmitting ? 'Oluşturuluyor...' : 'Kurulumu Bitir',
+      nextLabel: state.isSubmitting
+          ? 'Oluşturuluyor...'
+          : AppLocalizations.of(context)!.onboardingFinanceSubmitButton,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -489,21 +525,37 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
                     color: LifeTokens.danger,
                   )),
             ),
-          _buildSummaryRow('Gelir Türü', state.incomeType.toUpperCase()),
-          _buildSummaryRow('Ödeme Sıklığı', state.payFrequency),
           _buildSummaryRow(
-              'Aylık Gelir', '\$${state.monthlyIncome.toStringAsFixed(0)}'),
-          _buildSummaryRow('Sabit Giderler',
+              AppLocalizations.of(context)!.onboardingFinanceSummaryIncomeType,
+              state.incomeType.toUpperCase()),
+          _buildSummaryRow(
+              AppLocalizations.of(context)!.onboardingFinanceSummaryPayFreq,
+              state.payFrequency),
+          _buildSummaryRow(
+              AppLocalizations.of(context)!.onboardingFinanceFieldMonthlyIncome,
+              '\$${state.monthlyIncome.toStringAsFixed(0)}'),
+          _buildSummaryRow(
+              AppLocalizations.of(context)!.onboardingFinanceSummaryFixedExpense,
               '\$${state.monthlyFixedExpense.toStringAsFixed(0)}'),
           _buildSummaryRow(
-              'Tasarruf Oranı', '${state.savingsRate.toStringAsFixed(1)}%'),
-          _buildSummaryRow('Risk Profili', state.riskProfile.toUpperCase()),
-          _buildSummaryRow('Vade', state.investmentHorizon),
-          _buildSummaryRow('Varlıklar', '${state.assets.length} öğe'),
-          _buildSummaryRow('Hedef Tasarruf',
+              AppLocalizations.of(context)!.onboardingFinanceSavingsRate,
+              '${state.savingsRate.toStringAsFixed(1)}%'),
+          _buildSummaryRow(
+              AppLocalizations.of(context)!.onboardingFinanceSummaryRiskProfile,
+              state.riskProfile.toUpperCase()),
+          _buildSummaryRow(
+              AppLocalizations.of(context)!.onboardingFinanceSummaryHorizon,
+              state.investmentHorizon),
+          _buildSummaryRow(
+              AppLocalizations.of(context)!.onboardingFinanceSummaryAssets,
+              '${state.assets.length} öğe'),
+          _buildSummaryRow(
+              AppLocalizations.of(context)!
+                  .onboardingFinanceSummaryTargetSavings,
               '${state.targetSavingsRatePercent.toStringAsFixed(0)}%'),
           _buildSummaryRow(
-              'Acil Durum Fonu', '${state.emergencyFundMonths} ay'),
+              AppLocalizations.of(context)!.onboardingFinanceEmergencyFund,
+              '${state.emergencyFundMonths} ay'),
         ],
       ),
     );
@@ -622,7 +674,9 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
         ),
-        title: Text('Varlık Ekle', style: LifeType.h2(ctx)),
+        title: Text(
+            AppLocalizations.of(context)!.onboardingFinanceAddAssetDialogTitle,
+            style: LifeType.h2(ctx)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -630,7 +684,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
               initialValue: type,
               dropdownColor: LifeTokens.bgElevated,
               style: LifeType.body(ctx),
-              decoration: dialogField('Tür'),
+              decoration: dialogField(
+                  AppLocalizations.of(context)!.onboardingFinanceAssetFieldType),
               items: ['cash', 'gold', 'crypto', 'stock', 'fund', 'other']
                   .map((t) =>
                       DropdownMenuItem(value: t, child: Text(t.toUpperCase())))
@@ -641,7 +696,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
             TextField(
               style: LifeType.body(ctx),
               cursorColor: LifeTokens.accent,
-              decoration: dialogField('Ad (opsiyonel)'),
+              decoration: dialogField(
+                  AppLocalizations.of(context)!.onboardingFinanceAssetFieldName),
               onChanged: (v) => name = v,
             ),
             const SizedBox(height: 12),
@@ -658,7 +714,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('İptal',
+              child: Text(
+                  AppLocalizations.of(context)!.onboardingFinanceDialogCancel,
                   style: LifeType.body(ctx).copyWith(
                     fontSize: 14,
                     color: LifeTokens.inkSecondary,
@@ -673,7 +730,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
               );
               Navigator.pop(ctx);
             },
-            child: Text('Ekle',
+            child: Text(
+                AppLocalizations.of(context)!.onboardingFinanceDialogAdd,
                 style: LifeType.body(ctx).copyWith(
                   fontSize: 14,
                   color: LifeTokens.accent,

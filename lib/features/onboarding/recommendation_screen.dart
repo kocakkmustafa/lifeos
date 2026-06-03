@@ -126,7 +126,8 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(Icons.auto_awesome, size: 14, color: LifeTokens.accent),
+                const Icon(Icons.auto_awesome,
+                    size: 14, color: LifeTokens.accent),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -160,7 +161,7 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
               contentPadding: EdgeInsets.zero,
               value: _structure,
               onChanged: (v) => setState(() => _structure = v),
-              activeColor: LifeTokens.accent,
+              activeThumbColor: LifeTokens.accent,
               title: Text(
                   AppLocalizations.of(context)!.onboardingRecoStructureTitle,
                   style: LifeType.body(context)),
@@ -184,7 +185,7 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
-                    Icon(Icons.auto_awesome_outlined,
+                    const Icon(Icons.auto_awesome_outlined,
                         size: 14, color: LifeTokens.accent),
                     const SizedBox(width: 6),
                     Text(AppLocalizations.of(context)!.onboardingRecoForYouLabel,
