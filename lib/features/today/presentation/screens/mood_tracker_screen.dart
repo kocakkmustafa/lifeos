@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class MoodTrackerScreen extends StatefulWidget {
@@ -49,13 +50,6 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
   ];
 
   static const _moodEmojis = ['😞', '😔', '😐', '😊', '😄'];
-  static const _moodLabels = [
-    'Cok Kotu',
-    'Kotu',
-    'Normal',
-    'Iyi',
-    'Cok Iyi',
-  ];
   static const _moodColors = [
     LifeTokens.danger,
     LifeTokens.warning,
@@ -98,7 +92,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
   @override
   Widget build(BuildContext context) {
     return GlassScreenScaffold(
-      title: 'Ruh hâli takibi',
+      title: AppLocalizations.of(context)!.todayMoodTitle,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
@@ -114,7 +108,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
           GlassSection(
             child: _buildSlider(
               context: context,
-              label: 'Enerji seviyesi',
+              label: AppLocalizations.of(context)!.todayMoodEnergyLevel,
               value: _energyLevel,
               min: 1,
               max: 10,
@@ -129,7 +123,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
           GlassSection(
             child: _buildSlider(
               context: context,
-              label: 'Kaygı seviyesi',
+              label: AppLocalizations.of(context)!.todayMoodAnxietyLevel,
               value: _anxietyLevel,
               min: 1,
               max: 10,
@@ -149,7 +143,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('DUYGULAR',
+                Text(AppLocalizations.of(context)!.todayMoodEmotionsHeader,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
                 Wrap(
@@ -181,7 +175,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('STRES KAYNAKLARI',
+                Text(AppLocalizations.of(context)!.todayMoodStressTriggersHeader,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
                 Wrap(
@@ -213,7 +207,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('BUGÜN NEYE MİNNETTARSIN?',
+                Text(AppLocalizations.of(context)!.todayMoodGratitudeHeader,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
                 TextField(
@@ -221,7 +215,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                   maxLines: 2,
                   style: LifeType.body(context),
                   decoration: InputDecoration(
-                    hintText: 'Minnet notun...',
+                    hintText: AppLocalizations.of(context)!.todayMoodGratitudeHint,
                     hintStyle: LifeType.body(context)
                         .copyWith(color: LifeTokens.inkTertiary),
                     border: InputBorder.none,
@@ -238,7 +232,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('GÜNLÜK NOTU',
+                Text(AppLocalizations.of(context)!.todayMoodJournalNoteHeader,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
                 TextField(
@@ -246,7 +240,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                   maxLines: 4,
                   style: LifeType.body(context),
                   decoration: InputDecoration(
-                    hintText: 'Bugün nasıl geçti...',
+                    hintText: AppLocalizations.of(context)!.todayMoodJournalNoteHint,
                     hintStyle: LifeType.body(context)
                         .copyWith(color: LifeTokens.inkTertiary),
                     border: InputBorder.none,
@@ -284,7 +278,9 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                       const Icon(Icons.save_outlined, size: 20),
                     const SizedBox(width: 8),
                     Text(
-                      _saved ? 'Kaydedildi' : 'Kaydet',
+                      _saved
+                          ? AppLocalizations.of(context)!.todaySaved
+                          : AppLocalizations.of(context)!.todaySaveButton,
                       style: LifeType.body(context)
                           .copyWith(fontWeight: FontWeight.w600),
                     ),
@@ -300,7 +296,16 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
   }
 
   Widget _buildTrendChart(BuildContext context) {
-    final days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    final l10n = AppLocalizations.of(context)!;
+    final days = [
+      l10n.todayWeekdayShortMon,
+      l10n.todayWeekdayShortTue,
+      l10n.todayWeekdayShortWed,
+      l10n.todayWeekdayShortThu,
+      l10n.todayWeekdayShortFri,
+      l10n.todayWeekdayShortSat,
+      l10n.todayWeekdayShortSun,
+    ];
     // Align to today
     final today = DateTime.now().weekday; // 1=Mon
     final reorderedDays = <String>[];
@@ -315,7 +320,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('SON 7 GÜN',
+          Text(AppLocalizations.of(context)!.todaySectionLast7Days,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 16),
           SizedBox(
@@ -370,11 +375,19 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
   }
 
   Widget _buildMoodSelector(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final moodLabels = [
+      l10n.todayMoodLabelVeryBad,
+      l10n.todayMoodLabelBad,
+      l10n.todayMoodLabelNormal,
+      l10n.todayMoodLabelGood,
+      l10n.todayMoodLabelVeryGood,
+    ];
     return GlassSection(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('BUGÜN NASIL HİSSEDİYORSUN?',
+          Text(l10n.todayMoodSelectorHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 16),
           Row(
@@ -406,7 +419,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        _moodLabels[i],
+                        moodLabels[i],
                         style: LifeType.caption(context).copyWith(
                           color: isSelected
                               ? _moodColors[i]
@@ -551,7 +564,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
     setState(() => _saved = true);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Ruh hâlin kaydedildi',
+        content: Text(AppLocalizations.of(context)!.todayMoodSavedSnack,
             style: LifeType.body(context)
                 .copyWith(color: LifeTokens.bgPrimary)),
         backgroundColor: LifeTokens.success,

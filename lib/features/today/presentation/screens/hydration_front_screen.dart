@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class HydrationFrontScreen extends ConsumerStatefulWidget {
@@ -29,7 +30,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
     final vm = ref.watch(hydrationFrontVMProvider(date));
 
     return GlassScreenScaffold(
-      title: 'Hidrasyon',
+      title: AppLocalizations.of(context)!.todayHydrationTitle,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
@@ -84,7 +85,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('HIZLI EKLE',
+                Text(AppLocalizations.of(context)!.todaySectionQuickAddShort,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
                 Row(
@@ -105,7 +106,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                         keyboardType: TextInputType.number,
                         style: LifeType.numInline(context),
                         decoration: InputDecoration(
-                          hintText: 'Özel ml',
+                          hintText: AppLocalizations.of(context)!.todayHydrationCustomMlHint,
                           hintStyle: LifeType.body(context)
                               .copyWith(color: LifeTokens.inkTertiary),
                           border: InputBorder.none,
@@ -149,9 +150,9 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('BUGÜNÜN KAYITLARI',
+                    Text(AppLocalizations.of(context)!.todayHydrationTodaysLogHeader,
                         style: LifeType.sectionLabel(context)),
-                    Text('${vm.entries.length} kayıt',
+                    Text(AppLocalizations.of(context)!.todayHydrationRecordCount(vm.entries.length),
                         style: LifeType.numCaption(context)
                             .copyWith(fontSize: 12)),
                   ],
@@ -161,7 +162,7 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Center(
-                      child: Text('Henüz kayıt yok.',
+                      child: Text(AppLocalizations.of(context)!.todayHydrationEmpty,
                           style: LifeType.caption(context).copyWith(
                               color: LifeTokens.inkTertiary)),
                     ),

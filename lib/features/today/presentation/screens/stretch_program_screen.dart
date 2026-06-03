@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class StretchProgramScreen extends ConsumerWidget {
@@ -15,7 +16,7 @@ class StretchProgramScreen extends ConsumerWidget {
     final vm = ref.watch(stretchProgramVMProvider(date));
 
     return GlassScreenScaffold(
-      title: 'Esneme ve Mobilite',
+      title: AppLocalizations.of(context)!.todayStretchTitle,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [

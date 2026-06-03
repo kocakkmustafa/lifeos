@@ -15,6 +15,7 @@ import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
 import 'package:lifeos/features/brain/presentation/mood_checkin.dart';
 import 'package:lifeos/features/vehicle/models/vehicle_model.dart';
 import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -52,9 +53,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final streak = StreakService.computeOverallStreak();
     final coachLine = alignment.suggestion.trim();
 
+    final l10n = AppLocalizations.of(context)!;
+
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: _turkishDate(date),
+        leftLabel: _turkishDate(context, date),
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'today'),
@@ -74,20 +77,20 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           const CycleSection(),
           const TodayRoutinesSection(),
           const SizedBox(height: LifeTokens.space6),
-          Text('BUGÜN ALANLARINDA', style: LifeType.sectionLabel(context)),
+          Text(l10n.todaySectionDomains, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _domainRow(
             context,
             domain: LifeDomain.health,
-            label: 'Sağlık',
-            metrics: _healthMetrics(health),
+            label: l10n.todayDomainHealth,
+            metrics: _healthMetrics(context, health),
             onTap: () => context.push('/health'),
           ),
           _domainRow(
             context,
             domain: LifeDomain.finance,
-            label: 'Finans',
-            metrics: ['${_signedTry(finance.dailyNet)} bugün'],
+            label: l10n.todayDomainFinance,
+            metrics: [l10n.todayFinanceDailyNet(_signedTry(finance.dailyNet))],
             metricColors: [
               finance.dailyNet > 0 ? LifeTokens.success : null,
             ],
@@ -96,9 +99,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           _domainRow(
             context,
             domain: LifeDomain.education,
-            label: 'Eğitim',
+            label: l10n.todayDomainEducation,
             metrics: [
-              '${education.totalTasks - education.completedTasks} görev bekliyor',
+              l10n.todayEducationTasksPending(
+                  education.totalTasks - education.completedTasks),
             ],
             metricColors: const [LifeTokens.inkTertiary],
             onTap: () => context.push('/education'),
@@ -106,24 +110,24 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           _domainRow(
             context,
             domain: LifeDomain.life,
-            label: 'Yaşam',
-            metrics: ['hizalama ${(alignment.score / 10).round()}/10'],
+            label: l10n.todayDomainLife,
+            metrics: [l10n.todayLifeAlignment((alignment.score / 10).round())],
             onTap: () => context.push('/life-dashboard'),
           ),
           _domainRow(
             context,
             domain: LifeDomain.vehicle,
-            label: 'Araç',
-            metrics: _vehicleMetrics(vehicles),
+            label: l10n.todayDomainVehicle,
+            metrics: _vehicleMetrics(context, vehicles),
             isLast: true,
             onTap: () => context.push('/vehicle'),
           ),
           const SizedBox(height: LifeTokens.space6),
-          Text('HIZLI GİRİŞ', style: LifeType.sectionLabel(context)),
+          Text(l10n.todaySectionQuickAdd, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
-          _quickChips(),
+          _quickChips(context),
           const SizedBox(height: LifeTokens.space6),
-          Text('GÜNLÜK', style: LifeType.sectionLabel(context)),
+          Text(l10n.todaySectionJournal, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _journal(context),
           const SizedBox(height: LifeTokens.space6),
@@ -134,55 +138,56 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 
   // ── Turkish date label ────────────────────────────────────────────
-  static const _trMonths = [
-    'Ocak',
-    'Şubat',
-    'Mart',
-    'Nisan',
-    'Mayıs',
-    'Haziran',
-    'Temmuz',
-    'Ağustos',
-    'Eylül',
-    'Ekim',
-    'Kasım',
-    'Aralık',
-  ];
-  static const _trWeekdays = [
-    'Pazartesi',
-    'Salı',
-    'Çarşamba',
-    'Perşembe',
-    'Cuma',
-    'Cumartesi',
-    'Pazar',
-  ];
-
-  String _turkishDate(DateTime date) {
-    final month = _trMonths[date.month - 1];
-    final weekday = _trWeekdays[date.weekday - 1];
+  String _turkishDate(BuildContext context, DateTime date) {
+    final l10n = AppLocalizations.of(context)!;
+    final months = [
+      l10n.todayMonthJanuary,
+      l10n.todayMonthFebruary,
+      l10n.todayMonthMarch,
+      l10n.todayMonthApril,
+      l10n.todayMonthMay,
+      l10n.todayMonthJune,
+      l10n.todayMonthJuly,
+      l10n.todayMonthAugust,
+      l10n.todayMonthSeptember,
+      l10n.todayMonthOctober,
+      l10n.todayMonthNovember,
+      l10n.todayMonthDecember,
+    ];
+    final weekdays = [
+      l10n.todayWeekdayMonday,
+      l10n.todayWeekdayTuesday,
+      l10n.todayWeekdayWednesday,
+      l10n.todayWeekdayThursday,
+      l10n.todayWeekdayFriday,
+      l10n.todayWeekdaySaturday,
+      l10n.todayWeekdaySunday,
+    ];
+    final month = months[date.month - 1];
+    final weekday = weekdays[date.weekday - 1];
     return '${date.day} $month · $weekday';
   }
 
   // ── Domain metric builders ────────────────────────────────────────
-  List<String> _healthMetrics(HealthAggregates health) {
+  List<String> _healthMetrics(BuildContext context, HealthAggregates health) {
     final metrics = <String>['${health.dietKcal} kcal'];
     final totalMin = health.sleepTstMinutes.round();
     if (totalMin > 0) {
       final h = totalMin ~/ 60;
       final m = totalMin % 60;
-      metrics.add('uyku ${h}s ${m}d');
+      metrics.add(AppLocalizations.of(context)!.todayHealthSleepMetric(h, m));
     }
     return metrics;
   }
 
-  List<String> _vehicleMetrics(List<Vehicle> vehicles) {
-    if (vehicles.isEmpty) return const ['araç eklenmedi'];
+  List<String> _vehicleMetrics(BuildContext context, List<Vehicle> vehicles) {
+    final l10n = AppLocalizations.of(context)!;
+    if (vehicles.isEmpty) return [l10n.todayVehicleNoneAdded];
     final v = vehicles.first;
     final metrics = <String>['${v.mileage.round()} km'];
     final service = v.nextServiceDate;
     if (service != null) {
-      metrics.add('servis ${_turkishDate(service)}');
+      metrics.add(l10n.todayVehicleService(_turkishDate(context, service)));
     }
     return metrics;
   }
@@ -198,7 +203,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Text('${_timeGreeting()}.', style: LifeType.hero(context)),
+          child: Text('${_timeGreeting(context)}.', style: LifeType.hero(context)),
         ),
         if (streakDays > 0) ...[
           const SizedBox(width: LifeTokens.space3),
@@ -211,12 +216,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     );
   }
 
-  String _timeGreeting() {
+  String _timeGreeting(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final hour = DateTime.now().hour;
-    if (hour >= 5 && hour < 12) return 'Günaydın';
-    if (hour >= 12 && hour < 18) return 'Tünaydın';
-    if (hour >= 18 && hour < 22) return 'İyi akşamlar';
-    return 'İyi geceler';
+    if (hour >= 5 && hour < 12) return l10n.todayGreetingMorning;
+    if (hour >= 12 && hour < 18) return l10n.todayGreetingAfternoon;
+    if (hour >= 18 && hour < 22) return l10n.todayGreetingEvening;
+    return l10n.todayGreetingNight;
   }
 
   Widget _streakChip(BuildContext context, {required int days}) {
@@ -238,7 +244,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             ),
           ),
           const SizedBox(width: 6),
-          Text('$days gün',
+          Text(AppLocalizations.of(context)!.todayStreakDays(days),
               style: LifeType.caption(context).copyWith(fontSize: 12)),
         ],
       ),
@@ -333,8 +339,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 
   // ── Quick chips ───────────────────────────────────────────────────
-  Widget _quickChips() {
-    const items = ['+ kilo', '+ öğün', '+ işlem', '+ pomodoro', '+ ruh hali', '+ km'];
+  Widget _quickChips(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final items = [
+      l10n.todayQuickChipWeight,
+      l10n.todayQuickChipMeal,
+      l10n.todayQuickChipTransaction,
+      l10n.todayQuickChipPomodoro,
+      l10n.todayQuickChipMood,
+      l10n.todayQuickChipKm,
+    ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -371,7 +385,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               border: InputBorder.none,
               isCollapsed: true,
               contentPadding: EdgeInsets.zero,
-              hintText: 'Bugün aklından neler geçiyor?',
+              hintText: AppLocalizations.of(context)!.todayJournalHint,
               hintStyle: LifeType.body(context).copyWith(
                 fontSize: 14,
                 color: LifeTokens.inkTertiary,
@@ -387,7 +401,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
-                'Kaydet →',
+                AppLocalizations.of(context)!.todayJournalSave,
                 style: LifeType.body(context).copyWith(
                   fontSize: 13,
                   color: LifeTokens.accent,
@@ -405,7 +419,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     if (text.isEmpty) return;
 
     final firstLine = text.split('\n').first.trim();
-    final title = firstLine.isEmpty ? 'Günlük' : firstLine;
+    final title = firstLine.isEmpty
+        ? AppLocalizations.of(context)!.todayJournalDefaultTitle
+        : firstLine;
 
     await ref.read(journalProvider.notifier).addEntry(
           JournalEntry.create(
@@ -418,7 +434,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     if (!mounted) return;
     _journalCtrl.clear();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Günlük kaydedildi')),
+      SnackBar(content: Text(AppLocalizations.of(context)!.todayJournalSavedSnack)),
     );
   }
 
@@ -438,12 +454,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Bugünü 5 dakika anlat',
+                  AppLocalizations.of(context)!.todayZReportTitle,
                   style: LifeType.h2(context).copyWith(fontSize: 16),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Z-Raporu · gün sonu debrief',
+                  AppLocalizations.of(context)!.todayZReportSubtitle,
                   style: LifeType.caption(context).copyWith(
                     fontSize: 12,
                     color: LifeTokens.inkTertiary,
@@ -454,7 +470,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ),
           const SizedBox(width: LifeTokens.space3),
           LifeButton.accent(
-            label: 'Başla',
+            label: AppLocalizations.of(context)!.todayZReportStart,
             onPressed: () => context.push('/z-raporu'),
           ),
         ],
