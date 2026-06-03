@@ -82,5 +82,2772 @@
   "mentorStoic": "Stoik Bilge",
   "explainScore": "Bu skor nasıl hesaplandı?",
   "lifetimeAccess": "Ömür Boyu",
-  "oneTimePayment": "Tek seferlik ödeme"
+  "oneTimePayment": "Tek seferlik ödeme",
+  "brainTopBarLabel": "Beyin",
+  "brainCrossPatternsHero": "Çapraz örüntüler.",
+  "brainInsightsLoadError": "İçgörüler yüklenemedi: {error}",
+  "@brainInsightsLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "brainAskSectionLabel": "BEYNE SOR",
+  "brainAskHelper": "Kendi yaşam verine dayalı bir soru sor — örn. \"en iyi uyuduğum günlerde ne yapıyorum?\"",
+  "brainAskThinking": "Beyin düşünüyor…",
+  "brainAskButton": "Beyne sor",
+  "brainDisclaimerShort": "Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
+  "brainInsightsEmpty": "Yeterli veri toplandıkça örüntüler burada belirir.\nRutin, mood ve uyku işaretledikçe beyin, alanlar arası bağları yüzeye çıkarmaya başlar.",
+  "brainInsightsSummary": "{total} ilişki yakaladım — {strong} güçlü işaret. Hangisine bakmak istersin?",
+  "@brainInsightsSummary": {
+    "placeholders": {
+      "total": {},
+      "strong": {}
+    }
+  },
+  "brainFilterAll": "Tümü · {count}",
+  "@brainFilterAll": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "brainFilterStrong": "Güçlü · {count}",
+  "@brainFilterStrong": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "brainInsightsLast90Days": "SON 90 GÜN",
+  "brainNoStrongInFilter": "Bu filtrede güçlü örüntü yok.",
+  "brainCorrelationFootnote": "Örüntüler korelasyondur. Güç ≥ 0.7 sağlam · 0.5–0.7 olası. Nedensellik ima etmez — birlikte değişen sinyallerdir.",
+  "brainInsightSentencePositive": "\"{a}\" yükseldikçe \"{b}\" da yükselme eğiliminde.",
+  "@brainInsightSentencePositive": {
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
+  "brainInsightSentenceNegative": "\"{a}\" yükseldikçe \"{b}\" düşme eğiliminde.",
+  "@brainInsightSentenceNegative": {
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
+  "brainInsightStrengthLabel": "güç",
+  "brainInsightDetailMeasured": "{note}\n{n} ortak günde ölçüldü (r = {r}).",
+  "@brainInsightDetailMeasured": {
+    "placeholders": {
+      "note": {},
+      "n": {},
+      "r": {}
+    }
+  },
+  "brainInsightHideWrong": "Yanlış · gizle",
+  "brainMiniChartInsufficient": "yetersiz veri",
+  "brainAskFieldHint": "Beynine bir soru sor…",
+  "brainAnswerNeedsModel": "Sohbet için cihaz-içi AI modeli gerekir (Ayarlar → \"Beyin AI'sını indir\"). O zamana dek yukarıdaki örüntüler, rutinlerini işaretledikçe verinden çıkan bağları gösterir.",
+  "brainAnswerRoleTag": "BEYİN",
+  "brainAnswerGroundedCells": "Dayandığı {count} hücre — yalnızca senin verin.",
+  "@brainAnswerGroundedCells": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "brainSettingsTopBar": "Beyin Ayarları",
+  "brainSettingsSubtitle": "Cihaz-içi beyninin durumu, gizliliği ve yönetimi — hepsi senin kontrolünde.",
+  "brainSettingsPrivacySection": "🔒 GİZLİLİK",
+  "brainSettingsAiModelSection": "🧩 AI MODEL DURUMU",
+  "brainSettingsModelReadError": "Model durumu okunamadı: {error}",
+  "@brainSettingsModelReadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "brainSettingsPreparing": "Hazırlanıyor…",
+  "brainSettingsDownloadAi": "Beyin AI'sını indir",
+  "brainSettingsCycleSection": "🩸 REGL / DÖNGÜ TAKİBİ",
+  "brainSettingsCycleDesc": "Tamamen cihazında kalır. Açarsan Bugün ekranında bir döngü kartı belirir; faz bilgisi mood/uyku ile birlikte içgörüye katılır.",
+  "brainSettingsOpenCycleTracking": "Döngü takibini aç",
+  "brainSettingsCycleCardOpened": "Bugün ekranında döngü kartı açıldı.",
+  "brainSettingsStatsSection": "📊 BEYİN İSTATİSTİĞİ",
+  "brainSettingsCellCountReadError": "Hücre sayısı okunamadı: {error}",
+  "@brainSettingsCellCountReadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "brainSettingsResetSection": "🗑 BEYNİ SIFIRLA",
+  "brainSettingsResetDesc": "Beynindeki tüm bilgi hücrelerini kalıcı olarak siler. Geri alınamaz — dikkatli ol.",
+  "brainSettingsResetting": "Sıfırlanıyor…",
+  "brainSettingsResetButton": "Beyni sıfırla",
+  "brainSettingsDisclaimer": "Beynin cihazında, şifreli kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
+  "brainSettingsPrivacyCard": "Beynin %100 cihazında, şifreli (sqlite3mc). Hiçbir kişisel veri dışarı çıkmaz. Yalnız fiyat/haber/hava için anonim sorgu gider.",
+  "brainSettingsModelNotDownloaded": "AI beyni henüz indirilmedi. İndirdiğinde günlerini otomatik yapılandırır ve beyne kişisel sorular sorabilirsin. O zamana dek beyin yalnızca senin elle verdiğin bilgiden örüntü çıkarır.",
+  "brainSettingsModelLabel": "Model",
+  "brainSettingsTierLabel": "Katman",
+  "brainSettingsStatusLabel": "Durum",
+  "brainSettingsStatusLoaded": "Yüklü",
+  "brainSettingsStatusDownloaded": "İndirildi",
+  "brainSettingsStatusNotDownloaded": "İndirilmedi",
+  "brainSettingsCapabilitiesLabel": "Yetenekler",
+  "brainTierBasic": "Temel (yalnız metin)",
+  "brainTierStandard": "Standart (metin + RAG)",
+  "brainTierFull": "Tam (çok-modlu)",
+  "brainTierNone": "Yok",
+  "brainCapabilityGenerate": "Metin üretimi",
+  "brainCapabilityEmbed": "Anlamsal arama",
+  "brainCapabilityFunctionCall": "Yapılandırılmış çıkarım",
+  "brainCapabilityTranscribe": "Sesi metne çevirme",
+  "brainCapabilityVision": "Görsel anlama",
+  "brainSettingsCellCountEmpty": "Beyninde henüz bilgi hücresi yok. \"Beyin Kurulumu\" ile tohumla ya da \"Z-Rapor\" ile gününü işle.",
+  "brainSettingsCellCount": "Beyninde {count} bilgi hücresi var.",
+  "@brainSettingsCellCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "brainSettingsDownloadSnack": "AI modeli indiriliyor/yükleniyor… İlk model büyük (~2.4GB) — Wi-Fi önerilir. Tamamlanınca durum güncellenir.",
+  "brainSettingsDownloadSuccess": "AI beyni hazır ✅ — öneriler artık cihazda üretilecek.",
+  "brainSettingsDownloadFailed": "Model yüklenemedi. Gereken: ağ + yeterli cihaz belleği (embedder/1B için HuggingFace token). Tekrar deneyebilirsin.",
+  "brainSettingsResetDone": "Beynin sıfırlandı.",
+  "brainSettingsResetDialogBody": "Beynindeki TÜM bilgi hücreleri (sağlık profili, hedefler, işlenen günler, çıkarılan örüntüler) kalıcı olarak silinir.",
+  "brainSettingsResetIrreversible": "Bu işlem geri alınamaz.",
+  "brainSettingsCancel": "İptal",
+  "brainSetupTopBar": "Beyin Kurulumu",
+  "brainSetupTitle": "Beynini tohumla",
+  "brainSetupSubtitle": "Verdiğin bilgiler CİHAZINDA kalır; sana özel beynini oluşturur. Hiçbiri buluta gönderilmez — istediğin kadarını paylaş, hepsi opsiyonel.",
+  "brainSetupHealthSection": "🩺 SAĞLIK PROFİLİ",
+  "brainSetupHealthDesc": "Beynin önerilerini güvenli tutması için — eklediklerin teşhis değil, yalnızca bağlamdır.",
+  "brainSetupDiseasesLabel": "Hastalıklar",
+  "brainSetupDiseasesHint": "Örn. Tip 2 diyabet",
+  "brainSetupAllergiesLabel": "Alerjiler",
+  "brainSetupAllergiesHint": "Örn. Fıstık, polen",
+  "brainSetupMedicationsLabel": "İlaçlar",
+  "brainSetupMedicationsHint": "Örn. Metformin",
+  "brainSetupSupplementsLabel": "Takviyeler",
+  "brainSetupSupplementsHint": "Örn. D vitamini, omega-3",
+  "brainSetupCurrentSelfSection": "🪞 ŞU ANKİ BEN",
+  "brainSetupCurrentSelfHint": "Şu an kendini nasıl tanımlarsın?",
+  "brainSetupDreamSelfSection": "✨ HAYALİMDEKİ BEN",
+  "brainSetupDreamSelfHint": "Olmak istediğin?",
+  "brainSetupGoalsSection": "🎯 HEDEFLER",
+  "brainSetupGoalsDesc": "Somut ya da soyut olabilir.",
+  "brainSetupGoalsLabel": "Hedeflerin",
+  "brainSetupGoalsHint": "Maraton koşmak / Daha az ekran…",
+  "brainSetupSeeding": "Beyin kuruluyor…",
+  "brainSetupBuildButton": "Beynimi oluştur",
+  "brainSetupSkipButton": "Şimdilik geç",
+  "brainSetupNeedAtLeastOne": "Beynini oluşturmak için en az bir bilgi ekle (hastalık, hedef ya da \"şu anki ben\").",
+  "brainSetupBuiltSnack": "Beynin {count} bilgiyle kuruldu.",
+  "@brainSetupBuiltSnack": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "brainSetupResultSuccess": "Beynin {count} bilgiyle kuruldu. Artık günlerini yalnızca senin verinden okumaya hazır.",
+  "@brainSetupResultSuccess": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "brainSetupResultEmpty": "Beyne eklenecek bilgi bulunamadı. Dilersen alanları doldurup tekrar dene.",
+  "brainSetupResultRoleTag": "BEYİN · KURULDU",
+  "brainSetupDisclaimer": "Verdiğin bilgiler cihazında kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
+  "brainSetupAddButton": "Ekle",
+  "brainZReportTopBar": "Z-Rapor",
+  "brainZReportTitle": "Günü beyne işle",
+  "brainZReportSubtitle": "Akşam birkaç cümleyle gününü anlat — beyin, yalnızca SENİN verinden, cihazında gizli kalarak öğrenir.",
+  "brainZReportVoiceSection": "🎙 SESLİ RAPOR",
+  "brainZReportVoiceDesc": "Kaydı başlat, gününü anlat, durdur. Çözümlenince aşağıdaki metni düzenleyebilir — ya da elle de yazabilirsin.",
+  "brainZReportFoodSection": "🍽 YEMEK FOTOĞRAFI",
+  "brainZReportFoodDesc": "Öğünlerini fotoğrafla — AI hazır olunca her kareyi otomatik analiz eder (yemek sınıfı + porsiyon).",
+  "brainZReportTakePhoto": "Fotoğraf çek",
+  "brainZReportPickGallery": "Galeriden seç",
+  "brainZReportAutoAnalyzed": "AI hazır olunca otomatik analiz edilir.",
+  "brainZReportProcessSection": "📝 GÜNÜ İŞLE",
+  "brainZReportProcessing": "Beyin işliyor…",
+  "brainZReportEmptyNote": "İşlemek için önce gününü birkaç cümleyle anlat ya da bir yemek fotoğrafı ekle.",
+  "brainZReportNoMetrics": "Bu rapordan henüz ölçülebilir bir şey çıkarılamadı. AI beynin indirildiğinde gününü otomatik olarak yapılandırır.",
+  "brainZReportResultProcessed": "{count} ölçüm beyne işlendi. Günün, alanlar-arası örüntülerin bir parçası oldu.",
+  "@brainZReportResultProcessed": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "brainZReportResultRoleTag": "BEYİN · İŞLENDİ",
+  "brainZReportNeedsConfirmation": "Şu metrikler onay bekliyor (çift sayım şüphesi): {metrics}.",
+  "@brainZReportNeedsConfirmation": {
+    "placeholders": {
+      "metrics": {}
+    }
+  },
+  "brainZReportTranscriptHint": "Bugün ne yaptın? Örn. \"2 litre su içtim, 8 bin adım attım, akşam 30 dakika yürüdüm…\"",
+  "brainZReportTranscribing": "Çözümleniyor…",
+  "brainZReportStopRecording": "Kaydı durdur",
+  "brainZReportStartRecording": "Kaydı başlat",
+  "brainZReportRecordingPulse": "Kaydediliyor",
+  "brainZReportDisclaimer": "Yakalanan veriler cihazında kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
+  "brainPaywallTopBar": "Planlar",
+  "brainPaywallSubtitle": "Beynini ne kadar açacağını sen seç. Her zaman tek dokunuşla yükseltebilir ya da düşürebilirsin.",
+  "brainPaywallFootnote": "Abonelikler App Store / Google Play üzerinden yönetilir; dilediğin an iptal edebilirsin. Beynin her planda %100 cihazında ve şifreli kalır.",
+  "brainPaywallPlanFreeName": "Free",
+  "brainPaywallPlanFreeTagline": "Tek alanda temel takip — ücretsiz başla.",
+  "brainPaywallPlanFreeCta": "Ücretsiz devam et",
+  "brainPaywallPlanMidName": "Orta",
+  "brainPaywallPlanMidTagline": "AI beyni + tüm alanlar + alanlar-arası içgörü.",
+  "brainPaywallPlanMidCta": "Orta'ya geç",
+  "brainPaywallPlanFullName": "Tam",
+  "brainPaywallPlanFullTagline": "Her şey açık — canlı veri ve sınırsız geçmiş dahil.",
+  "brainPaywallPlanFullCta": "Tam'a yükselt",
+  "brainPaywallCapMultiDomain": "Tüm yaşam alanları",
+  "brainPaywallCapAiBrain": "AI beyni (cihaz-içi Gemma)",
+  "brainPaywallCapCrossDomain": "Alanlar-arası içgörü",
+  "brainPaywallCapVoiceZReport": "Sesli Z-rapor",
+  "brainPaywallCapPhotoAnalysis": "Yemek fotoğrafı analizi",
+  "brainPaywallCapExternalData": "Canlı fiyat/haber/hava",
+  "brainPaywallCapUnlimitedHistory": "Sınırsız geçmiş",
+  "brainPaywallTrialBannerBold": "1 ay ücretsiz deneme",
+  "brainPaywallTrialBannerRest": " — tüm alanlar açık.",
+  "brainPaywallFreeLimitNote": "Tek alan · Son {days} gün",
+  "@brainPaywallFreeLimitNote": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "brainPaywallRecommendedBadge": "Önerilen",
+  "brainPaywallPurchaseSoon": "Abonelik satın alma yakında — store kurulumu tamamlandığında aktif olur.",
+  "brainCycleOptInQuestion": "Regl / döngü takip etmek ister misin?",
+  "brainCycleOptInPrivacy": "Tamamen cihazında kalır, dışarı çıkmaz. İstediğin an kapatır ve tüm veriyi silebilirsin.",
+  "brainCycleOptInYes": "Evet, kur",
+  "brainCycleOptInNo": "Hayır",
+  "brainCycleOptInSkip": "Şimdilik atla",
+  "brainCycleSetupTitle": "DÖNGÜ KURULUMU",
+  "brainCycleAvgLength": "Ortalama döngü uzunluğu",
+  "brainCycleLastPeriodStart": "Son adet başlangıcı",
+  "brainCycleRegularityLabel": "Düzenlilik",
+  "brainCycleStatusOptional": "Durum (opsiyonel)",
+  "brainCycleClear": "temizle",
+  "brainCycleSaving": "Kaydediliyor…",
+  "brainCycleSave": "Kaydet",
+  "brainCycleStepperDays": "{value} gün",
+  "@brainCycleStepperDays": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "brainCycleChange": "değiştir",
+  "brainCycleTodaysPhase": "BUGÜNKÜ FAZ",
+  "brainCycleEdit": "Düzenle",
+  "brainCycleLengthRow": "Döngü uzunluğu",
+  "brainCycleLengthDaysValue": "{count} gün",
+  "@brainCycleLengthDaysValue": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "brainCycleStatusRow": "Durum",
+  "brainMoodErrorRead": "Şu an okunamadı. Verilerin cihazda güvende.",
+  "brainMoodRetry": "Tekrar dene",
+  "brainMoodTodayLabel": "BUGÜN",
+  "brainMoodEditLink": "düzenle",
+  "brainMoodRow": "Ruh halin",
+  "brainEnergyRow": "Enerji",
+  "brainMoodFormTitle": "BUGÜN NASILSIN?",
+  "brainMoodLabel": "Ruh hali",
+  "brainMoodFactorsLabel": "Etkileyen faktörler",
+  "brainMoodFactorsHide": "gizle",
+  "brainMoodFactorsAdd": "ekle",
+  "brainMoodSaving": "Kaydediliyor…",
+  "brainMoodSave": "Kaydet",
+  "brainMoodHistoryDisconnected": "Bağlanılamadı. Verilerin cihazda güvende.",
+  "brainMoodHistoryEmpty": "Henüz mood kaydın yok. İlk girişini yap.",
+  "brainMoodHistoryLast30": "Son 30 gün",
+  "brainMoodHistorySubtitle": "Ruh halin gün gün. Yükseklik = daha iyi.",
+  "brainMoodHistoryRecentEntries": "SON GİRİŞLER",
+  "brainMoodHistoryEntryValue": "{mood} · enerji {energy}/5",
+  "@brainMoodHistoryEntryValue": {
+    "placeholders": {
+      "mood": {},
+      "energy": {}
+    }
+  },
+  "brainStreakCurrent": "Mevcut seri",
+  "brainStreakLongest": "En uzun",
+  "brainStreakRestart": "Yeniden başla — en iyin {days} gündü 💪",
+  "@brainStreakRestart": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "brainStreakOneDay": "1 gün",
+  "brainStreakDays": "{count} gün",
+  "@brainStreakDays": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "brainStreakFreezeActive": "Dondurucu aktif — serin korunuyor",
+  "brainStreakHeatmapEmpty": "Henüz veri yok. İlk gününü tamamla.",
+  "brainStreakLegendCompleted": "tamamlandı",
+  "brainStreakLegendSkipped": "atlandı",
+  "brainStreakLegendMissed": "kaçırıldı",
+  "brainStreakBadgeDay": "gün",
+  "brainDomainDefaultEmpty": "Henüz veri yok. İlk girişini yap.",
+  "brainDomainAddAction": "+ Ekle",
+  "brainDomainTodayLabel": "BUGÜN",
+  "brainDomainDailySummaryEmpty": "Bugün için henüz özet yok. Gün ilerledikçe dolacak.",
+  "educationAreaTitle": "Alanlar · Eğitim",
+  "educationPillToday": "Bugün",
+  "educationPillCourses": "Kurslar",
+  "educationPillBooks": "Kitaplar",
+  "educationPillPomodoro": "Pomodoro",
+  "educationPillPlan": "Plan",
+  "educationPillReview": "Değerlendirme",
+  "educationAddTaskTemplateChip": "+ Görev / Şablon ekle",
+  "educationHubSheetTitle": "Eğitim · Görev / Şablon ekle",
+  "educationHubSheetSubtitle": "Hızlı görev, hazır şablon, veya gelişmiş araçlar.",
+  "educationSectionQuickAdd": "HIZLI EKLE",
+  "educationHubNewTaskTitle": "Yeni görev",
+  "educationHubNewTaskSub": "Kurs, kitap, ödev ekle",
+  "educationHubNewBookTitle": "Yeni kitap",
+  "educationHubNewBookSub": "Okuma listesine ekle",
+  "educationSectionStudyTemplates": "ÇALIŞMA ŞABLONLARI",
+  "educationHubPomodoroVariantsTitle": "Pomodoro varyantları",
+  "educationHubPomodoroVariantsSub": "Klasik 25/5, 52/17, 90 dk · 5 farklı",
+  "educationHubStudyTechniquesTitle": "Çalışma teknikleri",
+  "educationHubStudyTechniquesSub": "Spaced rep, Active recall, Feynman",
+  "educationSectionAdvancedTools": "GELİŞMİŞ ARAÇLAR",
+  "educationHubWeeklyPlanningTitle": "Haftalık planlama",
+  "educationHubWeeklyPlanningSub": "12 saat dağılımı",
+  "educationHubWeeklyReviewTitle": "Haftalık değerlendirme",
+  "educationHubWeeklyReviewSub": "Saat, oturum, ROI özetleri",
+  "educationHubRoutineTemplatesTitle": "Rutin şablonları",
+  "educationHubRoutineTemplatesSub": "Sabah çalışma blokları",
+  "educationHubHistoryTitle": "Geçmiş",
+  "educationHubHistorySub": "Tüm tamamlanmış görevler",
+  "educationHeroThisWeek": "BU HAFTA",
+  "educationHeroStudyLabel": "çalışma",
+  "educationPomodoroAppBar": "Eğitim · Pomodoro",
+  "educationPomodoroSessionHeadline": "{session}. seans · {minutes} dakika kaldı.",
+  "@educationPomodoroSessionHeadline": {
+    "placeholders": {
+      "session": {},
+      "minutes": {}
+    }
+  },
+  "educationPomodoroFocusMode": "odak modu",
+  "educationPomodoroShortBreak": "kısa mola",
+  "educationPomodoroLongBreak": "uzun mola",
+  "educationPomodoroPause": "Duraklat",
+  "educationPomodoroResume": "Devam",
+  "educationPomodoroBreak": "Mola",
+  "educationPomodoroReset": "Sıfırla",
+  "educationPomodoroTodaySessions": "BUGÜNKÜ OTURUMLAR",
+  "educationPomodoroTodayTotalFocus": "Bugünkü toplam odak",
+  "educationHistoryAppBar": "Eğitim · Geçmiş",
+  "educationHistoryStudyHistory": "ÇALIŞMA GEÇMİŞİ",
+  "educationHistorySubtitle": "Tutarlılık ve son haftalar.",
+  "educationHistoryRecentWeeks": "SON HAFTALAR",
+  "educationHistoryThisWeek": "Bu Hafta",
+  "educationHistoryLastWeek": "Geçen Hafta",
+  "educationHistoryTwoWeeksAgo": "2 Hafta Önce",
+  "educationHistoryThreeWeeksAgo": "3 Hafta Önce",
+  "educationHistoryConsistencyHeatmap": "Tutarlılık Isı Haritası",
+  "educationHistoryLast90Days": "Son 90 gün",
+  "educationRoutineEditorAppBar": "Eğitim · Program Düzenle",
+  "educationRoutineEditorNoBlocks": "Bu gün için blok yok",
+  "educationRoutineEditorAddBlock": "Blok Ekle",
+  "educationRoutineEditorNewBlock": "YENİ BLOK",
+  "educationRoutineEditorAddStudyBlock": "Bir çalışma bloku ekle",
+  "educationRoutineEditorTitleHint": "Başlık (örn. Sabah Çalışması)",
+  "educationRoutineEditorStartTime": "Başlangıç: {time}",
+  "@educationRoutineEditorStartTime": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "educationRoutineEditorEndTime": "Bitiş: {time}",
+  "@educationRoutineEditorEndTime": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "educationRoutineEditorSubjectOptional": "Konu (Opsiyonel)",
+  "educationTaskDetailTitleFallback": "Görev",
+  "educationTaskDetailNotFound": "Görev bulunamadı.",
+  "educationTaskDetailNoEstimate": "Tahmin yok",
+  "educationTaskDetailCompleted": "Tamamlandı",
+  "educationTaskDetailInProgress": "Devam ediyor",
+  "educationTaskDetailMinutesWorkedToday": "Bugün {minutes} dk çalışıldı",
+  "@educationTaskDetailMinutesWorkedToday": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "educationTaskDetailProgress": "İLERLEME",
+  "educationTaskDetailAddSession": "ÇALIŞMA OTURUMU EKLE",
+  "educationTaskDetailMinutesHint": "Dakika",
+  "educationTaskDetailAddSessionButton": "Oturum ekle",
+  "educationTaskDetailMarkCompleted": "Tamamlandı olarak işaretle",
+  "educationTaskDetailTaskCompleted": "Görev tamamlandı",
+  "educationTaskDetailTodayActivity": "BUGÜNKÜ ETKİNLİK",
+  "educationTaskDetailHistoryProgress": "{percent}% · {minutes} dk çalışıldı",
+  "@educationTaskDetailHistoryProgress": {
+    "placeholders": {
+      "percent": {},
+      "minutes": {}
+    }
+  },
+  "educationTaskDetailSnackSaved": "{minutes} dk · %{percent} kaydedildi",
+  "@educationTaskDetailSnackSaved": {
+    "placeholders": {
+      "minutes": {},
+      "percent": {}
+    }
+  },
+  "educationTrackerDetailAppBarFallback": "Eğitim · Takipçi",
+  "educationTrackerDetailNotFound": "Takipçi bulunamadı.",
+  "educationTrackerDetailCurrentProgress": "GÜNCEL İLERLEME",
+  "educationTrackerDetailThisWeek": "Bu hafta",
+  "educationTrackerDetailBehindByMinutes": "Hedefin {minutes} dakika gerisinde",
+  "@educationTrackerDetailBehindByMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "educationTrackerDetailOnPlan": "Plan dahilinde",
+  "educationTrackerDetailGoals": "HEDEFLER",
+  "educationTrackerDetailWeeklyGoal": "Haftalık hedef",
+  "educationTrackerDetailMonthlyGoal": "Aylık hedef",
+  "educationTrackerDetailDeadline": "Son tarih",
+  "educationTrackerDetailHealthScore": "TAKİPÇİ SAĞLIK PUANI",
+  "educationTrackerDetailScore": "Puan: {score}/100",
+  "@educationTrackerDetailScore": {
+    "placeholders": {
+      "score": {}
+    }
+  },
+  "educationTrackerDetailHealthAllGreat": "• Her şey harika görünüyor!",
+  "educationTrackerDetailHealthLockedScore": "Puan: 85/100",
+  "educationTrackerDetailHealthLockedReason": "• Tutarlı kayıtlar...",
+  "educationTrackerDetailForecast": "UZUN VADELİ TAHMİN",
+  "educationTrackerDetailForecastLocked": "Mevcut tempoda (ort. 140dk/hafta), yıllık hedefinin ~%78'ine ulaşacaksın.",
+  "educationTrackerDetailAdaptiveSuggestion": "Uyarlanabilir hedef önerisi",
+  "educationTrackerDetailCrushingGoal": "Haftalık hedefini eziyorsun ({percent}%)! Hedefi %10 artıralım mı?",
+  "@educationTrackerDetailCrushingGoal": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "educationTrackerDetailApply": "Uygula",
+  "educationTrackerDetailAddToTomorrow": "Yarınki plana ekle (+30dk)",
+  "educationTrackerDetailAddToWeeklyPackage": "Haftalık pakete ekle",
+  "educationWeeklyReviewAppBar": "Eğitim · Haftalık Değerlendirme",
+  "educationWeeklyReviewExporting": "Rapor dışa aktarılıyor...",
+  "educationWeeklyReviewError": "Hata: {error}",
+  "@educationWeeklyReviewError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "educationWeeklyReviewThisWeek": "BU HAFTA",
+  "educationWeeklyReviewSubtitle": "Haftalık performansın.",
+  "educationWeeklyReviewWeeklyPerformance": "HAFTALIK PERFORMANS",
+  "educationWeeklyReviewStudyTotal": "{hours} çalışma",
+  "@educationWeeklyReviewStudyTotal": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "educationWeeklyReviewGoalsCompleted": "Bu hafta hedeflerinin %{score}'ini tamamladın.",
+  "@educationWeeklyReviewGoalsCompleted": {
+    "placeholders": {
+      "score": {}
+    }
+  },
+  "educationWeeklyReviewBySubject": "KONU BAZINDA",
+  "educationWeeklyReviewAiCoachTag": "AI KOÇ · GELECEK HAFTA",
+  "educationWeeklyReviewAutoAdjustGoals": "Hedefleri Otomatik Ayarla",
+  "educationTrackerSheetTitleRequired": "Başlık gerekli",
+  "educationTrackerSheetEditLabel": "TAKİPÇİ DÜZENLE",
+  "educationTrackerSheetAddLabel": "TAKİPÇİ EKLE",
+  "educationTrackerSheetUpdateTitle": "Takipçiyi Güncelle",
+  "educationTrackerSheetNewTitle": "Yeni Takipçi",
+  "educationTrackerSheetType": "Tür",
+  "educationTrackerSheetTitle": "Başlık",
+  "educationTrackerSheetWeeklyHours": "Haftalık (saat)",
+  "educationTrackerSheetMonthlyHours": "Aylık (saat)",
+  "educationTrackerSheetYearlyHours": "Yıllık (saat)",
+  "educationTrackerSheetDeadlineOptional": "Son tarih (opsiyonel)",
+  "educationTrackerSheetNone": "Yok",
+  "educationTrackerSheetClear": "Temizle",
+  "educationTrackerSheetPick": "Seç",
+  "educationTrackerSheetPriority": "Öncelik",
+  "educationTrackerSheetLinkOptional": "Link (opsiyonel)",
+  "educationTrackerSheetNotesOptional": "Notlar (opsiyonel)",
+  "educationTrackerSheetSave": "Kaydet",
+  "educationTrackerSheetAddTracker": "Takipçi Ekle",
+  "educationTrackerTypeUniversityCourse": "Üniversite dersi",
+  "educationTrackerTypeOnlineCourse": "Online kurs",
+  "educationTrackerTypeExamPrep": "Sınav hazırlığı",
+  "educationTrackerTypeReading": "Okuma",
+  "educationTrackerTypeProjectLearning": "Proje öğrenimi",
+  "educationTaskSheetNewTask": "YENİ GÖREV",
+  "educationTaskSheetAddTask": "Görev Ekle",
+  "educationTaskSheetDeadline": "Son tarih",
+  "educationTaskSheetOptional": "Opsiyonel",
+  "educationTaskSheetEstimatedMinutesOptional": "Tahmini dakika (opsiyonel)",
+  "educationTaskSheetTrackerOptional": "Takipçi (opsiyonel)",
+  "educationInsightsLabel": "İÇGÖRÜLER",
+  "educationInsightsTitle": "Eğitim İçgörüleri",
+  "educationInsightsThisPeriod": "BU PERİYOT",
+  "educationInsightsStudyVsGoal": "{hours}sa çalışma · hedefin %{percent}",
+  "@educationInsightsStudyVsGoal": {
+    "placeholders": {
+      "hours": {},
+      "percent": {}
+    }
+  },
+  "educationInsightsTasksCompleted": "{done}/{total} görev tamamlandı",
+  "@educationInsightsTasksCompleted": {
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
+  "educationInsightsTrackers": "TAKİPÇİLER",
+  "educationInsightsTopTracker": "En çok: {title}",
+  "@educationInsightsTopTracker": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "educationInsightsBehindTracker": "Geride: {title} ({minutes}dk)",
+  "@educationInsightsBehindTracker": {
+    "placeholders": {
+      "title": {},
+      "minutes": {}
+    }
+  },
+  "educationInsightsDeadlineRisk": "TESLİM RİSKİ",
+  "educationInsightsRiskCounts": "{overdue} gecikmiş · {dueSoon} yakında · {ok} planında",
+  "@educationInsightsRiskCounts": {
+    "placeholders": {
+      "overdue": {},
+      "dueSoon": {},
+      "ok": {}
+    }
+  },
+  "educationInsightsRecommendations": "ÖNERİLER",
+  "educationInsightsRecAddHours": "Bu periyotta hedefe ulaşmak için {hours}sa ekle.",
+  "@educationInsightsRecAddHours": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "educationInsightsRecFocusBehind": "\"{title}\"e odaklan — {minutes}dk geride.",
+  "@educationInsightsRecFocusBehind": {
+    "placeholders": {
+      "title": {},
+      "minutes": {}
+    }
+  },
+  "educationInsightsRecDeadlineSoon": "{title} yakında bitiyor — zaman ayır.",
+  "@educationInsightsRecDeadlineSoon": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "educationInsightsRecBuildConsistency": "Daha fazla gün çalışarak tutarlılık inşa et (%{percent}).",
+  "@educationInsightsRecBuildConsistency": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "educationInsightsRecOnTrack": "Devam et — planındasın.",
+  "educationInsightsCloudBackup": "BULUT YEDEK",
+  "educationInsightsSyncData": "Eğitim verilerini senkronize et",
+  "educationInsightsLastSync": "Son sync: {date}",
+  "@educationInsightsLastSync": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "educationInsightsTodayAt": "Bugün {hour}:{minute}",
+  "@educationInsightsTodayAt": {
+    "placeholders": {
+      "hour": {},
+      "minute": {}
+    }
+  },
+  "educationInsightsWeekly": "Haftalık",
+  "educationInsightsCoach": "Koç",
+  "educationInsightsRangeWeek": "Bu hafta",
+  "educationInsightsRangeMonth": "Bu ay",
+  "educationInsightsRangeYear": "Bu yıl",
+  "educationWeeklyReviewSheetLabel": "HAFTALIK DEĞERLENDIRME",
+  "educationWeeklyReviewSheetSummaryTitle": "Bu haftanın özeti",
+  "educationWeeklyReviewSheetHighlights": "Öne çıkanlar: {hours}sa çalışma. {topFocus}",
+  "@educationWeeklyReviewSheetHighlights": {
+    "placeholders": {
+      "hours": {},
+      "topFocus": {}
+    }
+  },
+  "educationWeeklyReviewSheetTopFocus": "En çok odak: {title}.",
+  "@educationWeeklyReviewSheetTopFocus": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "educationWeeklyReviewSheetConsistency": "Tutarlılık: %{percent} gün (seri {streak}, en iyi {best}).",
+  "@educationWeeklyReviewSheetConsistency": {
+    "placeholders": {
+      "percent": {},
+      "streak": {},
+      "best": {}
+    }
+  },
+  "educationWeeklyReviewSheetProblem": "Sorun: {title} {minutes}dk geride.",
+  "@educationWeeklyReviewSheetProblem": {
+    "placeholders": {
+      "title": {},
+      "minutes": {}
+    }
+  },
+  "educationWeeklyReviewSheetNextWeek": "Gelecek hafta: İvmeyi koru. Yaklaşan görevlere zaman ayır.",
+  "educationStudyCoachLabel": "ÇALIŞMA KOÇU",
+  "educationStudyCoachTitle": "Koç tavsiyeleri",
+  "educationStudyCoachWentWell": "İYİ GİDEN",
+  "educationStudyCoachMeetingGoal": "Bu periyotta hedefini karşılıyor/aşıyorsun.",
+  "educationStudyCoachStreak": "{days} günlük serin var.",
+  "@educationStudyCoachStreak": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "educationStudyCoachTasksDone": "{count} görev tamamlandı.",
+  "@educationStudyCoachTasksDone": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "educationStudyCoachLoggedTime": "Çalışma süresi kaydettin — her bit önemli.",
+  "educationStudyCoachToImprove": "GELİŞTİRİLMESİ GEREKEN",
+  "educationStudyCoachAddHoursToGoal": "Hedefe ulaşmak için {hours}sa ekle.",
+  "@educationStudyCoachAddHoursToGoal": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "educationStudyCoachCatchUp": "\"{title}\" konusunda yetiş.",
+  "@educationStudyCoachCatchUp": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "educationStudyCoachOverdueTasks": "{count} gecikmiş görev var.",
+  "@educationStudyCoachOverdueTasks": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "educationStudyCoachConsistencyMoreDays": "Tutarlılık için daha fazla gün çalış.",
+  "educationStudyCoachNoBigIssues": "Büyük sorun yok — devam.",
+  "educationStudyCoachNextActions": "SONRAKİ EYLEMLER",
+  "educationStudyCoachAddToplan": "\"{title}\"i planına ekle.",
+  "@educationStudyCoachAddToplan": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "educationStudyCoachAllocateTomorrow": "Yarın için en yüksek öncelikli takipçine zaman ayır.",
+  "educationStudyCoachReviewRoutine": "Haftalık rutinini gözden geçir.",
+  "educationGrowthProfileLabel": "GELİŞİM PROFİLİ",
+  "educationGrowthProfileTitle": "Profili Kişiselleştir",
+  "educationGrowthProfileSubtitle": "Öğrenme motorunu kişiselleştir.",
+  "educationGrowthProfileCareerGoal": "Kariyer Hedefi",
+  "educationGrowthProfileCareerGoalHint": "örn. Senior ML Engineer",
+  "educationGrowthProfileInterests": "İlgi Alanları",
+  "educationGrowthProfileInterestsHint": "Virgülle ayır (örn. Python, Sistem Tasarımı)",
+  "educationGrowthProfileLevel": "Seviye",
+  "educationGrowthProfileLearningPreference": "Öğrenme Tercihi",
+  "educationGrowthProfileFocusIntensity": "Odak Yoğunluğu",
+  "educationGrowthProfileSave": "Profili Kaydet",
+  "educationPlanGenLabel": "PLAN OLUŞTURUCU",
+  "educationPlanGenTitle": "Yarın için plan",
+  "educationPlanGenTimeBudget": "Zaman bütçesi",
+  "educationPlanGenFocus": "Odak",
+  "educationPlanGenIncludeRoutineBlocks": "Rutin bloklarını dahil et",
+  "educationPlanGenGenerate": "Oluştur",
+  "educationPlanGenWhyThisPlan": "Neden bu plan?",
+  "educationPlanGenTotalMinutes": "Toplam: {minutes} dk",
+  "@educationPlanGenTotalMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "educationPlanGenSaveTomorrowPlan": "Yarınki planı kaydet",
+  "educationPlanFocusBalanced": "Dengeli",
+  "educationPlanFocusDeadlineFirst": "Teslim önce",
+  "educationPlanFocusGoalFirst": "Hedef önce",
+  "educationWeeklyBudgetLabel": "HAFTALIK BÜTÇE",
+  "educationWeeklyBudgetTitle": "Zaman Dağılımı",
+  "educationWeeklyBudgetPrompt": "Bu hafta … dakikam var",
+  "educationWeeklyBudgetAutoAllocate": "Otomatik dağıt",
+  "educationWeeklyBudgetSuggestedAllocation": "ÖNERİLEN DAĞILIM",
+  "educationHeatmapLastNDays": "Son {days} gün",
+  "@educationHeatmapLastNDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "educationDeadlineRadarHeader": "TESLİM TAKİBİ",
+  "educationDeadlineRadarOverdue": "Gecikmiş",
+  "educationDeadlineRadarDaysLeft": "{days}g",
+  "@educationDeadlineRadarDaysLeft": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "educationBadgesTitle": "BAŞARILAR",
+  "educationBadgesError": "Hata: {error}",
+  "@educationBadgesError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "educationSettingsLabel": "AYARLAR",
+  "educationSettingsTitle": "Eğitim Ayarları",
+  "educationSettingsCloudBackupSync": "Bulut yedek & sync",
+  "educationSettingsSyncActive": "Aktif (son sync: bugün)",
+  "educationSettingsDisabled": "Devre dışı",
+  "educationSettingsDailyStudyGoal": "Günlük çalışma hedefi",
+  "educationSettingsMinutesForStreak": "Seri için {minutes} dakika",
+  "@educationSettingsMinutesForStreak": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "educationSettingsDeveloperDebug": "GELİŞTİRİCİ / DEBUG",
+  "educationSettingsSimulatePremium": "Premium simüle et (Pro)",
+  "educationGrowthFeedTitle": "GELİŞİM FEED'İ",
+  "educationGrowthFeedArchivePremium": "Feed arşivi Premium ile kullanılabilir.",
+  "educationGrowthFeedLoadError": "Feed yüklenemedi: {error}",
+  "@educationGrowthFeedLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "educationGrowthFeedEmptyState": "Kişisel öneriler için Gelişim Profilini tamamla.",
+  "educationGrowthFeedSource": "Kaynak: {source}",
+  "@educationGrowthFeedSource": {
+    "placeholders": {
+      "source": {}
+    }
+  },
+  "educationGrowthFeedReadNow": "Şimdi oku",
+  "educationSkillRadarTitle": "YETKİNLİK RADARI",
+  "educationSkillRadarDialogTitle": "Yetkinlik Radarı",
+  "educationSkillRadarDialogBody": "Puanlar, takip ettiğin tüm konulardaki etkinlik zorluğu, tutarlılık ve odak disiplinine dayanır. Tarihsel trendler gelecek güncellemede gelecek.",
+  "educationSkillRadarOk": "Tamam",
+  "educationSkillRadarEmpty": "Henüz yetkinlik analizi yok.",
+  "educationSkillRadarFootnote": "Etkinlik zorluğu, tutarlılık ve odak temelinde.",
+  "educationSrcTapToReveal": "Görmek için karta dokun",
+  "educationSrcRepetitionInterval": "Tekrar #{count} • Aralık: {days}g",
+  "@educationSrcRepetitionInterval": {
+    "placeholders": {
+      "count": {},
+      "days": {}
+    }
+  },
+  "educationSrcNoDescription": "Açıklama yok",
+  "educationSrcResponseAgain": "Tekrar",
+  "educationSrcResponseHard": "Zor",
+  "educationSrcResponseGood": "İyi",
+  "educationSrcResponseEasy": "Kolay",
+  "educationInsightsModalAcuteNoRisk": "Acil teslim riski yok.",
+  "educationInsightsModalDeadlineRiskWarning": "Teslim Riski Uyarısı",
+  "educationInsightsModalDeadlineRiskBody": "\"{title}\" yakında bitiyor. Bu konuda şu an gerideyiz.",
+  "@educationInsightsModalDeadlineRiskBody": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "educationInsightsModalRiskProbability": "Risk Olasılığı: %68",
+  "educationInsightsModalStudyCoach": "Çalışma Koçu",
+  "educationInsightsModalCoachTip1": "• Pazartesileri tutarlılığın harika! Bu ivmeyi koru.",
+  "educationInsightsModalCoachTip2": "• 2 Finans seansı kaçırdın. Haftasonuna yeniden planlamayı düşün.",
+  "educationInsightsModalFullWeeklyReview": "Tam Haftalık İnceleme (Premium)",
+  "educationInsightsModalThisPeriod": "BU PERİYOT",
+  "educationInsightsModalThisWeek": "BU HAFTA",
+  "educationInsightsModalThisMonth": "BU AY",
+  "educationInsightsModalStatTotal": "Toplam",
+  "educationInsightsModalStatTasks": "Görev",
+  "educationInsightsModalStatCompletion": "Tamamlama",
+  "educationSmartPlanLabel": "AKILLI PLAN",
+  "educationSmartPlanTitle": "Yarın için plan oluştur",
+  "educationSmartPlanTimeBudget": "Zaman bütçesi: {minutes} dk",
+  "@educationSmartPlanTimeBudget": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "educationSmartPlanFocusMode": "Odak modu",
+  "educationSmartPlanIncludeRoutineBlocks": "Rutin bloklarını dahil et",
+  "educationSmartPlanGenerating": "Oluşturuluyor…",
+  "educationSmartPlanGenerate": "Plan Oluştur",
+  "educationSmartPlanCreated": "Plan oluşturuldu!",
+  "educationPomodoroMiniActive": "Aktif — {time}",
+  "@educationPomodoroMiniActive": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "educationPomodoroMiniLabel": "Pomodoro",
+  "educationPomodoroMiniTodaySessions": "Bugün: {sessions} oturum ({minutes} dk)",
+  "@educationPomodoroMiniTodaySessions": {
+    "placeholders": {
+      "sessions": {},
+      "minutes": {}
+    }
+  },
+  "educationRangeLabel": "ARALIK",
+  "educationRangeSelectTitle": "Aralık Seç",
+  "educationRangeWeek": "Hafta",
+  "educationRangeMonth": "Ay",
+  "educationRangeYear": "Yıl",
+  "educationTomorrowPlanCardTitle": "YARINKİ PLAN",
+  "educationTomorrowPlanLoadError": "Plan yüklenemedi: {error}",
+  "@educationTomorrowPlanLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "educationTomorrowPlanEmpty": "Yarın için plan yok.",
+  "educationTomorrowPlanGenerateSmart": "Akıllı Plan Oluştur",
+  "educationTomorrowPlanBudgetHint": "AI, hedeflere ve teslim tarihlerine göre zamanı bütçeleyecek.",
+  "educationTomorrowPlanFocus": "Odak: {mode}",
+  "@educationTomorrowPlanFocus": {
+    "placeholders": {
+      "mode": {}
+    }
+  },
+  "educationTomorrowPlanWhyDeadlineFirst": "Neden? Odak modu \"Teslim Önce\" ayarlandığı için sınav önceliklendirildi.",
+  "educationHeroPlanButton": "Plan",
+  "educationAnalyticsAppBar": "Eğitim · Analytics",
+  "educationAnalyticsSubtitle": "30 günün haritası.",
+  "educationAnalyticsKpiTotalHours": "Toplam saat",
+  "educationAnalyticsKpiStreak": "Streak",
+  "educationAnalyticsKpiFocusPercent": "Odak %",
+  "educationAnalyticsDailyHours": "SON 30 GÜN · GÜNLÜK SAAT",
+  "educationAnalyticsLegendLow": "az",
+  "educationAnalyticsLegendHigh": "çok",
+  "educationAnalyticsLegendToday": "bugün",
+  "educationAnalyticsFocusByHour": "SAATE GÖRE ODAK YOĞUNLUĞU",
+  "educationAnalyticsSubjectDistribution": "KONU DAĞILIMI",
+  "educationAnalyticsFootnote": "Odak %, pomodoro içi kesinti ve telefon kullanımına bakar. Saat-yoğunluğu son 90g rolling.",
+  "educationWeeklyPlanAppBar": "Eğitim · Haftalık Plan",
+  "educationWeeklyPlanGoalLabel": "HAFTALIK HEDEF",
+  "educationWeeklyPlanSetGoal": "Hedefini belirle.",
+  "educationWeeklyPlanTotalHours": "Toplam haftalık saat",
+  "educationWeeklyPlanAllocate": "ZAMAN AYIR",
+  "educationWeeklyPlanDistribute": "Hedef saatlerini aktif derslere dağıt.",
+  "educationWeeklyPlanNoCourses": "Planlanacak ders yok.",
+  "educationWeeklyPlanSave": "Haftalık Planı Kaydet",
+  "educationWeeklyPlanSaved": "Plan kaydedildi!",
+  "financePillToday": "Bugün",
+  "financePillPortfolio": "Portföy",
+  "financePillBudget": "Bütçe",
+  "financePillGoals": "Hedefler",
+  "financePillSubscriptions": "Abonelikler",
+  "financePillNews": "Haberler",
+  "financeTopBarHome": "Alanlar · Finans",
+  "financeTopBarPortfolio": "Finans · Portföy",
+  "financeTopBarBudget": "Finans · Bütçe",
+  "financeTopBarGoals": "Finans · Hedefler",
+  "financeTopBarNews": "Finans · Haberler",
+  "financeTopBarNewEntry": "Finans · Yeni işlem",
+  "financeRoleTagFinance": "FİNANS",
+  "financeRoleTagPlanner": "PLANLAYICI",
+  "financeRoleTagGuide": "REHBER",
+  "financeRoleTagCommentator": "YORUMCU",
+  "financeAddTransactionTemplateChip": "+ İşlem / Şablon ekle",
+  "financeHubSheetTitle": "Finans · İşlem / Şablon ekle",
+  "financeHubSheetSubtitle": "Hızlı işlem, hazır finansal şablon, veya yönetim.",
+  "financeSectionQuickTransaction": "HIZLI İŞLEM",
+  "financeHubQuickEntryTitle": "Hızlı işlem girişi",
+  "financeHubQuickEntrySub": "Gelir, gider, transfer · tek formda",
+  "financeSectionFinanceTemplates": "FİNANS ŞABLONLARI",
+  "financeHubBudgetSystemsTitle": "Bütçe sistemleri",
+  "financeHubBudgetSystemsSub": "50/30/20, Zero-based, Envelope · 4 sistem",
+  "financeHubInvestmentStrategiesTitle": "Yatırım stratejileri",
+  "financeHubInvestmentStrategiesSub": "DCA, 3-Fund, 60/40, All Weather, FIRE",
+  "financeHubDebtPlansTitle": "Borç ödeme planları",
+  "financeHubDebtPlansSub": "Snowball, Avalanche, Birleştirme",
+  "financeSectionManagement": "YÖNETİM",
+  "financeHubPortfolioMgmtTitle": "Portföy yönetimi",
+  "financeHubPortfolioMgmtSub": "Varlık dağılımı",
+  "financeHubBudgetSub": "Kategori limitleri",
+  "financeHubGoalsSub": "Acil fon, ev, tatil",
+  "financeHubSubscriptionsSub": "Aktif + kullanılmayanları gör",
+  "financeHubNewsSub": "Piyasa + portföy",
+  "financeHubRulesTitle": "Otomatik kategori kuralları",
+  "financeHubRulesSub": "Merchant → kategori",
+  "financeHeroNetWorthLabel": "NET DEĞER",
+  "financeEntryAddIncomeTitle": "Gelir Ekle",
+  "financeEntryAddExpenseTitle": "Gider Ekle",
+  "financeEntryAddSavingsTitle": "Tasarruf Ekle",
+  "financeEntryDefaultTitle": "Finans",
+  "financeEntryNounIncome": "Gelir",
+  "financeEntryNounExpense": "Gider",
+  "financeEntryNounSavings": "Tasarruf",
+  "financeEntryNounRecord": "Kayıt",
+  "financeEntryTodaysTotal": "Bugünün toplamı",
+  "financeEntryAmountLabel": "TUTAR",
+  "financeEntryCategoryLabel": "KATEGORİ",
+  "financeEntryTargetInvestmentLabel": "HEDEF YATIRIM",
+  "financeEntryNoteHint": "Not (opsiyonel)",
+  "financeEntrySaveButton": "{noun}i kaydet",
+  "@financeEntrySaveButton": {
+    "placeholders": {
+      "noun": {}
+    }
+  },
+  "financeEntryTodaysRecords": "BUGÜNKÜ {noun} KAYITLARI",
+  "@financeEntryTodaysRecords": {
+    "placeholders": {
+      "noun": {}
+    }
+  },
+  "financeEntryInvalidAmountSnack": "Geçerli bir tutar gir",
+  "financeQuickSaveButton": "İşlemi kaydet",
+  "financeQuickSegmentExpense": "Gider",
+  "financeQuickSegmentIncome": "Gelir",
+  "financeQuickSegmentTransfer": "Transfer",
+  "financeQuickFieldDescription": "Açıklama",
+  "financeQuickFieldDate": "Tarih",
+  "financeQuickFieldAccount": "Hesap",
+  "financeQuickFieldTag": "Etiket",
+  "financeQuickAddTagPlaceholder": "+ etiket ekle",
+  "financeQuickCategoryLabel": "KATEGORİ",
+  "financeCategoryGroceries": "Market",
+  "financeCategoryFood": "Yemek",
+  "financeCategoryTransport": "Ulaşım",
+  "financeCategoryBills": "Faturalar",
+  "financeCategoryHealth": "Sağlık",
+  "financeCategoryEntertainment": "Eğlence",
+  "financeCategoryEducation": "Eğitim",
+  "financeCategoryOther": "Diğer",
+  "financeQuickAiCategorized": "\"Market\" kategorisi olarak işaretledim.",
+  "financeQuickAiCategorizedDetail": "Konum + tutar + saat → Migros marketi pattern'iyle eşleşti. Yanlışsa aşağıdan değiştir.",
+  "financeBudgetSectionCategories": "KATEGORİLER",
+  "financeBudgetSectionFixedExpenses": "SABİT HARCAMALAR (otomatik)",
+  "financeRulesBackLabel": "Finans",
+  "financeRulesNewRuleLink": "+ Yeni kural",
+  "financeRulesHeroTitle": "Otomatik kategori\nkuralları.",
+  "financeRulesActiveCountLabel": "AUTO-KATEGORİ KURALLARI · {count} AKTİF",
+  "@financeRulesActiveCountLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "financeRulesHeroSubtitle": "\"İşlem geldiğinde sırayla bu kurallara bakar; ilk eşleşen kategori atanır.\"",
+  "financeRulesStatActive": "aktif kural",
+  "financeRulesStatTotal": "toplam kural",
+  "financeRulesStatAccuracy": "doğruluk oranı",
+  "financeRulesDeletedSnack": "\"{name}\" kuralı silindi",
+  "@financeRulesDeletedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "financeRulesFooterNote": "Kurallar sırayla işler. Eşleşme olmazsa AI kategori önerir — onayla ya da düzelt, sonraki sefer öğrenir.",
+  "financeRulesDismissDelete": "Sil",
+  "financeRulesPriorityLabel": "öncelik {priority}",
+  "@financeRulesPriorityLabel": {
+    "placeholders": {
+      "priority": {}
+    }
+  },
+  "financeRulesEmptyState": "\"Henüz kural yok. Bir tane ekle, gelecekteki işlemler otomatik kategorize olsun.\"",
+  "financeRulesCreateFirstButton": "+ İlk kuralı oluştur",
+  "financeRulesEditorTitle": "Yeni kural.",
+  "financeRulesEditorSubtitle": "\"Bir koşul yaz, hedef kategoriyi seç. İlk işlemde test ederim.\"",
+  "financeRulesEditorIfLabel": "EĞER",
+  "financeRulesFieldDescription": "açıklama",
+  "financeRulesFieldAmount": "tutar",
+  "financeRulesFieldAccount": "hesap",
+  "financeRulesContainsLabel": "İÇERİYORSA",
+  "financeRulesValueHint": "starbucks, kahve dünyası",
+  "financeRulesAssignCategoryLabel": "KATEGORİ ATA",
+  "financeRulesCategoryHint": "cafes",
+  "financeRulesApplyNote": "\"Bu kuralı son 30 gün işlemine uygulayacağım — eşleşenler otomatik kategorize olur.\"",
+  "financeRulesCancelButton": "Vazgeç",
+  "financeRulesSaveButton": "Kuralı kaydet",
+  "financeGoalsSectionActive": "AKTİF HEDEFLER",
+  "financeGoalsSectionCompleted": "TAMAMLANAN",
+  "financeGoalsHeaderLabel": "TOPLAM HEDEF İLERLEMESİ",
+  "financeGoalsNewGoalChip": "+ yeni hedef",
+  "financeGoalsArchiveChip": "arşiv",
+  "financeNewsSectionMarketSummary": "PİYASA ÖZETİ",
+  "financeNewsHeroTitle": "Bugünün başlıkları.",
+  "financeNewsEmptyState": "Haber yok.",
+  "financeNewsErrorPrefix": "Hata: {error}",
+  "@financeNewsErrorPrefix": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "financeNewsSentimentPositive": "Yükseliş",
+  "financeNewsSentimentNegative": "Düşüş",
+  "financeNewsSentimentNeutral": "Nötr",
+  "financePortfolioSectionAllocation": "TAHSİSAT",
+  "financePortfolioSectionHoldings": "POZİSYONLAR",
+  "financePortfolioSectionMonthlySummary": "AYLIK ÖZET",
+  "financePortfolioNetWorthLabel": "NET DEĞER",
+  "financePortfolioLast30Days": "son 30 gün",
+  "financeSubsBackLabel": "Finans",
+  "financeSubsAddButton": "+ Abonelik ekle",
+  "financeSubsCancelBothLink": "İkisini de iptal et →",
+  "financeSubsFooterNote": "Kullanım verisi, kayıtlı banka ekstresi + uygulama açılım sıklığıyla hesaplanır.",
+  "financeSubsUnusedBadge": "Kullanılmıyor",
+  "healthTopBarLabel": "Alanlar · Sağlık",
+  "healthPillToday": "Bugün",
+  "healthPillTraining": "Antrenman",
+  "healthPillNutrition": "Beslenme",
+  "healthPillSleep": "Uyku",
+  "healthPillStress": "Stres",
+  "healthPillMedication": "İlaç",
+  "healthPillMeasurement": "Ölçüm",
+  "healthPillBloodwork": "Kan tahlili",
+  "healthAddRoutineLog": "+ Rutin / log ekle",
+  "healthStressNowLevel": "ŞU AN STRES SEVİYESİ",
+  "healthStressCalm": "Sakin",
+  "healthStressVeryHigh": "Çok yüksek",
+  "healthStressSaveNow": "Şu an kaydet",
+  "healthLast24Hours": "SON 24 SAAT",
+  "healthStressLevelLabel": "Stres seviyesi",
+  "healthStressSavedSnack": "Stres {level}/10 kaydedildi",
+  "@healthStressSavedSnack": {
+    "placeholders": {
+      "level": {}
+    }
+  },
+  "healthNewMeasurement": "YENİ ÖLÇÜM",
+  "healthMeasurementType": "Ölçüm tipi",
+  "healthMeasureWeight": "Kilo (kg)",
+  "healthMeasureBodyFat": "Yağ yüzdesi (%)",
+  "healthMeasureWaist": "Bel (cm)",
+  "healthMeasureHip": "Kalça (cm)",
+  "healthMeasureChest": "Göğüs (cm)",
+  "healthMeasureArm": "Kol (cm)",
+  "healthValueLabel": "Değer",
+  "healthValueHintExample": "örn. 75.5",
+  "healthSaveButton": "Kaydet",
+  "healthRecentMeasurements": "SON ÖLÇÜMLER",
+  "healthMeasurementSavedSnack": "{type}: {value} kaydedildi",
+  "@healthMeasurementSavedSnack": {
+    "placeholders": {
+      "type": {},
+      "value": {}
+    }
+  },
+  "healthHubSheetTitle": "Sağlık · Rutin / log ekle",
+  "healthHubSheetSubtitle": "Hızlı log, hazır şablon, veya yönetim merkezi seç.",
+  "healthQuickLog": "HIZLI LOG",
+  "healthAddActivity": "Etkinlik ekle",
+  "healthAddActivitySub": "Antrenman, yemek, ölçüm — tek formda",
+  "healthReadyTemplates": "HAZIR ŞABLONLAR",
+  "healthWorkoutPrograms": "Antrenman programları",
+  "healthWorkoutProgramsSub": "StrongLifts, PPL, Couch to 5K · 8 program",
+  "healthNutritionPlans": "Beslenme planları",
+  "healthNutritionPlansSub": "Akdeniz, Keto, IF, Cut/Bulk · 9 plan",
+  "healthSupplementStacks": "Supplement stack'leri",
+  "healthSupplementStacksSub": "Sabah, akşam, pre-workout · 8 stack",
+  "healthManagement": "YÖNETİM",
+  "healthTrainingManagementMenu": "Antrenman yönetimi",
+  "healthTrainingManagementMenuSub": "Plan, set, ilerleme",
+  "healthNutritionManagementMenu": "Beslenme yönetimi",
+  "healthNutritionManagementMenuSub": "Makro hedef, öğün şablon",
+  "healthMedsSupplementMenu": "İlaç & supplement",
+  "healthMedsSupplementMenuSub": "Aktif rejim",
+  "healthRoutinesMenu": "Rutinler",
+  "healthRoutinesMenuSub": "Sabah/akşam protokol",
+  "healthTimelineMenu": "Sağlık zaman çizelgesi",
+  "healthTimelineMenuSub": "Olaylar, milestone",
+  "healthRecoveryMenu": "Toparlanma analizi",
+  "healthRecoveryMenuSub": "HRV, uyku, stres yükü",
+  "healthStressAnalyticsMenu": "Stres analitiği",
+  "healthStressAnalyticsMenuSub": "NASA-TLX, frekans",
+  "healthPss10Menu": "PSS-10 ölçeği",
+  "healthPss10MenuSub": "10 soru · algılanan stres",
+  "healthIntegrationsMenu": "Sağlık entegrasyonları",
+  "healthIntegrationsMenuSub": "Apple Health / Watch / Fit",
+  "healthReadinessLabel": "READINESS",
+  "healthMetricMovement": "Hareket",
+  "healthErrorWithDetail": "Hata: {error}",
+  "@healthErrorWithDetail": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "healthBiologyVitalsHeader": "BİYOLOJİ & VİTALLER",
+  "healthVitalTrendsTitle": "Vital trendler ve panel.",
+  "healthVitalTrendsHeader": "VITAL TRENDLER",
+  "healthBloodPanelHeader": "KAN PANELİ",
+  "healthLastBloodPanel": "Son kan paneli",
+  "healthStatusNormal": "Normal",
+  "healthNutrientPanelHeader": "BESİN PANELİ",
+  "healthStatusLow": "Düşük",
+  "healthRecordsHeader": "SAĞLIK KAYITLARI",
+  "healthAllergies": "Alerjiler",
+  "healthNotRecorded": "Kaydedilmemiş",
+  "healthVitalHeartRate": "Kalp atışı",
+  "healthVitalBloodOxygen": "Kan oksijeni",
+  "healthVitalBodyTemp": "Vücut ısısı",
+  "healthVitalBloodGlucose": "Kan şekeri",
+  "healthBodyTopBarLabel": "Sağlık · Vücut",
+  "healthBodyTrackingTitle": "Vücut takibi.",
+  "healthKpiWeight": "Kilo",
+  "healthKpiWaist": "Bel",
+  "healthKpiBodyFat": "Yağ %",
+  "healthKpiMuscle": "Kas %",
+  "healthWeightTrend90d": "KİLO TRENDİ · 90 GÜN",
+  "healthLast5Measurements": "SON 5 ÖLÇÜM",
+  "healthNewMeasurementButton": "+ Yeni ölçüm",
+  "healthFromSmartScale": "Akıllı tartıdan al",
+  "healthNutritionTopBarLabel": "Sağlık · Beslenme",
+  "healthDailyNutritionHeader": "GÜNLÜK BESLENME",
+  "healthTodaysBalanceTitle": "Bugünün dengesi.",
+  "healthMealTimelineHeader": "ÖĞÜN TİMELINE",
+  "healthLowProteinWarning": "Düşük protein alımı — bir protein shake düşünebilirsin.",
+  "healthMacroCalories": "Kalori",
+  "healthMacroProtein": "Protein",
+  "healthMacroCarbs": "Karb",
+  "healthMacroFat": "Yağ",
+  "healthTrainingTopBarLabel": "Sağlık · Antrenman",
+  "healthFitnessBodyHeader": "FİTNESS & VÜCUT",
+  "healthTrainingFormTitle": "Antrenman ve form.",
+  "healthWeeklyProgressHeader": "HAFTALIK İLERLEME",
+  "healthSparklineSoon": "Sparkline (yakında)",
+  "healthTrainingProgramHeader": "ANTRENMAN PROGRAMI",
+  "healthNoPlan": "Plan yok",
+  "healthActiveMinutes": "{minutes} aktif dakika",
+  "@healthActiveMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "healthBodyCompositionHeader": "VÜCUT KOMPOZİSYONU",
+  "healthNoDataYet": "Henüz veri yok.",
+  "healthStatWeight": "Ağırlık",
+  "healthStatFat": "Yağ",
+  "healthStatMuscle": "Kas",
+  "healthWellnessTopBarLabel": "Sağlık · Wellness Skoru",
+  "healthWellnessScoreTitle": "Wellness Skoru",
+  "healthDailyReadinessSubtitle": "Günlük hazır olma durumu",
+  "healthTotalWellness": "Toplam Wellness",
+  "healthLowConfidenceWarning": "Düşük güven ({percent}%). Bazı veriler eksik (Uyku, HRV veya Aktivite).",
+  "@healthLowConfidenceWarning": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "healthDomainDistribution": "ALAN DAĞILIMI",
+  "healthFactors": "Faktörler",
+  "healthSuggestion": "Öneri",
+  "healthMedicalDisclaimer": "Bilgi amaçlıdır; tıbbi tavsiye değildir.",
+  "healthMedTopBarLabel": "Sağlık · İlaç",
+  "healthMedSupplementHeader": "İLAÇ & SUPPLEMENT",
+  "healthTodaysScheduleTitle": "Bugünün programı.",
+  "healthTodaysScheduleHeader": "BUGÜNÜN PROGRAMI",
+  "healthNoMedsToday": "Bugün için ilaç planlı değil.",
+  "healthInteractionWarning": "Etkileşim uyarısı",
+  "healthInteractionWarningBody": "Magnezyum ve antibiyotikler 2 saat içinde alınırsa etkileşim olası.",
+  "healthSupplementStackHeader": "SUPPLEMENT STACK",
+  "healthMedSaveFailedSnack": "İlaç kaydedilemedi: {error}",
+  "@healthMedSaveFailedSnack": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "healthVitalsTopBarLabel": "Sağlık · Vitals",
+  "healthVitalSignalsTitle": "Yaşamsal sinyaller.",
+  "healthBloodworkTopBarLabel": "Sağlık · Biyoloji · Kan tahlili",
+  "healthLastBloodworkMeta": "SON TAHLİL · 14 ŞUBAT · PANEL 3",
+  "healthAllMarkersTitle": "Tüm marker'lar.",
+  "healthMarkersOutOfRangeMeta": "{count} MARKER · 3 SINIR DIŞI",
+  "@healthMarkersOutOfRangeMeta": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "healthAddPanelButton": "+ Panel ekle",
+  "healthDownloadPdf": "PDF olarak indir",
+  "healthShareWithDoctor": "Doktora paylaş",
+  "healthBloodworkFooterHelp": "Panel PDF'lerini sürükle bırak ya da fotoğraf çek — AI marker'ları otomatik çıkarır. Referans aralıkları laboratuvara göre normalize edilir.",
+  "healthBloodworkEntryTitle": "Yeni kayıt",
+  "healthMarkerLabel": "Marker",
+  "healthNoteOptionalHint": "Not (opsiyonel)",
+  "healthMarkerSavedSnack": "{marker} kaydedildi",
+  "@healthMarkerSavedSnack": {
+    "placeholders": {
+      "marker": {}
+    }
+  },
+  "healthMarkerSearchHint": "Marker ara…",
+  "healthStatusOutOfOptimal": "Optimal dışı",
+  "healthMarkerNotFound": "Marker bulunamadı",
+  "healthEnterNewValue": "Yeni değer gir",
+  "healthReferenceRange": "Referans aralığı",
+  "healthStatusOptimal": "Optimal",
+  "healthStatusBorderlineLong": "Sınırda",
+  "healthStatusHigh": "Yüksek",
+  "healthWhenLow": "Düşük olduğunda",
+  "healthWhenHigh": "Yüksek olduğunda",
+  "healthCategoryHematology": "Hematoloji",
+  "healthCategoryMetabolic": "Metabolik",
+  "healthCategoryLipid": "Lipid",
+  "healthCategoryLiver": "Karaciğer",
+  "healthCategoryKidney": "Böbrek",
+  "healthCategoryThyroid": "Tiroid",
+  "healthCategoryHormone": "Hormon",
+  "healthCategoryVitamin": "Vitamin",
+  "healthCategoryMineral": "Mineral",
+  "healthCategoryInflammation": "İltihap",
+  "healthCategoryCardiac": "Kardiyak",
+  "healthStatusBorderlineShort": "Sınır",
+  "healthTrainingManagementTitle": "Antrenman Yönetimi",
+  "healthAddProgram": "Program ekle",
+  "healthMedsManagementTitle": "İlaç & Supplement",
+  "healthNutritionLabTitle": "Beslenme Laboratuvarı",
+  "healthRoutinesManagementTitle": "Günlük & Haftalık Rutinler",
+  "healthPss10ScreenTitle": "PSS-10 Değerlendirmesi",
+  "healthTimelineScreenTitle": "Sağlık Zaman Çizelgesi",
+  "healthConnectScreenTitle": "Sağlık Entegrasyonları",
+  "healthAnalyticsScreenTitle": "Sağlık Analitiği",
+  "homeTopBarAreas": "5 alan · {date}",
+  "@homeTopBarAreas": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "homeDomainHealth": "Sağlık",
+  "homeDomainFinance": "Finans",
+  "homeDomainEducation": "Eğitim",
+  "homeDomainLife": "Yaşam",
+  "homeDomainVehicle": "Araç",
+  "homeVehicleWithName": "Araç · {name}",
+  "@homeVehicleWithName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "homeVehicleNoneAdded": "araç eklenmedi",
+  "homeVehicleService": "servis {date}",
+  "@homeVehicleService": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "homeMetricSleep": "{hours}s uyku",
+  "@homeMetricSleep": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "homeMetricStreak": "Seri {days} gün",
+  "@homeMetricStreak": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "homeMetricMinutesToday": "{minutes} dk bugün",
+  "@homeMetricMinutesToday": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "homeMetricTasks": "{completed}/{total} görev",
+  "@homeMetricTasks": {
+    "placeholders": {
+      "completed": {},
+      "total": {}
+    }
+  },
+  "homeMetricAlignment": "Hizalama {score}/10",
+  "@homeMetricAlignment": {
+    "placeholders": {
+      "score": {}
+    }
+  },
+  "homeMetricHabits": "{count} alışkanlık",
+  "@homeMetricHabits": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "homeFocusAllGood": "Her sey yolunda — bugunu keyfine bak!",
+  "homeFocusActionDashboard": "Panoya Git",
+  "homeFocusHealthDeclining": "Saglik metriklerin dususte — bugunu toparlanma gunu yap.",
+  "homeFocusActionHealthPanel": "Saglik Paneli",
+  "homeFocusSleepDebt": "Uyku borcun birikiyor — bu gece erken yat.",
+  "homeFocusActionSleepTracking": "Uyku Takibi",
+  "homeFocusFitnessStreakBroken": "Antrenman serin kirildi — bugün yeniden basla.",
+  "homeFocusActionWorkout": "Antrenman",
+  "homeFocusFitnessIdleDays": "{days} gundur antrenman yapmadin.",
+  "@homeFocusFitnessIdleDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "homeFocusLowAdherence": "Haftalik saglik uyumun dusuk — kucuk adimlarla basla.",
+  "homeFocusEducationDeclining": "Ogrenme momentumun dusuyor — bugün 30 dk calis.",
+  "homeFocusActionLessonPlan": "Ders Plani",
+  "homeFocusEducationStreakBroken": "Calisma serin kirildi — bugün yeniden basla.",
+  "homeFocusLowWeeklyHours": "Bu hafta sadece {hours} saat calistin.",
+  "@homeFocusLowWeeklyHours": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "homeFocusActionStartStudying": "Calismaya Basla",
+  "homeFocusLowCompletion": "Tamamlama oranin %50\\'nin altinda — bir gorevi bitir.",
+  "homeFocusActionTasks": "Gorevler",
+  "homeFocusFinanceDeclining": "Finansal sagligin dususte — harcamalarini gozden gecir.",
+  "homeFocusActionFinancePanel": "Finans Paneli",
+  "homeFocusLowSavings": "Tasarruf oranin %10\\'un altinda — butceni kontrol et.",
+  "homeFocusActionBudget": "Butce",
+  "homeFocusPortfolioLoss": "Bu ay portfoyun %{percent} deger kaybetti.",
+  "@homeFocusPortfolioLoss": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "homeFocusActionPortfolio": "Portfoy",
+  "homeFocusLifeDeclining": "Yasam dengen bozuluyor — oncelikleri gozden gecir.",
+  "homeFocusActionLifePanel": "Yasam Paneli",
+  "homeFocusStrategicDrift": "Stratejik sapma uyarisi — hedeflerinle hizalan.",
+  "homeFocusActionGoals": "Hedefler",
+  "homeFocusLowAlignment": "Hizalama skorun dusuk — vizyonunu guncelle.",
+  "homeFocusActionVision": "Vizyon",
+  "lifeTopBarHome": "Alanlar · Yaşam",
+  "lifeTopBarHabits": "Yaşam · Alışkanlıklar",
+  "lifeTopBarQuarterlyPlan": "Yaşam · Çeyreklik Plan",
+  "lifeTopBarGoals": "Yaşam · Hedefler",
+  "lifeTopBarCharacter": "Yaşam · Karakter",
+  "lifeTopBarMeditation": "Yaşam · Meditasyon",
+  "lifeTopBarBreathing": "Yaşam · Nefes",
+  "lifeTopBarVision": "Yaşam · Vizyon",
+  "lifeTopBarLifestyle": "Yaşam · Yaşam Tarzı",
+  "lifeTopBarFreedom": "Yaşam · Özgürlük simülatörü",
+  "lifeTopBarGratitude": "Yaşam · Şükran",
+  "lifeCenterScreenTitle": "Yaşam Merkezi",
+  "lifePillToday": "Bugün",
+  "lifePillGoals": "Hedefler",
+  "lifePillAlignment": "Hizalama",
+  "lifePillCharacter": "Karakter",
+  "lifePillVision": "Vizyon",
+  "lifeRoleTagPsychologist": "PSİKOLOG",
+  "lifeAddLife": "+ Yaşam ekle",
+  "lifeHeroAlignmentThisMonth": "BU AY HİZALAMA",
+  "lifeTodayAlignmentQuestion": "BUGÜN DEĞERLERİNLE NE KADAR HİZALIYDIN?",
+  "lifeTodayHabits": "BUGÜNKÜ ALIŞKANLIKLAR",
+  "lifeTodayJournal": "BUGÜNKÜ JOURNAL",
+  "lifeHabitsLoading": "Alışkanlıklar yükleniyor…",
+  "lifeNoHabitsYet": "Henüz alışkanlık yok.",
+  "lifeAddHabit": "Alışkanlık ekle",
+  "lifeGoalsLoading": "Hedefler yükleniyor…",
+  "lifeNoActiveQuarterlyPlan": "Aktif çeyreklik plan yok.",
+  "lifeCreateQuarterlyPlanCta": "Çeyreklik plan oluştur",
+  "lifeGoalTotal": "TOPLAM",
+  "lifeThisQuarter": "Bu çeyrek",
+  "lifeMonthlyAlignmentTrend": "AYLIK HİZALAMA TRENDİ",
+  "lifeTrendThisWeek": "Bu hafta",
+  "lifeTrendAverage": "Ortalama",
+  "lifeTrendLastWeek": "Geçen hafta",
+  "lifeTrendTwoWeeksAgo": "2 hafta önce",
+  "lifeTrendThreeWeeksAgo": "3 hafta önce",
+  "lifeTrendMonthly": "Aylık",
+  "lifeTrendRising": "yükseliş",
+  "lifeTrendFalling": "düşüş",
+  "lifeTrendNotEnoughData": "Henüz yeterli veri yok",
+  "lifeCharacterEmptyMessage": "Karakter özelliklerini dedike çiftlik ekranında yönet.",
+  "lifeOpenCharacterFarm": "Karakter çiftliğini aç",
+  "lifeVisionEmptyMessage": "1/3/5/10 yıl vizyonlarını dedike defterde yaz.",
+  "lifeOpenVisionNotebook": "Vizyon defterini aç",
+  "lifeJournalHint": "Bugün aklından neler geçiyor?",
+  "lifeSaveArrow": "Kaydet →",
+  "lifeJournalDefaultTitle": "Günlük",
+  "lifeJournalSaved": "Günlük kaydedildi",
+  "lifeHubTitle": "Yaşam · Ekle",
+  "lifeHubSubtitle": "Hedef, şablon, araç — tümü tek menüde.",
+  "lifeHubSectionGoalMgmt": "HEDEF & YÖNETİM",
+  "lifeHubNewGoal": "Yeni hedef",
+  "lifeHubNewGoalSub": "SMART hedef oluştur",
+  "lifeHubQuarterlyPlan": "Çeyreklik plan",
+  "lifeHubQuarterlyPlanSub": "12 hafta · vizyon → görev",
+  "lifeHubHabits": "Alışkanlıklar",
+  "lifeHubHabitsSub": "Takip + ilerleme",
+  "lifeHubSectionTemplates": "YAŞAM ŞABLONLARI",
+  "lifeHubHabitFrameworks": "Alışkanlık çerçeveleri",
+  "lifeHubMeditationPrograms": "Meditasyon programları",
+  "lifeHubBreathingExercises": "Nefes egzersizleri",
+  "lifeHubGratitudeJournalTemplate": "Şükran & journal",
+  "lifeHubGoalFrameworks": "Hedef çerçeveleri",
+  "lifeHubSectionTools": "YAŞAM ARAÇLARI",
+  "lifeHubProjects": "Projeler",
+  "lifeHubProjectsSub": "Aktif çeyrek projeler",
+  "lifeHubCharacterFarm": "Karakter çiftliği",
+  "lifeHubCharacterFarmSub": "6 özellik · uzun-vade alışkanlık",
+  "lifeHubVisionNotebook": "Vizyon defteri",
+  "lifeHubVisionNotebookSub": "1/3/5/10 yıl hayalleri",
+  "lifeHubFreedomSimulator": "Özgürlük simülatörü",
+  "lifeHubFreedomSimulatorSub": "Pasif gelir vs gider runway",
+  "lifeHubLifeJournal": "Yaşam günlüğü",
+  "lifeHubLifeJournalSub": "Anlık his + günlük yansıma",
+  "lifeHubBreathingSub": "Pratik ekranı",
+  "lifeHubGratitudeJournal": "Şükran günlüğü",
+  "lifeHubGratitudeJournalSub": "3 madde · akşam ritüeli",
+  "lifeHubMeditationProgramsSub": "6 program · 7-30 gün",
+  "lifeHabitsTitle": "Alışkanlıklar",
+  "lifeHabitsEmptyTitle": "Henüz alışkanlık eklenmedi",
+  "lifeHabitsEmptyHint": "Aşağıdaki + butonuna dokunarak başlayabilirsin",
+  "lifeHabitsAllDone": "Harika! Tüm alışkanlıklar tamam!",
+  "lifeHabitsKeepGoing": "Devam et, yaklaşıyorsun!",
+  "lifeHabitChained": "Zincirli",
+  "lifeNewHabit": "Yeni Alışkanlık",
+  "lifeHabitNameHint": "Alışkanlık adı...",
+  "lifeChooseIcon": "İkon seç",
+  "lifeFrequency": "Sıklık",
+  "lifeFreqDaily": "Her gün",
+  "lifeFreqWeekdays": "Hafta içi",
+  "lifeFreqWeekends": "Hafta sonu",
+  "lifeFreqCustom": "Özel",
+  "lifeAddHabitButton": "Alışkanlık Ekle",
+  "lifeQpEmptyTitle": "Aktif çeyreklik plan yok",
+  "lifeQpEmptyBody": "12 haftalık bir plan oluşturup\nenerjini önemli olana yönlendir.",
+  "lifeQpCreateButton": "Çeyreklik Plan Oluştur",
+  "lifeQpNotStarted": "Plan henüz başlamadı",
+  "lifeQpCompleted": "Plan tamamlandı",
+  "lifeQpVision": "Vizyon",
+  "lifeQpVisionPlaceholder": "Çeyreklik vizyonunu yazmak için dokun...",
+  "lifeQpAddFirstGoal": "İlk hedefini eklemek için + butonuna dokun (en fazla 4)",
+  "lifeQpTimelineTitle": "12 Hafta Zaman Çizelgesi",
+  "lifeQpVisionStatementTitle": "Vizyon İfadesi",
+  "lifeQpVisionHint": "Bu çeyreğin neyle ilgili olmasını istiyorsun?",
+  "lifeSave": "Kaydet",
+  "lifeNewGoalTitle": "Yeni Hedef",
+  "lifeEditGoalTitle": "Hedefi Düzenle",
+  "lifeGoalName": "Hedef Adı",
+  "lifeDescriptionOptional": "Açıklama (opsiyonel)",
+  "lifeModule": "Modül",
+  "lifeTargetValue": "Hedef Değer",
+  "lifeUnit": "Birim",
+  "lifeCurrentValue": "Mevcut Değer",
+  "lifePriorityRange": "Öncelik (1-4)",
+  "lifeAdd": "Ekle",
+  "lifeUpdate": "Güncelle",
+  "lifeModuleHealth": "Sağlık",
+  "lifeModuleEducation": "Eğitim",
+  "lifeModuleFinance": "Finans",
+  "lifeModuleLife": "Yaşam",
+  "lifeDeleteGoalTitle": "Hedefi Sil",
+  "lifeCancel": "İptal",
+  "lifeDelete": "Sil",
+  "lifeDeletePlanTitle": "Planı Sil",
+  "lifeDeletePlanConfirm": "Bu çeyreklik planı silmek istediğinden emin misin?",
+  "lifeCenterDailyAlignment": "GÜNLÜK UYUM",
+  "lifeCenterScoreEducation": "Eğitim",
+  "lifeCenterScoreHealth": "Sağlık",
+  "lifeCenterScoreFinance": "Finans",
+  "lifeCenterScoreLifeCenter": "Yaşam Merkezi",
+  "lifeCenterScoreSleep": "Uyku",
+  "lifeCenterLongTermQuestion": "BUGÜN UZUN VADELİ HEDEFLERİN İÇİN NE YAPTIN?",
+  "lifeCenterEntryHint": "Örn. 2 saat sınav çalıştım, 3 iş başvurusu gönderdim...",
+  "lifeCenterCategory": "KATEGORİ",
+  "lifeCenterAddEntry": "Kayıt ekle",
+  "lifeCenterNoEntries": "Henüz kayıt yok. İlerlemeni yansıt.",
+  "lifeCenterEmptyEntryWarning": "İlerlemen hakkında bir şey yaz",
+  "lifeGoalCreateTitle": "Hedef Oluştur",
+  "lifeGoalCreateSubtitle": "SMART hedef tanımla",
+  "lifeGoalInfoSection": "Hedef Bilgileri",
+  "lifeGoalFieldTitle": "Başlık",
+  "lifeGoalTitleHint": "Hedefinin adı",
+  "lifeGoalFieldDescription": "Açıklama",
+  "lifeGoalDescriptionHint": "Hedefini detaylı açıkla",
+  "lifeGoalCategory": "Kategori",
+  "lifeGoalCatHealth": "Sağlık",
+  "lifeGoalCatFinance": "Finans",
+  "lifeGoalCatEducation": "Eğitim",
+  "lifeGoalCatCareer": "Kariyer",
+  "lifeGoalCatRelationships": "İlişkiler",
+  "lifeGoalCatPersonalGrowth": "Kişisel Gelişim",
+  "lifeGoalTermType": "Vade Tipi",
+  "lifeGoalTermShort": "Kısa Vadeli",
+  "lifeGoalTermShortRange": "1-3 ay",
+  "lifeGoalTermMedium": "Orta Vadeli",
+  "lifeGoalTermMediumRange": "3-12 ay",
+  "lifeGoalTermLong": "Uzun Vadeli",
+  "lifeGoalTermLongRange": "1-5 yıl",
+  "lifeGoalMeasurable": "Ölçülebilir Hedef",
+  "lifeGoalTargetValue": "Hedef Değer",
+  "lifeGoalUnit": "Birim",
+  "lifeGoalUnitHint": "km, TL, kitap...",
+  "lifeGoalDeadline": "Son Tarih",
+  "lifeGoalPickDate": "Tarih seç...",
+  "lifeGoalMilestones": "Kilometre Taşları",
+  "lifeGoalAddMilestone": "Kilometre Taşı Ekle",
+  "lifeGoalPriority": "Öncelik",
+  "lifeGoalPriorityLow": "Düşük",
+  "lifeGoalPriorityMedium": "Orta",
+  "lifeGoalPriorityHigh": "Yüksek",
+  "lifeGoalPriorityCritical": "Kritik",
+  "lifeGoalCreateButton": "Hedef Oluştur",
+  "lifeGoalActiveGoals": "Aktif Hedefler",
+  "lifeMilestoneDialogTitle": "Kilometre Taşı",
+  "lifeMilestoneNameHint": "Alt hedef adı",
+  "lifeMilestoneDateOptional": "Tarih seç (opsiyonel)",
+  "lifeGoalEmptyTitleWarning": "Lütfen bir hedef başlığı girin",
+  "lifeGoalCreated": "Hedef oluşturuldu",
+  "lifeLifestyleHubTitle": "Lifestyle Hub",
+  "lifeLifestyleTabWatch": "İzleme",
+  "lifeLifestyleTabLibrary": "Kütüphane",
+  "lifeLifestyleTabPlay": "Oyun",
+  "lifeLifestyleAddComingSoon": "Yakında: Aktivite ekleme",
+  "lifeLifestyleEmptyWatch": "Henüz film veya dizi yok",
+  "lifeLifestyleEmptyRead": "Henüz kitap yok",
+  "lifeLifestyleEmptyPlay": "Henüz oyun veya hobi yok",
+  "lifeMeditationTitle": "Meditasyon Programları",
+  "lifeMeditationSubtitle": "Başlangıçtan ileri seviyeye rehberli pratikler",
+  "lifeMeditationSessions": "OTURUMLAR",
+  "lifeMeditationStart": "PROGRAMI BAŞLAT",
+  "lifeBreathingTitle": "4 dakika nefes.",
+  "lifeBreathingPhaseInhale": "nefes al",
+  "lifeBreathingPhaseHold": "tut",
+  "lifeBreathingPhaseExhale": "ver",
+  "lifeBreathingRhythm": "RİTİM",
+  "lifeBreathingPatternBox": "box",
+  "lifeBreathingPatternCalm": "sakin",
+  "lifeBreathingPatternBalance": "denge",
+  "lifeBreathingPatternLong": "uzun",
+  "lifeBreathingPause": "Duraklat",
+  "lifeBreathingResume": "Devam et",
+  "lifeCharacterTitle": "Karakter çiftliği.",
+  "lifeCharacterAvgLast30d": "ORTALAMA · SON 30G",
+  "lifeCharacterFooter": "Trait skorları journal, alışkanlık, finans ve mood verisinin korelasyonundan otomatik hesaplanır. Elle değiştirilemez — yaşayarak değişir.",
+  "lifeFreedomTitle": "Özgürlüğe ne kadar?",
+  "lifeFreedomNetWorth": "Net değer",
+  "lifeFreedomPassiveIncome": "Pasif gelir",
+  "lifeFreedomPassiveIncomeDelta": "/ ay · temettü + faiz",
+  "lifeFreedomMonthlySpendLabel": "Ayda harcamak istediğin",
+  "lifeFreedomAssumptions": "VARSAYIMLAR",
+  "lifeFreedomAssumptionMonthlyDca": "Aylık DCA",
+  "lifeFreedomAssumptionExpectedReturn": "Beklenen yıllık getiri",
+  "lifeFreedomAssumptionInflation": "Enflasyon",
+  "lifeFreedomAssumptionSafeWithdrawal": "Güvenli çekim",
+  "lifeFreedomAssumptionTargetCapital": "Hedef sermaye",
+  "lifeFreedomDisclaimer": "Bu bir tahmindir, yatırım tavsiyesi değildir. Modeli varsayımlardan ayarlayabilirsin.",
+  "lifeGratitudeTitle": "Bugünün şükranı.",
+  "lifeGratitudePrompt": "\"Bugün için 3 şey...\"",
+  "lifeGratitudeHint1": "İlk şey...",
+  "lifeGratitudeHint2": "İkinci şey...",
+  "lifeGratitudeHint3": "Üçüncü şey...",
+  "lifeGratitudeSkip": "Atla",
+  "lifeGratitudeSaved": "Bugünün şükranı kaydedildi.",
+  "lifeGratitudeLast7DaysPattern": "SON 7 GÜNÜN ÖRÜNTÜSÜ",
+  "lifeVisionYear1": "1 yıl sonra.",
+  "lifeVisionYear3": "3 yıl sonra.",
+  "lifeVisionYear5": "5 yıl sonra.",
+  "lifeVisionYear10": "10 yıl sonra.",
+  "lifeVisionEdit": "Düzenle",
+  "lifeVisionChipFamily": "+ aile",
+  "lifeVisionChipPlace": "+ yer",
+  "lifeVisionChipWork": "+ iş",
+  "lifeVisionChipHabit": "+ alışkanlık",
+  "lifeVisionChipRelationship": "+ ilişki",
+  "lifeVisionFooter": "Vizyon, hedeflerini ve hizalama panelini besler. Hedef hizalamayı gör →",
+  "lifeProjectDetailHeader": "PROJE DETAYI",
+  "lifeProjectStatus": "DURUM",
+  "lifeProjectCompleted": "Tamamlandı",
+  "lifeProjectInProgress": "Devam ediyor",
+  "lifeProjectMilestones": "MİLESTONE'LAR",
+  "lifeProjectRequiredResources": "GEREKEN KAYNAKLAR",
+  "lifeQpCardNoGoals": "Henuz hedef eklenmedi",
+  "miscVehicleTopBarLabel": "Alanlar · Araç",
+  "miscVehicleHubChip": "+ Yakıt / Servis / Şablon",
+  "miscVehiclePillToday": "Bugün",
+  "miscVehiclePillService": "Servis",
+  "miscVehiclePillInsurance": "Sigorta",
+  "miscVehiclePillFuel": "Yakıt",
+  "miscVehiclePillCost": "Maliyet",
+  "miscVehiclePillVehicles": "Araçlar",
+  "miscVehicleHubSheetTitle": "Araç · Ekle",
+  "miscVehicleHubSheetSubtitle": "Yakıt, servis, gider veya bakım şablonu ekle.",
+  "miscVehicleSectionQuickAdd": "HIZLI EKLE",
+  "miscVehicleQuickFuelTitle": "Yakıt dolumu",
+  "miscVehicleQuickFuelSub": "Litre, fiyat, istasyon",
+  "miscVehicleQuickServiceTitle": "Servis kaydı",
+  "miscVehicleQuickServiceSub": "Yağ, filtre, parça",
+  "miscVehicleQuickExpenseTitle": "Gider",
+  "miscVehicleQuickExpenseSub": "Otopark, köprü, sigorta",
+  "miscVehicleSectionTemplates": "BAKIM ŞABLONLARI",
+  "miscVehicleTplScheduleTitle": "Servis takvimi",
+  "miscVehicleTplScheduleSub": "10K/20K/40K/60K km · standart",
+  "miscVehicleTplByFuelTitle": "Yakıt tipine göre",
+  "miscVehicleTplByFuelSub": "Benzinli, dizel, hybrid/EV özel",
+  "miscVehicleTplSeasonalTitle": "Sezonluk hazırlık",
+  "miscVehicleTplSeasonalSub": "Kış (Ekim) · Yaz (Mart)",
+  "miscVehicleKpiConsumption": "TÜKETİM",
+  "miscVehicleKpiConsumptionSub": "son 30 gün ort.",
+  "miscVehicleKpiThisMonth": "BU AY",
+  "miscVehicleKpiMonthly": "AYLIK",
+  "miscVehicleKpiMonthlySub": "yakıt + servis",
+  "miscExpenseDialogTitle": "Harcama Ekle",
+  "miscExpenseTypeLabel": "Harcama Tipi",
+  "miscExpenseTypeFuel": "Yakit",
+  "miscExpenseTypeService": "Bakim",
+  "miscExpenseTypeInsurance": "Sigorta",
+  "miscExpenseTypeTax": "Vergi",
+  "miscExpenseTypeOther": "Diger",
+  "miscExpenseAmountLabel": "Tutar (TL)",
+  "miscDateLabel": "Tarih",
+  "miscNoteLabel": "Not",
+  "miscNoteOptionalHint": "Isteğe bağlı not...",
+  "miscExpenseAmountRequired": "Lutfen tutari girin",
+  "miscErrorWithDetail": "Hata: {error}",
+  "@miscErrorWithDetail": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "miscAddVehicleTitle": "Yeni Arac Ekle",
+  "miscVehicleNameLabel": "Arac Adi",
+  "miscVehicleMakeLabel": "Marka",
+  "miscVehicleModelLabel": "Model",
+  "miscVehicleYearLabel": "Yil",
+  "miscVehicleMileageLabel": "Kilometre",
+  "miscVehicleFuelTypeLabel": "Yakit Tipi",
+  "miscAddVehicleButton": "Arac Ekle",
+  "miscVehicleAllFieldsRequired": "Lutfen tum alanlari doldurun",
+  "miscProgramsTopBarLabel": "Programlar",
+  "miscProgramsHeroSubtitle": "Çok günlük yapı, kademeli evrim. Tek bir habit'tan çok daha derin bir değişim.",
+  "miscSectionActive": "AKTİF",
+  "miscProgramUnknown": "Bilinmiyor",
+  "miscProgramsSectionLibrary": "KÜTÜPHANE",
+  "miscProgramDayCounter": "Gün {currentDay} / {total}",
+  "@miscProgramDayCounter": {
+    "placeholders": {
+      "currentDay": {},
+      "total": {}
+    }
+  },
+  "miscProgramDurationDays": "{days} gün",
+  "@miscProgramDurationDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "miscProgramCtaActive": "Aktif",
+  "miscProgramStart": "Programa Başla",
+  "miscProgramStartedSnack": "✓ \"{name}\" programına başladın",
+  "@miscProgramStartedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "miscLoadFailed": "Yüklenemedi: {error}",
+  "@miscLoadFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "miscProgramDetailTopBarLabel": "Program",
+  "miscProgramDayProgressPill": "Gün {currentDay} · {completed}/{total}",
+  "@miscProgramDayProgressPill": {
+    "placeholders": {
+      "currentDay": {},
+      "completed": {},
+      "total": {}
+    }
+  },
+  "miscProgramResumedSnack": "\"{name}\" devam ediyor",
+  "@miscProgramResumedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "miscProgramDayDoneWithRoutines": "✓ Gün {day} tamamlandı · {count} yeni rutin eklendi",
+  "@miscProgramDayDoneWithRoutines": {
+    "placeholders": {
+      "day": {},
+      "count": {}
+    }
+  },
+  "miscProgramDayDone": "✓ Gün {day} tamamlandı",
+  "@miscProgramDayDone": {
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "miscProgramRestartedSnack": "\"{name}\" yeniden başlatıldı",
+  "@miscProgramRestartedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "miscProgramStartedSnackDetail": "✓ \"{name}\" programına başladın",
+  "@miscProgramStartedSnackDetail": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "miscProgramStartButton": "Programa Başla",
+  "miscProgramSectionDays": "GÜNLER",
+  "miscProgramPauseButton": "Programı duraklat",
+  "miscProgramPausedSnack": "\"{name}\" duraklatıldı — istediğin zaman devam et",
+  "@miscProgramPausedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "miscProgramAbandonTitle": "Programı bırak?",
+  "miscProgramAbandonBody": "\"{name}\" durdurulacak. İlerlemen kayıtlı kalır, yeniden başlayabilirsin.",
+  "@miscProgramAbandonBody": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "miscCancel": "Vazgeç",
+  "miscProgramAbandonConfirm": "Bırak",
+  "miscProgramStoppedSnack": "\"{name}\" durduruldu",
+  "@miscProgramStoppedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "miscProgramAbandonFooter": "Programı bırak",
+  "miscProgramDayLabel": "Gün {day}",
+  "@miscProgramDayLabel": {
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "miscProgramPausedBadge": "DURAKLATILDI",
+  "miscProgramPausedBannerBody": "\"{name}\" şu an duraklatılmış. İstediğin zaman devam et — kaldığın günden başlayacaksın, kaybolan gün yok.",
+  "@miscProgramPausedBannerBody": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "miscProgramResumeButton": "Devam et",
+  "miscProgramTodayDayBadge": "BUGÜN — GÜN {day}",
+  "@miscProgramTodayDayBadge": {
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "miscProgramTodayDone": "Bugün tamamlandı ✓",
+  "miscProgramCompleteToday": "Bugünü tamamla",
+  "miscProgramFinishedBadge": "TAMAMLANDI",
+  "miscProgramDaysCompleted": "{days} gün tamamlandı 🎉",
+  "@miscProgramDaysCompleted": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "miscProgramCreateOwnRoutine": "Smart Builder'da kendi rutinini yap",
+  "miscProgramRestartButton": "Programı tekrar başlat",
+  "miscProgramWeeklyLetterBadge": "HAFTA {week} · MEKTUBUN",
+  "@miscProgramWeeklyLetterBadge": {
+    "placeholders": {
+      "week": {}
+    }
+  },
+  "miscProgramLetterPreparing": "Mektubun hazırlanıyor…",
+  "miscZRaporuTopBarLabel": "Yaşam · Z-Raporu",
+  "miscZRaporuReportCount": "{count} rapor",
+  "@miscZRaporuReportCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "miscZRaporuTitle": "Günlük Z-Raporu",
+  "miscZRaporuSubtitle": "5 dakikada gününü özetle",
+  "miscZRaporuMicroTip": "Günlük Z-Raporun tutarlılığını artır! Son 7 günde 4 rapor gönderdin.",
+  "miscZRaporuRecording": "Kayıt yapılıyor...",
+  "miscZRaporuTapToSpeak": "Konuşmak için bas",
+  "miscZRaporuTextHint": "Veya buraya yazın...",
+  "miscZRaporuExtractFields": "Çıkarılacak alanlar",
+  "miscZRaporuModuleHealth": "Sağlık",
+  "miscZRaporuModuleFinance": "Finans",
+  "miscZRaporuModuleEducation": "Eğitim",
+  "miscZRaporuModuleLife": "Yaşam",
+  "miscZRaporuSubmit": "Raporumu Gönder",
+  "miscZRaporuExtractedData": "Çıkarılan Veriler",
+  "miscZRaporuPreviousReports": "Önceki Raporlar",
+  "miscZRaporuDataExtractedCount": "{count} veri çıkarıldı",
+  "@miscZRaporuDataExtractedCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "miscZRaporuEnterTextOrRecord": "Lütfen metin girin veya kayıt yapın",
+  "miscZRaporuProcessing": "Rapor işleniyor...",
+  "miscZRaporuSpeechUnavailable": "Ses tanima ozelligi yuklenemiyor",
+  "miscZRaporuProcessingError": "Rapor isleniyor: {error}",
+  "@miscZRaporuProcessingError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "miscPaywallHero": "Premium ile\nderinleş.",
+  "miscPaywallTagline": "\"Çoklu-ajan koçluk · proaktif uyarılar · sınırsız tracker.\"",
+  "miscPaywallProductsLoadError": "{error}",
+  "@miscPaywallProductsLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "miscPaywallDisclaimerHeader": "BİLGİLENDİRME",
+  "miscPaywallDisclaimerBody": "Abonelik, dönem sonunda otomatik yenilenir; istediğin an iptal edebilirsin. Ödeme App Store / Google Play üzerinden alınır. ",
+  "miscPaywallRightOfWithdrawal": "Cayma hakkı",
+  "miscPaywallTermsOfUse": "Kullanım koşulları",
+  "miscPaywallPrivacyNotice": "KVKK aydınlatma",
+  "miscPaywallTierFreeTagline": "\"Defteri tanı.\"",
+  "miscPaywallFreeFeature1": "5 alan, temel takip",
+  "miscPaywallFreeFeature2": "3 tracker · günlük log",
+  "miscPaywallFreeFeature3": "Haftalık tek AI cümle",
+  "miscPaywallFreeFeature4": "7 günlük geçmiş",
+  "miscPaywallFreeCta": "Mevcut planın",
+  "miscPaywallTierPlusTagline": "\"Defteri besle.\"",
+  "miscPaywallPlusFeature1": "Sınırsız tracker · 5 alan",
+  "miscPaywallPlusFeature2": "Günlük AI içgörü · 4 ajan",
+  "miscPaywallPlusFeature3": "Sınırsız geçmiş + arama",
+  "miscPaywallPlusFeature4": "iCloud / Drive yedek",
+  "miscPaywallPlusFeature5": "Banka senkronizasyonu · 2 hesap",
+  "miscPaywallPlusCta": "Plus'a geç",
+  "miscPaywallTierProTagline": "\"Defter konuşsun.\"",
+  "miscPaywallProFeature1": "Plus'taki her şey",
+  "miscPaywallProFeature2": "Çoklu-ajan koçluk · sınırsız sohbet",
+  "miscPaywallProFeature3": "Proaktif uyarılar · korelasyon motoru",
+  "miscPaywallProFeature4": "Sınırsız banka + OBD-II + wearable",
+  "miscPaywallProFeature5": "Aile paylaşımı · 5 üyeye kadar",
+  "miscPaywallProCta": "Pro'ya geç · {price}",
+  "@miscPaywallProCta": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "miscPaywallPeriodMonthly": "/ay",
+  "miscPaywallFree": "Ücretsiz",
+  "miscPaywallRecommended": "ÖNERİLEN",
+  "miscPaywallProductUnavailable": "Seçilen ürün şu anda mağazadan getirilemiyor. Birkaç saniye sonra tekrar deneyin.",
+  "miscPaywallPurchasePending": "Satın alma onay bekliyor. Onaylandığında bilgilendirileceksin.",
+  "miscPaywallRestoreFailed": "Geri yükleme başarısız: {error}",
+  "@miscPaywallRestoreFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "miscPaywallLockedTitle": "{domain} Premium bir özellik",
+  "@miscPaywallLockedTitle": {
+    "placeholders": {
+      "domain": {}
+    }
+  },
+  "miscPaywallLockedBody": "Tüm alanların kilidini açmak ve gelişmiş analitiğe erişmek için aboneliğini başlat.",
+  "miscPaywallUpgrade": "Yükselt",
+  "miscWeeklyTopBarLabel": "Yaşam · Refleksiyon",
+  "miscWeeklyTitle": "Z-Raporu",
+  "miscWeeklySectionEssence": "BU HAFTANIN ÖZÜ",
+  "miscWeeklyCardMood": "Mood ortalama",
+  "miscWeeklyCardFocus": "Odak saati",
+  "miscWeeklyCardHabit": "Alışkanlık",
+  "miscWeeklyCardAlignment": "Hizalama",
+  "miscWeeklyAiRoleTag": "REFLEKSİYON · YAPAY ZEKA",
+  "miscWeeklySectionRetreat": "3 SORULUK İNZİVA",
+  "miscWeeklyQuestion1Label": "soru 1",
+  "miscWeeklyQuestion2Label": "soru 2",
+  "miscWeeklyQuestion3Label": "soru 3",
+  "miscWeeklySectionThemes": "TEMA BULUTLARI (SON 30G)",
+  "miscWeeklySaveReport": "Haftalık raporu kaydet",
+  "miscWeeklyPastReports": "Geçmiş raporlar (28)",
+  "miscPlaceholderModuleDisabledTitle": "{module} devre dışı",
+  "@miscPlaceholderModuleDisabledTitle": {
+    "placeholders": {
+      "module": {}
+    }
+  },
+  "miscPlaceholderModuleDisabledSubtitle": "Takip için Ayarlar > Profil'den modülü aktifleştir.",
+  "miscPlaceholderGoToSettings": "Ayarlara git",
+  "miscPlaceholderNoLogsTitle": "Henüz {module} verisi yok",
+  "@miscPlaceholderNoLogsTitle": {
+    "placeholders": {
+      "module": {}
+    }
+  },
+  "miscPlaceholderNoLogsSubtitle": "Bugün ekranında log atınca analitik burada görünür.",
+  "miscPlaceholderGoToToday": "Bugün'e git",
+  "miscPlaceholderInsightsPreparingTitle": "İçgörüler hazırlanıyor",
+  "miscPlaceholderInsightsPreparingSubtitle": "Birkaç günlük takipten sonra özetler burada belirir. Loglamaya devam!",
+  "miscPlaceholderDataCorruptedTitle": "Bir şeyler ters gitti",
+  "miscPlaceholderDataCorruptedSubtitle": "{module} verisi yüklenemedi. Lütfen sonra tekrar dene.",
+  "@miscPlaceholderDataCorruptedSubtitle": {
+    "placeholders": {
+      "module": {}
+    }
+  },
+  "miscErrorStateTitle": "Bir şeyler ters gitti",
+  "miscRetry": "Tekrar dene",
+  "miscQuickAddTitle": "Hizli Ekle",
+  "miscQuickAddBack": "Geri",
+  "miscQuickAddWater": "Su",
+  "miscQuickAddMeal": "Yemek",
+  "miscQuickAddMedication": "Ilac",
+  "miscQuickAddWeight": "Kilo",
+  "miscQuickAddMood": "Ruh Hali",
+  "miscQuickAddSleep": "Uyku",
+  "miscQuickAddExpense": "Harcama",
+  "miscQuickAddIncome": "Gelir",
+  "miscQuickAddNote": "Not",
+  "miscQuickAddExercise": "Egzersiz",
+  "miscQuickAddSteps": "Adim",
+  "miscQuickAddRoutine": "Rutin",
+  "miscQuickAddSave": "Kaydet",
+  "miscWaterFormTitle": "Su Ekle",
+  "miscWaterFormSelectAmount": "Miktar sec:",
+  "miscWeightFormTitle": "Kilo Kaydet",
+  "miscWeightFormHint": "Kilonuz (kg)",
+  "miscMoodFormTitle": "Ruh Halin Nasil?",
+  "miscMoodVeryBad": "Cok Kotu",
+  "miscMoodBad": "Kotu",
+  "miscMoodNormal": "Normal",
+  "miscMoodGood": "Iyi",
+  "miscMoodGreat": "Harika",
+  "miscExpenseFormTitle": "Harcama Ekle",
+  "miscAmountTryHint": "Tutar (TL)",
+  "miscCategoryLabel": "Kategori:",
+  "miscExpenseCatFood": "Yiyecek",
+  "miscExpenseCatTransport": "Ulasim",
+  "miscExpenseCatShopping": "Alisveris",
+  "miscExpenseCatBill": "Fatura",
+  "miscExpenseCatHealth": "Saglik",
+  "miscExpenseCatEducation": "Egitim",
+  "miscExpenseCatEntertainment": "Eglence",
+  "miscCategoryOther": "Diger",
+  "miscIncomeFormTitle": "Gelir Ekle",
+  "miscIncomeCatSalary": "Maas",
+  "miscIncomeCatFreelance": "Serbest",
+  "miscIncomeCatInvestment": "Yatirim",
+  "miscIncomeCatGift": "Hediye",
+  "miscIncomeCatRefund": "Iade",
+  "miscNoteFormTitle": "Hizli Not",
+  "miscNoteFormHint": "Notunuzu yazin...",
+  "miscSleepFormTitle": "Uyku Kaydet",
+  "miscSleepDurationLabel": "Sure:",
+  "miscSleepHoursValue": "{hours} saat",
+  "@miscSleepHoursValue": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "miscSleepQualityLabel": "Kalite:",
+  "miscMedicationFormTitle": "Ilac Takibi",
+  "miscMedicationTodayLabel": "Bugunun ilaclari:",
+  "miscMedVitaminD": "Vitamin D",
+  "miscMedOmega3": "Omega 3",
+  "miscMedMultivitamin": "Multivitamin",
+  "miscMedProbiotic": "Probiyotik",
+  "miscMedIron": "Demir",
+  "miscMedMagnesium": "Magnezyum",
+  "miscExerciseFormTitle": "Egzersiz Ekle",
+  "miscExerciseDurationHint": "Sure (dakika)",
+  "miscExerciseTypeLabel": "Tur:",
+  "miscExerciseRunning": "Kosu",
+  "miscExerciseWalking": "Yuruyus",
+  "miscExerciseWeights": "Agirlik",
+  "miscExerciseYoga": "Yoga",
+  "miscExerciseSwimming": "Yuzme",
+  "miscExerciseCycling": "Bisiklet",
+  "miscExercisePilates": "Pilates",
+  "miscStepsFormTitle": "Adim Sayisi",
+  "miscStepsFormHint": "Adim sayisi",
+  "miscMealFormTitle": "Yemek Ekle",
+  "miscMealNameHint": "Yemek adi",
+  "miscMealCaloriesHint": "Kalori (kcal)",
+  "miscRoutineFormTitle": "Gunluk Rutinler",
+  "miscRoutineTodayLabel": "Bugunun rutinleri:",
+  "miscRoutineMorningMeditation": "Sabah meditasyonu",
+  "miscRoutineBreakfast": "Kahvalti",
+  "miscRoutineExercise": "Egzersiz",
+  "miscRoutineReading": "Kitap okuma",
+  "miscRoutineJournaling": "Jurnal yazma",
+  "miscRoutineEarlySleep": "Erken yatma",
+  "onboardingConsentDialogTitle": "Son onaylar",
+  "onboardingConsentIntro": "LifeOS'u kullanmaya başlamadan önce şu onayları alıyoruz:",
+  "onboardingConsentPrivacyTitle": "Gizlilik politikasını okudum ve kabul ediyorum",
+  "onboardingConsentPrivacyLink": "Gizlilik politikasını oku",
+  "onboardingConsentTermsTitle": "Kullanım koşullarını kabul ediyorum",
+  "onboardingConsentTermsLink": "Koşulları oku",
+  "onboardingConsentAiTitle": "AI özelliklerini etkinleştir (Google Gemini'ya soru gönderilir)",
+  "onboardingConsentAiHint": "Geçmiş verin AI eğitiminde KULLANILMAZ. Sonra Ben → Gizlilik'ten kapatabilirsin.",
+  "onboardingConsentSyncTitle": "Bulut senkronizasyonu (opsiyonel)",
+  "onboardingConsentSyncHint": "Cihazlar arası senkron için. İstemezsen kapalı bırak.",
+  "onboardingConsentCancelButton": "İptal",
+  "onboardingConsentConfirmButton": "Onayla & Başla",
+  "onboardingRecoTopBar": "Senin için öneri",
+  "onboardingRecoTitle": "Nereden başlayalım?",
+  "onboardingRecoSubtitle": "Bir alan seç — bilim-destekli bir başlangıç seti önereyim.",
+  "onboardingRecoFocusSleep": "Daha iyi uyku",
+  "onboardingRecoFocusFitness": "Hareket",
+  "onboardingRecoFocusMind": "Zihin / stres",
+  "onboardingRecoFocusLearning": "Öğrenme / odak",
+  "onboardingRecoFocusNutrition": "Beslenme",
+  "onboardingRecoFocusNewHabit": "Yeni alışkanlık",
+  "onboardingRecoSeededNote": "Onboarding cevaplarına göre seçildi — istersen değiştir.",
+  "onboardingRecoDailyTimeLabel": "GÜNLÜK ZAMAN",
+  "onboardingRecoTimeLow": "Az · 5 dk",
+  "onboardingRecoTimeMedium": "Orta · 15 dk",
+  "onboardingRecoTimeHigh": "Bol · 45 dk",
+  "onboardingRecoStructureTitle": "Rehberli program istiyorum",
+  "onboardingRecoStructureSubtitle": "Çok günlü, kademeli bir yolculuk ekler.",
+  "onboardingRecoForYouLabel": "SENİN İÇİN",
+  "onboardingRecoProgramLabel": "PROGRAM",
+  "onboardingRecoProgramSubtitle": "Rehberli yolculuk",
+  "onboardingRecoRoutinesLabel": "RUTİNLER",
+  "onboardingRecoAddAllButton": "Hepsini ekle",
+  "onboardingRecoSkip": "Şimdilik geç",
+  "onboardingPersonaHeaderLabel": "KİMLİK SEÇİMİ",
+  "onboardingPersonaTitle": "Sen kimsin?",
+  "onboardingPersonaSubtitle": "Seçimin LifeOS'u senin etrafında kurar — dashboard'lar, varsayılan hedefler ve AI önerileri buna göre şekillenir.",
+  "onboardingPersonaConfirmEmpty": "BİR KİMLİK SEÇ",
+  "onboardingPersonaConfirmSelected": "KİMLİĞİMİ ONAYLA →",
+  "onboardingPersonaAthleteTitle": "Sporcu",
+  "onboardingPersonaAthleteTagline": "Performans, recovery, antrenman",
+  "onboardingPersonaProfessionalTitle": "Profesyonel",
+  "onboardingPersonaProfessionalTagline": "Verimlilik, finans, denge",
+  "onboardingPersonaStudentTitle": "Öğrenci",
+  "onboardingPersonaStudentTagline": "Çalışma, flashcard, focus",
+  "onboardingPersonaParentTitle": "Ebeveyn",
+  "onboardingPersonaParentTagline": "Aile, rutin, planlama",
+  "onboardingPersonaRetireeTitle": "Emekli",
+  "onboardingPersonaRetireeTagline": "Sağlık, sosyal, hobi",
+  "onboardingPersonaEntrepreneurTitle": "Girişimci",
+  "onboardingPersonaEntrepreneurTagline": "OKR, metric, growth",
+  "onboardingPersonaCustomTitle": "Özel",
+  "onboardingPersonaCustomTagline": "Tüm dashboard'lar açık, sen kur",
+  "onboardingHealthAppBarTitle": "Sağlık Kimliği",
+  "onboardingHealthStep1Title": "Temel Bilgiler",
+  "onboardingHealthStep1Desc": "BMR ve TDEE'ni doğru hesaplamak için bunlara ihtiyacımız var.",
+  "onboardingHealthFillAllError": "Lütfen tüm alanları doldur",
+  "onboardingHealthGenderMale": "Erkek",
+  "onboardingHealthGenderFemale": "Kadın",
+  "onboardingHealthFieldAge": "Yaş",
+  "onboardingHealthFieldHeight": "Boy",
+  "onboardingHealthFieldWeight": "Kilo",
+  "onboardingHealthStep2Title": "Tıbbi Geçmiş",
+  "onboardingHealthStep2Desc": "Aktif bir rahatsızlık, alerji veya ilaç var mı?",
+  "onboardingHealthAddMedicalItem": "Tıbbi Öğe Ekle (Opsiyonel)",
+  "onboardingHealthStep3Title": "Birincil Hedef",
+  "onboardingHealthStep3Desc": "Neyi başarmaya çalışıyorsun?",
+  "onboardingHealthGoalCut": "Yağ Yakımı",
+  "onboardingHealthGoalBulk": "Kütle Artışı",
+  "onboardingHealthGoalMaintain": "Koruma",
+  "onboardingHealthGoalRecomp": "Rekompozisyon",
+  "onboardingHealthStep4Title": "Aktivite Seviyesi",
+  "onboardingHealthStep4Desc": "Ortalama ne kadar aktifsin?",
+  "onboardingHealthActivitySedentary": "Hareketsiz (1.2)",
+  "onboardingHealthActivityLight": "Hafif (1.375)",
+  "onboardingHealthActivityModerate": "Orta (1.55)",
+  "onboardingHealthActivityActive": "Aktif (1.725)",
+  "onboardingHealthStep5Title": "Beslenme Tercihi",
+  "onboardingHealthStep5Desc": "Makro besinlerini nasıl dağıtmayı tercih edersin?",
+  "onboardingHealthDietBalanced": "Dengeli",
+  "onboardingHealthDietHighProtein": "Yüksek Protein",
+  "onboardingHealthDietLowCarb": "Düşük Karbonhidrat",
+  "onboardingHealthStep6Title": "Antrenman Yapısı",
+  "onboardingHealthStep6Desc": "Haftalık antrenman bölümünü tanımla.",
+  "onboardingHealthStep6Placeholder": "Bölüm yapısı taslağı... Şimdilik İleri'ye dokun.",
+  "onboardingHealthStep7Title": "Egzersiz Oluşturucu",
+  "onboardingHealthStep7Desc": "Her gün için egzersizlerini seç.",
+  "onboardingHealthStep7Placeholder": "Rutin oluştur... Kardiyoya geçmek için İleri'ye dokun",
+  "onboardingHealthStep8Title": "Kardiyo Hedefi",
+  "onboardingHealthStep8Desc": "Haftalık hedef dakika.",
+  "onboardingHealthFieldMinPerWeek": "Dakika / Hafta",
+  "onboardingHealthStep9Title": "Su Hedefi",
+  "onboardingHealthStep9Desc": "Vücut ağırlığının her kg'ı için 35ml öneriyoruz.",
+  "onboardingHealthFieldMlPerDay": "Ml / Gün",
+  "onboardingHealthStep10Title": "Uyku Hedefi",
+  "onboardingHealthStep10Desc": "Gece başına 7-9 saat hedefle.",
+  "onboardingHealthFieldHours": "Saat",
+  "onboardingHealthStep11Title": "Gözden Geçir & Motoru Kur",
+  "onboardingHealthStep11Desc": "Hesaplanan referans değerlerin burada.",
+  "onboardingHealthSummaryGoal": "Hedef",
+  "onboardingHealthSummaryTargetCalories": "Hedef Kalori",
+  "onboardingHealthSummaryProtein": "Protein",
+  "onboardingHealthSummaryFat": "Yağ",
+  "onboardingHealthSummaryCarbs": "Karbonhidrat",
+  "onboardingHealthSubmitBuilding": "Oluşturuluyor...",
+  "onboardingHealthSubmitButton": "Kurulumu Tamamla",
+  "onboardingWizardBack": "Geri",
+  "onboardingWizardNext": "İleri",
+  "onboardingFinanceAppBarTitle": "Finans Kurulumu",
+  "onboardingFinanceSkip": "Atla",
+  "onboardingFinanceStep1Title": "Gelir Türü",
+  "onboardingFinanceStep1Subtitle": "Birincil gelirini nasıl elde ediyorsun?",
+  "onboardingFinanceIncomeSalary": "Maaş",
+  "onboardingFinanceIncomeSelfEmployed": "Serbest Çalışan",
+  "onboardingFinanceIncomeMixed": "Karma",
+  "onboardingFinancePayFreqLabel": "ÖDEME SIKLIĞI",
+  "onboardingFinancePayWeekly": "Haftalık",
+  "onboardingFinancePayBiweekly": "İki Haftalık",
+  "onboardingFinancePayMonthly": "Aylık",
+  "onboardingFinanceStep2Title": "Aylık Rakamlar",
+  "onboardingFinanceStep2Subtitle": "Yaklaşık aylık tutarlarını gir.",
+  "onboardingFinanceFieldMonthlyIncome": "Aylık Gelir",
+  "onboardingFinanceFieldMonthlyFixedExpense": "Aylık Sabit Giderler",
+  "onboardingFinanceDailyNetBudget": "Günlük Net Bütçe",
+  "onboardingFinanceStep3Title": "Yükümlülükler",
+  "onboardingFinanceStep3Subtitle": "Aktif borcun veya süregelen yükümlülüğün var mı?",
+  "onboardingFinanceDebtNo": "Borç Yok",
+  "onboardingFinanceDebtYes": "Borç Var",
+  "onboardingFinanceObligationLabel": "YÜKÜMLÜLÜK SEVİYESİ",
+  "onboardingFinanceLevelLow": "Düşük",
+  "onboardingFinanceLevelMedium": "Orta",
+  "onboardingFinanceLevelHigh": "Yüksek",
+  "onboardingFinanceStep4Title": "Risk Profili",
+  "onboardingFinanceStep4Subtitle": "Yatırım riskine ne kadar rahat yaklaşıyorsun?",
+  "onboardingFinanceRiskConservative": "Korumacı",
+  "onboardingFinanceRiskBalanced": "Dengeli",
+  "onboardingFinanceRiskAggressive": "Agresif",
+  "onboardingFinanceHorizonLabel": "YATIRIM VADESİ",
+  "onboardingFinanceHorizonShort": "Kısa (< 2 yıl)",
+  "onboardingFinanceHorizonMedium": "Orta (2-5 yıl)",
+  "onboardingFinanceHorizonLong": "Uzun (5+ yıl)",
+  "onboardingFinanceStep5Title": "Portföy",
+  "onboardingFinanceStep5Subtitle": "İstersen mevcut varlıklarını ekle. Bu adımı atlayabilirsin.",
+  "onboardingFinanceAddAsset": "Varlık Ekle",
+  "onboardingFinanceStep6Title": "Tasarruf Hedefleri",
+  "onboardingFinanceStep6Subtitle": "Finansal hedeflerini belirle.",
+  "onboardingFinanceSavingsRate": "Tasarruf Oranı",
+  "onboardingFinanceEmergencyFund": "Acil Durum Fonu",
+  "onboardingFinanceMonthlySavings": "Aylık Tasarruf",
+  "onboardingFinanceEmergencyFundTarget": "Acil Durum Fonu Hedefi",
+  "onboardingFinanceStep7Title": "Gözden Geçir & Oluştur",
+  "onboardingFinanceStep7Subtitle": "Finans ortamın hazır.",
+  "onboardingFinanceSubmitButton": "Kurulumu Bitir",
+  "onboardingFinanceSummaryIncomeType": "Gelir Türü",
+  "onboardingFinanceSummaryPayFreq": "Ödeme Sıklığı",
+  "onboardingFinanceSummaryFixedExpense": "Sabit Giderler",
+  "onboardingFinanceSummaryRiskProfile": "Risk Profili",
+  "onboardingFinanceSummaryHorizon": "Vade",
+  "onboardingFinanceSummaryAssets": "Varlıklar",
+  "onboardingFinanceSummaryTargetSavings": "Hedef Tasarruf",
+  "onboardingFinanceAddAssetDialogTitle": "Varlık Ekle",
+  "onboardingFinanceAssetFieldType": "Tür",
+  "onboardingFinanceAssetFieldName": "Ad (opsiyonel)",
+  "onboardingFinanceDialogCancel": "İptal",
+  "onboardingFinanceDialogAdd": "Ekle",
+  "routinesTopBarTitle": "Rutinlerim",
+  "routinesNewFab": "Yeni rutin",
+  "routinesModuleAll": "Hepsi",
+  "routinesModuleHealth": "Sağlık",
+  "routinesModuleLife": "Yaşam",
+  "routinesModuleEducation": "Eğitim",
+  "routinesModuleFinance": "Finans",
+  "routinesActiveHeading": "Aktif rutinler",
+  "routinesSearchHint": "Rutin ara…",
+  "routinesNoFilterMatch": "Filtrelere uyan rutin yok",
+  "routinesEmptyTitle": "Henüz rutinin yok",
+  "routinesEmptySubtitle": "Şablon kütüphanesinden seç ya da sıfırdan kendine özel rutin yarat.",
+  "routinesBrowseTemplates": "Şablonlara göz at",
+  "routinesDeleteDialogTitle": "Rutini sil?",
+  "routinesCancel": "Vazgeç",
+  "routinesDelete": "Sil",
+  "routinesGentleStreakTooltip": "Nazik streak: 1 atlama serbest",
+  "routinesCompleteTodayTooltip": "Bugün tamamla",
+  "routinesDetailTopBarTitle": "Rutin",
+  "routinesPillCritical": "Kritik",
+  "routinesPillGentleStreak": "Nazik streak",
+  "routinesPillStrictStreak": "Sıkı streak",
+  "routinesHeatmapSectionLabel": "SON 12 HAFTA",
+  "routinesConsistencySectionLabel": "TUTARLILIK · 7 GÜNLÜK ORTALAMA",
+  "routinesEditButton": "Düzenle",
+  "routinesCompleteTodayButton": "Bugün tamamla",
+  "routinesDeleteRoutineButton": "Rutini sil",
+  "routinesTypeAvoidLabel": "Bırakma",
+  "routinesTemplateSourceLabel": "ŞABLON KAYNAĞI",
+  "routinesIdentityLabel": "KİMLİK · NEDEN",
+  "routinesNotesLabel": "NOTLAR",
+  "routinesConsistencyChartEmpty": "Birkaç gün tamamladıkça tutarlılık eğrin burada belirir.",
+  "routinesBuilderEditTopBar": "Düzenle",
+  "routinesBuilderNewTopBar": "Yeni Rutin",
+  "routinesBuilderEditHeading": "Rutini düzenle",
+  "routinesBuilderNewHeading": "Sıfırdan rutin",
+  "routinesBuilderEditSubtitle": "Bu rutinin alanlarını güncelle. Geçmiş tamamlamalar korunur.",
+  "routinesBuilderNewSubtitle": "Bir şablon yerine kendi yapındakini ekle. Her şey tek ekranda.",
+  "routinesBuilderNameLabel": "Adı",
+  "routinesBuilderNameHint": "örn. Sabah 10 dk meditasyon",
+  "routinesBuilderIdentityLabel": "Kimlik · Neden (opsiyonel)",
+  "routinesBuilderIdentityHelp": "Bu rutin seni kim yapıyor? Kimlik temelli alışkanlıklar daha kalıcıdır.",
+  "routinesBuilderIdentityHint": "örn. Sağlıklı ve disiplinli biri olmak istiyorum",
+  "routinesBuilderTrackTypeLabel": "Nasıl izlersin?",
+  "routinesKindCheckbox": "Tik",
+  "routinesKindQuantity": "Sayı",
+  "routinesKindDuration": "Süre (dk)",
+  "routinesKindTargetByDate": "Tarihli",
+  "routinesKindAvoid": "Bırakma",
+  "routinesHealthSourceSteps": "Adım",
+  "routinesHealthSourceSleep": "Uyku",
+  "routinesHealthSourceWorkout": "Antrenman",
+  "routinesModuleLifeChip": "Yaşam",
+  "routinesWeekdayMon": "Pzt",
+  "routinesWeekdayTue": "Sal",
+  "routinesWeekdayWed": "Çar",
+  "routinesWeekdayThu": "Per",
+  "routinesWeekdayFri": "Cum",
+  "routinesWeekdaySat": "Cmt",
+  "routinesWeekdaySun": "Paz",
+  "routinesBuilderNotFoundSnack": "Rutin bulunamadı",
+  "routinesBuilderNameRequiredSnack": "Rutinin bir adı olmalı",
+  "routinesBuilderPickDaySnack": "En az bir gün seç",
+  "routinesBuilderFreqEveryDay": "Her gün",
+  "routinesBuilderFreqSpecificDaysValue": "Haftada belirli günler",
+  "routinesAvoidExplainer": "Bırakma rutini: yapmak istemediğin bir şeyden kaçınırsın (alkol, ekran, sigara…). Temiz geçen her günü işaretle — serin \"temiz gün\" sayar.",
+  "routinesTargetHint3": "Hedef (örn. 3)",
+  "routinesUnitHintGlass": "Birim (örn. bardak)",
+  "routinesDurationHint20": "Süre dakika (örn. 20)",
+  "routinesTargetHint5": "Hedef (örn. 5)",
+  "routinesUnitHintKg": "Birim (örn. kg)",
+  "routinesPickEndDate": "Bitiş tarihi seç",
+  "routinesHealthAutoLabel": "Sağlıktan otomatik tamamla (opsiyonel)",
+  "routinesHealthStepsExplainer": "Apple Health / Health Connect günlük adımın 7.000'i geçince bu rutini otomatik işaretler. İzin cihazda istenir.",
+  "routinesHealthSleepExplainer": "Gece uykun 6 saati (360 dk) geçince bu rutin otomatik tamamlanır. İzin cihazda istenir.",
+  "routinesHealthWorkoutExplainer": "O gün kayıtlı bir antrenman olduğunda bu rutin otomatik tamamlanır. İzin cihazda istenir.",
+  "routinesAreaLabel": "Hangi alan?",
+  "routinesFrequencyLabel": "Sıklık",
+  "routinesFreqDailySegment": "Her gün",
+  "routinesFreqSpecificDaysSegment": "Belirli günler",
+  "routinesDescriptionLabel": "Açıklama (opsiyonel)",
+  "routinesDescriptionHint": "örn. Her gün uyanır uyanmaz",
+  "routinesReminderLabel": "Hatırlatma",
+  "routinesReminderNone": "Hatırlatma yok (ekle)",
+  "routinesReminderComingSoon": "Bildirim sistemi sonraki güncellemeyle gelecek; şimdilik kayıtlı kalır.",
+  "routinesCriticalLabel": "Kritik rutin",
+  "routinesCriticalSub": "Bu rutini atlamak güne \"yarıda\" puanı verir",
+  "routinesGentleStreakLabel": "Nazik streak",
+  "routinesGentleStreakSub": "Açık: 1 atlama serbest. Kapalı: sıkı, tek miss streak sıfırlar.",
+  "routinesSaveChangesButton": "Değişiklikleri Kaydet",
+  "routinesSaveRoutineButton": "Rutini Kaydet",
+  "routinesNotifTrackerComingSoon": "Bildirim ve tracker bağlantısı sonraki güncellemede gelecek.",
+  "routinesInsightsTopBar": "İçgörüler",
+  "routinesInsightsEmpty": "Henüz rutin yok. Birkaç rutin ekleyip tamamladıkça içgörülerin burada belirir.",
+  "routinesInsightsHeading": "Rutin İçgörüleri",
+  "routinesStatActive": "Aktif rutin",
+  "routinesStatTotalCompletions": "Toplam tamamlama",
+  "routinesStatLast30": "Son 30 gün",
+  "routinesStatConsistency": "Tutarlılık",
+  "routinesInsightMostConsistent": "En istikrarlı",
+  "routinesInsightStrongestWeekday": "En güçlü günün",
+  "routinesModuleBreakdownLabel": "MODÜL DAĞILIMI",
+  "routinesHealthSectionLabel": "SAĞLIK",
+  "routinesHealthSyncDescription": "Apple Health / Health Connect'ten adım, uyku ve antrenman verisini okuyup eşleşen rutinleri otomatik tamamlar. İzin cihazda istenir.",
+  "routinesHealthSyncFailed": "Sağlık verisi okunamadı — cihazda izin gerekli.",
+  "routinesHealthSyncNoMatch": "Tamamlanacak eşleşen sağlık verisi bulunamadı.",
+  "routinesHealthSyncBusy": "Eşitleniyor…",
+  "routinesHealthSyncButton": "Sağlık verisiyle eşitle",
+  "routinesValueCheckInEnterValue": "Bugünkü değeri gir",
+  "routinesValueCheckInValueHint": "Değer",
+  "routinesValueCheckInNoteHint": "Not (opsiyonel)",
+  "routinesValueCheckInInvalidNumber": "Geçerli bir sayı gir",
+  "routinesValueCheckInCancel": "Vazgeç",
+  "routinesSaveButton": "Kaydet",
+  "routinesTodaySectionLabel": "RUTİNLERİM",
+  "routinesTodaySeeAll": "Tümünü gör",
+  "routinesTodayEmptyTitle": "Henüz rutinin yok",
+  "routinesTodayEmptySubtitle": "Şablon kütüphanesinden seç ya da kendi rutinini oluştur",
+  "routinesTodayGentleStreakTooltip": "Nazik streak",
+  "routinesTodayCompleteTooltip": "Tamamla",
+  "routinesMonthJan": "Oca",
+  "routinesMonthFeb": "Şub",
+  "routinesMonthMar": "Mar",
+  "routinesMonthApr": "Nis",
+  "routinesMonthMay": "May",
+  "routinesMonthJun": "Haz",
+  "routinesMonthJul": "Tem",
+  "routinesMonthAug": "Ağu",
+  "routinesMonthSep": "Eyl",
+  "routinesMonthOct": "Eki",
+  "routinesMonthNov": "Kas",
+  "routinesMonthDec": "Ara",
+  "routinesAnalyticsWeekdayMon": "Pzt",
+  "routinesAnalyticsWeekdayTue": "Sal",
+  "routinesAnalyticsWeekdayWed": "Çar",
+  "routinesAnalyticsWeekdayThu": "Per",
+  "routinesAnalyticsWeekdayFri": "Cum",
+  "routinesAnalyticsWeekdaySat": "Cmt",
+  "routinesAnalyticsWeekdaySun": "Paz",
+  "settingsTopBarTitle": "Ayarlar",
+  "settingsHeroTitle": "Ben.",
+  "settingsSectionAppearance": "GÖRÜNÜM",
+  "settingsSectionProfile": "PROFİL",
+  "settingsRowIdentityTitle": "Kimliğin",
+  "settingsRowIdentitySub": "Biyometriler, hedef, sleep window",
+  "settingsRowMentorPersonaTitle": "Mentor Persona",
+  "settingsRowMentorPersonaSub": "AI koçluk tonunu seç",
+  "settingsRowAiMemoryTitle": "AI Hafıza",
+  "settingsRowAiMemorySub": "AI'ın senin hakkında hatırladığı gerçekler",
+  "settingsRowRoutinesTitle": "Rutinlerim",
+  "settingsRowRoutinesSub": "Aktif rutinleri gör, tamamla, düzenle",
+  "settingsRowInsightsTitle": "İçgörüler",
+  "settingsRowInsightsSub": "Tutarlılık, en istikrarlı rutin, modül dağılımı",
+  "settingsRowBrainSetupTitle": "Beyin Kurulumu",
+  "settingsRowBrainSetupSub": "Sağlık profili + şu-anki/hayalimdeki ben + hedeflerle beyni tohumla",
+  "settingsRowBrainInsightsTitle": "Beyin İçgörüleri",
+  "settingsRowBrainInsightsSub": "Alanlar-arası örüntüler + beyne kişisel soru sor",
+  "settingsRowZReportTitle": "Z-Rapor (Günlük)",
+  "settingsRowZReportSub": "Akşam sesli/yazılı raporla günü beyne işle",
+  "settingsRowBrainSettingsTitle": "Beyin Ayarları",
+  "settingsRowBrainSettingsSub": "Model durumu + indirme + gizlilik + beyni sıfırla",
+  "settingsRowProgramsTitle": "Programlar",
+  "settingsRowProgramsSub": "Çok günlük programlar — 21 gün sabah reset, vb.",
+  "settingsRowHouseholdTitle": "Hane",
+  "settingsRowHouseholdSub": "Aile / eşle veri paylaşımı",
+  "settingsSectionFinance": "FİNANS",
+  "settingsRowCategoryRulesTitle": "Otomatik kategori kuralları",
+  "settingsRowCategoryRulesSub": "Merchant → kategori atama",
+  "settingsRowSubscriptionsTitle": "Abonelikler",
+  "settingsRowSubscriptionsSub": "Aktif + kullanılmayan abonelik takibi",
+  "settingsSectionAccount": "HESAP",
+  "settingsRowSignInTitle": "Giriş yap / Kayıt ol",
+  "settingsRowSignInSub": "Bulut senkronizasyonu için",
+  "settingsRowPlansTitle": "Planlar / Yükselt",
+  "settingsRowPlansSub": "Free / Orta / Tam — 1 ay ücretsiz deneme",
+  "settingsSectionData": "VERİ",
+  "settingsRowCategoriesTitle": "Kategoriler",
+  "settingsRowCategoriesSub": "Aktif + arşivli takip kategorileri",
+  "settingsRowTemplateLibraryTitle": "Şablon kütüphanesi",
+  "settingsRowTemplateLibrarySub": "60+ hazır plan · antrenman, beslenme, finans, alışkanlık",
+  "settingsRowSyncNowTitle": "Şimdi senkronize et",
+  "settingsRowSyncNowSub": "Bulutla manuel sync",
+  "settingsSyncStartedSnack": "Senkronizasyon başlatıldı.",
+  "settingsRowExportTitle": "Dışa aktar",
+  "settingsRowExportSub": "JSON / CSV indirme",
+  "settingsRowBackupTitle": "Yedek",
+  "settingsRowBackupSub": "iCloud / Google Drive",
+  "settingsRowArchiveTitle": "Arşiv",
+  "settingsRowArchiveSub": "Tüm aylık raporlar",
+  "settingsSectionDiagnostics": "TANILAMA",
+  "settingsRowDiagnosticsTitle": "Tanılama",
+  "settingsRowDiagnosticsSub": "App health logs, crash reports",
+  "settingsRowHealthLogsTitle": "Sağlık logları",
+  "settingsRowHealthLogsSub": "Detaylı app health journal",
+  "settingsRowPrivacyTitle": "Gizlilik",
+  "settingsRowPrivacySub": "KVKK & Sentry opt-out",
+  "settingsRowPrivacyPolicyTitle": "Gizlilik politikası",
+  "settingsRowPrivacyPolicySub": "Veri kullanımı, KVKK, GDPR",
+  "settingsRowTermsTitle": "Kullanım koşulları",
+  "settingsRowTermsSub": "Hizmet şartları, abonelik kuralları",
+  "settingsSectionAccountActions": "HESAP İŞLEMLERİ",
+  "settingsRowDeleteAccountTitle": "Hesabımı kalıcı olarak sil",
+  "settingsRowDeleteAccountSub": "Tüm verilerin silinir. Geri alınamaz.",
+  "settingsAppFooter": "LifeOS v1.5.0 · Offline-first kişisel yaşam işletim sistemi.",
+  "settingsDeleteDialogTitle": "Hesabı sil",
+  "settingsDeleteConfirmWord": "SİL",
+  "settingsDeleteDialogIntro": "Hesabını silersen şunlar olur:",
+  "settingsDeleteDialogBulletData": "• Tüm verilerin (alışkanlık, hedef, log) silinir.",
+  "settingsDeleteDialogBulletSubscription": "• Aktif aboneliğin VARSA App Store/Play'den ayrıca iptal etmen gerekir.",
+  "settingsDeleteDialogBulletIrreversible": "• Bu işlem geri alınamaz.",
+  "settingsDeleteConfirmPrompt": "Onaylamak için aşağıya \"SİL\" yaz:",
+  "settingsCancelButton": "İptal",
+  "settingsDeleteAccountButton": "Hesabımı sil",
+  "settingsAccountDeletedSnack": "Hesabın silindi. Çıkış yapılıyor...",
+  "settingsAccountDeleteFailedSnack": "Hesap silinemedi: {error}",
+  "@settingsAccountDeleteFailedSnack": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsThemeSystem": "Sistem",
+  "settingsThemeLight": "Açık",
+  "settingsThemeDark": "Koyu",
+  "settingsHouseholdCreateDialogTitle": "Hane oluştur",
+  "settingsHouseholdCreateDialogHint": "Ev",
+  "settingsHouseholdJoinDialogTitle": "Kodla katıl",
+  "settingsHouseholdJoinedSnack": "Haneye katıldın.",
+  "settingsHouseholdOfflineSnack": "Hane paylaşımı için önce bir hesap aç — Ayarlar → Hesap.",
+  "settingsDialogDismissButton": "Vazgeç",
+  "settingsDialogConfirmButton": "Tamam",
+  "settingsHouseholdEmptyHero": "Hane.",
+  "settingsHouseholdEmptyLabel": "HENÜZ HANE YOK",
+  "settingsHouseholdEmptyQuote": "\"Bir hane oluştur — eşin, çocuğun, konuğun istediğin alanları seninle paylaşabilir.\"",
+  "settingsHouseholdCreateButton": "Hane oluştur",
+  "settingsHouseholdJoinButton": "Kodla katıl",
+  "settingsHouseholdDetailHero": "Hane: {name}.",
+  "@settingsHouseholdDetailHero": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "settingsHouseholdMembersShares": "{count} ÜYE · 5 PAYLAŞIM",
+  "@settingsHouseholdMembersShares": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "settingsHouseholdFooter": "Paylaşım gerçek zamanlıdır; bir üyenin yaptığı kayıt herkeste anında görünür. Sahip her zaman tüm verilere erişebilir.",
+  "settingsHouseholdSelf": "Sen",
+  "settingsHouseholdRoleOwnerQuoted": "\"sahip\"",
+  "settingsHouseholdMemberSince": "üye\n{date}",
+  "@settingsHouseholdMemberSince": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "settingsHouseholdRoleQuoted": "\"{role}\"",
+  "@settingsHouseholdRoleQuoted": {
+    "placeholders": {
+      "role": {}
+    }
+  },
+  "settingsHouseholdRoleOwner": "sahip",
+  "settingsHouseholdRolePartner": "eş",
+  "settingsHouseholdRoleGuest": "konuk",
+  "settingsHouseholdShareLevelFull": "tam erişim",
+  "settingsHouseholdShareLevelReadOnly": "salt-okunur",
+  "settingsHouseholdShareNotShared": "paylaşılmıyor",
+  "settingsDomainFinance": "Finans",
+  "settingsDomainLife": "Yaşam",
+  "settingsDomainHealth": "Sağlık",
+  "settingsDomainVehicle": "Araç",
+  "settingsDomainCalendar": "Takvim",
+  "settingsDomainEducation": "Eğitim",
+  "settingsHouseholdGenerateInviteLoading": "Davet kodu üretiliyor…",
+  "settingsHouseholdGenerateInvite": "Davet kodu üret",
+  "settingsHouseholdInviteHintQuote": "\"Kod 72 saat geçerli. Yeni üye yalnızca senin verdiğin izinleri görür.\"",
+  "settingsHouseholdShareCodeQuote": "\"Bu kodu paylaş — bir kişi katılana kadar geçerli.\"",
+  "settingsHouseholdCodeValid72h": "72 saat geçerli",
+  "settingsHouseholdCopyButton": "Kopyala",
+  "settingsHouseholdShareButton": "Paylaş",
+  "settingsMemoryHero": "AI'ın hatırladığı.",
+  "settingsMemoryFactsCount": "{count} GERÇEK KAYITLI",
+  "@settingsMemoryFactsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "settingsMemoryComposerHint": "Yeni bir gerçek ekle...",
+  "settingsMemoryAddPreviewQuote": "\"Bunu yaşam kategorisinde, %72 güvenle kaydedeceğim. Sonraki sohbette dikkate alacağım.\"",
+  "settingsMemoryFilterAll": "Tümü · {count}",
+  "@settingsMemoryFilterAll": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "settingsMemoryFilterHealth": "Sağlık · {count}",
+  "@settingsMemoryFilterHealth": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "settingsMemoryFilterFinance": "Finans · {count}",
+  "@settingsMemoryFilterFinance": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "settingsMemoryFilterEducation": "Eğitim · {count}",
+  "@settingsMemoryFilterEducation": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "settingsMemoryFilterLife": "Yaşam · {count}",
+  "@settingsMemoryFilterLife": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "settingsMemoryFilterVehicle": "Araç · {count}",
+  "@settingsMemoryFilterVehicle": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "settingsMemoryFooter": "AI bu gerçekleri her yanıt öncesi okur ve sana özel hale getirir.",
+  "settingsMemoryFactMeta": "eklendi {date}",
+  "@settingsMemoryFactMeta": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "settingsMemoryEmptyCategoryQuote": "\"Bu kategoride henüz bir şey kaydedilmedi.\"",
+  "settingsMemoryEmptyAllQuote": "\"Henüz seninle ilgili bir şey hatırlamıyorum. Kullandıkça öğrenirim — ya da yukarıdaki kutuya bir şey yazarsın.\"",
+  "settingsMemoryEmptyExamples": "Örnek: \"Laktoz hassasım\", \"Sabah 9–11 odağım yüksek\", \"Pazartesi motivasyonum düşük\".",
+  "settingsMentorSaveButton": "Kaydet",
+  "settingsMentorSectionLabel": "MENTOR PERSONA",
+  "settingsMentorIntroQuote": "\"Bir tonu seç. AI tüm cevaplarını bu sesle verecek.\"",
+  "settingsMentorPersonaCalmName": "Sakin Koç",
+  "settingsMentorPersonaToughName": "Sert Koç",
+  "settingsMentorPersonaStoicName": "Stoik Bilge",
+  "settingsMentorFooter": "Persona, AI'nın günlük cümlelerinde, refleksiyon sorularında ve Z-rapor özetlerinde belirleyici olur. Sohbet sırasında istediğin an değiştirebilirsin.",
+  "settingsProfileAppBarTitle": "Profil",
+  "settingsProfileSectionPersonal": "Kisisel Bilgiler",
+  "settingsProfileFieldFullName": "Ad Soyad",
+  "settingsProfileFieldEmail": "E-posta",
+  "settingsProfileFieldBirthDate": "Dogum Tarihi",
+  "settingsProfilePickerPlaceholder": "Sec...",
+  "settingsProfileFieldGender": "Cinsiyet",
+  "settingsProfileGenderMale": "Erkek",
+  "settingsProfileGenderFemale": "Kadin",
+  "settingsProfileOptionOther": "Diger",
+  "settingsProfileFieldHeight": "Boy (cm)",
+  "settingsProfileFieldWeight": "Kilo (kg)",
+  "settingsProfileFieldBloodType": "Kan Grubu",
+  "settingsProfileFieldChronicDiseases": "Kronik Hastaliklar",
+  "settingsProfileChronicDiabetes": "Diyabet",
+  "settingsProfileChronicHypertension": "Hipertansiyon",
+  "settingsProfileChronicAsthma": "Astim",
+  "settingsProfileChronicHeart": "Kalp",
+  "settingsProfileChronicThyroid": "Tiroid",
+  "settingsProfileFieldAllergies": "Alerjiler",
+  "settingsProfileAllergiesHint": "Virgul ile ayirin",
+  "settingsProfileSectionGoals": "Hedefler",
+  "settingsProfileGoalDailyCalories": "Gunluk Kalori",
+  "settingsProfileGoalDailyWater": "Gunluk Su",
+  "settingsProfileGoalSleep": "Uyku Hedefi",
+  "settingsProfileGoalWeeklyExercise": "Haftalik Egzersiz",
+  "settingsProfileGoalMonthlySavings": "Aylik Tasarruf",
+  "settingsProfileGoalYearlyReading": "Yillik Okuma",
+  "settingsProfileUnitHours": "saat",
+  "settingsProfileUnitDays": "gun",
+  "settingsProfileUnitBooks": "kitap",
+  "settingsProfileSectionPreferences": "Tercihler",
+  "settingsProfileFieldLanguage": "Dil",
+  "settingsProfileFieldTheme": "Tema",
+  "settingsProfileUpdateButton": "Profili Guncelle",
+  "settingsProfileUpdatedSnack": "Profil guncellendi",
+  "todaySectionDomains": "BUGÜN ALANLARINDA",
+  "todayDomainHealth": "Sağlık",
+  "todayDomainFinance": "Finans",
+  "todayDomainEducation": "Eğitim",
+  "todayDomainLife": "Yaşam",
+  "todayDomainVehicle": "Araç",
+  "todayFinanceDailyNet": "{net} bugün",
+  "@todayFinanceDailyNet": {
+    "placeholders": {
+      "net": {}
+    }
+  },
+  "todayEducationTasksPending": "{count} görev bekliyor",
+  "@todayEducationTasksPending": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "todayLifeAlignment": "hizalama {score}/10",
+  "@todayLifeAlignment": {
+    "placeholders": {
+      "score": {}
+    }
+  },
+  "todayHealthSleepMetric": "uyku {hours}s {minutes}d",
+  "@todayHealthSleepMetric": {
+    "placeholders": {
+      "hours": {},
+      "minutes": {}
+    }
+  },
+  "todayVehicleNoneAdded": "araç eklenmedi",
+  "todayVehicleService": "servis {date}",
+  "@todayVehicleService": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "todayGreetingMorning": "Günaydın",
+  "todayGreetingAfternoon": "Tünaydın",
+  "todayGreetingEvening": "İyi akşamlar",
+  "todayGreetingNight": "İyi geceler",
+  "todayStreakDays": "{days} gün",
+  "@todayStreakDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "todaySectionQuickAdd": "HIZLI GİRİŞ",
+  "todayQuickChipWeight": "+ kilo",
+  "todayQuickChipMeal": "+ öğün",
+  "todayQuickChipTransaction": "+ işlem",
+  "todayQuickChipPomodoro": "+ pomodoro",
+  "todayQuickChipMood": "+ ruh hali",
+  "todayQuickChipKm": "+ km",
+  "todaySectionJournal": "GÜNLÜK",
+  "todayJournalHint": "Bugün aklından neler geçiyor?",
+  "todayJournalSave": "Kaydet →",
+  "todayJournalDefaultTitle": "Günlük",
+  "todayJournalSavedSnack": "Günlük kaydedildi",
+  "todayZReportTitle": "Bugünü 5 dakika anlat",
+  "todayZReportSubtitle": "Z-Raporu · gün sonu debrief",
+  "todayZReportStart": "Başla",
+  "todayMonthJanuary": "Ocak",
+  "todayMonthFebruary": "Şubat",
+  "todayMonthMarch": "Mart",
+  "todayMonthApril": "Nisan",
+  "todayMonthMay": "Mayıs",
+  "todayMonthJune": "Haziran",
+  "todayMonthJuly": "Temmuz",
+  "todayMonthAugust": "Ağustos",
+  "todayMonthSeptember": "Eylül",
+  "todayMonthOctober": "Ekim",
+  "todayMonthNovember": "Kasım",
+  "todayMonthDecember": "Aralık",
+  "todayWeekdayMonday": "Pazartesi",
+  "todayWeekdayTuesday": "Salı",
+  "todayWeekdayWednesday": "Çarşamba",
+  "todayWeekdayThursday": "Perşembe",
+  "todayWeekdayFriday": "Cuma",
+  "todayWeekdaySaturday": "Cumartesi",
+  "todayWeekdaySunday": "Pazar",
+  "todayWeekdayShortMon": "Pzt",
+  "todayWeekdayShortTue": "Sal",
+  "todayWeekdayShortWed": "Çar",
+  "todayWeekdayShortThu": "Per",
+  "todayWeekdayShortFri": "Cum",
+  "todayWeekdayShortSat": "Cmt",
+  "todayWeekdayShortSun": "Paz",
+  "todayTabToday": "Bugün",
+  "todayTabAreas": "Alanlar",
+  "todayTabInsights": "İçgörü",
+  "todayTabMe": "Ben",
+  "todayHowComputedHeader": "NASIL HESAPLANIYOR",
+  "todaySleepTitle": "Uyku",
+  "todaySleepManualEntryHeader": "MANUEL UYKU GİRİŞİ",
+  "todaySleepBedtime": "Yatış saati",
+  "todaySleepWaketime": "Kalkış saati",
+  "todaySleepSol": "Uykuya geçiş (SOL)",
+  "todaySleepWaso": "Gece uyanma (WASO)",
+  "todayMinutesShort": "{count} dk",
+  "@todayMinutesShort": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "todaySleepSave": "Uyku verisini kaydet",
+  "todaySaved": "Kaydedildi",
+  "todaySectionLast7Days": "SON 7 GÜN",
+  "todayStressTitle": "Stres",
+  "todayStressFactorBreakdownHeader": "FAKTÖR DAĞILIMI",
+  "todayStressManualInputsHeader": "MANUEL GİRİŞLER (OPSİYONEL)",
+  "todayStressInputRmssd": "HRV RMSSD (ms)",
+  "todayStressInputRestingHr": "İstirahat HR (bpm)",
+  "todayStressInputNasaTlx": "NASA-TLX (0-100)",
+  "todayStressSave": "Stres skorunu kaydet",
+  "todayStressFactorDefaultSuffix": " (varsayılan)",
+  "todayDietTitle": "Beslenme",
+  "todayDietRemainingKcal": "{kcal} kcal kaldı",
+  "@todayDietRemainingKcal": {
+    "placeholders": {
+      "kcal": {}
+    }
+  },
+  "todayDietCustomFoodHeader": "ÖZEL YEMEK EKLE",
+  "todayDietFoodNameHint": "Yemek adı",
+  "todayAddButton": "Ekle",
+  "todayHydrationTitle": "Hidrasyon",
+  "todaySectionQuickAddShort": "HIZLI EKLE",
+  "todayHydrationCustomMlHint": "Özel ml",
+  "todayHydrationTodaysLogHeader": "BUGÜNÜN KAYITLARI",
+  "todayHydrationRecordCount": "{count} kayıt",
+  "@todayHydrationRecordCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "todayHydrationEmpty": "Henüz kayıt yok.",
+  "todayMedsTitle": "İlaç ve Takviye",
+  "todayMedsTakenCount": "{taken} / {total} Alındı",
+  "@todayMedsTakenCount": {
+    "placeholders": {
+      "taken": {},
+      "total": {}
+    }
+  },
+  "todayMedsRemainingCount": "{count} kaldı",
+  "@todayMedsRemainingCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "todayMedsGroupMeds": "İLAÇLAR",
+  "todayMedsGroupSupplements": "TAKVİYELER",
+  "todayMedsMissingHeader": "EKSİK BUGÜN ({count})",
+  "@todayMedsMissingHeader": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "todayMedsTaken": "Alındı",
+  "todayMedsTapToTake": "Almak için dokun",
+  "todayMoodTitle": "Ruh hâli takibi",
+  "todayMoodEnergyLevel": "Enerji seviyesi",
+  "todayMoodAnxietyLevel": "Kaygı seviyesi",
+  "todayMoodEmotionsHeader": "DUYGULAR",
+  "todayMoodStressTriggersHeader": "STRES KAYNAKLARI",
+  "todayMoodGratitudeHeader": "BUGÜN NEYE MİNNETTARSIN?",
+  "todayMoodGratitudeHint": "Minnet notun...",
+  "todayMoodJournalNoteHeader": "GÜNLÜK NOTU",
+  "todayMoodJournalNoteHint": "Bugün nasıl geçti...",
+  "todayMoodSelectorHeader": "BUGÜN NASIL HİSSEDİYORSUN?",
+  "todayMoodLabelVeryBad": "Cok Kotu",
+  "todayMoodLabelBad": "Kotu",
+  "todayMoodLabelNormal": "Normal",
+  "todayMoodLabelGood": "Iyi",
+  "todayMoodLabelVeryGood": "Cok Iyi",
+  "todayMoodSavedSnack": "Ruh hâlin kaydedildi",
+  "todaySaveButton": "Kaydet",
+  "todayCardioTitle": "Kardiyo",
+  "todayCardioCustomMinutesHint": "Özel dakika",
+  "todaySaveButtonAlt": "Kaydet",
+  "todayWorkoutTitle": "Antrenman",
+  "todayWorkoutRestDay": "Dinlenme günü — Antrenman yok.",
+  "todayWorkoutSetsCompleted": "{done}/{total} set tamamlandı",
+  "@todayWorkoutSetsCompleted": {
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
+  "todayWorkoutSetLabel": "Set {number}",
+  "@todayWorkoutSetLabel": {
+    "placeholders": {
+      "number": {}
+    }
+  },
+  "todayWorkoutRepsLabel": "{count} tekrar",
+  "@todayWorkoutRepsLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "todayStretchTitle": "Esneme ve Mobilite",
+  "todayLifestyleTitle": "Yaşam Günlüğü",
+  "todayLifestyleCaffeine": "Kafein",
+  "todayLifestyleCaffeineSub": "bugünkü fincan",
+  "todayLifestyleAlcohol": "Alkol",
+  "todayLifestyleAlcoholSub": "bugünkü birim",
+  "todayLifestyleScreenTime": "Ekran Süresi",
+  "todayLifestyleOutdoorTime": "Dışarıda Süre",
+  "todayLifestyleSocial": "Sosyal Etkileşim",
+  "todayLifestyleSocialSub": "anlamlı temas",
+  "todayLifestyleStressLevel": "Stres Seviyesi",
+  "todayLifestyleStressCalm": "Sakin",
+  "todayLifestyleStressMax": "Maks",
+  "todayLifestyleNotes": "Notlar",
+  "todayLifestyleNotesHint": "Bugünkü dikkat çeken bir şey...",
+  "todayLifestyleSave": "Günlüğü kaydet",
+  "todayLifestyleSavedSnack": "Yaşam günlüğü kaydedildi",
+  "todayAiParseTimeout": "AI servis zaman aşımına uğradı. Lütfen tekrar dene."
 }
