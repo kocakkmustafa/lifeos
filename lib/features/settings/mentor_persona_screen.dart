@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/mentor_persona_service.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/settings/mentor-persona` — Claude Design V2.
@@ -46,6 +47,7 @@ class MentorPersonaScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(mentorPersonaProvider);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: LifeTokens.bgPrimary,
@@ -76,7 +78,7 @@ class MentorPersonaScreen extends ConsumerWidget {
                   ),
                   const Spacer(),
                   Text(
-                    'Kaydet',
+                    l10n.settingsMentorSaveButton,
                     style: LifeType.body(context).copyWith(
                       fontSize: 13,
                       color: LifeTokens.accent,
@@ -90,11 +92,11 @@ class MentorPersonaScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(28, 12, 28, 28),
                 children: [
-                  Text('MENTOR PERSONA',
+                  Text(l10n.settingsMentorSectionLabel,
                       style: LifeType.sectionLabel(context)),
                   const SizedBox(height: 14),
                   Text(
-                    '"Bir tonu seç. AI tüm cevaplarını bu sesle verecek."',
+                    l10n.settingsMentorIntroQuote,
                     style: LifeType.aiVoice(context).copyWith(fontSize: 16),
                   ),
                   const SizedBox(height: 28),
@@ -115,7 +117,7 @@ class MentorPersonaScreen extends ConsumerWidget {
                       border: Border(top: BorderSide(color: LifeTokens.line)),
                     ),
                     child: Text(
-                      'Persona, AI\'nın günlük cümlelerinde, refleksiyon sorularında ve Z-rapor özetlerinde belirleyici olur. Sohbet sırasında istediğin an değiştirebilirsin.',
+                      l10n.settingsMentorFooter,
                       style: LifeType.caption(context).copyWith(fontSize: 12),
                     ),
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
@@ -69,12 +70,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Profil',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text(l10n.settingsProfileAppBarTitle,
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -135,21 +137,21 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               const SizedBox(height: 24),
 
               // ── Personal Info ──
-              _sectionTitle('Kisisel Bilgiler'),
+              _sectionTitle(l10n.settingsProfileSectionPersonal),
               const SizedBox(height: 8),
               GlassCard(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    _textField('Ad Soyad', _nameController),
+                    _textField(l10n.settingsProfileFieldFullName, _nameController),
                     const SizedBox(height: 12),
-                    _textField('E-posta', _emailController,
+                    _textField(l10n.settingsProfileFieldEmail, _emailController,
                         keyboardType: TextInputType.emailAddress),
                     const SizedBox(height: 12),
 
                     // Birth date
                     _tapField(
-                      'Dogum Tarihi',
+                      l10n.settingsProfileFieldBirthDate,
                       _birthDate != null
                           ? '${_birthDate!.day.toString().padLeft(2, '0')}/${_birthDate!.month.toString().padLeft(2, '0')}/${_birthDate!.year}'
                           : 'Sec...',
@@ -177,7 +179,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
                     // Gender
                     _segmentField(
-                      'Cinsiyet',
+                      l10n.settingsProfileFieldGender,
                       ['Erkek', 'Kadin', 'Diger'],
                       _gender,
                       (v) => setState(() => _gender = v),
@@ -188,63 +190,63 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     Row(
                       children: [
                         Expanded(
-                            child: _textField('Boy (cm)', _heightController,
+                            child: _textField(l10n.settingsProfileFieldHeight, _heightController,
                                 keyboardType: TextInputType.number)),
                         const SizedBox(width: 12),
                         Expanded(
-                            child: _textField('Kilo (kg)', _weightController,
+                            child: _textField(l10n.settingsProfileFieldWeight, _weightController,
                                 keyboardType: TextInputType.number)),
                       ],
                     ),
                     const SizedBox(height: 12),
 
                     // Blood type
-                    _dropdownField('Kan Grubu', _bloodType, _bloodTypes,
+                    _dropdownField(l10n.settingsProfileFieldBloodType, _bloodType, _bloodTypes,
                         (v) => setState(() => _bloodType = v ?? _bloodType)),
                     const SizedBox(height: 16),
 
                     // Chronic diseases
                     _chipSelectField(
-                        'Kronik Hastaliklar', _chronicOptions, _chronicDiseases),
+                        l10n.settingsProfileFieldChronicDiseases, _chronicOptions, _chronicDiseases),
                     const SizedBox(height: 12),
 
                     // Allergies
-                    _textField('Alerjiler', _allergiesController,
-                        hint: 'Virgul ile ayirin'),
+                    _textField(l10n.settingsProfileFieldAllergies, _allergiesController,
+                        hint: l10n.settingsProfileAllergiesHint),
                   ],
                 ),
               ),
               const SizedBox(height: 24),
 
               // ── Goals ──
-              _sectionTitle('Hedefler'),
+              _sectionTitle(l10n.settingsProfileSectionGoals),
               const SizedBox(height: 8),
               GlassCard(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
                     _goalRow(Icons.local_fire_department_rounded,
-                        'Gunluk Kalori', _calorieGoalController, 'kcal',
+                        l10n.settingsProfileGoalDailyCalories, _calorieGoalController, 'kcal',
                         color: GlassTheme.healthColor),
                     const SizedBox(height: 12),
-                    _goalRow(Icons.water_drop_rounded, 'Gunluk Su',
+                    _goalRow(Icons.water_drop_rounded, l10n.settingsProfileGoalDailyWater,
                         _waterGoalController, 'ml',
                         color: const Color(0xFF4DABF7)),
                     const SizedBox(height: 12),
-                    _goalRow(Icons.bedtime_rounded, 'Uyku Hedefi',
-                        _sleepGoalController, 'saat',
+                    _goalRow(Icons.bedtime_rounded, l10n.settingsProfileGoalSleep,
+                        _sleepGoalController, l10n.settingsProfileUnitHours,
                         color: const Color(0xFF748FFC)),
                     const SizedBox(height: 12),
-                    _goalRow(Icons.fitness_center_rounded, 'Haftalik Egzersiz',
-                        _exerciseGoalController, 'gun',
+                    _goalRow(Icons.fitness_center_rounded, l10n.settingsProfileGoalWeeklyExercise,
+                        _exerciseGoalController, l10n.settingsProfileUnitDays,
                         color: const Color(0xFFF06595)),
                     const SizedBox(height: 12),
-                    _goalRow(Icons.savings_rounded, 'Aylik Tasarruf',
+                    _goalRow(Icons.savings_rounded, l10n.settingsProfileGoalMonthlySavings,
                         _savingsGoalController, 'TL',
                         color: GlassTheme.financeColor),
                     const SizedBox(height: 12),
-                    _goalRow(Icons.auto_stories_rounded, 'Yillik Okuma',
-                        _readingGoalController, 'kitap',
+                    _goalRow(Icons.auto_stories_rounded, l10n.settingsProfileGoalYearlyReading,
+                        _readingGoalController, l10n.settingsProfileUnitBooks,
                         color: GlassTheme.educationColor),
                   ],
                 ),
@@ -252,21 +254,21 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               const SizedBox(height: 24),
 
               // ── Preferences ──
-              _sectionTitle('Tercihler'),
+              _sectionTitle(l10n.settingsProfileSectionPreferences),
               const SizedBox(height: 8),
               GlassCard(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
                     _segmentField(
-                      'Dil',
+                      l10n.settingsProfileFieldLanguage,
                       ['TR', 'EN'],
                       _language,
                       (v) => setState(() => _language = v),
                     ),
                     const SizedBox(height: 12),
                     _segmentField(
-                      'Tema',
+                      l10n.settingsProfileFieldTheme,
                       ['Dark', 'Light', 'System'],
                       _theme,
                       (v) => setState(() => _theme = v),
@@ -305,9 +307,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text(
-                            'Profili Guncelle',
-                            style: TextStyle(
+                        : Text(
+                            l10n.settingsProfileUpdateButton,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -658,6 +660,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Future<void> _handleSave() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() => _saving = true);
     // Simulate save — in production this would write to Hive
     await Future.delayed(const Duration(milliseconds: 600));
@@ -665,7 +668,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Profil guncellendi'),
+          content: Text(l10n.settingsProfileUpdatedSnack),
           backgroundColor: GlassTheme.success.withValues(alpha: 0.9),
           behavior: SnackBarBehavior.floating,
           shape:
