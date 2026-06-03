@@ -35,13 +35,28 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
   String _query = '';
   String? _moduleFilter; // null = all
 
-  static const _moduleChips = [
-    (null, 'Hepsi'),
-    ('health', 'Sağlık'),
-    ('life', 'Yaşam'),
-    ('education', 'Eğitim'),
-    ('finance', 'Finans'),
+  static const _moduleChipKeys = <String?>[
+    null,
+    'health',
+    'life',
+    'education',
+    'finance',
   ];
+
+  String _moduleChipLabel(AppLocalizations l10n, String? key) {
+    switch (key) {
+      case 'health':
+        return l10n.routinesModuleHealth;
+      case 'life':
+        return l10n.routinesModuleLife;
+      case 'education':
+        return l10n.routinesModuleEducation;
+      case 'finance':
+        return l10n.routinesModuleFinance;
+      default:
+        return l10n.routinesModuleAll;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -134,14 +149,14 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                           height: 36,
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
-                            itemCount: _moduleChips.length,
+                            itemCount: _moduleChipKeys.length,
                             separatorBuilder: (_, __) =>
                                 const SizedBox(width: 6),
                             itemBuilder: (_, idx) {
-                              final (key, label) = _moduleChips[idx];
+                              final key = _moduleChipKeys[idx];
                               final selected = _moduleFilter == key;
                               return _FilterChip(
-                                label: label,
+                                label: _moduleChipLabel(l10n, key),
                                 selected: selected,
                                 onTap: () =>
                                     setState(() => _moduleFilter = key),
@@ -405,7 +420,7 @@ class _RoutineCard extends StatelessWidget {
           ),
           IconButton(
             onPressed: onComplete,
-            icon: Icon(Icons.check_circle_outline,
+            icon: const Icon(Icons.check_circle_outline,
                 color: LifeTokens.accent, size: 22),
             tooltip: l10n.routinesCompleteTodayTooltip,
           ),

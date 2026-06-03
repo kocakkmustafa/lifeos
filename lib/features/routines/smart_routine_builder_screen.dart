@@ -214,6 +214,71 @@ class _SmartRoutineBuilderScreenState
     (7, 'Paz'),
   ];
 
+  // ── Localized label resolvers for the const option lists above. The const
+  // tuples keep the stable logic key in `$1`; the display label comes from
+  // AppLocalizations at render time (const lists can't hold l10n calls).
+  String _kindLabel(AppLocalizations l10n, String key) {
+    switch (key) {
+      case 'quantity':
+        return l10n.routinesKindQuantity;
+      case 'duration':
+        return l10n.routinesKindDuration;
+      case 'targetByDate':
+        return l10n.routinesKindTargetByDate;
+      case 'avoid':
+        return l10n.routinesKindAvoid;
+      case 'checkbox':
+      default:
+        return l10n.routinesKindCheckbox;
+    }
+  }
+
+  String _healthSourceLabel(AppLocalizations l10n, String key) {
+    switch (key) {
+      case 'sleep':
+        return l10n.routinesHealthSourceSleep;
+      case 'workout':
+        return l10n.routinesHealthSourceWorkout;
+      case 'steps':
+      default:
+        return l10n.routinesHealthSourceSteps;
+    }
+  }
+
+  String _moduleChipLabel(AppLocalizations l10n, String key) {
+    switch (key) {
+      case 'health':
+        return l10n.routinesModuleHealth;
+      case 'education':
+        return l10n.routinesModuleEducation;
+      case 'finance':
+        return l10n.routinesModuleFinance;
+      case 'life':
+      default:
+        return l10n.routinesModuleLifeChip;
+    }
+  }
+
+  String _weekdayLabel(AppLocalizations l10n, int day) {
+    switch (day) {
+      case 1:
+        return l10n.routinesWeekdayMon;
+      case 2:
+        return l10n.routinesWeekdayTue;
+      case 3:
+        return l10n.routinesWeekdayWed;
+      case 4:
+        return l10n.routinesWeekdayThu;
+      case 5:
+        return l10n.routinesWeekdayFri;
+      case 6:
+        return l10n.routinesWeekdaySat;
+      case 7:
+      default:
+        return l10n.routinesWeekdaySun;
+    }
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -454,7 +519,7 @@ class _SmartRoutineBuilderScreenState
             children: _kindOptions.map((opt) {
               final selected = opt.$1 == _routineKind;
               return _Chip(
-                label: opt.$2,
+                label: _kindLabel(l10n, opt.$1),
                 icon: opt.$3,
                 selected: selected,
                 onTap: () => setState(() => _routineKind = opt.$1),
@@ -573,7 +638,7 @@ class _SmartRoutineBuilderScreenState
                     GestureDetector(
                       onTap: () =>
                           setState(() => _targetDeadline = null),
-                      child: Icon(Icons.close,
+                      child: const Icon(Icons.close,
                           size: 16, color: LifeTokens.inkSecondary),
                     ),
                 ]),
@@ -590,7 +655,7 @@ class _SmartRoutineBuilderScreenState
             runSpacing: 8,
             children: _healthSourceOptions.map((opt) {
               return _Chip(
-                label: opt.$2,
+                label: _healthSourceLabel(l10n, opt.$1),
                 icon: opt.$3,
                 selected: opt.$1 == _healthSource,
                 onTap: () => setState(
@@ -631,7 +696,7 @@ class _SmartRoutineBuilderScreenState
             children: _modules.map((m) {
               final selected = m.$1 == _moduleType;
               return _Chip(
-                label: m.$2,
+                label: _moduleChipLabel(l10n, m.$1),
                 icon: m.$3,
                 selected: selected,
                 onTap: () => setState(() => _moduleType = m.$1),
@@ -683,7 +748,7 @@ class _SmartRoutineBuilderScreenState
               children: _weekdays.map((d) {
                 final selected = _specificDays.contains(d.$1);
                 return _DayChip(
-                  label: d.$2,
+                  label: _weekdayLabel(l10n, d.$1),
                   selected: selected,
                   onTap: () => setState(() {
                     if (selected) {
@@ -752,7 +817,7 @@ class _SmartRoutineBuilderScreenState
                   if (_reminderTime != null)
                     GestureDetector(
                       onTap: () => setState(() => _reminderTime = null),
-                      child: Icon(Icons.close,
+                      child: const Icon(Icons.close,
                           size: 16, color: LifeTokens.inkSecondary),
                     ),
                 ],
@@ -809,7 +874,9 @@ class _SmartRoutineBuilderScreenState
                     ),
                   )
                 : Text(
-                    _isEdit ? 'Değişiklikleri Kaydet' : 'Rutini Kaydet',
+                    _isEdit
+                        ? l10n.routinesSaveChangesButton
+                        : l10n.routinesSaveRoutineButton,
                     style: LifeType.body(context).copyWith(
                       color: LifeTokens.bgPrimary,
                       fontWeight: FontWeight.w600,
@@ -818,7 +885,7 @@ class _SmartRoutineBuilderScreenState
           ),
           const SizedBox(height: 12),
           Text(
-            'Bildirim ve tracker bağlantısı sonraki güncellemede gelecek.',
+            l10n.routinesNotifTrackerComingSoon,
             style: LifeType.caption(context).copyWith(
                 color: LifeTokens.inkSecondary, fontStyle: FontStyle.italic),
             textAlign: TextAlign.center,

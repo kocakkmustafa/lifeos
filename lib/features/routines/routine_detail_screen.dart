@@ -165,7 +165,7 @@ class RoutineDetailScreen extends ConsumerWidget {
                   // ignore: unused_result
                   ref.refresh(_routineDetailProvider(routineId));
                 },
-                icon: Icon(Icons.edit_outlined,
+                icon: const Icon(Icons.edit_outlined,
                     size: 18, color: LifeTokens.accent),
                 label: Text(l10n.routinesEditButton,
                     style: LifeType.body(context).copyWith(
@@ -512,7 +512,7 @@ class RoutineDetailScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(Icons.self_improvement_outlined,
+              const Icon(Icons.self_improvement_outlined,
                   size: 14, color: LifeTokens.accent),
               const SizedBox(width: 6),
               Text(
@@ -567,7 +567,7 @@ class RoutineDetailScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.event_note_outlined,
+                  const Icon(Icons.event_note_outlined,
                       size: 12, color: LifeTokens.inkTertiary),
                   const SizedBox(width: 6),
                   Text(

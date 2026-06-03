@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
 import 'package:lifeos/features/routines/routine_analytics.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -40,9 +41,10 @@ class RoutineInsightsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(routineAnalyticsProvider);
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'İçgörüler'),
+      topBar: LifeTopBar(leftLabel: l10n.routinesInsightsTopBar),
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
@@ -58,8 +60,7 @@ class RoutineInsightsScreen extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(32),
                 child: Text(
-                  'Henüz rutin yok. Birkaç rutin ekleyip tamamladıkça '
-                  'içgörülerin burada belirir.',
+                  l10n.routinesInsightsEmpty,
                   style: LifeType.body(context),
                   textAlign: TextAlign.center,
                 ),
@@ -71,46 +72,48 @@ class RoutineInsightsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
             children: [
-              Text('Rutin İçgörüleri',
+              Text(l10n.routinesInsightsHeading,
                   style: LifeType.h1(context).copyWith(fontSize: 24)),
               const SizedBox(height: LifeTokens.space5),
               Row(children: [
-                _stat(context, 'Aktif rutin', '${a.activeRoutines}'),
+                _stat(context, l10n.routinesStatActive, '${a.activeRoutines}'),
                 const SizedBox(width: 12),
-                _stat(context, 'Toplam tamamlama', '${a.totalCompletions}'),
+                _stat(context, l10n.routinesStatTotalCompletions,
+                    '${a.totalCompletions}'),
               ]),
               const SizedBox(height: 12),
               Row(children: [
-                _stat(context, 'Son 30 gün', '${a.last30Completions}'),
+                _stat(context, l10n.routinesStatLast30,
+                    '${a.last30Completions}'),
                 const SizedBox(width: 12),
-                _stat(context, 'Tutarlılık',
+                _stat(context, l10n.routinesStatConsistency,
                     '%${(a.avgConsistency30d * 100).round()}'),
               ]),
               const SizedBox(height: LifeTokens.space6),
               if (a.topRoutineName != null)
                 _insightRow(context, Icons.emoji_events_outlined,
-                    'En istikrarlı',
+                    l10n.routinesInsightMostConsistent,
                     '${a.topRoutineName} · son 30 günde ${a.topRoutineLast30} kez'),
               if (a.strongestWeekday != null)
                 _insightRow(context, Icons.calendar_today_outlined,
-                    'En güçlü günün', a.strongestWeekday!),
+                    l10n.routinesInsightStrongestWeekday, a.strongestWeekday!),
               const SizedBox(height: LifeTokens.space6),
               if (modules.isNotEmpty) ...[
-                Text('MODÜL DAĞILIMI', style: LifeType.sectionLabel(context)),
+                Text(l10n.routinesModuleBreakdownLabel,
+                    style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
                 for (final e in modules)
                   _moduleBar(context, _moduleLabels[e.key] ?? e.key, e.value,
                       a.totalCompletions),
               ],
               const SizedBox(height: LifeTokens.space6),
-              Text('SAĞLIK', style: LifeType.sectionLabel(context)),
+              Text(l10n.routinesHealthSectionLabel,
+                  style: LifeType.sectionLabel(context)),
               const SizedBox(height: 8),
               const _HealthSyncButton(),
               const SizedBox(height: 8),
               Text(
-                'Apple Health / Health Connect\'ten adım, uyku ve antrenman '
-                'verisini okuyup eşleşen rutinleri otomatik tamamlar. '
-                'İzin cihazda istenir.',
+                l10n.routinesHealthSyncDescription,
                 style: LifeType.caption(context),
               ),
             ],
@@ -201,6 +204,7 @@ class _HealthSyncButtonState extends ConsumerState<_HealthSyncButton> {
   bool _busy = false;
 
   Future<void> _sync() async {
+    final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     var completed = 0;
@@ -217,10 +221,10 @@ class _HealthSyncButtonState extends ConsumerState<_HealthSyncButton> {
       SnackBar(
         content: Text(
           failed
-              ? 'Sağlık verisi okunamadı — cihazda izin gerekli.'
+              ? l10n.routinesHealthSyncFailed
               : completed > 0
                   ? '✓ $completed rutin sağlık verisinden tamamlandı.'
-                  : 'Tamamlanacak eşleşen sağlık verisi bulunamadı.',
+                  : l10n.routinesHealthSyncNoMatch,
         ),
       ),
     );
@@ -228,6 +232,7 @@ class _HealthSyncButtonState extends ConsumerState<_HealthSyncButton> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton.icon(
@@ -239,7 +244,9 @@ class _HealthSyncButtonState extends ConsumerState<_HealthSyncButton> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : const Icon(Icons.favorite_outline, size: 18),
-        label: Text(_busy ? 'Eşitleniyor…' : 'Sağlık verisiyle eşitle'),
+        label: Text(_busy
+            ? l10n.routinesHealthSyncBusy
+            : l10n.routinesHealthSyncButton),
       ),
     );
   }
