@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/features/z_raporu/domain/models/z_report_entry.dart';
 import 'package:lifeos/features/z_raporu/domain/providers/z_raporu_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/ai_micro_tip.dart';
@@ -27,14 +28,16 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
   late AnimationController _waveController;
   late Animation<double> _fadeAnimation;
 
-  static const _modules = <_Module>[
-    _Module('Sağlık', Icons.favorite_rounded, LifeTokens.domainHealth),
-    _Module('Finans', Icons.account_balance_wallet_rounded,
-        LifeTokens.domainFinance),
-    _Module('Eğitim', Icons.school_rounded, LifeTokens.domainEducation),
-    _Module(
-        'Yaşam', Icons.self_improvement_rounded, LifeTokens.domainLife),
-  ];
+  List<_Module> _modules(AppLocalizations l10n) => <_Module>[
+        _Module(l10n.miscZRaporuModuleHealth, Icons.favorite_rounded,
+            LifeTokens.domainHealth),
+        _Module(l10n.miscZRaporuModuleFinance,
+            Icons.account_balance_wallet_rounded, LifeTokens.domainFinance),
+        _Module(l10n.miscZRaporuModuleEducation, Icons.school_rounded,
+            LifeTokens.domainEducation),
+        _Module(l10n.miscZRaporuModuleLife, Icons.self_improvement_rounded,
+            LifeTokens.domainLife),
+      ];
 
 
   @override
@@ -84,11 +87,12 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
   }
 
   void _submit() {
+    final l10n = AppLocalizations.of(context)!;
     final text = _textController.text.trim();
     if (text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Lütfen metin girin veya kayıt yapın'),
+          content: Text(l10n.miscZRaporuEnterTextOrRecord),
           backgroundColor: LifeTokens.danger,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -102,7 +106,7 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
     _textController.clear();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Rapor işleniyor...'),
+        content: Text(l10n.miscZRaporuProcessing),
         backgroundColor: LifeTokens.accent,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
@@ -113,11 +117,12 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final zReportuState = ref.watch(zRaporuProvider);
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: 'Yaşam · Z-Raporu',
+        leftLabel: l10n.miscZRaporuTopBarLabel,
         trailing: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -132,7 +137,8 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
                     size: 14, color: LifeTokens.warning),
                 const SizedBox(width: 4),
                 Text(
-                  '${zReportuState.previousReports.length} rapor',
+                  l10n.miscZRaporuReportCount(
+                      zReportuState.previousReports.length),
                   style: LifeType.caption(context).copyWith(
                     color: LifeTokens.warning,
                     fontWeight: FontWeight.w600,
@@ -151,18 +157,17 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const SizedBox(height: 12),
-              Text('Günlük Z-Raporu',
+              Text(l10n.miscZRaporuTitle,
                   style: LifeType.h1(context).copyWith(fontSize: 24)),
               const SizedBox(height: 6),
               Text(
-                '5 dakikada gününü özetle',
+                l10n.miscZRaporuSubtitle,
                 style: LifeType.caption(context),
               ),
               const SizedBox(height: 20),
 
-              const AiMicroTip(
-                message:
-                    'Günlük Z-Raporun tutarlılığını artır! Son 7 günde 4 rapor gönderdin.',
+              AiMicroTip(
+                message: l10n.miscZRaporuMicroTip,
                 module: 'education',
               ),
               const SizedBox(height: 28),
@@ -181,8 +186,8 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
                       : LifeType.caption(context),
                   child: Text(zReportuState.recordingState ==
                           ZRaporuRecordingState.recording
-                      ? 'Kayıt yapılıyor...'
-                      : 'Konuşmak için bas'),
+                      ? l10n.miscZRaporuRecording
+                      : l10n.miscZRaporuTapToSpeak),
                 ),
                 const SizedBox(height: 24),
 
@@ -209,7 +214,7 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
                     style: LifeType.body(context)
                         .copyWith(color: LifeTokens.inkPrimary),
                     decoration: InputDecoration(
-                      hintText: 'Veya buraya yazın...',
+                      hintText: l10n.miscZRaporuTextHint,
                       hintStyle: LifeType.body(context)
                           .copyWith(color: LifeTokens.inkTertiary),
                       border: InputBorder.none,
@@ -222,7 +227,7 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
                 // -- Modül çipleri --
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('Çıkarılacak alanlar',
+                  child: Text(l10n.miscZRaporuExtractFields,
                       style: LifeType.sectionLabel(context)),
                 ),
                 const SizedBox(height: 10),
@@ -230,7 +235,7 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
                   spacing: 10,
                   runSpacing: 8,
                   children:
-                      _modules.map((m) => _buildModuleChip(m)).toList(),
+                      _modules(l10n).map((m) => _buildModuleChip(m)).toList(),
                 ),
                 const SizedBox(height: 28),
 
@@ -248,7 +253,7 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
                           borderRadius: BorderRadius.circular(10)),
                     ),
                     child: Text(
-                      'Raporumu Gönder',
+                      l10n.miscZRaporuSubmit,
                       style: LifeType.body(context).copyWith(
                         color: LifeTokens.bgPrimary,
                         fontSize: 15,
@@ -272,10 +277,11 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Önceki Raporlar',
+                        Text(l10n.miscZRaporuPreviousReports,
                             style: LifeType.h2(context).copyWith(fontSize: 16)),
                         Text(
-                          '${zReportuState.previousReports.length} rapor',
+                          l10n.miscZRaporuReportCount(
+                              zReportuState.previousReports.length),
                           style: LifeType.caption(context),
                         ),
                       ],
@@ -428,7 +434,7 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  'Çıkarılan Veriler',
+                  AppLocalizations.of(context)!.miscZRaporuExtractedData,
                   style: LifeType.h2(context).copyWith(fontSize: 14),
                 ),
               ],
@@ -600,7 +606,8 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
                     size: 12, color: LifeTokens.inkTertiary),
                 const SizedBox(width: 4),
                 Text(
-                  '${entry.extractedItems.length} veri çıkarıldı',
+                  AppLocalizations.of(context)!
+                      .miscZRaporuDataExtractedCount(entry.extractedItems.length),
                   style: LifeType.caption(context).copyWith(fontSize: 11),
                 ),
                 const Spacer(),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Placeholder types for dashboard empty/disabled states.
@@ -33,7 +34,7 @@ class DashboardPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final config = _configFor(type, moduleName);
+    final config = _configFor(AppLocalizations.of(context)!, type, moduleName);
 
     return Center(
       child: Padding(
@@ -106,33 +107,33 @@ class DashboardPlaceholder extends StatelessWidget {
     }
   }
 
-  static _PlaceholderConfig _configFor(PlaceholderType type, String module) {
+  static _PlaceholderConfig _configFor(
+      AppLocalizations l10n, PlaceholderType type, String module) {
     switch (type) {
       case PlaceholderType.moduleDisabled:
         return _PlaceholderConfig(
           icon: Icons.toggle_off_outlined,
           iconColor: LifeTokens.inkTertiary,
-          title: '$module devre dışı',
-          subtitle: 'Takip için Ayarlar > Profil\'den modülü aktifleştir.',
-          ctaLabel: 'Ayarlara git',
+          title: l10n.miscPlaceholderModuleDisabledTitle(module),
+          subtitle: l10n.miscPlaceholderModuleDisabledSubtitle,
+          ctaLabel: l10n.miscPlaceholderGoToSettings,
           ctaIcon: Icons.tune_rounded,
         );
       case PlaceholderType.noLogsYet:
         return _PlaceholderConfig(
           icon: Icons.note_add_outlined,
           iconColor: LifeTokens.accent,
-          title: 'Henüz $module verisi yok',
-          subtitle: 'Bugün ekranında log atınca analitik burada görünür.',
-          ctaLabel: 'Bugün\'e git',
+          title: l10n.miscPlaceholderNoLogsTitle(module),
+          subtitle: l10n.miscPlaceholderNoLogsSubtitle,
+          ctaLabel: l10n.miscPlaceholderGoToToday,
           ctaIcon: Icons.today_rounded,
         );
       case PlaceholderType.logsNoSummariesYet:
-        return const _PlaceholderConfig(
+        return _PlaceholderConfig(
           icon: Icons.hourglass_empty_rounded,
           iconColor: LifeTokens.warning,
-          title: 'İçgörüler hazırlanıyor',
-          subtitle:
-              'Birkaç günlük takipten sonra özetler burada belirir. Loglamaya devam!',
+          title: l10n.miscPlaceholderInsightsPreparingTitle,
+          subtitle: l10n.miscPlaceholderInsightsPreparingSubtitle,
           ctaLabel: null,
           ctaIcon: null,
         );
@@ -140,8 +141,8 @@ class DashboardPlaceholder extends StatelessWidget {
         return _PlaceholderConfig(
           icon: Icons.error_outline_rounded,
           iconColor: LifeTokens.danger,
-          title: 'Bir şeyler ters gitti',
-          subtitle: '$module verisi yüklenemedi. Lütfen sonra tekrar dene.',
+          title: l10n.miscPlaceholderDataCorruptedTitle,
+          subtitle: l10n.miscPlaceholderDataCorruptedSubtitle(module),
           ctaLabel: null,
           ctaIcon: null,
         );

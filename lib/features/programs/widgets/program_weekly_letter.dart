@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/core/services/programs_repository.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// "This week's letter" card — Fabulous Letters-inspired weekly note
@@ -169,7 +170,7 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
             Icon(Icons.mail_outline,
                 color: LifeTokens.accent.withValues(alpha: 0.9), size: 18),
             const SizedBox(width: 8),
-            Text('HAFTA $weekNumber · MEKTUBUN',
+            Text(AppLocalizations.of(context)!.miscProgramWeeklyLetterBadge(weekNumber),
                 style: LifeType.caption(context).copyWith(
                     color: LifeTokens.accent,
                     fontWeight: FontWeight.w800,
@@ -183,7 +184,7 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(children: [
-                    SizedBox(
+                    const SizedBox(
                       width: 14,
                       height: 14,
                       child: CircularProgressIndicator(
@@ -193,7 +194,7 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Text('Mektubun hazırlanıyor…',
+                    Text(AppLocalizations.of(ctx)!.miscProgramLetterPreparing,
                         style: LifeType.caption(ctx)),
                   ]),
                 );

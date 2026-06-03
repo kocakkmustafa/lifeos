@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/programs_repository.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -27,16 +28,17 @@ class ProgramsListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(_programsBundleProvider);
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Programlar'),
+      topBar: LifeTopBar(leftLabel: l10n.miscProgramsTopBarLabel),
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text('Yüklenemedi: $e',
+            child: Text(l10n.miscLoadFailed(e),
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger),
                 textAlign: TextAlign.center),
@@ -51,25 +53,26 @@ class ProgramsListScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
               children: [
                 // Hero
-                Text('Programlar',
+                Text(l10n.miscProgramsTopBarLabel,
                     style: LifeType.h1(context).copyWith(fontSize: 26)),
                 const SizedBox(height: 6),
                 Text(
-                  'Çok günlük yapı, kademeli evrim. Tek bir habit\'tan çok daha derin bir değişim.',
+                  l10n.miscProgramsHeroSubtitle,
                   style: LifeType.caption(context),
                 ),
                 const SizedBox(height: LifeTokens.space5),
 
                 // Active enrollments block
                 if (bundle.enrollments.isNotEmpty) ...[
-                  Text('AKTİF', style: LifeType.sectionLabel(context)),
+                  Text(l10n.miscSectionActive,
+                      style: LifeType.sectionLabel(context)),
                   const SizedBox(height: 8),
                   ...bundle.enrollments.map((enr) {
                     final p = bundle.programs.firstWhere(
                       (p) => p.id == enr.programId,
-                      orElse: () => const Program(
+                      orElse: () => Program(
                           id: '',
-                          name: 'Bilinmiyor',
+                          name: l10n.miscProgramUnknown,
                           description: '',
                           durationDays: 0),
                     );
@@ -92,7 +95,8 @@ class ProgramsListScreen extends ConsumerWidget {
                 ],
 
                 // Available programs
-                Text('KÜTÜPHANE', style: LifeType.sectionLabel(context)),
+                Text(l10n.miscProgramsSectionLibrary,
+                    style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
                 ...bundle.programs.map((p) => InkWell(
                       onTap: () => context.push('/programs/${p.id}'),
@@ -111,7 +115,7 @@ class ProgramsListScreen extends ConsumerWidget {
                               .showSnackBar(SnackBar(
                             behavior: SnackBarBehavior.floating,
                             content:
-                                Text('✓ "${p.name}" programına başladın'),
+                                Text(l10n.miscProgramStartedSnack(p.name)),
                           ));
                         },
                       ),
@@ -163,7 +167,8 @@ class _ActiveEnrollmentCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                'Gün $currentDay / ${program.durationDays}',
+                AppLocalizations.of(context)!
+                    .miscProgramDayCounter(currentDay, program.durationDays),
                 style: LifeType.caption(context).copyWith(
                     color: LifeTokens.bgPrimary,
                     fontWeight: FontWeight.w700,
@@ -175,7 +180,7 @@ class _ActiveEnrollmentCard extends StatelessWidget {
           LinearProgressIndicator(
             value: progress,
             backgroundColor: LifeTokens.accentSoft.withValues(alpha: 0.45),
-            valueColor: AlwaysStoppedAnimation(LifeTokens.accent),
+            valueColor: const AlwaysStoppedAnimation(LifeTokens.accent),
             minHeight: 4,
             borderRadius: BorderRadius.circular(2),
           ),
@@ -217,7 +222,8 @@ class _ProgramCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                '${program.durationDays} gün',
+                AppLocalizations.of(context)!
+                    .miscProgramDurationDays(program.durationDays),
                 style: LifeType.caption(context).copyWith(
                     color: LifeTokens.accent,
                     fontWeight: FontWeight.w700,
@@ -253,7 +259,9 @@ class _ProgramCard extends StatelessWidget {
                 elevation: 0,
               ),
               child: Text(
-                enrolled ? 'Aktif' : 'Programa Başla',
+                enrolled
+                    ? AppLocalizations.of(context)!.miscProgramCtaActive
+                    : AppLocalizations.of(context)!.miscProgramStart,
                 style: LifeType.body(context).copyWith(
                   color: enrolled
                       ? LifeTokens.inkSecondary

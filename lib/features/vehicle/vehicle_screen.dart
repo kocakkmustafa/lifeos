@@ -22,12 +22,19 @@ class VehicleScreen extends ConsumerStatefulWidget {
 class _VehicleScreenState extends ConsumerState<VehicleScreen> {
   int _pill = 0;
   int _vehicleIdx = 0;
-  static const _pills = ['Bugün', 'Servis', 'Sigorta', 'Yakıt', 'Maliyet', 'Araçlar'];
   static const _vehicles = ['Civic', 'Yamaha'];
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final pills = <String>[
+      l10n.miscVehiclePillToday,
+      l10n.miscVehiclePillService,
+      l10n.miscVehiclePillInsurance,
+      l10n.miscVehiclePillFuel,
+      l10n.miscVehiclePillCost,
+      l10n.miscVehiclePillVehicles,
+    ];
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: l10n.miscVehicleTopBarLabel,
@@ -64,7 +71,7 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen> {
           ),
           const SizedBox(height: LifeTokens.space4),
           PillNav(
-            items: _pills,
+            items: pills,
             selectedIndex: _pill,
             onChanged: (i) => setState(() => _pill = i),
           ),
