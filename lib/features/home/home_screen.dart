@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/streak_service.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/finance/providers/finance_dashboard_provider.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
@@ -31,7 +32,8 @@ class HomeScreen extends ConsumerWidget {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: '5 alan · ${_formatDayMonth(date)}',
+        leftLabel: AppLocalizations.of(context)!
+            .homeTopBarAreas(_formatDayMonth(date)),
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
@@ -56,15 +58,16 @@ class HomeScreen extends ConsumerWidget {
 
     final metrics = <String>['${health.dietKcal} kcal'];
     if (health.sleepTstMinutes > 0) {
-      metrics.add('${health.sleepHours.toStringAsFixed(1)}s uyku');
+      metrics.add(AppLocalizations.of(context)!
+          .homeMetricSleep(health.sleepHours.toStringAsFixed(1)));
     }
     if (streak > 0) {
-      metrics.add('Seri $streak gün');
+      metrics.add(AppLocalizations.of(context)!.homeMetricStreak(streak));
     }
 
     return _DomainRow(
       domain: LifeDomain.health,
-      label: 'Sağlık',
+      label: AppLocalizations.of(context)!.homeDomainHealth,
       metrics: metrics,
       route: '/health',
     );
@@ -75,16 +78,16 @@ class HomeScreen extends ConsumerWidget {
     final vmAsync = ref.watch(financeDashboardVMProvider);
 
     return vmAsync.when(
-      loading: () => const _DomainRow(
+      loading: () => _DomainRow(
         domain: LifeDomain.finance,
-        label: 'Finans',
-        metrics: [],
+        label: AppLocalizations.of(context)!.homeDomainFinance,
+        metrics: const [],
         route: '/finance',
       ),
-      error: (_, __) => const _DomainRow(
+      error: (_, __) => _DomainRow(
         domain: LifeDomain.finance,
-        label: 'Finans',
-        metrics: [],
+        label: AppLocalizations.of(context)!.homeDomainFinance,
+        metrics: const [],
         route: '/finance',
       ),
       data: (vm) {
@@ -92,7 +95,7 @@ class HomeScreen extends ConsumerWidget {
         final sign = pct >= 0 ? '+' : '';
         return _DomainRow(
           domain: LifeDomain.finance,
-          label: 'Finans',
+          label: AppLocalizations.of(context)!.homeDomainFinance,
           metrics: [
             vm.formattedNetWorth,
             '$sign${pct.toStringAsFixed(1)}%',
@@ -111,14 +114,17 @@ class HomeScreen extends ConsumerWidget {
       BuildContext context, WidgetRef ref, DateTime date) {
     final summary = ref.watch(educationSummaryProvider(date));
 
-    final metrics = <String>['${summary.totalMinutes} dk bugün'];
+    final metrics = <String>[
+      AppLocalizations.of(context)!.homeMetricMinutesToday(summary.totalMinutes)
+    ];
     if (summary.totalTasks > 0) {
-      metrics.add('${summary.completedTasks}/${summary.totalTasks} görev');
+      metrics.add(AppLocalizations.of(context)!
+          .homeMetricTasks(summary.completedTasks, summary.totalTasks));
     }
 
     return _DomainRow(
       domain: LifeDomain.education,
-      label: 'Eğitim',
+      label: AppLocalizations.of(context)!.homeDomainEducation,
       metrics: metrics,
       metricColors: const [null, LifeTokens.inkTertiary],
       route: '/education',
@@ -131,15 +137,16 @@ class HomeScreen extends ConsumerWidget {
     final habitCount = ref.watch(habitProvider).habits.length;
 
     final metrics = <String>[
-      'Hizalama ${(alignment.score / 10).toStringAsFixed(1)}/10',
+      AppLocalizations.of(context)!
+          .homeMetricAlignment((alignment.score / 10).toStringAsFixed(1)),
     ];
     if (habitCount > 0) {
-      metrics.add('$habitCount alışkanlık');
+      metrics.add(AppLocalizations.of(context)!.homeMetricHabits(habitCount));
     }
 
     return _DomainRow(
       domain: LifeDomain.life,
-      label: 'Yaşam',
+      label: AppLocalizations.of(context)!.homeDomainLife,
       aiLine: alignment.suggestion.isNotEmpty
           ? '"${alignment.suggestion}"'
           : null,
@@ -153,11 +160,11 @@ class HomeScreen extends ConsumerWidget {
     final vehicles = ref.watch(vehicleProvider);
 
     if (vehicles.isEmpty) {
-      return const _DomainRow(
+      return _DomainRow(
         domain: LifeDomain.vehicle,
-        label: 'Araç',
-        metrics: ['araç eklenmedi'],
-        metricColors: [LifeTokens.inkTertiary],
+        label: AppLocalizations.of(context)!.homeDomainVehicle,
+        metrics: [AppLocalizations.of(context)!.homeVehicleNoneAdded],
+        metricColors: const [LifeTokens.inkTertiary],
         isLast: true,
         route: '/vehicle',
       );
@@ -169,12 +176,15 @@ class HomeScreen extends ConsumerWidget {
       '${v.mileage.toStringAsFixed(0)} km',
     ];
     if (v.nextServiceDate != null) {
-      metrics.add('servis ${_formatDayMonth(v.nextServiceDate!)}');
+      metrics.add(AppLocalizations.of(context)!
+          .homeVehicleService(_formatDayMonth(v.nextServiceDate!)));
     }
 
     return _DomainRow(
       domain: LifeDomain.vehicle,
-      label: label.isEmpty ? 'Araç' : 'Araç · $label',
+      label: label.isEmpty
+          ? AppLocalizations.of(context)!.homeDomainVehicle
+          : AppLocalizations.of(context)!.homeVehicleWithName(label),
       metrics: metrics,
       metricColors: metrics.length > 1
           ? const [null, LifeTokens.inkTertiary]
