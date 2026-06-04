@@ -54,7 +54,17 @@ class HabitScienceService {
     HabitDifficulty.complex: 'Zor',
   };
 
-  /// Classify habit difficulty based on characteristics
+  /// Classify habit difficulty based on characteristics.
+  ///
+  /// Each major friction factor contributes 2 points and any single one is
+  /// enough to lift a habit out of "simple" into "medium"; two or more stack
+  /// into "complex". The factors are:
+  ///  • needing an environment change,
+  ///  • needing a new skill, and
+  ///  • a high weekly cadence (≥5×/week). A near-daily habit demands far more
+  ///    consistent repetition to reach automaticity than a sporadic one, so
+  ///    it is weighted on par with the other two (cf. Lally et al., 2010, where
+  ///    more frequent performance is central to habit formation).
   HabitDifficulty classifyDifficulty({
     required bool requiresEnvironmentChange,
     required bool requiresSkill,
@@ -64,7 +74,7 @@ class HabitScienceService {
 
     if (requiresEnvironmentChange) score += 2;
     if (requiresSkill) score += 2;
-    if (frequencyPerWeek >= 5) score += 1;
+    if (frequencyPerWeek >= 5) score += 2;
 
     if (score >= 4) return HabitDifficulty.complex;
     if (score >= 2) return HabitDifficulty.medium;

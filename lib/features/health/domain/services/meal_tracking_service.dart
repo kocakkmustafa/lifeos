@@ -167,21 +167,29 @@ class MealTrackingService {
   /// Get current daily goals (custom override, or canonical defaults).
   Map<String, double> getDailyGoals() => Map<String, double>.from(_activeGoals);
 
-  /// Calculate macro percentages
+  /// Calculate the macronutrient energy distribution as percentages.
+  ///
+  /// Each macro's share is computed from the energy it contributes via the
+  /// Atwater factors (protein 4, carbs 4, fat 9 kcal/g) and normalized against
+  /// the macro-derived energy total. By construction the three percentages sum
+  /// to 100%, which is the definition of "macronutrient distribution". We do
+  /// not divide by the stored `calories` field because rounding / labelling
+  /// can make it disagree with the Atwater sum, which would push the total
+  /// above or below 100%.
   MacroPercentages calculateMacroPercentages(NutritionInfo nutrition) {
-    final totalCalories = nutrition.calories;
-    if (totalCalories <= 0) {
-      return const MacroPercentages(protein: 0, carbs: 0, fat: 0);
-    }
-
     final proteinCals = nutrition.protein * 4;
     final carbsCals = nutrition.carbs * 4;
     final fatCals = nutrition.fat * 9;
+    final macroCals = proteinCals + carbsCals + fatCals;
+
+    if (macroCals <= 0) {
+      return const MacroPercentages(protein: 0, carbs: 0, fat: 0);
+    }
 
     return MacroPercentages(
-      protein: (proteinCals / totalCalories) * 100,
-      carbs: (carbsCals / totalCalories) * 100,
-      fat: (fatCals / totalCalories) * 100,
+      protein: (proteinCals / macroCals) * 100,
+      carbs: (carbsCals / macroCals) * 100,
+      fat: (fatCals / macroCals) * 100,
     );
   }
 

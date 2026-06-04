@@ -35,11 +35,15 @@ class FoodItem {
     this.vitaminCMgPer100g,
   });
 
-  /// Calculate nutritional values for a given portion (grams)
+  /// Calculate nutritional values for a given portion (grams).
+  ///
+  /// Calories are rounded to the nearest whole number (round-half-up), matching
+  /// the convention on nutrition labels where energy is shown as an integer.
+  /// Macronutrient grams keep their decimal precision.
   NutritionInfo forPortion(double grams) {
     final factor = grams / 100.0;
     return NutritionInfo(
-      calories: (caloriesPer100g * factor),
+      calories: (caloriesPer100g * factor).roundToDouble(),
       protein: (proteinPer100g * factor),
       carbs: (carbsPer100g * factor),
       fat: (fatPer100g * factor),

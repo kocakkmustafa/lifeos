@@ -198,8 +198,12 @@ void main() {
       final femaleClassification = vo2max.VO2maxNormalizationService.classifyVO2max(
           45.0, 22, vo2max.Gender.female);
 
+      // Same VO2max (45 ml/kg/min) at age 22 lands in different categories by
+      // sex. Per Cooper Institute / ACSM norms for the 20-29 bracket, 45 is
+      // "Good" for men (male excellent threshold = 60) and "Excellent" for
+      // women — Superior/Elite for women 20-29 only begins at ~47-48 ml/kg/min.
       expect(maleClassification, equals(vo2max.VO2maxClassification.good));
-      expect(femaleClassification, equals(vo2max.VO2maxClassification.superior));
+      expect(femaleClassification, equals(vo2max.VO2maxClassification.excellent));
     });
   });
 
