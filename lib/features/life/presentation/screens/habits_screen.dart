@@ -204,9 +204,10 @@ class _HabitTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final streak = stats?.currentStreak ?? 0;
     final completionRate = stats?.completionRate ?? 0.0;
-    final habitColor = habit.color != null
-        ? Color(int.parse(habit.color!.replaceFirst('#', '0xFF')))
-        : LifeTokens.accent;
+    final parsedColor = habit.color != null
+        ? int.tryParse(habit.color!.replaceFirst('#', '0xFF'))
+        : null;
+    final habitColor = parsedColor != null ? Color(parsedColor) : LifeTokens.accent;
 
     return Dismissible(
       key: ValueKey(habit.id),

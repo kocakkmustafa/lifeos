@@ -415,6 +415,15 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
           );
       if (!mounted) return;
       Navigator.of(context).maybePop();
+    } catch (_) {
+      // Add can throw (ArgumentError / persist failure) — surface it and keep
+      // the editor open so the user can correct and retry instead of crashing.
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.categoriesActionFailed),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }

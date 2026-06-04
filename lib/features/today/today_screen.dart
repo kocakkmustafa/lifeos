@@ -423,18 +423,27 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         ? AppLocalizations.of(context)!.todayJournalDefaultTitle
         : firstLine;
 
-    await ref.read(journalProvider.notifier).addEntry(
-          JournalEntry.create(
-            date: DateTime.now(),
-            title: title,
-            content: text,
-          ),
-        );
+    try {
+      await ref.read(journalProvider.notifier).addEntry(
+            JournalEntry.create(
+              date: DateTime.now(),
+              title: title,
+              content: text,
+            ),
+          );
+    } catch (_) {
+      // Save failed — keep the user's text so nothing is lost, surface an error.
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.miscErrorStateTitle)),
+      );
+      return;
+    }
 
     if (!mounted) return;
     _journalCtrl.clear();
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context)!.todayJournalSavedSnack)),
+      SnackBar(content: Text(AppLocalizations.of(context)!.todaySaved)),
     );
   }
 
