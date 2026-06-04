@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/features/brain/domain/subscription_tier.dart';
 import 'package:lifeos/features/brain/presentation/paywall_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 
 /// Test yüzeyini uzun tutar → 3 plan kartı + dipnot tek ekrana sığar, kartların
@@ -16,8 +17,13 @@ void _useTallView(WidgetTester tester) {
 }
 
 Widget _harness() {
-  return const ProviderScope(
-    child: MaterialApp(home: PaywallScreen()),
+  return ProviderScope(
+    child: MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const PaywallScreen(),
+    ),
   );
 }
 

@@ -7,6 +7,7 @@ import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 
 /// Model YOK stub — `isAvailable` false + `activeModel` none. Ekranın
@@ -103,7 +104,12 @@ Widget _harness({
       brainRepositoryProvider.overrideWithValue(repo),
       localAiServiceProvider.overrideWithValue(ai),
     ],
-    child: const MaterialApp(home: BrainSettingsScreen()),
+    child: MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const BrainSettingsScreen(),
+    ),
   );
 }
 

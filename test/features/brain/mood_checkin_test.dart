@@ -3,12 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/mood_checkin.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 
 Widget _harness(Override override) => ProviderScope(
       overrides: [override],
-      child: const MaterialApp(
-        home: Scaffold(
+      child: MaterialApp(
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(
           body: SingleChildScrollView(
             padding: EdgeInsets.all(16),
             child: MoodCheckInCard(),

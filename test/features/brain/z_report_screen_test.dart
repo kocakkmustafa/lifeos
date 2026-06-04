@@ -9,6 +9,7 @@ import 'package:lifeos/features/brain/domain/semantic_index.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 
 /// Konfigüre edilebilir sahte ses yakalama — `stop()` istenen yolu döndürür,
@@ -112,7 +113,12 @@ Widget _harness({
       audioCaptureServiceProvider.overrideWithValue(audio ?? _FakeAudio()),
       photoCaptureServiceProvider.overrideWithValue(photo ?? _FakePhoto()),
     ],
-    child: const MaterialApp(home: ZReportScreen()),
+    child: MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const ZReportScreen(),
+    ),
   );
 }
 
