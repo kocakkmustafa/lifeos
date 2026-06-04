@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -26,6 +27,15 @@ class _GratitudeJournalScreenState
   final _c2 = TextEditingController();
   final _c3 = TextEditingController();
 
+  /// Gratitude entries are private journal content, so they are persisted in
+  /// the platform keychain / Keystore rather than plaintext SharedPreferences.
+  static const FlutterSecureStorage _secure = FlutterSecureStorage(
+    aOptions: AndroidOptions(),
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.first_unlock_this_device,
+    ),
+  );
+
   bool _saving = false;
 
   @override
@@ -34,23 +44,42 @@ class _GratitudeJournalScreenState
     _load();
   }
 
+  String _key(String day, int line) => 'gratitude_${day}_l$line';
+
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
     final today = DateTime.now().toIso8601String().substring(0, 10);
-    _c1.text = prefs.getString('gratitude_${today}_l1') ?? '';
-    _c2.text = prefs.getString('gratitude_${today}_l2') ?? '';
-    _c3.text = prefs.getString('gratitude_${today}_l3') ?? '';
+    await _migratePlaintextIfNeeded(today);
+    _c1.text = await _secure.read(key: _key(today, 1)) ?? '';
+    _c2.text = await _secure.read(key: _key(today, 2)) ?? '';
+    _c3.text = await _secure.read(key: _key(today, 3)) ?? '';
     if (mounted) setState(() {});
+  }
+
+  /// One-time migration: move any pre-existing plaintext gratitude entries for
+  /// [day] out of SharedPreferences into secure storage, then delete the
+  /// plaintext copies. No data loss; safe to run on every load.
+  Future<void> _migratePlaintextIfNeeded(String day) async {
+    final prefs = await SharedPreferences.getInstance();
+    for (var line = 1; line <= 3; line++) {
+      final prefKey = _key(day, line);
+      final legacy = prefs.getString(prefKey);
+      if (legacy == null) continue;
+      // Only seed secure storage if it doesn't already hold a value, so a
+      // freshly saved (secure) entry is never overwritten by stale plaintext.
+      if (await _secure.read(key: prefKey) == null) {
+        await _secure.write(key: prefKey, value: legacy);
+      }
+      await prefs.remove(prefKey);
+    }
   }
 
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
-      final prefs = await SharedPreferences.getInstance();
       final today = DateTime.now().toIso8601String().substring(0, 10);
-      await prefs.setString('gratitude_${today}_l1', _c1.text.trim());
-      await prefs.setString('gratitude_${today}_l2', _c2.text.trim());
-      await prefs.setString('gratitude_${today}_l3', _c3.text.trim());
+      await _secure.write(key: _key(today, 1), value: _c1.text.trim());
+      await _secure.write(key: _key(today, 2), value: _c2.text.trim());
+      await _secure.write(key: _key(today, 3), value: _c3.text.trim());
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

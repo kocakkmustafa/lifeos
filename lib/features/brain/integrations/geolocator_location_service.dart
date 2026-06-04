@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -146,17 +147,28 @@ abstract class GeolocatorPlaces {
   Future<void> save(List<PlaceMarker> places);
 }
 
-/// `shared_preferences` tabanlı varsayılan depo — tek anahtarda JSON dizi.
+/// `flutter_secure_storage` tabanlı varsayılan depo — tek anahtarda JSON dizi.
 /// Codegen/şema yok; Hive adapter karmaşası olmadan basit kalıcılık.
+///
+/// GÜVENLİK: işaretli yerler (ev/iş GPS koordinatları) hassas konum verisidir;
+/// platform keychain / Keystore içinde şifreli saklanır (eski düz-metin
+/// `shared_preferences` yerine). İlk yüklemede eski düz-metin tek seferlik
+/// güvenli depoya taşınır ve silinir (veri kaybı yok).
 class _PrefsPlaces implements GeolocatorPlaces {
   const _PrefsPlaces();
 
   static const _key = 'brain.geo.places.v1';
 
+  static const FlutterSecureStorage _secure = FlutterSecureStorage(
+    aOptions: AndroidOptions(),
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.first_unlock_this_device,
+    ),
+  );
+
   @override
   Future<List<PlaceMarker>> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key);
+    final raw = await _migratedRaw();
     if (raw == null || raw.isEmpty) return [];
     final decoded = jsonDecode(raw);
     if (decoded is! List) return [];
@@ -170,9 +182,26 @@ class _PrefsPlaces implements GeolocatorPlaces {
 
   @override
   Future<void> save(List<PlaceMarker> places) async {
-    final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(places.map(_toJson).toList());
-    await prefs.setString(_key, encoded);
+    await _secure.write(key: _key, value: encoded);
+  }
+
+  /// Returns the JSON blob from secure storage, performing a one-time migration
+  /// of any legacy plaintext `shared_preferences` value into secure storage
+  /// (and deleting the plaintext) on first access. No data loss.
+  Future<String?> _migratedRaw() async {
+    final secured = await _secure.read(key: _key);
+    if (secured != null) return secured;
+
+    final prefs = await SharedPreferences.getInstance();
+    final legacy = prefs.getString(_key);
+    if (legacy == null) return null;
+
+    if (legacy.isNotEmpty) {
+      await _secure.write(key: _key, value: legacy);
+    }
+    await prefs.remove(_key);
+    return legacy;
   }
 
   static Map<String, Object?> _toJson(PlaceMarker p) => {
