@@ -31,6 +31,10 @@ jobs:
         with:
           channel: stable
           cache: true
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Flutter pub get
         run: flutter pub get
       - name: Analyze
