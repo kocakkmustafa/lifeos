@@ -341,6 +341,13 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
           );
       ref.invalidate(cycleProfileProvider);
       ref.read(_formOpenProvider.notifier).state = false;
+    } catch (e) {
+      // Sessizce başarısız olmak yerine kullanıcıyı bilgilendir.
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Kaydedilemedi. Lütfen tekrar dene.')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

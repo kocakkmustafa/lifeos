@@ -329,14 +329,18 @@ class _MoodEntryForm extends ConsumerWidget {
               ? AppLocalizations.of(context)!.brainMoodSaving
               : AppLocalizations.of(context)!.brainMoodSave,
           onPressed: (draft.canSubmit && !submitting)
-              ? () => _submit(ref, draft)
+              ? () => _submit(context, ref, draft)
               : null,
         ),
       ],
     );
   }
 
-  Future<void> _submit(WidgetRef ref, _MoodDraft draft) async {
+  Future<void> _submit(
+    BuildContext context,
+    WidgetRef ref,
+    _MoodDraft draft,
+  ) async {
     ref.read(_submittingProvider.notifier).state = true;
     try {
       await ref.read(moodBrainControllerProvider).submit(
@@ -351,6 +355,13 @@ class _MoodEntryForm extends ConsumerWidget {
       // Taslağı temizle ki bir sonraki girişte sıfırdan başlasın.
       ref.read(_moodDraftProvider.notifier).state = const _MoodDraft();
       ref.read(_factorsOpenProvider.notifier).state = false;
+    } catch (e) {
+      // Sessizce başarısız olmak yerine kullanıcıyı bilgilendir.
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Kaydedilemedi. Lütfen tekrar dene.')),
+        );
+      }
     } finally {
       ref.read(_submittingProvider.notifier).state = false;
     }
