@@ -6,6 +6,7 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -146,7 +147,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
               title: category.title,
               subtitle: list.isEmpty
                   ? 'Henüz değer yok'
-                  : '$value ${category.unit} • ${list.length} kayıt',
+                  : AppLocalizations.of(context)!.logEditValueUnitRecords(
+                      value, category.unit, list.length),
               onTap: () => category.valueType == CategoryValueType.scale
                   ? _openScaleDialog(category, value)
                   : _openNumericDialog(category, value),
@@ -159,7 +161,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
               title: category.title,
               subtitle: list.isEmpty
                   ? 'Henüz kayıt yok'
-                  : '${list.length} kayıt',
+                  : AppLocalizations.of(context)!.logEditRecordsCount(list.length),
               onTap: () => _openTextDialog(category),
             );
           }
@@ -275,7 +277,9 @@ class _EditFormState extends ConsumerState<_EditForm> {
             signed: true,
             decimal: true,
           ),
-          decoration: InputDecoration(labelText: 'Değer (${category.unit})'),
+          decoration: InputDecoration(
+              labelText: AppLocalizations.of(context)!
+                  .categoriesValueWithUnit(category.unit)),
         ),
         actions: [
           TextButton(
@@ -324,7 +328,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
                 activeColor: LifeTokens.accent,
                 onChanged: (v) => setState(() => scaleValue = v),
               ),
-              Text('Değer: ${scaleValue.toStringAsFixed(1)} ${category.unit}'),
+              Text(AppLocalizations.of(context)!.logEditValueLabel(
+                  scaleValue.toStringAsFixed(1), category.unit)),
             ],
           ),
         ),

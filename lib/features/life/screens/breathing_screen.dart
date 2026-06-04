@@ -174,7 +174,8 @@ class _BreathingScreenState extends State<BreathingScreen>
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        '$ritmStr · döngü $_cycle/$_totalCycles',
+                        AppLocalizations.of(context)!.lifeBreathingRhythmCycle(
+                            ritmStr, _cycle, _totalCycles),
                         style: LifeType.numCaption(context).copyWith(
                           fontSize: 12,
                           color: LifeTokens.inkTertiary,
@@ -262,7 +263,8 @@ class _BreathingScreenState extends State<BreathingScreen>
           const SizedBox(height: 14),
           Center(
             child: Text(
-              '$_cycle/$_totalCycles döngü · kalp atışı 64 → 58 bpm',
+              AppLocalizations.of(context)!
+                  .lifeBreathingCyclesHeartbeat(_cycle, _totalCycles),
               style: LifeType.numCaption(context).copyWith(
                 fontSize: 11,
                 color: LifeTokens.inkTertiary,

@@ -81,7 +81,7 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text('Yüklenemedi: $e',
+            child: Text(l10n.miscLoadFailed(e),
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger)),
           ),
@@ -118,7 +118,8 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          _filterCountLabel(routines.length, allRoutines.length),
+                          _filterCountLabel(
+                              context, routines.length, allRoutines.length),
                           style: LifeType.caption(context),
                         ),
                         const SizedBox(height: 14),
@@ -195,7 +196,7 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content: Text('✓ "${r.name}" bugün için tamamlandı'),
+                      content: Text(l10n.routinesCompletedToday(r.name)),
                       duration: const Duration(milliseconds: 1600),
                     ));
                   },
@@ -263,10 +264,11 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
     );
   }
 
-  String _filterCountLabel(int shown, int total) {
-    final base = '$total rutin kayıtlı';
-    if (shown == total) return '$base · şablondan ya da sıfırdan';
-    return '$base · $shown gösteriliyor';
+  String _filterCountLabel(BuildContext context, int shown, int total) {
+    final l10n = AppLocalizations.of(context)!;
+    final base = l10n.routinesCountRegistered(total);
+    if (shown == total) return l10n.routinesCountFromTemplate(base);
+    return l10n.routinesCountShown(base, shown);
   }
 
   Future<bool?> _confirmDelete(BuildContext context, String name) {
@@ -275,7 +277,7 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.routinesDeleteDialogTitle),
-        content: Text('"$name" silinecek. Bu işlem geri alınabilir değil.'),
+        content: Text(l10n.routinesDeleteConfirm(name)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -390,7 +392,7 @@ class _RoutineCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(left: 4),
                       child: Tooltip(
-                        message: 'Hatırlatma ${_reminderTimeOf(routine)}',
+                        message: l10n.routinesReminderAt(_reminderTimeOf(routine)!),
                         child: Icon(Icons.alarm,
                             size: 13,
                             color: LifeTokens.accent.withValues(alpha: 0.8)),

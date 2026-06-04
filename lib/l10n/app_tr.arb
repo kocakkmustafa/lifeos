@@ -2849,5 +2849,331 @@
   "todayLifestyleNotesHint": "Bugünkü dikkat çeken bir şey...",
   "todayLifestyleSave": "Günlüğü kaydet",
   "todayLifestyleSavedSnack": "Yaşam günlüğü kaydedildi",
-  "todayAiParseTimeout": "AI servis zaman aşımına uğradı. Lütfen tekrar dene."
+  "todayAiParseTimeout": "AI servis zaman aşımına uğradı. Lütfen tekrar dene.",
+  "authResetLinkSent": "Sıfırlama bağlantısı {email} adresine gönderildi",
+  "@authResetLinkSent": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "authResetFailed": "Sıfırlama gönderilemedi: {error}",
+  "@authResetFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "categoriesValueWithUnit": "Değer ({unit})",
+  "@categoriesValueWithUnit": {
+    "placeholders": {
+      "unit": {}
+    }
+  },
+  "educationTrackerTitle": "Eğitim · {title}",
+  "@educationTrackerTitle": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "financeBudgetOverLimit": "%{percent} · sınır aşıldı",
+  "@financeBudgetOverLimit": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "lifeDashboardGoalsStreak": "{habitCount} hedef aktif · {streak} günlük seri",
+  "@lifeDashboardGoalsStreak": {
+    "placeholders": {
+      "habitCount": {},
+      "streak": {}
+    }
+  },
+  "lifeHabitsTodayCompleted": "Bugün {completed}/{total} tamamlandı",
+  "@lifeHabitsTodayCompleted": {
+    "placeholders": {
+      "completed": {},
+      "total": {}
+    }
+  },
+  "lifeQpWeeksLeft": "{weeks} hafta kaldı",
+  "@lifeQpWeeksLeft": {
+    "placeholders": {
+      "weeks": {}
+    }
+  },
+  "lifeQpPriority": "Öncelik {priority}",
+  "@lifeQpPriority": {
+    "placeholders": {
+      "priority": {}
+    }
+  },
+  "lifeQpDeleteGoalConfirm": "\"{title}\" hedefini silmek istediğinden emin misin?",
+  "@lifeQpDeleteGoalConfirm": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "lifeBreathingRhythmCycle": "{rhythm} · döngü {cycle}/{total}",
+  "@lifeBreathingRhythmCycle": {
+    "placeholders": {
+      "rhythm": {},
+      "cycle": {},
+      "total": {}
+    }
+  },
+  "lifeBreathingCyclesHeartbeat": "{cycle}/{total} döngü · kalp atışı 64 → 58 bpm",
+  "@lifeBreathingCyclesHeartbeat": {
+    "placeholders": {
+      "cycle": {},
+      "total": {}
+    }
+  },
+  "lifeFreedomAgeQuote": "\"Şu anki tempoda — yani 4. mevsim DCA, %38 tasarruf — {age} yaşında özgürsün.\"",
+  "@lifeFreedomAgeQuote": {
+    "placeholders": {
+      "age": {}
+    }
+  },
+  "lifeFreedomYearsSwr": "{years} yıl sonra · 4% güvenli çekim oranı",
+  "@lifeFreedomYearsSwr": {
+    "placeholders": {
+      "years": {}
+    }
+  },
+  "lifeMeditationProgramStarted": "{title} programı başlatıldı",
+  "@lifeMeditationProgramStarted": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "lifeProjectTitle": "Yaşam · {title}",
+  "@lifeProjectTitle": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "lifeVisionReadQuote": "\"Aralık 2025'te yazdın, son 4 ayda 3 kez okudun. {count} paragraf hâlâ değişmemiş.\"",
+  "@lifeVisionReadQuote": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "lifeCenterTodayEntries": "BUGÜNKÜ KAYITLAR ({count})",
+  "@lifeCenterTodayEntries": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "logEditValueUnitRecords": "{value} {unit} • {count} kayıt",
+  "@logEditValueUnitRecords": {
+    "placeholders": {
+      "value": {},
+      "unit": {},
+      "count": {}
+    }
+  },
+  "logEditRecordsCount": "{count} kayıt",
+  "@logEditRecordsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "logEditValueLabel": "Değer: {value} {unit}",
+  "@logEditValueLabel": {
+    "placeholders": {
+      "value": {},
+      "unit": {}
+    }
+  },
+  "onboardingItemsCount": "{count} öğe",
+  "@onboardingItemsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "onboardingSetupFailedRetry": "Kurulum başarısız: {error}. Tekrar dene.",
+  "@onboardingSetupFailedRetry": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "onboardingSetupFailed": "Kurulum başarısız: {error}",
+  "@onboardingSetupFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "programsDurationDays": "{days} gün",
+  "@programsDurationDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "programsGraduationSummary": "\"{programName}\" yolculuğun bitti. {completed}/{total} gün işaretledin (%{consistency} istikrar){missedSuffix}.",
+  "@programsGraduationSummary": {
+    "placeholders": {
+      "programName": {},
+      "completed": {},
+      "total": {},
+      "consistency": {},
+      "missedSuffix": {}
+    }
+  },
+  "programsGraduationMissedSuffix": " · {missedDays} gün atladın",
+  "@programsGraduationMissedSuffix": {
+    "placeholders": {
+      "missedDays": {}
+    }
+  },
+  "programsWeeklyLetterHigh": "Hafta {week} bitti ve neredeyse her gün işaretledin ({days}/7). \"{program}\" programının ritmi içine giriyorsun — bu hafta yapmadığın şey ne kadar zor olduğunu unutma. Geçen hafta belki uzaktı; şimdi alışkanlık oluyor. Bu hız muhteşem.",
+  "@programsWeeklyLetterHigh": {
+    "placeholders": {
+      "week": {},
+      "days": {},
+      "program": {}
+    }
+  },
+  "programsWeeklyLetterMid": "Hafta {week}'da {days}/7 gün adımı attın. Beden ve zihin adapte oluyor — yarısının üstündesin ve bu sürdürülebilir bir oran. Aksamayan günlerdeki ortak nokta neydi? Önümüzdeki hafta o ortamı korumaya çalış.",
+  "@programsWeeklyLetterMid": {
+    "placeholders": {
+      "week": {},
+      "days": {}
+    }
+  },
+  "programsWeeklyLetterLow": "Hafta {week} için {days}/7. Az değil — sıfırdan iyi. Eksik günler için kendine yüklenme; sebep tembellik değil, tetikleyici eksik veya zorluk fazlaydı. Bir adımı küçült: mesela 10 dk yerine 3 dk dene. Bir sonraki hafta başla.",
+  "@programsWeeklyLetterLow": {
+    "placeholders": {
+      "week": {},
+      "days": {}
+    }
+  },
+  "programsWeeklyLetterZero": "Hafta {week} kapandı. Henüz tutmadı, ve sorun değil. Çoğu insan başlangıçta düşer, kalkar, tekrar dener. Program seni beklemiyor — istediğin zaman 1. günden başlayabilirsin. Bu hafta eksik kalan sebep neydi? Onu çöz, programa dön.",
+  "@programsWeeklyLetterZero": {
+    "placeholders": {
+      "week": {}
+    }
+  },
+  "routinesEveryDayAt": "Her gün {time}",
+  "@routinesEveryDayAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "routinesInsightTopRoutine": "{name} · son 30 günde {count} kez",
+  "@routinesInsightTopRoutine": {
+    "placeholders": {
+      "name": {},
+      "count": {}
+    }
+  },
+  "routinesHealthSyncCompleted": "✓ {count} rutin sağlık verisinden tamamlandı.",
+  "@routinesHealthSyncCompleted": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "routinesCompletedToday": "✓ \"{name}\" bugün için tamamlandı",
+  "@routinesCompletedToday": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "routinesCountRegistered": "{total} rutin kayıtlı",
+  "@routinesCountRegistered": {
+    "placeholders": {
+      "total": {}
+    }
+  },
+  "routinesCountFromTemplate": "{base} · şablondan ya da sıfırdan",
+  "@routinesCountFromTemplate": {
+    "placeholders": {
+      "base": {}
+    }
+  },
+  "routinesCountShown": "{base} · {shown} gösteriliyor",
+  "@routinesCountShown": {
+    "placeholders": {
+      "base": {},
+      "shown": {}
+    }
+  },
+  "routinesDeleteConfirm": "\"{name}\" silinecek. Bu işlem geri alınabilir değil.",
+  "@routinesDeleteConfirm": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "routinesReminderAt": "Hatırlatma {time}",
+  "@routinesReminderAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "routinesUpdatedSnack": "✓ \"{name}\" güncellendi",
+  "@routinesUpdatedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "routinesCreatedSnack": "✓ \"{name}\" rutini oluşturuldu",
+  "@routinesCreatedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "routinesEndDate": "Bitiş: {day}.{month}.{year}",
+  "@routinesEndDate": {
+    "placeholders": {
+      "day": {},
+      "month": {},
+      "year": {}
+    }
+  },
+  "routinesValueCheckInTarget": "Hedef: {target} · bugün ne yaptın?",
+  "@routinesValueCheckInTarget": {
+    "placeholders": {
+      "target": {}
+    }
+  },
+  "templatesExpertDesignsTagline": "{count} uzman tasarımı · seç → özelleştir → kullan",
+  "@templatesExpertDesignsTagline": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "templatesCount": "{count} şablon",
+  "@templatesCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "templatesStepsCount": "{count} adım",
+  "@templatesStepsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "templatesDomainTitle": "{domain} · Şablon",
+  "@templatesDomainTitle": {
+    "placeholders": {
+      "domain": {}
+    }
+  },
+  "templatesItemsCount": "{count} öğe",
+  "@templatesItemsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "templatesCustomizeSoon": "\"{title}\" özelleştirme yakında",
+  "@templatesCustomizeSoon": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "templatesNoResults": "\"{query}\" için sonuç yok",
+  "@templatesNoResults": {
+    "placeholders": {
+      "query": {}
+    }
+  }
 }

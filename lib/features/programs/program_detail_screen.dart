@@ -70,7 +70,7 @@ class ProgramDetailScreen extends ConsumerWidget {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text('Yüklenemedi: $e',
+            child: Text(l10n.miscLoadFailed(e),
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger),
                 textAlign: TextAlign.center),
@@ -108,7 +108,8 @@ class ProgramDetailScreen extends ConsumerWidget {
                 runSpacing: 6,
                 children: [
                   _Pill(
-                      label: '${p.durationDays} gün',
+                      label: AppLocalizations.of(context)!
+                          .programsDurationDays(p.durationDays),
                       icon: Icons.event_repeat,
                       color: LifeTokens.accent),
                   if (p.source != null)
@@ -598,8 +599,16 @@ class _FinishedCard extends StatelessWidget {
               style: LifeType.h1(context).copyWith(fontSize: 22)),
           const SizedBox(height: 6),
           Text(
-            '"$programName" yolculuğun bitti. $completedDaysCount/$durationDays gün '
-            'işaretledin (%$consistencyPct istikrar)${missedDays > 0 ? " · $missedDays gün atladın" : ""}.',
+            AppLocalizations.of(context)!.programsGraduationSummary(
+              programName,
+              completedDaysCount,
+              durationDays,
+              consistencyPct,
+              missedDays > 0
+                  ? AppLocalizations.of(context)!
+                      .programsGraduationMissedSuffix(missedDays)
+                  : '',
+            ),
             style: LifeType.body(context),
           ),
           const SizedBox(height: 14),

@@ -155,7 +155,7 @@ class _SheetState extends State<_Sheet> {
           Text(
             targetLabel == null
                 ? l10n.routinesValueCheckInEnterValue
-                : 'Hedef: $targetLabel · bugün ne yaptın?',
+                : l10n.routinesValueCheckInTarget(targetLabel),
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space5),

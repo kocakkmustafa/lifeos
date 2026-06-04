@@ -6710,4 +6710,265 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get todayAiParseTimeout =>
       'AI servis zaman aşımına uğradı. Lütfen tekrar dene.';
+
+  @override
+  String authResetLinkSent(Object email) {
+    return 'Sıfırlama bağlantısı $email adresine gönderildi';
+  }
+
+  @override
+  String authResetFailed(Object error) {
+    return 'Sıfırlama gönderilemedi: $error';
+  }
+
+  @override
+  String categoriesValueWithUnit(Object unit) {
+    return 'Değer ($unit)';
+  }
+
+  @override
+  String educationTrackerTitle(Object title) {
+    return 'Eğitim · $title';
+  }
+
+  @override
+  String financeBudgetOverLimit(Object percent) {
+    return '%$percent · sınır aşıldı';
+  }
+
+  @override
+  String lifeDashboardGoalsStreak(Object habitCount, Object streak) {
+    return '$habitCount hedef aktif · $streak günlük seri';
+  }
+
+  @override
+  String lifeHabitsTodayCompleted(Object completed, Object total) {
+    return 'Bugün $completed/$total tamamlandı';
+  }
+
+  @override
+  String lifeQpWeeksLeft(Object weeks) {
+    return '$weeks hafta kaldı';
+  }
+
+  @override
+  String lifeQpPriority(Object priority) {
+    return 'Öncelik $priority';
+  }
+
+  @override
+  String lifeQpDeleteGoalConfirm(Object title) {
+    return '\"$title\" hedefini silmek istediğinden emin misin?';
+  }
+
+  @override
+  String lifeBreathingRhythmCycle(Object rhythm, Object cycle, Object total) {
+    return '$rhythm · döngü $cycle/$total';
+  }
+
+  @override
+  String lifeBreathingCyclesHeartbeat(Object cycle, Object total) {
+    return '$cycle/$total döngü · kalp atışı 64 → 58 bpm';
+  }
+
+  @override
+  String lifeFreedomAgeQuote(Object age) {
+    return '\"Şu anki tempoda — yani 4. mevsim DCA, %38 tasarruf — $age yaşında özgürsün.\"';
+  }
+
+  @override
+  String lifeFreedomYearsSwr(Object years) {
+    return '$years yıl sonra · 4% güvenli çekim oranı';
+  }
+
+  @override
+  String lifeMeditationProgramStarted(Object title) {
+    return '$title programı başlatıldı';
+  }
+
+  @override
+  String lifeProjectTitle(Object title) {
+    return 'Yaşam · $title';
+  }
+
+  @override
+  String lifeVisionReadQuote(Object count) {
+    return '\"Aralık 2025\'te yazdın, son 4 ayda 3 kez okudun. $count paragraf hâlâ değişmemiş.\"';
+  }
+
+  @override
+  String lifeCenterTodayEntries(Object count) {
+    return 'BUGÜNKÜ KAYITLAR ($count)';
+  }
+
+  @override
+  String logEditValueUnitRecords(Object value, Object unit, Object count) {
+    return '$value $unit • $count kayıt';
+  }
+
+  @override
+  String logEditRecordsCount(Object count) {
+    return '$count kayıt';
+  }
+
+  @override
+  String logEditValueLabel(Object value, Object unit) {
+    return 'Değer: $value $unit';
+  }
+
+  @override
+  String onboardingItemsCount(Object count) {
+    return '$count öğe';
+  }
+
+  @override
+  String onboardingSetupFailedRetry(Object error) {
+    return 'Kurulum başarısız: $error. Tekrar dene.';
+  }
+
+  @override
+  String onboardingSetupFailed(Object error) {
+    return 'Kurulum başarısız: $error';
+  }
+
+  @override
+  String programsDurationDays(Object days) {
+    return '$days gün';
+  }
+
+  @override
+  String programsGraduationSummary(
+    Object programName,
+    Object completed,
+    Object total,
+    Object consistency,
+    Object missedSuffix,
+  ) {
+    return '\"$programName\" yolculuğun bitti. $completed/$total gün işaretledin (%$consistency istikrar)$missedSuffix.';
+  }
+
+  @override
+  String programsGraduationMissedSuffix(Object missedDays) {
+    return ' · $missedDays gün atladın';
+  }
+
+  @override
+  String programsWeeklyLetterHigh(Object week, Object days, Object program) {
+    return 'Hafta $week bitti ve neredeyse her gün işaretledin ($days/7). \"$program\" programının ritmi içine giriyorsun — bu hafta yapmadığın şey ne kadar zor olduğunu unutma. Geçen hafta belki uzaktı; şimdi alışkanlık oluyor. Bu hız muhteşem.';
+  }
+
+  @override
+  String programsWeeklyLetterMid(Object week, Object days) {
+    return 'Hafta $week\'da $days/7 gün adımı attın. Beden ve zihin adapte oluyor — yarısının üstündesin ve bu sürdürülebilir bir oran. Aksamayan günlerdeki ortak nokta neydi? Önümüzdeki hafta o ortamı korumaya çalış.';
+  }
+
+  @override
+  String programsWeeklyLetterLow(Object week, Object days) {
+    return 'Hafta $week için $days/7. Az değil — sıfırdan iyi. Eksik günler için kendine yüklenme; sebep tembellik değil, tetikleyici eksik veya zorluk fazlaydı. Bir adımı küçült: mesela 10 dk yerine 3 dk dene. Bir sonraki hafta başla.';
+  }
+
+  @override
+  String programsWeeklyLetterZero(Object week) {
+    return 'Hafta $week kapandı. Henüz tutmadı, ve sorun değil. Çoğu insan başlangıçta düşer, kalkar, tekrar dener. Program seni beklemiyor — istediğin zaman 1. günden başlayabilirsin. Bu hafta eksik kalan sebep neydi? Onu çöz, programa dön.';
+  }
+
+  @override
+  String routinesEveryDayAt(Object time) {
+    return 'Her gün $time';
+  }
+
+  @override
+  String routinesInsightTopRoutine(Object name, Object count) {
+    return '$name · son 30 günde $count kez';
+  }
+
+  @override
+  String routinesHealthSyncCompleted(Object count) {
+    return '✓ $count rutin sağlık verisinden tamamlandı.';
+  }
+
+  @override
+  String routinesCompletedToday(Object name) {
+    return '✓ \"$name\" bugün için tamamlandı';
+  }
+
+  @override
+  String routinesCountRegistered(Object total) {
+    return '$total rutin kayıtlı';
+  }
+
+  @override
+  String routinesCountFromTemplate(Object base) {
+    return '$base · şablondan ya da sıfırdan';
+  }
+
+  @override
+  String routinesCountShown(Object base, Object shown) {
+    return '$base · $shown gösteriliyor';
+  }
+
+  @override
+  String routinesDeleteConfirm(Object name) {
+    return '\"$name\" silinecek. Bu işlem geri alınabilir değil.';
+  }
+
+  @override
+  String routinesReminderAt(Object time) {
+    return 'Hatırlatma $time';
+  }
+
+  @override
+  String routinesUpdatedSnack(Object name) {
+    return '✓ \"$name\" güncellendi';
+  }
+
+  @override
+  String routinesCreatedSnack(Object name) {
+    return '✓ \"$name\" rutini oluşturuldu';
+  }
+
+  @override
+  String routinesEndDate(Object day, Object month, Object year) {
+    return 'Bitiş: $day.$month.$year';
+  }
+
+  @override
+  String routinesValueCheckInTarget(Object target) {
+    return 'Hedef: $target · bugün ne yaptın?';
+  }
+
+  @override
+  String templatesExpertDesignsTagline(Object count) {
+    return '$count uzman tasarımı · seç → özelleştir → kullan';
+  }
+
+  @override
+  String templatesCount(Object count) {
+    return '$count şablon';
+  }
+
+  @override
+  String templatesStepsCount(Object count) {
+    return '$count adım';
+  }
+
+  @override
+  String templatesDomainTitle(Object domain) {
+    return '$domain · Şablon';
+  }
+
+  @override
+  String templatesItemsCount(Object count) {
+    return '$count öğe';
+  }
+
+  @override
+  String templatesCustomizeSoon(Object title) {
+    return '\"$title\" özelleştirme yakında';
+  }
+
+  @override
+  String templatesNoResults(Object query) {
+    return '\"$query\" için sonuç yok';
+  }
 }

@@ -205,7 +205,8 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
             // ── Today's entries ──────────────────────────────
             if (entries.isNotEmpty) ...[
               Text(
-                "BUGÜNKÜ KAYITLAR (${entries.length})",
+                AppLocalizations.of(context)!
+                    .lifeCenterTodayEntries(entries.length),
                 style: LifeType.sectionLabel(context),
               ),
               const SizedBox(height: 10),

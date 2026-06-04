@@ -179,7 +179,8 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                         ? AppLocalizations.of(context)!.lifeQpNotStarted
                         : week > 12
                             ? AppLocalizations.of(context)!.lifeQpCompleted
-                            : '${12 - week} hafta kaldı',
+                            : AppLocalizations.of(context)!
+                                .lifeQpWeeksLeft(12 - week),
                     style: LifeType.caption(context),
                   ),
                 ],
@@ -354,7 +355,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 Text('${(progress * 100).toInt()}%',
                     style:
                         LifeType.caption(context).copyWith(fontSize: 11)),
-                Text('Öncelik ${goal.priority}',
+                Text(AppLocalizations.of(context)!.lifeQpPriority(goal.priority),
                     style: LifeType.caption(context).copyWith(
                       color: LifeTokens.inkTertiary,
                       fontSize: 11,
@@ -906,7 +907,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
         ),
         title: Text(AppLocalizations.of(context)!.lifeDeleteGoalTitle,
             style: LifeType.h2(context).copyWith(fontSize: 16)),
-        content: Text('"$title" hedefini silmek istediğinden emin misin?',
+        content: Text(AppLocalizations.of(context)!.lifeQpDeleteGoalConfirm(title),
             style: LifeType.body(context).copyWith(fontSize: 14)),
         actions: [
           TextButton(

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/onboarding/presentation/providers/life_onboarding_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class LifeOnboardingFlow extends ConsumerStatefulWidget {
@@ -632,7 +633,9 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
               } catch (e) {
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Kurulum başarısız: $e')),
+                  SnackBar(
+                      content: Text(AppLocalizations.of(context)!
+                          .onboardingSetupFailed(e))),
                 );
               }
             },

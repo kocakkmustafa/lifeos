@@ -62,7 +62,8 @@ class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
               ),
             ),
             child: Text(
-              '"Şu anki tempoda — yani 4. mevsim DCA, %38 tasarruf — ${_freedomAge.round()} yaşında özgürsün."',
+              AppLocalizations.of(context)!
+                  .lifeFreedomAgeQuote(_freedomAge.round()),
               style: LifeType.aiVoice(context).copyWith(fontSize: 16),
             ),
           ),
@@ -176,7 +177,8 @@ class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${(_freedomAge - 35).round()} yıl sonra · 4% güvenli çekim oranı',
+                  AppLocalizations.of(context)!
+                      .lifeFreedomYearsSwr((_freedomAge - 35).round()),
                   style: LifeType.body(context).copyWith(
                     fontSize: 12.5,
                     color: LifeTokens.inkSecondary,

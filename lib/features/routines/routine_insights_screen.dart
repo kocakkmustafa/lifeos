@@ -61,7 +61,7 @@ class RoutineInsightsScreen extends ConsumerWidget {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text('Yüklenemedi: $e',
+            child: Text(l10n.miscLoadFailed(e),
                 style: LifeType.body(context), textAlign: TextAlign.center),
           ),
         ),
@@ -104,7 +104,8 @@ class RoutineInsightsScreen extends ConsumerWidget {
               if (a.topRoutineName != null)
                 _insightRow(context, Icons.emoji_events_outlined,
                     l10n.routinesInsightMostConsistent,
-                    '${a.topRoutineName} · son 30 günde ${a.topRoutineLast30} kez'),
+                    l10n.routinesInsightTopRoutine(
+                        a.topRoutineName!, a.topRoutineLast30)),
               if (a.strongestWeekday != null)
                 _insightRow(context, Icons.calendar_today_outlined,
                     l10n.routinesInsightStrongestWeekday, a.strongestWeekday!),
@@ -234,7 +235,7 @@ class _HealthSyncButtonState extends ConsumerState<_HealthSyncButton> {
           failed
               ? l10n.routinesHealthSyncFailed
               : completed > 0
-                  ? '✓ $completed rutin sağlık verisinden tamamlandı.'
+                  ? l10n.routinesHealthSyncCompleted(completed)
                   : l10n.routinesHealthSyncNoMatch,
         ),
       ),

@@ -205,7 +205,8 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           children: [
             Text(
               over
-                  ? '%${(ratio * 100).round()} · sınır aşıldı'
+                  ? AppLocalizations.of(context)!
+                      .financeBudgetOverLimit((ratio * 100).round())
                   : '%${(ratio * 100).round()}',
               style: LifeType.numCaption(context).copyWith(
                 fontSize: 11,

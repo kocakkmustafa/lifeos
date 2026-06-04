@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -54,7 +55,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: '${template.domain.label} · Şablon',
+        leftLabel:
+            AppLocalizations.of(context)!.templatesDomainTitle(template.domain.label),
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -104,8 +106,12 @@ class TemplatePreviewScreen extends ConsumerWidget {
               if (template.duration != null)
                 _metaChip(context, Icons.schedule, template.duration!,
                     LifeTokens.inkSecondary),
-              _metaChip(context, Icons.format_list_bulleted,
-                  '${template.items.length} öğe', LifeTokens.inkSecondary),
+              _metaChip(
+                  context,
+                  Icons.format_list_bulleted,
+                  AppLocalizations.of(context)!
+                      .templatesItemsCount(template.items.length),
+                  LifeTokens.inkSecondary),
             ],
           ),
           const SizedBox(height: LifeTokens.space5),
@@ -361,7 +367,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
   void _customizeTemplate(BuildContext context, PresetTemplate t) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('"${t.title}" özelleştirme yakında'),
+        content: Text(AppLocalizations.of(context)!.templatesCustomizeSoon(t.title)),
       ),
     );
   }

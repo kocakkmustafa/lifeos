@@ -52,7 +52,7 @@ class VisionDetailScreen extends StatelessWidget {
               ),
             ),
             child: Text(
-              '"Aralık 2025\'te yazdın, son 4 ayda 3 kez okudun. ${paras.length - 2} paragraf hâlâ değişmemiş."',
+              AppLocalizations.of(context)!.lifeVisionReadQuote(paras.length - 2),
               style: LifeType.aiVoice(context).copyWith(fontSize: 16),
             ),
           ),

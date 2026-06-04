@@ -6789,4 +6789,265 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get todayAiParseTimeout =>
       'Le service IA a expiré. Veuillez réessayer.';
+
+  @override
+  String authResetLinkSent(Object email) {
+    return 'Lien de réinitialisation envoyé à $email';
+  }
+
+  @override
+  String authResetFailed(Object error) {
+    return 'Impossible d\'envoyer la réinitialisation : $error';
+  }
+
+  @override
+  String categoriesValueWithUnit(Object unit) {
+    return 'Valeur ($unit)';
+  }
+
+  @override
+  String educationTrackerTitle(Object title) {
+    return 'Éducation · $title';
+  }
+
+  @override
+  String financeBudgetOverLimit(Object percent) {
+    return '$percent% · limite dépassée';
+  }
+
+  @override
+  String lifeDashboardGoalsStreak(Object habitCount, Object streak) {
+    return '$habitCount objectifs actifs · série de $streak jours';
+  }
+
+  @override
+  String lifeHabitsTodayCompleted(Object completed, Object total) {
+    return '$completed/$total terminés aujourd\'hui';
+  }
+
+  @override
+  String lifeQpWeeksLeft(Object weeks) {
+    return '$weeks semaines restantes';
+  }
+
+  @override
+  String lifeQpPriority(Object priority) {
+    return 'Priorité $priority';
+  }
+
+  @override
+  String lifeQpDeleteGoalConfirm(Object title) {
+    return 'Voulez-vous vraiment supprimer l\'objectif « $title » ?';
+  }
+
+  @override
+  String lifeBreathingRhythmCycle(Object rhythm, Object cycle, Object total) {
+    return '$rhythm · cycle $cycle/$total';
+  }
+
+  @override
+  String lifeBreathingCyclesHeartbeat(Object cycle, Object total) {
+    return '$cycle/$total cycles · rythme cardiaque 64 → 58 bpm';
+  }
+
+  @override
+  String lifeFreedomAgeQuote(Object age) {
+    return '« À votre rythme actuel — soit un DCA trimestriel, 38 % d\'épargne — vous êtes libre à $age ans. »';
+  }
+
+  @override
+  String lifeFreedomYearsSwr(Object years) {
+    return 'dans $years ans · taux de retrait sûr de 4 %';
+  }
+
+  @override
+  String lifeMeditationProgramStarted(Object title) {
+    return 'Programme $title démarré';
+  }
+
+  @override
+  String lifeProjectTitle(Object title) {
+    return 'Vie · $title';
+  }
+
+  @override
+  String lifeVisionReadQuote(Object count) {
+    return '« Tu l\'as écrit en décembre 2025 et relu 3 fois ces 4 derniers mois. $count paragraphes n\'ont toujours pas changé. »';
+  }
+
+  @override
+  String lifeCenterTodayEntries(Object count) {
+    return 'ENTRÉES DU JOUR ($count)';
+  }
+
+  @override
+  String logEditValueUnitRecords(Object value, Object unit, Object count) {
+    return '$value $unit • $count enregistrements';
+  }
+
+  @override
+  String logEditRecordsCount(Object count) {
+    return '$count enregistrements';
+  }
+
+  @override
+  String logEditValueLabel(Object value, Object unit) {
+    return 'Valeur : $value $unit';
+  }
+
+  @override
+  String onboardingItemsCount(Object count) {
+    return '$count éléments';
+  }
+
+  @override
+  String onboardingSetupFailedRetry(Object error) {
+    return 'Échec de la configuration : $error. Réessayez.';
+  }
+
+  @override
+  String onboardingSetupFailed(Object error) {
+    return 'Échec de la configuration : $error';
+  }
+
+  @override
+  String programsDurationDays(Object days) {
+    return '$days jours';
+  }
+
+  @override
+  String programsGraduationSummary(
+    Object programName,
+    Object completed,
+    Object total,
+    Object consistency,
+    Object missedSuffix,
+  ) {
+    return 'Votre parcours « $programName » est terminé. Vous avez coché $completed/$total jours ($consistency % de régularité)$missedSuffix.';
+  }
+
+  @override
+  String programsGraduationMissedSuffix(Object missedDays) {
+    return ' · vous avez manqué $missedDays jours';
+  }
+
+  @override
+  String programsWeeklyLetterHigh(Object week, Object days, Object program) {
+    return 'La semaine $week est terminée et vous avez coché presque chaque jour ($days/7). Vous entrez dans le rythme de « $program » — n\'oubliez pas à quel point ce que vous avez sauté cette semaine semblait difficile autrefois. La semaine dernière, cela paraissait peut-être loin ; maintenant cela devient une habitude. Ce rythme est formidable.';
+  }
+
+  @override
+  String programsWeeklyLetterMid(Object week, Object days) {
+    return 'Vous avez franchi le pas $days/7 jours durant la semaine $week. Le corps et l\'esprit s\'adaptent — vous êtes au-dessus de la moitié, et c\'est un rythme tenable. Qu\'avaient en commun les jours où vous n\'avez pas flanché ? Essayez de préserver cet environnement la semaine prochaine.';
+  }
+
+  @override
+  String programsWeeklyLetterLow(Object week, Object days) {
+    return '$days/7 pour la semaine $week. Ce n\'est pas peu — c\'est mieux que zéro. Ne vous en voulez pas pour les jours manqués ; la raison n\'est pas la paresse, mais un déclencheur absent ou une difficulté excessive. Réduisez une étape : essayez par exemple 3 minutes au lieu de 10. Recommencez la semaine prochaine.';
+  }
+
+  @override
+  String programsWeeklyLetterZero(Object week) {
+    return 'La semaine $week est terminée. Ça n\'a pas encore pris, et ce n\'est pas grave. La plupart des gens tombent, se relèvent et réessaient au début. Le programme ne vous attend pas — vous pouvez recommencer au jour 1 quand vous voulez. Qu\'est-ce qui a manqué cette semaine ? Réglez cela et revenez au programme.';
+  }
+
+  @override
+  String routinesEveryDayAt(Object time) {
+    return 'Chaque jour à $time';
+  }
+
+  @override
+  String routinesInsightTopRoutine(Object name, Object count) {
+    return '$name · $count fois ces 30 derniers jours';
+  }
+
+  @override
+  String routinesHealthSyncCompleted(Object count) {
+    return '✓ $count routines complétées à partir des données de santé.';
+  }
+
+  @override
+  String routinesCompletedToday(Object name) {
+    return '✓ « $name » terminée pour aujourd\'hui';
+  }
+
+  @override
+  String routinesCountRegistered(Object total) {
+    return '$total routines enregistrées';
+  }
+
+  @override
+  String routinesCountFromTemplate(Object base) {
+    return '$base · à partir d\'un modèle ou de zéro';
+  }
+
+  @override
+  String routinesCountShown(Object base, Object shown) {
+    return '$base · $shown affichées';
+  }
+
+  @override
+  String routinesDeleteConfirm(Object name) {
+    return '« $name » sera supprimée. Cette action est irréversible.';
+  }
+
+  @override
+  String routinesReminderAt(Object time) {
+    return 'Rappel $time';
+  }
+
+  @override
+  String routinesUpdatedSnack(Object name) {
+    return '✓ « $name » mise à jour';
+  }
+
+  @override
+  String routinesCreatedSnack(Object name) {
+    return '✓ Routine « $name » créée';
+  }
+
+  @override
+  String routinesEndDate(Object day, Object month, Object year) {
+    return 'Fin : $day.$month.$year';
+  }
+
+  @override
+  String routinesValueCheckInTarget(Object target) {
+    return 'Objectif : $target · qu\'avez-vous fait aujourd\'hui ?';
+  }
+
+  @override
+  String templatesExpertDesignsTagline(Object count) {
+    return '$count modèles d\'experts · choisir → personnaliser → utiliser';
+  }
+
+  @override
+  String templatesCount(Object count) {
+    return '$count modèles';
+  }
+
+  @override
+  String templatesStepsCount(Object count) {
+    return '$count étapes';
+  }
+
+  @override
+  String templatesDomainTitle(Object domain) {
+    return '$domain · Modèle';
+  }
+
+  @override
+  String templatesItemsCount(Object count) {
+    return '$count éléments';
+  }
+
+  @override
+  String templatesCustomizeSoon(Object title) {
+    return 'Personnalisation de « $title » bientôt disponible';
+  }
+
+  @override
+  String templatesNoResults(Object query) {
+    return 'Aucun résultat pour « $query »';
+  }
 }

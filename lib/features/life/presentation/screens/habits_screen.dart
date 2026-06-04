@@ -159,7 +159,8 @@ class _TodayProgress extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Bugün $completed/$total tamamlandı',
+                  AppLocalizations.of(context)!
+                      .lifeHabitsTodayCompleted(completed, total),
                   style: LifeType.body(context).copyWith(
                     color: LifeTokens.inkPrimary,
                     fontSize: 15,

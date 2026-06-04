@@ -414,8 +414,8 @@ class _SmartRoutineBuilderScreenState
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
         content: Text(_isEdit
-            ? '✓ "$name" güncellendi'
-            : '✓ "$name" rutini oluşturuldu'),
+            ? l10n.routinesUpdatedSnack(name)
+            : l10n.routinesCreatedSnack(name)),
       ));
       context.pop();
     } catch (e) {
@@ -626,7 +626,8 @@ class _SmartRoutineBuilderScreenState
                     child: Text(
                       _targetDeadline == null
                           ? l10n.routinesPickEndDate
-                          : 'Bitiş: ${_targetDeadline!.day}.${_targetDeadline!.month}.${_targetDeadline!.year}',
+                          : l10n.routinesEndDate(_targetDeadline!.day,
+                              _targetDeadline!.month, _targetDeadline!.year),
                       style: LifeType.body(context).copyWith(
                         color: _targetDeadline == null
                             ? LifeTokens.inkSecondary
@@ -806,7 +807,7 @@ class _SmartRoutineBuilderScreenState
                     child: Text(
                       _reminderTime == null
                           ? l10n.routinesReminderNone
-                          : 'Her gün ${_formatTime(_reminderTime!)}',
+                          : l10n.routinesEveryDayAt(_formatTime(_reminderTime!)),
                       style: LifeType.body(context).copyWith(
                         color: _reminderTime == null
                             ? LifeTokens.inkSecondary

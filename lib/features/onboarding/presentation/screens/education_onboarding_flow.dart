@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/onboarding/widgets/tag_input.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -390,7 +391,9 @@ class _EducationOnboardingFlowState
               label: 'Haftalık Hedef',
               value: '${state.weeklyTargetHours.toStringAsFixed(1)} sa'),
           _ReviewItem(
-              label: 'Aktif Konular', value: '${state.courses.length} öğe'),
+              label: 'Aktif Konular',
+              value: AppLocalizations.of(context)!
+                  .onboardingItemsCount(state.courses.length)),
           const SizedBox(height: 24),
           if (state.error != null)
             Padding(

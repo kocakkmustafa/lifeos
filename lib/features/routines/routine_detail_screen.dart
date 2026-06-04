@@ -53,7 +53,7 @@ class RoutineDetailScreen extends ConsumerWidget {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text('Yüklenemedi: $e',
+            child: Text(l10n.miscLoadFailed(e),
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger),
                 textAlign: TextAlign.center),
@@ -103,7 +103,7 @@ class RoutineDetailScreen extends ConsumerWidget {
                       color: LifeTokens.inkSecondary),
                   if (_reminderTimeOf(r) != null)
                     _Pill(
-                        label: 'Her gün ${_reminderTimeOf(r)}',
+                        label: l10n.routinesEveryDayAt(_reminderTimeOf(r)!),
                         icon: Icons.alarm,
                         color: LifeTokens.accent),
                   if (_typeLabelOf(r) != null)

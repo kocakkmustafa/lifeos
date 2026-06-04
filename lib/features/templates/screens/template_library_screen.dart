@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/templates/data/template_registry.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -63,7 +64,8 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            '${TemplateRegistry.all.length} uzman tasarımı · seç → özelleştir → kullan',
+            AppLocalizations.of(context)!
+                .templatesExpertDesignsTagline(TemplateRegistry.all.length),
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space5),
@@ -144,7 +146,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
 
           // Results header
           Text(
-            '${templates.length} şablon',
+            AppLocalizations.of(context)!.templatesCount(templates.length),
             style: LifeType.sectionLabel(context),
           ),
           const SizedBox(height: LifeTokens.space2),
@@ -267,7 +269,8 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
                         size: 12, color: LifeTokens.inkTertiary),
                     const SizedBox(width: 4),
                     Text(
-                      '${t.items.length} adım',
+                      AppLocalizations.of(context)!
+                          .templatesStepsCount(t.items.length),
                       style: LifeType.caption(context)
                           .copyWith(fontSize: 11),
                     ),

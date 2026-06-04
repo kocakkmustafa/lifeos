@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
+
 import 'package:lifeos/core/security/password_policy.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
@@ -194,10 +196,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       await ref.read(authServiceProvider).sendPasswordReset(email: email);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sıfırlama bağlantısı $email adresine gönderildi')),
+        SnackBar(
+            content: Text(
+                AppLocalizations.of(context)!.authResetLinkSent(email))),
       );
     } catch (e) {
-      _showError('"Sıfırlama gönderilemedi: $e"');
+      if (!context.mounted) return;
+      _showError(AppLocalizations.of(context)!.authResetFailed(e));
     }
   }
 

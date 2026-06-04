@@ -216,7 +216,8 @@ class MeditationProgramsScreen extends StatelessWidget {
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('${p.title} programı başlatıldı'),
+                        content: Text(AppLocalizations.of(context)!
+                            .lifeMeditationProgramStarted(p.title)),
                         backgroundColor: LifeTokens.success,
                         behavior: SnackBarBehavior.floating,
                       ),

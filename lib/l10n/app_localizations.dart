@@ -12475,6 +12475,318 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'AI servis zaman aşımına uğradı. Lütfen tekrar dene.'**
   String get todayAiParseTimeout;
+
+  /// No description provided for @authResetLinkSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıfırlama bağlantısı {email} adresine gönderildi'**
+  String authResetLinkSent(Object email);
+
+  /// No description provided for @authResetFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıfırlama gönderilemedi: {error}'**
+  String authResetFailed(Object error);
+
+  /// No description provided for @categoriesValueWithUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değer ({unit})'**
+  String categoriesValueWithUnit(Object unit);
+
+  /// No description provided for @educationTrackerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eğitim · {title}'**
+  String educationTrackerTitle(Object title);
+
+  /// No description provided for @financeBudgetOverLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'%{percent} · sınır aşıldı'**
+  String financeBudgetOverLimit(Object percent);
+
+  /// No description provided for @lifeDashboardGoalsStreak.
+  ///
+  /// In tr, this message translates to:
+  /// **'{habitCount} hedef aktif · {streak} günlük seri'**
+  String lifeDashboardGoalsStreak(Object habitCount, Object streak);
+
+  /// No description provided for @lifeHabitsTodayCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün {completed}/{total} tamamlandı'**
+  String lifeHabitsTodayCompleted(Object completed, Object total);
+
+  /// No description provided for @lifeQpWeeksLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'{weeks} hafta kaldı'**
+  String lifeQpWeeksLeft(Object weeks);
+
+  /// No description provided for @lifeQpPriority.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öncelik {priority}'**
+  String lifeQpPriority(Object priority);
+
+  /// No description provided for @lifeQpDeleteGoalConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{title}\" hedefini silmek istediğinden emin misin?'**
+  String lifeQpDeleteGoalConfirm(Object title);
+
+  /// No description provided for @lifeBreathingRhythmCycle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{rhythm} · döngü {cycle}/{total}'**
+  String lifeBreathingRhythmCycle(Object rhythm, Object cycle, Object total);
+
+  /// No description provided for @lifeBreathingCyclesHeartbeat.
+  ///
+  /// In tr, this message translates to:
+  /// **'{cycle}/{total} döngü · kalp atışı 64 → 58 bpm'**
+  String lifeBreathingCyclesHeartbeat(Object cycle, Object total);
+
+  /// No description provided for @lifeFreedomAgeQuote.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"Şu anki tempoda — yani 4. mevsim DCA, %38 tasarruf — {age} yaşında özgürsün.\"'**
+  String lifeFreedomAgeQuote(Object age);
+
+  /// No description provided for @lifeFreedomYearsSwr.
+  ///
+  /// In tr, this message translates to:
+  /// **'{years} yıl sonra · 4% güvenli çekim oranı'**
+  String lifeFreedomYearsSwr(Object years);
+
+  /// No description provided for @lifeMeditationProgramStarted.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} programı başlatıldı'**
+  String lifeMeditationProgramStarted(Object title);
+
+  /// No description provided for @lifeProjectTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaşam · {title}'**
+  String lifeProjectTitle(Object title);
+
+  /// No description provided for @lifeVisionReadQuote.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"Aralık 2025\'te yazdın, son 4 ayda 3 kez okudun. {count} paragraf hâlâ değişmemiş.\"'**
+  String lifeVisionReadQuote(Object count);
+
+  /// No description provided for @lifeCenterTodayEntries.
+  ///
+  /// In tr, this message translates to:
+  /// **'BUGÜNKÜ KAYITLAR ({count})'**
+  String lifeCenterTodayEntries(Object count);
+
+  /// No description provided for @logEditValueUnitRecords.
+  ///
+  /// In tr, this message translates to:
+  /// **'{value} {unit} • {count} kayıt'**
+  String logEditValueUnitRecords(Object value, Object unit, Object count);
+
+  /// No description provided for @logEditRecordsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kayıt'**
+  String logEditRecordsCount(Object count);
+
+  /// No description provided for @logEditValueLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değer: {value} {unit}'**
+  String logEditValueLabel(Object value, Object unit);
+
+  /// No description provided for @onboardingItemsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} öğe'**
+  String onboardingItemsCount(Object count);
+
+  /// No description provided for @onboardingSetupFailedRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurulum başarısız: {error}. Tekrar dene.'**
+  String onboardingSetupFailedRetry(Object error);
+
+  /// No description provided for @onboardingSetupFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurulum başarısız: {error}'**
+  String onboardingSetupFailed(Object error);
+
+  /// No description provided for @programsDurationDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün'**
+  String programsDurationDays(Object days);
+
+  /// No description provided for @programsGraduationSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{programName}\" yolculuğun bitti. {completed}/{total} gün işaretledin (%{consistency} istikrar){missedSuffix}.'**
+  String programsGraduationSummary(
+    Object programName,
+    Object completed,
+    Object total,
+    Object consistency,
+    Object missedSuffix,
+  );
+
+  /// No description provided for @programsGraduationMissedSuffix.
+  ///
+  /// In tr, this message translates to:
+  /// **' · {missedDays} gün atladın'**
+  String programsGraduationMissedSuffix(Object missedDays);
+
+  /// No description provided for @programsWeeklyLetterHigh.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hafta {week} bitti ve neredeyse her gün işaretledin ({days}/7). \"{program}\" programının ritmi içine giriyorsun — bu hafta yapmadığın şey ne kadar zor olduğunu unutma. Geçen hafta belki uzaktı; şimdi alışkanlık oluyor. Bu hız muhteşem.'**
+  String programsWeeklyLetterHigh(Object week, Object days, Object program);
+
+  /// No description provided for @programsWeeklyLetterMid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hafta {week}\'da {days}/7 gün adımı attın. Beden ve zihin adapte oluyor — yarısının üstündesin ve bu sürdürülebilir bir oran. Aksamayan günlerdeki ortak nokta neydi? Önümüzdeki hafta o ortamı korumaya çalış.'**
+  String programsWeeklyLetterMid(Object week, Object days);
+
+  /// No description provided for @programsWeeklyLetterLow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hafta {week} için {days}/7. Az değil — sıfırdan iyi. Eksik günler için kendine yüklenme; sebep tembellik değil, tetikleyici eksik veya zorluk fazlaydı. Bir adımı küçült: mesela 10 dk yerine 3 dk dene. Bir sonraki hafta başla.'**
+  String programsWeeklyLetterLow(Object week, Object days);
+
+  /// No description provided for @programsWeeklyLetterZero.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hafta {week} kapandı. Henüz tutmadı, ve sorun değil. Çoğu insan başlangıçta düşer, kalkar, tekrar dener. Program seni beklemiyor — istediğin zaman 1. günden başlayabilirsin. Bu hafta eksik kalan sebep neydi? Onu çöz, programa dön.'**
+  String programsWeeklyLetterZero(Object week);
+
+  /// No description provided for @routinesEveryDayAt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her gün {time}'**
+  String routinesEveryDayAt(Object time);
+
+  /// No description provided for @routinesInsightTopRoutine.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · son 30 günde {count} kez'**
+  String routinesInsightTopRoutine(Object name, Object count);
+
+  /// No description provided for @routinesHealthSyncCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'✓ {count} rutin sağlık verisinden tamamlandı.'**
+  String routinesHealthSyncCompleted(Object count);
+
+  /// No description provided for @routinesCompletedToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'✓ \"{name}\" bugün için tamamlandı'**
+  String routinesCompletedToday(Object name);
+
+  /// No description provided for @routinesCountRegistered.
+  ///
+  /// In tr, this message translates to:
+  /// **'{total} rutin kayıtlı'**
+  String routinesCountRegistered(Object total);
+
+  /// No description provided for @routinesCountFromTemplate.
+  ///
+  /// In tr, this message translates to:
+  /// **'{base} · şablondan ya da sıfırdan'**
+  String routinesCountFromTemplate(Object base);
+
+  /// No description provided for @routinesCountShown.
+  ///
+  /// In tr, this message translates to:
+  /// **'{base} · {shown} gösteriliyor'**
+  String routinesCountShown(Object base, Object shown);
+
+  /// No description provided for @routinesDeleteConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{name}\" silinecek. Bu işlem geri alınabilir değil.'**
+  String routinesDeleteConfirm(Object name);
+
+  /// No description provided for @routinesReminderAt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hatırlatma {time}'**
+  String routinesReminderAt(Object time);
+
+  /// No description provided for @routinesUpdatedSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'✓ \"{name}\" güncellendi'**
+  String routinesUpdatedSnack(Object name);
+
+  /// No description provided for @routinesCreatedSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'✓ \"{name}\" rutini oluşturuldu'**
+  String routinesCreatedSnack(Object name);
+
+  /// No description provided for @routinesEndDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş: {day}.{month}.{year}'**
+  String routinesEndDate(Object day, Object month, Object year);
+
+  /// No description provided for @routinesValueCheckInTarget.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef: {target} · bugün ne yaptın?'**
+  String routinesValueCheckInTarget(Object target);
+
+  /// No description provided for @templatesExpertDesignsTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} uzman tasarımı · seç → özelleştir → kullan'**
+  String templatesExpertDesignsTagline(Object count);
+
+  /// No description provided for @templatesCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} şablon'**
+  String templatesCount(Object count);
+
+  /// No description provided for @templatesStepsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} adım'**
+  String templatesStepsCount(Object count);
+
+  /// No description provided for @templatesDomainTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{domain} · Şablon'**
+  String templatesDomainTitle(Object domain);
+
+  /// No description provided for @templatesItemsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} öğe'**
+  String templatesItemsCount(Object count);
+
+  /// No description provided for @templatesCustomizeSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{title}\" özelleştirme yakında'**
+  String templatesCustomizeSoon(Object title);
+
+  /// No description provided for @templatesNoResults.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{query}\" için sonuç yok'**
+  String templatesNoResults(Object query);
 }
 
 class _AppLocalizationsDelegate

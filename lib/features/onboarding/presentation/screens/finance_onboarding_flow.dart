@@ -506,7 +506,9 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
               } catch (e) {
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Kurulum başarısız: $e. Tekrar dene.')),
+                  SnackBar(
+                      content: Text(AppLocalizations.of(context)!
+                          .onboardingSetupFailedRetry(e))),
                 );
               }
             },
@@ -548,7 +550,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
               state.investmentHorizon),
           _buildSummaryRow(
               AppLocalizations.of(context)!.onboardingFinanceSummaryAssets,
-              '${state.assets.length} öğe'),
+              AppLocalizations.of(context)!
+                  .onboardingItemsCount(state.assets.length)),
           _buildSummaryRow(
               AppLocalizations.of(context)!
                   .onboardingFinanceSummaryTargetSavings,

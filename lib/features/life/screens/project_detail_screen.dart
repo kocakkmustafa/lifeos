@@ -15,7 +15,7 @@ class ProjectDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: 'Yaşam · ${project.title}',
+        leftLabel: AppLocalizations.of(context)!.lifeProjectTitle(project.title),
         sync: SyncStatus.synced,
       ),
       child: ListView(

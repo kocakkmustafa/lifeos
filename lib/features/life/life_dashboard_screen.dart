@@ -533,7 +533,8 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                '$habitCount hedef aktif · $streak günlük seri',
+                AppLocalizations.of(context)!
+                    .lifeDashboardGoalsStreak(habitCount, streak),
                 style:
                     LifeType.caption(context).copyWith(fontSize: 13),
               ),

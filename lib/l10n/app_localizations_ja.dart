@@ -6578,4 +6578,265 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get todayAiParseTimeout => 'AIサービスがタイムアウトしました。もう一度お試しください。';
+
+  @override
+  String authResetLinkSent(Object email) {
+    return 'リセットリンクを $email に送信しました';
+  }
+
+  @override
+  String authResetFailed(Object error) {
+    return 'リセットを送信できませんでした: $error';
+  }
+
+  @override
+  String categoriesValueWithUnit(Object unit) {
+    return '値 ($unit)';
+  }
+
+  @override
+  String educationTrackerTitle(Object title) {
+    return '教育 · $title';
+  }
+
+  @override
+  String financeBudgetOverLimit(Object percent) {
+    return '$percent% · 上限超過';
+  }
+
+  @override
+  String lifeDashboardGoalsStreak(Object habitCount, Object streak) {
+    return '$habitCount 個の目標が有効 · $streak 日連続';
+  }
+
+  @override
+  String lifeHabitsTodayCompleted(Object completed, Object total) {
+    return '本日 $completed/$total 完了';
+  }
+
+  @override
+  String lifeQpWeeksLeft(Object weeks) {
+    return '残り $weeks 週間';
+  }
+
+  @override
+  String lifeQpPriority(Object priority) {
+    return '優先度 $priority';
+  }
+
+  @override
+  String lifeQpDeleteGoalConfirm(Object title) {
+    return '目標「$title」を削除してもよろしいですか？';
+  }
+
+  @override
+  String lifeBreathingRhythmCycle(Object rhythm, Object cycle, Object total) {
+    return '$rhythm · サイクル $cycle/$total';
+  }
+
+  @override
+  String lifeBreathingCyclesHeartbeat(Object cycle, Object total) {
+    return '$cycle/$total サイクル · 心拍 64 → 58 bpm';
+  }
+
+  @override
+  String lifeFreedomAgeQuote(Object age) {
+    return '「今のペース — つまり四半期ごとの積立、38% の貯蓄 — なら $age 歳で自由になれます。」';
+  }
+
+  @override
+  String lifeFreedomYearsSwr(Object years) {
+    return '$years 年後 · 安全な引き出し率 4%';
+  }
+
+  @override
+  String lifeMeditationProgramStarted(Object title) {
+    return '$title プログラムを開始しました';
+  }
+
+  @override
+  String lifeProjectTitle(Object title) {
+    return 'ライフ · $title';
+  }
+
+  @override
+  String lifeVisionReadQuote(Object count) {
+    return '「2025 年 12 月に書き、過去 4 か月で 3 回読み返しました。$count 段落はまだ変わっていません。」';
+  }
+
+  @override
+  String lifeCenterTodayEntries(Object count) {
+    return '本日の記録 ($count)';
+  }
+
+  @override
+  String logEditValueUnitRecords(Object value, Object unit, Object count) {
+    return '$value $unit • $count 件';
+  }
+
+  @override
+  String logEditRecordsCount(Object count) {
+    return '$count 件';
+  }
+
+  @override
+  String logEditValueLabel(Object value, Object unit) {
+    return '値: $value $unit';
+  }
+
+  @override
+  String onboardingItemsCount(Object count) {
+    return '$count 件';
+  }
+
+  @override
+  String onboardingSetupFailedRetry(Object error) {
+    return 'セットアップに失敗しました: $error。もう一度お試しください。';
+  }
+
+  @override
+  String onboardingSetupFailed(Object error) {
+    return 'セットアップに失敗しました: $error';
+  }
+
+  @override
+  String programsDurationDays(Object days) {
+    return '$days 日';
+  }
+
+  @override
+  String programsGraduationSummary(
+    Object programName,
+    Object completed,
+    Object total,
+    Object consistency,
+    Object missedSuffix,
+  ) {
+    return '「$programName」の旅が完了しました。$completed/$total 日にチェックしました（一貫性 $consistency%）$missedSuffix。';
+  }
+
+  @override
+  String programsGraduationMissedSuffix(Object missedDays) {
+    return ' · $missedDays 日スキップ';
+  }
+
+  @override
+  String programsWeeklyLetterHigh(Object week, Object days, Object program) {
+    return '$week 週目が終わり、ほぼ毎日チェックできました（$days/7）。「$program」のリズムに馴染んできています — 今週飛ばしたことがかつてどれほど大変だったか忘れないで。先週は遠く感じたかもしれませんが、今では習慣になりつつあります。このペースは素晴らしいです。';
+  }
+
+  @override
+  String programsWeeklyLetterMid(Object week, Object days) {
+    return '$week 週目は $days/7 日、一歩を踏み出しました。体と心が適応しています — 半分を超えており、これは持続可能なペースです。続けられた日に共通していたことは何でしたか？来週もその環境を保つようにしましょう。';
+  }
+
+  @override
+  String programsWeeklyLetterLow(Object week, Object days) {
+    return '$week 週目は $days/7。少なくありません — ゼロよりずっと良いです。できなかった日のことで自分を責めないで。原因は怠けではなく、きっかけの不足か難易度の高さです。一歩を小さく: 例えば 10 分ではなく 3 分にしてみましょう。来週から始めましょう。';
+  }
+
+  @override
+  String programsWeeklyLetterZero(Object week) {
+    return '$week 週目が終わりました。まだ定着していませんが、それで大丈夫です。たいていの人は最初に転び、立ち上がり、また挑戦します。プログラムはあなたを待ってはいません — いつでも 1 日目から始められます。今週足りなかったものは何でしたか？それを解決して、プログラムに戻りましょう。';
+  }
+
+  @override
+  String routinesEveryDayAt(Object time) {
+    return '毎日 $time';
+  }
+
+  @override
+  String routinesInsightTopRoutine(Object name, Object count) {
+    return '$name · 過去 30 日で $count 回';
+  }
+
+  @override
+  String routinesHealthSyncCompleted(Object count) {
+    return '✓ ヘルスデータから $count 件のルーティンを完了しました。';
+  }
+
+  @override
+  String routinesCompletedToday(Object name) {
+    return '✓ 「$name」を本日分として完了しました';
+  }
+
+  @override
+  String routinesCountRegistered(Object total) {
+    return '$total 件のルーティンを保存済み';
+  }
+
+  @override
+  String routinesCountFromTemplate(Object base) {
+    return '$base · テンプレートから、またはゼロから';
+  }
+
+  @override
+  String routinesCountShown(Object base, Object shown) {
+    return '$base · $shown 件表示中';
+  }
+
+  @override
+  String routinesDeleteConfirm(Object name) {
+    return '「$name」を削除します。この操作は取り消せません。';
+  }
+
+  @override
+  String routinesReminderAt(Object time) {
+    return 'リマインダー $time';
+  }
+
+  @override
+  String routinesUpdatedSnack(Object name) {
+    return '✓ 「$name」を更新しました';
+  }
+
+  @override
+  String routinesCreatedSnack(Object name) {
+    return '✓ ルーティン「$name」を作成しました';
+  }
+
+  @override
+  String routinesEndDate(Object day, Object month, Object year) {
+    return '終了: $day.$month.$year';
+  }
+
+  @override
+  String routinesValueCheckInTarget(Object target) {
+    return '目標: $target · 今日は何をしましたか？';
+  }
+
+  @override
+  String templatesExpertDesignsTagline(Object count) {
+    return '$count 件のエキスパート設計 · 選ぶ → カスタマイズ → 使う';
+  }
+
+  @override
+  String templatesCount(Object count) {
+    return '$count 件のテンプレート';
+  }
+
+  @override
+  String templatesStepsCount(Object count) {
+    return '$count ステップ';
+  }
+
+  @override
+  String templatesDomainTitle(Object domain) {
+    return '$domain · テンプレート';
+  }
+
+  @override
+  String templatesItemsCount(Object count) {
+    return '$count 件';
+  }
+
+  @override
+  String templatesCustomizeSoon(Object title) {
+    return '「$title」のカスタマイズは近日公開';
+  }
+
+  @override
+  String templatesNoResults(Object query) {
+    return '「$query」の結果はありません';
+  }
 }

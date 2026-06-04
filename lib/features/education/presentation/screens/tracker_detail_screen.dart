@@ -33,7 +33,7 @@ class TrackerDetailScreen extends ConsumerWidget {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: 'Eğitim · ${tracker.title}',
+        leftLabel: AppLocalizations.of(context)!.educationTrackerTitle(tracker.title),
         trailing: [
           InkWell(
             onTap: () {},

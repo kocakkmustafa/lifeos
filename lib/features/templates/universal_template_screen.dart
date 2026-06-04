@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -476,7 +477,7 @@ class _EmptyState extends StatelessWidget {
           Text(
             query.isEmpty
                 ? 'Bu kategoride içerik yok'
-                : '"$query" için sonuç yok',
+                : AppLocalizations.of(context)!.templatesNoResults(query),
             style: LifeType.body(context),
           ),
         ],

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -554,7 +555,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Değer (${category.unit})'),
+                        Text(AppLocalizations.of(context)!
+                            .categoriesValueWithUnit(category.unit)),
                         Slider(
                           value: scaleValue,
                           min: category.scaleMin ?? 0,
@@ -578,7 +580,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                       decoration: InputDecoration(
                         labelText: isText
                             ? 'Metin'
-                            : 'Değer (${category.unit})',
+                            : AppLocalizations.of(context)!
+                                .categoriesValueWithUnit(category.unit),
                       ),
                     ),
                   TextField(
