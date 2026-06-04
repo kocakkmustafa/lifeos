@@ -40,15 +40,16 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: _selectedDomain != null
-            ? 'Şablonlar · ${_selectedDomain!.label}'
-            : 'Şablon Kütüphanesi',
+            ? AppLocalizations.of(context)!
+                .templatesLibraryDomainHeader(_selectedDomain!.label)
+            : AppLocalizations.of(context)!.templatesLibraryTitle,
       ),
       floatingAction: FloatingActionButton.extended(
         onPressed: () => context.push('/routines/new'),
         backgroundColor: LifeTokens.accent,
         foregroundColor: LifeTokens.bgPrimary,
         icon: const Icon(Icons.add, size: 18),
-        label: Text('Sıfırdan rutin',
+        label: Text(AppLocalizations.of(context)!.templatesScratchRoutine,
             style: LifeType.body(context).copyWith(
               color: LifeTokens.bgPrimary,
               fontWeight: FontWeight.w600,
@@ -59,7 +60,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
         children: [
           // Hero header
           Text(
-            'Hazır Şablonlar',
+            AppLocalizations.of(context)!.templatesReadyHeading,
             style: LifeType.h1(context).copyWith(fontSize: 26),
           ),
           const SizedBox(height: 6),
@@ -89,7 +90,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Nereden başlayacağını bilmiyor musun? Sana bilim-destekli bir başlangıç önereyim.',
+                      AppLocalizations.of(context)!.templatesRecommendCta,
                       style: LifeType.caption(context),
                     ),
                   ),
@@ -104,7 +105,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
           // Search
           TextField(
             decoration: InputDecoration(
-              hintText: 'Şablon ara...',
+              hintText: AppLocalizations.of(context)!.templatesSearchHint,
               hintStyle: LifeType.body(context)
                   .copyWith(color: LifeTokens.inkTertiary),
               prefixIcon: const Icon(Icons.search,
@@ -137,7 +138,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _domainChip(null, 'Tümü'),
+              _domainChip(null, AppLocalizations.of(context)!.templatesDomainAll),
               for (final domain in TemplateDomain.values)
                 _domainChip(domain, domain.label),
             ],
@@ -161,7 +162,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
                     Icon(Icons.search_off,
                         color: LifeTokens.inkTertiary, size: 32),
                     const SizedBox(height: 8),
-                    Text('Eşleşen şablon yok',
+                    Text(AppLocalizations.of(context)!.templatesNoMatch,
                         style: LifeType.body(context)
                             .copyWith(color: LifeTokens.inkTertiary)),
                   ],

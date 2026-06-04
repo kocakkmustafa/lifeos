@@ -34,14 +34,15 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
     }).toList();
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Kütüphane'),
+      topBar:
+          LifeTopBar(leftLabel: AppLocalizations.of(context)!.templatesUniversalTitle),
       child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text('Kütüphane',
+              child: Text(AppLocalizations.of(context)!.templatesUniversalTitle,
                   style: LifeType.h1(context).copyWith(fontSize: 24)),
             ),
           ),
@@ -51,7 +52,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
               onChanged: (v) => setState(() => _query = v),
               style: LifeType.body(context),
               decoration: InputDecoration(
-                hintText: 'Şablon, panel, protokol ara…',
+                hintText: AppLocalizations.of(context)!.templatesUniversalSearchHint,
                 hintStyle: LifeType.body(context)
                     .copyWith(color: LifeTokens.inkTertiary),
                 prefixIcon: const Icon(Icons.search_rounded,
@@ -476,7 +477,7 @@ class _EmptyState extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             query.isEmpty
-                ? 'Bu kategoride içerik yok'
+                ? AppLocalizations.of(context)!.templatesUniversalEmptyCategory
                 : AppLocalizations.of(context)!.templatesNoResults(query),
             style: LifeType.body(context),
           ),

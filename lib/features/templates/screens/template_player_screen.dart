@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -30,12 +31,15 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
     final t = TemplateRegistry.byId(widget.templateId);
     if (t == null || t.items.isEmpty) {
       return LifePageScaffold(
-        topBar: const LifeTopBar(leftLabel: 'Adım adım'),
+        topBar:
+            LifeTopBar(leftLabel: AppLocalizations.of(context)!.templatesPlayerTitle),
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Text(
-              t == null ? 'Şablon bulunamadı' : 'Bu şablonun adımları yok',
+              t == null
+                  ? AppLocalizations.of(context)!.templatesNotFoundTitle
+                  : AppLocalizations.of(context)!.templatesNoSteps,
               style: LifeType.body(context),
             ),
           ),
@@ -48,7 +52,9 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
     final isLast = _step == items.length - 1;
 
     return LifePageScaffold(
-      topBar: LifeTopBar(leftLabel: '${t.title} · ${_step + 1}/${items.length}'),
+      topBar: LifeTopBar(
+          leftLabel: AppLocalizations.of(context)!
+              .templatesPlayerProgress(t.title, _step + 1, items.length)),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
@@ -72,7 +78,7 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ADIM ${_step + 1}',
+                Text(AppLocalizations.of(context)!.templatesStepNumber(_step + 1),
                     style: LifeType.sectionLabel(context)
                         .copyWith(color: LifeTokens.accent)),
                 const SizedBox(height: 8),
@@ -112,7 +118,8 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
                     padding:
                         const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
                   ),
-                  child: Text('Geri', style: LifeType.body(context)),
+                  child: Text(AppLocalizations.of(context)!.templatesBack,
+                      style: LifeType.body(context)),
                 ),
                 const SizedBox(width: 10),
               ],
@@ -134,7 +141,11 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
                           height: 18,
                           width: 18,
                           child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(isLast ? 'Bitir ve rutine ekle' : 'Sonraki adım',
+                      : Text(
+                          isLast
+                              ? AppLocalizations.of(context)!
+                                  .templatesFinishAddRoutine
+                              : AppLocalizations.of(context)!.templatesNextStep,
                           style: LifeType.body(context).copyWith(
                             color: LifeTokens.bgPrimary,
                             fontWeight: FontWeight.w600,
@@ -160,14 +171,15 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
       messenger.showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: LifeTokens.danger,
-        content: Text('Eklenemedi: $e'),
+        content: Text(AppLocalizations.of(context)!.templatesAddFailed('$e')),
       ));
       return;
     }
     if (!mounted) return;
     messenger.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
-      content: Text('✓ "${t.title}" rutin listenize eklendi'),
+      content:
+          Text(AppLocalizations.of(context)!.templatesAddedToList(t.title)),
     ));
     router.go('/routines');
   }

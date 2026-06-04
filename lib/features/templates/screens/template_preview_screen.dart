@@ -27,7 +27,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
 
     if (template == null) {
       return LifePageScaffold(
-        topBar: const LifeTopBar(leftLabel: 'Şablon bulunamadı'),
+        topBar: LifeTopBar(
+            leftLabel: AppLocalizations.of(context)!.templatesNotFoundTitle),
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -38,12 +39,12 @@ class TemplatePreviewScreen extends ConsumerWidget {
                     color: LifeTokens.inkTertiary, size: 48),
                 const SizedBox(height: 16),
                 Text(
-                  'Bu şablon mevcut değil',
+                  AppLocalizations.of(context)!.templatesNotFoundHeading,
                   style: LifeType.h2(context),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'ID: $templateId',
+                  AppLocalizations.of(context)!.templatesIdLabel(templateId),
                   style: LifeType.caption(context),
                 ),
               ],
@@ -117,7 +118,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
           const SizedBox(height: LifeTokens.space5),
 
           // Description
-          Text('AÇIKLAMA', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.templatesSectionDescription,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           Text(
             template.description,
@@ -143,7 +145,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
                         size: 14, color: LifeTokens.accent),
                     const SizedBox(width: 6),
                     Text(
-                      'NEDEN BU?',
+                      AppLocalizations.of(context)!.templatesSectionWhy,
                       style: LifeType.sectionLabel(context).copyWith(
                         color: LifeTokens.accent,
                       ),
@@ -171,7 +173,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
 
           // Items list
           if (template.items.isNotEmpty) ...[
-            Text('İÇİNDEKİLER', style: LifeType.sectionLabel(context)),
+            Text(AppLocalizations.of(context)!.templatesSectionContents,
+                style: LifeType.sectionLabel(context)),
             const SizedBox(height: 8),
             for (var i = 0; i < template.items.length; i++)
               _itemRow(context, i + 1, template.items[i]),
@@ -196,7 +199,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
                 const Icon(Icons.add, size: 18),
                 const SizedBox(width: 8),
                 Text(
-                  'Bu Şablonu Kullan',
+                  AppLocalizations.of(context)!.templatesUseCta,
                   style: LifeType.body(context).copyWith(
                     color: LifeTokens.bgPrimary,
                     fontWeight: FontWeight.w600,
@@ -217,7 +220,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
               ),
             ),
             child: Text(
-              'Önce özelleştir',
+              AppLocalizations.of(context)!.templatesCustomizeFirst,
               style: LifeType.body(context),
             ),
           ),
@@ -226,7 +229,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
             TextButton.icon(
               onPressed: () => context.push('/templates/play/${template.id}'),
               icon: const Icon(Icons.play_circle_outline, size: 18),
-              label: Text('Adım adım başlat', style: LifeType.body(context)),
+              label: Text(AppLocalizations.of(context)!.templatesStartStepByStep,
+                  style: LifeType.body(context)),
               style: TextButton.styleFrom(foregroundColor: LifeTokens.accent),
             ),
           ],
@@ -333,6 +337,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
   Future<void> _useTemplate(
       BuildContext context, WidgetRef ref, PresetTemplate t) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
     try {
       await ref.read(routineRepositoryProvider).createFromTemplate(t);
       // Schedule + reminder + tracker auto-link will follow in faz 1.1
@@ -341,7 +346,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
       messenger.showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: LifeTokens.danger,
-        content: Text('Rutin kaydedilemedi: $e'),
+        content: Text(l10n.templatesSaveFailed('$e')),
       ));
       return;
     }
@@ -349,7 +354,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
     messenger.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('✓ "${t.title}" rutin listenize eklendi'),
+        content: Text(l10n.templatesAddedToList(t.title)),
         duration: const Duration(milliseconds: 2200),
       ),
     );
@@ -471,7 +476,7 @@ class _EvidenceSectionState extends State<_EvidenceSection> {
                   Icon(Icons.science_outlined,
                       size: 14, color: LifeTokens.inkSecondary),
                   const SizedBox(width: 6),
-                  Text('BİLİMSEL DAYANAK',
+                  Text(AppLocalizations.of(context)!.templatesSectionEvidence,
                       style: LifeType.sectionLabel(context)),
                   const Spacer(),
                   Container(
