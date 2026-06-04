@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
 import 'package:lifeos/features/auth/auth_screen.dart';
 import 'package:lifeos/features/today/today_screen.dart';
 import 'package:lifeos/features/weekly/weekly_screen.dart';
@@ -57,6 +60,8 @@ import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/home',
+  errorBuilder: (context, state) =>
+      _RouteNotFoundScreen(location: state.uri.toString()),
   redirect: (context, state) {
     final path = state.uri.path;
 
@@ -334,3 +339,52 @@ final router = GoRouter(
     ),
   ],
 );
+
+/// Friendly fallback shown by [GoRouter.errorBuilder] for any unmatched route
+/// (instead of GoRouter's raw red error screen). Uses the app's design system
+/// and offers a one-tap return to home.
+class _RouteNotFoundScreen extends StatelessWidget {
+  final String location;
+  const _RouteNotFoundScreen({required this.location});
+
+  @override
+  Widget build(BuildContext context) {
+    return LifePageScaffold(
+      topBar: const LifeTopBar(showBack: true),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: LifeTokens.space6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.explore_off_outlined,
+                size: 56,
+                color: LifeTokens.inkTertiary,
+              ),
+              const SizedBox(height: LifeTokens.space4),
+              Text(
+                'Page not found',
+                style: LifeType.h2(context),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: LifeTokens.space2),
+              Text(
+                "We couldn't find what you were looking for.\n$location",
+                style: LifeType.body(context)
+                    .copyWith(color: LifeTokens.inkSecondary),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: LifeTokens.space6),
+              LifeButton(
+                label: 'Go home',
+                icon: Icons.home_outlined,
+                onPressed: () => context.go('/'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
