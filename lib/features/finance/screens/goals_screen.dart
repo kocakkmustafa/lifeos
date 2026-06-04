@@ -127,18 +127,6 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           Text(l10n.financeGoalsSectionCompleted, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           for (final c in _completed) _completedRow(context, c),
-          const SizedBox(height: LifeTokens.space5),
-          Wrap(
-            spacing: 8,
-            children: [
-              ChipAtom(
-                  label: l10n.financeGoalsNewGoalChip,
-                  accent: true,
-                  leading: Icons.add,
-                  onTap: () {}),
-              ChipAtom(label: l10n.financeGoalsArchiveChip, onTap: () {}),
-            ],
-          ),
         ],
       ),
     );

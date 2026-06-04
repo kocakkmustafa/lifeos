@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/app/di/exports/finance_models.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -103,7 +105,7 @@ class _FinanceQuickEntryScreenState
               child: InkWell(
                 borderRadius:
                     BorderRadius.circular(LifeTokens.radiusCard),
-                onTap: () {},
+                onTap: _save,
                 child: Center(
                   child: Text(
                     l10n.financeQuickSaveButton,
@@ -372,6 +374,71 @@ class _FinanceQuickEntryScreenState
           ),
       ],
     );
+  }
+
+  /// Maps the three UI segments onto the persisted [FinanceEntryType]s.
+  /// The data model has no dedicated "transfer" type; a transfer keeps money
+  /// you own, so it is recorded as a savings movement.
+  String get _entryType {
+    switch (_type) {
+      case _TxType.income:
+        return FinanceEntryType.income;
+      case _TxType.transfer:
+        return FinanceEntryType.savings;
+      case _TxType.expense:
+        return FinanceEntryType.expense;
+    }
+  }
+
+  void _save() {
+    final l10n = AppLocalizations.of(context)!;
+    // Build the amount from the numpad state (whole + up to 2 decimals).
+    final decimals = _decimal.isEmpty ? '0' : _decimal;
+    final amount = double.tryParse('$_whole.$decimals') ?? 0;
+
+    if (amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.financeEntryInvalidAmountSnack,
+            style:
+                LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
+          ),
+          backgroundColor: LifeTokens.danger,
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
+      return;
+    }
+
+    final date = ref.read(financeTodayDateProvider);
+    final entry = DailyFinanceEntry(
+      date: date,
+      type: _entryType,
+      amount: amount,
+      category: _categoryLabels(context)[_categoryIdx],
+    );
+    ref.read(financeEntriesProvider(date).notifier).addEntry(entry);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.todaySaved,
+          style: LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
+        ),
+        backgroundColor: LifeTokens.inkPrimary,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/finance');
+    }
   }
 
   void _onKey(String k) {
