@@ -67,6 +67,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: trackers.length,
+              // ignore: deprecated_member_use — ReorderableListView.onReorder deprecated in Flutter 3.44+ (CI); kept for 3.41 local-dev compat. Migrate to onReorderItem once local+CI Flutter align.
               onReorder: (oldIndex, newIndex) async {
                 if (newIndex > oldIndex) newIndex -= 1;
                 final updated = [...trackers];
