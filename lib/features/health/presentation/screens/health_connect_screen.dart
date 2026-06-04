@@ -32,6 +32,10 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
   bool _syncing = false;
   DateTime? _lastSync;
 
+  /// Conflict-resolution preference. false = prefer automatic (default),
+  /// true = prefer manual entries.
+  bool _preferManual = false;
+
   @override
   Widget build(BuildContext context) {
     final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
@@ -197,16 +201,16 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                     label: 'Prefer automatic (default)',
                     description:
                         'Uses wearable/API data. Manual entries kept as reference.',
-                    selected: true,
-                    onTap: () {},
+                    selected: !_preferManual,
+                    onTap: () => setState(() => _preferManual = false),
                   ),
                   const SizedBox(height: 6),
                   _ConflictOption(
                     label: 'Prefer manual',
                     description:
                         'Manual entries override automatic data when both exist.',
-                    selected: false,
-                    onTap: () {},
+                    selected: _preferManual,
+                    onTap: () => setState(() => _preferManual = true),
                   ),
                 ],
               ),
