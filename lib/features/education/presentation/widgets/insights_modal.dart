@@ -33,10 +33,10 @@ class InsightsModal extends ConsumerWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('İÇGÖRÜLER',
+                  Text(AppLocalizations.of(context)!.educationInsightsHeaderLabel,
                       style: LifeType.sectionLabel(context)),
                   const SizedBox(height: 6),
-                  Text('Eğitim İçgörüleri',
+                  Text(AppLocalizations.of(context)!.educationInsightsTitle,
                       style:
                           LifeType.h1(context).copyWith(fontSize: 20)),
                 ],
@@ -56,7 +56,8 @@ class InsightsModal extends ConsumerWidget {
             loading: () => const Center(
                 child: CircularProgressIndicator(
                     color: LifeTokens.accent)),
-            error: (e, s) => Text('Hata: $e',
+            error: (e, s) => Text(
+                AppLocalizations.of(context)!.educationInsightsLoadError('$e'),
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger)),
             data: (metrics) => Column(

@@ -42,7 +42,7 @@ class BodyMeasurementsScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('SON ÖLÇÜM · BU SABAH 07:14',
+          Text(AppLocalizations.of(context)!.healthBodyLastMeasurementMeta,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
           Text(AppLocalizations.of(context)!.healthBodyTrackingTitle,

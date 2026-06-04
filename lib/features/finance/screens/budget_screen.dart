@@ -112,7 +112,8 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('BU AY · NİSAN', style: LifeType.sectionLabel(context)),
+        Text(AppLocalizations.of(context)!.financeBudgetMonthHeader,
+            style: LifeType.sectionLabel(context)),
         const SizedBox(height: 6),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,

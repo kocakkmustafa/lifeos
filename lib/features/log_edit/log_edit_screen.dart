@@ -25,7 +25,8 @@ class LogEditScreen extends ConsumerWidget {
     }
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Log · Düzenle'),
+      topBar: LifeTopBar(
+          leftLabel: AppLocalizations.of(context)!.logEditTopBarLabel),
       child: _EditForm(
         key: ValueKey(dateKey),
         dateKey: dateKey,
@@ -106,7 +107,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
         Text(
-          'Günlük Check-in',
+          AppLocalizations.of(context)!.logEditTitle,
           style: LifeType.h1(context).copyWith(fontSize: 24),
         ),
         const SizedBox(height: 6),
@@ -116,7 +117,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
           controller: _searchController,
           style: LifeType.body(context),
           decoration: InputDecoration(
-            hintText: 'Kategori ara',
+            hintText: AppLocalizations.of(context)!.logEditSearchHint,
             hintStyle: LifeType.body(context)
                 .copyWith(color: LifeTokens.inkTertiary),
             prefixIcon: const Icon(Icons.search,
@@ -146,7 +147,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
               key: ValueKey(category.id),
               title: category.title,
               subtitle: list.isEmpty
-                  ? 'Henüz değer yok'
+                  ? AppLocalizations.of(context)!.logEditNoValueYet
                   : AppLocalizations.of(context)!.logEditValueUnitRecords(
                       value, category.unit, list.length),
               onTap: () => category.valueType == CategoryValueType.scale
@@ -160,7 +161,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
               key: ValueKey(category.id),
               title: category.title,
               subtitle: list.isEmpty
-                  ? 'Henüz kayıt yok'
+                  ? AppLocalizations.of(context)!.logEditNoRecordsYet
                   : AppLocalizations.of(context)!.logEditRecordsCount(list.length),
               onTap: () => _openTextDialog(category),
             );
@@ -206,7 +207,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
             }
             widget.onSave();
           },
-          child: const Text('Kaydet'),
+          child: Text(AppLocalizations.of(context)!.logEditSaveButton),
         ),
       ],
     );
@@ -284,7 +285,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('İptal'),
+            child: Text(AppLocalizations.of(context)!.logEditCancelButton),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -292,7 +293,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
               foregroundColor: LifeTokens.bgPrimary,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Kaydet'),
+            child: Text(AppLocalizations.of(context)!.logEditSaveButton),
           ),
         ],
       ),
@@ -336,7 +337,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('İptal'),
+            child: Text(AppLocalizations.of(context)!.logEditCancelButton),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -344,7 +345,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
               foregroundColor: LifeTokens.bgPrimary,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Kaydet'),
+            child: Text(AppLocalizations.of(context)!.logEditSaveButton),
           ),
         ],
       ),
@@ -369,12 +370,13 @@ class _EditFormState extends ConsumerState<_EditForm> {
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.text,
-          decoration: const InputDecoration(labelText: 'Metin'),
+          decoration: InputDecoration(
+              labelText: AppLocalizations.of(context)!.logEditTextLabel),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('İptal'),
+            child: Text(AppLocalizations.of(context)!.logEditCancelButton),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -382,7 +384,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
               foregroundColor: LifeTokens.bgPrimary,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Kaydet'),
+            child: Text(AppLocalizations.of(context)!.logEditSaveButton),
           ),
         ],
       ),

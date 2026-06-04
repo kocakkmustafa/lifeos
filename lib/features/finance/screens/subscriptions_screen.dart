@@ -200,20 +200,20 @@ class SubscriptionsScreen extends StatelessWidget {
                   ),
 
                   const SizedBox(height: LifeTokens.space5),
-                  const AiCard(
-                    roleTag: 'FİNANS',
+                  AiCard(
+                    roleTag: l10n.financeSubsRoleTagFinance,
                     body:
                         '"Bu ay 2 abonelik kullanılmıyor. ₺139 / ay · ₺1.668 / yıl iptal fırsatı var."',
                   ),
 
                   const SizedBox(height: LifeTokens.space5),
-                  Text('AKTİF · 5',
+                  Text(l10n.financeSubsSectionActive,
                       style: LifeType.sectionLabel(context)),
                   const SizedBox(height: LifeTokens.space2),
                   for (final s in _active) _SubRow(sub: s),
 
                   const SizedBox(height: LifeTokens.space5),
-                  Text('KULLANILMIYOR · 2',
+                  Text(l10n.financeSubsSectionUnused,
                       style: LifeType.sectionLabel(context)),
                   const SizedBox(height: LifeTokens.space2),
                   for (final s in _unused) _SubRow(sub: s),

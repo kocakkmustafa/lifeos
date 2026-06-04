@@ -33,8 +33,9 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Başlık gerekli'),
+        SnackBar(
+            content: Text(
+                AppLocalizations.of(context)!.educationTaskTitleRequiredSnack),
             backgroundColor: LifeTokens.danger),
       );
       return;
@@ -98,7 +99,8 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _titleController,
-              decoration: _inputDecoration(context, 'Başlık'),
+              decoration: _inputDecoration(
+                  context, AppLocalizations.of(context)!.educationTaskTitleLabel),
               style: LifeType.body(context),
             ),
             const SizedBox(height: 12),
@@ -141,7 +143,8 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                       );
                       if (d != null) setState(() => _due = d);
                     },
-                    child: Text('Seç',
+                    child: Text(
+                        AppLocalizations.of(context)!.educationTaskPickDateButton,
                         style: LifeType.body(context)
                             .copyWith(color: LifeTokens.accent)),
                   ),
@@ -149,7 +152,7 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            Text('Öncelik',
+            Text(AppLocalizations.of(context)!.educationTaskPriorityLabel,
                 style: LifeType.caption(context).copyWith(fontSize: 12)),
             const SizedBox(height: 6),
             Wrap(
@@ -203,7 +206,8 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                       items: [
                         DropdownMenuItem(
                           value: null,
-                          child: Text('Yok',
+                          child: Text(
+                              AppLocalizations.of(context)!.educationTaskTrackerNone,
                               style: LifeType.body(context)),
                         ),
                         ...trackers.map((t) => DropdownMenuItem(

@@ -775,7 +775,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('İptal',
+              child: Text(AppLocalizations.of(context)!.lifeMilestoneCancelButton,
                   style: LifeType.body(context).copyWith(
                       color: LifeTokens.inkSecondary)),
             ),
@@ -791,7 +791,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                   );
                 }
               },
-              child: Text('Ekle',
+              child: Text(AppLocalizations.of(context)!.lifeMilestoneAddButton,
                   style: LifeType.body(context).copyWith(
                     color: LifeTokens.accent,
                     fontWeight: FontWeight.w700,

@@ -70,7 +70,8 @@ class TodayRoutinesSection extends ConsumerWidget {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content: Text('✓ "${r.name}" tamamlandı'),
+                      content: Text(AppLocalizations.of(context)!
+                          .routinesTodayCompletedSnack(r.name)),
                       duration: const Duration(milliseconds: 1400),
                     ));
                   },

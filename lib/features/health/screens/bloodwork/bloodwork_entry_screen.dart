@@ -200,7 +200,7 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Değer',
+                        Text(AppLocalizations.of(context)!.healthBloodworkValueLabel,
                             style: GlassTheme.label.copyWith(
                                 color: GlassTheme.textTertiary)),
                         const SizedBox(height: 6),
@@ -285,7 +285,7 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: GlassButton(
-                label: 'Kaydet',
+                label: AppLocalizations.of(context)!.healthBloodworkSaveButton,
                 icon: Icons.check_rounded,
                 variant: GlassButtonVariant.primary,
                 size: GlassButtonSize.large,

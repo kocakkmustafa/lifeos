@@ -217,7 +217,7 @@ class RoutineDetailScreen extends ConsumerWidget {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     behavior: SnackBarBehavior.floating,
-                    content: Text('✓ "${r.name}" bugün tamamlandı'),
+                    content: Text(l10n.routinesCompletedSnack(r.name)),
                     duration: const Duration(milliseconds: 1400),
                   ));
                 },
@@ -244,18 +244,17 @@ class RoutineDetailScreen extends ConsumerWidget {
                   final confirmed = await showDialog<bool>(
                     context: context,
                     builder: (ctx) => AlertDialog(
-                      title: const Text('Rutini sil?'),
-                      content: Text(
-                          '"${r.name}" silinecek. Bu işlem geri alınabilir değil.'),
+                      title: Text(l10n.routinesDeleteConfirmTitle),
+                      content: Text(l10n.routinesDeleteConfirm(r.name)),
                       actions: [
                         TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('Vazgeç')),
+                            child: Text(l10n.routinesDeleteCancel)),
                         FilledButton(
                           onPressed: () => Navigator.pop(ctx, true),
                           style: FilledButton.styleFrom(
                               backgroundColor: LifeTokens.danger),
-                          child: const Text('Sil'),
+                          child: Text(l10n.routinesDeleteConfirmButton),
                         ),
                       ],
                     ),
@@ -273,7 +272,7 @@ class RoutineDetailScreen extends ConsumerWidget {
                   context.pop();
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     behavior: SnackBarBehavior.floating,
-                    content: Text('"${r.name}" silindi'),
+                    content: Text(l10n.routinesDeletedSnack(r.name)),
                   ));
                 },
                 icon: Icon(Icons.delete_outline,

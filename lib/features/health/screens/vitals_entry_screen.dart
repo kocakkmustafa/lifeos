@@ -68,7 +68,7 @@ class VitalsEntryScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('SON GÜNCELLEME · 04:18 · APPLE WATCH',
+          Text(AppLocalizations.of(context)!.healthVitalsLastUpdatedMeta,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
           Text(AppLocalizations.of(context)!.healthVitalSignalsTitle,
