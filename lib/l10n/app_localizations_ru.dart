@@ -7011,4 +7011,774 @@ class AppLocalizationsRu extends AppLocalizations {
   String templatesNoResults(Object query) {
     return 'Нет результатов по запросу «$query»';
   }
+
+  @override
+  String get authErrorEmailPasswordRequired =>
+      '\"Требуются адрес электронной почты и пароль.\"';
+
+  @override
+  String get authErrorPasswordPolicy =>
+      '\"Пароль не соответствует требованиям безопасности.\"';
+
+  @override
+  String get authConfirmEmailNotice =>
+      '\"Проверьте почту — подтвердите свой аккаунт.\"';
+
+  @override
+  String get authErrorCredentialsMismatch =>
+      '\"Адрес электронной почты или пароль не совпадают. Хотите попробовать ещё раз?\"';
+
+  @override
+  String get authForgotPasswordTitle => 'Сброс пароля';
+
+  @override
+  String get authForgotPasswordBody =>
+      'Ссылка для сброса будет отправлена на ваш адрес электронной почты.';
+
+  @override
+  String get authEmailHint => 'Эл. почта';
+
+  @override
+  String get authCancel => 'Отмена';
+
+  @override
+  String get authSend => 'Отправить';
+
+  @override
+  String get authErrorValidEmailRequired =>
+      '\"Требуется действующий адрес электронной почты.\"';
+
+  @override
+  String get authWelcomeTitle => 'Добро пожаловать\nв LifeOS.';
+
+  @override
+  String get authWelcomeSubtitle => '\"Ваши данные принадлежат вам.\"';
+
+  @override
+  String get authEmailLabel => 'ЭЛ. ПОЧТА';
+
+  @override
+  String get authEmailSampleHint => 'name@example.com';
+
+  @override
+  String get authPasswordLabel => 'ПАРОЛЬ';
+
+  @override
+  String get authForgotPasswordLink => 'Забыли пароль';
+
+  @override
+  String get authPasswordMinHint => 'не менее 8 символов';
+
+  @override
+  String get authErrorLabel => 'ОШИБКА';
+
+  @override
+  String get authCreateAccount => 'Создать аккаунт';
+
+  @override
+  String get authSignIn => 'Войти';
+
+  @override
+  String get authContinueWithApple => 'Продолжить с Apple';
+
+  @override
+  String get authContinueWithGoogle => 'Продолжить с Google';
+
+  @override
+  String get authLegalPrefix => 'Продолжая, вы принимаете ';
+
+  @override
+  String get authTermsOfUse => 'Условия использования';
+
+  @override
+  String get authLegalAnd => ' и ';
+
+  @override
+  String get authPrivacyPolicy => 'Политику конфиденциальности';
+
+  @override
+  String get authLegalSuffix => '.';
+
+  @override
+  String get authSignInTab => 'Войти';
+
+  @override
+  String get authSignUpTab => 'Регистрация';
+
+  @override
+  String get routinesDeleteConfirmTitle => 'Удалить рутину?';
+
+  @override
+  String get routinesDeleteCancel => 'Отмена';
+
+  @override
+  String get routinesDeleteConfirmButton => 'Удалить';
+
+  @override
+  String routinesCompletedSnack(Object name) {
+    return '✓ \"$name\" выполнено сегодня';
+  }
+
+  @override
+  String routinesDeletedSnack(Object name) {
+    return '\"$name\" удалено';
+  }
+
+  @override
+  String routinesTodayCompletedSnack(Object name) {
+    return '✓ \"$name\" выполнено';
+  }
+
+  @override
+  String get educationInsightsHeaderLabel => 'АНАЛИТИКА';
+
+  @override
+  String educationInsightsLoadError(Object error) {
+    return 'Ошибка: $error';
+  }
+
+  @override
+  String get educationTaskTitleRequiredSnack => 'Требуется заголовок';
+
+  @override
+  String get educationTaskTitleLabel => 'Заголовок';
+
+  @override
+  String get educationTaskPickDateButton => 'Выбрать';
+
+  @override
+  String get educationTaskPriorityLabel => 'Приоритет';
+
+  @override
+  String get educationTaskTrackerNone => 'Нет';
+
+  @override
+  String get logEditTopBarLabel => 'Журнал · Изменить';
+
+  @override
+  String get logEditTitle => 'Ежедневная отметка';
+
+  @override
+  String get logEditSearchHint => 'Поиск категории';
+
+  @override
+  String get logEditNoValueYet => 'Значения пока нет';
+
+  @override
+  String get logEditNoRecordsYet => 'Записей пока нет';
+
+  @override
+  String get logEditSaveButton => 'Сохранить';
+
+  @override
+  String get logEditCancelButton => 'Отмена';
+
+  @override
+  String get logEditTextLabel => 'Текст';
+
+  @override
+  String get lifeMilestoneCancelButton => 'Отмена';
+
+  @override
+  String get lifeMilestoneAddButton => 'Добавить';
+
+  @override
+  String get healthBodyLastMeasurementMeta =>
+      'ПОСЛЕДНЕЕ ИЗМЕРЕНИЕ · СЕГОДНЯ УТРОМ 07:14';
+
+  @override
+  String get healthVitalsLastUpdatedMeta =>
+      'ПОСЛЕДНЕЕ ОБНОВЛЕНИЕ · 04:18 · APPLE WATCH';
+
+  @override
+  String get healthBloodworkValueLabel => 'Значение';
+
+  @override
+  String get healthBloodworkSaveButton => 'Сохранить';
+
+  @override
+  String get financeBudgetMonthHeader => 'ЭТОТ МЕСЯЦ · АПРЕЛЬ';
+
+  @override
+  String get financeSubsRoleTagFinance => 'ФИНАНСЫ';
+
+  @override
+  String get financeSubsSectionActive => 'АКТИВНЫЕ · 5';
+
+  @override
+  String get financeSubsSectionUnused => 'НЕ ИСПОЛЬЗУЮТСЯ · 2';
+
+  @override
+  String get onboardingFlowLifeAppBarTitle => 'Настройка жизни';
+
+  @override
+  String get onboardingFlowSkip => 'Пропустить';
+
+  @override
+  String get onboardingFlowNext => 'Далее';
+
+  @override
+  String get onboardingFlowBuilding => 'Создание...';
+
+  @override
+  String get onboardingFlowLifeIdentityTitle => 'Кем вы хотите стать?';
+
+  @override
+  String get onboardingFlowLifeIdentitySubtitle =>
+      'Опишите человека, которым вы стремитесь стать.';
+
+  @override
+  String get onboardingFlowLifeIdentityHint =>
+      'напр. Дисциплинированный, финансово независимый созидатель, живущий по своим правилам.';
+
+  @override
+  String get onboardingFlowLifeIdentityTagsLabel => 'ТЕГИ ИДЕНТИЧНОСТИ';
+
+  @override
+  String get onboardingFlowLifeDomainTitle => 'Жизненные приоритеты';
+
+  @override
+  String get onboardingFlowLifeDomainSubtitle =>
+      'Оцените, насколько важна каждая сфера в вашей жизни (1–5).';
+
+  @override
+  String get onboardingFlowLifeDomainHealth => 'Здоровье';
+
+  @override
+  String get onboardingFlowLifeDomainFinance => 'Финансы';
+
+  @override
+  String get onboardingFlowLifeDomainEducation => 'Образование';
+
+  @override
+  String get onboardingFlowLifeDomainRelationships => 'Отношения';
+
+  @override
+  String get onboardingFlowLifeDomainMindset => 'Мышление';
+
+  @override
+  String get onboardingFlowLifeDomainFreedom => 'Свобода';
+
+  @override
+  String get onboardingFlowLifeVisionTitle => 'Долгосрочное видение';
+
+  @override
+  String get onboardingFlowLifeVisionSubtitle =>
+      'Добавьте цели на разные временные горизонты.';
+
+  @override
+  String get onboardingFlowLifeAddGoal => 'Добавить цель';
+
+  @override
+  String get onboardingFlowLifeGoalHorizonLabel => 'Горизонт';
+
+  @override
+  String get onboardingFlowLifeGoalTitleLabel => 'Название';
+
+  @override
+  String get onboardingFlowLifeGoalTargetLabel => 'Измеримая цель';
+
+  @override
+  String get onboardingFlowLifeGoalTargetHint =>
+      'напр. чистый капитал 100 тыс.';
+
+  @override
+  String get onboardingFlowCancel => 'Отмена';
+
+  @override
+  String get onboardingFlowAdd => 'Добавить';
+
+  @override
+  String get onboardingFlowLifeDirectionTitle => 'Стратегическое направление';
+
+  @override
+  String get onboardingFlowLifeDirectionSubtitle =>
+      'Что направляет ваши решения в этом году?';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusLabel => 'ГЛАВНЫЙ ФОКУС В ЭТОМ ГОДУ';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusHint =>
+      'напр. Построить финансовую независимость через свой стартап';
+
+  @override
+  String get onboardingFlowLifeChangeLabel => 'ЧТО ДОЛЖНО ИЗМЕНИТЬСЯ';
+
+  @override
+  String get onboardingFlowLifeChangeHint =>
+      'напр. Перестать откладывать сессии глубокой работы';
+
+  @override
+  String get onboardingFlowLifeAlignmentTitle => 'Правило согласованности';
+
+  @override
+  String get onboardingFlowLifeAlignmentSubtitle =>
+      'Когда день следует считать согласованным с вашими целями?';
+
+  @override
+  String get onboardingFlowLifeAlignmentMinTask =>
+      'Выполнить хотя бы 1 важную задачу';
+
+  @override
+  String get onboardingFlowLifeAlignmentProductiveHours =>
+      'Записать 3+ продуктивных часа';
+
+  @override
+  String get onboardingFlowLifeAlignmentFollowRoutine =>
+      'Следовать своему ежедневному распорядку';
+
+  @override
+  String get onboardingFlowLifeAlignmentCustom => 'Своё правило';
+
+  @override
+  String get onboardingFlowLifeFinishButton => 'Завершить настройку жизни';
+
+  @override
+  String get onboardingFlowEducationAppBarTitle => 'Настройка обучения';
+
+  @override
+  String get onboardingFlowEducationFocusTitle => 'Текущий фокус';
+
+  @override
+  String get onboardingFlowEducationFocusSubtitle =>
+      'Какова ваша главная образовательная или карьерная цель сейчас?';
+
+  @override
+  String get onboardingFlowEducationFocusUniversity => 'УНИВЕРСИТЕТ';
+
+  @override
+  String get onboardingFlowEducationFocusExam => 'ЭКЗАМЕН';
+
+  @override
+  String get onboardingFlowEducationFocusCareerSwitch => 'СМЕНА КАРЬЕРЫ';
+
+  @override
+  String get onboardingFlowEducationFocusSkillBuilding => 'РАЗВИТИЕ НАВЫКОВ';
+
+  @override
+  String get onboardingFlowEducationInterestTagsLabel => 'Теги интересов';
+
+  @override
+  String get onboardingFlowEducationWeeklyTarget => 'Недельная цель';
+
+  @override
+  String get onboardingFlowEducationItemsTitle => 'Темы изучения';
+
+  @override
+  String get onboardingFlowEducationItemsSubtitle =>
+      'Добавьте курсы, книги или проекты, над которыми вы сейчас работаете.';
+
+  @override
+  String get onboardingFlowEducationAddItem => 'Добавить тему';
+
+  @override
+  String get onboardingFlowEducationAddItemHint =>
+      'напр. Матанализ 101, Python-буткемп';
+
+  @override
+  String get onboardingFlowEducationAvailabilityTitle =>
+      'Доступность по неделям';
+
+  @override
+  String get onboardingFlowEducationAvailabilitySubtitle =>
+      'В какие дни вы можете заниматься?';
+
+  @override
+  String get onboardingFlowDayMonday => 'Понедельник';
+
+  @override
+  String get onboardingFlowDayTuesday => 'Вторник';
+
+  @override
+  String get onboardingFlowDayWednesday => 'Среда';
+
+  @override
+  String get onboardingFlowDayThursday => 'Четверг';
+
+  @override
+  String get onboardingFlowDayFriday => 'Пятница';
+
+  @override
+  String get onboardingFlowDaySaturday => 'Суббота';
+
+  @override
+  String get onboardingFlowDaySunday => 'Воскресенье';
+
+  @override
+  String get onboardingFlowEducationScheduleTitle => 'Конструктор расписания';
+
+  @override
+  String get onboardingFlowEducationScheduleSubtitle =>
+      'Мы равномерно распределили ваши недельные минуты. При необходимости измените.';
+
+  @override
+  String get onboardingFlowEducationScheduleEmpty =>
+      'Расписание ещё не создано.';
+
+  @override
+  String get onboardingFlowEducationReviewTitle => 'Проверить и создать';
+
+  @override
+  String get onboardingFlowEducationReviewSubtitle =>
+      'Ваша учебная среда готова.';
+
+  @override
+  String get onboardingFlowEducationReviewFocusLabel => 'Фокус';
+
+  @override
+  String get onboardingFlowEducationReviewActiveItems => 'Активные темы';
+
+  @override
+  String get onboardingFlowEducationFinishButton => 'Завершить настройку';
+
+  @override
+  String get onboardingFlowFinanceAssetValueLabel => 'Текущая стоимость (\$)';
+
+  @override
+  String get templatesLibraryTitle => 'Библиотека шаблонов';
+
+  @override
+  String templatesLibraryDomainHeader(Object domain) {
+    return 'Шаблоны · $domain';
+  }
+
+  @override
+  String get templatesScratchRoutine => 'Рутина с нуля';
+
+  @override
+  String get templatesReadyHeading => 'Готовые шаблоны';
+
+  @override
+  String get templatesRecommendCta =>
+      'Не знаете, с чего начать? Предложу вам научно обоснованную отправную точку.';
+
+  @override
+  String get templatesSearchHint => 'Поиск шаблонов...';
+
+  @override
+  String get templatesDomainAll => 'Все';
+
+  @override
+  String get templatesNoMatch => 'Нет подходящих шаблонов';
+
+  @override
+  String get templatesNotFoundTitle => 'Шаблон не найден';
+
+  @override
+  String get templatesNotFoundHeading => 'Этот шаблон не существует';
+
+  @override
+  String templatesIdLabel(Object id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get templatesSectionDescription => 'ОПИСАНИЕ';
+
+  @override
+  String get templatesSectionWhy => 'ПОЧЕМУ ЭТО?';
+
+  @override
+  String get templatesSectionContents => 'СОДЕРЖАНИЕ';
+
+  @override
+  String get templatesSectionEvidence => 'НАУЧНАЯ ОСНОВА';
+
+  @override
+  String get templatesUseCta => 'Использовать этот шаблон';
+
+  @override
+  String get templatesCustomizeFirst => 'Сначала настроить';
+
+  @override
+  String get templatesStartStepByStep => 'Начать пошагово';
+
+  @override
+  String templatesSaveFailed(Object error) {
+    return 'Не удалось сохранить рутину: $error';
+  }
+
+  @override
+  String templatesAddedToList(Object title) {
+    return '✓ «$title» добавлен в ваш список рутин';
+  }
+
+  @override
+  String get templatesPlayerTitle => 'Пошагово';
+
+  @override
+  String get templatesNoSteps => 'В этом шаблоне нет шагов';
+
+  @override
+  String templatesPlayerProgress(Object title, Object current, Object total) {
+    return '$title · $current/$total';
+  }
+
+  @override
+  String templatesStepNumber(Object number) {
+    return 'ШАГ $number';
+  }
+
+  @override
+  String get templatesBack => 'Назад';
+
+  @override
+  String get templatesFinishAddRoutine => 'Завершить и добавить в рутину';
+
+  @override
+  String get templatesNextStep => 'Следующий шаг';
+
+  @override
+  String templatesAddFailed(Object error) {
+    return 'Не удалось добавить: $error';
+  }
+
+  @override
+  String get templatesUniversalTitle => 'Библиотека';
+
+  @override
+  String get templatesUniversalSearchHint =>
+      'Поиск шаблонов, панелей, протоколов…';
+
+  @override
+  String get templatesUniversalEmptyCategory =>
+      'В этой категории нет содержимого';
+
+  @override
+  String get categoriesTitle => 'Категории';
+
+  @override
+  String get categoriesArchive => 'Архив';
+
+  @override
+  String get categoriesEmptyTitle => 'Пока нет категорий';
+
+  @override
+  String get categoriesEmptyMessage =>
+      'Добавьте первую категорию, чтобы начать.';
+
+  @override
+  String get categoriesSearchHint => 'Поиск категорий';
+
+  @override
+  String get categoriesNoMatchTitle => 'Совпадений нет';
+
+  @override
+  String get categoriesNoMatchMessage => 'Попробуйте другой запрос.';
+
+  @override
+  String get categoriesInactive => 'Неактивно';
+
+  @override
+  String get categoriesBuiltIn => 'Встроенная';
+
+  @override
+  String get categoriesUnarchived => 'Категория извлечена из архива';
+
+  @override
+  String get categoriesArchived => 'Категория архивирована';
+
+  @override
+  String get categoriesActionFailed => 'Не удалось выполнить действие';
+
+  @override
+  String get categoriesLoadFailedTitle => 'Не удалось загрузить категории';
+
+  @override
+  String get categoriesTryAgain => 'Пожалуйста, попробуйте снова.';
+
+  @override
+  String get categoriesNewCategory => 'Новая категория';
+
+  @override
+  String get categoriesFieldTitle => 'Название';
+
+  @override
+  String get categoriesFieldType => 'Тип';
+
+  @override
+  String get categoriesTypeBoolean => 'Логический (выполнено / не выполнено)';
+
+  @override
+  String get categoriesTypeNumeric => 'Числовой (кг, мин, ₺, количество)';
+
+  @override
+  String get categoriesTypeText => 'Текст';
+
+  @override
+  String get categoriesTypeScale => 'Шкала (1-10, 0-5)';
+
+  @override
+  String get categoriesFieldUnit => 'Единица';
+
+  @override
+  String get categoriesFieldMin => 'Мин';
+
+  @override
+  String get categoriesFieldMax => 'Макс';
+
+  @override
+  String get categoriesFieldColor => 'Цвет';
+
+  @override
+  String get categoriesFieldIcon => 'Значок';
+
+  @override
+  String get categoriesCancel => 'Отмена';
+
+  @override
+  String get categoriesCreate => 'Создать';
+
+  @override
+  String get categoriesNameRequired => 'Требуется имя';
+
+  @override
+  String get categoriesNameTaken => 'Имя уже используется';
+
+  @override
+  String get categoriesCreated => 'Категория создана';
+
+  @override
+  String get categoriesCreateFailed => 'Не удалось создать категорию';
+
+  @override
+  String get categoriesTypeShortBoolean => 'Логический';
+
+  @override
+  String get categoriesTypeShortScale => 'Шкала';
+
+  @override
+  String get categoriesTypeShortNumeric => 'Числовой';
+
+  @override
+  String get categoriesDetailFallback => 'Категория';
+
+  @override
+  String get categoriesNotFound => 'Категория не найдена';
+
+  @override
+  String categoriesDetailHeader(Object title) {
+    return 'Категория · $title';
+  }
+
+  @override
+  String get categoriesSectionDetails => 'Подробности';
+
+  @override
+  String get categoriesActive => 'Активно';
+
+  @override
+  String get categoriesSave => 'Сохранить';
+
+  @override
+  String get categoriesSectionLogs => 'Записи журнала';
+
+  @override
+  String get categoriesNoEntries => 'Пока нет записей.';
+
+  @override
+  String get categoriesSectionPlans => 'Планы';
+
+  @override
+  String get categoriesAddPlan => 'Добавить план';
+
+  @override
+  String get categoriesNoPlans => 'Пока нет планов.';
+
+  @override
+  String get categoriesYes => 'Да';
+
+  @override
+  String get categoriesNo => 'Нет';
+
+  @override
+  String categoriesSourceLabel(Object source) {
+    return 'Источник: $source';
+  }
+
+  @override
+  String get categoriesFilterAll => 'Все';
+
+  @override
+  String get categoriesCadenceDaily => 'Ежедневно';
+
+  @override
+  String get categoriesCadenceWeekly => 'Еженедельно';
+
+  @override
+  String get categoriesCadenceMonthly => 'Ежемесячно';
+
+  @override
+  String get categoriesCadenceYearly => 'Ежегодно';
+
+  @override
+  String get categoriesFilterWithNotes => 'С заметками';
+
+  @override
+  String get categoriesFilterRecent => 'Недавние';
+
+  @override
+  String get categoriesFilter7d => '7д';
+
+  @override
+  String get categoriesFilter30d => '30д';
+
+  @override
+  String get categoriesFilter90d => '90д';
+
+  @override
+  String get categoriesSummaryCount => 'Записи';
+
+  @override
+  String get categoriesSummaryTotal => 'Всего';
+
+  @override
+  String get categoriesSummaryAvg => 'Сред.';
+
+  @override
+  String get categoriesNewEntry => 'Новая запись';
+
+  @override
+  String get categoriesEditEntry => 'Изменить запись';
+
+  @override
+  String get categoriesPickDate => 'Выбрать дату';
+
+  @override
+  String get categoriesCompleted => 'Завершено';
+
+  @override
+  String get categoriesFieldNote => 'Заметка';
+
+  @override
+  String get categoriesFieldSource => 'Источник';
+
+  @override
+  String get categoriesDeleteConfirmTitle => 'Удалить категорию?';
+
+  @override
+  String get categoriesDeleteConfirmBody =>
+      'Все записи в этой категории будут удалены.';
+
+  @override
+  String get categoriesDelete => 'Удалить';
+
+  @override
+  String get categoriesNewPlan => 'Новый план';
+
+  @override
+  String get categoriesEditPlan => 'Изменить план';
+
+  @override
+  String get categoriesFieldCadence => 'Частота';
+
+  @override
+  String get categoriesFieldDetailOptional => 'Подробности (необязательно)';
+
+  @override
+  String get categoriesDeletePlanTitle => 'Удалить план?';
+
+  @override
+  String get categoriesDeletePlanBody => 'Этот план будет удалён безвозвратно.';
 }

@@ -6963,4 +6963,766 @@ class AppLocalizationsAr extends AppLocalizations {
   String templatesNoResults(Object query) {
     return 'لا توجد نتائج لـ \"$query\"';
   }
+
+  @override
+  String get authErrorEmailPasswordRequired =>
+      '\"البريد الإلكتروني وكلمة المرور مطلوبان.\"';
+
+  @override
+  String get authErrorPasswordPolicy =>
+      '\"كلمة المرور لا تستوفي متطلبات الأمان.\"';
+
+  @override
+  String get authConfirmEmailNotice =>
+      '\"تحقق من بريدك الإلكتروني — أكّد حسابك.\"';
+
+  @override
+  String get authErrorCredentialsMismatch =>
+      '\"البريد الإلكتروني أو كلمة المرور غير متطابقين. هل تريد المحاولة مرة أخرى؟\"';
+
+  @override
+  String get authForgotPasswordTitle => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get authForgotPasswordBody =>
+      'سيتم إرسال رابط إعادة التعيين إلى بريدك الإلكتروني.';
+
+  @override
+  String get authEmailHint => 'البريد الإلكتروني';
+
+  @override
+  String get authCancel => 'إلغاء';
+
+  @override
+  String get authSend => 'إرسال';
+
+  @override
+  String get authErrorValidEmailRequired =>
+      '\"يلزم إدخال بريد إلكتروني صالح.\"';
+
+  @override
+  String get authWelcomeTitle => 'مرحبًا بك في\nLifeOS.';
+
+  @override
+  String get authWelcomeSubtitle => '\"بياناتك ملك لك.\"';
+
+  @override
+  String get authEmailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get authEmailSampleHint => 'name@example.com';
+
+  @override
+  String get authPasswordLabel => 'كلمة المرور';
+
+  @override
+  String get authForgotPasswordLink => 'نسيت كلمة المرور';
+
+  @override
+  String get authPasswordMinHint => '8 أحرف على الأقل';
+
+  @override
+  String get authErrorLabel => 'خطأ';
+
+  @override
+  String get authCreateAccount => 'إنشاء حساب';
+
+  @override
+  String get authSignIn => 'تسجيل الدخول';
+
+  @override
+  String get authContinueWithApple => 'المتابعة باستخدام Apple';
+
+  @override
+  String get authContinueWithGoogle => 'المتابعة باستخدام Google';
+
+  @override
+  String get authLegalPrefix => 'بالمتابعة، فإنك توافق على ';
+
+  @override
+  String get authTermsOfUse => 'شروط الاستخدام';
+
+  @override
+  String get authLegalAnd => ' و';
+
+  @override
+  String get authPrivacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get authLegalSuffix => '.';
+
+  @override
+  String get authSignInTab => 'تسجيل الدخول';
+
+  @override
+  String get authSignUpTab => 'إنشاء حساب';
+
+  @override
+  String get routinesDeleteConfirmTitle => 'حذف الروتين؟';
+
+  @override
+  String get routinesDeleteCancel => 'إلغاء';
+
+  @override
+  String get routinesDeleteConfirmButton => 'حذف';
+
+  @override
+  String routinesCompletedSnack(Object name) {
+    return '✓ تم إكمال \"$name\" اليوم';
+  }
+
+  @override
+  String routinesDeletedSnack(Object name) {
+    return 'تم حذف \"$name\"';
+  }
+
+  @override
+  String routinesTodayCompletedSnack(Object name) {
+    return '✓ تم إكمال \"$name\"';
+  }
+
+  @override
+  String get educationInsightsHeaderLabel => 'رؤى';
+
+  @override
+  String educationInsightsLoadError(Object error) {
+    return 'خطأ: $error';
+  }
+
+  @override
+  String get educationTaskTitleRequiredSnack => 'العنوان مطلوب';
+
+  @override
+  String get educationTaskTitleLabel => 'العنوان';
+
+  @override
+  String get educationTaskPickDateButton => 'اختيار';
+
+  @override
+  String get educationTaskPriorityLabel => 'الأولوية';
+
+  @override
+  String get educationTaskTrackerNone => 'لا شيء';
+
+  @override
+  String get logEditTopBarLabel => 'السجل · تحرير';
+
+  @override
+  String get logEditTitle => 'تسجيل الوصول اليومي';
+
+  @override
+  String get logEditSearchHint => 'بحث عن فئة';
+
+  @override
+  String get logEditNoValueYet => 'لا توجد قيمة بعد';
+
+  @override
+  String get logEditNoRecordsYet => 'لا توجد سجلات بعد';
+
+  @override
+  String get logEditSaveButton => 'حفظ';
+
+  @override
+  String get logEditCancelButton => 'إلغاء';
+
+  @override
+  String get logEditTextLabel => 'نص';
+
+  @override
+  String get lifeMilestoneCancelButton => 'إلغاء';
+
+  @override
+  String get lifeMilestoneAddButton => 'إضافة';
+
+  @override
+  String get healthBodyLastMeasurementMeta => 'آخر قياس · هذا الصباح 07:14';
+
+  @override
+  String get healthVitalsLastUpdatedMeta => 'آخر تحديث · 04:18 · APPLE WATCH';
+
+  @override
+  String get healthBloodworkValueLabel => 'القيمة';
+
+  @override
+  String get healthBloodworkSaveButton => 'حفظ';
+
+  @override
+  String get financeBudgetMonthHeader => 'هذا الشهر · أبريل';
+
+  @override
+  String get financeSubsRoleTagFinance => 'المالية';
+
+  @override
+  String get financeSubsSectionActive => 'نشطة · 5';
+
+  @override
+  String get financeSubsSectionUnused => 'غير مستخدمة · 2';
+
+  @override
+  String get onboardingFlowLifeAppBarTitle => 'إعداد الحياة';
+
+  @override
+  String get onboardingFlowSkip => 'تخطّي';
+
+  @override
+  String get onboardingFlowNext => 'التالي';
+
+  @override
+  String get onboardingFlowBuilding => 'جارٍ الإنشاء...';
+
+  @override
+  String get onboardingFlowLifeIdentityTitle => 'من تريد أن تكون؟';
+
+  @override
+  String get onboardingFlowLifeIdentitySubtitle =>
+      'صِف الشخص الذي تسعى أن تصبحه.';
+
+  @override
+  String get onboardingFlowLifeIdentityHint =>
+      'مثال: مُبدع منضبط ومستقل مالياً يعيش وفق شروطه الخاصة.';
+
+  @override
+  String get onboardingFlowLifeIdentityTagsLabel => 'وسوم الهوية';
+
+  @override
+  String get onboardingFlowLifeDomainTitle => 'أولويات الحياة';
+
+  @override
+  String get onboardingFlowLifeDomainSubtitle =>
+      'قيّم أهمية كل مجال في حياتك (1–5).';
+
+  @override
+  String get onboardingFlowLifeDomainHealth => 'الصحة';
+
+  @override
+  String get onboardingFlowLifeDomainFinance => 'المال';
+
+  @override
+  String get onboardingFlowLifeDomainEducation => 'التعليم';
+
+  @override
+  String get onboardingFlowLifeDomainRelationships => 'العلاقات';
+
+  @override
+  String get onboardingFlowLifeDomainMindset => 'العقلية';
+
+  @override
+  String get onboardingFlowLifeDomainFreedom => 'الحرية';
+
+  @override
+  String get onboardingFlowLifeVisionTitle => 'الرؤية طويلة المدى';
+
+  @override
+  String get onboardingFlowLifeVisionSubtitle =>
+      'أضِف أهدافاً على آفاق زمنية مختلفة.';
+
+  @override
+  String get onboardingFlowLifeAddGoal => 'إضافة هدف';
+
+  @override
+  String get onboardingFlowLifeGoalHorizonLabel => 'الأفق';
+
+  @override
+  String get onboardingFlowLifeGoalTitleLabel => 'العنوان';
+
+  @override
+  String get onboardingFlowLifeGoalTargetLabel => 'هدف قابل للقياس';
+
+  @override
+  String get onboardingFlowLifeGoalTargetHint => 'مثال: صافي ثروة 100 ألف';
+
+  @override
+  String get onboardingFlowCancel => 'إلغاء';
+
+  @override
+  String get onboardingFlowAdd => 'إضافة';
+
+  @override
+  String get onboardingFlowLifeDirectionTitle => 'التوجّه الاستراتيجي';
+
+  @override
+  String get onboardingFlowLifeDirectionSubtitle =>
+      'ما الذي يوجّه قراراتك هذا العام؟';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusLabel => 'التركيز الأساسي هذا العام';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusHint =>
+      'مثال: بناء استقلال مالي عبر مشروعي الناشئ';
+
+  @override
+  String get onboardingFlowLifeChangeLabel => 'ما الذي يجب أن يتغيّر';
+
+  @override
+  String get onboardingFlowLifeChangeHint =>
+      'مثال: التوقّف عن تأجيل جلسات العمل العميق';
+
+  @override
+  String get onboardingFlowLifeAlignmentTitle => 'قاعدة المواءمة';
+
+  @override
+  String get onboardingFlowLifeAlignmentSubtitle =>
+      'متى يجب اعتبار اليوم متوائماً مع أهدافك؟';
+
+  @override
+  String get onboardingFlowLifeAlignmentMinTask =>
+      'أكمل مهمة حاسمة واحدة على الأقل';
+
+  @override
+  String get onboardingFlowLifeAlignmentProductiveHours =>
+      'سجّل 3 ساعات منتجة أو أكثر';
+
+  @override
+  String get onboardingFlowLifeAlignmentFollowRoutine => 'اتّبع روتيني اليومي';
+
+  @override
+  String get onboardingFlowLifeAlignmentCustom => 'قاعدة مخصّصة';
+
+  @override
+  String get onboardingFlowLifeFinishButton => 'إنهاء إعداد الحياة';
+
+  @override
+  String get onboardingFlowEducationAppBarTitle => 'إعداد التعليم';
+
+  @override
+  String get onboardingFlowEducationFocusTitle => 'التركيز الحالي';
+
+  @override
+  String get onboardingFlowEducationFocusSubtitle =>
+      'ما هو هدفك التعليمي أو المهني الأساسي الآن؟';
+
+  @override
+  String get onboardingFlowEducationFocusUniversity => 'الجامعة';
+
+  @override
+  String get onboardingFlowEducationFocusExam => 'الامتحان';
+
+  @override
+  String get onboardingFlowEducationFocusCareerSwitch => 'تغيير المسار المهني';
+
+  @override
+  String get onboardingFlowEducationFocusSkillBuilding => 'بناء المهارات';
+
+  @override
+  String get onboardingFlowEducationInterestTagsLabel => 'وسوم الاهتمام';
+
+  @override
+  String get onboardingFlowEducationWeeklyTarget => 'الهدف الأسبوعي';
+
+  @override
+  String get onboardingFlowEducationItemsTitle => 'مواضيع الدراسة';
+
+  @override
+  String get onboardingFlowEducationItemsSubtitle =>
+      'أضِف الدورات أو الكتب أو المشاريع التي تعمل عليها حالياً.';
+
+  @override
+  String get onboardingFlowEducationAddItem => 'إضافة موضوع';
+
+  @override
+  String get onboardingFlowEducationAddItemHint =>
+      'مثال: التفاضل والتكامل 101، معسكر بايثون';
+
+  @override
+  String get onboardingFlowEducationAvailabilityTitle => 'التوفّر الأسبوعي';
+
+  @override
+  String get onboardingFlowEducationAvailabilitySubtitle =>
+      'ما الأيام التي يمكنك الدراسة فيها؟';
+
+  @override
+  String get onboardingFlowDayMonday => 'الاثنين';
+
+  @override
+  String get onboardingFlowDayTuesday => 'الثلاثاء';
+
+  @override
+  String get onboardingFlowDayWednesday => 'الأربعاء';
+
+  @override
+  String get onboardingFlowDayThursday => 'الخميس';
+
+  @override
+  String get onboardingFlowDayFriday => 'الجمعة';
+
+  @override
+  String get onboardingFlowDaySaturday => 'السبت';
+
+  @override
+  String get onboardingFlowDaySunday => 'الأحد';
+
+  @override
+  String get onboardingFlowEducationScheduleTitle => 'منشئ الجدول';
+
+  @override
+  String get onboardingFlowEducationScheduleSubtitle =>
+      'وزّعنا دقائقك الأسبوعية بالتساوي. عدّلها إذا لزم الأمر.';
+
+  @override
+  String get onboardingFlowEducationScheduleEmpty => 'لم يُنشأ أي جدول بعد.';
+
+  @override
+  String get onboardingFlowEducationReviewTitle => 'مراجعة وإنشاء';
+
+  @override
+  String get onboardingFlowEducationReviewSubtitle =>
+      'بيئة التعلّم الخاصة بك جاهزة.';
+
+  @override
+  String get onboardingFlowEducationReviewFocusLabel => 'التركيز';
+
+  @override
+  String get onboardingFlowEducationReviewActiveItems => 'المواضيع النشطة';
+
+  @override
+  String get onboardingFlowEducationFinishButton => 'إنهاء الإعداد';
+
+  @override
+  String get onboardingFlowFinanceAssetValueLabel => 'القيمة الحالية (\$)';
+
+  @override
+  String get templatesLibraryTitle => 'مكتبة القوالب';
+
+  @override
+  String templatesLibraryDomainHeader(Object domain) {
+    return 'القوالب · $domain';
+  }
+
+  @override
+  String get templatesScratchRoutine => 'روتين من الصفر';
+
+  @override
+  String get templatesReadyHeading => 'قوالب جاهزة';
+
+  @override
+  String get templatesRecommendCta =>
+      'لا تعرف من أين تبدأ؟ دعني أقترح عليك نقطة انطلاق مبنية على العلم.';
+
+  @override
+  String get templatesSearchHint => 'ابحث عن قوالب...';
+
+  @override
+  String get templatesDomainAll => 'الكل';
+
+  @override
+  String get templatesNoMatch => 'لا توجد قوالب مطابقة';
+
+  @override
+  String get templatesNotFoundTitle => 'لم يتم العثور على القالب';
+
+  @override
+  String get templatesNotFoundHeading => 'هذا القالب غير موجود';
+
+  @override
+  String templatesIdLabel(Object id) {
+    return 'المعرّف: $id';
+  }
+
+  @override
+  String get templatesSectionDescription => 'الوصف';
+
+  @override
+  String get templatesSectionWhy => 'لماذا هذا؟';
+
+  @override
+  String get templatesSectionContents => 'المحتويات';
+
+  @override
+  String get templatesSectionEvidence => 'الأساس العلمي';
+
+  @override
+  String get templatesUseCta => 'استخدم هذا القالب';
+
+  @override
+  String get templatesCustomizeFirst => 'خصّص أولاً';
+
+  @override
+  String get templatesStartStepByStep => 'ابدأ خطوة بخطوة';
+
+  @override
+  String templatesSaveFailed(Object error) {
+    return 'تعذّر حفظ الروتين: $error';
+  }
+
+  @override
+  String templatesAddedToList(Object title) {
+    return '✓ تمت إضافة \"$title\" إلى قائمة روتينك';
+  }
+
+  @override
+  String get templatesPlayerTitle => 'خطوة بخطوة';
+
+  @override
+  String get templatesNoSteps => 'هذا القالب لا يحتوي على خطوات';
+
+  @override
+  String templatesPlayerProgress(Object title, Object current, Object total) {
+    return '$title · $current/$total';
+  }
+
+  @override
+  String templatesStepNumber(Object number) {
+    return 'الخطوة $number';
+  }
+
+  @override
+  String get templatesBack => 'رجوع';
+
+  @override
+  String get templatesFinishAddRoutine => 'أنهِ وأضف إلى الروتين';
+
+  @override
+  String get templatesNextStep => 'الخطوة التالية';
+
+  @override
+  String templatesAddFailed(Object error) {
+    return 'تعذّرت الإضافة: $error';
+  }
+
+  @override
+  String get templatesUniversalTitle => 'المكتبة';
+
+  @override
+  String get templatesUniversalSearchHint =>
+      'ابحث عن قوالب أو لوحات أو بروتوكولات…';
+
+  @override
+  String get templatesUniversalEmptyCategory => 'لا يوجد محتوى في هذه الفئة';
+
+  @override
+  String get categoriesTitle => 'الفئات';
+
+  @override
+  String get categoriesArchive => 'الأرشيف';
+
+  @override
+  String get categoriesEmptyTitle => 'لا توجد فئات بعد';
+
+  @override
+  String get categoriesEmptyMessage => 'أضف فئتك الأولى للبدء.';
+
+  @override
+  String get categoriesSearchHint => 'ابحث عن فئات';
+
+  @override
+  String get categoriesNoMatchTitle => 'لا تطابق';
+
+  @override
+  String get categoriesNoMatchMessage => 'جرّب بحثًا مختلفًا.';
+
+  @override
+  String get categoriesInactive => 'غير نشطة';
+
+  @override
+  String get categoriesBuiltIn => 'مدمجة';
+
+  @override
+  String get categoriesUnarchived => 'تم إلغاء أرشفة الفئة';
+
+  @override
+  String get categoriesArchived => 'تمت أرشفة الفئة';
+
+  @override
+  String get categoriesActionFailed => 'فشل الإجراء';
+
+  @override
+  String get categoriesLoadFailedTitle => 'تعذّر تحميل الفئات';
+
+  @override
+  String get categoriesTryAgain => 'يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get categoriesNewCategory => 'فئة جديدة';
+
+  @override
+  String get categoriesFieldTitle => 'العنوان';
+
+  @override
+  String get categoriesFieldType => 'النوع';
+
+  @override
+  String get categoriesTypeBoolean => 'منطقي (تم / لم يتم)';
+
+  @override
+  String get categoriesTypeNumeric => 'رقمي (كجم، دقيقة، ₺، عدد)';
+
+  @override
+  String get categoriesTypeText => 'نص';
+
+  @override
+  String get categoriesTypeScale => 'مقياس (1-10، 0-5)';
+
+  @override
+  String get categoriesFieldUnit => 'الوحدة';
+
+  @override
+  String get categoriesFieldMin => 'الحد الأدنى';
+
+  @override
+  String get categoriesFieldMax => 'الحد الأقصى';
+
+  @override
+  String get categoriesFieldColor => 'اللون';
+
+  @override
+  String get categoriesFieldIcon => 'الأيقونة';
+
+  @override
+  String get categoriesCancel => 'إلغاء';
+
+  @override
+  String get categoriesCreate => 'إنشاء';
+
+  @override
+  String get categoriesNameRequired => 'الاسم مطلوب';
+
+  @override
+  String get categoriesNameTaken => 'الاسم مُستخدَم بالفعل';
+
+  @override
+  String get categoriesCreated => 'تم إنشاء الفئة';
+
+  @override
+  String get categoriesCreateFailed => 'تعذّر إنشاء الفئة';
+
+  @override
+  String get categoriesTypeShortBoolean => 'منطقي';
+
+  @override
+  String get categoriesTypeShortScale => 'مقياس';
+
+  @override
+  String get categoriesTypeShortNumeric => 'رقمي';
+
+  @override
+  String get categoriesDetailFallback => 'الفئة';
+
+  @override
+  String get categoriesNotFound => 'لم يتم العثور على الفئة';
+
+  @override
+  String categoriesDetailHeader(Object title) {
+    return 'الفئة · $title';
+  }
+
+  @override
+  String get categoriesSectionDetails => 'التفاصيل';
+
+  @override
+  String get categoriesActive => 'نشطة';
+
+  @override
+  String get categoriesSave => 'حفظ';
+
+  @override
+  String get categoriesSectionLogs => 'سجلات الإدخال';
+
+  @override
+  String get categoriesNoEntries => 'لا توجد إدخالات بعد.';
+
+  @override
+  String get categoriesSectionPlans => 'الخطط';
+
+  @override
+  String get categoriesAddPlan => 'إضافة خطة';
+
+  @override
+  String get categoriesNoPlans => 'لا توجد خطط بعد.';
+
+  @override
+  String get categoriesYes => 'نعم';
+
+  @override
+  String get categoriesNo => 'لا';
+
+  @override
+  String categoriesSourceLabel(Object source) {
+    return 'المصدر: $source';
+  }
+
+  @override
+  String get categoriesFilterAll => 'الكل';
+
+  @override
+  String get categoriesCadenceDaily => 'يومي';
+
+  @override
+  String get categoriesCadenceWeekly => 'أسبوعي';
+
+  @override
+  String get categoriesCadenceMonthly => 'شهري';
+
+  @override
+  String get categoriesCadenceYearly => 'سنوي';
+
+  @override
+  String get categoriesFilterWithNotes => 'مع ملاحظات';
+
+  @override
+  String get categoriesFilterRecent => 'حديثة';
+
+  @override
+  String get categoriesFilter7d => '7 أيام';
+
+  @override
+  String get categoriesFilter30d => '30 يومًا';
+
+  @override
+  String get categoriesFilter90d => '90 يومًا';
+
+  @override
+  String get categoriesSummaryCount => 'الإدخالات';
+
+  @override
+  String get categoriesSummaryTotal => 'الإجمالي';
+
+  @override
+  String get categoriesSummaryAvg => 'المتوسط';
+
+  @override
+  String get categoriesNewEntry => 'إدخال جديد';
+
+  @override
+  String get categoriesEditEntry => 'تعديل الإدخال';
+
+  @override
+  String get categoriesPickDate => 'اختر التاريخ';
+
+  @override
+  String get categoriesCompleted => 'مكتمل';
+
+  @override
+  String get categoriesFieldNote => 'ملاحظة';
+
+  @override
+  String get categoriesFieldSource => 'المصدر';
+
+  @override
+  String get categoriesDeleteConfirmTitle => 'حذف الفئة؟';
+
+  @override
+  String get categoriesDeleteConfirmBody =>
+      'سيتم حذف جميع الإدخالات ضمن هذه الفئة.';
+
+  @override
+  String get categoriesDelete => 'حذف';
+
+  @override
+  String get categoriesNewPlan => 'خطة جديدة';
+
+  @override
+  String get categoriesEditPlan => 'تعديل الخطة';
+
+  @override
+  String get categoriesFieldCadence => 'التكرار';
+
+  @override
+  String get categoriesFieldDetailOptional => 'التفاصيل (اختياري)';
+
+  @override
+  String get categoriesDeletePlanTitle => 'حذف الخطة؟';
+
+  @override
+  String get categoriesDeletePlanBody => 'سيتم حذف هذه الخطة نهائيًا.';
 }

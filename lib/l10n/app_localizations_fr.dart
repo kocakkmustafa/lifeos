@@ -7050,4 +7050,781 @@ class AppLocalizationsFr extends AppLocalizations {
   String templatesNoResults(Object query) {
     return 'Aucun résultat pour « $query »';
   }
+
+  @override
+  String get authErrorEmailPasswordRequired =>
+      '\"L\'e-mail et le mot de passe sont requis.\"';
+
+  @override
+  String get authErrorPasswordPolicy =>
+      '\"Le mot de passe ne respecte pas les règles de sécurité.\"';
+
+  @override
+  String get authConfirmEmailNotice =>
+      '\"Vérifie ta boîte mail — confirme ton compte.\"';
+
+  @override
+  String get authErrorCredentialsMismatch =>
+      '\"L\'e-mail ou le mot de passe ne correspond pas. Veux-tu réessayer ?\"';
+
+  @override
+  String get authForgotPasswordTitle => 'Réinitialiser le mot de passe';
+
+  @override
+  String get authForgotPasswordBody =>
+      'Un lien de réinitialisation sera envoyé à ton adresse e-mail.';
+
+  @override
+  String get authEmailHint => 'E-mail';
+
+  @override
+  String get authCancel => 'Annuler';
+
+  @override
+  String get authSend => 'Envoyer';
+
+  @override
+  String get authErrorValidEmailRequired =>
+      '\"Une adresse e-mail valide est requise.\"';
+
+  @override
+  String get authWelcomeTitle => 'Bienvenue sur\nLifeOS.';
+
+  @override
+  String get authWelcomeSubtitle => '\"Tes données t\'appartiennent.\"';
+
+  @override
+  String get authEmailLabel => 'E-MAIL';
+
+  @override
+  String get authEmailSampleHint => 'nom@exemple.com';
+
+  @override
+  String get authPasswordLabel => 'MOT DE PASSE';
+
+  @override
+  String get authForgotPasswordLink => 'Mot de passe oublié';
+
+  @override
+  String get authPasswordMinHint => 'au moins 8 caractères';
+
+  @override
+  String get authErrorLabel => 'ERREUR';
+
+  @override
+  String get authCreateAccount => 'Créer un compte';
+
+  @override
+  String get authSignIn => 'Se connecter';
+
+  @override
+  String get authContinueWithApple => 'Continuer avec Apple';
+
+  @override
+  String get authContinueWithGoogle => 'Continuer avec Google';
+
+  @override
+  String get authLegalPrefix => 'En continuant, tu acceptes les ';
+
+  @override
+  String get authTermsOfUse => 'Conditions d\'utilisation';
+
+  @override
+  String get authLegalAnd => ' et ';
+
+  @override
+  String get authPrivacyPolicy => 'Politique de confidentialité';
+
+  @override
+  String get authLegalSuffix => '.';
+
+  @override
+  String get authSignInTab => 'Se connecter';
+
+  @override
+  String get authSignUpTab => 'S\'inscrire';
+
+  @override
+  String get routinesDeleteConfirmTitle => 'Supprimer la routine ?';
+
+  @override
+  String get routinesDeleteCancel => 'Annuler';
+
+  @override
+  String get routinesDeleteConfirmButton => 'Supprimer';
+
+  @override
+  String routinesCompletedSnack(Object name) {
+    return '✓ \"$name\" terminée aujourd\'hui';
+  }
+
+  @override
+  String routinesDeletedSnack(Object name) {
+    return '\"$name\" supprimée';
+  }
+
+  @override
+  String routinesTodayCompletedSnack(Object name) {
+    return '✓ \"$name\" terminée';
+  }
+
+  @override
+  String get educationInsightsHeaderLabel => 'ANALYSES';
+
+  @override
+  String educationInsightsLoadError(Object error) {
+    return 'Erreur : $error';
+  }
+
+  @override
+  String get educationTaskTitleRequiredSnack => 'Titre requis';
+
+  @override
+  String get educationTaskTitleLabel => 'Titre';
+
+  @override
+  String get educationTaskPickDateButton => 'Choisir';
+
+  @override
+  String get educationTaskPriorityLabel => 'Priorité';
+
+  @override
+  String get educationTaskTrackerNone => 'Aucun';
+
+  @override
+  String get logEditTopBarLabel => 'Journal · Modifier';
+
+  @override
+  String get logEditTitle => 'Bilan quotidien';
+
+  @override
+  String get logEditSearchHint => 'Rechercher une catégorie';
+
+  @override
+  String get logEditNoValueYet => 'Pas encore de valeur';
+
+  @override
+  String get logEditNoRecordsYet => 'Pas encore d\'enregistrement';
+
+  @override
+  String get logEditSaveButton => 'Enregistrer';
+
+  @override
+  String get logEditCancelButton => 'Annuler';
+
+  @override
+  String get logEditTextLabel => 'Texte';
+
+  @override
+  String get lifeMilestoneCancelButton => 'Annuler';
+
+  @override
+  String get lifeMilestoneAddButton => 'Ajouter';
+
+  @override
+  String get healthBodyLastMeasurementMeta =>
+      'DERNIÈRE MESURE · CE MATIN 07:14';
+
+  @override
+  String get healthVitalsLastUpdatedMeta =>
+      'DERNIÈRE MISE À JOUR · 04:18 · APPLE WATCH';
+
+  @override
+  String get healthBloodworkValueLabel => 'Valeur';
+
+  @override
+  String get healthBloodworkSaveButton => 'Enregistrer';
+
+  @override
+  String get financeBudgetMonthHeader => 'CE MOIS-CI · AVRIL';
+
+  @override
+  String get financeSubsRoleTagFinance => 'FINANCE';
+
+  @override
+  String get financeSubsSectionActive => 'ACTIFS · 5';
+
+  @override
+  String get financeSubsSectionUnused => 'INUTILISÉS · 2';
+
+  @override
+  String get onboardingFlowLifeAppBarTitle => 'Configuration de vie';
+
+  @override
+  String get onboardingFlowSkip => 'Passer';
+
+  @override
+  String get onboardingFlowNext => 'Suivant';
+
+  @override
+  String get onboardingFlowBuilding => 'Création...';
+
+  @override
+  String get onboardingFlowLifeIdentityTitle => 'Qui veux-tu devenir ?';
+
+  @override
+  String get onboardingFlowLifeIdentitySubtitle =>
+      'Décris la personne que tu cherches à devenir.';
+
+  @override
+  String get onboardingFlowLifeIdentityHint =>
+      'p. ex. Un créateur discipliné et financièrement indépendant qui vit selon ses propres règles.';
+
+  @override
+  String get onboardingFlowLifeIdentityTagsLabel => 'ÉTIQUETTES D\'IDENTITÉ';
+
+  @override
+  String get onboardingFlowLifeDomainTitle => 'Priorités de vie';
+
+  @override
+  String get onboardingFlowLifeDomainSubtitle =>
+      'Évalue l\'importance de chaque domaine dans ta vie (1–5).';
+
+  @override
+  String get onboardingFlowLifeDomainHealth => 'Santé';
+
+  @override
+  String get onboardingFlowLifeDomainFinance => 'Finances';
+
+  @override
+  String get onboardingFlowLifeDomainEducation => 'Éducation';
+
+  @override
+  String get onboardingFlowLifeDomainRelationships => 'Relations';
+
+  @override
+  String get onboardingFlowLifeDomainMindset => 'État d\'esprit';
+
+  @override
+  String get onboardingFlowLifeDomainFreedom => 'Liberté';
+
+  @override
+  String get onboardingFlowLifeVisionTitle => 'Vision à long terme';
+
+  @override
+  String get onboardingFlowLifeVisionSubtitle =>
+      'Ajoute des objectifs sur différents horizons temporels.';
+
+  @override
+  String get onboardingFlowLifeAddGoal => 'Ajouter un objectif';
+
+  @override
+  String get onboardingFlowLifeGoalHorizonLabel => 'Horizon';
+
+  @override
+  String get onboardingFlowLifeGoalTitleLabel => 'Titre';
+
+  @override
+  String get onboardingFlowLifeGoalTargetLabel => 'Objectif mesurable';
+
+  @override
+  String get onboardingFlowLifeGoalTargetHint =>
+      'p. ex. 100 k€ de valeur nette';
+
+  @override
+  String get onboardingFlowCancel => 'Annuler';
+
+  @override
+  String get onboardingFlowAdd => 'Ajouter';
+
+  @override
+  String get onboardingFlowLifeDirectionTitle => 'Direction stratégique';
+
+  @override
+  String get onboardingFlowLifeDirectionSubtitle =>
+      'Qu\'est-ce qui guide tes décisions cette année ?';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusLabel =>
+      'PRIORITÉ PRINCIPALE CETTE ANNÉE';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusHint =>
+      'p. ex. Bâtir l\'indépendance financière grâce à ma startup';
+
+  @override
+  String get onboardingFlowLifeChangeLabel => 'CE QUI DOIT CHANGER';
+
+  @override
+  String get onboardingFlowLifeChangeHint =>
+      'p. ex. Arrêter de repousser les sessions de travail en profondeur';
+
+  @override
+  String get onboardingFlowLifeAlignmentTitle => 'Règle d\'alignement';
+
+  @override
+  String get onboardingFlowLifeAlignmentSubtitle =>
+      'Quand une journée doit-elle être considérée comme alignée sur tes objectifs ?';
+
+  @override
+  String get onboardingFlowLifeAlignmentMinTask =>
+      'Accomplir au moins 1 tâche critique';
+
+  @override
+  String get onboardingFlowLifeAlignmentProductiveHours =>
+      'Enregistrer 3+ heures productives';
+
+  @override
+  String get onboardingFlowLifeAlignmentFollowRoutine =>
+      'Suivre ma routine quotidienne';
+
+  @override
+  String get onboardingFlowLifeAlignmentCustom => 'Règle personnalisée';
+
+  @override
+  String get onboardingFlowLifeFinishButton =>
+      'Terminer la configuration de vie';
+
+  @override
+  String get onboardingFlowEducationAppBarTitle => 'Configuration éducative';
+
+  @override
+  String get onboardingFlowEducationFocusTitle => 'Focus actuel';
+
+  @override
+  String get onboardingFlowEducationFocusSubtitle =>
+      'Quel est ton principal objectif éducatif ou professionnel en ce moment ?';
+
+  @override
+  String get onboardingFlowEducationFocusUniversity => 'UNIVERSITÉ';
+
+  @override
+  String get onboardingFlowEducationFocusExam => 'EXAMEN';
+
+  @override
+  String get onboardingFlowEducationFocusCareerSwitch => 'RECONVERSION';
+
+  @override
+  String get onboardingFlowEducationFocusSkillBuilding =>
+      'DÉVELOPPEMENT DE COMPÉTENCES';
+
+  @override
+  String get onboardingFlowEducationInterestTagsLabel =>
+      'Étiquettes d\'intérêt';
+
+  @override
+  String get onboardingFlowEducationWeeklyTarget => 'Objectif hebdomadaire';
+
+  @override
+  String get onboardingFlowEducationItemsTitle => 'Sujets d\'étude';
+
+  @override
+  String get onboardingFlowEducationItemsSubtitle =>
+      'Ajoute les cours, livres ou projets sur lesquels tu travailles actuellement.';
+
+  @override
+  String get onboardingFlowEducationAddItem => 'Ajouter un sujet';
+
+  @override
+  String get onboardingFlowEducationAddItemHint =>
+      'p. ex. Calcul 101, Bootcamp Python';
+
+  @override
+  String get onboardingFlowEducationAvailabilityTitle =>
+      'Disponibilité hebdomadaire';
+
+  @override
+  String get onboardingFlowEducationAvailabilitySubtitle =>
+      'Quels jours es-tu disponible pour étudier ?';
+
+  @override
+  String get onboardingFlowDayMonday => 'Lundi';
+
+  @override
+  String get onboardingFlowDayTuesday => 'Mardi';
+
+  @override
+  String get onboardingFlowDayWednesday => 'Mercredi';
+
+  @override
+  String get onboardingFlowDayThursday => 'Jeudi';
+
+  @override
+  String get onboardingFlowDayFriday => 'Vendredi';
+
+  @override
+  String get onboardingFlowDaySaturday => 'Samedi';
+
+  @override
+  String get onboardingFlowDaySunday => 'Dimanche';
+
+  @override
+  String get onboardingFlowEducationScheduleTitle =>
+      'Créateur d\'emploi du temps';
+
+  @override
+  String get onboardingFlowEducationScheduleSubtitle =>
+      'Nous avons réparti tes minutes hebdomadaires équitablement. Ajuste si nécessaire.';
+
+  @override
+  String get onboardingFlowEducationScheduleEmpty =>
+      'Aucun emploi du temps créé pour l\'instant.';
+
+  @override
+  String get onboardingFlowEducationReviewTitle => 'Vérifier et créer';
+
+  @override
+  String get onboardingFlowEducationReviewSubtitle =>
+      'Ton environnement d\'apprentissage est prêt.';
+
+  @override
+  String get onboardingFlowEducationReviewFocusLabel => 'Focus';
+
+  @override
+  String get onboardingFlowEducationReviewActiveItems => 'Sujets actifs';
+
+  @override
+  String get onboardingFlowEducationFinishButton => 'Terminer la configuration';
+
+  @override
+  String get onboardingFlowFinanceAssetValueLabel => 'Valeur actuelle (\$)';
+
+  @override
+  String get templatesLibraryTitle => 'Bibliothèque de modèles';
+
+  @override
+  String templatesLibraryDomainHeader(Object domain) {
+    return 'Modèles · $domain';
+  }
+
+  @override
+  String get templatesScratchRoutine => 'Routine à partir de zéro';
+
+  @override
+  String get templatesReadyHeading => 'Modèles prêts à l\'emploi';
+
+  @override
+  String get templatesRecommendCta =>
+      'Vous ne savez pas par où commencer ? Laissez-moi vous suggérer un point de départ fondé sur la science.';
+
+  @override
+  String get templatesSearchHint => 'Rechercher des modèles...';
+
+  @override
+  String get templatesDomainAll => 'Tous';
+
+  @override
+  String get templatesNoMatch => 'Aucun modèle correspondant';
+
+  @override
+  String get templatesNotFoundTitle => 'Modèle introuvable';
+
+  @override
+  String get templatesNotFoundHeading => 'Ce modèle n\'existe pas';
+
+  @override
+  String templatesIdLabel(Object id) {
+    return 'ID : $id';
+  }
+
+  @override
+  String get templatesSectionDescription => 'DESCRIPTION';
+
+  @override
+  String get templatesSectionWhy => 'POURQUOI CELUI-CI ?';
+
+  @override
+  String get templatesSectionContents => 'CONTENU';
+
+  @override
+  String get templatesSectionEvidence => 'FONDEMENT SCIENTIFIQUE';
+
+  @override
+  String get templatesUseCta => 'Utiliser ce modèle';
+
+  @override
+  String get templatesCustomizeFirst => 'Personnaliser d\'abord';
+
+  @override
+  String get templatesStartStepByStep => 'Commencer étape par étape';
+
+  @override
+  String templatesSaveFailed(Object error) {
+    return 'Impossible d\'enregistrer la routine : $error';
+  }
+
+  @override
+  String templatesAddedToList(Object title) {
+    return '✓ « $title » ajouté à votre liste de routines';
+  }
+
+  @override
+  String get templatesPlayerTitle => 'Étape par étape';
+
+  @override
+  String get templatesNoSteps => 'Ce modèle n\'a aucune étape';
+
+  @override
+  String templatesPlayerProgress(Object title, Object current, Object total) {
+    return '$title · $current/$total';
+  }
+
+  @override
+  String templatesStepNumber(Object number) {
+    return 'ÉTAPE $number';
+  }
+
+  @override
+  String get templatesBack => 'Retour';
+
+  @override
+  String get templatesFinishAddRoutine => 'Terminer et ajouter à la routine';
+
+  @override
+  String get templatesNextStep => 'Étape suivante';
+
+  @override
+  String templatesAddFailed(Object error) {
+    return 'Impossible d\'ajouter : $error';
+  }
+
+  @override
+  String get templatesUniversalTitle => 'Bibliothèque';
+
+  @override
+  String get templatesUniversalSearchHint =>
+      'Rechercher modèles, panels, protocoles…';
+
+  @override
+  String get templatesUniversalEmptyCategory =>
+      'Aucun contenu dans cette catégorie';
+
+  @override
+  String get categoriesTitle => 'Catégories';
+
+  @override
+  String get categoriesArchive => 'Archives';
+
+  @override
+  String get categoriesEmptyTitle => 'Aucune catégorie pour l\'instant';
+
+  @override
+  String get categoriesEmptyMessage =>
+      'Ajoutez votre première catégorie pour commencer.';
+
+  @override
+  String get categoriesSearchHint => 'Rechercher des catégories';
+
+  @override
+  String get categoriesNoMatchTitle => 'Aucune correspondance';
+
+  @override
+  String get categoriesNoMatchMessage => 'Essayez une autre recherche.';
+
+  @override
+  String get categoriesInactive => 'Inactive';
+
+  @override
+  String get categoriesBuiltIn => 'Intégrée';
+
+  @override
+  String get categoriesUnarchived => 'Catégorie désarchivée';
+
+  @override
+  String get categoriesArchived => 'Catégorie archivée';
+
+  @override
+  String get categoriesActionFailed => 'Échec de l\'action';
+
+  @override
+  String get categoriesLoadFailedTitle =>
+      'Impossible de charger les catégories';
+
+  @override
+  String get categoriesTryAgain => 'Veuillez réessayer.';
+
+  @override
+  String get categoriesNewCategory => 'Nouvelle catégorie';
+
+  @override
+  String get categoriesFieldTitle => 'Titre';
+
+  @override
+  String get categoriesFieldType => 'Type';
+
+  @override
+  String get categoriesTypeBoolean => 'Booléen (fait / non fait)';
+
+  @override
+  String get categoriesTypeNumeric => 'Numérique (kg, min, ₺, unités)';
+
+  @override
+  String get categoriesTypeText => 'Texte';
+
+  @override
+  String get categoriesTypeScale => 'Échelle (1-10, 0-5)';
+
+  @override
+  String get categoriesFieldUnit => 'Unité';
+
+  @override
+  String get categoriesFieldMin => 'Min';
+
+  @override
+  String get categoriesFieldMax => 'Max';
+
+  @override
+  String get categoriesFieldColor => 'Couleur';
+
+  @override
+  String get categoriesFieldIcon => 'Icône';
+
+  @override
+  String get categoriesCancel => 'Annuler';
+
+  @override
+  String get categoriesCreate => 'Créer';
+
+  @override
+  String get categoriesNameRequired => 'Le nom est requis';
+
+  @override
+  String get categoriesNameTaken => 'Ce nom est déjà utilisé';
+
+  @override
+  String get categoriesCreated => 'Catégorie créée';
+
+  @override
+  String get categoriesCreateFailed => 'Impossible de créer la catégorie';
+
+  @override
+  String get categoriesTypeShortBoolean => 'Booléen';
+
+  @override
+  String get categoriesTypeShortScale => 'Échelle';
+
+  @override
+  String get categoriesTypeShortNumeric => 'Numérique';
+
+  @override
+  String get categoriesDetailFallback => 'Catégorie';
+
+  @override
+  String get categoriesNotFound => 'Catégorie introuvable';
+
+  @override
+  String categoriesDetailHeader(Object title) {
+    return 'Catégorie · $title';
+  }
+
+  @override
+  String get categoriesSectionDetails => 'Détails';
+
+  @override
+  String get categoriesActive => 'Active';
+
+  @override
+  String get categoriesSave => 'Enregistrer';
+
+  @override
+  String get categoriesSectionLogs => 'Journaux';
+
+  @override
+  String get categoriesNoEntries => 'Aucune entrée pour l\'instant.';
+
+  @override
+  String get categoriesSectionPlans => 'Plans';
+
+  @override
+  String get categoriesAddPlan => 'Ajouter un plan';
+
+  @override
+  String get categoriesNoPlans => 'Aucun plan pour l\'instant.';
+
+  @override
+  String get categoriesYes => 'Oui';
+
+  @override
+  String get categoriesNo => 'Non';
+
+  @override
+  String categoriesSourceLabel(Object source) {
+    return 'Source : $source';
+  }
+
+  @override
+  String get categoriesFilterAll => 'Tous';
+
+  @override
+  String get categoriesCadenceDaily => 'Quotidien';
+
+  @override
+  String get categoriesCadenceWeekly => 'Hebdomadaire';
+
+  @override
+  String get categoriesCadenceMonthly => 'Mensuel';
+
+  @override
+  String get categoriesCadenceYearly => 'Annuel';
+
+  @override
+  String get categoriesFilterWithNotes => 'Avec notes';
+
+  @override
+  String get categoriesFilterRecent => 'Récents';
+
+  @override
+  String get categoriesFilter7d => '7j';
+
+  @override
+  String get categoriesFilter30d => '30j';
+
+  @override
+  String get categoriesFilter90d => '90j';
+
+  @override
+  String get categoriesSummaryCount => 'Entrées';
+
+  @override
+  String get categoriesSummaryTotal => 'Total';
+
+  @override
+  String get categoriesSummaryAvg => 'Moy.';
+
+  @override
+  String get categoriesNewEntry => 'Nouvelle entrée';
+
+  @override
+  String get categoriesEditEntry => 'Modifier l\'entrée';
+
+  @override
+  String get categoriesPickDate => 'Choisir une date';
+
+  @override
+  String get categoriesCompleted => 'Terminé';
+
+  @override
+  String get categoriesFieldNote => 'Note';
+
+  @override
+  String get categoriesFieldSource => 'Source';
+
+  @override
+  String get categoriesDeleteConfirmTitle => 'Supprimer la catégorie ?';
+
+  @override
+  String get categoriesDeleteConfirmBody =>
+      'Toutes les entrées de cette catégorie seront supprimées.';
+
+  @override
+  String get categoriesDelete => 'Supprimer';
+
+  @override
+  String get categoriesNewPlan => 'Nouveau plan';
+
+  @override
+  String get categoriesEditPlan => 'Modifier le plan';
+
+  @override
+  String get categoriesFieldCadence => 'Fréquence';
+
+  @override
+  String get categoriesFieldDetailOptional => 'Détails (facultatif)';
+
+  @override
+  String get categoriesDeletePlanTitle => 'Supprimer le plan ?';
+
+  @override
+  String get categoriesDeletePlanBody =>
+      'Ce plan sera définitivement supprimé.';
 }

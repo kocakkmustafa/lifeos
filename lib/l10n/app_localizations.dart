@@ -12787,6 +12787,1428 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'\"{query}\" için sonuç yok'**
   String templatesNoResults(Object query);
+
+  /// No description provided for @authErrorEmailPasswordRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"E-posta ve şifre gerekli.\"'**
+  String get authErrorEmailPasswordRequired;
+
+  /// No description provided for @authErrorPasswordPolicy.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"Şifre güvenlik kurallarına uymuyor.\"'**
+  String get authErrorPasswordPolicy;
+
+  /// No description provided for @authConfirmEmailNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"E-postanı kontrol et — hesabını onayla.\"'**
+  String get authConfirmEmailNotice;
+
+  /// No description provided for @authErrorCredentialsMismatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"E-posta ya da şifre eşleşmiyor. Bir daha denemek ister misin?\"'**
+  String get authErrorCredentialsMismatch;
+
+  /// No description provided for @authForgotPasswordTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre sıfırlama'**
+  String get authForgotPasswordTitle;
+
+  /// No description provided for @authForgotPasswordBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta adresine sıfırlama bağlantısı gönderilecek.'**
+  String get authForgotPasswordBody;
+
+  /// No description provided for @authEmailHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta'**
+  String get authEmailHint;
+
+  /// No description provided for @authCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get authCancel;
+
+  /// No description provided for @authSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get authSend;
+
+  /// No description provided for @authErrorValidEmailRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"Geçerli bir e-posta gerekli.\"'**
+  String get authErrorValidEmailRequired;
+
+  /// No description provided for @authWelcomeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'LifeOS\'a\nhoş geldin.'**
+  String get authWelcomeTitle;
+
+  /// No description provided for @authWelcomeSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"Verilerin senin.\"'**
+  String get authWelcomeSubtitle;
+
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-POSTA'**
+  String get authEmailLabel;
+
+  /// No description provided for @authEmailSampleHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'kaan@ornek.com'**
+  String get authEmailSampleHint;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'ŞİFRE'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authForgotPasswordLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifremi unuttum'**
+  String get authForgotPasswordLink;
+
+  /// No description provided for @authPasswordMinHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'en az 8 karakter'**
+  String get authPasswordMinHint;
+
+  /// No description provided for @authErrorLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'HATA'**
+  String get authErrorLabel;
+
+  /// No description provided for @authCreateAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap oluştur'**
+  String get authCreateAccount;
+
+  /// No description provided for @authSignIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yap'**
+  String get authSignIn;
+
+  /// No description provided for @authContinueWithApple.
+  ///
+  /// In tr, this message translates to:
+  /// **'Apple ile devam'**
+  String get authContinueWithApple;
+
+  /// No description provided for @authContinueWithGoogle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google ile devam'**
+  String get authContinueWithGoogle;
+
+  /// No description provided for @authLegalPrefix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam ederek '**
+  String get authLegalPrefix;
+
+  /// No description provided for @authTermsOfUse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanım koşulları'**
+  String get authTermsOfUse;
+
+  /// No description provided for @authLegalAnd.
+  ///
+  /// In tr, this message translates to:
+  /// **' ve '**
+  String get authLegalAnd;
+
+  /// No description provided for @authPrivacyPolicy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik politikası'**
+  String get authPrivacyPolicy;
+
+  /// No description provided for @authLegalSuffix.
+  ///
+  /// In tr, this message translates to:
+  /// **'\'nı kabul edersin.'**
+  String get authLegalSuffix;
+
+  /// No description provided for @authSignInTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yap'**
+  String get authSignInTab;
+
+  /// No description provided for @authSignUpTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt ol'**
+  String get authSignUpTab;
+
+  /// No description provided for @routinesDeleteConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rutini sil?'**
+  String get routinesDeleteConfirmTitle;
+
+  /// No description provided for @routinesDeleteCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get routinesDeleteCancel;
+
+  /// No description provided for @routinesDeleteConfirmButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get routinesDeleteConfirmButton;
+
+  /// No description provided for @routinesCompletedSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'✓ \"{name}\" bugün tamamlandı'**
+  String routinesCompletedSnack(Object name);
+
+  /// No description provided for @routinesDeletedSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{name}\" silindi'**
+  String routinesDeletedSnack(Object name);
+
+  /// No description provided for @routinesTodayCompletedSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'✓ \"{name}\" tamamlandı'**
+  String routinesTodayCompletedSnack(Object name);
+
+  /// No description provided for @educationInsightsHeaderLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İÇGÖRÜLER'**
+  String get educationInsightsHeaderLabel;
+
+  /// No description provided for @educationInsightsLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hata: {error}'**
+  String educationInsightsLoadError(Object error);
+
+  /// No description provided for @educationTaskTitleRequiredSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık gerekli'**
+  String get educationTaskTitleRequiredSnack;
+
+  /// No description provided for @educationTaskTitleLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık'**
+  String get educationTaskTitleLabel;
+
+  /// No description provided for @educationTaskPickDateButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seç'**
+  String get educationTaskPickDateButton;
+
+  /// No description provided for @educationTaskPriorityLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öncelik'**
+  String get educationTaskPriorityLabel;
+
+  /// No description provided for @educationTaskTrackerNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yok'**
+  String get educationTaskTrackerNone;
+
+  /// No description provided for @logEditTopBarLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Log · Düzenle'**
+  String get logEditTopBarLabel;
+
+  /// No description provided for @logEditTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük Check-in'**
+  String get logEditTitle;
+
+  /// No description provided for @logEditSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori ara'**
+  String get logEditSearchHint;
+
+  /// No description provided for @logEditNoValueYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz değer yok'**
+  String get logEditNoValueYet;
+
+  /// No description provided for @logEditNoRecordsYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kayıt yok'**
+  String get logEditNoRecordsYet;
+
+  /// No description provided for @logEditSaveButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get logEditSaveButton;
+
+  /// No description provided for @logEditCancelButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get logEditCancelButton;
+
+  /// No description provided for @logEditTextLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin'**
+  String get logEditTextLabel;
+
+  /// No description provided for @lifeMilestoneCancelButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get lifeMilestoneCancelButton;
+
+  /// No description provided for @lifeMilestoneAddButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get lifeMilestoneAddButton;
+
+  /// No description provided for @healthBodyLastMeasurementMeta.
+  ///
+  /// In tr, this message translates to:
+  /// **'SON ÖLÇÜM · BU SABAH 07:14'**
+  String get healthBodyLastMeasurementMeta;
+
+  /// No description provided for @healthVitalsLastUpdatedMeta.
+  ///
+  /// In tr, this message translates to:
+  /// **'SON GÜNCELLEME · 04:18 · APPLE WATCH'**
+  String get healthVitalsLastUpdatedMeta;
+
+  /// No description provided for @healthBloodworkValueLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değer'**
+  String get healthBloodworkValueLabel;
+
+  /// No description provided for @healthBloodworkSaveButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get healthBloodworkSaveButton;
+
+  /// No description provided for @financeBudgetMonthHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'BU AY · NİSAN'**
+  String get financeBudgetMonthHeader;
+
+  /// No description provided for @financeSubsRoleTagFinance.
+  ///
+  /// In tr, this message translates to:
+  /// **'FİNANS'**
+  String get financeSubsRoleTagFinance;
+
+  /// No description provided for @financeSubsSectionActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'AKTİF · 5'**
+  String get financeSubsSectionActive;
+
+  /// No description provided for @financeSubsSectionUnused.
+  ///
+  /// In tr, this message translates to:
+  /// **'KULLANILMIYOR · 2'**
+  String get financeSubsSectionUnused;
+
+  /// No description provided for @onboardingFlowLifeAppBarTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaşam Kurulumu'**
+  String get onboardingFlowLifeAppBarTitle;
+
+  /// No description provided for @onboardingFlowSkip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atla'**
+  String get onboardingFlowSkip;
+
+  /// No description provided for @onboardingFlowNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'İleri'**
+  String get onboardingFlowNext;
+
+  /// No description provided for @onboardingFlowBuilding.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oluşturuluyor...'**
+  String get onboardingFlowBuilding;
+
+  /// No description provided for @onboardingFlowLifeIdentityTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kim Olmak İstiyorsun?'**
+  String get onboardingFlowLifeIdentityTitle;
+
+  /// No description provided for @onboardingFlowLifeIdentitySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Olmaya çalıştığın kişiyi tanımla.'**
+  String get onboardingFlowLifeIdentitySubtitle;
+
+  /// No description provided for @onboardingFlowLifeIdentityHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'örn. Kendi şartlarında yaşayan, disiplinli ve finansal bağımsız bir üretici.'**
+  String get onboardingFlowLifeIdentityHint;
+
+  /// No description provided for @onboardingFlowLifeIdentityTagsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'KİMLİK ETİKETLERİ'**
+  String get onboardingFlowLifeIdentityTagsLabel;
+
+  /// No description provided for @onboardingFlowLifeDomainTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaşam Öncelikleri'**
+  String get onboardingFlowLifeDomainTitle;
+
+  /// No description provided for @onboardingFlowLifeDomainSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her alanın hayatındaki önemini değerlendir (1–5).'**
+  String get onboardingFlowLifeDomainSubtitle;
+
+  /// No description provided for @onboardingFlowLifeDomainHealth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık'**
+  String get onboardingFlowLifeDomainHealth;
+
+  /// No description provided for @onboardingFlowLifeDomainFinance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Finans'**
+  String get onboardingFlowLifeDomainFinance;
+
+  /// No description provided for @onboardingFlowLifeDomainEducation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eğitim'**
+  String get onboardingFlowLifeDomainEducation;
+
+  /// No description provided for @onboardingFlowLifeDomainRelationships.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlişkiler'**
+  String get onboardingFlowLifeDomainRelationships;
+
+  /// No description provided for @onboardingFlowLifeDomainMindset.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zihniyet'**
+  String get onboardingFlowLifeDomainMindset;
+
+  /// No description provided for @onboardingFlowLifeDomainFreedom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Özgürlük'**
+  String get onboardingFlowLifeDomainFreedom;
+
+  /// No description provided for @onboardingFlowLifeVisionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzun Vadeli Vizyon'**
+  String get onboardingFlowLifeVisionTitle;
+
+  /// No description provided for @onboardingFlowLifeVisionSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farklı zaman ufuklarında hedefler ekle.'**
+  String get onboardingFlowLifeVisionSubtitle;
+
+  /// No description provided for @onboardingFlowLifeAddGoal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef Ekle'**
+  String get onboardingFlowLifeAddGoal;
+
+  /// No description provided for @onboardingFlowLifeGoalHorizonLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ufuk'**
+  String get onboardingFlowLifeGoalHorizonLabel;
+
+  /// No description provided for @onboardingFlowLifeGoalTitleLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık'**
+  String get onboardingFlowLifeGoalTitleLabel;
+
+  /// No description provided for @onboardingFlowLifeGoalTargetLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ölçülebilir Hedef'**
+  String get onboardingFlowLifeGoalTargetLabel;
+
+  /// No description provided for @onboardingFlowLifeGoalTargetHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'örn. 100 bin TL net değer'**
+  String get onboardingFlowLifeGoalTargetHint;
+
+  /// No description provided for @onboardingFlowCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get onboardingFlowCancel;
+
+  /// No description provided for @onboardingFlowAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get onboardingFlowAdd;
+
+  /// No description provided for @onboardingFlowLifeDirectionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Stratejik Yön'**
+  String get onboardingFlowLifeDirectionTitle;
+
+  /// No description provided for @onboardingFlowLifeDirectionSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yıl kararlarına ne yön veriyor?'**
+  String get onboardingFlowLifeDirectionSubtitle;
+
+  /// No description provided for @onboardingFlowLifePrimaryFocusLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'BU YILKİ BİRİNCİL ODAK'**
+  String get onboardingFlowLifePrimaryFocusLabel;
+
+  /// No description provided for @onboardingFlowLifePrimaryFocusHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'örn. Girişimimle finansal bağımsızlık inşa etmek'**
+  String get onboardingFlowLifePrimaryFocusHint;
+
+  /// No description provided for @onboardingFlowLifeChangeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'NE DEĞİŞMELİ'**
+  String get onboardingFlowLifeChangeLabel;
+
+  /// No description provided for @onboardingFlowLifeChangeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'örn. Derin çalışma seanslarını ertelemeyi bırakmak'**
+  String get onboardingFlowLifeChangeHint;
+
+  /// No description provided for @onboardingFlowLifeAlignmentTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizalama Kuralı'**
+  String get onboardingFlowLifeAlignmentTitle;
+
+  /// No description provided for @onboardingFlowLifeAlignmentSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir gün ne zaman hedeflerinle hizalı sayılmalı?'**
+  String get onboardingFlowLifeAlignmentSubtitle;
+
+  /// No description provided for @onboardingFlowLifeAlignmentMinTask.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az 1 kritik görevi tamamla'**
+  String get onboardingFlowLifeAlignmentMinTask;
+
+  /// No description provided for @onboardingFlowLifeAlignmentProductiveHours.
+  ///
+  /// In tr, this message translates to:
+  /// **'3+ verimli saat kaydet'**
+  String get onboardingFlowLifeAlignmentProductiveHours;
+
+  /// No description provided for @onboardingFlowLifeAlignmentFollowRoutine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük rutinime uy'**
+  String get onboardingFlowLifeAlignmentFollowRoutine;
+
+  /// No description provided for @onboardingFlowLifeAlignmentCustom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Özel kural'**
+  String get onboardingFlowLifeAlignmentCustom;
+
+  /// No description provided for @onboardingFlowLifeFinishButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaşam Kurulumunu Bitir'**
+  String get onboardingFlowLifeFinishButton;
+
+  /// No description provided for @onboardingFlowEducationAppBarTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eğitim Kurulumu'**
+  String get onboardingFlowEducationAppBarTitle;
+
+  /// No description provided for @onboardingFlowEducationFocusTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut Odak'**
+  String get onboardingFlowEducationFocusTitle;
+
+  /// No description provided for @onboardingFlowEducationFocusSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu anki birincil eğitim veya kariyer hedefin nedir?'**
+  String get onboardingFlowEducationFocusSubtitle;
+
+  /// No description provided for @onboardingFlowEducationFocusUniversity.
+  ///
+  /// In tr, this message translates to:
+  /// **'ÜNİVERSİTE'**
+  String get onboardingFlowEducationFocusUniversity;
+
+  /// No description provided for @onboardingFlowEducationFocusExam.
+  ///
+  /// In tr, this message translates to:
+  /// **'SINAV'**
+  String get onboardingFlowEducationFocusExam;
+
+  /// No description provided for @onboardingFlowEducationFocusCareerSwitch.
+  ///
+  /// In tr, this message translates to:
+  /// **'KARİYER DEĞİŞİMİ'**
+  String get onboardingFlowEducationFocusCareerSwitch;
+
+  /// No description provided for @onboardingFlowEducationFocusSkillBuilding.
+  ///
+  /// In tr, this message translates to:
+  /// **'BECERİ GELİŞTİRME'**
+  String get onboardingFlowEducationFocusSkillBuilding;
+
+  /// No description provided for @onboardingFlowEducationInterestTagsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlgi Etiketleri'**
+  String get onboardingFlowEducationInterestTagsLabel;
+
+  /// No description provided for @onboardingFlowEducationWeeklyTarget.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık Hedef'**
+  String get onboardingFlowEducationWeeklyTarget;
+
+  /// No description provided for @onboardingFlowEducationItemsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çalışma Konuları'**
+  String get onboardingFlowEducationItemsTitle;
+
+  /// No description provided for @onboardingFlowEducationItemsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu anda üzerinde çalıştığın dersleri, kitapları veya projeleri ekle.'**
+  String get onboardingFlowEducationItemsSubtitle;
+
+  /// No description provided for @onboardingFlowEducationAddItem.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konu Ekle'**
+  String get onboardingFlowEducationAddItem;
+
+  /// No description provided for @onboardingFlowEducationAddItemHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. Kalkülüs 101, Python Kampı'**
+  String get onboardingFlowEducationAddItemHint;
+
+  /// No description provided for @onboardingFlowEducationAvailabilityTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık Uygunluk'**
+  String get onboardingFlowEducationAvailabilityTitle;
+
+  /// No description provided for @onboardingFlowEducationAvailabilitySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi günler çalışmaya uygunsun?'**
+  String get onboardingFlowEducationAvailabilitySubtitle;
+
+  /// No description provided for @onboardingFlowDayMonday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pazartesi'**
+  String get onboardingFlowDayMonday;
+
+  /// No description provided for @onboardingFlowDayTuesday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Salı'**
+  String get onboardingFlowDayTuesday;
+
+  /// No description provided for @onboardingFlowDayWednesday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çarşamba'**
+  String get onboardingFlowDayWednesday;
+
+  /// No description provided for @onboardingFlowDayThursday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Perşembe'**
+  String get onboardingFlowDayThursday;
+
+  /// No description provided for @onboardingFlowDayFriday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cuma'**
+  String get onboardingFlowDayFriday;
+
+  /// No description provided for @onboardingFlowDaySaturday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cumartesi'**
+  String get onboardingFlowDaySaturday;
+
+  /// No description provided for @onboardingFlowDaySunday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pazar'**
+  String get onboardingFlowDaySunday;
+
+  /// No description provided for @onboardingFlowEducationScheduleTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Program Oluşturucu'**
+  String get onboardingFlowEducationScheduleTitle;
+
+  /// No description provided for @onboardingFlowEducationScheduleSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık dakikalarını eşit dağıttık. Gerekirse düzenle.'**
+  String get onboardingFlowEducationScheduleSubtitle;
+
+  /// No description provided for @onboardingFlowEducationScheduleEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz program oluşturulmadı.'**
+  String get onboardingFlowEducationScheduleEmpty;
+
+  /// No description provided for @onboardingFlowEducationReviewTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gözden Geçir & Oluştur'**
+  String get onboardingFlowEducationReviewTitle;
+
+  /// No description provided for @onboardingFlowEducationReviewSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eğitim ortamın hazır.'**
+  String get onboardingFlowEducationReviewSubtitle;
+
+  /// No description provided for @onboardingFlowEducationReviewFocusLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odak'**
+  String get onboardingFlowEducationReviewFocusLabel;
+
+  /// No description provided for @onboardingFlowEducationReviewActiveItems.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif Konular'**
+  String get onboardingFlowEducationReviewActiveItems;
+
+  /// No description provided for @onboardingFlowEducationFinishButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurulumu Bitir'**
+  String get onboardingFlowEducationFinishButton;
+
+  /// No description provided for @onboardingFlowFinanceAssetValueLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncel Değer (\$)'**
+  String get onboardingFlowFinanceAssetValueLabel;
+
+  /// No description provided for @templatesLibraryTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şablon Kütüphanesi'**
+  String get templatesLibraryTitle;
+
+  /// No description provided for @templatesLibraryDomainHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şablonlar · {domain}'**
+  String templatesLibraryDomainHeader(Object domain);
+
+  /// No description provided for @templatesScratchRoutine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıfırdan rutin'**
+  String get templatesScratchRoutine;
+
+  /// No description provided for @templatesReadyHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır Şablonlar'**
+  String get templatesReadyHeading;
+
+  /// No description provided for @templatesRecommendCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nereden başlayacağını bilmiyor musun? Sana bilim-destekli bir başlangıç önereyim.'**
+  String get templatesRecommendCta;
+
+  /// No description provided for @templatesSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şablon ara...'**
+  String get templatesSearchHint;
+
+  /// No description provided for @templatesDomainAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get templatesDomainAll;
+
+  /// No description provided for @templatesNoMatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşen şablon yok'**
+  String get templatesNoMatch;
+
+  /// No description provided for @templatesNotFoundTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şablon bulunamadı'**
+  String get templatesNotFoundTitle;
+
+  /// No description provided for @templatesNotFoundHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu şablon mevcut değil'**
+  String get templatesNotFoundHeading;
+
+  /// No description provided for @templatesIdLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'ID: {id}'**
+  String templatesIdLabel(Object id);
+
+  /// No description provided for @templatesSectionDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'AÇIKLAMA'**
+  String get templatesSectionDescription;
+
+  /// No description provided for @templatesSectionWhy.
+  ///
+  /// In tr, this message translates to:
+  /// **'NEDEN BU?'**
+  String get templatesSectionWhy;
+
+  /// No description provided for @templatesSectionContents.
+  ///
+  /// In tr, this message translates to:
+  /// **'İÇİNDEKİLER'**
+  String get templatesSectionContents;
+
+  /// No description provided for @templatesSectionEvidence.
+  ///
+  /// In tr, this message translates to:
+  /// **'BİLİMSEL DAYANAK'**
+  String get templatesSectionEvidence;
+
+  /// No description provided for @templatesUseCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Şablonu Kullan'**
+  String get templatesUseCta;
+
+  /// No description provided for @templatesCustomizeFirst.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce özelleştir'**
+  String get templatesCustomizeFirst;
+
+  /// No description provided for @templatesStartStepByStep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adım adım başlat'**
+  String get templatesStartStepByStep;
+
+  /// No description provided for @templatesSaveFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rutin kaydedilemedi: {error}'**
+  String templatesSaveFailed(Object error);
+
+  /// No description provided for @templatesAddedToList.
+  ///
+  /// In tr, this message translates to:
+  /// **'✓ \"{title}\" rutin listenize eklendi'**
+  String templatesAddedToList(Object title);
+
+  /// No description provided for @templatesPlayerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adım adım'**
+  String get templatesPlayerTitle;
+
+  /// No description provided for @templatesNoSteps.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu şablonun adımları yok'**
+  String get templatesNoSteps;
+
+  /// No description provided for @templatesPlayerProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} · {current}/{total}'**
+  String templatesPlayerProgress(Object title, Object current, Object total);
+
+  /// No description provided for @templatesStepNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'ADIM {number}'**
+  String templatesStepNumber(Object number);
+
+  /// No description provided for @templatesBack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri'**
+  String get templatesBack;
+
+  /// No description provided for @templatesFinishAddRoutine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitir ve rutine ekle'**
+  String get templatesFinishAddRoutine;
+
+  /// No description provided for @templatesNextStep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki adım'**
+  String get templatesNextStep;
+
+  /// No description provided for @templatesAddFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklenemedi: {error}'**
+  String templatesAddFailed(Object error);
+
+  /// No description provided for @templatesUniversalTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kütüphane'**
+  String get templatesUniversalTitle;
+
+  /// No description provided for @templatesUniversalSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şablon, panel, protokol ara…'**
+  String get templatesUniversalSearchHint;
+
+  /// No description provided for @templatesUniversalEmptyCategory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kategoride içerik yok'**
+  String get templatesUniversalEmptyCategory;
+
+  /// No description provided for @categoriesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategoriler'**
+  String get categoriesTitle;
+
+  /// No description provided for @categoriesArchive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşiv'**
+  String get categoriesArchive;
+
+  /// No description provided for @categoriesEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kategori yok'**
+  String get categoriesEmptyTitle;
+
+  /// No description provided for @categoriesEmptyMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlamak için ilk kategorini ekle.'**
+  String get categoriesEmptyMessage;
+
+  /// No description provided for @categoriesSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori ara'**
+  String get categoriesSearchHint;
+
+  /// No description provided for @categoriesNoMatchTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşme yok'**
+  String get categoriesNoMatchTitle;
+
+  /// No description provided for @categoriesNoMatchMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farklı bir arama dene.'**
+  String get categoriesNoMatchMessage;
+
+  /// No description provided for @categoriesInactive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pasif'**
+  String get categoriesInactive;
+
+  /// No description provided for @categoriesBuiltIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır'**
+  String get categoriesBuiltIn;
+
+  /// No description provided for @categoriesUnarchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori arşivden çıkarıldı'**
+  String get categoriesUnarchived;
+
+  /// No description provided for @categoriesArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori arşivlendi'**
+  String get categoriesArchived;
+
+  /// No description provided for @categoriesActionFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem başarısız'**
+  String get categoriesActionFailed;
+
+  /// No description provided for @categoriesLoadFailedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategoriler yüklenemedi'**
+  String get categoriesLoadFailedTitle;
+
+  /// No description provided for @categoriesTryAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lütfen tekrar dene.'**
+  String get categoriesTryAgain;
+
+  /// No description provided for @categoriesNewCategory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni Kategori'**
+  String get categoriesNewCategory;
+
+  /// No description provided for @categoriesFieldTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık'**
+  String get categoriesFieldTitle;
+
+  /// No description provided for @categoriesFieldType.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tip'**
+  String get categoriesFieldType;
+
+  /// No description provided for @categoriesTypeBoolean.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boolean (yap / yapma)'**
+  String get categoriesTypeBoolean;
+
+  /// No description provided for @categoriesTypeNumeric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayısal (kg, dk, ₺, adet)'**
+  String get categoriesTypeNumeric;
+
+  /// No description provided for @categoriesTypeText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin'**
+  String get categoriesTypeText;
+
+  /// No description provided for @categoriesTypeScale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Skala (1-10, 0-5)'**
+  String get categoriesTypeScale;
+
+  /// No description provided for @categoriesFieldUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birim'**
+  String get categoriesFieldUnit;
+
+  /// No description provided for @categoriesFieldMin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Min'**
+  String get categoriesFieldMin;
+
+  /// No description provided for @categoriesFieldMax.
+  ///
+  /// In tr, this message translates to:
+  /// **'Max'**
+  String get categoriesFieldMax;
+
+  /// No description provided for @categoriesFieldColor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Renk'**
+  String get categoriesFieldColor;
+
+  /// No description provided for @categoriesFieldIcon.
+  ///
+  /// In tr, this message translates to:
+  /// **'İkon'**
+  String get categoriesFieldIcon;
+
+  /// No description provided for @categoriesCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get categoriesCancel;
+
+  /// No description provided for @categoriesCreate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oluştur'**
+  String get categoriesCreate;
+
+  /// No description provided for @categoriesNameRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsim gerekli'**
+  String get categoriesNameRequired;
+
+  /// No description provided for @categoriesNameTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsim zaten kullanılıyor'**
+  String get categoriesNameTaken;
+
+  /// No description provided for @categoriesCreated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori oluşturuldu'**
+  String get categoriesCreated;
+
+  /// No description provided for @categoriesCreateFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori oluşturulamadı'**
+  String get categoriesCreateFailed;
+
+  /// No description provided for @categoriesTypeShortBoolean.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boolean'**
+  String get categoriesTypeShortBoolean;
+
+  /// No description provided for @categoriesTypeShortScale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Skala'**
+  String get categoriesTypeShortScale;
+
+  /// No description provided for @categoriesTypeShortNumeric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayısal'**
+  String get categoriesTypeShortNumeric;
+
+  /// No description provided for @categoriesDetailFallback.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori'**
+  String get categoriesDetailFallback;
+
+  /// No description provided for @categoriesNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori bulunamadı'**
+  String get categoriesNotFound;
+
+  /// No description provided for @categoriesDetailHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori · {title}'**
+  String categoriesDetailHeader(Object title);
+
+  /// No description provided for @categoriesSectionDetails.
+  ///
+  /// In tr, this message translates to:
+  /// **'Detaylar'**
+  String get categoriesSectionDetails;
+
+  /// No description provided for @categoriesActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif'**
+  String get categoriesActive;
+
+  /// No description provided for @categoriesSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get categoriesSave;
+
+  /// No description provided for @categoriesSectionLogs.
+  ///
+  /// In tr, this message translates to:
+  /// **'Log Kayıtları'**
+  String get categoriesSectionLogs;
+
+  /// No description provided for @categoriesNoEntries.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kayıt yok.'**
+  String get categoriesNoEntries;
+
+  /// No description provided for @categoriesSectionPlans.
+  ///
+  /// In tr, this message translates to:
+  /// **'Planlar'**
+  String get categoriesSectionPlans;
+
+  /// No description provided for @categoriesAddPlan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Plan ekle'**
+  String get categoriesAddPlan;
+
+  /// No description provided for @categoriesNoPlans.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz plan yok.'**
+  String get categoriesNoPlans;
+
+  /// No description provided for @categoriesYes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evet'**
+  String get categoriesYes;
+
+  /// No description provided for @categoriesNo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hayır'**
+  String get categoriesNo;
+
+  /// No description provided for @categoriesSourceLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak: {source}'**
+  String categoriesSourceLabel(Object source);
+
+  /// No description provided for @categoriesFilterAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get categoriesFilterAll;
+
+  /// No description provided for @categoriesCadenceDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük'**
+  String get categoriesCadenceDaily;
+
+  /// No description provided for @categoriesCadenceWeekly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık'**
+  String get categoriesCadenceWeekly;
+
+  /// No description provided for @categoriesCadenceMonthly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık'**
+  String get categoriesCadenceMonthly;
+
+  /// No description provided for @categoriesCadenceYearly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıllık'**
+  String get categoriesCadenceYearly;
+
+  /// No description provided for @categoriesFilterWithNotes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Notlu'**
+  String get categoriesFilterWithNotes;
+
+  /// No description provided for @categoriesFilterRecent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni'**
+  String get categoriesFilterRecent;
+
+  /// No description provided for @categoriesFilter7d.
+  ///
+  /// In tr, this message translates to:
+  /// **'7g'**
+  String get categoriesFilter7d;
+
+  /// No description provided for @categoriesFilter30d.
+  ///
+  /// In tr, this message translates to:
+  /// **'30g'**
+  String get categoriesFilter30d;
+
+  /// No description provided for @categoriesFilter90d.
+  ///
+  /// In tr, this message translates to:
+  /// **'90g'**
+  String get categoriesFilter90d;
+
+  /// No description provided for @categoriesSummaryCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt'**
+  String get categoriesSummaryCount;
+
+  /// No description provided for @categoriesSummaryTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam'**
+  String get categoriesSummaryTotal;
+
+  /// No description provided for @categoriesSummaryAvg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ort.'**
+  String get categoriesSummaryAvg;
+
+  /// No description provided for @categoriesNewEntry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni Kayıt'**
+  String get categoriesNewEntry;
+
+  /// No description provided for @categoriesEditEntry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydı Düzenle'**
+  String get categoriesEditEntry;
+
+  /// No description provided for @categoriesPickDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih seç'**
+  String get categoriesPickDate;
+
+  /// No description provided for @categoriesCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlandı'**
+  String get categoriesCompleted;
+
+  /// No description provided for @categoriesFieldNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Not'**
+  String get categoriesFieldNote;
+
+  /// No description provided for @categoriesFieldSource.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak'**
+  String get categoriesFieldSource;
+
+  /// No description provided for @categoriesDeleteConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori silinsin mi?'**
+  String get categoriesDeleteConfirmTitle;
+
+  /// No description provided for @categoriesDeleteConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kategori altındaki tüm kayıtlar silinecek.'**
+  String get categoriesDeleteConfirmBody;
+
+  /// No description provided for @categoriesDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get categoriesDelete;
+
+  /// No description provided for @categoriesNewPlan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni Plan'**
+  String get categoriesNewPlan;
+
+  /// No description provided for @categoriesEditPlan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Planı Düzenle'**
+  String get categoriesEditPlan;
+
+  /// No description provided for @categoriesFieldCadence.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıklık'**
+  String get categoriesFieldCadence;
+
+  /// No description provided for @categoriesFieldDetailOptional.
+  ///
+  /// In tr, this message translates to:
+  /// **'Detay (opsiyonel)'**
+  String get categoriesFieldDetailOptional;
+
+  /// No description provided for @categoriesDeletePlanTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Plan silinsin mi?'**
+  String get categoriesDeletePlanTitle;
+
+  /// No description provided for @categoriesDeletePlanBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu plan kalıcı olarak silinecek.'**
+  String get categoriesDeletePlanBody;
 }
 
 class _AppLocalizationsDelegate

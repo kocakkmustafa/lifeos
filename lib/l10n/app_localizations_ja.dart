@@ -6839,4 +6839,747 @@ class AppLocalizationsJa extends AppLocalizations {
   String templatesNoResults(Object query) {
     return '「$query」の結果はありません';
   }
+
+  @override
+  String get authErrorEmailPasswordRequired => '\"メールアドレスとパスワードが必要です。\"';
+
+  @override
+  String get authErrorPasswordPolicy => '\"パスワードがセキュリティ要件を満たしていません。\"';
+
+  @override
+  String get authConfirmEmailNotice => '\"メールを確認して、アカウントを認証してください。\"';
+
+  @override
+  String get authErrorCredentialsMismatch =>
+      '\"メールアドレスかパスワードが一致しません。もう一度お試しになりますか？\"';
+
+  @override
+  String get authForgotPasswordTitle => 'パスワードをリセット';
+
+  @override
+  String get authForgotPasswordBody => 'リセット用のリンクがメールアドレスに送信されます。';
+
+  @override
+  String get authEmailHint => 'メールアドレス';
+
+  @override
+  String get authCancel => 'キャンセル';
+
+  @override
+  String get authSend => '送信';
+
+  @override
+  String get authErrorValidEmailRequired => '\"有効なメールアドレスが必要です。\"';
+
+  @override
+  String get authWelcomeTitle => 'LifeOSへ\nようこそ。';
+
+  @override
+  String get authWelcomeSubtitle => '\"データはあなたのものです。\"';
+
+  @override
+  String get authEmailLabel => 'メールアドレス';
+
+  @override
+  String get authEmailSampleHint => 'name@example.com';
+
+  @override
+  String get authPasswordLabel => 'パスワード';
+
+  @override
+  String get authForgotPasswordLink => 'パスワードをお忘れですか';
+
+  @override
+  String get authPasswordMinHint => '8文字以上';
+
+  @override
+  String get authErrorLabel => 'エラー';
+
+  @override
+  String get authCreateAccount => 'アカウントを作成';
+
+  @override
+  String get authSignIn => 'ログイン';
+
+  @override
+  String get authContinueWithApple => 'Appleで続行';
+
+  @override
+  String get authContinueWithGoogle => 'Googleで続行';
+
+  @override
+  String get authLegalPrefix => '続行すると、';
+
+  @override
+  String get authTermsOfUse => '利用規約';
+
+  @override
+  String get authLegalAnd => 'と';
+
+  @override
+  String get authPrivacyPolicy => 'プライバシーポリシー';
+
+  @override
+  String get authLegalSuffix => 'に同意したことになります。';
+
+  @override
+  String get authSignInTab => 'ログイン';
+
+  @override
+  String get authSignUpTab => '新規登録';
+
+  @override
+  String get routinesDeleteConfirmTitle => 'ルーティンを削除しますか?';
+
+  @override
+  String get routinesDeleteCancel => 'やめる';
+
+  @override
+  String get routinesDeleteConfirmButton => '削除';
+
+  @override
+  String routinesCompletedSnack(Object name) {
+    return '✓ 「$name」を今日完了しました';
+  }
+
+  @override
+  String routinesDeletedSnack(Object name) {
+    return '「$name」を削除しました';
+  }
+
+  @override
+  String routinesTodayCompletedSnack(Object name) {
+    return '✓ 「$name」を完了しました';
+  }
+
+  @override
+  String get educationInsightsHeaderLabel => 'インサイト';
+
+  @override
+  String educationInsightsLoadError(Object error) {
+    return 'エラー: $error';
+  }
+
+  @override
+  String get educationTaskTitleRequiredSnack => 'タイトルが必要です';
+
+  @override
+  String get educationTaskTitleLabel => 'タイトル';
+
+  @override
+  String get educationTaskPickDateButton => '選択';
+
+  @override
+  String get educationTaskPriorityLabel => '優先度';
+
+  @override
+  String get educationTaskTrackerNone => 'なし';
+
+  @override
+  String get logEditTopBarLabel => 'ログ · 編集';
+
+  @override
+  String get logEditTitle => 'デイリーチェックイン';
+
+  @override
+  String get logEditSearchHint => 'カテゴリを検索';
+
+  @override
+  String get logEditNoValueYet => 'まだ値がありません';
+
+  @override
+  String get logEditNoRecordsYet => 'まだ記録がありません';
+
+  @override
+  String get logEditSaveButton => '保存';
+
+  @override
+  String get logEditCancelButton => 'キャンセル';
+
+  @override
+  String get logEditTextLabel => 'テキスト';
+
+  @override
+  String get lifeMilestoneCancelButton => 'キャンセル';
+
+  @override
+  String get lifeMilestoneAddButton => '追加';
+
+  @override
+  String get healthBodyLastMeasurementMeta => '最終測定 · 今朝 07:14';
+
+  @override
+  String get healthVitalsLastUpdatedMeta => '最終更新 · 04:18 · APPLE WATCH';
+
+  @override
+  String get healthBloodworkValueLabel => '値';
+
+  @override
+  String get healthBloodworkSaveButton => '保存';
+
+  @override
+  String get financeBudgetMonthHeader => '今月 · 4月';
+
+  @override
+  String get financeSubsRoleTagFinance => 'ファイナンス';
+
+  @override
+  String get financeSubsSectionActive => 'アクティブ · 5';
+
+  @override
+  String get financeSubsSectionUnused => '未使用 · 2';
+
+  @override
+  String get onboardingFlowLifeAppBarTitle => 'ライフ設定';
+
+  @override
+  String get onboardingFlowSkip => 'スキップ';
+
+  @override
+  String get onboardingFlowNext => '次へ';
+
+  @override
+  String get onboardingFlowBuilding => '作成中...';
+
+  @override
+  String get onboardingFlowLifeIdentityTitle => 'どんな自分になりたいですか？';
+
+  @override
+  String get onboardingFlowLifeIdentitySubtitle => 'なろうとしている自分を表現してください。';
+
+  @override
+  String get onboardingFlowLifeIdentityHint =>
+      '例：自分の価値観で生き、規律正しく経済的に自立したクリエイター。';
+
+  @override
+  String get onboardingFlowLifeIdentityTagsLabel => 'アイデンティティタグ';
+
+  @override
+  String get onboardingFlowLifeDomainTitle => '人生の優先事項';
+
+  @override
+  String get onboardingFlowLifeDomainSubtitle => '各分野が人生でどれほど重要か評価してください（1〜5）。';
+
+  @override
+  String get onboardingFlowLifeDomainHealth => '健康';
+
+  @override
+  String get onboardingFlowLifeDomainFinance => 'ファイナンス';
+
+  @override
+  String get onboardingFlowLifeDomainEducation => '教育';
+
+  @override
+  String get onboardingFlowLifeDomainRelationships => '人間関係';
+
+  @override
+  String get onboardingFlowLifeDomainMindset => 'マインドセット';
+
+  @override
+  String get onboardingFlowLifeDomainFreedom => '自由';
+
+  @override
+  String get onboardingFlowLifeVisionTitle => '長期的なビジョン';
+
+  @override
+  String get onboardingFlowLifeVisionSubtitle => 'さまざまな時間軸で目標を追加しましょう。';
+
+  @override
+  String get onboardingFlowLifeAddGoal => '目標を追加';
+
+  @override
+  String get onboardingFlowLifeGoalHorizonLabel => '期間';
+
+  @override
+  String get onboardingFlowLifeGoalTitleLabel => 'タイトル';
+
+  @override
+  String get onboardingFlowLifeGoalTargetLabel => '測定可能な目標';
+
+  @override
+  String get onboardingFlowLifeGoalTargetHint => '例：純資産1,000万円';
+
+  @override
+  String get onboardingFlowCancel => 'キャンセル';
+
+  @override
+  String get onboardingFlowAdd => '追加';
+
+  @override
+  String get onboardingFlowLifeDirectionTitle => '戦略的な方向性';
+
+  @override
+  String get onboardingFlowLifeDirectionSubtitle => '今年の決断を導いているものは何ですか？';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusLabel => '今年の最優先事項';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusHint => '例：自分のスタートアップで経済的自立を築く';
+
+  @override
+  String get onboardingFlowLifeChangeLabel => '何を変えるべきか';
+
+  @override
+  String get onboardingFlowLifeChangeHint => '例：ディープワークの先延ばしをやめる';
+
+  @override
+  String get onboardingFlowLifeAlignmentTitle => '整合ルール';
+
+  @override
+  String get onboardingFlowLifeAlignmentSubtitle =>
+      'どんなときに、その日が目標に沿っていたとみなすべきですか？';
+
+  @override
+  String get onboardingFlowLifeAlignmentMinTask => '重要なタスクを少なくとも1つ完了する';
+
+  @override
+  String get onboardingFlowLifeAlignmentProductiveHours => '3時間以上の生産的な時間を記録する';
+
+  @override
+  String get onboardingFlowLifeAlignmentFollowRoutine => '毎日のルーティンに従う';
+
+  @override
+  String get onboardingFlowLifeAlignmentCustom => 'カスタムルール';
+
+  @override
+  String get onboardingFlowLifeFinishButton => 'ライフ設定を完了';
+
+  @override
+  String get onboardingFlowEducationAppBarTitle => '学習設定';
+
+  @override
+  String get onboardingFlowEducationFocusTitle => '現在の重点';
+
+  @override
+  String get onboardingFlowEducationFocusSubtitle =>
+      '今、あなたの主な学習またはキャリアの目標は何ですか？';
+
+  @override
+  String get onboardingFlowEducationFocusUniversity => '大学';
+
+  @override
+  String get onboardingFlowEducationFocusExam => '試験';
+
+  @override
+  String get onboardingFlowEducationFocusCareerSwitch => 'キャリアチェンジ';
+
+  @override
+  String get onboardingFlowEducationFocusSkillBuilding => 'スキル習得';
+
+  @override
+  String get onboardingFlowEducationInterestTagsLabel => '興味タグ';
+
+  @override
+  String get onboardingFlowEducationWeeklyTarget => '週間目標';
+
+  @override
+  String get onboardingFlowEducationItemsTitle => '学習トピック';
+
+  @override
+  String get onboardingFlowEducationItemsSubtitle =>
+      '現在取り組んでいる講座・書籍・プロジェクトを追加しましょう。';
+
+  @override
+  String get onboardingFlowEducationAddItem => 'トピックを追加';
+
+  @override
+  String get onboardingFlowEducationAddItemHint => '例：微積分101、Pythonブートキャンプ';
+
+  @override
+  String get onboardingFlowEducationAvailabilityTitle => '週間の空き状況';
+
+  @override
+  String get onboardingFlowEducationAvailabilitySubtitle => 'どの曜日に勉強できますか？';
+
+  @override
+  String get onboardingFlowDayMonday => '月曜日';
+
+  @override
+  String get onboardingFlowDayTuesday => '火曜日';
+
+  @override
+  String get onboardingFlowDayWednesday => '水曜日';
+
+  @override
+  String get onboardingFlowDayThursday => '木曜日';
+
+  @override
+  String get onboardingFlowDayFriday => '金曜日';
+
+  @override
+  String get onboardingFlowDaySaturday => '土曜日';
+
+  @override
+  String get onboardingFlowDaySunday => '日曜日';
+
+  @override
+  String get onboardingFlowEducationScheduleTitle => 'スケジュール作成';
+
+  @override
+  String get onboardingFlowEducationScheduleSubtitle =>
+      '週の分数を均等に振り分けました。必要に応じて調整してください。';
+
+  @override
+  String get onboardingFlowEducationScheduleEmpty => 'まだスケジュールが作成されていません。';
+
+  @override
+  String get onboardingFlowEducationReviewTitle => '確認して作成';
+
+  @override
+  String get onboardingFlowEducationReviewSubtitle => '学習環境の準備が整いました。';
+
+  @override
+  String get onboardingFlowEducationReviewFocusLabel => '重点';
+
+  @override
+  String get onboardingFlowEducationReviewActiveItems => 'アクティブなトピック';
+
+  @override
+  String get onboardingFlowEducationFinishButton => 'セットアップを完了';
+
+  @override
+  String get onboardingFlowFinanceAssetValueLabel => '現在価値（\$）';
+
+  @override
+  String get templatesLibraryTitle => 'テンプレートライブラリ';
+
+  @override
+  String templatesLibraryDomainHeader(Object domain) {
+    return 'テンプレート · $domain';
+  }
+
+  @override
+  String get templatesScratchRoutine => 'ゼロからルーティン';
+
+  @override
+  String get templatesReadyHeading => '既製テンプレート';
+
+  @override
+  String get templatesRecommendCta => 'どこから始めればいいか分からない？科学に基づいたスタート地点を提案します。';
+
+  @override
+  String get templatesSearchHint => 'テンプレートを検索...';
+
+  @override
+  String get templatesDomainAll => 'すべて';
+
+  @override
+  String get templatesNoMatch => '一致するテンプレートがありません';
+
+  @override
+  String get templatesNotFoundTitle => 'テンプレートが見つかりません';
+
+  @override
+  String get templatesNotFoundHeading => 'このテンプレートは存在しません';
+
+  @override
+  String templatesIdLabel(Object id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get templatesSectionDescription => '説明';
+
+  @override
+  String get templatesSectionWhy => 'なぜこれ？';
+
+  @override
+  String get templatesSectionContents => '内容';
+
+  @override
+  String get templatesSectionEvidence => '科学的根拠';
+
+  @override
+  String get templatesUseCta => 'このテンプレートを使う';
+
+  @override
+  String get templatesCustomizeFirst => '先にカスタマイズ';
+
+  @override
+  String get templatesStartStepByStep => 'ステップごとに開始';
+
+  @override
+  String templatesSaveFailed(Object error) {
+    return 'ルーティンを保存できませんでした: $error';
+  }
+
+  @override
+  String templatesAddedToList(Object title) {
+    return '✓ 「$title」をルーティンリストに追加しました';
+  }
+
+  @override
+  String get templatesPlayerTitle => 'ステップごと';
+
+  @override
+  String get templatesNoSteps => 'このテンプレートにはステップがありません';
+
+  @override
+  String templatesPlayerProgress(Object title, Object current, Object total) {
+    return '$title · $current/$total';
+  }
+
+  @override
+  String templatesStepNumber(Object number) {
+    return 'ステップ $number';
+  }
+
+  @override
+  String get templatesBack => '戻る';
+
+  @override
+  String get templatesFinishAddRoutine => '完了してルーティンに追加';
+
+  @override
+  String get templatesNextStep => '次のステップ';
+
+  @override
+  String templatesAddFailed(Object error) {
+    return '追加できませんでした: $error';
+  }
+
+  @override
+  String get templatesUniversalTitle => 'ライブラリ';
+
+  @override
+  String get templatesUniversalSearchHint => 'テンプレート・パネル・プロトコルを検索…';
+
+  @override
+  String get templatesUniversalEmptyCategory => 'このカテゴリーにコンテンツがありません';
+
+  @override
+  String get categoriesTitle => 'カテゴリー';
+
+  @override
+  String get categoriesArchive => 'アーカイブ';
+
+  @override
+  String get categoriesEmptyTitle => 'まだカテゴリーがありません';
+
+  @override
+  String get categoriesEmptyMessage => '最初のカテゴリーを追加して始めましょう。';
+
+  @override
+  String get categoriesSearchHint => 'カテゴリーを検索';
+
+  @override
+  String get categoriesNoMatchTitle => '一致なし';
+
+  @override
+  String get categoriesNoMatchMessage => '別のキーワードで検索してみてください。';
+
+  @override
+  String get categoriesInactive => '非アクティブ';
+
+  @override
+  String get categoriesBuiltIn => '標準';
+
+  @override
+  String get categoriesUnarchived => 'カテゴリーをアーカイブ解除しました';
+
+  @override
+  String get categoriesArchived => 'カテゴリーをアーカイブしました';
+
+  @override
+  String get categoriesActionFailed => '操作に失敗しました';
+
+  @override
+  String get categoriesLoadFailedTitle => 'カテゴリーを読み込めませんでした';
+
+  @override
+  String get categoriesTryAgain => 'もう一度お試しください。';
+
+  @override
+  String get categoriesNewCategory => '新しいカテゴリー';
+
+  @override
+  String get categoriesFieldTitle => 'タイトル';
+
+  @override
+  String get categoriesFieldType => 'タイプ';
+
+  @override
+  String get categoriesTypeBoolean => 'ブール（実施／未実施）';
+
+  @override
+  String get categoriesTypeNumeric => '数値（kg、分、₺、回数）';
+
+  @override
+  String get categoriesTypeText => 'テキスト';
+
+  @override
+  String get categoriesTypeScale => 'スケール（1-10、0-5）';
+
+  @override
+  String get categoriesFieldUnit => '単位';
+
+  @override
+  String get categoriesFieldMin => '最小';
+
+  @override
+  String get categoriesFieldMax => '最大';
+
+  @override
+  String get categoriesFieldColor => '色';
+
+  @override
+  String get categoriesFieldIcon => 'アイコン';
+
+  @override
+  String get categoriesCancel => 'キャンセル';
+
+  @override
+  String get categoriesCreate => '作成';
+
+  @override
+  String get categoriesNameRequired => '名前が必要です';
+
+  @override
+  String get categoriesNameTaken => 'その名前は既に使われています';
+
+  @override
+  String get categoriesCreated => 'カテゴリーを作成しました';
+
+  @override
+  String get categoriesCreateFailed => 'カテゴリーを作成できませんでした';
+
+  @override
+  String get categoriesTypeShortBoolean => 'ブール';
+
+  @override
+  String get categoriesTypeShortScale => 'スケール';
+
+  @override
+  String get categoriesTypeShortNumeric => '数値';
+
+  @override
+  String get categoriesDetailFallback => 'カテゴリー';
+
+  @override
+  String get categoriesNotFound => 'カテゴリーが見つかりません';
+
+  @override
+  String categoriesDetailHeader(Object title) {
+    return 'カテゴリー · $title';
+  }
+
+  @override
+  String get categoriesSectionDetails => '詳細';
+
+  @override
+  String get categoriesActive => 'アクティブ';
+
+  @override
+  String get categoriesSave => '保存';
+
+  @override
+  String get categoriesSectionLogs => 'ログ記録';
+
+  @override
+  String get categoriesNoEntries => 'まだ記録がありません。';
+
+  @override
+  String get categoriesSectionPlans => 'プラン';
+
+  @override
+  String get categoriesAddPlan => 'プランを追加';
+
+  @override
+  String get categoriesNoPlans => 'まだプランがありません。';
+
+  @override
+  String get categoriesYes => 'はい';
+
+  @override
+  String get categoriesNo => 'いいえ';
+
+  @override
+  String categoriesSourceLabel(Object source) {
+    return '出典: $source';
+  }
+
+  @override
+  String get categoriesFilterAll => 'すべて';
+
+  @override
+  String get categoriesCadenceDaily => '毎日';
+
+  @override
+  String get categoriesCadenceWeekly => '毎週';
+
+  @override
+  String get categoriesCadenceMonthly => '毎月';
+
+  @override
+  String get categoriesCadenceYearly => '毎年';
+
+  @override
+  String get categoriesFilterWithNotes => 'メモあり';
+
+  @override
+  String get categoriesFilterRecent => '最近';
+
+  @override
+  String get categoriesFilter7d => '7日';
+
+  @override
+  String get categoriesFilter30d => '30日';
+
+  @override
+  String get categoriesFilter90d => '90日';
+
+  @override
+  String get categoriesSummaryCount => '記録';
+
+  @override
+  String get categoriesSummaryTotal => '合計';
+
+  @override
+  String get categoriesSummaryAvg => '平均';
+
+  @override
+  String get categoriesNewEntry => '新しい記録';
+
+  @override
+  String get categoriesEditEntry => '記録を編集';
+
+  @override
+  String get categoriesPickDate => '日付を選択';
+
+  @override
+  String get categoriesCompleted => '完了';
+
+  @override
+  String get categoriesFieldNote => 'メモ';
+
+  @override
+  String get categoriesFieldSource => '出典';
+
+  @override
+  String get categoriesDeleteConfirmTitle => 'カテゴリーを削除しますか？';
+
+  @override
+  String get categoriesDeleteConfirmBody => 'このカテゴリーのすべての記録が削除されます。';
+
+  @override
+  String get categoriesDelete => '削除';
+
+  @override
+  String get categoriesNewPlan => '新しいプラン';
+
+  @override
+  String get categoriesEditPlan => 'プランを編集';
+
+  @override
+  String get categoriesFieldCadence => '頻度';
+
+  @override
+  String get categoriesFieldDetailOptional => '詳細（任意）';
+
+  @override
+  String get categoriesDeletePlanTitle => 'プランを削除しますか？';
+
+  @override
+  String get categoriesDeletePlanBody => 'このプランは完全に削除されます。';
 }

@@ -6971,4 +6971,764 @@ class AppLocalizationsTr extends AppLocalizations {
   String templatesNoResults(Object query) {
     return '\"$query\" için sonuç yok';
   }
+
+  @override
+  String get authErrorEmailPasswordRequired => '\"E-posta ve şifre gerekli.\"';
+
+  @override
+  String get authErrorPasswordPolicy =>
+      '\"Şifre güvenlik kurallarına uymuyor.\"';
+
+  @override
+  String get authConfirmEmailNotice =>
+      '\"E-postanı kontrol et — hesabını onayla.\"';
+
+  @override
+  String get authErrorCredentialsMismatch =>
+      '\"E-posta ya da şifre eşleşmiyor. Bir daha denemek ister misin?\"';
+
+  @override
+  String get authForgotPasswordTitle => 'Şifre sıfırlama';
+
+  @override
+  String get authForgotPasswordBody =>
+      'E-posta adresine sıfırlama bağlantısı gönderilecek.';
+
+  @override
+  String get authEmailHint => 'E-posta';
+
+  @override
+  String get authCancel => 'İptal';
+
+  @override
+  String get authSend => 'Gönder';
+
+  @override
+  String get authErrorValidEmailRequired => '\"Geçerli bir e-posta gerekli.\"';
+
+  @override
+  String get authWelcomeTitle => 'LifeOS\'a\nhoş geldin.';
+
+  @override
+  String get authWelcomeSubtitle => '\"Verilerin senin.\"';
+
+  @override
+  String get authEmailLabel => 'E-POSTA';
+
+  @override
+  String get authEmailSampleHint => 'kaan@ornek.com';
+
+  @override
+  String get authPasswordLabel => 'ŞİFRE';
+
+  @override
+  String get authForgotPasswordLink => 'Şifremi unuttum';
+
+  @override
+  String get authPasswordMinHint => 'en az 8 karakter';
+
+  @override
+  String get authErrorLabel => 'HATA';
+
+  @override
+  String get authCreateAccount => 'Hesap oluştur';
+
+  @override
+  String get authSignIn => 'Giriş yap';
+
+  @override
+  String get authContinueWithApple => 'Apple ile devam';
+
+  @override
+  String get authContinueWithGoogle => 'Google ile devam';
+
+  @override
+  String get authLegalPrefix => 'Devam ederek ';
+
+  @override
+  String get authTermsOfUse => 'Kullanım koşulları';
+
+  @override
+  String get authLegalAnd => ' ve ';
+
+  @override
+  String get authPrivacyPolicy => 'Gizlilik politikası';
+
+  @override
+  String get authLegalSuffix => '\'nı kabul edersin.';
+
+  @override
+  String get authSignInTab => 'Giriş yap';
+
+  @override
+  String get authSignUpTab => 'Kayıt ol';
+
+  @override
+  String get routinesDeleteConfirmTitle => 'Rutini sil?';
+
+  @override
+  String get routinesDeleteCancel => 'Vazgeç';
+
+  @override
+  String get routinesDeleteConfirmButton => 'Sil';
+
+  @override
+  String routinesCompletedSnack(Object name) {
+    return '✓ \"$name\" bugün tamamlandı';
+  }
+
+  @override
+  String routinesDeletedSnack(Object name) {
+    return '\"$name\" silindi';
+  }
+
+  @override
+  String routinesTodayCompletedSnack(Object name) {
+    return '✓ \"$name\" tamamlandı';
+  }
+
+  @override
+  String get educationInsightsHeaderLabel => 'İÇGÖRÜLER';
+
+  @override
+  String educationInsightsLoadError(Object error) {
+    return 'Hata: $error';
+  }
+
+  @override
+  String get educationTaskTitleRequiredSnack => 'Başlık gerekli';
+
+  @override
+  String get educationTaskTitleLabel => 'Başlık';
+
+  @override
+  String get educationTaskPickDateButton => 'Seç';
+
+  @override
+  String get educationTaskPriorityLabel => 'Öncelik';
+
+  @override
+  String get educationTaskTrackerNone => 'Yok';
+
+  @override
+  String get logEditTopBarLabel => 'Log · Düzenle';
+
+  @override
+  String get logEditTitle => 'Günlük Check-in';
+
+  @override
+  String get logEditSearchHint => 'Kategori ara';
+
+  @override
+  String get logEditNoValueYet => 'Henüz değer yok';
+
+  @override
+  String get logEditNoRecordsYet => 'Henüz kayıt yok';
+
+  @override
+  String get logEditSaveButton => 'Kaydet';
+
+  @override
+  String get logEditCancelButton => 'İptal';
+
+  @override
+  String get logEditTextLabel => 'Metin';
+
+  @override
+  String get lifeMilestoneCancelButton => 'İptal';
+
+  @override
+  String get lifeMilestoneAddButton => 'Ekle';
+
+  @override
+  String get healthBodyLastMeasurementMeta => 'SON ÖLÇÜM · BU SABAH 07:14';
+
+  @override
+  String get healthVitalsLastUpdatedMeta =>
+      'SON GÜNCELLEME · 04:18 · APPLE WATCH';
+
+  @override
+  String get healthBloodworkValueLabel => 'Değer';
+
+  @override
+  String get healthBloodworkSaveButton => 'Kaydet';
+
+  @override
+  String get financeBudgetMonthHeader => 'BU AY · NİSAN';
+
+  @override
+  String get financeSubsRoleTagFinance => 'FİNANS';
+
+  @override
+  String get financeSubsSectionActive => 'AKTİF · 5';
+
+  @override
+  String get financeSubsSectionUnused => 'KULLANILMIYOR · 2';
+
+  @override
+  String get onboardingFlowLifeAppBarTitle => 'Yaşam Kurulumu';
+
+  @override
+  String get onboardingFlowSkip => 'Atla';
+
+  @override
+  String get onboardingFlowNext => 'İleri';
+
+  @override
+  String get onboardingFlowBuilding => 'Oluşturuluyor...';
+
+  @override
+  String get onboardingFlowLifeIdentityTitle => 'Kim Olmak İstiyorsun?';
+
+  @override
+  String get onboardingFlowLifeIdentitySubtitle =>
+      'Olmaya çalıştığın kişiyi tanımla.';
+
+  @override
+  String get onboardingFlowLifeIdentityHint =>
+      'örn. Kendi şartlarında yaşayan, disiplinli ve finansal bağımsız bir üretici.';
+
+  @override
+  String get onboardingFlowLifeIdentityTagsLabel => 'KİMLİK ETİKETLERİ';
+
+  @override
+  String get onboardingFlowLifeDomainTitle => 'Yaşam Öncelikleri';
+
+  @override
+  String get onboardingFlowLifeDomainSubtitle =>
+      'Her alanın hayatındaki önemini değerlendir (1–5).';
+
+  @override
+  String get onboardingFlowLifeDomainHealth => 'Sağlık';
+
+  @override
+  String get onboardingFlowLifeDomainFinance => 'Finans';
+
+  @override
+  String get onboardingFlowLifeDomainEducation => 'Eğitim';
+
+  @override
+  String get onboardingFlowLifeDomainRelationships => 'İlişkiler';
+
+  @override
+  String get onboardingFlowLifeDomainMindset => 'Zihniyet';
+
+  @override
+  String get onboardingFlowLifeDomainFreedom => 'Özgürlük';
+
+  @override
+  String get onboardingFlowLifeVisionTitle => 'Uzun Vadeli Vizyon';
+
+  @override
+  String get onboardingFlowLifeVisionSubtitle =>
+      'Farklı zaman ufuklarında hedefler ekle.';
+
+  @override
+  String get onboardingFlowLifeAddGoal => 'Hedef Ekle';
+
+  @override
+  String get onboardingFlowLifeGoalHorizonLabel => 'Ufuk';
+
+  @override
+  String get onboardingFlowLifeGoalTitleLabel => 'Başlık';
+
+  @override
+  String get onboardingFlowLifeGoalTargetLabel => 'Ölçülebilir Hedef';
+
+  @override
+  String get onboardingFlowLifeGoalTargetHint => 'örn. 100 bin TL net değer';
+
+  @override
+  String get onboardingFlowCancel => 'İptal';
+
+  @override
+  String get onboardingFlowAdd => 'Ekle';
+
+  @override
+  String get onboardingFlowLifeDirectionTitle => 'Stratejik Yön';
+
+  @override
+  String get onboardingFlowLifeDirectionSubtitle =>
+      'Bu yıl kararlarına ne yön veriyor?';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusLabel => 'BU YILKİ BİRİNCİL ODAK';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusHint =>
+      'örn. Girişimimle finansal bağımsızlık inşa etmek';
+
+  @override
+  String get onboardingFlowLifeChangeLabel => 'NE DEĞİŞMELİ';
+
+  @override
+  String get onboardingFlowLifeChangeHint =>
+      'örn. Derin çalışma seanslarını ertelemeyi bırakmak';
+
+  @override
+  String get onboardingFlowLifeAlignmentTitle => 'Hizalama Kuralı';
+
+  @override
+  String get onboardingFlowLifeAlignmentSubtitle =>
+      'Bir gün ne zaman hedeflerinle hizalı sayılmalı?';
+
+  @override
+  String get onboardingFlowLifeAlignmentMinTask =>
+      'En az 1 kritik görevi tamamla';
+
+  @override
+  String get onboardingFlowLifeAlignmentProductiveHours =>
+      '3+ verimli saat kaydet';
+
+  @override
+  String get onboardingFlowLifeAlignmentFollowRoutine => 'Günlük rutinime uy';
+
+  @override
+  String get onboardingFlowLifeAlignmentCustom => 'Özel kural';
+
+  @override
+  String get onboardingFlowLifeFinishButton => 'Yaşam Kurulumunu Bitir';
+
+  @override
+  String get onboardingFlowEducationAppBarTitle => 'Eğitim Kurulumu';
+
+  @override
+  String get onboardingFlowEducationFocusTitle => 'Mevcut Odak';
+
+  @override
+  String get onboardingFlowEducationFocusSubtitle =>
+      'Şu anki birincil eğitim veya kariyer hedefin nedir?';
+
+  @override
+  String get onboardingFlowEducationFocusUniversity => 'ÜNİVERSİTE';
+
+  @override
+  String get onboardingFlowEducationFocusExam => 'SINAV';
+
+  @override
+  String get onboardingFlowEducationFocusCareerSwitch => 'KARİYER DEĞİŞİMİ';
+
+  @override
+  String get onboardingFlowEducationFocusSkillBuilding => 'BECERİ GELİŞTİRME';
+
+  @override
+  String get onboardingFlowEducationInterestTagsLabel => 'İlgi Etiketleri';
+
+  @override
+  String get onboardingFlowEducationWeeklyTarget => 'Haftalık Hedef';
+
+  @override
+  String get onboardingFlowEducationItemsTitle => 'Çalışma Konuları';
+
+  @override
+  String get onboardingFlowEducationItemsSubtitle =>
+      'Şu anda üzerinde çalıştığın dersleri, kitapları veya projeleri ekle.';
+
+  @override
+  String get onboardingFlowEducationAddItem => 'Konu Ekle';
+
+  @override
+  String get onboardingFlowEducationAddItemHint =>
+      'Örn. Kalkülüs 101, Python Kampı';
+
+  @override
+  String get onboardingFlowEducationAvailabilityTitle => 'Haftalık Uygunluk';
+
+  @override
+  String get onboardingFlowEducationAvailabilitySubtitle =>
+      'Hangi günler çalışmaya uygunsun?';
+
+  @override
+  String get onboardingFlowDayMonday => 'Pazartesi';
+
+  @override
+  String get onboardingFlowDayTuesday => 'Salı';
+
+  @override
+  String get onboardingFlowDayWednesday => 'Çarşamba';
+
+  @override
+  String get onboardingFlowDayThursday => 'Perşembe';
+
+  @override
+  String get onboardingFlowDayFriday => 'Cuma';
+
+  @override
+  String get onboardingFlowDaySaturday => 'Cumartesi';
+
+  @override
+  String get onboardingFlowDaySunday => 'Pazar';
+
+  @override
+  String get onboardingFlowEducationScheduleTitle => 'Program Oluşturucu';
+
+  @override
+  String get onboardingFlowEducationScheduleSubtitle =>
+      'Haftalık dakikalarını eşit dağıttık. Gerekirse düzenle.';
+
+  @override
+  String get onboardingFlowEducationScheduleEmpty =>
+      'Henüz program oluşturulmadı.';
+
+  @override
+  String get onboardingFlowEducationReviewTitle => 'Gözden Geçir & Oluştur';
+
+  @override
+  String get onboardingFlowEducationReviewSubtitle => 'Eğitim ortamın hazır.';
+
+  @override
+  String get onboardingFlowEducationReviewFocusLabel => 'Odak';
+
+  @override
+  String get onboardingFlowEducationReviewActiveItems => 'Aktif Konular';
+
+  @override
+  String get onboardingFlowEducationFinishButton => 'Kurulumu Bitir';
+
+  @override
+  String get onboardingFlowFinanceAssetValueLabel => 'Güncel Değer (\$)';
+
+  @override
+  String get templatesLibraryTitle => 'Şablon Kütüphanesi';
+
+  @override
+  String templatesLibraryDomainHeader(Object domain) {
+    return 'Şablonlar · $domain';
+  }
+
+  @override
+  String get templatesScratchRoutine => 'Sıfırdan rutin';
+
+  @override
+  String get templatesReadyHeading => 'Hazır Şablonlar';
+
+  @override
+  String get templatesRecommendCta =>
+      'Nereden başlayacağını bilmiyor musun? Sana bilim-destekli bir başlangıç önereyim.';
+
+  @override
+  String get templatesSearchHint => 'Şablon ara...';
+
+  @override
+  String get templatesDomainAll => 'Tümü';
+
+  @override
+  String get templatesNoMatch => 'Eşleşen şablon yok';
+
+  @override
+  String get templatesNotFoundTitle => 'Şablon bulunamadı';
+
+  @override
+  String get templatesNotFoundHeading => 'Bu şablon mevcut değil';
+
+  @override
+  String templatesIdLabel(Object id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get templatesSectionDescription => 'AÇIKLAMA';
+
+  @override
+  String get templatesSectionWhy => 'NEDEN BU?';
+
+  @override
+  String get templatesSectionContents => 'İÇİNDEKİLER';
+
+  @override
+  String get templatesSectionEvidence => 'BİLİMSEL DAYANAK';
+
+  @override
+  String get templatesUseCta => 'Bu Şablonu Kullan';
+
+  @override
+  String get templatesCustomizeFirst => 'Önce özelleştir';
+
+  @override
+  String get templatesStartStepByStep => 'Adım adım başlat';
+
+  @override
+  String templatesSaveFailed(Object error) {
+    return 'Rutin kaydedilemedi: $error';
+  }
+
+  @override
+  String templatesAddedToList(Object title) {
+    return '✓ \"$title\" rutin listenize eklendi';
+  }
+
+  @override
+  String get templatesPlayerTitle => 'Adım adım';
+
+  @override
+  String get templatesNoSteps => 'Bu şablonun adımları yok';
+
+  @override
+  String templatesPlayerProgress(Object title, Object current, Object total) {
+    return '$title · $current/$total';
+  }
+
+  @override
+  String templatesStepNumber(Object number) {
+    return 'ADIM $number';
+  }
+
+  @override
+  String get templatesBack => 'Geri';
+
+  @override
+  String get templatesFinishAddRoutine => 'Bitir ve rutine ekle';
+
+  @override
+  String get templatesNextStep => 'Sonraki adım';
+
+  @override
+  String templatesAddFailed(Object error) {
+    return 'Eklenemedi: $error';
+  }
+
+  @override
+  String get templatesUniversalTitle => 'Kütüphane';
+
+  @override
+  String get templatesUniversalSearchHint => 'Şablon, panel, protokol ara…';
+
+  @override
+  String get templatesUniversalEmptyCategory => 'Bu kategoride içerik yok';
+
+  @override
+  String get categoriesTitle => 'Kategoriler';
+
+  @override
+  String get categoriesArchive => 'Arşiv';
+
+  @override
+  String get categoriesEmptyTitle => 'Henüz kategori yok';
+
+  @override
+  String get categoriesEmptyMessage => 'Başlamak için ilk kategorini ekle.';
+
+  @override
+  String get categoriesSearchHint => 'Kategori ara';
+
+  @override
+  String get categoriesNoMatchTitle => 'Eşleşme yok';
+
+  @override
+  String get categoriesNoMatchMessage => 'Farklı bir arama dene.';
+
+  @override
+  String get categoriesInactive => 'Pasif';
+
+  @override
+  String get categoriesBuiltIn => 'Hazır';
+
+  @override
+  String get categoriesUnarchived => 'Kategori arşivden çıkarıldı';
+
+  @override
+  String get categoriesArchived => 'Kategori arşivlendi';
+
+  @override
+  String get categoriesActionFailed => 'İşlem başarısız';
+
+  @override
+  String get categoriesLoadFailedTitle => 'Kategoriler yüklenemedi';
+
+  @override
+  String get categoriesTryAgain => 'Lütfen tekrar dene.';
+
+  @override
+  String get categoriesNewCategory => 'Yeni Kategori';
+
+  @override
+  String get categoriesFieldTitle => 'Başlık';
+
+  @override
+  String get categoriesFieldType => 'Tip';
+
+  @override
+  String get categoriesTypeBoolean => 'Boolean (yap / yapma)';
+
+  @override
+  String get categoriesTypeNumeric => 'Sayısal (kg, dk, ₺, adet)';
+
+  @override
+  String get categoriesTypeText => 'Metin';
+
+  @override
+  String get categoriesTypeScale => 'Skala (1-10, 0-5)';
+
+  @override
+  String get categoriesFieldUnit => 'Birim';
+
+  @override
+  String get categoriesFieldMin => 'Min';
+
+  @override
+  String get categoriesFieldMax => 'Max';
+
+  @override
+  String get categoriesFieldColor => 'Renk';
+
+  @override
+  String get categoriesFieldIcon => 'İkon';
+
+  @override
+  String get categoriesCancel => 'İptal';
+
+  @override
+  String get categoriesCreate => 'Oluştur';
+
+  @override
+  String get categoriesNameRequired => 'İsim gerekli';
+
+  @override
+  String get categoriesNameTaken => 'İsim zaten kullanılıyor';
+
+  @override
+  String get categoriesCreated => 'Kategori oluşturuldu';
+
+  @override
+  String get categoriesCreateFailed => 'Kategori oluşturulamadı';
+
+  @override
+  String get categoriesTypeShortBoolean => 'Boolean';
+
+  @override
+  String get categoriesTypeShortScale => 'Skala';
+
+  @override
+  String get categoriesTypeShortNumeric => 'Sayısal';
+
+  @override
+  String get categoriesDetailFallback => 'Kategori';
+
+  @override
+  String get categoriesNotFound => 'Kategori bulunamadı';
+
+  @override
+  String categoriesDetailHeader(Object title) {
+    return 'Kategori · $title';
+  }
+
+  @override
+  String get categoriesSectionDetails => 'Detaylar';
+
+  @override
+  String get categoriesActive => 'Aktif';
+
+  @override
+  String get categoriesSave => 'Kaydet';
+
+  @override
+  String get categoriesSectionLogs => 'Log Kayıtları';
+
+  @override
+  String get categoriesNoEntries => 'Henüz kayıt yok.';
+
+  @override
+  String get categoriesSectionPlans => 'Planlar';
+
+  @override
+  String get categoriesAddPlan => 'Plan ekle';
+
+  @override
+  String get categoriesNoPlans => 'Henüz plan yok.';
+
+  @override
+  String get categoriesYes => 'Evet';
+
+  @override
+  String get categoriesNo => 'Hayır';
+
+  @override
+  String categoriesSourceLabel(Object source) {
+    return 'Kaynak: $source';
+  }
+
+  @override
+  String get categoriesFilterAll => 'Tümü';
+
+  @override
+  String get categoriesCadenceDaily => 'Günlük';
+
+  @override
+  String get categoriesCadenceWeekly => 'Haftalık';
+
+  @override
+  String get categoriesCadenceMonthly => 'Aylık';
+
+  @override
+  String get categoriesCadenceYearly => 'Yıllık';
+
+  @override
+  String get categoriesFilterWithNotes => 'Notlu';
+
+  @override
+  String get categoriesFilterRecent => 'Yeni';
+
+  @override
+  String get categoriesFilter7d => '7g';
+
+  @override
+  String get categoriesFilter30d => '30g';
+
+  @override
+  String get categoriesFilter90d => '90g';
+
+  @override
+  String get categoriesSummaryCount => 'Kayıt';
+
+  @override
+  String get categoriesSummaryTotal => 'Toplam';
+
+  @override
+  String get categoriesSummaryAvg => 'Ort.';
+
+  @override
+  String get categoriesNewEntry => 'Yeni Kayıt';
+
+  @override
+  String get categoriesEditEntry => 'Kaydı Düzenle';
+
+  @override
+  String get categoriesPickDate => 'Tarih seç';
+
+  @override
+  String get categoriesCompleted => 'Tamamlandı';
+
+  @override
+  String get categoriesFieldNote => 'Not';
+
+  @override
+  String get categoriesFieldSource => 'Kaynak';
+
+  @override
+  String get categoriesDeleteConfirmTitle => 'Kategori silinsin mi?';
+
+  @override
+  String get categoriesDeleteConfirmBody =>
+      'Bu kategori altındaki tüm kayıtlar silinecek.';
+
+  @override
+  String get categoriesDelete => 'Sil';
+
+  @override
+  String get categoriesNewPlan => 'Yeni Plan';
+
+  @override
+  String get categoriesEditPlan => 'Planı Düzenle';
+
+  @override
+  String get categoriesFieldCadence => 'Sıklık';
+
+  @override
+  String get categoriesFieldDetailOptional => 'Detay (opsiyonel)';
+
+  @override
+  String get categoriesDeletePlanTitle => 'Plan silinsin mi?';
+
+  @override
+  String get categoriesDeletePlanBody => 'Bu plan kalıcı olarak silinecek.';
 }

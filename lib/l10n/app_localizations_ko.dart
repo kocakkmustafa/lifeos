@@ -6846,4 +6846,749 @@ class AppLocalizationsKo extends AppLocalizations {
   String templatesNoResults(Object query) {
     return '\"$query\"에 대한 결과가 없습니다';
   }
+
+  @override
+  String get authErrorEmailPasswordRequired => '\"이메일과 비밀번호가 필요합니다.\"';
+
+  @override
+  String get authErrorPasswordPolicy => '\"비밀번호가 보안 요건을 충족하지 않습니다.\"';
+
+  @override
+  String get authConfirmEmailNotice => '\"이메일을 확인하고 계정을 인증하세요.\"';
+
+  @override
+  String get authErrorCredentialsMismatch =>
+      '\"이메일 또는 비밀번호가 일치하지 않습니다. 다시 시도하시겠어요?\"';
+
+  @override
+  String get authForgotPasswordTitle => '비밀번호 재설정';
+
+  @override
+  String get authForgotPasswordBody => '재설정 링크가 이메일 주소로 전송됩니다.';
+
+  @override
+  String get authEmailHint => '이메일';
+
+  @override
+  String get authCancel => '취소';
+
+  @override
+  String get authSend => '보내기';
+
+  @override
+  String get authErrorValidEmailRequired => '\"유효한 이메일이 필요합니다.\"';
+
+  @override
+  String get authWelcomeTitle => 'LifeOS에\n오신 것을 환영합니다.';
+
+  @override
+  String get authWelcomeSubtitle => '\"데이터는 당신의 것입니다.\"';
+
+  @override
+  String get authEmailLabel => '이메일';
+
+  @override
+  String get authEmailSampleHint => 'name@example.com';
+
+  @override
+  String get authPasswordLabel => '비밀번호';
+
+  @override
+  String get authForgotPasswordLink => '비밀번호를 잊으셨나요';
+
+  @override
+  String get authPasswordMinHint => '8자 이상';
+
+  @override
+  String get authErrorLabel => '오류';
+
+  @override
+  String get authCreateAccount => '계정 만들기';
+
+  @override
+  String get authSignIn => '로그인';
+
+  @override
+  String get authContinueWithApple => 'Apple로 계속';
+
+  @override
+  String get authContinueWithGoogle => 'Google로 계속';
+
+  @override
+  String get authLegalPrefix => '계속하면 ';
+
+  @override
+  String get authTermsOfUse => '이용약관';
+
+  @override
+  String get authLegalAnd => ' 및 ';
+
+  @override
+  String get authPrivacyPolicy => '개인정보 처리방침';
+
+  @override
+  String get authLegalSuffix => '에 동의하게 됩니다.';
+
+  @override
+  String get authSignInTab => '로그인';
+
+  @override
+  String get authSignUpTab => '회원가입';
+
+  @override
+  String get routinesDeleteConfirmTitle => '루틴을 삭제할까요?';
+
+  @override
+  String get routinesDeleteCancel => '취소';
+
+  @override
+  String get routinesDeleteConfirmButton => '삭제';
+
+  @override
+  String routinesCompletedSnack(Object name) {
+    return '✓ \"$name\" 오늘 완료';
+  }
+
+  @override
+  String routinesDeletedSnack(Object name) {
+    return '\"$name\" 삭제됨';
+  }
+
+  @override
+  String routinesTodayCompletedSnack(Object name) {
+    return '✓ \"$name\" 완료';
+  }
+
+  @override
+  String get educationInsightsHeaderLabel => '인사이트';
+
+  @override
+  String educationInsightsLoadError(Object error) {
+    return '오류: $error';
+  }
+
+  @override
+  String get educationTaskTitleRequiredSnack => '제목이 필요합니다';
+
+  @override
+  String get educationTaskTitleLabel => '제목';
+
+  @override
+  String get educationTaskPickDateButton => '선택';
+
+  @override
+  String get educationTaskPriorityLabel => '우선순위';
+
+  @override
+  String get educationTaskTrackerNone => '없음';
+
+  @override
+  String get logEditTopBarLabel => '로그 · 편집';
+
+  @override
+  String get logEditTitle => '일일 체크인';
+
+  @override
+  String get logEditSearchHint => '카테고리 검색';
+
+  @override
+  String get logEditNoValueYet => '아직 값이 없습니다';
+
+  @override
+  String get logEditNoRecordsYet => '아직 기록이 없습니다';
+
+  @override
+  String get logEditSaveButton => '저장';
+
+  @override
+  String get logEditCancelButton => '취소';
+
+  @override
+  String get logEditTextLabel => '텍스트';
+
+  @override
+  String get lifeMilestoneCancelButton => '취소';
+
+  @override
+  String get lifeMilestoneAddButton => '추가';
+
+  @override
+  String get healthBodyLastMeasurementMeta => '마지막 측정 · 오늘 아침 07:14';
+
+  @override
+  String get healthVitalsLastUpdatedMeta => '마지막 업데이트 · 04:18 · APPLE WATCH';
+
+  @override
+  String get healthBloodworkValueLabel => '값';
+
+  @override
+  String get healthBloodworkSaveButton => '저장';
+
+  @override
+  String get financeBudgetMonthHeader => '이번 달 · 4월';
+
+  @override
+  String get financeSubsRoleTagFinance => '재무';
+
+  @override
+  String get financeSubsSectionActive => '활성 · 5';
+
+  @override
+  String get financeSubsSectionUnused => '미사용 · 2';
+
+  @override
+  String get onboardingFlowLifeAppBarTitle => '라이프 설정';
+
+  @override
+  String get onboardingFlowSkip => '건너뛰기';
+
+  @override
+  String get onboardingFlowNext => '다음';
+
+  @override
+  String get onboardingFlowBuilding => '생성 중...';
+
+  @override
+  String get onboardingFlowLifeIdentityTitle => '어떤 사람이 되고 싶나요?';
+
+  @override
+  String get onboardingFlowLifeIdentitySubtitle => '되고자 하는 사람을 묘사하세요.';
+
+  @override
+  String get onboardingFlowLifeIdentityHint =>
+      '예: 자신의 방식대로 살며 규율 있고 경제적으로 독립한 창작자.';
+
+  @override
+  String get onboardingFlowLifeIdentityTagsLabel => '정체성 태그';
+
+  @override
+  String get onboardingFlowLifeDomainTitle => '삶의 우선순위';
+
+  @override
+  String get onboardingFlowLifeDomainSubtitle =>
+      '각 영역이 삶에서 얼마나 중요한지 평가하세요 (1–5).';
+
+  @override
+  String get onboardingFlowLifeDomainHealth => '건강';
+
+  @override
+  String get onboardingFlowLifeDomainFinance => '재정';
+
+  @override
+  String get onboardingFlowLifeDomainEducation => '교육';
+
+  @override
+  String get onboardingFlowLifeDomainRelationships => '관계';
+
+  @override
+  String get onboardingFlowLifeDomainMindset => '마인드셋';
+
+  @override
+  String get onboardingFlowLifeDomainFreedom => '자유';
+
+  @override
+  String get onboardingFlowLifeVisionTitle => '장기 비전';
+
+  @override
+  String get onboardingFlowLifeVisionSubtitle => '다양한 시간 범위에 목표를 추가하세요.';
+
+  @override
+  String get onboardingFlowLifeAddGoal => '목표 추가';
+
+  @override
+  String get onboardingFlowLifeGoalHorizonLabel => '기간';
+
+  @override
+  String get onboardingFlowLifeGoalTitleLabel => '제목';
+
+  @override
+  String get onboardingFlowLifeGoalTargetLabel => '측정 가능한 목표';
+
+  @override
+  String get onboardingFlowLifeGoalTargetHint => '예: 순자산 1억';
+
+  @override
+  String get onboardingFlowCancel => '취소';
+
+  @override
+  String get onboardingFlowAdd => '추가';
+
+  @override
+  String get onboardingFlowLifeDirectionTitle => '전략적 방향';
+
+  @override
+  String get onboardingFlowLifeDirectionSubtitle => '올해 당신의 결정을 이끄는 것은 무엇인가요?';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusLabel => '올해의 핵심 초점';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusHint => '예: 내 스타트업으로 경제적 자립 구축하기';
+
+  @override
+  String get onboardingFlowLifeChangeLabel => '무엇이 바뀌어야 하는가';
+
+  @override
+  String get onboardingFlowLifeChangeHint => '예: 딥 워크 세션 미루기를 그만두기';
+
+  @override
+  String get onboardingFlowLifeAlignmentTitle => '정렬 규칙';
+
+  @override
+  String get onboardingFlowLifeAlignmentSubtitle =>
+      '하루가 언제 목표에 부합한 것으로 간주되어야 하나요?';
+
+  @override
+  String get onboardingFlowLifeAlignmentMinTask => '최소 1개의 핵심 작업 완료';
+
+  @override
+  String get onboardingFlowLifeAlignmentProductiveHours => '생산적인 시간 3시간 이상 기록';
+
+  @override
+  String get onboardingFlowLifeAlignmentFollowRoutine => '나의 일일 루틴 따르기';
+
+  @override
+  String get onboardingFlowLifeAlignmentCustom => '맞춤 규칙';
+
+  @override
+  String get onboardingFlowLifeFinishButton => '라이프 설정 완료';
+
+  @override
+  String get onboardingFlowEducationAppBarTitle => '교육 설정';
+
+  @override
+  String get onboardingFlowEducationFocusTitle => '현재 초점';
+
+  @override
+  String get onboardingFlowEducationFocusSubtitle =>
+      '지금 당신의 주요 교육 또는 커리어 목표는 무엇인가요?';
+
+  @override
+  String get onboardingFlowEducationFocusUniversity => '대학';
+
+  @override
+  String get onboardingFlowEducationFocusExam => '시험';
+
+  @override
+  String get onboardingFlowEducationFocusCareerSwitch => '커리어 전환';
+
+  @override
+  String get onboardingFlowEducationFocusSkillBuilding => '역량 개발';
+
+  @override
+  String get onboardingFlowEducationInterestTagsLabel => '관심 태그';
+
+  @override
+  String get onboardingFlowEducationWeeklyTarget => '주간 목표';
+
+  @override
+  String get onboardingFlowEducationItemsTitle => '학습 주제';
+
+  @override
+  String get onboardingFlowEducationItemsSubtitle =>
+      '현재 진행 중인 강좌, 책 또는 프로젝트를 추가하세요.';
+
+  @override
+  String get onboardingFlowEducationAddItem => '주제 추가';
+
+  @override
+  String get onboardingFlowEducationAddItemHint => '예: 미적분학 101, 파이썬 부트캠프';
+
+  @override
+  String get onboardingFlowEducationAvailabilityTitle => '주간 가용성';
+
+  @override
+  String get onboardingFlowEducationAvailabilitySubtitle => '어떤 요일에 공부할 수 있나요?';
+
+  @override
+  String get onboardingFlowDayMonday => '월요일';
+
+  @override
+  String get onboardingFlowDayTuesday => '화요일';
+
+  @override
+  String get onboardingFlowDayWednesday => '수요일';
+
+  @override
+  String get onboardingFlowDayThursday => '목요일';
+
+  @override
+  String get onboardingFlowDayFriday => '금요일';
+
+  @override
+  String get onboardingFlowDaySaturday => '토요일';
+
+  @override
+  String get onboardingFlowDaySunday => '일요일';
+
+  @override
+  String get onboardingFlowEducationScheduleTitle => '일정 생성기';
+
+  @override
+  String get onboardingFlowEducationScheduleSubtitle =>
+      '주간 시간을 균등하게 나눴습니다. 필요하면 조정하세요.';
+
+  @override
+  String get onboardingFlowEducationScheduleEmpty => '아직 일정이 생성되지 않았습니다.';
+
+  @override
+  String get onboardingFlowEducationReviewTitle => '검토 및 생성';
+
+  @override
+  String get onboardingFlowEducationReviewSubtitle => '학습 환경이 준비되었습니다.';
+
+  @override
+  String get onboardingFlowEducationReviewFocusLabel => '초점';
+
+  @override
+  String get onboardingFlowEducationReviewActiveItems => '활성 주제';
+
+  @override
+  String get onboardingFlowEducationFinishButton => '설정 완료';
+
+  @override
+  String get onboardingFlowFinanceAssetValueLabel => '현재 가치 (\$)';
+
+  @override
+  String get templatesLibraryTitle => '템플릿 라이브러리';
+
+  @override
+  String templatesLibraryDomainHeader(Object domain) {
+    return '템플릿 · $domain';
+  }
+
+  @override
+  String get templatesScratchRoutine => '처음부터 루틴';
+
+  @override
+  String get templatesReadyHeading => '준비된 템플릿';
+
+  @override
+  String get templatesRecommendCta =>
+      '어디서 시작해야 할지 모르겠나요? 과학에 기반한 출발점을 추천해 드릴게요.';
+
+  @override
+  String get templatesSearchHint => '템플릿 검색...';
+
+  @override
+  String get templatesDomainAll => '전체';
+
+  @override
+  String get templatesNoMatch => '일치하는 템플릿이 없습니다';
+
+  @override
+  String get templatesNotFoundTitle => '템플릿을 찾을 수 없습니다';
+
+  @override
+  String get templatesNotFoundHeading => '이 템플릿은 존재하지 않습니다';
+
+  @override
+  String templatesIdLabel(Object id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get templatesSectionDescription => '설명';
+
+  @override
+  String get templatesSectionWhy => '왜 이것인가요?';
+
+  @override
+  String get templatesSectionContents => '내용';
+
+  @override
+  String get templatesSectionEvidence => '과학적 근거';
+
+  @override
+  String get templatesUseCta => '이 템플릿 사용';
+
+  @override
+  String get templatesCustomizeFirst => '먼저 사용자 지정';
+
+  @override
+  String get templatesStartStepByStep => '단계별로 시작';
+
+  @override
+  String templatesSaveFailed(Object error) {
+    return '루틴을 저장할 수 없습니다: $error';
+  }
+
+  @override
+  String templatesAddedToList(Object title) {
+    return '✓ \"$title\"이(가) 루틴 목록에 추가되었습니다';
+  }
+
+  @override
+  String get templatesPlayerTitle => '단계별';
+
+  @override
+  String get templatesNoSteps => '이 템플릿에는 단계가 없습니다';
+
+  @override
+  String templatesPlayerProgress(Object title, Object current, Object total) {
+    return '$title · $current/$total';
+  }
+
+  @override
+  String templatesStepNumber(Object number) {
+    return '단계 $number';
+  }
+
+  @override
+  String get templatesBack => '뒤로';
+
+  @override
+  String get templatesFinishAddRoutine => '완료하고 루틴에 추가';
+
+  @override
+  String get templatesNextStep => '다음 단계';
+
+  @override
+  String templatesAddFailed(Object error) {
+    return '추가할 수 없습니다: $error';
+  }
+
+  @override
+  String get templatesUniversalTitle => '라이브러리';
+
+  @override
+  String get templatesUniversalSearchHint => '템플릿, 패널, 프로토콜 검색…';
+
+  @override
+  String get templatesUniversalEmptyCategory => '이 카테고리에 콘텐츠가 없습니다';
+
+  @override
+  String get categoriesTitle => '카테고리';
+
+  @override
+  String get categoriesArchive => '보관함';
+
+  @override
+  String get categoriesEmptyTitle => '아직 카테고리가 없습니다';
+
+  @override
+  String get categoriesEmptyMessage => '시작하려면 첫 카테고리를 추가하세요.';
+
+  @override
+  String get categoriesSearchHint => '카테고리 검색';
+
+  @override
+  String get categoriesNoMatchTitle => '일치 항목 없음';
+
+  @override
+  String get categoriesNoMatchMessage => '다른 검색어를 사용해 보세요.';
+
+  @override
+  String get categoriesInactive => '비활성';
+
+  @override
+  String get categoriesBuiltIn => '기본 제공';
+
+  @override
+  String get categoriesUnarchived => '카테고리 보관 취소됨';
+
+  @override
+  String get categoriesArchived => '카테고리 보관됨';
+
+  @override
+  String get categoriesActionFailed => '작업 실패';
+
+  @override
+  String get categoriesLoadFailedTitle => '카테고리를 불러올 수 없습니다';
+
+  @override
+  String get categoriesTryAgain => '다시 시도해 주세요.';
+
+  @override
+  String get categoriesNewCategory => '새 카테고리';
+
+  @override
+  String get categoriesFieldTitle => '제목';
+
+  @override
+  String get categoriesFieldType => '유형';
+
+  @override
+  String get categoriesTypeBoolean => '불리언 (완료 / 미완료)';
+
+  @override
+  String get categoriesTypeNumeric => '숫자 (kg, 분, ₺, 횟수)';
+
+  @override
+  String get categoriesTypeText => '텍스트';
+
+  @override
+  String get categoriesTypeScale => '척도 (1-10, 0-5)';
+
+  @override
+  String get categoriesFieldUnit => '단위';
+
+  @override
+  String get categoriesFieldMin => '최소';
+
+  @override
+  String get categoriesFieldMax => '최대';
+
+  @override
+  String get categoriesFieldColor => '색상';
+
+  @override
+  String get categoriesFieldIcon => '아이콘';
+
+  @override
+  String get categoriesCancel => '취소';
+
+  @override
+  String get categoriesCreate => '만들기';
+
+  @override
+  String get categoriesNameRequired => '이름이 필요합니다';
+
+  @override
+  String get categoriesNameTaken => '이미 사용 중인 이름입니다';
+
+  @override
+  String get categoriesCreated => '카테고리가 생성되었습니다';
+
+  @override
+  String get categoriesCreateFailed => '카테고리를 만들 수 없습니다';
+
+  @override
+  String get categoriesTypeShortBoolean => '불리언';
+
+  @override
+  String get categoriesTypeShortScale => '척도';
+
+  @override
+  String get categoriesTypeShortNumeric => '숫자';
+
+  @override
+  String get categoriesDetailFallback => '카테고리';
+
+  @override
+  String get categoriesNotFound => '카테고리를 찾을 수 없습니다';
+
+  @override
+  String categoriesDetailHeader(Object title) {
+    return '카테고리 · $title';
+  }
+
+  @override
+  String get categoriesSectionDetails => '세부 정보';
+
+  @override
+  String get categoriesActive => '활성';
+
+  @override
+  String get categoriesSave => '저장';
+
+  @override
+  String get categoriesSectionLogs => '기록 항목';
+
+  @override
+  String get categoriesNoEntries => '아직 기록이 없습니다.';
+
+  @override
+  String get categoriesSectionPlans => '계획';
+
+  @override
+  String get categoriesAddPlan => '계획 추가';
+
+  @override
+  String get categoriesNoPlans => '아직 계획이 없습니다.';
+
+  @override
+  String get categoriesYes => '예';
+
+  @override
+  String get categoriesNo => '아니요';
+
+  @override
+  String categoriesSourceLabel(Object source) {
+    return '출처: $source';
+  }
+
+  @override
+  String get categoriesFilterAll => '전체';
+
+  @override
+  String get categoriesCadenceDaily => '매일';
+
+  @override
+  String get categoriesCadenceWeekly => '매주';
+
+  @override
+  String get categoriesCadenceMonthly => '매월';
+
+  @override
+  String get categoriesCadenceYearly => '매년';
+
+  @override
+  String get categoriesFilterWithNotes => '메모 있음';
+
+  @override
+  String get categoriesFilterRecent => '최근';
+
+  @override
+  String get categoriesFilter7d => '7일';
+
+  @override
+  String get categoriesFilter30d => '30일';
+
+  @override
+  String get categoriesFilter90d => '90일';
+
+  @override
+  String get categoriesSummaryCount => '기록';
+
+  @override
+  String get categoriesSummaryTotal => '합계';
+
+  @override
+  String get categoriesSummaryAvg => '평균';
+
+  @override
+  String get categoriesNewEntry => '새 기록';
+
+  @override
+  String get categoriesEditEntry => '기록 편집';
+
+  @override
+  String get categoriesPickDate => '날짜 선택';
+
+  @override
+  String get categoriesCompleted => '완료됨';
+
+  @override
+  String get categoriesFieldNote => '메모';
+
+  @override
+  String get categoriesFieldSource => '출처';
+
+  @override
+  String get categoriesDeleteConfirmTitle => '카테고리를 삭제할까요?';
+
+  @override
+  String get categoriesDeleteConfirmBody => '이 카테고리의 모든 기록이 삭제됩니다.';
+
+  @override
+  String get categoriesDelete => '삭제';
+
+  @override
+  String get categoriesNewPlan => '새 계획';
+
+  @override
+  String get categoriesEditPlan => '계획 편집';
+
+  @override
+  String get categoriesFieldCadence => '빈도';
+
+  @override
+  String get categoriesFieldDetailOptional => '세부 정보 (선택)';
+
+  @override
+  String get categoriesDeletePlanTitle => '계획을 삭제할까요?';
+
+  @override
+  String get categoriesDeletePlanBody => '이 계획은 영구적으로 삭제됩니다.';
 }
