@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/household_service.dart';
@@ -722,7 +723,7 @@ class _InviteCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          Text(
+          SelectableText(
             code!.replaceAllMapped(
               RegExp(r'(.{3})'),
               (m) => '${m.group(0)} · ',
@@ -747,7 +748,7 @@ class _InviteCard extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () {},
+                  onPressed: () => _copyCode(context, code!),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: LifeTokens.inkPrimary,
                     side: const BorderSide(color: LifeTokens.inkPrimary),
@@ -759,7 +760,9 @@ class _InviteCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: FilledButton(
-                  onPressed: () {},
+                  // share_plus is not a dependency, so "Share" falls back to
+                  // copying the invite code to the clipboard.
+                  onPressed: () => _copyCode(context, code!),
                   style: FilledButton.styleFrom(
                     backgroundColor: LifeTokens.inkPrimary,
                     foregroundColor: LifeTokens.bgPrimary,
@@ -773,6 +776,16 @@ class _InviteCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _copyCode(BuildContext context, String code) {
+    Clipboard.setData(ClipboardData(text: code));
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger
+      ?..clearSnackBars()
+      ..showSnackBar(
+        const SnackBar(content: Text('Kod panoya kopyalandı')),
+      );
   }
 }
 
