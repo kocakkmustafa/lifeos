@@ -59,3 +59,13 @@
 -keep class io.flutter.plugins.inapppurchase.** { *; }
 -keep class com.android.billingclient.** { *; }
 -dontwarn com.android.billingclient.**
+
+# flutter_gemma → MediaPipe (on-device Gemma inference). R8 full-mode flags
+# compile-time/optional classes (auto-value @Memoized, j2objc annotations,
+# MediaPipe profiling protos) that aren't needed at runtime. These are the
+# exact rules R8 emits in missing_rules.txt, plus a keep for the runtime
+# MediaPipe classes the Gemma engine loads via JNI/reflection.
+-dontwarn com.google.auto.value.**
+-dontwarn com.google.j2objc.annotations.**
+-dontwarn com.google.mediapipe.proto.**
+-keep class com.google.mediapipe.** { *; }
