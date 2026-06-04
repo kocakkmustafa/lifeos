@@ -10,7 +10,7 @@ enum TrackerType { number, boolean, duration, scale, checklist, text, money }
 enum Aggregation { sum, last, avg, max, min }
 
 @freezed
-class TrackerDefinition with _$TrackerDefinition {
+abstract class TrackerDefinition with _$TrackerDefinition {
   const factory TrackerDefinition({
     required String id,
     required String key,

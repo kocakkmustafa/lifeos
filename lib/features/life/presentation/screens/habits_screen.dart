@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -15,7 +16,7 @@ class HabitsScreen extends ConsumerWidget {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: 'Yaşam · Alışkanlıklar',
+        leftLabel: AppLocalizations.of(context)!.lifeTopBarHabits,
         trailing: [
           InkWell(
             onTap: () => ref.read(habitProvider.notifier).refresh(),
@@ -48,12 +49,12 @@ class HabitsScreen extends ConsumerWidget {
                           size: 56, color: LifeTokens.inkTertiary),
                       const SizedBox(height: 16),
                       Text(
-                        'Henüz alışkanlık eklenmedi',
+                        AppLocalizations.of(context)!.lifeHabitsEmptyTitle,
                         style: LifeType.body(context),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Aşağıdaki + butonuna dokunarak başlayabilirsin',
+                        AppLocalizations.of(context)!.lifeHabitsEmptyHint,
                         style: LifeType.caption(context),
                       ),
                     ],
@@ -62,7 +63,7 @@ class HabitsScreen extends ConsumerWidget {
               : ListView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
                   children: [
-                    Text('Alışkanlıklar',
+                    Text(AppLocalizations.of(context)!.lifeHabitsTitle,
                         style:
                             LifeType.h1(context).copyWith(fontSize: 24)),
                     const SizedBox(height: LifeTokens.space4),
@@ -158,7 +159,8 @@ class _TodayProgress extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Bugün $completed/$total tamamlandı',
+                  AppLocalizations.of(context)!
+                      .lifeHabitsTodayCompleted(completed, total),
                   style: LifeType.body(context).copyWith(
                     color: LifeTokens.inkPrimary,
                     fontSize: 15,
@@ -168,8 +170,8 @@ class _TodayProgress extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   progress >= 1.0
-                      ? 'Harika! Tüm alışkanlıklar tamam!'
-                      : 'Devam et, yaklaşıyorsun!',
+                      ? AppLocalizations.of(context)!.lifeHabitsAllDone
+                      : AppLocalizations.of(context)!.lifeHabitsKeepGoing,
                   style: LifeType.caption(context),
                 ),
               ],
@@ -202,9 +204,10 @@ class _HabitTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final streak = stats?.currentStreak ?? 0;
     final completionRate = stats?.completionRate ?? 0.0;
-    final habitColor = habit.color != null
-        ? Color(int.parse(habit.color!.replaceFirst('#', '0xFF')))
-        : LifeTokens.accent;
+    final parsedColor = habit.color != null
+        ? int.tryParse(habit.color!.replaceFirst('#', '0xFF'))
+        : null;
+    final habitColor = parsedColor != null ? Color(parsedColor) : LifeTokens.accent;
 
     return Dismissible(
       key: ValueKey(habit.id),
@@ -284,7 +287,7 @@ class _HabitTile extends StatelessWidget {
                             const Icon(Icons.link,
                                 size: 11, color: LifeTokens.inkTertiary),
                             const SizedBox(width: 4),
-                            Text('Zincirli',
+                            Text(AppLocalizations.of(context)!.lifeHabitChained,
                                 style: LifeType.caption(context)
                                     .copyWith(fontSize: 11)),
                           ],
@@ -411,7 +414,7 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
           ),
           const SizedBox(height: 20),
           Text(
-            'Yeni Alışkanlık',
+            AppLocalizations.of(context)!.lifeNewHabit,
             style: LifeType.h2(context).copyWith(fontSize: 18),
           ),
           const SizedBox(height: 20),
@@ -420,7 +423,7 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
             autofocus: true,
             style: LifeType.body(context),
             decoration: InputDecoration(
-              hintText: 'Alışkanlık adı...',
+              hintText: AppLocalizations.of(context)!.lifeHabitNameHint,
               hintStyle: LifeType.body(context)
                   .copyWith(color: LifeTokens.inkTertiary),
               filled: true,
@@ -441,7 +444,8 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
             ),
           ),
           const SizedBox(height: 20),
-          Text('İkon seç', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.lifeChooseIcon,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -472,16 +476,21 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
             }).toList(),
           ),
           const SizedBox(height: 20),
-          Text('Sıklık', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.lifeFrequency,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           Row(
             children: HabitFrequency.values.map((freq) {
               final isSelected = _frequency == freq;
               final label = switch (freq) {
-                HabitFrequency.daily => 'Her gün',
-                HabitFrequency.weekdays => 'Hafta içi',
-                HabitFrequency.weekends => 'Hafta sonu',
-                HabitFrequency.custom => 'Özel',
+                HabitFrequency.daily =>
+                  AppLocalizations.of(context)!.lifeFreqDaily,
+                HabitFrequency.weekdays =>
+                  AppLocalizations.of(context)!.lifeFreqWeekdays,
+                HabitFrequency.weekends =>
+                  AppLocalizations.of(context)!.lifeFreqWeekends,
+                HabitFrequency.custom =>
+                  AppLocalizations.of(context)!.lifeFreqCustom,
               };
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -543,7 +552,7 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
                 );
               },
               child: Text(
-                'Alışkanlık Ekle',
+                AppLocalizations.of(context)!.lifeAddHabitButton,
                 style: LifeType.body(context).copyWith(
                   color: LifeTokens.bgPrimary,
                   fontSize: 15,

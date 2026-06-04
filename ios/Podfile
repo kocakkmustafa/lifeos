@@ -28,7 +28,12 @@ require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelpe
 flutter_ios_podfile_setup
 
 target 'Runner' do
-  use_frameworks!
+  # Static linkage REQUIRED by flutter_gemma 0.16.3 → MediaPipeTasksGenAI ships
+  # static xcframeworks; under plain `use_frameworks!` CocoaPods aborts with
+  # `verify_no_static_framework_transitive_dependencies`. Static linkage resolves
+  # it (per flutter_gemma README "Setup"). Confirmed: pod install/build FAILS
+  # without this once flutter_gemma is added.
+  use_frameworks! :linkage => :static
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do

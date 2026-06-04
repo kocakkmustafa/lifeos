@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
 import 'package:lifeos/features/education/presentation/sheets/add_task_sheet.dart';
 import 'package:lifeos/features/education/presentation/widgets/range_selector_sheet.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -11,6 +12,7 @@ class HeroSummaryCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final metricsAsync = ref.watch(educationMetricsProvider);
 
     return Container(
@@ -81,7 +83,7 @@ class HeroSummaryCard extends ConsumerWidget {
                 ),
                 const Spacer(),
                 LifeButton.accent(
-                  label: 'Plan',
+                  label: l10n.educationHeroPlanButton,
                   icon: Icons.edit_calendar,
                   onPressed: () {
                     showModalBottomSheet(

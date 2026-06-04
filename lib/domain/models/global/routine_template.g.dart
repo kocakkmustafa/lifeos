@@ -6,9 +6,8 @@ part of 'routine_template.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$RoutineTemplateImpl _$$RoutineTemplateImplFromJson(
-        Map<String, dynamic> json) =>
-    _$RoutineTemplateImpl(
+_RoutineTemplate _$RoutineTemplateFromJson(Map<String, dynamic> json) =>
+    _RoutineTemplate(
       id: json['id'] as String,
       module: $enumDecode(_$AppModuleEnumMap, json['module']),
       title: json['title'] as String,
@@ -16,8 +15,7 @@ _$RoutineTemplateImpl _$$RoutineTemplateImplFromJson(
       themeKey: json['themeKey'] as String?,
     );
 
-Map<String, dynamic> _$$RoutineTemplateImplToJson(
-        _$RoutineTemplateImpl instance) =>
+Map<String, dynamic> _$RoutineTemplateToJson(_RoutineTemplate instance) =>
     <String, dynamic>{
       'id': instance.id,
       'module': _$AppModuleEnumMap[instance.module]!,

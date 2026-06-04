@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class SkillMapCard extends ConsumerWidget {
@@ -9,6 +10,7 @@ class SkillMapCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final skillsAsync = ref.watch(skillMetricsProvider);
 
     return Container(
@@ -28,7 +30,7 @@ class SkillMapCard extends ConsumerWidget {
                   const Icon(Icons.radar,
                       color: LifeTokens.inkSecondary, size: 18),
                   const SizedBox(width: 8),
-                  Text('YETKİNLİK RADARI',
+                  Text(l10n.educationSkillRadarTitle,
                       style: LifeType.sectionLabel(context)),
                 ],
               ),
@@ -38,18 +40,16 @@ class SkillMapCard extends ConsumerWidget {
                     context: context,
                     builder: (ctx) => AlertDialog(
                       backgroundColor: LifeTokens.bgPrimary,
-                      title: Text('Yetkinlik Radarı',
+                      title: Text(l10n.educationSkillRadarDialogTitle,
                           style: LifeType.h2(ctx)),
                       content: Text(
-                        'Puanlar, takip ettiğin tüm konulardaki etkinlik zorluğu, '
-                        'tutarlılık ve odak disiplinine dayanır. Tarihsel trendler '
-                        'gelecek güncellemede gelecek.',
+                        l10n.educationSkillRadarDialogBody,
                         style: LifeType.caption(ctx),
                       ),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(ctx),
-                          child: Text('Tamam',
+                          child: Text(l10n.educationSkillRadarOk,
                               style: LifeType.body(ctx).copyWith(
                                   color: LifeTokens.accent)),
                         ),
@@ -79,7 +79,7 @@ class SkillMapCard extends ConsumerWidget {
               data: (skills) {
                 if (skills.isEmpty) {
                   return Center(
-                      child: Text('Henüz yetkinlik analizi yok.',
+                      child: Text(l10n.educationSkillRadarEmpty,
                           style: LifeType.caption(context)));
                 }
                 return RadarChart(
@@ -122,7 +122,7 @@ class SkillMapCard extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Etkinlik zorluğu, tutarlılık ve odak temelinde.',
+            l10n.educationSkillRadarFootnote,
             style: LifeType.caption(context).copyWith(
                 color: LifeTokens.inkTertiary,
                 fontStyle: FontStyle.italic,

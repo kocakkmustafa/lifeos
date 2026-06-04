@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -20,53 +21,95 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
   final _targetController = TextEditingController();
   final _unitController = TextEditingController();
 
-  String _category = 'Sağlık';
-  String _type = 'Kısa Vadeli';
-  String _priority = 'Orta';
+  // Stable internal keys (not user-visible); display labels resolved via
+  // the localized mappers below.
+  String _category = 'health';
+  String _type = 'short';
+  String _priority = 'medium';
   DateTime? _deadline;
   final List<_Milestone> _milestones = [];
   bool _saving = false;
 
   static const _categories = [
-    ('Sağlık', Icons.favorite_rounded, LifeTokens.domainHealth),
-    ('Finans', Icons.account_balance_wallet_rounded, LifeTokens.domainFinance),
-    ('Eğitim', Icons.school_rounded, LifeTokens.domainEducation),
-    ('Kariyer', Icons.work_rounded, LifeTokens.warning),
-    ('İlişkiler', Icons.people_rounded, LifeTokens.domainLife),
-    ('Kişisel Gelişim', Icons.auto_awesome_rounded, LifeTokens.accent),
+    ('health', Icons.favorite_rounded, LifeTokens.domainHealth),
+    ('finance', Icons.account_balance_wallet_rounded, LifeTokens.domainFinance),
+    ('education', Icons.school_rounded, LifeTokens.domainEducation),
+    ('career', Icons.work_rounded, LifeTokens.warning),
+    ('relationships', Icons.people_rounded, LifeTokens.domainLife),
+    ('growth', Icons.auto_awesome_rounded, LifeTokens.accent),
   ];
 
-  static const _types = [
-    ('Kısa Vadeli', '1-3 ay'),
-    ('Orta Vadeli', '3-12 ay'),
-    ('Uzun Vadeli', '1-5 yıl'),
-  ];
+  static const _types = ['short', 'medium', 'long'];
 
   static const _priorities = [
-    ('Düşük', LifeTokens.inkTertiary),
-    ('Orta', LifeTokens.accent),
-    ('Yüksek', LifeTokens.warning),
-    ('Kritik', LifeTokens.danger),
+    ('low', LifeTokens.inkTertiary),
+    ('medium', LifeTokens.accent),
+    ('high', LifeTokens.warning),
+    ('critical', LifeTokens.danger),
   ];
 
   // Demo aktif hedefler
   final List<_ActiveGoal> _activeGoals = [
     const _ActiveGoal(
         title: '10 km koşu',
-        category: 'Sağlık',
+        category: 'health',
         progress: 0.6,
         color: LifeTokens.domainHealth),
     const _ActiveGoal(
         title: 'Acil fon biriktir',
-        category: 'Finans',
+        category: 'finance',
         progress: 0.35,
         color: LifeTokens.domainFinance),
     const _ActiveGoal(
         title: 'Flutter kursu bitir',
-        category: 'Eğitim',
+        category: 'education',
         progress: 0.8,
         color: LifeTokens.domainEducation),
   ];
+
+  String _categoryLabel(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (key) {
+      'health' => l10n.lifeGoalCatHealth,
+      'finance' => l10n.lifeGoalCatFinance,
+      'education' => l10n.lifeGoalCatEducation,
+      'career' => l10n.lifeGoalCatCareer,
+      'relationships' => l10n.lifeGoalCatRelationships,
+      'growth' => l10n.lifeGoalCatPersonalGrowth,
+      _ => key,
+    };
+  }
+
+  String _termLabel(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (key) {
+      'short' => l10n.lifeGoalTermShort,
+      'medium' => l10n.lifeGoalTermMedium,
+      'long' => l10n.lifeGoalTermLong,
+      _ => key,
+    };
+  }
+
+  String _termRange(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (key) {
+      'short' => l10n.lifeGoalTermShortRange,
+      'medium' => l10n.lifeGoalTermMediumRange,
+      'long' => l10n.lifeGoalTermLongRange,
+      _ => '',
+    };
+  }
+
+  String _priorityLabel(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (key) {
+      'low' => l10n.lifeGoalPriorityLow,
+      'medium' => l10n.lifeGoalPriorityMedium,
+      'high' => l10n.lifeGoalPriorityHigh,
+      'critical' => l10n.lifeGoalPriorityCritical,
+      _ => key,
+    };
+  }
 
   @override
   void dispose() {
@@ -80,35 +123,44 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
   @override
   Widget build(BuildContext context) {
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Yaşam · Hedefler'),
+      topBar: LifeTopBar(
+          leftLabel: AppLocalizations.of(context)!.lifeTopBarGoals),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('Hedef Oluştur',
+          Text(AppLocalizations.of(context)!.lifeGoalCreateTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 4),
-          Text('SMART hedef tanımla',
+          Text(AppLocalizations.of(context)!.lifeGoalCreateSubtitle,
               style: LifeType.caption(context)),
           const SizedBox(height: LifeTokens.space5),
 
           // ── Hedef Bilgileri ──
-          _sectionTitle(context, 'Hedef Bilgileri'),
+          _sectionTitle(
+              context, AppLocalizations.of(context)!.lifeGoalInfoSection),
           const SizedBox(height: 8),
           _flatCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _textField('Başlık', _titleController, hint: 'Hedefinin adı'),
+                _textField(
+                    AppLocalizations.of(context)!.lifeGoalFieldTitle,
+                    _titleController,
+                    hint: AppLocalizations.of(context)!.lifeGoalTitleHint),
                 const SizedBox(height: 12),
-                _textField('Açıklama', _descController,
-                    hint: 'Hedefini detaylı açıkla', maxLines: 3),
+                _textField(
+                    AppLocalizations.of(context)!.lifeGoalFieldDescription,
+                    _descController,
+                    hint:
+                        AppLocalizations.of(context)!.lifeGoalDescriptionHint,
+                    maxLines: 3),
               ],
             ),
           ),
           const SizedBox(height: 24),
 
           // ── Kategori ──
-          _sectionTitle(context, 'Kategori'),
+          _sectionTitle(context, AppLocalizations.of(context)!.lifeGoalCategory),
           const SizedBox(height: 8),
           _flatCard(
             child: Wrap(
@@ -139,7 +191,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                             size: 16),
                         const SizedBox(width: 6),
                         Text(
-                          c.$1,
+                          _categoryLabel(context, c.$1),
                           style: LifeType.body(context).copyWith(
                             color:
                                 selected ? c.$3 : LifeTokens.inkSecondary,
@@ -159,15 +211,15 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
           const SizedBox(height: 24),
 
           // ── Vade ──
-          _sectionTitle(context, 'Vade Tipi'),
+          _sectionTitle(context, AppLocalizations.of(context)!.lifeGoalTermType),
           const SizedBox(height: 8),
           _flatCard(
             child: Row(
               children: _types.map((t) {
-                final selected = _type == t.$1;
+                final selected = _type == t;
                 return Expanded(
                   child: GestureDetector(
-                    onTap: () => setState(() => _type = t.$1),
+                    onTap: () => setState(() => _type = t),
                     child: Container(
                       margin: EdgeInsets.only(
                           right: t != _types.last ? 8 : 0),
@@ -187,7 +239,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                       child: Column(
                         children: [
                           Text(
-                            t.$1,
+                            _termLabel(context, t),
                             textAlign: TextAlign.center,
                             style: LifeType.body(context).copyWith(
                               color: selected
@@ -201,7 +253,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            t.$2,
+                            _termRange(context, t),
                             style: LifeType.caption(context).copyWith(
                               color: selected
                                   ? LifeTokens.accent.withValues(alpha: 0.7)
@@ -220,20 +272,26 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
           const SizedBox(height: 24),
 
           // ── Ölçülebilir Hedef ──
-          _sectionTitle(context, 'Ölçülebilir Hedef'),
+          _sectionTitle(
+              context, AppLocalizations.of(context)!.lifeGoalMeasurable),
           const SizedBox(height: 8),
           _flatCard(
             child: Row(
               children: [
                 Expanded(
                   flex: 2,
-                  child: _textField('Hedef Değer', _targetController,
-                      keyboardType: TextInputType.number, hint: '10'),
+                  child: _textField(
+                      AppLocalizations.of(context)!.lifeGoalTargetValue,
+                      _targetController,
+                      keyboardType: TextInputType.number,
+                      hint: '10'),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _textField('Birim', _unitController,
-                      hint: 'km, TL, kitap...'),
+                  child: _textField(
+                      AppLocalizations.of(context)!.lifeGoalUnit,
+                      _unitController,
+                      hint: AppLocalizations.of(context)!.lifeGoalUnitHint),
                 ),
               ],
             ),
@@ -241,7 +299,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
           const SizedBox(height: 24),
 
           // ── Son Tarih ──
-          _sectionTitle(context, 'Son Tarih'),
+          _sectionTitle(context, AppLocalizations.of(context)!.lifeGoalDeadline),
           const SizedBox(height: 8),
           _flatCard(
             child: GestureDetector(
@@ -272,7 +330,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                     Text(
                       _deadline != null
                           ? '${_deadline!.day.toString().padLeft(2, '0')}/${_deadline!.month.toString().padLeft(2, '0')}/${_deadline!.year}'
-                          : 'Tarih seç...',
+                          : AppLocalizations.of(context)!.lifeGoalPickDate,
                       style: LifeType.body(context).copyWith(
                         color: _deadline != null
                             ? LifeTokens.inkPrimary
@@ -288,7 +346,8 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
           const SizedBox(height: 24),
 
           // ── Kilometre Taşları ──
-          _sectionTitle(context, 'Kilometre Taşları'),
+          _sectionTitle(
+              context, AppLocalizations.of(context)!.lifeGoalMilestones),
           const SizedBox(height: 8),
           _flatCard(
             child: Column(
@@ -381,7 +440,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                         const Icon(Icons.add_rounded,
                             color: LifeTokens.accent, size: 18),
                         const SizedBox(width: 6),
-                        Text('Kilometre Taşı Ekle',
+                        Text(AppLocalizations.of(context)!.lifeGoalAddMilestone,
                             style: LifeType.body(context).copyWith(
                               color: LifeTokens.accent,
                               fontWeight: FontWeight.w600,
@@ -397,7 +456,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
           const SizedBox(height: 24),
 
           // ── Öncelik ──
-          _sectionTitle(context, 'Öncelik'),
+          _sectionTitle(context, AppLocalizations.of(context)!.lifeGoalPriority),
           const SizedBox(height: 8),
           _flatCard(
             child: Row(
@@ -421,7 +480,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                         ),
                       ),
                       child: Text(
-                        p.$1,
+                        _priorityLabel(context, p.$1),
                         textAlign: TextAlign.center,
                         style: LifeType.body(context).copyWith(
                           color: selected ? p.$2 : LifeTokens.inkSecondary,
@@ -466,7 +525,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                       ),
                     )
                   : Text(
-                      'Hedef Oluştur',
+                      AppLocalizations.of(context)!.lifeGoalCreateButton,
                       style: LifeType.body(context).copyWith(
                         color: LifeTokens.bgPrimary,
                         fontSize: 15,
@@ -479,7 +538,8 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
 
           // ── Aktif Hedefler ──
           if (_activeGoals.isNotEmpty) ...[
-            _sectionTitle(context, 'Aktif Hedefler'),
+            _sectionTitle(
+                context, AppLocalizations.of(context)!.lifeGoalActiveGoals),
             const SizedBox(height: 8),
             ..._activeGoals.map((goal) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -524,7 +584,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Text(goal.category,
+                        Text(_categoryLabel(context, goal.category),
                             style: LifeType.caption(context).copyWith(
                               color: LifeTokens.inkTertiary,
                               fontSize: 11,
@@ -641,7 +701,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
             borderRadius: BorderRadius.circular(LifeTokens.radiusSheet),
             side: const BorderSide(color: LifeTokens.line),
           ),
-          title: Text('Kilometre Taşı',
+          title: Text(AppLocalizations.of(context)!.lifeMilestoneDialogTitle,
               style: LifeType.h2(context).copyWith(fontSize: 16)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -650,7 +710,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                 controller: titleCtrl,
                 style: LifeType.body(context).copyWith(fontSize: 14),
                 decoration: InputDecoration(
-                  hintText: 'Alt hedef adı',
+                  hintText: AppLocalizations.of(context)!.lifeMilestoneNameHint,
                   hintStyle: LifeType.body(context).copyWith(
                       color: LifeTokens.inkTertiary, fontSize: 14),
                   filled: true,
@@ -697,7 +757,8 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                       Text(
                         milestoneDate != null
                             ? '${milestoneDate!.day.toString().padLeft(2, '0')}/${milestoneDate!.month.toString().padLeft(2, '0')}/${milestoneDate!.year}'
-                            : 'Tarih seç (opsiyonel)',
+                            : AppLocalizations.of(context)!
+                                .lifeMilestoneDateOptional,
                         style: LifeType.body(context).copyWith(
                           color: milestoneDate != null
                               ? LifeTokens.inkPrimary
@@ -714,7 +775,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('İptal',
+              child: Text(AppLocalizations.of(context)!.lifeMilestoneCancelButton,
                   style: LifeType.body(context).copyWith(
                       color: LifeTokens.inkSecondary)),
             ),
@@ -730,7 +791,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                   );
                 }
               },
-              child: Text('Ekle',
+              child: Text(AppLocalizations.of(context)!.lifeMilestoneAddButton,
                   style: LifeType.body(context).copyWith(
                     color: LifeTokens.accent,
                     fontWeight: FontWeight.w700,
@@ -750,7 +811,8 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
     if (_titleController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Lütfen bir hedef başlığı girin'),
+          content:
+              Text(AppLocalizations.of(context)!.lifeGoalEmptyTitleWarning),
           backgroundColor: LifeTokens.danger,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -786,7 +848,7 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Hedef oluşturuldu'),
+          content: Text(AppLocalizations.of(context)!.lifeGoalCreated),
           backgroundColor: LifeTokens.success,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(

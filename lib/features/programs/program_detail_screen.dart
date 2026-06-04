@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/programs/widgets/program_weekly_letter.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -59,16 +60,17 @@ class ProgramDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(_programDetailProvider(programId));
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Program'),
+      topBar: LifeTopBar(leftLabel: l10n.miscProgramDetailTopBarLabel),
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text('Yüklenemedi: $e',
+            child: Text(l10n.miscLoadFailed(e),
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger),
                 textAlign: TextAlign.center),
@@ -106,7 +108,8 @@ class ProgramDetailScreen extends ConsumerWidget {
                 runSpacing: 6,
                 children: [
                   _Pill(
-                      label: '${p.durationDays} gün',
+                      label: AppLocalizations.of(context)!
+                          .programsDurationDays(p.durationDays),
                       icon: Icons.event_repeat,
                       color: LifeTokens.accent),
                   if (p.source != null)
@@ -116,8 +119,8 @@ class ProgramDetailScreen extends ConsumerWidget {
                         color: LifeTokens.inkSecondary),
                   if (isEnrolled)
                     _Pill(
-                        label:
-                            'Gün ${currentDay!} · ${completedDays.length}/${p.durationDays}',
+                        label: l10n.miscProgramDayProgressPill(currentDay!,
+                            completedDays.length, p.durationDays),
                         icon: Icons.local_fire_department,
                         color: LifeTokens.accent),
                 ],
@@ -135,13 +138,13 @@ class ProgramDetailScreen extends ConsumerWidget {
                   onResume: () async {
                     await ref
                         .read(programsRepositoryProvider)
-                        .resumeEnrollment(enr.id);
+                        .resumeEnrollment(enr!.id);
                     // ignore: unused_result
                     ref.refresh(_programDetailProvider(programId));
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content: Text('"${p.name}" devam ediyor'),
+                      content: Text(l10n.miscProgramResumedSnack(p.name)),
                     ));
                   },
                 ),
@@ -189,8 +192,9 @@ class ProgramDetailScreen extends ConsumerWidget {
                     ref.refresh(_programDetailProvider(programId));
                     if (!context.mounted) return;
                     final message = newRoutineCount > 0
-                        ? '✓ Gün ${todayStep.dayNumber} tamamlandı · $newRoutineCount yeni rutin eklendi'
-                        : '✓ Gün ${todayStep.dayNumber} tamamlandı';
+                        ? l10n.miscProgramDayDoneWithRoutines(
+                            todayStep.dayNumber, newRoutineCount)
+                        : l10n.miscProgramDayDone(todayStep.dayNumber);
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,
                       content: Text(message),
@@ -216,7 +220,7 @@ class ProgramDetailScreen extends ConsumerWidget {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content: Text('"${p.name}" yeniden başlatıldı'),
+                      content: Text(l10n.miscProgramRestartedSnack(p.name)),
                     ));
                   },
                 ),
@@ -235,11 +239,12 @@ class ProgramDetailScreen extends ConsumerWidget {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content: Text('✓ "${p.name}" programına başladın'),
+                      content:
+                          Text(l10n.miscProgramStartedSnackDetail(p.name)),
                     ));
                   },
                   icon: const Icon(Icons.play_arrow, size: 22),
-                  label: Text('Programa Başla',
+                  label: Text(l10n.miscProgramStartButton,
                       style: LifeType.body(context).copyWith(
                           color: LifeTokens.bgPrimary,
                           fontWeight: FontWeight.w700)),
@@ -257,7 +262,8 @@ class ProgramDetailScreen extends ConsumerWidget {
               ],
 
               // Day timeline
-              Text('GÜNLER', style: LifeType.sectionLabel(context)),
+              Text(l10n.miscProgramSectionDays,
+                  style: LifeType.sectionLabel(context)),
               const SizedBox(height: 8),
               ...days.map((d) => _DayRow(
                     day: d,
@@ -280,13 +286,12 @@ class ProgramDetailScreen extends ConsumerWidget {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content:
-                          Text('"${p.name}" duraklatıldı — istediğin zaman devam et'),
+                      content: Text(l10n.miscProgramPausedSnack(p.name)),
                     ));
                   },
-                  icon: Icon(Icons.pause_circle_outline,
+                  icon: const Icon(Icons.pause_circle_outline,
                       size: 18, color: LifeTokens.inkSecondary),
-                  label: Text('Programı duraklat',
+                  label: Text(l10n.miscProgramPauseButton,
                       style: LifeType.body(context)
                           .copyWith(color: LifeTokens.inkSecondary)),
                 ),
@@ -299,18 +304,17 @@ class ProgramDetailScreen extends ConsumerWidget {
                     final confirmed = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: const Text('Programı bırak?'),
-                        content: Text(
-                            '"${p.name}" durdurulacak. İlerlemen kayıtlı kalır, yeniden başlayabilirsin.'),
+                        title: Text(l10n.miscProgramAbandonTitle),
+                        content: Text(l10n.miscProgramAbandonBody(p.name)),
                         actions: [
                           TextButton(
                               onPressed: () => Navigator.pop(ctx, false),
-                              child: const Text('Vazgeç')),
+                              child: Text(l10n.miscCancel)),
                           FilledButton(
                             onPressed: () => Navigator.pop(ctx, true),
                             style: FilledButton.styleFrom(
                                 backgroundColor: LifeTokens.danger),
-                            child: const Text('Bırak'),
+                            child: Text(l10n.miscProgramAbandonConfirm),
                           ),
                         ],
                       ),
@@ -325,13 +329,13 @@ class ProgramDetailScreen extends ConsumerWidget {
                     context.pop();
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content: Text('"${p.name}" durduruldu'),
+                      content: Text(l10n.miscProgramStoppedSnack(p.name)),
                     ));
                   },
                   icon: Icon(Icons.stop_circle_outlined,
                       size: 18,
                       color: LifeTokens.danger.withValues(alpha: 0.85)),
-                  label: Text('Programı bırak',
+                  label: Text(l10n.miscProgramAbandonFooter,
                       style: LifeType.body(context).copyWith(
                           color: LifeTokens.danger.withValues(alpha: 0.85))),
                 ),
@@ -367,7 +371,7 @@ class ProgramDetailScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            Text('Gün ${d.dayNumber}',
+            Text(AppLocalizations.of(ctx)!.miscProgramDayLabel(d.dayNumber),
                 style: LifeType.caption(ctx)
                     .copyWith(fontWeight: FontWeight.w700, fontSize: 11)),
             const SizedBox(height: 4),
@@ -404,10 +408,10 @@ class _PausedBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.pause_circle_outline,
+            const Icon(Icons.pause_circle_outline,
                 color: LifeTokens.inkSecondary, size: 22),
             const SizedBox(width: 8),
-            Text('DURAKLATILDI',
+            Text(AppLocalizations.of(context)!.miscProgramPausedBadge,
                 style: LifeType.caption(context).copyWith(
                     color: LifeTokens.inkSecondary,
                     fontWeight: FontWeight.w800,
@@ -415,8 +419,8 @@ class _PausedBanner extends StatelessWidget {
           ]),
           const SizedBox(height: 10),
           Text(
-            '"$programName" şu an duraklatılmış. İstediğin zaman devam et — '
-            'kaldığın günden başlayacaksın, kaybolan gün yok.',
+            AppLocalizations.of(context)!
+                .miscProgramPausedBannerBody(programName),
             style: LifeType.body(context),
           ),
           const SizedBox(height: 12),
@@ -425,7 +429,7 @@ class _PausedBanner extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: onResume,
               icon: const Icon(Icons.play_arrow, size: 20),
-              label: Text('Devam et',
+              label: Text(AppLocalizations.of(context)!.miscProgramResumeButton,
                   style: LifeType.body(context).copyWith(
                       color: LifeTokens.bgPrimary,
                       fontWeight: FontWeight.w700)),
@@ -501,9 +505,11 @@ class _TodayFocusCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.today, color: LifeTokens.accent, size: 18),
+            const Icon(Icons.today, color: LifeTokens.accent, size: 18),
             const SizedBox(width: 6),
-            Text('BUGÜN — GÜN ${step.dayNumber}',
+            Text(
+                AppLocalizations.of(context)!
+                    .miscProgramTodayDayBadge(step.dayNumber),
                 style: LifeType.caption(context).copyWith(
                     color: LifeTokens.accent,
                     fontWeight: FontWeight.w800,
@@ -523,7 +529,9 @@ class _TodayFocusCard extends StatelessWidget {
                   alreadyCompleted ? Icons.check : Icons.check_circle_outline,
                   size: 20),
               label: Text(
-                  alreadyCompleted ? 'Bugün tamamlandı ✓' : 'Bugünü tamamla',
+                  alreadyCompleted
+                      ? AppLocalizations.of(context)!.miscProgramTodayDone
+                      : AppLocalizations.of(context)!.miscProgramCompleteToday,
                   style: LifeType.body(context).copyWith(
                       color: LifeTokens.bgPrimary,
                       fontWeight: FontWeight.w700)),
@@ -578,21 +586,29 @@ class _FinishedCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.celebration, color: LifeTokens.success, size: 22),
+            const Icon(Icons.celebration, color: LifeTokens.success, size: 22),
             const SizedBox(width: 8),
-            Text('TAMAMLANDI',
+            Text(AppLocalizations.of(context)!.miscProgramFinishedBadge,
                 style: LifeType.caption(context).copyWith(
                     color: LifeTokens.success,
                     fontWeight: FontWeight.w800,
                     fontSize: 11)),
           ]),
           const SizedBox(height: 10),
-          Text('$durationDays gün tamamlandı 🎉',
+          Text(AppLocalizations.of(context)!.miscProgramDaysCompleted(durationDays),
               style: LifeType.h1(context).copyWith(fontSize: 22)),
           const SizedBox(height: 6),
           Text(
-            '"$programName" yolculuğun bitti. $completedDaysCount/$durationDays gün '
-            'işaretledin (%$consistencyPct istikrar)${missedDays > 0 ? " · $missedDays gün atladın" : ""}.',
+            AppLocalizations.of(context)!.programsGraduationSummary(
+              programName,
+              completedDaysCount,
+              durationDays,
+              consistencyPct,
+              missedDays > 0
+                  ? AppLocalizations.of(context)!
+                      .programsGraduationMissedSuffix(missedDays)
+                  : '',
+            ),
             style: LifeType.body(context),
           ),
           const SizedBox(height: 14),
@@ -603,7 +619,7 @@ class _FinishedCard extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: onCreateRoutine,
               icon: const Icon(Icons.add_task, size: 20),
-              label: Text('Smart Builder\'da kendi rutinini yap',
+              label: Text(AppLocalizations.of(context)!.miscProgramCreateOwnRoutine,
                   style: LifeType.body(context).copyWith(
                       color: LifeTokens.bgPrimary,
                       fontWeight: FontWeight.w700)),
@@ -625,9 +641,9 @@ class _FinishedCard extends StatelessWidget {
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: onRestart,
-              icon: Icon(Icons.replay,
+              icon: const Icon(Icons.replay,
                   size: 18, color: LifeTokens.success),
-              label: Text('Programı tekrar başlat',
+              label: Text(AppLocalizations.of(context)!.miscProgramRestartButton,
                   style: LifeType.body(context).copyWith(
                       color: LifeTokens.success,
                       fontWeight: FontWeight.w600)),

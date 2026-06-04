@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/domain/services/health_insights_service.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
@@ -15,9 +16,9 @@ class HealthAnalyticsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        title: const Text(
-          'Sağlık Analitiği',
-          style: TextStyle(
+        title: Text(
+          AppLocalizations.of(context)!.healthAnalyticsScreenTitle,
+          style: const TextStyle(
               color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600, fontSize: 17),
         ),
         backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,

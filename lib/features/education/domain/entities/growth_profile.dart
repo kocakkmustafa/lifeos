@@ -4,7 +4,7 @@ part 'growth_profile.freezed.dart';
 part 'growth_profile.g.dart';
 
 @freezed
-class GrowthProfile with _$GrowthProfile {
+abstract class GrowthProfile with _$GrowthProfile {
   const factory GrowthProfile({
     required String careerGoal,
     @Default([]) List<String> interests,

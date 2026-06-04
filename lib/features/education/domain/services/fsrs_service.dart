@@ -124,10 +124,18 @@ class FSRSService {
     newDifficulty = newDifficulty.clamp(1.0, 10.0);
     newStability = newStability.clamp(0.1, 36500.0);
 
-    // Apply fuzz factor if enabled
+    // Apply fuzz factor if enabled. A small random spread (±5%) de-synchronises
+    // reviews that would otherwise pile up on the same day. After rounding we
+    // clamp the result back into the ±5% window so integer rounding can never
+    // push the interval outside the intended band (e.g. 10 → 9 would be −10%).
+    // For very small intervals the window collapses to a single day, so no
+    // fuzz is applied — matching FSRS/Anki, which skip fuzzing tiny intervals.
     if (enableFuzz) {
-      final fuzzFactor = 0.95 + _random.nextDouble() * 0.1; // ±5%
-      nextInterval = (nextInterval * fuzzFactor).round();
+      final fuzzFactor = 0.95 + _random.nextDouble() * 0.1; // [0.95, 1.05]
+      final fuzzed = (nextInterval * fuzzFactor).round();
+      final lower = (nextInterval * 0.95).ceil();
+      final upper = (nextInterval * 1.05).floor();
+      nextInterval = fuzzed.clamp(lower, upper);
     }
 
     nextInterval = nextInterval.clamp(1, 36500);
@@ -294,9 +302,23 @@ class FSRSService {
         exp(params.w[14] * (1 - retrievability));
   }
 
-  /// Compute next interval for review state.
+  /// Compute next interval (days) for a review-state card.
+  ///
+  /// This is the inverse of the retrievability curve used throughout this
+  /// service, `R(t) = (1 + t / (9·S))^(-1)`. Solving `R = targetRetention`
+  /// for `t` gives the number of days until retrievability falls to the
+  /// target:
+  ///
+  ///   targetRetention = (1 + t / (9·S))^(-1)
+  ///   ⇒ t = 9·S·(1 / targetRetention − 1)
+  ///
+  /// Because stability is defined as the days for retrievability to reach 90%,
+  /// at the default 0.9 target this yields an interval ≈ S (e.g. S=10 ⇒ 10
+  /// days). The previous form collapsed to a constant −S (it divided two
+  /// quantities that were exact negatives of each other) and always clamped to
+  /// the 1-day floor, so intervals never grew after a successful review.
   int _intervalForReview(double newStability) {
-    final interval = (newStability * (pow(targetRetention, 1.0 / 9.0) - 1) / (1 - pow(targetRetention, 1.0 / 9.0))).round();
+    final interval = (9.0 * newStability * (1.0 / targetRetention - 1.0)).round();
     return interval.clamp(1, 36500);
   }
 }

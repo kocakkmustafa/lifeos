@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -63,9 +64,12 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     final isBuiltIn = builtInMap.values.contains(widget.categoryId);
 
     if (category == null) {
-      return const LifePageScaffold(
-        topBar: LifeTopBar(leftLabel: 'Kategori'),
-        child: Center(child: Text('Kategori bulunamadı')),
+      return LifePageScaffold(
+        topBar: LifeTopBar(
+            leftLabel: AppLocalizations.of(context)!.categoriesDetailFallback),
+        child: Center(
+            child:
+                Text(AppLocalizations.of(context)!.categoriesNotFound)),
       );
     }
 
@@ -116,7 +120,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: 'Kategori · ${category.title}',
+        leftLabel:
+            AppLocalizations.of(context)!.categoriesDetailHeader(category.title),
         trailing: [
           InkWell(
             onTap: () => _openEntryDialog(context, category),
@@ -142,7 +147,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          _sectionTitle('Detaylar'),
+          _sectionTitle(AppLocalizations.of(context)!.categoriesSectionDetails),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(16),
@@ -155,25 +160,33 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                 children: [
                   TextField(
                     controller: _titleController,
-                    decoration: const InputDecoration(labelText: 'Başlık'),
+                    decoration: InputDecoration(
+                        labelText:
+                            AppLocalizations.of(context)!.categoriesFieldTitle),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: _unitController,
-                    decoration: const InputDecoration(labelText: 'Birim'),
+                    decoration: InputDecoration(
+                        labelText:
+                            AppLocalizations.of(context)!.categoriesFieldUnit),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<CategoryValueType>(
                     initialValue: _selectedType,
-                    decoration: const InputDecoration(labelText: 'Tip'),
-                    items: const [
+                    decoration: InputDecoration(
+                        labelText:
+                            AppLocalizations.of(context)!.categoriesFieldType),
+                    items: [
                       DropdownMenuItem(
                         value: CategoryValueType.boolean,
-                        child: Text('Boolean (yap / yapma)'),
+                        child: Text(AppLocalizations.of(context)!
+                            .categoriesTypeBoolean),
                       ),
                       DropdownMenuItem(
                         value: CategoryValueType.numeric,
-                        child: Text('Sayısal (kg, dk, ₺, adet)'),
+                        child: Text(AppLocalizations.of(context)!
+                            .categoriesTypeNumeric),
                       ),
                     ],
                     onChanged: (value) {
@@ -184,7 +197,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                   const SizedBox(height: 10),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Aktif'),
+                    title: Text(AppLocalizations.of(context)!.categoriesActive),
                     activeThumbColor: LifeTokens.accent,
                     value: _isActive,
                     onChanged: (v) => setState(() => _isActive = v),
@@ -192,7 +205,9 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
                     initialValue: _selectedColorHex,
-                    decoration: const InputDecoration(labelText: 'Renk'),
+                    decoration: InputDecoration(
+                        labelText:
+                            AppLocalizations.of(context)!.categoriesFieldColor),
                     items: _colorOptions
                         .map((c) => DropdownMenuItem(
                               value: c.hex,
@@ -216,7 +231,9 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                   const SizedBox(height: 12),
                   DropdownButtonFormField<_IconOption>(
                     initialValue: _selectedIcon,
-                    decoration: const InputDecoration(labelText: 'İkon'),
+                    decoration: InputDecoration(
+                        labelText:
+                            AppLocalizations.of(context)!.categoriesFieldIcon),
                     items: _iconOptions
                         .map((i) => DropdownMenuItem(
                               value: i,
@@ -260,26 +277,28 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                         );
                         ref.read(appRefreshProvider.notifier).bump();
                       },
-                      child: const Text('Kaydet'),
+                      child: Text(AppLocalizations.of(context)!.categoriesSave),
                     ),
                   ),
                 ],
               ),
             ),
           const SizedBox(height: 16),
-          _sectionTitle('Log Kayıtları'),
+          _sectionTitle(AppLocalizations.of(context)!.categoriesSectionLogs),
           const SizedBox(height: 8),
-          _filterChips(),
+          _filterChips(context),
           const SizedBox(height: 8),
-          _summaryRow(totalValue, avgValue, filteredEntries.length, category),
+          _summaryRow(
+              context, totalValue, avgValue, filteredEntries.length, category),
           const SizedBox(height: 8),
           if (filteredEntries.isEmpty)
-            Text('Henüz kayıt yok.', style: LifeType.caption(context))
+            Text(AppLocalizations.of(context)!.categoriesNoEntries,
+                style: LifeType.caption(context))
           else
             ...filteredEntries
                 .map((entry) => _entryTile(context, category, entry)),
           const SizedBox(height: 20),
-          _sectionTitle('Planlar'),
+          _sectionTitle(AppLocalizations.of(context)!.categoriesSectionPlans),
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
@@ -293,14 +312,15 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
               ),
               onPressed: () => _openPlanDialog(context, category),
               icon: const Icon(Icons.add, size: 16),
-              label: const Text('Plan ekle'),
+              label: Text(AppLocalizations.of(context)!.categoriesAddPlan),
             ),
           ),
           const SizedBox(height: 8),
-          _planFilterChips(),
+          _planFilterChips(context),
           const SizedBox(height: 8),
           if (_filteredPlans(plans).isEmpty)
-            Text('Henüz plan yok.', style: LifeType.caption(context))
+            Text(AppLocalizations.of(context)!.categoriesNoPlans,
+                style: LifeType.caption(context))
           else
             ..._filteredPlans(plans)
                 .map((plan) => _planTile(context, category, plan)),
@@ -320,7 +340,9 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     String valueLabel;
     switch (category.valueType) {
       case CategoryValueType.boolean:
-        valueLabel = entry.valueBool == true ? 'Evet' : 'Hayır';
+        valueLabel = entry.valueBool == true
+            ? AppLocalizations.of(context)!.categoriesYes
+            : AppLocalizations.of(context)!.categoriesNo;
         break;
       case CategoryValueType.text:
         valueLabel = entry.valueText ?? '';
@@ -335,7 +357,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
       if (entry.note != null && entry.note!.trim().isNotEmpty)
         entry.note!.trim(),
       if (entry.source != null && entry.source!.trim().isNotEmpty)
-        'Kaynak: ${entry.source!.trim()}',
+        AppLocalizations.of(context)!.categoriesSourceLabel(entry.source!.trim()),
     ].join(' • ');
 
     return Container(
@@ -372,7 +394,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
             style: LifeType.body(context).copyWith(
                 fontWeight: FontWeight.w600, fontSize: 14)),
         subtitle: Text(
-            '${_cadenceLabel(plan.cadence)} • ${plan.body ?? '—'}',
+            '${_cadenceLabel(context, plan.cadence)} • ${plan.body ?? '—'}',
             style: LifeType.caption(context)),
         trailing: const Icon(Icons.edit,
             color: LifeTokens.inkTertiary, size: 18),
@@ -382,23 +404,24 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     );
   }
 
-  Widget _planFilterChips() {
+  Widget _planFilterChips(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Wrap(
       spacing: 8,
       children: [
-        _chip('Tümü', _planFilter == null,
+        _chip(l10n.categoriesFilterAll, _planFilter == null,
             () => setState(() => _planFilter = null)),
-        _chip('Günlük', _planFilter == PlanCadence.daily,
+        _chip(l10n.categoriesCadenceDaily, _planFilter == PlanCadence.daily,
             () => setState(() => _planFilter = PlanCadence.daily)),
-        _chip('Haftalık', _planFilter == PlanCadence.weekly,
+        _chip(l10n.categoriesCadenceWeekly, _planFilter == PlanCadence.weekly,
             () => setState(() => _planFilter = PlanCadence.weekly)),
-        _chip('Aylık', _planFilter == PlanCadence.monthly,
+        _chip(l10n.categoriesCadenceMonthly, _planFilter == PlanCadence.monthly,
             () => setState(() => _planFilter = PlanCadence.monthly)),
-        _chip('Yıllık', _planFilter == PlanCadence.yearly,
+        _chip(l10n.categoriesCadenceYearly, _planFilter == PlanCadence.yearly,
             () => setState(() => _planFilter = PlanCadence.yearly)),
-        _chip('Notlu', _filterHasNotes,
+        _chip(l10n.categoriesFilterWithNotes, _filterHasNotes,
             () => setState(() => _filterHasNotes = !_filterHasNotes)),
-        _chip('Yeni', _filterRecent,
+        _chip(l10n.categoriesFilterRecent, _filterRecent,
             () => setState(() => _filterRecent = !_filterRecent)),
       ],
     );
@@ -422,14 +445,19 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return filtered;
   }
 
-  Widget _filterChips() {
+  Widget _filterChips(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Wrap(
       spacing: 8,
       children: [
-        _chip('Tümü', _filterDays <= 0, () => setState(() => _filterDays = 0)),
-        _chip('7g', _filterDays == 7, () => setState(() => _filterDays = 7)),
-        _chip('30g', _filterDays == 30, () => setState(() => _filterDays = 30)),
-        _chip('90g', _filterDays == 90, () => setState(() => _filterDays = 90)),
+        _chip(l10n.categoriesFilterAll, _filterDays <= 0,
+            () => setState(() => _filterDays = 0)),
+        _chip(l10n.categoriesFilter7d, _filterDays == 7,
+            () => setState(() => _filterDays = 7)),
+        _chip(l10n.categoriesFilter30d, _filterDays == 30,
+            () => setState(() => _filterDays = 30)),
+        _chip(l10n.categoriesFilter90d, _filterDays == 90,
+            () => setState(() => _filterDays = 90)),
       ],
     );
   }
@@ -448,21 +476,23 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     );
   }
 
-  Widget _summaryRow(double total, double avg, int count, Category category) {
+  Widget _summaryRow(BuildContext context, double total, double avg, int count,
+      Category category) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       children: [
         Expanded(
-          child: _summaryCard('Kayıt', '$count'),
+          child: _summaryCard(l10n.categoriesSummaryCount, '$count'),
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: _summaryCard(
-              'Toplam', '${_formatValue(total)} ${category.unit}'),
+          child: _summaryCard(l10n.categoriesSummaryTotal,
+              '${_formatValue(total)} ${category.unit}'),
         ),
         const SizedBox(width: 8),
         Expanded(
-          child:
-              _summaryCard('Ort.', '${_formatValue(avg)} ${category.unit}'),
+          child: _summaryCard(l10n.categoriesSummaryAvg,
+              '${_formatValue(avg)} ${category.unit}'),
         ),
       ],
     );
@@ -518,7 +548,9 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: Text(entry == null ? 'Yeni Kayıt' : 'Kaydı Düzenle'),
+              title: Text(entry == null
+                  ? AppLocalizations.of(context)!.categoriesNewEntry
+                  : AppLocalizations.of(context)!.categoriesEditEntry),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -538,14 +570,16 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                             setState(() => selectedDate = picked);
                           }
                         },
-                        child: const Text('Tarih seç'),
+                        child: Text(
+                            AppLocalizations.of(context)!.categoriesPickDate),
                       ),
                     ],
                   ),
                   if (isBoolean)
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Tamamlandı'),
+                      title:
+                          Text(AppLocalizations.of(context)!.categoriesCompleted),
                       activeThumbColor: LifeTokens.accent,
                       value: boolValue,
                       onChanged: (v) => setState(() => boolValue = v),
@@ -554,7 +588,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Değer (${category.unit})'),
+                        Text(AppLocalizations.of(context)!
+                            .categoriesValueWithUnit(category.unit)),
                         Slider(
                           value: scaleValue,
                           min: category.scaleMin ?? 0,
@@ -577,24 +612,29 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                             ),
                       decoration: InputDecoration(
                         labelText: isText
-                            ? 'Metin'
-                            : 'Değer (${category.unit})',
+                            ? AppLocalizations.of(context)!.categoriesTypeText
+                            : AppLocalizations.of(context)!
+                                .categoriesValueWithUnit(category.unit),
                       ),
                     ),
                   TextField(
                     controller: noteController,
-                    decoration: const InputDecoration(labelText: 'Not'),
+                    decoration: InputDecoration(
+                        labelText:
+                            AppLocalizations.of(context)!.categoriesFieldNote),
                   ),
                   TextField(
                     controller: sourceController,
-                    decoration: const InputDecoration(labelText: 'Kaynak'),
+                    decoration: InputDecoration(
+                        labelText:
+                            AppLocalizations.of(context)!.categoriesFieldSource),
                   ),
                 ],
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('İptal'),
+                  child: Text(AppLocalizations.of(context)!.categoriesCancel),
                 ),
                 FilledButton(
                   style: FilledButton.styleFrom(
@@ -602,7 +642,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                     foregroundColor: LifeTokens.bgPrimary,
                   ),
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Kaydet'),
+                  child: Text(AppLocalizations.of(context)!.categoriesSave),
                 ),
               ],
             );
@@ -657,20 +697,20 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Kategori silinsin mi?'),
-        content: const Text(
-            'Bu kategori altındaki tüm kayıtlar silinecek.'),
+        title: Text(AppLocalizations.of(context)!.categoriesDeleteConfirmTitle),
+        content:
+            Text(AppLocalizations.of(context)!.categoriesDeleteConfirmBody),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('İptal')),
+              child: Text(AppLocalizations.of(context)!.categoriesCancel)),
           FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: LifeTokens.danger,
                 foregroundColor: LifeTokens.bgPrimary,
               ),
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Sil')),
+              child: Text(AppLocalizations.of(context)!.categoriesDelete)),
         ],
       ),
     );
@@ -694,17 +734,21 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setState) => AlertDialog(
-            title: Text(plan == null ? 'Yeni Plan' : 'Planı Düzenle'),
+            title: Text(plan == null
+                ? AppLocalizations.of(context)!.categoriesNewPlan
+                : AppLocalizations.of(context)!.categoriesEditPlan),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<PlanCadence>(
                   initialValue: cadence,
-                  decoration: const InputDecoration(labelText: 'Sıklık'),
+                  decoration: InputDecoration(
+                      labelText:
+                          AppLocalizations.of(context)!.categoriesFieldCadence),
                   items: PlanCadence.values
                       .map((c) => DropdownMenuItem(
                             value: c,
-                            child: Text(_cadenceLabel(c)),
+                            child: Text(_cadenceLabel(context, c)),
                           ))
                       .toList(),
                   onChanged: (value) {
@@ -714,20 +758,23 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                 ),
                 TextField(
                   controller: titleController,
-                  decoration: const InputDecoration(labelText: 'Başlık'),
+                  decoration: InputDecoration(
+                      labelText:
+                          AppLocalizations.of(context)!.categoriesFieldTitle),
                 ),
                 TextField(
                   controller: bodyController,
                   maxLines: 3,
-                  decoration:
-                      const InputDecoration(labelText: 'Detay (opsiyonel)'),
+                  decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context)!
+                          .categoriesFieldDetailOptional),
                 ),
               ],
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('İptal'),
+                child: Text(AppLocalizations.of(context)!.categoriesCancel),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
@@ -735,7 +782,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
                   foregroundColor: LifeTokens.bgPrimary,
                 ),
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Kaydet'),
+                child: Text(AppLocalizations.of(context)!.categoriesSave),
               ),
             ],
           ),
@@ -760,19 +807,19 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Plan silinsin mi?'),
-        content: const Text('Bu plan kalıcı olarak silinecek.'),
+        title: Text(AppLocalizations.of(context)!.categoriesDeletePlanTitle),
+        content: Text(AppLocalizations.of(context)!.categoriesDeletePlanBody),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('İptal')),
+              child: Text(AppLocalizations.of(context)!.categoriesCancel)),
           FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: LifeTokens.danger,
                 foregroundColor: LifeTokens.bgPrimary,
               ),
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Sil')),
+              child: Text(AppLocalizations.of(context)!.categoriesDelete)),
         ],
       ),
     );
@@ -793,11 +840,16 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
     return value.toStringAsFixed(2);
   }
 
-  static String _cadenceLabel(PlanCadence cadence) => switch (cadence) {
-        PlanCadence.daily => 'Günlük',
-        PlanCadence.weekly => 'Haftalık',
-        PlanCadence.monthly => 'Aylık',
-        PlanCadence.yearly => 'Yıllık',
+  String _cadenceLabel(BuildContext context, PlanCadence cadence) =>
+      switch (cadence) {
+        PlanCadence.daily =>
+          AppLocalizations.of(context)!.categoriesCadenceDaily,
+        PlanCadence.weekly =>
+          AppLocalizations.of(context)!.categoriesCadenceWeekly,
+        PlanCadence.monthly =>
+          AppLocalizations.of(context)!.categoriesCadenceMonthly,
+        PlanCadence.yearly =>
+          AppLocalizations.of(context)!.categoriesCadenceYearly,
       };
 }
 

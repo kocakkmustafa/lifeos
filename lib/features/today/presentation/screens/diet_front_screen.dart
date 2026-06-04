@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class DietFrontScreen extends ConsumerStatefulWidget {
@@ -30,7 +31,7 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
     final vm = ref.watch(dietFrontVMProvider(date));
 
     return GlassScreenScaffold(
-      title: 'Beslenme',
+      title: AppLocalizations.of(context)!.todayDietTitle,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
@@ -54,7 +55,7 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
                 _progressBar(vm.progress),
                 const SizedBox(height: 8),
                 Text(
-                  '${vm.remainingKcal} kcal kaldı',
+                  AppLocalizations.of(context)!.todayDietRemainingKcal(vm.remainingKcal),
                   style: LifeType.caption(context).copyWith(fontSize: 12),
                 ),
               ],
@@ -76,7 +77,7 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ÖZEL YEMEK EKLE',
+                Text(AppLocalizations.of(context)!.todayDietCustomFoodHeader,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
                 Row(
@@ -87,7 +88,7 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
                         controller: _customNameCtrl,
                         style: LifeType.body(context),
                         decoration: InputDecoration(
-                          hintText: 'Yemek adı',
+                          hintText: AppLocalizations.of(context)!.todayDietFoodNameHint,
                           hintStyle: LifeType.body(context)
                               .copyWith(color: LifeTokens.inkTertiary),
                           border: InputBorder.none,
@@ -122,7 +123,7 @@ class _DietFrontScreenState extends ConsumerState<DietFrontScreen> {
                             borderRadius: BorderRadius.circular(10)),
                       ),
                       onPressed: _addCustomFood,
-                      child: Text('Ekle',
+                      child: Text(AppLocalizations.of(context)!.todayAddButton,
                           style: LifeType.body(context).copyWith(
                               color: LifeTokens.bgPrimary,
                               fontWeight: FontWeight.w600)),

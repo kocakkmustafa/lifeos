@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/features/life/models/life_models.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -28,14 +29,14 @@ class CharacterDetailScreen extends StatelessWidget {
     final avg = _traits.map((t) => t.$2).reduce((a, b) => a + b) / _traits.length;
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Yaşam · Karakter',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.lifeTopBarCharacter,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('Karakter çiftliği.',
+          Text(AppLocalizations.of(context)!.lifeCharacterTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 12),
           Container(
@@ -51,7 +52,8 @@ class CharacterDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 22),
-          Text('ORTALAMA · SON 30G', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.lifeCharacterAvgLast30d,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 4),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -79,7 +81,7 @@ class CharacterDetailScreen extends StatelessWidget {
               border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
             child: Text(
-              'Trait skorları journal, alışkanlık, finans ve mood verisinin korelasyonundan otomatik hesaplanır. Elle değiştirilemez — yaşayarak değişir.',
+              AppLocalizations.of(context)!.lifeCharacterFooter,
               style: LifeType.caption(context).copyWith(fontSize: 12),
             ),
           ),

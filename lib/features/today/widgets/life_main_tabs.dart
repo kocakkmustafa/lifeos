@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 
 /// Bottom 4-tab navigator used by every top-level Claude-Design screen
@@ -13,6 +14,7 @@ class LifeMainTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return LifeBottomTabBar(
       selectedId: activeId,
       onChanged: (id) {
@@ -27,11 +29,11 @@ class LifeMainTabs extends StatelessWidget {
             context.go('/settings');
         }
       },
-      items: const [
-        BottomTabItem('today', 'Bugün'),
-        BottomTabItem('home', 'Alanlar'),
-        BottomTabItem('insights', 'İçgörü'),
-        BottomTabItem('me', 'Ben'),
+      items: [
+        BottomTabItem('today', l10n.todayTabToday),
+        BottomTabItem('home', l10n.todayTabAreas),
+        BottomTabItem('insights', l10n.todayTabInsights),
+        BottomTabItem('me', l10n.todayTabMe),
       ],
     );
   }

@@ -5,6 +5,7 @@ import 'package:lifeos/features/education/domain/entities/education_tracker.dart
 import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Add task/assignment: title, due (optional), priority, tracker (optional), estimated minutes.
 class AddTaskSheet extends ConsumerStatefulWidget {
@@ -32,8 +33,9 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Başlık gerekli'),
+        SnackBar(
+            content: Text(
+                AppLocalizations.of(context)!.educationTaskTitleRequiredSnack),
             backgroundColor: LifeTokens.danger),
       );
       return;
@@ -90,14 +92,15 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('YENİ GÖREV', style: LifeType.sectionLabel(context)),
+            Text(AppLocalizations.of(context)!.educationTaskSheetNewTask, style: LifeType.sectionLabel(context)),
             const SizedBox(height: 6),
-            Text('Görev Ekle',
+            Text(AppLocalizations.of(context)!.educationTaskSheetAddTask,
                 style: LifeType.h1(context).copyWith(fontSize: 20)),
             const SizedBox(height: 16),
             TextFormField(
               controller: _titleController,
-              decoration: _inputDecoration(context, 'Başlık'),
+              decoration: _inputDecoration(
+                  context, AppLocalizations.of(context)!.educationTaskTitleLabel),
               style: LifeType.body(context),
             ),
             const SizedBox(height: 12),
@@ -116,13 +119,13 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Son tarih',
+                        Text(AppLocalizations.of(context)!.educationTaskSheetDeadline,
                             style: LifeType.caption(context)
                                 .copyWith(fontSize: 12)),
                         Text(
                           _due != null
                               ? '${_due!.day}/${_due!.month}/${_due!.year}'
-                              : 'Opsiyonel',
+                              : AppLocalizations.of(context)!.educationTaskSheetOptional,
                           style: LifeType.body(context),
                         ),
                       ],
@@ -140,7 +143,8 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                       );
                       if (d != null) setState(() => _due = d);
                     },
-                    child: Text('Seç',
+                    child: Text(
+                        AppLocalizations.of(context)!.educationTaskPickDateButton,
                         style: LifeType.body(context)
                             .copyWith(color: LifeTokens.accent)),
                   ),
@@ -148,7 +152,7 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            Text('Öncelik',
+            Text(AppLocalizations.of(context)!.educationTaskPriorityLabel,
                 style: LifeType.caption(context).copyWith(fontSize: 12)),
             const SizedBox(height: 6),
             Wrap(
@@ -179,7 +183,7 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
             TextFormField(
               controller: _estimatedController,
               decoration:
-                  _inputDecoration(context, 'Tahmini dakika (opsiyonel)'),
+                  _inputDecoration(context, AppLocalizations.of(context)!.educationTaskSheetEstimatedMinutesOptional),
               style: LifeType.body(context),
               keyboardType: TextInputType.number,
             ),
@@ -190,7 +194,7 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Takipçi (opsiyonel)',
+                    Text(AppLocalizations.of(context)!.educationTaskSheetTrackerOptional,
                         style: LifeType.caption(context)
                             .copyWith(fontSize: 12)),
                     const SizedBox(height: 6),
@@ -202,7 +206,8 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                       items: [
                         DropdownMenuItem(
                           value: null,
-                          child: Text('Yok',
+                          child: Text(
+                              AppLocalizations.of(context)!.educationTaskTrackerNone,
                               style: LifeType.body(context)),
                         ),
                         ...trackers.map((t) => DropdownMenuItem(
@@ -221,7 +226,7 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
             ),
             const SizedBox(height: 24),
             LifeButton.accent(
-              label: 'Görev Ekle',
+              label: AppLocalizations.of(context)!.educationTaskSheetAddTask,
               onPressed: _save,
             ),
           ],

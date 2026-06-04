@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// `/education` — Claude Design V2 (REFACTORED).
 ///
@@ -21,14 +22,20 @@ class EducationScreen extends ConsumerStatefulWidget {
 
 class _EducationScreenState extends ConsumerState<EducationScreen> {
   int _pill = 0;
-  static const _pills = [
-    'Bugün',
-    'Kurslar',
-    'Kitaplar',
-    'Pomodoro',
-    'Plan',
-    'Değerlendirme',
-  ];
+
+  /// Display-only nav labels; selection is index-driven (`_pill`), so these
+  /// are localized at build time without affecting any state comparison.
+  List<String> _pillLabels(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      l10n.educationPillToday,
+      l10n.educationPillCourses,
+      l10n.educationPillBooks,
+      l10n.educationPillPomodoro,
+      l10n.educationPillPlan,
+      l10n.educationPillReview,
+    ];
+  }
 
   static const _weekDays = [
     ('Pzt', '2s 30d', false),
@@ -43,8 +50,8 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
   @override
   Widget build(BuildContext context) {
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Alanlar · Eğitim',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.educationAreaTitle,
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
@@ -60,7 +67,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
           ),
           const SizedBox(height: LifeTokens.space4),
           PillNav(
-            items: _pills,
+            items: _pillLabels(context),
             selectedIndex: _pill,
             onChanged: (i) => setState(() => _pill = i),
           ),
@@ -70,7 +77,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: ChipAtom(
-              label: '+ Görev / Şablon ekle',
+              label: AppLocalizations.of(context)!.educationAddTaskTemplateChip,
               accent: true,
               leading: Icons.add,
               onTap: () => _openHubSheet(context),
@@ -378,46 +385,46 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Eğitim · Görev / Şablon ekle',
+                Text(AppLocalizations.of(context)!.educationHubSheetTitle,
                     style: LifeType.h2(context).copyWith(fontSize: 18)),
                 const SizedBox(height: 4),
-                Text('Hızlı görev, hazır şablon, veya gelişmiş araçlar.',
+                Text(AppLocalizations.of(context)!.educationHubSheetSubtitle,
                     style: LifeType.caption(context)),
                 const SizedBox(height: LifeTokens.space4),
 
-                Text('HIZLI EKLE',
+                Text(AppLocalizations.of(context)!.educationSectionQuickAdd,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.task_alt_outlined, 'Yeni görev',
-                    'Kurs, kitap, ödev ekle', '/education/courses'),
-                _sheetRow(ctx, Icons.menu_book_outlined, 'Yeni kitap',
-                    'Okuma listesine ekle', '/education/books'),
+                _sheetRow(ctx, Icons.task_alt_outlined, AppLocalizations.of(context)!.educationHubNewTaskTitle,
+                    AppLocalizations.of(context)!.educationHubNewTaskSub, '/education/courses'),
+                _sheetRow(ctx, Icons.menu_book_outlined, AppLocalizations.of(context)!.educationHubNewBookTitle,
+                    AppLocalizations.of(context)!.educationHubNewBookSub, '/education/books'),
 
                 const SizedBox(height: LifeTokens.space5),
-                Text('ÇALIŞMA ŞABLONLARI',
+                Text(AppLocalizations.of(context)!.educationSectionStudyTemplates,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.timer, 'Pomodoro varyantları',
-                    'Klasik 25/5, 52/17, 90 dk · 5 farklı',
+                _sheetRow(ctx, Icons.timer, AppLocalizations.of(context)!.educationHubPomodoroVariantsTitle,
+                    AppLocalizations.of(context)!.educationHubPomodoroVariantsSub,
                     '/templates/library/pomodoro'),
-                _sheetRow(ctx, Icons.psychology_alt, 'Çalışma teknikleri',
-                    'Spaced rep, Active recall, Feynman',
+                _sheetRow(ctx, Icons.psychology_alt, AppLocalizations.of(context)!.educationHubStudyTechniquesTitle,
+                    AppLocalizations.of(context)!.educationHubStudyTechniquesSub,
                     '/templates/library/study'),
 
                 const SizedBox(height: LifeTokens.space5),
-                Text('GELİŞMİŞ ARAÇLAR',
+                Text(AppLocalizations.of(context)!.educationSectionAdvancedTools,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.event_note, 'Haftalık planlama',
-                    '12 saat dağılımı', '/education/weekly-plan'),
+                _sheetRow(ctx, Icons.event_note, AppLocalizations.of(context)!.educationHubWeeklyPlanningTitle,
+                    AppLocalizations.of(context)!.educationHubWeeklyPlanningSub, '/education/weekly-plan'),
                 _sheetRow(ctx, Icons.fact_check_outlined,
-                    'Haftalık değerlendirme',
-                    'Saat, oturum, ROI özetleri',
+                    AppLocalizations.of(context)!.educationHubWeeklyReviewTitle,
+                    AppLocalizations.of(context)!.educationHubWeeklyReviewSub,
                     '/education/weekly-review'),
-                _sheetRow(ctx, Icons.repeat, 'Rutin şablonları',
-                    'Sabah çalışma blokları', '/education/routines'),
-                _sheetRow(ctx, Icons.history, 'Geçmiş',
-                    'Tüm tamamlanmış görevler',
+                _sheetRow(ctx, Icons.repeat, AppLocalizations.of(context)!.educationHubRoutineTemplatesTitle,
+                    AppLocalizations.of(context)!.educationHubRoutineTemplatesSub, '/education/routines'),
+                _sheetRow(ctx, Icons.history, AppLocalizations.of(context)!.educationHubHistoryTitle,
+                    AppLocalizations.of(context)!.educationHubHistorySub,
                     '/education/history', isLast: true),
               ],
             ),
@@ -472,7 +479,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('BU HAFTA', style: LifeType.sectionLabel(context)),
+        Text(AppLocalizations.of(context)!.educationHeroThisWeek, style: LifeType.sectionLabel(context)),
         const SizedBox(height: 4),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -482,7 +489,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
                 style: LifeType.hero(context).copyWith(fontSize: 32)),
             const SizedBox(width: 10),
             Text(
-              'çalışma',
+              AppLocalizations.of(context)!.educationHeroStudyLabel,
               style: LifeType.aiVoice(context).copyWith(
                   fontSize: 18, color: LifeTokens.inkTertiary),
             ),

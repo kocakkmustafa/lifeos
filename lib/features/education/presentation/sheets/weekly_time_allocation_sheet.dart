@@ -4,6 +4,7 @@ import 'package:lifeos/features/education/domain/entities/education_tracker.dart
 import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Premium: "I have X minutes this week" — distribute across trackers by priority/deadline/behind.
 class WeeklyTimeAllocationSheet extends ConsumerStatefulWidget {
@@ -75,13 +76,13 @@ class _WeeklyTimeAllocationSheetState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('HAFTALIK BÜTÇE',
+            Text(AppLocalizations.of(context)!.educationWeeklyBudgetLabel,
                 style: LifeType.sectionLabel(context)),
             const SizedBox(height: 6),
-            Text('Zaman Dağılımı',
+            Text(AppLocalizations.of(context)!.educationWeeklyBudgetTitle,
                 style: LifeType.h1(context).copyWith(fontSize: 20)),
             const SizedBox(height: 8),
-            Text('Bu hafta … dakikam var',
+            Text(AppLocalizations.of(context)!.educationWeeklyBudgetPrompt,
                 style: LifeType.caption(context)),
             const SizedBox(height: 12),
             Wrap(
@@ -113,13 +114,13 @@ class _WeeklyTimeAllocationSheetState
             ),
             const SizedBox(height: 16),
             LifeButton.accent(
-              label: 'Otomatik dağıt',
+              label: AppLocalizations.of(context)!.educationWeeklyBudgetAutoAllocate,
               icon: Icons.auto_awesome,
               onPressed: () => _compute(ref),
             ),
             if (_computed) ...[
               const SizedBox(height: 16),
-              Text('ÖNERİLEN DAĞILIM',
+              Text(AppLocalizations.of(context)!.educationWeeklyBudgetSuggestedAllocation,
                   style: LifeType.sectionLabel(context)),
               const SizedBox(height: 8),
               ...trackersAsync.when(

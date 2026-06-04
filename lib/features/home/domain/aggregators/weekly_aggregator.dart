@@ -55,7 +55,10 @@ final weeklyAggregatorProvider = FutureProvider<WeeklyData>((ref) async {
   final portfolio = await ref.watch(portfolioProvider.future);
 
   final now = DateTime.now();
-  final healthScore = await ref.watch(healthScoreProvider(now).future);
+  // Use a date-only key so the .family cache is stable across the day and
+  // doesn't churn on every millisecond change of DateTime.now().
+  final today = DateTime(now.year, now.month, now.day);
+  final healthScore = await ref.watch(healthScoreProvider(today).future);
 
   final educationState = ref.watch(educationProvider);
   final lifeState = ref.watch(lifeProvider);

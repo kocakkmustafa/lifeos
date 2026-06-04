@@ -23,7 +23,7 @@ class StudyTemplates {
     _animedoro,
   ];
 
-  static final _classicPomodoro = PresetTemplate(
+  static final _classicPomodoro = const PresetTemplate(
     id: 'classic_pomodoro',
     title: 'Klasik Pomodoro (25/5)',
     subtitle: 'Francesco Cirillo · 1992 orijinali',
@@ -38,8 +38,29 @@ class StudyTemplates {
     domain: TemplateDomain.pomodoro,
     difficulty: TemplateDifficulty.beginner,
     duration: '2-4 saat çalışma',
-    metadata: const {'focus': 25, 'shortBreak': 5, 'longBreak': 25, 'cyclesBeforeLong': 4},
-    items: const [
+    metadata: {'focus': 25, 'shortBreak': 5, 'longBreak': 25, 'cyclesBeforeLong': 4},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.cohort,
+      citations: [
+        Citation(
+          source: 'Ogut E (2025) — BMC Medical Education',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '32 çalışmalık kapsam incelemesi (N=5.270): Pomodoro odağı artırıp yorgunluğu azaltıyor görünüyor — fakat kalite düşük-orta, yayım yanlılığı şüphesi var.',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12532815/',
+        ),
+        Citation(
+          source: 'Smits EJC et al. (2025) — Behavioral Sciences (RKÇ)',
+          level: EvidenceLevel.rct,
+          finding:
+              'n=94 RKÇ: Pomodoro, serbest molalı çalışmaya göre görev tamamlamada anlamlı ÜSTÜNLÜK SAĞLAMADI; yorgunluğu daha hızlı artırdı.',
+          url: 'https://doi.org/10.3390/bs15070861',
+        ),
+      ],
+      caveat:
+          'Popülerliğine rağmen kanıt zayıf: en iyi RKÇ serbest molaya üstünlük bulamadı. Sabit 25 dk yüksek bilişsel yük gerektiren işte alt-optimal olabilir; esnek 35-50 dk bloklar denenebilir.',
+    ),
+    items: [
       TemplateItem(name: '🍅 25 dk odak', detail: 'Tek görev, bildirim yok'),
       TemplateItem(name: '☕ 5 dk mola', detail: 'Su, yürü, gözleri dinlendir'),
       TemplateItem(name: '🍅 25 dk', detail: ''),
@@ -51,7 +72,7 @@ class StudyTemplates {
     ],
   );
 
-  static final _fiftyTwoSeventeen = PresetTemplate(
+  static final _fiftyTwoSeventeen = const PresetTemplate(
     id: '52_17',
     title: '52/17 Yöntemi',
     subtitle: 'DeskTime araştırması · maks. verim',
@@ -67,15 +88,29 @@ class StudyTemplates {
     domain: TemplateDomain.pomodoro,
     difficulty: TemplateDifficulty.intermediate,
     duration: '2-4 saat',
-    metadata: const {'focus': 52, 'break': 17},
-    items: const [
+    metadata: {'focus': 52, 'break': 17},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Albulescu P et al. (2022) — PLOS ONE',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Mikro aralar enerjiyi artırır (d=0.36) ve yorgunluğu azaltır (d=0.35); genel performans etkisi anlamlı değil.',
+          url: 'https://doi.org/10.1371/journal.pone.0272460',
+        ),
+      ],
+      caveat:
+          'Spesifik "52/17" oranı bir üretkenlik uygulamasının (DeskTime) şirket verisinden gelir, hakemli kanıt değildir. Düzenli ara verme ilkesi desteklenir, ama kesin oran keyfîdir.',
+    ),
+    items: [
       TemplateItem(name: '⚡ 52 dk', detail: 'Derin odak'),
       TemplateItem(name: '🌳 17 dk', detail: 'Tam mola — ekran dışı, hareket'),
       TemplateItem(name: 'Tekrar', detail: '2-4 kere'),
     ],
   );
 
-  static final _ninetyMinUltradian = PresetTemplate(
+  static final _ninetyMinUltradian = const PresetTemplate(
     id: '90min_ultradian',
     title: '90 dk Ultradian Ritim',
     subtitle: 'Beyin doğal döngüsü · Tony Schwartz',
@@ -91,8 +126,22 @@ class StudyTemplates {
     domain: TemplateDomain.pomodoro,
     difficulty: TemplateDifficulty.advanced,
     duration: '4-8 saat',
-    metadata: const {'focus': 90, 'break': 25, 'blocks': '2-4'},
-    items: const [
+    metadata: {'focus': 90, 'break': 25, 'blocks': '2-4'},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Hayashi M et al. (1994) — Perceptual and Motor Skills',
+          level: EvidenceLevel.preliminary,
+          finding:
+              '9 saatlik EEG ölçümünde bilişsel ve öznel değişkenler ~90 dakikada bir salınım gösterdi.',
+          url: 'https://doi.org/10.2466/pms.1994.79.2.791',
+        ),
+      ],
+      caveat:
+          'Uyanık performansın gece NREM-REM döngüsünü yansıttığı veya "tam 90 dakika" iddiası güçlü kanıtla desteklenmez. Sabit zamanlayıcı yerine biyolojik ipuçlarını (yorgunluk, dikkat dağılması) izlemek daha kanıta dayalıdır.',
+    ),
+    items: [
       TemplateItem(name: '🧠 90 dk', detail: 'Derin iş — flow hedefi'),
       TemplateItem(name: '🚶 25-30 dk', detail: 'Yürüyüş + protein atıştırma'),
       TemplateItem(name: 'Blok 2-4', detail: 'Günde toplam 2-4 blok'),
@@ -100,7 +149,7 @@ class StudyTemplates {
     ],
   );
 
-  static final _flowmodoro = PresetTemplate(
+  static final _flowmodoro = const PresetTemplate(
     id: 'flowmodoro',
     title: 'Flowmodoro — Flow Korumalı',
     subtitle: 'Mihaly Csikszentmihalyi · esnek',
@@ -115,8 +164,30 @@ class StudyTemplates {
     domain: TemplateDomain.pomodoro,
     difficulty: TemplateDifficulty.advanced,
     duration: 'Esnek (flow süresine bağlı)',
-    metadata: const {'timer': false, 'flow_dependent': true},
-    items: const [
+    metadata: {'timer': false, 'flow_dependent': true},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Csikszentmihalyi M (1990) — Flow: The Psychology of Optimal Experience',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              '"Flow" kavramının kaynağı — gerçek bir psikolojik durum, ama "flowmodoro" tekniğini test etmez.',
+        ),
+        Citation(
+          source: 'Ariga & Lleras (2011) — Cognition 118(3)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Kısa/seyrek molalar dikkati korur (deaktivasyon-reaktivasyon) — molaların faydasına deneysel destek.',
+          url: 'https://doi.org/10.1016/j.cognition.2010.12.007',
+        ),
+      ],
+      caveat:
+          'Flowmodoro, Pomodoro\'nun akış-duyarlı varyantı (flow bozulana kadar çalış, sonra mola). Bu tekniği DOĞRUDAN test eden hakemli RCT YOK. İki bileşeninin (flow + molaların dikkat yenilemesi) ayrı ayrı temeli var ama bütünün etkinliği kontrollü sınanmadı. Popüler verimlilik bloglarının iddialarını bilimsel kanıtla eşdeğer tutma.',
+      safety:
+          'Genel nüfus için güvenli. Kesintisiz uzun seanslar yorgunluk/göz/postür sorununa yol açabilir; "akışı koruma" molasız çalışmanın gerekçesi olmamalı.',
+    ),
+    items: [
       TemplateItem(name: '🌊 Flow\'a gir', detail: 'Zaman bilinci olmadan çalış'),
       TemplateItem(
         name: 'Doğal çıkış',
@@ -128,7 +199,7 @@ class StudyTemplates {
     ],
   );
 
-  static final _animedoro = PresetTemplate(
+  static final _animedoro = const PresetTemplate(
     id: 'animedoro',
     title: 'Animedoro — Ödül Tabanlı',
     subtitle: 'Öğrenciler için motivasyon protokolü',
@@ -143,8 +214,36 @@ class StudyTemplates {
     domain: TemplateDomain.pomodoro,
     difficulty: TemplateDifficulty.beginner,
     duration: '3-5 saat',
-    metadata: const {'study': '40-60', 'reward': 20, 'reward_type': 'media'},
-    items: const [
+    metadata: {'study': '40-60', 'reward': 20, 'reward_type': 'media'},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Cirillo F (2006) — The Pomodoro Technique',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Pomodoro\'nun kaynağı — hakemli sistematik kanıt değil, pratisyen kitabı. Animedoro bunun ödül-molalı varyantı.',
+        ),
+        Citation(
+          source: 'Ariga & Lleras (2011) — Cognition 118(3)',
+          level: EvidenceLevel.rct,
+          finding:
+              'Yapılandırılmış molalar dikkati korur — ama bu KISA molalar için; uzun "ödül" molası farklı.',
+          url: 'https://doi.org/10.1016/j.cognition.2010.12.007',
+        ),
+        Citation(
+          source: 'Deci & Ryan (1985) — Intrinsic Motivation and Self-Determination',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Dış ödüller iç motivasyonu zedeleyebilir — ödül-tabanlı molanın bir riski.',
+        ),
+      ],
+      caveat:
+          'Animedoro\'yu DOĞRUDAN test eden RCT YOK. Yapılandırılmış molaların dikkat faydası için sınırlı deneysel destek var ama uzun ödül molası (~20-45 dk dizi) odaktan kopuşu DERİNLEŞTİRİP yeniden çalışmaya dönüşü zorlaştırabilir. Popüler internet trendi olması bilimsel doğrulama anlamına gelmez.',
+      safety:
+          'Uzun ödül molasının (20-45 dk dizi) çalışma ritmine zarar verip vermediğini kişisel izle. Ödül çerçevesi dizi-bağımlılığı veya erteleme davranışıyla etkileşebilir; risk bireye göre değişir.',
+    ),
+    items: [
       TemplateItem(name: '📚 40-60 dk çalışma', detail: 'Hiçbir distraction yok'),
       TemplateItem(name: '📺 20 dk anime/dizi', detail: '1 bölüm'),
       TemplateItem(name: 'Tekrar', detail: '3-5 cycle'),
@@ -163,7 +262,7 @@ class StudyTemplates {
     _examPrep30Day,
   ];
 
-  static final _spacedRepetition = PresetTemplate(
+  static final _spacedRepetition = const PresetTemplate(
     id: 'spaced_repetition',
     title: 'Spaced Repetition (Aralıklı Tekrar)',
     subtitle: 'Anki/SuperMemo algoritması',
@@ -178,8 +277,32 @@ class StudyTemplates {
     domain: TemplateDomain.study,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Sürekli pratik',
-    metadata: const {'intervals': [1, 3, 7, 14, 30, 90], 'tool': 'Anki'},
-    items: const [
+    metadata: {'intervals': [1, 3, 7, 14, 30, 90], 'tool': 'Anki'},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Cepeda NJ et al. (2008) — Psychological Science',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Optimal tekrar aralığı / test gecikmesi oranı haritalandı: kısa gecikmede ~%20, 1 yıllık gecikmede ~%5.',
+          url:
+              'https://laplab.ucsd.edu/articles/Cepeda%20et%20al%202008_psychsci.pdf',
+        ),
+        Citation(
+          source:
+              'Dunlosky J et al. (2013) — Psychological Science in the Public Interest',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '10 teknik incelemesinde dağıtılmış pratik, en yüksek "fayda" notu alan iki teknikten biri.',
+          url:
+              'https://journals.sagepub.com/doi/abs/10.1177/1529100612453266',
+        ),
+      ],
+      caveat:
+          'Toplam çalışma süresi eşit tutulsa bile dağıtılmış pratik, toplu çalışmayı (cramming) geçer. Kısa vadeli sınavlarda fayda daha az belirgindir; planlamayı sınavdan haftalar önce başlatmak gerekir.',
+    ),
+    items: [
       TemplateItem(name: 'Gün 0 (öğren)', detail: 'İlk karşılaşma'),
       TemplateItem(name: 'Gün 1', detail: '1. tekrar'),
       TemplateItem(name: 'Gün 4', detail: '2. tekrar'),
@@ -189,7 +312,7 @@ class StudyTemplates {
     ],
   );
 
-  static final _activeRecall = PresetTemplate(
+  static final _activeRecall = const PresetTemplate(
     id: 'active_recall',
     title: 'Active Recall — Beyin Patlatma',
     subtitle: 'Pasif okuma yerine aktif geri çağırma',
@@ -206,8 +329,31 @@ class StudyTemplates {
     domain: TemplateDomain.study,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Her çalışma seansı',
-    metadata: const {'method': 'recall', 'evidenceLevel': 'A'},
-    items: const [
+    metadata: {'method': 'recall', 'evidenceLevel': 'A'},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Adesope OO et al. (2017) — Review of Educational Research',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '217 çalışma: pratik test (geri çağırma) tüm karşılaştırma koşullarından üstün; genel etki g=0.61.',
+          url:
+              'https://journals.sagepub.com/doi/abs/10.3102/0034654316689306',
+        ),
+        Citation(
+          source: 'Karpicke JD, Roediger HL (2008) — Science',
+          level: EvidenceLevel.rct,
+          finding:
+              '1 hafta sonraki testte tekrarlanan geri çağırma (~%80), tekrarlanan pasif okumaya (~%36) kıyasla çok daha yüksek hatırlama sağladı.',
+          url:
+              'http://psychnet.wustl.edu/memory/wp-content/uploads/2018/04/Karpicke-Roediger-2008_Sci.pdf',
+        ),
+      ],
+      caveat:
+          'Sınav formatına benzer test formatları en büyük faydayı verir. Geçici bir "zorluk hissi" yaratır ama uzun vadeli öğrenmeyi güçlendirir (öğrenciler bu tekniği küçümseme eğilimindedir).',
+    ),
+    items: [
       TemplateItem(name: '1. Oku', detail: 'Bölüm/konu, normal hız'),
       TemplateItem(name: '2. Kapat', detail: 'Kitap/notlar uzakta'),
       TemplateItem(
@@ -220,7 +366,7 @@ class StudyTemplates {
     ],
   );
 
-  static final _feynmanTechnique = PresetTemplate(
+  static final _feynmanTechnique = const PresetTemplate(
     id: 'feynman',
     title: 'Feynman Tekniği',
     subtitle: 'Nobel\'li fizikçi · 4 adım',
@@ -236,8 +382,24 @@ class StudyTemplates {
     domain: TemplateDomain.study,
     difficulty: TemplateDifficulty.intermediate,
     duration: '30-60 dk/konu',
-    metadata: const {'steps': 4, 'name': 'Feynman'},
-    items: const [
+    metadata: {'steps': 4, 'name': 'Feynman'},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source:
+              'Dunlosky J et al. (2013) — Psychological Science in the Public Interest',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Öz-açıklama (self-explanation) ve detaylandırıcı sorgulama "orta düzey fayda" değerlendirmesi aldı.',
+          url:
+              'https://journals.sagepub.com/doi/abs/10.1177/1529100612453266',
+        ),
+      ],
+      caveat:
+          '"Feynman tekniği" markası doğrudan test edilmemiştir; altındaki mekanizma (öz-açıklama / başkasına anlatma) orta düzey kanıta sahiptir. Ön bilgi olmadan yapılan açıklama kafa karışıklığı yaratabilir.',
+    ),
+    items: [
       TemplateItem(name: '1. Konuyu yaz', detail: 'Boş kağıdın üstüne'),
       TemplateItem(
         name: '2. 6 yaşına anlat',
@@ -254,7 +416,7 @@ class StudyTemplates {
     ],
   );
 
-  static final _interleaving = PresetTemplate(
+  static final _interleaving = const PresetTemplate(
     id: 'interleaving',
     title: 'Interleaving — Karışık Çalışma',
     subtitle: 'Blok çalışma yerine karıştır',
@@ -269,8 +431,30 @@ class StudyTemplates {
     domain: TemplateDomain.study,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Çoklu ders günleri',
-    metadata: const {'evidenceLevel': 'A', 'method': 'interleaving'},
-    items: const [
+    metadata: {'evidenceLevel': 'A', 'method': 'interleaving'},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.metaAnalysis,
+      citations: [
+        Citation(
+          source: 'Brunmair M, Richter T (2019) — Psychological Bulletin',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              '59 çalışma, 238 etki: iç içe (karışık) çalışma orta düzey genel fayda (g=0.42); benzer kategorileri ayırt etmede en etkili.',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/31556629/',
+        ),
+        Citation(
+          source: 'Kornell N, Bjork RA (2008) — Psychological Science',
+          level: EvidenceLevel.rct,
+          finding:
+              'Karışık çalışma kavram ayırt etmeyi geliştirdi; öğrenciler buna rağmen toplu çalışmayı yanlışlıkla daha etkili sandı.',
+          url:
+              'https://journals.sagepub.com/doi/abs/10.1111/j.1467-9280.2008.02127.x',
+        ),
+      ],
+      caveat:
+          'Genel etki g≈0.42 (bazı alt-koşullarda daha yüksek). Çok fazla konuyu karıştırmak orta düzey öğrencilerde bilişsel aşırı yüklenmeye yol açabilir.',
+    ),
+    items: [
       TemplateItem(name: 'Blok 1 (60 dk)', detail: 'Ders A'),
       TemplateItem(name: 'Blok 2 (60 dk)', detail: 'Ders B (farklı konu)'),
       TemplateItem(name: 'Blok 3 (60 dk)', detail: 'Ders C'),
@@ -278,7 +462,7 @@ class StudyTemplates {
     ],
   );
 
-  static final _examPrep30Day = PresetTemplate(
+  static final _examPrep30Day = const PresetTemplate(
     id: 'exam_prep_30',
     title: 'Sınav Hazırlık — 30 Günlük',
     subtitle: 'Sistematik strateji',
@@ -294,8 +478,24 @@ class StudyTemplates {
     domain: TemplateDomain.study,
     difficulty: TemplateDifficulty.intermediate,
     duration: '30 gün',
-    metadata: const {'phases': 3, 'totalDays': 30},
-    items: const [
+    metadata: {'phases': 3, 'totalDays': 30},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.systematicReview,
+      citations: [
+        Citation(
+          source:
+              'Dunlosky J et al. (2013) — Psychological Science in the Public Interest',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              '10 teknik incelemesinde dağıtılmış pratik + pratik test, en yüksek fayda notu alan iki teknik; bu plan ikisini birleştirir.',
+          url:
+              'https://journals.sagepub.com/doi/abs/10.1177/1529100612453266',
+        ),
+      ],
+      caveat:
+          'Plan kanıtı en güçlü iki tekniği (aralıklı tekrar + aktif geri çağırma) interleaving ile birleştirir; "cramming" öğrenme değil unutma getirir. Uyku ve dinlenme planın ayrılmaz parçasıdır.',
+    ),
+    items: [
       TemplateItem(
         name: 'Faz 1: Gün 1-15',
         detail: 'Konu çalışma · 4-6 saat/gün',

@@ -23,7 +23,7 @@ class MiscTemplates {
   // ARAÇ BAKIM ŞABLONLARI
   // ════════════════════════════════════════════════════════════════════
 
-  static final _genericServiceSchedule = PresetTemplate(
+  static final _genericServiceSchedule = const PresetTemplate(
     id: 'service_generic',
     title: 'Standart Servis Takvimi',
     subtitle: '10K · 20K · 40K · 60K km',
@@ -37,8 +37,8 @@ class MiscTemplates {
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Yıllık takvim',
-    metadata: const {'fuel': 'any'},
-    items: const [
+    metadata: {'fuel': 'any'},
+    items: [
       TemplateItem(
         name: '10,000 km / 1 yıl',
         detail: 'Yağ + yağ filtresi',
@@ -68,7 +68,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _gasolineService = PresetTemplate(
+  static final _gasolineService = const PresetTemplate(
     id: 'service_gasoline',
     title: 'Benzinli Araç',
     subtitle: 'Detaylı benzinli motor bakımı',
@@ -82,8 +82,8 @@ class MiscTemplates {
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Yıllık takvim',
-    metadata: const {'fuel': 'gasoline'},
-    items: const [
+    metadata: {'fuel': 'gasoline'},
+    items: [
       TemplateItem(name: '10K km', detail: 'Motor yağı + yağ filtresi'),
       TemplateItem(name: '20K km', detail: 'Hava filtresi + polen filtresi'),
       TemplateItem(name: '30K km', detail: 'Buji (iridyum ise 60K)'),
@@ -92,7 +92,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _dieselService = PresetTemplate(
+  static final _dieselService = const PresetTemplate(
     id: 'service_diesel',
     title: 'Dizel Araç',
     subtitle: 'DPF, EGR, common rail dikkat',
@@ -108,8 +108,8 @@ class MiscTemplates {
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yıllık takvim',
-    metadata: const {'fuel': 'diesel'},
-    items: const [
+    metadata: {'fuel': 'diesel'},
+    items: [
       TemplateItem(name: '10K km', detail: 'Motor yağı + yağ filtresi'),
       TemplateItem(name: '15-20K km', detail: 'Yakıt filtresi (zorunlu)'),
       TemplateItem(name: '40K km', detail: 'AdBlue tankı (varsa) kontrol'),
@@ -122,7 +122,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _hybridEvService = PresetTemplate(
+  static final _hybridEvService = const PresetTemplate(
     id: 'service_ev',
     title: 'Hybrid / Elektrikli',
     subtitle: 'Batarya odaklı bakım',
@@ -137,8 +137,8 @@ class MiscTemplates {
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yıllık takvim',
-    metadata: const {'fuel': 'ev_hybrid'},
-    items: const [
+    metadata: {'fuel': 'ev_hybrid'},
+    items: [
       TemplateItem(name: '15K km', detail: 'Lastik rotasyonu + fren kontrol'),
       TemplateItem(name: '30K km', detail: 'Klima filtresi + cabin filter'),
       TemplateItem(
@@ -157,7 +157,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _winterPrep = PresetTemplate(
+  static final _winterPrep = const PresetTemplate(
     id: 'winter_prep',
     title: 'Kış Hazırlığı (Ekim-Kasım)',
     subtitle: 'Donmadan önce kontroller',
@@ -172,8 +172,8 @@ class MiscTemplates {
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sezonluk',
-    metadata: const {'season': 'winter_prep'},
-    items: const [
+    metadata: {'season': 'winter_prep'},
+    items: [
       TemplateItem(
         name: 'Kış lastiği',
         detail: '7°C\'altında zorunlu (Aralık-Mart)',
@@ -201,7 +201,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _summerPrep = PresetTemplate(
+  static final _summerPrep = const PresetTemplate(
     id: 'summer_prep',
     title: 'Yaz Hazırlığı (Mart-Nisan)',
     subtitle: 'Tatil rotaları öncesi',
@@ -216,8 +216,8 @@ class MiscTemplates {
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sezonluk',
-    metadata: const {'season': 'summer_prep'},
-    items: const [
+    metadata: {'season': 'summer_prep'},
+    items: [
       TemplateItem(name: 'Yaz lastiği', detail: 'Kış lastiğini değiştir'),
       TemplateItem(name: 'Klima gaz dolumu', detail: '2 yılda 1 zorunlu'),
       TemplateItem(name: 'Fren kontrolü', detail: 'Balata + disk + hidrolik'),
@@ -231,7 +231,7 @@ class MiscTemplates {
   // HEDEF ÇERÇEVELERİ
   // ════════════════════════════════════════════════════════════════════
 
-  static final _smart = PresetTemplate(
+  static final _smart = const PresetTemplate(
     id: 'smart_goal',
     title: 'SMART Hedef',
     subtitle: 'Klasik · 5 kriter',
@@ -247,8 +247,37 @@ class MiscTemplates {
     domain: TemplateDomain.goal,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Hedef başına',
-    metadata: const {'framework': 'SMART'},
-    items: const [
+    metadata: {'framework': 'SMART'},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.expertConsensus,
+      citations: [
+        Citation(
+          source: 'Doran GT (1981) — Management Review 70(11)',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'SMART akronimini türeten orijinal yazı — akademik test değil, deneyime dayalı yönetim önerisi.',
+        ),
+        Citation(
+          source: 'Locke & Latham (1990/2002) — A Theory of Goal Setting / American Psychologist',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Spesifik+ZOR hedefler performansı tutarlı artırır — ama bu, SMART\'ın "Achievable" (ulaşılabilir) bileşeniyle ÇELİŞİR.',
+          url: 'https://doi.org/10.1037/0003-066X.57.9.705',
+        ),
+        Citation(
+          source: 'Ordóñez et al. (2009) — Academy of Management Perspectives',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Hedeflerin karanlık yüzü: dar hedefler etik-dışı davranış/risk alma/motivasyon daralması tetikleyebilir.',
+          url: 'https://journals.aom.org/doi/10.5465/amp.2009.37007999',
+        ),
+      ],
+      caveat:
+          'SMART akronimi ampirik olarak test edilmemiş bir yönetim sezgisidir. Locke-Latham hedef-belirleme kuramı güçlü ampirik desteğe sahip ama bu destek SMART çerçevesine değil, "spesifik+zor hedef" ilkesine aittir. "Achievable/Gerçekçi" bileşeni kuramın temel bulgusuyla (zor hedefler daha iyi) DOĞRUDAN ÇELİŞİR. SMART bir pratik ders, kanıta dayalı protokol değil.',
+      safety:
+          'Bireysel bağlamda genel güvenli; ancak "Achievable" vurgusu hedefleri gereğinden kolay tutmayı meşrulaştırabilir — gerçek ilerleme için hedefi yeterince zor tut.',
+    ),
+    items: [
       TemplateItem(name: 'S — Specific', detail: 'Ne tam olarak başaracaksın?'),
       TemplateItem(name: 'M — Measurable', detail: 'Nasıl ölçeceksin?'),
       TemplateItem(name: 'A — Achievable', detail: 'Gerçekçi mi?'),
@@ -257,7 +286,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _okr = PresetTemplate(
+  static final _okr = const PresetTemplate(
     id: 'okr',
     title: 'OKR (Objectives & Key Results)',
     subtitle: 'Google · John Doerr · 3 ay döngü',
@@ -273,8 +302,37 @@ class MiscTemplates {
     domain: TemplateDomain.goal,
     difficulty: TemplateDifficulty.intermediate,
     duration: '3 ay',
-    metadata: const {'framework': 'OKR', 'cadence': 'quarterly'},
-    items: const [
+    metadata: {'framework': 'OKR', 'cadence': 'quarterly'},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.expertConsensus,
+      citations: [
+        Citation(
+          source: 'Doerr J (2018) — Measure What Matters',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'OKR\'ı Intel/Google örnekleriyle popülerleştiren kaynak — RCT değil, vaka çalışması/uygulayıcı deneyimi.',
+          url: 'https://www.whatmatters.com',
+        ),
+        Citation(
+          source: 'Locke & Latham (2002) — American Psychologist',
+          level: EvidenceLevel.systematicReview,
+          finding:
+              'Spesifik+zor hedefler performansı belirgin artırır (kuramsal temel) — ama OKR\'ın kendi yapısını (kadans, CFR) test etmez.',
+          url: 'https://doi.org/10.1037/0003-066X.57.9.705',
+        ),
+        Citation(
+          source: 'Drucker PF (1954) — The Practice of Management (MBO)',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'OKR\'ın atası MBO\'nun kaynağı — normatif yönetim teorisi, kontrollü test değil.',
+        ),
+      ],
+      caveat:
+          'OKR doğrudan RCT ile test edilmemiş. Kanıt iki katman: (1) Locke-Latham\'ın genel hedef kuramı güçlü ama OKR\'ın özel yapısını (hizalama, kadans, CFR) test etmez; (2) Doerr/Google vaka çalışmaları seçim önyargılı (başarılılar OKR kullandığını raporlar). Etkinlik büyük ölçüde örgüt kültürü + liderlik + kadans disiplinine bağlı.',
+      safety:
+          'Bireysel: agresif "stretch" OKR\'lar gerçekçi olmayan beklentiyle tükenmişliğe yol açabilir. Ölçülemeyen değerlerin (etik, psikolojik güvenlik) yok sayılma riski; aşırı dış-hedef odağı iç motivasyonu zedeleyebilir (self-determination theory).',
+    ),
+    items: [
       TemplateItem(
         name: 'Objective',
         detail: 'Ne istiyorum? — vizyoner, ilham verici',
@@ -303,7 +361,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _bhag = PresetTemplate(
+  static final _bhag = const PresetTemplate(
     id: 'bhag',
     title: 'BHAG — Big Hairy Audacious Goal',
     subtitle: 'Jim Collins · 10 yıllık vizyon',
@@ -318,8 +376,39 @@ class MiscTemplates {
     domain: TemplateDomain.goal,
     difficulty: TemplateDifficulty.expert,
     duration: '10-30 yıl',
-    metadata: const {'horizon': '10+ years'},
-    items: const [
+    metadata: {'horizon': '10+ years'},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.expertConsensus,
+      citations: [
+        Citation(
+          source: 'Collins & Porras (1994) — Built to Last (HarperBusiness)',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'BHAG kavramının birincil kaynağı: 10-30 yıllık ilham verici hedef. Temeli vaka çalışması, deneysel test değil.',
+          url: 'https://www.jimcollins.com/article_topics/articles/BHAG.html',
+        ),
+        Citation(
+          source: 'Locke & Latham (2002) — American Psychologist',
+          level: EvidenceLevel.metaAnalysis,
+          finding:
+              'Dayandığı hedef-belirleme kuramı GÜÇLÜ: spesifik+zor hedefler performansı sistematik artırır — ama ölçülebilir kısa-vadeli görevlerde.',
+          url:
+              'https://med.stanford.edu/content/dam/sm/s-spire/documents/PD.locke-and-latham-retrospective_Paper.pdf',
+        ),
+        Citation(
+          source: 'Ordóñez, Schweitzer, Galinsky & Bazerman (2009) — Academy of Management Perspectives',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Stretch hedeflerin belgelenmiş zararları: etik-dışı davranış, çarpık risk alma, dar odak, iç motivasyon kaybı.',
+          url: 'https://journals.aom.org/doi/10.5465/amp.2009.37007999',
+        ),
+      ],
+      caveat:
+          'BHAG popüler bir iş-kitabı çerçevesidir (Collins & Porras 1994), kendi başına deneysel/RCT kanıtıyla test edilmemiş — popülerliği kanıt gücü değil. Dayandığı Locke-Latham kuramı güçlü ama o kanıt ölçülebilir, kısa-vadeli görevlerde "spesifik+zor" hedefleri destekler; 10-30 yıllık "cüretkâr" vizyonlara doğrudan genellenemez. "Built to Last" tarzı çalışmalar survivorship bias\'a açıktır. İlham verici bir pusula, ama "kanıtlanmış teknik" değil makul bir hipotez.',
+      safety:
+          'Aşırı zorlu "stretch" hedeflerin belgelenmiş riskleri var (Ordóñez 2009): dar odak nedeniyle sağlık/ilişki gibi alanların ihmali, çarpık risk alma, başarısızlıkta moral çöküşü ve iç motivasyon kaybı, etik-dışı kısayollar. Güvenli kullanım: BHAG\'ı küçük geri-bildirimli ara hedeflerle destekle, "öğrenme hedefi" çerçevesi kullan, hedef-dışı alanlar (uyku/ilişki/sağlık) için koruma sınırı belirle. Kaygı/depresyon geçmişinde ulaşılamaz hedef tükenmişlik riskini büyütebilir.',
+    ),
+    items: [
       TemplateItem(
         name: '1. Görev tanımı',
         detail: 'Hayatımın amacı nedir?',
@@ -341,7 +430,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _wholeLife = PresetTemplate(
+  static final _wholeLife = const PresetTemplate(
     id: 'whole_life',
     title: 'Whole Life Goals — 8 Alan',
     subtitle: 'Dengeli yaşam çerçevesi',
@@ -356,8 +445,31 @@ class MiscTemplates {
     domain: TemplateDomain.goal,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yıllık',
-    metadata: const {'areas': 8},
-    items: const [
+    metadata: {'areas': 8},
+    evidence: EvidenceCard(
+      level: EvidenceLevel.preliminary,
+      citations: [
+        Citation(
+          source: 'Diener E (1984) — Subjective well-being, Psychological Bulletin 95(3)',
+          level: EvidenceLevel.expertConsensus,
+          finding:
+              'Çok-alanlı iyi-oluş kavramını destekler — ama "8 alanda DENGE" mantığını doğrudan kanıtlamaz.',
+          url: 'https://doi.org/10.1037/0033-2909.95.3.542',
+        ),
+        Citation(
+          source: 'Cummins RA (1996) — Social Indicators Research 38',
+          level: EvidenceLevel.cohort,
+          finding:
+              'Yaşam-memnuniyeti alanları (kesitsel): alan sayısı kültürel/bireysel değişkendir — sabit "8 alan" evrensel değil.',
+          url: 'https://doi.org/10.1007/BF00292020',
+        ),
+      ],
+      caveat:
+          'Yaşam Çarkı (Wheel of Life) 1960\'larda bir koçluk aracı olarak geliştirildi, akademik ölçek değil. "8 alanda denge" önermesini doğrudan test eden RCT/prospektif kohort YOK. Araştırma çok-alanlı iyi-oluşu destekler ama "dengenin" tek bir alanda yüksek performansın yerini tuttuğuna dair güçlü kanıt yok. Bir öz-keşif aracı, kanıtlanmış bir reçete değil.',
+      safety:
+          'Klinik depresyon/anksiyete/travma geçmişinde yaşam alanlarını puanlamak utanç/suçluluk tetikleyebilir. Yalnızca öz-keşif ve motivasyon için kullanılmalı; terapi yerine geçmez.',
+    ),
+    items: [
       TemplateItem(name: '1. Sağlık', detail: 'Fiziksel + mental'),
       TemplateItem(name: '2. Kariyer', detail: 'İş + profesyonel gelişim'),
       TemplateItem(name: '3. Finans', detail: 'Birikim + yatırım'),

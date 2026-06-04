@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -21,13 +22,11 @@ class BreathingScreen extends StatefulWidget {
 class _BreathingScreenState extends State<BreathingScreen>
     with SingleTickerProviderStateMixin {
   static const _patterns = <_Pattern>[
-    _Pattern('4–4–4–4', 'box', [4, 4, 4, 4]),
-    _Pattern('4–7–8', 'sakin', [4, 7, 8, 0]),
-    _Pattern('5–5', 'denge', [5, 0, 5, 0]),
-    _Pattern('3–6', 'uzun', [3, 0, 6, 0]),
+    _Pattern('4–4–4–4', [4, 4, 4, 4]),
+    _Pattern('4–7–8', [4, 7, 8, 0]),
+    _Pattern('5–5', [5, 0, 5, 0]),
+    _Pattern('3–6', [3, 0, 6, 0]),
   ];
-
-  static const _phaseLabels = ['nefes al', 'tut', 'ver', 'tut'];
 
   int _patternIndex = 0;
   int _phase = 0;
@@ -100,22 +99,28 @@ class _BreathingScreenState extends State<BreathingScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final p = _patterns[_patternIndex];
-    final phaseLabel = _phaseLabels[_phase];
+    final phaseLabel = switch (_phase) {
+      0 => l10n.lifeBreathingPhaseInhale,
+      1 => l10n.lifeBreathingPhaseHold,
+      2 => l10n.lifeBreathingPhaseExhale,
+      _ => l10n.lifeBreathingPhaseHold,
+    };
     final ritmStr = p.seconds
         .where((s) => s > 0)
         .map((s) => s.toString())
         .join(' · ');
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Yaşam · Nefes',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.lifeTopBarBreathing,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('4 dakika nefes.',
+          Text(AppLocalizations.of(context)!.lifeBreathingTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 12),
           Container(
@@ -169,7 +174,8 @@ class _BreathingScreenState extends State<BreathingScreen>
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        '$ritmStr · döngü $_cycle/$_totalCycles',
+                        AppLocalizations.of(context)!.lifeBreathingRhythmCycle(
+                            ritmStr, _cycle, _totalCycles),
                         style: LifeType.numCaption(context).copyWith(
                           fontSize: 12,
                           color: LifeTokens.inkTertiary,
@@ -182,7 +188,7 @@ class _BreathingScreenState extends State<BreathingScreen>
             ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('RİTİM', style: LifeType.sectionLabel(context)),
+          Text(l10n.lifeBreathingRhythm, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           GridView.count(
             shrinkWrap: true,
@@ -222,7 +228,12 @@ class _BreathingScreenState extends State<BreathingScreen>
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          _patterns[i].name,
+                          switch (i) {
+                            0 => l10n.lifeBreathingPatternBox,
+                            1 => l10n.lifeBreathingPatternCalm,
+                            2 => l10n.lifeBreathingPatternBalance,
+                            _ => l10n.lifeBreathingPatternLong,
+                          },
                           style: LifeType.aiVoice(context).copyWith(
                             fontSize: 11,
                             color: _patternIndex == i
@@ -245,12 +256,15 @@ class _BreathingScreenState extends State<BreathingScreen>
               minimumSize: const Size.fromHeight(48),
               shape: const StadiumBorder(),
             ),
-            child: Text(_running ? 'Duraklat' : 'Devam et'),
+            child: Text(_running
+                ? l10n.lifeBreathingPause
+                : l10n.lifeBreathingResume),
           ),
           const SizedBox(height: 14),
           Center(
             child: Text(
-              '$_cycle/$_totalCycles döngü · kalp atışı 64 → 58 bpm',
+              AppLocalizations.of(context)!
+                  .lifeBreathingCyclesHeartbeat(_cycle, _totalCycles),
               style: LifeType.numCaption(context).copyWith(
                 fontSize: 11,
                 color: LifeTokens.inkTertiary,
@@ -265,9 +279,8 @@ class _BreathingScreenState extends State<BreathingScreen>
 
 class _Pattern {
   final String label;
-  final String name;
   final List<int> seconds;
-  const _Pattern(this.label, this.name, this.seconds);
+  const _Pattern(this.label, this.seconds);
 }
 
 class _BreathRingPainter extends CustomPainter {

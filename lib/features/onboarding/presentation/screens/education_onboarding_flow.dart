@@ -1,16 +1,12 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' show Material;
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/onboarding/widgets/tag_input.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 import 'package:lifeos/features/onboarding/presentation/providers/education_onboarding_provider.dart';
-
-class AppTheme {
-  static const Color backgroundDark = Color(0xFF0F1115);
-  static const Color surfaceDark = Color(0xFF1A1D24);
-  static const Color primaryLight = Color(0xFF457AED);
-}
 
 class EducationOnboardingFlow extends ConsumerStatefulWidget {
   const EducationOnboardingFlow({super.key});
@@ -54,74 +50,80 @@ class _EducationOnboardingFlowState
     final state = ref.watch(educationOnboardingProvider);
     final notifier = ref.read(educationOnboardingProvider.notifier);
 
-    return Material(
-      color: AppTheme.backgroundDark,
-      child: CupertinoPageScaffold(
-        backgroundColor: AppTheme.backgroundDark,
-        navigationBar: CupertinoNavigationBar(
-          backgroundColor: AppTheme.backgroundDark.withValues(alpha: 0.8),
-          middle: const Text('Education Setup',
-              style: TextStyle(color: CupertinoColors.white)),
-          leading: _currentPage > 0
-              ? CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: _prevPage,
-                  child: const Icon(CupertinoIcons.back,
-                      color: AppTheme.primaryLight),
-                )
-              : null,
-          trailing: CupertinoButton(
-            padding: EdgeInsets.zero,
+    return Scaffold(
+      backgroundColor: LifeTokens.bgPrimary,
+      appBar: AppBar(
+        backgroundColor: LifeTokens.bgPrimary,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: LifeTokens.bgPrimary,
+        title: Text(
+            AppLocalizations.of(context)!.onboardingFlowEducationAppBarTitle,
+            style: LifeType.h2(context)),
+        leading: _currentPage > 0
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new,
+                    size: 18, color: LifeTokens.inkPrimary),
+                onPressed: _prevPage,
+              )
+            : null,
+        actions: [
+          TextButton(
             onPressed: () {
               // Skip flow — go directly to Education Dashboard
               context.go('/education');
             },
-            child: const Text('Skip',
-                style: TextStyle(color: CupertinoColors.systemGrey)),
+            child: Text(
+              AppLocalizations.of(context)!.onboardingFlowSkip,
+              style: LifeType.body(context).copyWith(
+                fontSize: 14,
+                color: LifeTokens.inkSecondary,
+              ),
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              // Progress Bar
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: Row(
-                  children: List.generate(5, (index) {
-                    return Expanded(
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 2.0),
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: index <= _currentPage
-                              ? AppTheme.primaryLight
-                              : AppTheme.surfaceDark.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Progress Bar
+            Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: Row(
+                children: List.generate(5, (index) {
+                  return Expanded(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 2.0),
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: index <= _currentPage
+                            ? LifeTokens.accent
+                            : LifeTokens.bgInset,
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                    );
-                  }),
-                ),
+                    ),
+                  );
+                }),
               ),
-              Expanded(
-                child: PageView(
-                  controller: _pageController,
-                  physics: const NeverScrollableScrollPhysics(),
-                  onPageChanged: (idx) {
-                    setState(() => _currentPage = idx);
-                  },
-                  children: [
-                    _buildStep1Profile(state, notifier),
-                    _buildStep2Items(state, notifier),
-                    _buildStep3Availability(state, notifier),
-                    _buildStep4Schedule(state, notifier),
-                    _buildStep5Review(state, notifier, context),
-                  ],
-                ),
+            ),
+            Expanded(
+              child: PageView(
+                controller: _pageController,
+                physics: const NeverScrollableScrollPhysics(),
+                onPageChanged: (idx) {
+                  setState(() => _currentPage = idx);
+                },
+                children: [
+                  _buildStep1Profile(state, notifier),
+                  _buildStep2Items(state, notifier),
+                  _buildStep3Availability(state, notifier),
+                  _buildStep4Schedule(state, notifier),
+                  _buildStep5Review(state, notifier, context),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -130,8 +132,9 @@ class _EducationOnboardingFlowState
   Widget _buildStep1Profile(
       EducationOnboardingState state, EducationOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Current Focus',
-      subtitle: 'What is your primary education or career goal right now?',
+      title: AppLocalizations.of(context)!.onboardingFlowEducationFocusTitle,
+      subtitle:
+          AppLocalizations.of(context)!.onboardingFlowEducationFocusSubtitle,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -142,11 +145,9 @@ class _EducationOnboardingFlowState
                 val, state.interestTags, state.weeklyTargetHours),
           ),
           const SizedBox(height: 24),
-          const Text('Interest Tags',
-              style: TextStyle(color: CupertinoColors.white, fontSize: 16)),
-          const SizedBox(height: 8),
           TagInput(
-            label: 'Interest Tags',
+            label: AppLocalizations.of(context)!
+                .onboardingFlowEducationInterestTagsLabel,
             tags: state.interestTags,
             onChanged: (tags) => notifier.setProfile(
                 state.primaryFocus ?? 'university',
@@ -157,24 +158,35 @@ class _EducationOnboardingFlowState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Weekly Target',
-                  style: TextStyle(color: CupertinoColors.white, fontSize: 16)),
-              Text('${state.weeklyTargetHours.toStringAsFixed(1)} hours',
-                  style: const TextStyle(
-                      color: AppTheme.primaryLight,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold)),
+              Text(
+                  AppLocalizations.of(context)!
+                      .onboardingFlowEducationWeeklyTarget,
+                  style: LifeType.body(context)
+                      .copyWith(fontWeight: FontWeight.w600)),
+              Text('${state.weeklyTargetHours.toStringAsFixed(1)} saat',
+                  style: LifeType.numInline(context).copyWith(
+                    color: LifeTokens.accent,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  )),
             ],
           ),
           const SizedBox(height: 8),
-          CupertinoSlider(
-            value: state.weeklyTargetHours,
-            min: 1.0,
-            max: 40.0,
-            divisions: 39,
-            activeColor: AppTheme.primaryLight,
-            onChanged: (val) => notifier.setProfile(
-                state.primaryFocus ?? 'university', state.interestTags, val),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              activeTrackColor: LifeTokens.accent,
+              inactiveTrackColor: LifeTokens.bgInset,
+              thumbColor: LifeTokens.accent,
+              overlayColor: LifeTokens.accent.withValues(alpha: 0.15),
+            ),
+            child: Slider(
+              value: state.weeklyTargetHours,
+              min: 1.0,
+              max: 40.0,
+              divisions: 39,
+              onChanged: (val) => notifier.setProfile(
+                  state.primaryFocus ?? 'university', state.interestTags, val),
+            ),
           ),
         ],
       ),
@@ -185,17 +197,18 @@ class _EducationOnboardingFlowState
   Widget _buildStep2Items(
       EducationOnboardingState state, EducationOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Study Subjects',
+      title: AppLocalizations.of(context)!.onboardingFlowEducationItemsTitle,
       subtitle:
-          'Add the courses, books, or projects you are currently tackling.',
+          AppLocalizations.of(context)!.onboardingFlowEducationItemsSubtitle,
       content: Column(
         children: [
           ...state.courses.map((c) => Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppTheme.surfaceDark,
-                  borderRadius: BorderRadius.circular(12),
+                  color: LifeTokens.bgElevated,
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                  border: Border.all(color: LifeTokens.line),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -207,43 +220,33 @@ class _EducationOnboardingFlowState
                           Text(c.name,
                               overflow: TextOverflow.ellipsis,
                               maxLines: 1,
-                              style: const TextStyle(
-                                  color: CupertinoColors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16)),
+                              style: LifeType.body(context).copyWith(
+                                fontWeight: FontWeight.w600,
+                              )),
                           const SizedBox(height: 4),
-                          Text(c.type,
-                              style: const TextStyle(
-                                  color: CupertinoColors.systemGrey,
-                                  fontSize: 14)),
+                          Text(c.type, style: LifeType.caption(context)),
                         ],
                       ),
                     ),
-                    CupertinoButton(
-                      padding: EdgeInsets.zero,
+                    IconButton(
                       onPressed: () => notifier.removeCourse(c.id),
-                      child: const Icon(CupertinoIcons.delete,
-                          color: CupertinoColors.destructiveRed),
+                      icon: const Icon(Icons.delete_outline,
+                          color: LifeTokens.danger),
                     ),
                   ],
                 ),
               )),
           const SizedBox(height: 16),
-          CupertinoButton(
-            color: AppTheme.surfaceDark,
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(CupertinoIcons.add, color: AppTheme.primaryLight),
-                SizedBox(width: 8),
-                Text('Add Subject',
-                    style: TextStyle(color: AppTheme.primaryLight)),
-              ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: LifeButton.ghost(
+              label: AppLocalizations.of(context)!.onboardingFlowEducationAddItem,
+              icon: Icons.add,
+              onPressed: () {
+                // Show dialog to add course
+                _showAddCourseDialog(context, notifier);
+              },
             ),
-            onPressed: () {
-              // Show dialog to add course
-              _showAddCourseDialog(context, notifier);
-            },
           ),
         ],
       ),
@@ -251,46 +254,74 @@ class _EducationOnboardingFlowState
     );
   }
 
+  String _dayLabel(BuildContext context, String code) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (code) {
+      case 'Monday':
+        return l10n.onboardingFlowDayMonday;
+      case 'Tuesday':
+        return l10n.onboardingFlowDayTuesday;
+      case 'Wednesday':
+        return l10n.onboardingFlowDayWednesday;
+      case 'Thursday':
+        return l10n.onboardingFlowDayThursday;
+      case 'Friday':
+        return l10n.onboardingFlowDayFriday;
+      case 'Saturday':
+        return l10n.onboardingFlowDaySaturday;
+      case 'Sunday':
+        return l10n.onboardingFlowDaySunday;
+      default:
+        return code;
+    }
+  }
+
   Widget _buildStep3Availability(
       EducationOnboardingState state, EducationOnboardingNotifier notifier) {
-    final days = [
+    // English codes are persisted (availableDays); display labels resolved per-locale.
+    const dayCodes = [
       'Monday',
       'Tuesday',
       'Wednesday',
       'Thursday',
       'Friday',
       'Saturday',
-      'Sunday'
+      'Sunday',
     ];
     return _WizardPage(
-      title: 'Weekly Availability',
-      subtitle: 'Which days are you available to study?',
+      title:
+          AppLocalizations.of(context)!.onboardingFlowEducationAvailabilityTitle,
+      subtitle: AppLocalizations.of(context)!
+          .onboardingFlowEducationAvailabilitySubtitle,
       content: Column(
-        children: days.map((day) {
-          final isSelected = state.availableDays.contains(day);
+        children: dayCodes.map((dayCode) {
+          final isSelected = state.availableDays.contains(dayCode);
           return GestureDetector(
-            onTap: () => notifier.toggleAvailableDay(day),
+            onTap: () => notifier.toggleAvailableDay(dayCode),
             child: Container(
               margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? AppTheme.primaryLight.withValues(alpha: 0.2)
-                    : AppTheme.surfaceDark,
-                borderRadius: BorderRadius.circular(8),
+                color:
+                    isSelected ? LifeTokens.accentSoft : LifeTokens.bgElevated,
+                borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
                 border: Border.all(
-                  color:
-                      isSelected ? AppTheme.primaryLight : AppTheme.surfaceDark,
+                  color: isSelected ? LifeTokens.accent : LifeTokens.line,
                 ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(day,
-                      style: const TextStyle(color: CupertinoColors.white)),
+                  Text(_dayLabel(context, dayCode),
+                      style: LifeType.body(context).copyWith(
+                        color: isSelected
+                            ? LifeTokens.accent
+                            : LifeTokens.inkPrimary,
+                        fontWeight:
+                            isSelected ? FontWeight.w600 : FontWeight.w400,
+                      )),
                   if (isSelected)
-                    const Icon(CupertinoIcons.check_mark,
-                        color: AppTheme.primaryLight),
+                    const Icon(Icons.check, size: 18, color: LifeTokens.accent),
                 ],
               ),
             ),
@@ -304,12 +335,15 @@ class _EducationOnboardingFlowState
   Widget _buildStep4Schedule(
       EducationOnboardingState state, EducationOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Schedule Builder',
-      subtitle: 'We distributed your weekly minutes evenly. Adjust if needed.',
+      title: AppLocalizations.of(context)!.onboardingFlowEducationScheduleTitle,
+      subtitle:
+          AppLocalizations.of(context)!.onboardingFlowEducationScheduleSubtitle,
       content: state.studyProgram.isEmpty
-          ? const Center(
-              child: Text('No schedule generated.',
-                  style: TextStyle(color: CupertinoColors.systemGrey)))
+          ? Center(
+              child: Text(
+                  AppLocalizations.of(context)!
+                      .onboardingFlowEducationScheduleEmpty,
+                  style: LifeType.caption(context)))
           : Column(
               children: state.studyProgram.entries
                   .where((entry) => state.courses.any((c) => c.id == entry.key))
@@ -322,10 +356,11 @@ class _EducationOnboardingFlowState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(course.name,
-                          style: const TextStyle(
-                              color: AppTheme.primaryLight,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18)),
+                          style: LifeType.body(context).copyWith(
+                            color: LifeTokens.accent,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          )),
                       const SizedBox(height: 12),
                       ...entry.value.entries.map((dayEntry) {
                         return Padding(
@@ -334,30 +369,28 @@ class _EducationOnboardingFlowState
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(dayEntry.key,
-                                  style: const TextStyle(
-                                      color: CupertinoColors.white)),
+                                  style: LifeType.body(context)
+                                      .copyWith(fontSize: 14)),
                               Row(
                                 children: [
-                                  Text('${dayEntry.value} min',
-                                      style: const TextStyle(
-                                          color: CupertinoColors.systemGrey)),
-                                  const SizedBox(width: 8),
-                                  CupertinoButton(
-                                    padding: EdgeInsets.zero,
-                                    child: const Icon(
-                                        CupertinoIcons.minus_circle,
-                                        size: 20),
+                                  Text('${dayEntry.value} dk',
+                                      style: LifeType.numCaption(context)),
+                                  const SizedBox(width: 4),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    icon: const Icon(Icons.remove_circle_outline,
+                                        size: 20,
+                                        color: LifeTokens.inkSecondary),
                                     onPressed: () =>
                                         notifier.updateScheduleMinutes(
                                             course.id,
                                             dayEntry.key,
                                             dayEntry.value - 10),
                                   ),
-                                  CupertinoButton(
-                                    padding: EdgeInsets.zero,
-                                    child: const Icon(
-                                        CupertinoIcons.add_circled,
-                                        size: 20),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    icon: const Icon(Icons.add_circle_outline,
+                                        size: 20, color: LifeTokens.accent),
                                     onPressed: () =>
                                         notifier.updateScheduleMinutes(
                                             course.id,
@@ -382,24 +415,34 @@ class _EducationOnboardingFlowState
   Widget _buildStep5Review(EducationOnboardingState state,
       EducationOnboardingNotifier notifier, BuildContext context) {
     return _WizardPage(
-      title: 'Review & Build',
-      subtitle: 'Your education environment is ready.',
+      title: AppLocalizations.of(context)!.onboardingFlowEducationReviewTitle,
+      subtitle:
+          AppLocalizations.of(context)!.onboardingFlowEducationReviewSubtitle,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ReviewItem(label: 'Focus', value: state.primaryFocus ?? ''),
           _ReviewItem(
-              label: 'Weekly Target',
-              value: '${state.weeklyTargetHours.toStringAsFixed(1)} h'),
+              label: AppLocalizations.of(context)!
+                  .onboardingFlowEducationReviewFocusLabel,
+              value: state.primaryFocus ?? ''),
           _ReviewItem(
-              label: 'Active Subjects', value: '${state.courses.length} items'),
+              label: AppLocalizations.of(context)!
+                  .onboardingFlowEducationWeeklyTarget,
+              value: '${state.weeklyTargetHours.toStringAsFixed(1)} sa'),
+          _ReviewItem(
+              label: AppLocalizations.of(context)!
+                  .onboardingFlowEducationReviewActiveItems,
+              value: AppLocalizations.of(context)!
+                  .onboardingItemsCount(state.courses.length)),
           const SizedBox(height: 24),
           if (state.error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 16.0),
               child: Text(state.error!,
-                  style:
-                      const TextStyle(color: CupertinoColors.destructiveRed)),
+                  style: LifeType.body(context).copyWith(
+                    fontSize: 13,
+                    color: LifeTokens.danger,
+                  )),
             ),
         ],
       ),
@@ -412,7 +455,9 @@ class _EducationOnboardingFlowState
                 context.go('/education');
               }
             },
-      nextLabel: state.isSubmitting ? 'Building...' : 'Finish Onboarding',
+      nextLabel: state.isSubmitting
+          ? AppLocalizations.of(context)!.onboardingFlowBuilding
+          : AppLocalizations.of(context)!.onboardingFlowEducationFinishButton,
     );
   }
 
@@ -421,6 +466,22 @@ class _EducationOnboardingFlowState
     required String? currentValue,
     required Function(String) onChanged,
   }) {
+    final l10n = AppLocalizations.of(context)!;
+    String labelFor(String opt) {
+      switch (opt) {
+        case 'university':
+          return l10n.onboardingFlowEducationFocusUniversity;
+        case 'exam':
+          return l10n.onboardingFlowEducationFocusExam;
+        case 'career-switch':
+          return l10n.onboardingFlowEducationFocusCareerSwitch;
+        case 'skill-building':
+          return l10n.onboardingFlowEducationFocusSkillBuilding;
+        default:
+          return opt.toUpperCase();
+      }
+    }
+
     return Column(
       children: options.map((opt) {
         final isSelected = opt == currentValue;
@@ -431,16 +492,19 @@ class _EducationOnboardingFlowState
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isSelected ? AppTheme.primaryLight : AppTheme.surfaceDark,
-              borderRadius: BorderRadius.circular(12),
+              color:
+                  isSelected ? LifeTokens.accentSoft : LifeTokens.bgElevated,
+              borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+              border: Border.all(
+                  color: isSelected ? LifeTokens.accent : LifeTokens.line),
             ),
             child: Text(
-              opt.toUpperCase(),
+              labelFor(opt),
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: LifeType.body(context).copyWith(
                 color:
-                    isSelected ? CupertinoColors.black : CupertinoColors.white,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    isSelected ? LifeTokens.accent : LifeTokens.inkPrimary,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
           ),
@@ -452,39 +516,72 @@ class _EducationOnboardingFlowState
   void _showAddCourseDialog(
       BuildContext context, EducationOnboardingNotifier notifier) {
     String name = '';
-    String type = 'school_course';
+    const type = 'school_course';
 
-    showCupertinoDialog(
+    showDialog(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Add Subject'),
-        content: Column(
-          children: [
-            const SizedBox(height: 16),
-            CupertinoTextField(
-              placeholder: 'E.g. Calculus 101, Python Bootcamp',
-              onChanged: (val) => name = val,
-              style: const TextStyle(color: CupertinoColors.black),
+      builder: (ctx) {
+        final ctrl = TextEditingController();
+        return AlertDialog(
+          backgroundColor: LifeTokens.bgPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+          ),
+          title: Text(
+              AppLocalizations.of(context)!.onboardingFlowEducationAddItem,
+              style: LifeType.h2(ctx)),
+          content: TextField(
+            controller: ctrl,
+            autofocus: true,
+            cursorColor: LifeTokens.accent,
+            style: LifeType.body(ctx),
+            decoration: InputDecoration(
+              hintText: AppLocalizations.of(context)!
+                  .onboardingFlowEducationAddItemHint,
+              hintStyle: LifeType.body(ctx).copyWith(
+                fontSize: 14,
+                color: LifeTokens.inkTertiary,
+              ),
+              filled: true,
+              fillColor: LifeTokens.bgInset,
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+                  borderSide: const BorderSide(color: LifeTokens.line)),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+                  borderSide: const BorderSide(color: LifeTokens.line)),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+                  borderSide: const BorderSide(color: LifeTokens.accent)),
+            ),
+            onChanged: (val) => name = val,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(AppLocalizations.of(context)!.onboardingFlowCancel,
+                  style: LifeType.body(ctx).copyWith(
+                    fontSize: 14,
+                    color: LifeTokens.inkSecondary,
+                  )),
+            ),
+            TextButton(
+              onPressed: () {
+                if (name.isNotEmpty) {
+                  notifier.addCourse(name: name, type: type);
+                  Navigator.pop(ctx);
+                }
+              },
+              child: Text(AppLocalizations.of(context)!.onboardingFlowAdd,
+                  style: LifeType.body(ctx).copyWith(
+                    fontSize: 14,
+                    color: LifeTokens.accent,
+                    fontWeight: FontWeight.w600,
+                  )),
             ),
           ],
-        ),
-        actions: [
-          CupertinoDialogAction(
-            child: const Text('Cancel'),
-            onPressed: () => Navigator.pop(ctx),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            child: const Text('Add'),
-            onPressed: () {
-              if (name.isNotEmpty) {
-                notifier.addCourse(name: name, type: type);
-                Navigator.pop(ctx);
-              }
-            },
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -494,47 +591,55 @@ class _WizardPage extends StatelessWidget {
   final String subtitle;
   final Widget content;
   final VoidCallback? onNext;
-  final String nextLabel;
+  final String? nextLabel;
 
   const _WizardPage({
     required this.title,
     required this.subtitle,
     required this.content,
     this.onNext,
-    this.nextLabel = 'Next',
+    this.nextLabel,
   });
 
   @override
   Widget build(BuildContext context) {
+    final label = nextLabel ?? AppLocalizations.of(context)!.onboardingFlowNext;
     return Padding(
       padding: const EdgeInsets.all(24.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style: const TextStyle(
-                  color: CupertinoColors.white,
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold)),
+          Text(title, style: LifeType.h1(context)),
           const SizedBox(height: 8),
-          Text(subtitle,
-              style: const TextStyle(
-                  color: CupertinoColors.systemGrey, fontSize: 16)),
+          Text(subtitle, style: LifeType.caption(context)),
           const SizedBox(height: 32),
           Expanded(
             child: SingleChildScrollView(
               child: content,
             ),
           ),
+          const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
-            child: CupertinoButton(
-              color: AppTheme.primaryLight,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: LifeTokens.accent,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: LifeTokens.bgInset,
+                disabledForegroundColor: LifeTokens.inkTertiary,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(LifeTokens.radiusCard)),
+              ),
               onPressed: onNext,
-              child: Text(nextLabel,
-                  style: const TextStyle(
-                      color: CupertinoColors.black,
-                      fontWeight: FontWeight.bold)),
+              child: Text(label,
+                  style: LifeType.body(context).copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color:
+                        onNext == null ? LifeTokens.inkTertiary : Colors.white,
+                  )),
             ),
           ),
         ],
@@ -556,13 +661,15 @@ class _ReviewItem extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label,
-              style: const TextStyle(
-                  color: CupertinoColors.systemGrey, fontSize: 16)),
+              style: LifeType.body(context).copyWith(
+                fontSize: 14,
+                color: LifeTokens.inkSecondary,
+              )),
           Text(value,
-              style: const TextStyle(
-                  color: CupertinoColors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold)),
+              style: LifeType.numInline(context).copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              )),
         ],
       ),
     );

@@ -121,7 +121,8 @@ void main() {
     });
 
     test('analyzeWorkloadRatio returns optimal zone for 0.8 <= ACWR <= 1.3', () {
-      final last7 = [70.0, 70.0, 70.0, 70.0, 70.0, 70.0, 70.0]; // 490
+      // acute 7*55 = 385, chronic 28*50/4 = 350 -> ACWR 1.1 (Gabbett sweet spot)
+      final last7 = [55.0, 55.0, 55.0, 55.0, 55.0, 55.0, 55.0]; // 385
       final last28 = List.filled(28, 50.0); // 350 per week
 
       final result = ACWRService.analyzeWorkloadRatio(
@@ -129,12 +130,14 @@ void main() {
         last28DaysLoads: last28,
       );
 
+      expect(result.acwrRatio, closeTo(1.1, 0.01));
       expect(result.riskZone, equals(ACWRRiskZone.optimal));
       expect(result.riskLevel, contains('Optimal'));
     });
 
     test('analyzeWorkloadRatio returns caution zone for 1.3 < ACWR <= 1.5', () {
-      final last7 = [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]; // 700
+      // acute 7*84 = 588, chronic 28*60/4 = 420 -> ACWR 1.4 (caution band)
+      final last7 = [84.0, 84.0, 84.0, 84.0, 84.0, 84.0, 84.0]; // 588
       final last28 = List.filled(28, 60.0); // 420 per week
 
       final result = ACWRService.analyzeWorkloadRatio(
@@ -142,6 +145,7 @@ void main() {
         last28DaysLoads: last28,
       );
 
+      expect(result.acwrRatio, closeTo(1.4, 0.01));
       expect(result.riskZone, equals(ACWRRiskZone.caution));
       expect(result.riskLevel, contains('Caution'));
     });
@@ -187,7 +191,7 @@ void main() {
     });
 
     test('analyzeWorkloadRatio provides optimal recommendation for optimal ACWR', () {
-      final last7 = [70.0, 70.0, 70.0, 70.0, 70.0, 70.0, 70.0];
+      final last7 = [55.0, 55.0, 55.0, 55.0, 55.0, 55.0, 55.0]; // ACWR 1.1
       final last28 = List.filled(28, 50.0);
 
       final result = ACWRService.analyzeWorkloadRatio(
@@ -199,7 +203,7 @@ void main() {
     });
 
     test('analyzeWorkloadRatio provides caution recommendation for high ACWR', () {
-      final last7 = [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0];
+      final last7 = [84.0, 84.0, 84.0, 84.0, 84.0, 84.0, 84.0]; // ACWR 1.4
       final last28 = List.filled(28, 60.0);
 
       final result = ACWRService.analyzeWorkloadRatio(
@@ -207,7 +211,8 @@ void main() {
         last28DaysLoads: last28,
       );
 
-      expect(result.trainingRecommendation, contains('reduce'));
+      // Caution guidance tells the athlete to pull back load / add recovery.
+      expect(result.trainingRecommendation, contains('Reduce'));
     });
 
     test('analyzeWorkloadRatio provides danger recommendation for very high ACWR', () {

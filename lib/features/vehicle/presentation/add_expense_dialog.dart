@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
 
@@ -42,9 +43,10 @@ class _AddExpenseDialogState extends ConsumerState<AddExpenseDialog> {
   }
 
   void _submit() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_amountController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lutfen tutari girin')),
+        SnackBar(content: Text(l10n.miscExpenseAmountRequired)),
       );
       return;
     }
@@ -63,7 +65,7 @@ class _AddExpenseDialogState extends ConsumerState<AddExpenseDialog> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: $e')),
+          SnackBar(content: Text(l10n.miscErrorWithDetail(e))),
         );
       }
     } finally {
@@ -73,6 +75,7 @@ class _AddExpenseDialogState extends ConsumerState<AddExpenseDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Dialog(
       backgroundColor: Colors.transparent,
       child: Container(
@@ -83,12 +86,12 @@ class _AddExpenseDialogState extends ConsumerState<AddExpenseDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Harcama Ekle',
+              Text(
+                l10n.miscExpenseDialogTitle,
                 style: GlassTheme.headingSmall,
               ),
               const SizedBox(height: 20),
-              const Text('Harcama Tipi', style: GlassTheme.bodySmall),
+              Text(l10n.miscExpenseTypeLabel, style: GlassTheme.bodySmall),
               const SizedBox(height: 8),
               Container(
                 decoration: GlassTheme.cardDecoration(),
@@ -97,11 +100,11 @@ class _AddExpenseDialogState extends ConsumerState<AddExpenseDialog> {
                   isExpanded: true,
                   underline: const SizedBox(),
                   items: [
-                    ('fuel', 'Yakit'),
-                    ('service', 'Bakim'),
-                    ('insurance', 'Sigorta'),
-                    ('tax', 'Vergi'),
-                    ('other', 'Diger'),
+                    ('fuel', l10n.miscExpenseTypeFuel),
+                    ('service', l10n.miscExpenseTypeService),
+                    ('insurance', l10n.miscExpenseTypeInsurance),
+                    ('tax', l10n.miscExpenseTypeTax),
+                    ('other', l10n.miscExpenseTypeOther),
                   ]
                       .map((e) => DropdownMenuItem(
                             value: e.$1,
@@ -117,10 +120,10 @@ class _AddExpenseDialogState extends ConsumerState<AddExpenseDialog> {
                 ),
               ),
               const SizedBox(height: 12),
-              _buildTextField('Tutar (TL)', _amountController,
+              _buildTextField(l10n.miscExpenseAmountLabel, _amountController,
                   hint: '0.00', keyboardType: TextInputType.number),
               const SizedBox(height: 12),
-              const Text('Tarih', style: GlassTheme.bodySmall),
+              Text(l10n.miscDateLabel, style: GlassTheme.bodySmall),
               const SizedBox(height: 8),
               GestureDetector(
                 onTap: _selectDate,
@@ -141,8 +144,8 @@ class _AddExpenseDialogState extends ConsumerState<AddExpenseDialog> {
                 ),
               ),
               const SizedBox(height: 12),
-              _buildTextField('Not', _noteController,
-                  hint: 'Isteğe bağlı not...', maxLines: 3),
+              _buildTextField(l10n.miscNoteLabel, _noteController,
+                  hint: l10n.miscNoteOptionalHint, maxLines: 3),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
@@ -175,7 +178,7 @@ class _AddExpenseDialogState extends ConsumerState<AddExpenseDialog> {
                             ),
                           )
                         : Text(
-                            'Harcama Ekle',
+                            l10n.miscExpenseDialogTitle,
                             style: GlassTheme.headingSmall.copyWith(
                               color: Colors.white,
                               fontSize: 15,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -21,14 +22,22 @@ class VehicleScreen extends ConsumerStatefulWidget {
 class _VehicleScreenState extends ConsumerState<VehicleScreen> {
   int _pill = 0;
   int _vehicleIdx = 0;
-  static const _pills = ['Bugün', 'Servis', 'Sigorta', 'Yakıt', 'Maliyet', 'Araçlar'];
   static const _vehicles = ['Civic', 'Yamaha'];
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final pills = <String>[
+      l10n.miscVehiclePillToday,
+      l10n.miscVehiclePillService,
+      l10n.miscVehiclePillInsurance,
+      l10n.miscVehiclePillFuel,
+      l10n.miscVehiclePillCost,
+      l10n.miscVehiclePillVehicles,
+    ];
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Alanlar · Araç',
+      topBar: LifeTopBar(
+        leftLabel: l10n.miscVehicleTopBarLabel,
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
@@ -62,7 +71,7 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen> {
           ),
           const SizedBox(height: LifeTokens.space4),
           PillNav(
-            items: _pills,
+            items: pills,
             selectedIndex: _pill,
             onChanged: (i) => setState(() => _pill = i),
           ),
@@ -72,7 +81,7 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: ChipAtom(
-              label: '+ Yakıt / Servis / Şablon',
+              label: l10n.miscVehicleHubChip,
               accent: true,
               leading: Icons.add,
               onTap: () => _openHubSheet(context),
@@ -287,6 +296,7 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen> {
   // ════════════════════════════════════════════════════════════════════
 
   void _openHubSheet(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: LifeTokens.bgPrimary,
@@ -312,35 +322,35 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Araç · Ekle',
+                Text(l10n.miscVehicleHubSheetTitle,
                     style: LifeType.h2(context).copyWith(fontSize: 18)),
                 const SizedBox(height: 4),
-                Text('Yakıt, servis, gider veya bakım şablonu ekle.',
+                Text(l10n.miscVehicleHubSheetSubtitle,
                     style: LifeType.caption(context)),
                 const SizedBox(height: LifeTokens.space4),
 
-                Text('HIZLI EKLE',
+                Text(l10n.miscVehicleSectionQuickAdd,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.local_gas_station, 'Yakıt dolumu',
-                    'Litre, fiyat, istasyon', '/quick-add'),
-                _sheetRow(ctx, Icons.build, 'Servis kaydı',
-                    'Yağ, filtre, parça', '/quick-add'),
-                _sheetRow(ctx, Icons.receipt_long, 'Gider',
-                    'Otopark, köprü, sigorta', '/quick-add'),
+                _sheetRow(ctx, Icons.local_gas_station, l10n.miscVehicleQuickFuelTitle,
+                    l10n.miscVehicleQuickFuelSub, '/quick-add'),
+                _sheetRow(ctx, Icons.build, l10n.miscVehicleQuickServiceTitle,
+                    l10n.miscVehicleQuickServiceSub, '/quick-add'),
+                _sheetRow(ctx, Icons.receipt_long, l10n.miscVehicleQuickExpenseTitle,
+                    l10n.miscVehicleQuickExpenseSub, '/quick-add'),
 
                 const SizedBox(height: LifeTokens.space5),
-                Text('BAKIM ŞABLONLARI',
+                Text(l10n.miscVehicleSectionTemplates,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.calendar_month, 'Servis takvimi',
-                    '10K/20K/40K/60K km · standart',
+                _sheetRow(ctx, Icons.calendar_month, l10n.miscVehicleTplScheduleTitle,
+                    l10n.miscVehicleTplScheduleSub,
                     '/templates/library/vehicle'),
-                _sheetRow(ctx, Icons.directions_car, 'Yakıt tipine göre',
-                    'Benzinli, dizel, hybrid/EV özel',
+                _sheetRow(ctx, Icons.directions_car, l10n.miscVehicleTplByFuelTitle,
+                    l10n.miscVehicleTplByFuelSub,
                     '/templates/library/vehicle'),
-                _sheetRow(ctx, Icons.ac_unit, 'Sezonluk hazırlık',
-                    'Kış (Ekim) · Yaz (Mart)',
+                _sheetRow(ctx, Icons.ac_unit, l10n.miscVehicleTplSeasonalTitle,
+                    l10n.miscVehicleTplSeasonalSub,
                     '/templates/library/vehicle', isLast: true),
               ],
             ),
@@ -428,20 +438,21 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen> {
   }
 
   Widget _kpiGrid(BuildContext context) {
-    return const Row(
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: _Kpi(
-            label: 'TÜKETİM',
+            label: l10n.miscVehicleKpiConsumption,
             value: '5.6',
             unit: 'lt/100km',
-            sub: 'son 30 gün ort.',
+            sub: l10n.miscVehicleKpiConsumptionSub,
           ),
         ),
         Expanded(
           child: _Kpi(
-            label: 'BU AY',
+            label: l10n.miscVehicleKpiThisMonth,
             value: '1.240',
             unit: 'km',
             sub: '+18% geçen aydan',
@@ -449,9 +460,9 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen> {
         ),
         Expanded(
           child: _Kpi(
-            label: 'AYLIK',
+            label: l10n.miscVehicleKpiMonthly,
             value: '₺3.840',
-            sub: 'yakıt + servis',
+            sub: l10n.miscVehicleKpiMonthlySub,
           ),
         ),
       ],

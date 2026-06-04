@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class CardioProgramScreen extends ConsumerStatefulWidget {
@@ -29,7 +30,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
     final vm = ref.watch(cardioProgramVMProvider(date));
 
     return GlassScreenScaffold(
-      title: 'Kardiyo',
+      title: AppLocalizations.of(context)!.todayCardioTitle,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
@@ -137,7 +138,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                     keyboardType: TextInputType.number,
                     style: LifeType.numInline(context),
                     decoration: InputDecoration(
-                      hintText: 'Özel dakika',
+                      hintText: AppLocalizations.of(context)!.todayCardioCustomMinutesHint,
                       hintStyle: LifeType.body(context)
                           .copyWith(color: LifeTokens.inkTertiary),
                       border: InputBorder.none,
@@ -161,7 +162,7 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                       _durationController.clear();
                     }
                   },
-                  child: Text('Kaydet',
+                  child: Text(AppLocalizations.of(context)!.todaySaveButtonAlt,
                       style: LifeType.body(context).copyWith(
                           color: LifeTokens.bgPrimary,
                           fontWeight: FontWeight.w600)),

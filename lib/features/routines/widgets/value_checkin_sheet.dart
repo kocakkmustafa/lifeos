@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/domain/models/cross_module/routine.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Result returned by [showValueCheckInSheet]. Null = cancelled.
@@ -107,9 +107,9 @@ class _SheetState extends State<_Sheet> {
     final raw = _valueController.text.trim().replaceAll(',', '.');
     final value = double.tryParse(raw);
     if (value == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('Geçerli bir sayı gir'),
+        content: Text(AppLocalizations.of(context)!.routinesValueCheckInInvalidNumber),
       ));
       return;
     }
@@ -122,6 +122,7 @@ class _SheetState extends State<_Sheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final inset = MediaQuery.viewInsetsOf(context).bottom;
     final hintUnit = widget.unit.isEmpty
         ? (widget.kind == 'duration' ? 'dk' : '')
@@ -153,8 +154,8 @@ class _SheetState extends State<_Sheet> {
           const SizedBox(height: 4),
           Text(
             targetLabel == null
-                ? 'Bugünkü değeri gir'
-                : 'Hedef: $targetLabel · bugün ne yaptın?',
+                ? l10n.routinesValueCheckInEnterValue
+                : l10n.routinesValueCheckInTarget(targetLabel),
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space5),
@@ -165,7 +166,7 @@ class _SheetState extends State<_Sheet> {
                 controller: _valueController,
                 keyboardType: TextInputType.number,
                 autofocus: true,
-                decoration: _inputDeco(context, 'Değer'),
+                decoration: _inputDeco(context, l10n.routinesValueCheckInValueHint),
                 style: LifeType.body(context).copyWith(fontSize: 18),
                 textInputAction: TextInputAction.next,
               ),
@@ -178,7 +179,7 @@ class _SheetState extends State<_Sheet> {
           const SizedBox(height: 10),
           TextField(
             controller: _noteController,
-            decoration: _inputDeco(context, 'Not (opsiyonel)'),
+            decoration: _inputDeco(context, l10n.routinesValueCheckInNoteHint),
             style: LifeType.body(context),
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _save(),
@@ -188,7 +189,7 @@ class _SheetState extends State<_Sheet> {
             Expanded(
               child: OutlinedButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Vazgeç'),
+                child: Text(l10n.routinesValueCheckInCancel),
               ),
             ),
             const SizedBox(width: 10),
@@ -205,7 +206,7 @@ class _SheetState extends State<_Sheet> {
                   ),
                   elevation: 0,
                 ),
-                child: Text('Kaydet',
+                child: Text(l10n.routinesSaveButton,
                     style: LifeType.body(context).copyWith(
                       color: LifeTokens.bgPrimary,
                       fontWeight: FontWeight.w600,

@@ -6,8 +6,8 @@ part of 'tracker_entry.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$TrackerEntryImpl _$$TrackerEntryImplFromJson(Map<String, dynamic> json) =>
-    _$TrackerEntryImpl(
+_TrackerEntry _$TrackerEntryFromJson(Map<String, dynamic> json) =>
+    _TrackerEntry(
       id: json['id'] as String,
       entryAt: DateTime.parse(json['entryAt'] as String),
       module: $enumDecode(_$AppModuleEnumMap, json['module']),
@@ -20,7 +20,7 @@ _$TrackerEntryImpl _$$TrackerEntryImplFromJson(Map<String, dynamic> json) =>
       note: json['note'] as String?,
     );
 
-Map<String, dynamic> _$$TrackerEntryImplToJson(_$TrackerEntryImpl instance) =>
+Map<String, dynamic> _$TrackerEntryToJson(_TrackerEntry instance) =>
     <String, dynamic>{
       'id': instance.id,
       'entryAt': instance.entryAt.toIso8601String(),

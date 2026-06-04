@@ -7,6 +7,7 @@ import 'package:lifeos/features/education/domain/services/education_analytics_se
 import 'package:lifeos/features/education/domain/services/education_paywall_service.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class TrackerDetailScreen extends ConsumerWidget {
   final String trackerId;
@@ -21,9 +22,9 @@ class TrackerDetailScreen extends ConsumerWidget {
 
     if (tracker == null) {
       return LifePageScaffold(
-        topBar: const LifeTopBar(leftLabel: 'Eğitim · Takipçi'),
+        topBar: LifeTopBar(leftLabel: AppLocalizations.of(context)!.educationTrackerDetailAppBarFallback),
         child: Center(
-          child: Text('Takipçi bulunamadı.',
+          child: Text(AppLocalizations.of(context)!.educationTrackerDetailNotFound,
               style: LifeType.body(context)
                   .copyWith(color: LifeTokens.inkTertiary)),
         ),
@@ -32,7 +33,7 @@ class TrackerDetailScreen extends ConsumerWidget {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: 'Eğitim · ${tracker.title}',
+        leftLabel: AppLocalizations.of(context)!.educationTrackerTitle(tracker.title),
         trailing: [
           InkWell(
             onTap: () {},
@@ -86,7 +87,7 @@ class TrackerDetailScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('GÜNCEL İLERLEME', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.educationTrackerDetailCurrentProgress, style: LifeType.sectionLabel(context)),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -100,7 +101,7 @@ class TrackerDetailScreen extends ConsumerWidget {
                           .copyWith(fontSize: 24),
                     ),
                     const SizedBox(height: 4),
-                    Text('Bu hafta', style: LifeType.caption(context)),
+                    Text(AppLocalizations.of(context)!.educationTrackerDetailThisWeek, style: LifeType.caption(context)),
                   ],
                 ),
               ),
@@ -118,12 +119,12 @@ class TrackerDetailScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           if (t.behindByMinutes > 0)
-            Text('Hedefin ${t.behindByMinutes} dakika gerisinde',
+            Text(AppLocalizations.of(context)!.educationTrackerDetailBehindByMinutes(t.behindByMinutes),
                 style: LifeType.caption(context).copyWith(
                     color: LifeTokens.danger,
                     fontWeight: FontWeight.w500))
           else
-            Text('Plan dahilinde',
+            Text(AppLocalizations.of(context)!.educationTrackerDetailOnPlan,
                 style: LifeType.caption(context).copyWith(
                     color: LifeTokens.success,
                     fontWeight: FontWeight.w500)),
@@ -146,24 +147,24 @@ class TrackerDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('HEDEFLER', style: LifeType.sectionLabel(context)),
+              Text(AppLocalizations.of(context)!.educationTrackerDetailGoals, style: LifeType.sectionLabel(context)),
               const Icon(Icons.flag_outlined,
                   color: LifeTokens.inkTertiary, size: 16),
             ],
           ),
           const SizedBox(height: 4),
           MetricRow(
-            label: 'Haftalık hedef',
+            label: AppLocalizations.of(context)!.educationTrackerDetailWeeklyGoal,
             value: '${t.goal.weeklyTargetMinutes} dk',
             showTopBorder: false,
           ),
           MetricRow(
-            label: 'Aylık hedef',
+            label: AppLocalizations.of(context)!.educationTrackerDetailMonthlyGoal,
             value: '${t.goal.monthlyTargetMinutes} dk',
           ),
           if (t.goal.deadlineDate != null)
             MetricRow(
-              label: 'Son tarih',
+              label: AppLocalizations.of(context)!.educationTrackerDetailDeadline,
               value: t.goal.deadlineDate.toString().split(' ').first,
             ),
         ],
@@ -200,7 +201,7 @@ class TrackerDetailScreen extends ConsumerWidget {
                 const Icon(Icons.health_and_safety_outlined,
                     color: LifeTokens.inkSecondary, size: 16),
                 const SizedBox(width: 8),
-                Text('TAKİPÇİ SAĞLIK PUANI',
+                Text(AppLocalizations.of(context)!.educationTrackerDetailHealthScore,
                     style: LifeType.sectionLabel(context)),
                 const Spacer(),
                 if (!isPro) EducationPaywallService.proBadge(),
@@ -211,7 +212,7 @@ class TrackerDetailScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Puan: ${health.score}/100',
+                  Text(AppLocalizations.of(context)!.educationTrackerDetailScore(health.score),
                       style: LifeType.body(context)
                           .copyWith(fontWeight: FontWeight.w600)),
                   Text(
@@ -230,7 +231,7 @@ class TrackerDetailScreen extends ConsumerWidget {
                           style: LifeType.caption(context)),
                     ))
               else
-                Text('• Her şey harika görünüyor!',
+                Text(AppLocalizations.of(context)!.educationTrackerDetailHealthAllGreat,
                     style: LifeType.caption(context)),
             ] else ...[
               Stack(
@@ -238,11 +239,11 @@ class TrackerDetailScreen extends ConsumerWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Puan: 85/100',
+                      Text(AppLocalizations.of(context)!.educationTrackerDetailHealthLockedScore,
                           style: LifeType.body(context).copyWith(
                               fontWeight: FontWeight.w600,
                               color: LifeTokens.inkTertiary)),
-                      Text('• Tutarlı kayıtlar...',
+                      Text(AppLocalizations.of(context)!.educationTrackerDetailHealthLockedReason,
                           style: LifeType.caption(context).copyWith(
                               color: LifeTokens.inkTertiary)),
                     ],
@@ -288,7 +289,7 @@ class TrackerDetailScreen extends ConsumerWidget {
                 const Icon(Icons.show_chart,
                     color: LifeTokens.inkSecondary, size: 16),
                 const SizedBox(width: 8),
-                Text('UZUN VADELİ TAHMİN',
+                Text(AppLocalizations.of(context)!.educationTrackerDetailForecast,
                     style: LifeType.sectionLabel(context)),
                 const Spacer(),
                 if (!isPro) EducationPaywallService.proBadge(),
@@ -301,7 +302,7 @@ class TrackerDetailScreen extends ConsumerWidget {
               Stack(
                 children: [
                   Text(
-                    'Mevcut tempoda (ort. 140dk/hafta), yıllık hedefinin ~%78\'ine ulaşacaksın.',
+                    AppLocalizations.of(context)!.educationTrackerDetailForecastLocked,
                     style: LifeType.caption(context)
                         .copyWith(color: LifeTokens.inkTertiary),
                   ),
@@ -343,13 +344,13 @@ class TrackerDetailScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Uyarlanabilir hedef önerisi',
+                  Text(AppLocalizations.of(context)!.educationTrackerDetailAdaptiveSuggestion,
                       style: LifeType.body(context).copyWith(
                           color: LifeTokens.accent,
                           fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   Text(
-                    'Haftalık hedefini eziyorsun (${(t.completionRateWeekly * 100).toInt()}%)! Hedefi %10 artıralım mı?',
+                    AppLocalizations.of(context)!.educationTrackerDetailCrushingGoal((t.completionRateWeekly * 100).toInt()),
                     style: LifeType.caption(context),
                   ),
                 ],
@@ -357,7 +358,7 @@ class TrackerDetailScreen extends ConsumerWidget {
             ),
             const SizedBox(width: 8),
             LifeButton(
-              label: 'Uygula',
+              label: AppLocalizations.of(context)!.educationTrackerDetailApply,
               onPressed: () {},
               style: LifeButtonStyle.ghost,
             ),
@@ -373,13 +374,13 @@ class TrackerDetailScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LifeButton(
-          label: 'Yarınki plana ekle (+30dk)',
+          label: AppLocalizations.of(context)!.educationTrackerDetailAddToTomorrow,
           onPressed: () {},
           icon: Icons.add_task,
         ),
         const SizedBox(height: 8),
         LifeButton.ghost(
-          label: 'Haftalık pakete ekle',
+          label: AppLocalizations.of(context)!.educationTrackerDetailAddToWeeklyPackage,
           onPressed: () {},
           icon: Icons.schedule,
         ),

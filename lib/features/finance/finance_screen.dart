@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -20,20 +21,21 @@ class FinanceScreen extends ConsumerStatefulWidget {
 
 class _FinanceScreenState extends ConsumerState<FinanceScreen> {
   int _pill = 0;
-  static const _pills = [
-    'Bugün',
-    'Portföy',
-    'Bütçe',
-    'Hedefler',
-    'Abonelikler',
-    'Haberler',
-  ];
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final pills = [
+      l10n.financePillToday,
+      l10n.financePillPortfolio,
+      l10n.financePillBudget,
+      l10n.financePillGoals,
+      l10n.financePillSubscriptions,
+      l10n.financePillNews,
+    ];
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Alanlar · Finans',
+      topBar: LifeTopBar(
+        leftLabel: l10n.financeTopBarHome,
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
@@ -42,14 +44,14 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         children: [
           _hero(context),
           const SizedBox(height: LifeTokens.space5),
-          const AiCard(
-            roleTag: 'FİNANS',
+          AiCard(
+            roleTag: l10n.financeRoleTagFinance,
             body:
                 '"Bu ay 3 abonelik kullanılmıyor. ₺240\'lık iptal fırsatı var."',
           ),
           const SizedBox(height: LifeTokens.space4),
           PillNav(
-            items: _pills,
+            items: pills,
             selectedIndex: _pill,
             onChanged: (i) {
               // Pill nav sadece alt listeyi değiştirir.
@@ -62,7 +64,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: ChipAtom(
-              label: '+ İşlem / Şablon ekle',
+              label: l10n.financeAddTransactionTemplateChip,
               accent: true,
               leading: Icons.add,
               onTap: () => _openHubSheet(context),
@@ -361,6 +363,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
   // ════════════════════════════════════════════════════════════════════
 
   void _openHubSheet(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: LifeTokens.bgPrimary,
@@ -386,54 +389,54 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Finans · İşlem / Şablon ekle',
+                Text(l10n.financeHubSheetTitle,
                     style: LifeType.h2(context).copyWith(fontSize: 18)),
                 const SizedBox(height: 4),
                 Text(
-                    'Hızlı işlem, hazır finansal şablon, veya yönetim.',
+                    l10n.financeHubSheetSubtitle,
                     style: LifeType.caption(context)),
                 const SizedBox(height: LifeTokens.space4),
 
-                Text('HIZLI İŞLEM',
+                Text(l10n.financeSectionQuickTransaction,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.add, 'Hızlı işlem girişi',
-                    'Gelir, gider, transfer · tek formda',
+                _sheetRow(ctx, Icons.add, l10n.financeHubQuickEntryTitle,
+                    l10n.financeHubQuickEntrySub,
                     '/finance/quick-entry'),
 
                 const SizedBox(height: LifeTokens.space5),
-                Text('FİNANS ŞABLONLARI',
+                Text(l10n.financeSectionFinanceTemplates,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
                 _sheetRow(ctx, Icons.pie_chart_outline,
-                    'Bütçe sistemleri',
-                    '50/30/20, Zero-based, Envelope · 4 sistem',
+                    l10n.financeHubBudgetSystemsTitle,
+                    l10n.financeHubBudgetSystemsSub,
                     '/templates/library/budget'),
                 _sheetRow(ctx, Icons.show_chart,
-                    'Yatırım stratejileri',
-                    'DCA, 3-Fund, 60/40, All Weather, FIRE',
+                    l10n.financeHubInvestmentStrategiesTitle,
+                    l10n.financeHubInvestmentStrategiesSub,
                     '/templates/library/investment'),
                 _sheetRow(ctx, Icons.payments_outlined,
-                    'Borç ödeme planları',
-                    'Snowball, Avalanche, Birleştirme',
+                    l10n.financeHubDebtPlansTitle,
+                    l10n.financeHubDebtPlansSub,
                     '/templates/library/debt'),
 
                 const SizedBox(height: LifeTokens.space5),
-                Text('YÖNETİM', style: LifeType.sectionLabel(context)),
+                Text(l10n.financeSectionManagement, style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 8),
                 _sheetRow(ctx, Icons.account_balance_wallet,
-                    'Portföy yönetimi', 'Varlık dağılımı', '/finance/portfolio'),
-                _sheetRow(ctx, Icons.savings_outlined, 'Bütçe',
-                    'Kategori limitleri', '/finance/budget'),
-                _sheetRow(ctx, Icons.flag, 'Hedefler',
-                    'Acil fon, ev, tatil', '/finance/goals'),
+                    l10n.financeHubPortfolioMgmtTitle, l10n.financeHubPortfolioMgmtSub, '/finance/portfolio'),
+                _sheetRow(ctx, Icons.savings_outlined, l10n.financePillBudget,
+                    l10n.financeHubBudgetSub, '/finance/budget'),
+                _sheetRow(ctx, Icons.flag, l10n.financePillGoals,
+                    l10n.financeHubGoalsSub, '/finance/goals'),
                 _sheetRow(ctx, Icons.subscriptions_outlined,
-                    'Abonelikler', 'Aktif + kullanılmayanları gör',
+                    l10n.financePillSubscriptions, l10n.financeHubSubscriptionsSub,
                     '/finance/subscriptions'),
-                _sheetRow(ctx, Icons.newspaper, 'Haberler',
-                    'Piyasa + portföy', '/finance/news'),
-                _sheetRow(ctx, Icons.rule, 'Otomatik kategori kuralları',
-                    'Merchant → kategori', '/settings/finance-rules',
+                _sheetRow(ctx, Icons.newspaper, l10n.financePillNews,
+                    l10n.financeHubNewsSub, '/finance/news'),
+                _sheetRow(ctx, Icons.rule, l10n.financeHubRulesTitle,
+                    l10n.financeHubRulesSub, '/settings/finance-rules',
                     isLast: true),
               ],
             ),
@@ -485,10 +488,11 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
   }
 
   Widget _hero(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('NET DEĞER', style: LifeType.sectionLabel(context)),
+        Text(l10n.financeHeroNetWorthLabel, style: LifeType.sectionLabel(context)),
         const SizedBox(height: 4),
         Text('₺248.120', style: LifeType.numLarge(context)),
         const SizedBox(height: 2),

@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
 import 'package:lifeos/features/life/providers/quarterly_plan_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -39,7 +40,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: 'Yaşam · Çeyreklik Plan',
+        leftLabel: AppLocalizations.of(context)!.lifeTopBarQuarterlyPlan,
         trailing: plan != null
             ? [
                 InkWell(
@@ -86,12 +87,12 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 size: 56, color: LifeTokens.inkTertiary),
             const SizedBox(height: 16),
             Text(
-              'Aktif çeyreklik plan yok',
+              AppLocalizations.of(context)!.lifeQpEmptyTitle,
               style: LifeType.h2(context),
             ),
             const SizedBox(height: 8),
             Text(
-              '12 haftalık bir plan oluşturup\nenerjini önemli olana yönlendir.',
+              AppLocalizations.of(context)!.lifeQpEmptyBody,
               textAlign: TextAlign.center,
               style: LifeType.caption(context),
             ),
@@ -108,7 +109,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
               ),
               onPressed: _createDefaultPlan,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Çeyreklik Plan Oluştur'),
+              label: Text(AppLocalizations.of(context)!.lifeQpCreateButton),
             ),
           ],
         ),
@@ -135,7 +136,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
           _flatCard(
             child: Center(
               child: Text(
-                'İlk hedefini eklemek için + butonuna dokun (en fazla 4)',
+                AppLocalizations.of(context)!.lifeQpAddFirstGoal,
                 style: LifeType.caption(context),
               ),
             ),
@@ -175,10 +176,11 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                   const SizedBox(height: 4),
                   Text(
                     week == 0
-                        ? 'Plan henüz başlamadı'
+                        ? AppLocalizations.of(context)!.lifeQpNotStarted
                         : week > 12
-                            ? 'Plan tamamlandı'
-                            : '${12 - week} hafta kaldı',
+                            ? AppLocalizations.of(context)!.lifeQpCompleted
+                            : AppLocalizations.of(context)!
+                                .lifeQpWeeksLeft(12 - week),
                     style: LifeType.caption(context),
                   ),
                 ],
@@ -251,7 +253,8 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 const Icon(Icons.lightbulb_outline,
                     color: LifeTokens.accent, size: 18),
                 const SizedBox(width: 8),
-                Text('Vizyon', style: LifeType.h2(context).copyWith(fontSize: 16)),
+                Text(AppLocalizations.of(context)!.lifeQpVision,
+                    style: LifeType.h2(context).copyWith(fontSize: 16)),
                 const Spacer(),
                 const Icon(Icons.edit_outlined,
                     color: LifeTokens.inkTertiary, size: 16),
@@ -261,7 +264,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
             Text(
               plan.vision?.isNotEmpty == true
                   ? plan.vision!
-                  : 'Çeyreklik vizyonunu yazmak için dokun...',
+                  : AppLocalizations.of(context)!.lifeQpVisionPlaceholder,
               style: plan.vision?.isNotEmpty == true
                   ? LifeType.body(context).copyWith(fontSize: 14)
                   : LifeType.body(context).copyWith(
@@ -352,7 +355,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 Text('${(progress * 100).toInt()}%',
                     style:
                         LifeType.caption(context).copyWith(fontSize: 11)),
-                Text('Öncelik ${goal.priority}',
+                Text(AppLocalizations.of(context)!.lifeQpPriority(goal.priority),
                     style: LifeType.caption(context).copyWith(
                       color: LifeTokens.inkTertiary,
                       fontSize: 11,
@@ -440,7 +443,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('12 Hafta Zaman Çizelgesi',
+          Text(AppLocalizations.of(context)!.lifeQpTimelineTitle,
               style: LifeType.h2(context).copyWith(fontSize: 16)),
           const SizedBox(height: 16),
           ...List.generate(12, (i) {
@@ -615,7 +618,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Vizyon İfadesi',
+            Text(AppLocalizations.of(context)!.lifeQpVisionStatementTitle,
                 style: LifeType.h2(context).copyWith(fontSize: 18)),
             const SizedBox(height: 12),
             TextField(
@@ -624,7 +627,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
               autofocus: true,
               style: LifeType.body(context),
               decoration: InputDecoration(
-                hintText: 'Bu çeyreğin neyle ilgili olmasını istiyorsun?',
+                hintText: AppLocalizations.of(context)!.lifeQpVisionHint,
                 hintStyle: LifeType.body(context)
                     .copyWith(color: LifeTokens.inkTertiary),
                 filled: true,
@@ -659,7 +662,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                       .updateVision(plan.id, controller.text);
                   Navigator.pop(ctx);
                 },
-                child: const Text('Kaydet'),
+                child: Text(AppLocalizations.of(context)!.lifeSave),
               ),
             ),
           ],
@@ -711,15 +714,19 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  existingGoal == null ? 'Yeni Hedef' : 'Hedefi Düzenle',
+                  existingGoal == null
+                      ? AppLocalizations.of(context)!.lifeNewGoalTitle
+                      : AppLocalizations.of(context)!.lifeEditGoalTitle,
                   style: LifeType.h2(context).copyWith(fontSize: 18),
                 ),
                 const SizedBox(height: 16),
-                _sheetTextField(titleCtrl, 'Hedef Adı'),
+                _sheetTextField(
+                    titleCtrl, AppLocalizations.of(context)!.lifeGoalName),
                 const SizedBox(height: 10),
-                _sheetTextField(descCtrl, 'Açıklama (opsiyonel)'),
+                _sheetTextField(descCtrl,
+                    AppLocalizations.of(context)!.lifeDescriptionOptional),
                 const SizedBox(height: 10),
-                Text('Modül',
+                Text(AppLocalizations.of(context)!.lifeModule,
                     style: LifeType.caption(context).copyWith(fontSize: 12)),
                 const SizedBox(height: 6),
                 Wrap(
@@ -752,16 +759,21 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                 Row(
                   children: [
                     Expanded(
-                        child: _sheetTextField(targetCtrl, 'Hedef Değer',
+                        child: _sheetTextField(targetCtrl,
+                            AppLocalizations.of(context)!.lifeTargetValue,
                             isNumber: true)),
                     const SizedBox(width: 10),
-                    Expanded(child: _sheetTextField(unitCtrl, 'Birim')),
+                    Expanded(
+                        child: _sheetTextField(
+                            unitCtrl, AppLocalizations.of(context)!.lifeUnit)),
                   ],
                 ),
                 const SizedBox(height: 10),
-                _sheetTextField(currentCtrl, 'Mevcut Değer', isNumber: true),
+                _sheetTextField(currentCtrl,
+                    AppLocalizations.of(context)!.lifeCurrentValue,
+                    isNumber: true),
                 const SizedBox(height: 10),
-                Text('Öncelik (1-4)',
+                Text(AppLocalizations.of(context)!.lifePriorityRange,
                     style: LifeType.caption(context).copyWith(fontSize: 12)),
                 const SizedBox(height: 6),
                 Wrap(
@@ -835,7 +847,9 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                       }
                       Navigator.pop(ctx);
                     },
-                    child: Text(existingGoal == null ? 'Ekle' : 'Güncelle'),
+                    child: Text(existingGoal == null
+                        ? AppLocalizations.of(context)!.lifeAdd
+                        : AppLocalizations.of(context)!.lifeUpdate),
                   ),
                 ),
               ],
@@ -875,10 +889,10 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
   }
 
   String _moduleLabel(String m) => switch (m) {
-        'health' => 'Sağlık',
-        'education' => 'Eğitim',
-        'finance' => 'Finans',
-        'life' => 'Yaşam',
+        'health' => AppLocalizations.of(context)!.lifeModuleHealth,
+        'education' => AppLocalizations.of(context)!.lifeModuleEducation,
+        'finance' => AppLocalizations.of(context)!.lifeModuleFinance,
+        'life' => AppLocalizations.of(context)!.lifeModuleLife,
         _ => m,
       };
 
@@ -891,14 +905,14 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
           borderRadius: BorderRadius.circular(12),
           side: const BorderSide(color: LifeTokens.line),
         ),
-        title: Text('Hedefi Sil',
+        title: Text(AppLocalizations.of(context)!.lifeDeleteGoalTitle,
             style: LifeType.h2(context).copyWith(fontSize: 16)),
-        content: Text('"$title" hedefini silmek istediğinden emin misin?',
+        content: Text(AppLocalizations.of(context)!.lifeQpDeleteGoalConfirm(title),
             style: LifeType.body(context).copyWith(fontSize: 14)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('İptal',
+              child: Text(AppLocalizations.of(context)!.lifeCancel,
                   style: LifeType.body(context)
                       .copyWith(color: LifeTokens.inkSecondary))),
           TextButton(
@@ -908,7 +922,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                     .removeGoal(planId, goalId);
                 Navigator.pop(ctx);
               },
-              child: Text('Sil',
+              child: Text(AppLocalizations.of(context)!.lifeDelete,
                   style: LifeType.body(context)
                       .copyWith(color: LifeTokens.danger))),
         ],
@@ -925,14 +939,14 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
           borderRadius: BorderRadius.circular(12),
           side: const BorderSide(color: LifeTokens.line),
         ),
-        title: Text('Planı Sil',
+        title: Text(AppLocalizations.of(context)!.lifeDeletePlanTitle,
             style: LifeType.h2(context).copyWith(fontSize: 16)),
-        content: Text('Bu çeyreklik planı silmek istediğinden emin misin?',
+        content: Text(AppLocalizations.of(context)!.lifeDeletePlanConfirm,
             style: LifeType.body(context).copyWith(fontSize: 14)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('İptal',
+              child: Text(AppLocalizations.of(context)!.lifeCancel,
                   style: LifeType.body(context)
                       .copyWith(color: LifeTokens.inkSecondary))),
           TextButton(
@@ -942,7 +956,7 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
                     .deletePlan(planId);
                 Navigator.pop(ctx);
               },
-              child: Text('Sil',
+              child: Text(AppLocalizations.of(context)!.lifeDelete,
                   style: LifeType.body(context)
                       .copyWith(color: LifeTokens.danger))),
         ],

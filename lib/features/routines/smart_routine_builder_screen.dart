@@ -8,6 +8,7 @@ import 'package:lifeos/core/services/ai_routine_suggester.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -41,6 +42,7 @@ class SmartRoutineBuilderScreen extends ConsumerStatefulWidget {
 class _SmartRoutineBuilderScreenState
     extends ConsumerState<SmartRoutineBuilderScreen> {
   final _nameController = TextEditingController();
+  final _identityController = TextEditingController();
   final _frequencyController = TextEditingController(text: 'Her gün');
   String _moduleType = 'life';
   String _frequencyType = 'daily';
@@ -49,10 +51,11 @@ class _SmartRoutineBuilderScreenState
   bool _kindStreak = true; // flexible by default
   bool _saving = false;
   bool _loading = false; // true while edit-mode prefill is in flight
+  String? _healthSource; // null = no health auto-completion
   TimeOfDay? _reminderTime; // null = no reminder
 
   // RoutineType discriminator + per-type fields (faz 1.2.1 + 1.2.2)
-  String _routineKind = 'checkbox'; // checkbox | quantity | duration | targetByDate
+  String _routineKind = 'checkbox'; // checkbox | quantity | duration | targetByDate | avoid
   final _targetUnitController = TextEditingController();
   final _targetValueController = TextEditingController();
   DateTime? _targetDeadline; // for targetByDate
@@ -61,6 +64,15 @@ class _SmartRoutineBuilderScreenState
     ('quantity', 'Sayı', Icons.numbers),
     ('duration', 'Süre (dk)', Icons.timer_outlined),
     ('targetByDate', 'Tarihli', Icons.event),
+    ('avoid', 'Bırakma', Icons.do_not_disturb_on_outlined),
+  ];
+
+  /// Optional: auto-complete this routine from a platform health signal.
+  /// Tapping the already-selected chip clears the selection.
+  static const _healthSourceOptions = [
+    ('steps', 'Adım', Icons.directions_walk_outlined),
+    ('sleep', 'Uyku', Icons.bedtime_outlined),
+    ('workout', 'Antrenman', Icons.fitness_center_outlined),
   ];
 
   bool get _isEdit => widget.editingRoutineId != null;
@@ -80,9 +92,9 @@ class _SmartRoutineBuilderScreenState
     if (r == null) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('Rutin bulunamadı'),
+        content: Text(AppLocalizations.of(context)!.routinesBuilderNotFoundSnack),
       ));
       return;
     }
@@ -92,6 +104,8 @@ class _SmartRoutineBuilderScreenState
     if (!mounted) return;
     setState(() {
       _nameController.text = r.name;
+      _identityController.text = (meta['identityStatement'] as String?) ?? '';
+      _healthSource = meta['healthSource'] as String?;
       _frequencyController.text = r.frequency;
       _moduleType = r.moduleType;
       _frequencyType = r.frequencyType;
@@ -104,7 +118,9 @@ class _SmartRoutineBuilderScreenState
       // RoutineType prefill
       if (typeMeta is Map<String, dynamic>) {
         final kind = typeMeta['kind'] as String?;
-        if (kind == 'quantity' ||
+        if (kind == 'avoid') {
+          _routineKind = 'avoid';
+        } else if (kind == 'quantity' ||
             kind == 'duration' ||
             kind == 'targetByDate') {
           _routineKind = kind!;
@@ -139,6 +155,8 @@ class _SmartRoutineBuilderScreenState
   /// Returns null when kind == 'checkbox' (default — no payload needed).
   Map<String, dynamic>? _buildTypePayload() {
     if (_routineKind == 'checkbox') return null;
+    // Avoidance ("Bırakma") needs no target — each completion = "stayed clean".
+    if (_routineKind == 'avoid') return {'kind': 'avoid'};
     final raw = _targetValueController.text.trim();
     if (raw.isEmpty) return null;
     final target = num.tryParse(raw.replaceAll(',', '.'));
@@ -196,9 +214,75 @@ class _SmartRoutineBuilderScreenState
     (7, 'Paz'),
   ];
 
+  // ── Localized label resolvers for the const option lists above. The const
+  // tuples keep the stable logic key in `$1`; the display label comes from
+  // AppLocalizations at render time (const lists can't hold l10n calls).
+  String _kindLabel(AppLocalizations l10n, String key) {
+    switch (key) {
+      case 'quantity':
+        return l10n.routinesKindQuantity;
+      case 'duration':
+        return l10n.routinesKindDuration;
+      case 'targetByDate':
+        return l10n.routinesKindTargetByDate;
+      case 'avoid':
+        return l10n.routinesKindAvoid;
+      case 'checkbox':
+      default:
+        return l10n.routinesKindCheckbox;
+    }
+  }
+
+  String _healthSourceLabel(AppLocalizations l10n, String key) {
+    switch (key) {
+      case 'sleep':
+        return l10n.routinesHealthSourceSleep;
+      case 'workout':
+        return l10n.routinesHealthSourceWorkout;
+      case 'steps':
+      default:
+        return l10n.routinesHealthSourceSteps;
+    }
+  }
+
+  String _moduleChipLabel(AppLocalizations l10n, String key) {
+    switch (key) {
+      case 'health':
+        return l10n.routinesModuleHealth;
+      case 'education':
+        return l10n.routinesModuleEducation;
+      case 'finance':
+        return l10n.routinesModuleFinance;
+      case 'life':
+      default:
+        return l10n.routinesModuleLifeChip;
+    }
+  }
+
+  String _weekdayLabel(AppLocalizations l10n, int day) {
+    switch (day) {
+      case 1:
+        return l10n.routinesWeekdayMon;
+      case 2:
+        return l10n.routinesWeekdayTue;
+      case 3:
+        return l10n.routinesWeekdayWed;
+      case 4:
+        return l10n.routinesWeekdayThu;
+      case 5:
+        return l10n.routinesWeekdayFri;
+      case 6:
+        return l10n.routinesWeekdaySat;
+      case 7:
+      default:
+        return l10n.routinesWeekdaySun;
+    }
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
+    _identityController.dispose();
     _frequencyController.dispose();
     _targetUnitController.dispose();
     _targetValueController.dispose();
@@ -206,18 +290,19 @@ class _SmartRoutineBuilderScreenState
   }
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context)!;
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('Rutinin bir adı olmalı'),
+        content: Text(l10n.routinesBuilderNameRequiredSnack),
       ));
       return;
     }
     if (_frequencyType == 'weekly_specific_days' && _specificDays.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('En az bir gün seç'),
+        content: Text(l10n.routinesBuilderPickDaySnack),
       ));
       return;
     }
@@ -232,15 +317,25 @@ class _SmartRoutineBuilderScreenState
 
     // Pack metadata: reminderTime + type (sealed RoutineType, faz 1.2.1).
     // Future fazes layer on `trackerLinkIds[]`.
+    final identity = _identityController.text.trim();
     Map<String, dynamic>? metadata;
     final typePayload = _buildTypePayload();
-    if (_reminderTime != null || typePayload != null) {
+    if (_reminderTime != null ||
+        typePayload != null ||
+        identity.isNotEmpty ||
+        _healthSource != null) {
       metadata = {};
       if (_reminderTime != null) {
         metadata['reminderTime'] = _formatTime(_reminderTime!);
       }
       if (typePayload != null) {
         metadata['type'] = typePayload;
+      }
+      if (identity.isNotEmpty) {
+        metadata['identityStatement'] = identity;
+      }
+      if (_healthSource != null) {
+        metadata['healthSource'] = _healthSource;
       }
     }
 
@@ -259,6 +354,16 @@ class _SmartRoutineBuilderScreenState
           existingMeta['type'] = typePayload;
         } else {
           existingMeta.remove('type');
+        }
+        if (identity.isNotEmpty) {
+          existingMeta['identityStatement'] = identity;
+        } else {
+          existingMeta.remove('identityStatement');
+        }
+        if (_healthSource != null) {
+          existingMeta['healthSource'] = _healthSource;
+        } else {
+          existingMeta.remove('healthSource');
         }
         await repo.update(
           widget.editingRoutineId!,
@@ -309,8 +414,8 @@ class _SmartRoutineBuilderScreenState
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
         content: Text(_isEdit
-            ? '✓ "$name" güncellendi'
-            : '✓ "$name" rutini oluşturuldu'),
+            ? l10n.routinesUpdatedSnack(name)
+            : l10n.routinesCreatedSnack(name)),
       ));
       context.pop();
     } catch (e) {
@@ -326,40 +431,68 @@ class _SmartRoutineBuilderScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_loading) {
-      return const LifePageScaffold(
-        topBar: LifeTopBar(leftLabel: 'Düzenle'),
-        child: Center(child: CircularProgressIndicator()),
+      return LifePageScaffold(
+        topBar: LifeTopBar(leftLabel: l10n.routinesBuilderEditTopBar),
+        child: const Center(child: CircularProgressIndicator()),
       );
     }
 
     return LifePageScaffold(
-      topBar: LifeTopBar(leftLabel: _isEdit ? 'Düzenle' : 'Yeni Rutin'),
+      topBar: LifeTopBar(
+          leftLabel: _isEdit
+              ? l10n.routinesBuilderEditTopBar
+              : l10n.routinesBuilderNewTopBar),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
         children: [
-          Text(_isEdit ? 'Rutini düzenle' : 'Sıfırdan rutin',
+          Text(
+              _isEdit
+                  ? l10n.routinesBuilderEditHeading
+                  : l10n.routinesBuilderNewHeading,
               style: LifeType.h1(context).copyWith(fontSize: 26)),
           const SizedBox(height: 6),
           Text(
             _isEdit
-                ? 'Bu rutinin alanlarını güncelle. Geçmiş tamamlamalar korunur.'
-                : 'Bir şablon yerine kendi yapındakini ekle. Her şey tek ekranda.',
+                ? l10n.routinesBuilderEditSubtitle
+                : l10n.routinesBuilderNewSubtitle,
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space5),
 
           // 1. Name
-          _SectionLabel('Adı'),
+          _SectionLabel(l10n.routinesBuilderNameLabel),
           const SizedBox(height: 8),
           TextField(
             controller: _nameController,
             textInputAction: TextInputAction.next,
-            decoration: _inputDecoration(context, 'örn. Sabah 10 dk meditasyon'),
+            decoration: _inputDecoration(context, l10n.routinesBuilderNameHint),
             style: LifeType.body(context),
             autofocus: true,
             onChanged: (_) => setState(() {}), // refresh AI suggestion
           ),
+          const SizedBox(height: LifeTokens.space5),
+
+          // 1b. Identity (Atoms-inspired) — optional "why / who" framing
+          _SectionLabel(l10n.routinesBuilderIdentityLabel),
+          const SizedBox(height: 4),
+          Text(
+            l10n.routinesBuilderIdentityHelp,
+            style: LifeType.caption(context),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _identityController,
+            textInputAction: TextInputAction.next,
+            decoration: _inputDecoration(
+                context, l10n.routinesBuilderIdentityHint),
+            style: LifeType.body(context),
+            minLines: 1,
+            maxLines: 2,
+          ),
+          const SizedBox(height: LifeTokens.space5),
+
           // AI mentor suggestion (live, rule-based — Gemini swap in faz 1.4.1)
           Builder(builder: (ctx) {
             final suggestion = ref
@@ -378,7 +511,7 @@ class _SmartRoutineBuilderScreenState
           const SizedBox(height: LifeTokens.space5),
 
           // 2. Routine type (Checkbox / Quantity / Duration)
-          _SectionLabel('Nasıl izlersin?'),
+          _SectionLabel(l10n.routinesBuilderTrackTypeLabel),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -386,13 +519,29 @@ class _SmartRoutineBuilderScreenState
             children: _kindOptions.map((opt) {
               final selected = opt.$1 == _routineKind;
               return _Chip(
-                label: opt.$2,
+                label: _kindLabel(l10n, opt.$1),
                 icon: opt.$3,
                 selected: selected,
                 onTap: () => setState(() => _routineKind = opt.$1),
               );
             }).toList(),
           ),
+          // Avoidance explainer — inverted framing (count "clean" days)
+          if (_routineKind == 'avoid') ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: LifeTokens.line),
+              ),
+              child: Text(
+                l10n.routinesAvoidExplainer,
+                style: LifeType.caption(context).copyWith(height: 1.4),
+              ),
+            ),
+          ],
           // Conditional sub-fields for non-checkbox types
           if (_routineKind == 'quantity') ...[
             const SizedBox(height: 10),
@@ -402,7 +551,7 @@ class _SmartRoutineBuilderScreenState
                 child: TextField(
                   controller: _targetValueController,
                   keyboardType: TextInputType.number,
-                  decoration: _inputDecoration(context, 'Hedef (örn. 3)'),
+                  decoration: _inputDecoration(context, l10n.routinesTargetHint3),
                   style: LifeType.body(context),
                 ),
               ),
@@ -411,7 +560,7 @@ class _SmartRoutineBuilderScreenState
                 flex: 3,
                 child: TextField(
                   controller: _targetUnitController,
-                  decoration: _inputDecoration(context, 'Birim (örn. bardak)'),
+                  decoration: _inputDecoration(context, l10n.routinesUnitHintGlass),
                   style: LifeType.body(context),
                 ),
               ),
@@ -421,7 +570,7 @@ class _SmartRoutineBuilderScreenState
             TextField(
               controller: _targetValueController,
               keyboardType: TextInputType.number,
-              decoration: _inputDecoration(context, 'Süre dakika (örn. 20)'),
+              decoration: _inputDecoration(context, l10n.routinesDurationHint20),
               style: LifeType.body(context),
             ),
           ] else if (_routineKind == 'targetByDate') ...[
@@ -432,7 +581,7 @@ class _SmartRoutineBuilderScreenState
                 child: TextField(
                   controller: _targetValueController,
                   keyboardType: TextInputType.number,
-                  decoration: _inputDecoration(context, 'Hedef (örn. 5)'),
+                  decoration: _inputDecoration(context, l10n.routinesTargetHint5),
                   style: LifeType.body(context),
                 ),
               ),
@@ -441,7 +590,7 @@ class _SmartRoutineBuilderScreenState
                 flex: 3,
                 child: TextField(
                   controller: _targetUnitController,
-                  decoration: _inputDecoration(context, 'Birim (örn. kg)'),
+                  decoration: _inputDecoration(context, l10n.routinesUnitHintKg),
                   style: LifeType.body(context),
                 ),
               ),
@@ -476,8 +625,9 @@ class _SmartRoutineBuilderScreenState
                   Expanded(
                     child: Text(
                       _targetDeadline == null
-                          ? 'Bitiş tarihi seç'
-                          : 'Bitiş: ${_targetDeadline!.day}.${_targetDeadline!.month}.${_targetDeadline!.year}',
+                          ? l10n.routinesPickEndDate
+                          : l10n.routinesEndDate(_targetDeadline!.day,
+                              _targetDeadline!.month, _targetDeadline!.year),
                       style: LifeType.body(context).copyWith(
                         color: _targetDeadline == null
                             ? LifeTokens.inkSecondary
@@ -489,7 +639,7 @@ class _SmartRoutineBuilderScreenState
                     GestureDetector(
                       onTap: () =>
                           setState(() => _targetDeadline = null),
-                      child: Icon(Icons.close,
+                      child: const Icon(Icons.close,
                           size: 16, color: LifeTokens.inkSecondary),
                     ),
                 ]),
@@ -498,8 +648,48 @@ class _SmartRoutineBuilderScreenState
           ],
           const SizedBox(height: LifeTokens.space5),
 
+          // 2b. Optional: auto-complete from Apple Health / Health Connect.
+          _SectionLabel(l10n.routinesHealthAutoLabel),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _healthSourceOptions.map((opt) {
+              return _Chip(
+                label: _healthSourceLabel(l10n, opt.$1),
+                icon: opt.$3,
+                selected: opt.$1 == _healthSource,
+                onTap: () => setState(
+                  () => _healthSource =
+                      opt.$1 == _healthSource ? null : opt.$1,
+                ),
+              );
+            }).toList(),
+          ),
+          if (_healthSource != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: LifeTokens.line),
+              ),
+              child: Text(
+                switch (_healthSource!) {
+                  'steps' => l10n.routinesHealthStepsExplainer,
+                  'sleep' => l10n.routinesHealthSleepExplainer,
+                  'workout' => l10n.routinesHealthWorkoutExplainer,
+                  _ => '',
+                },
+                style: LifeType.caption(context).copyWith(height: 1.4),
+              ),
+            ),
+          ],
+          const SizedBox(height: LifeTokens.space5),
+
           // 3. Module
-          _SectionLabel('Hangi alan?'),
+          _SectionLabel(l10n.routinesAreaLabel),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -507,7 +697,7 @@ class _SmartRoutineBuilderScreenState
             children: _modules.map((m) {
               final selected = m.$1 == _moduleType;
               return _Chip(
-                label: m.$2,
+                label: _moduleChipLabel(l10n, m.$1),
                 icon: m.$3,
                 selected: selected,
                 onTap: () => setState(() => _moduleType = m.$1),
@@ -517,12 +707,12 @@ class _SmartRoutineBuilderScreenState
           const SizedBox(height: LifeTokens.space5),
 
           // 3. Frequency type
-          _SectionLabel('Sıklık'),
+          _SectionLabel(l10n.routinesFrequencyLabel),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(
               child: _SegmentBtn(
-                label: 'Her gün',
+                label: l10n.routinesFreqDailySegment,
                 selected: _frequencyType == 'daily',
                 onTap: () {
                   setState(() {
@@ -538,7 +728,7 @@ class _SmartRoutineBuilderScreenState
             const SizedBox(width: 8),
             Expanded(
               child: _SegmentBtn(
-                label: 'Belirli günler',
+                label: l10n.routinesFreqSpecificDaysSegment,
                 selected: _frequencyType == 'weekly_specific_days',
                 onTap: () {
                   setState(() {
@@ -559,7 +749,7 @@ class _SmartRoutineBuilderScreenState
               children: _weekdays.map((d) {
                 final selected = _specificDays.contains(d.$1);
                 return _DayChip(
-                  label: d.$2,
+                  label: _weekdayLabel(l10n, d.$1),
                   selected: selected,
                   onTap: () => setState(() {
                     if (selected) {
@@ -575,18 +765,18 @@ class _SmartRoutineBuilderScreenState
           const SizedBox(height: LifeTokens.space5),
 
           // 4. Frequency description (free text)
-          _SectionLabel('Açıklama (opsiyonel)'),
+          _SectionLabel(l10n.routinesDescriptionLabel),
           const SizedBox(height: 8),
           TextField(
             controller: _frequencyController,
             decoration:
-                _inputDecoration(context, 'örn. Her gün uyanır uyanmaz'),
+                _inputDecoration(context, l10n.routinesDescriptionHint),
             style: LifeType.body(context),
           ),
           const SizedBox(height: LifeTokens.space5),
 
           // 5. Reminder time (optional)
-          _SectionLabel('Hatırlatma'),
+          _SectionLabel(l10n.routinesReminderLabel),
           const SizedBox(height: 8),
           GestureDetector(
             onTap: () async {
@@ -616,8 +806,8 @@ class _SmartRoutineBuilderScreenState
                   Expanded(
                     child: Text(
                       _reminderTime == null
-                          ? 'Hatırlatma yok (ekle)'
-                          : 'Her gün ${_formatTime(_reminderTime!)}',
+                          ? l10n.routinesReminderNone
+                          : l10n.routinesEveryDayAt(_formatTime(_reminderTime!)),
                       style: LifeType.body(context).copyWith(
                         color: _reminderTime == null
                             ? LifeTokens.inkSecondary
@@ -628,7 +818,7 @@ class _SmartRoutineBuilderScreenState
                   if (_reminderTime != null)
                     GestureDetector(
                       onTap: () => setState(() => _reminderTime = null),
-                      child: Icon(Icons.close,
+                      child: const Icon(Icons.close,
                           size: 16, color: LifeTokens.inkSecondary),
                     ),
                 ],
@@ -637,7 +827,7 @@ class _SmartRoutineBuilderScreenState
           ),
           const SizedBox(height: 6),
           Text(
-            'Bildirim sistemi sonraki güncellemeyle gelecek; şimdilik kayıtlı kalır.',
+            l10n.routinesReminderComingSoon,
             style: LifeType.caption(context).copyWith(
                 fontSize: 11,
                 color: LifeTokens.inkSecondary.withValues(alpha: 0.8),
@@ -647,16 +837,16 @@ class _SmartRoutineBuilderScreenState
 
           // 6. Critical toggle
           _SwitchRow(
-            label: 'Kritik rutin',
-            sub: 'Bu rutini atlamak güne "yarıda" puanı verir',
+            label: l10n.routinesCriticalLabel,
+            sub: l10n.routinesCriticalSub,
             value: _critical,
             onChanged: (v) => setState(() => _critical = v),
           ),
 
           // 6. Streak type
           _SwitchRow(
-            label: 'Nazik streak',
-            sub: 'Açık: 1 atlama serbest. Kapalı: sıkı, tek miss streak sıfırlar.',
+            label: l10n.routinesGentleStreakLabel,
+            sub: l10n.routinesGentleStreakSub,
             value: _kindStreak,
             onChanged: (v) => setState(() => _kindStreak = v),
           ),
@@ -685,7 +875,9 @@ class _SmartRoutineBuilderScreenState
                     ),
                   )
                 : Text(
-                    _isEdit ? 'Değişiklikleri Kaydet' : 'Rutini Kaydet',
+                    _isEdit
+                        ? l10n.routinesSaveChangesButton
+                        : l10n.routinesSaveRoutineButton,
                     style: LifeType.body(context).copyWith(
                       color: LifeTokens.bgPrimary,
                       fontWeight: FontWeight.w600,
@@ -694,7 +886,7 @@ class _SmartRoutineBuilderScreenState
           ),
           const SizedBox(height: 12),
           Text(
-            'Bildirim ve tracker bağlantısı sonraki güncellemede gelecek.',
+            l10n.routinesNotifTrackerComingSoon,
             style: LifeType.caption(context).copyWith(
                 color: LifeTokens.inkSecondary, fontStyle: FontStyle.italic),
             textAlign: TextAlign.center,

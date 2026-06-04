@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// A GitHub-style year heatmap of routine completions.
@@ -128,19 +129,20 @@ class _MonthLabelRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final months = <int, String>{
-      1: 'Oca',
-      2: 'Şub',
-      3: 'Mar',
-      4: 'Nis',
-      5: 'May',
-      6: 'Haz',
-      7: 'Tem',
-      8: 'Ağu',
-      9: 'Eyl',
-      10: 'Eki',
-      11: 'Kas',
-      12: 'Ara',
+      1: l10n.routinesMonthJan,
+      2: l10n.routinesMonthFeb,
+      3: l10n.routinesMonthMar,
+      4: l10n.routinesMonthApr,
+      5: l10n.routinesMonthMay,
+      6: l10n.routinesMonthJun,
+      7: l10n.routinesMonthJul,
+      8: l10n.routinesMonthAug,
+      9: l10n.routinesMonthSep,
+      10: l10n.routinesMonthOct,
+      11: l10n.routinesMonthNov,
+      12: l10n.routinesMonthDec,
     };
     int? lastShown;
     final labels = <Widget>[];

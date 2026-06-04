@@ -108,7 +108,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   ],
                   // Hero
                   Text(
-                    'Premium ile\nderinleş.',
+                    l10n.miscPaywallHero,
                     style: LifeType.h1(context).copyWith(
                       fontSize: 28,
                       height: 1.1,
@@ -124,7 +124,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       ),
                     ),
                     child: Text(
-                      '"Çoklu-ajan koçluk · proaktif uyarılar · sınırsız tracker."',
+                      l10n.miscPaywallTagline,
                       style: LifeType.aiVoice(context),
                     ),
                   ),
@@ -140,7 +140,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       ),
                     ),
                     error: (e, _) => _ErrorBanner(
-                        message: '${l10n.productsLoadError} $e'),
+                        message:
+                            '${l10n.productsLoadError} ${l10n.miscPaywallProductsLoadError(e)}'),
                     data: (products) => _buildTiers(products),
                   ),
                   const SizedBox(height: 16),
@@ -158,7 +159,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('BİLGİLENDİRME',
+                        Text(l10n.miscPaywallDisclaimerHeader,
                             style: LifeType.sectionLabel(context)),
                         const SizedBox(height: 8),
                         Text.rich(
@@ -168,35 +169,34 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                               height: 1.6,
                               color: LifeTokens.inkTertiary,
                             ),
-                            children: const [
+                            children: [
                               TextSpan(
-                                text:
-                                    'Abonelik, dönem sonunda otomatik yenilenir; istediğin an iptal edebilirsin. Ödeme App Store / Google Play üzerinden alınır. ',
+                                text: l10n.miscPaywallDisclaimerBody,
                               ),
                               TextSpan(
-                                text: 'Cayma hakkı',
-                                style: TextStyle(
+                                text: l10n.miscPaywallRightOfWithdrawal,
+                                style: const TextStyle(
                                   color: LifeTokens.inkSecondary,
                                   decoration: TextDecoration.underline,
                                 ),
                               ),
-                              TextSpan(text: ' · '),
+                              const TextSpan(text: ' · '),
                               TextSpan(
-                                text: 'Kullanım koşulları',
-                                style: TextStyle(
+                                text: l10n.miscPaywallTermsOfUse,
+                                style: const TextStyle(
                                   color: LifeTokens.inkSecondary,
                                   decoration: TextDecoration.underline,
                                 ),
                               ),
-                              TextSpan(text: ' · '),
+                              const TextSpan(text: ' · '),
                               TextSpan(
-                                text: 'KVKK aydınlatma',
-                                style: TextStyle(
+                                text: l10n.miscPaywallPrivacyNotice,
+                                style: const TextStyle(
                                   color: LifeTokens.inkSecondary,
                                   decoration: TextDecoration.underline,
                                 ),
                               ),
-                              TextSpan(text: '.'),
+                              const TextSpan(text: '.'),
                             ],
                           ),
                         ),
@@ -213,21 +213,22 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   }
 
   Widget _buildTiers(List<SubscriptionProduct> products) {
+    final l10n = AppLocalizations.of(context)!;
     final plus = _findProduct(products, SubscriptionTier.plus);
     final pro = _findProduct(products, SubscriptionTier.pro);
     return Column(
       children: [
         _TierCard(
           title: 'Free',
-          tagline: '"Defteri tanı."',
+          tagline: l10n.miscPaywallTierFreeTagline,
           priceParts: const _PriceParts(free: true),
-          features: const [
-            ('5 alan, temel takip', false, false),
-            ('3 tracker · günlük log', false, false),
-            ('Haftalık tek AI cümle', false, false),
-            ('7 günlük geçmiş', true, false),
+          features: [
+            (l10n.miscPaywallFreeFeature1, false, false),
+            (l10n.miscPaywallFreeFeature2, false, false),
+            (l10n.miscPaywallFreeFeature3, false, false),
+            (l10n.miscPaywallFreeFeature4, true, false),
           ],
-          ctaLabel: 'Mevcut planın',
+          ctaLabel: l10n.miscPaywallFreeCta,
           ctaMuted: true,
           recommended: false,
           onTap: () =>
@@ -237,16 +238,16 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         const SizedBox(height: 14),
         _TierCard(
           title: 'Plus',
-          tagline: '"Defteri besle."',
+          tagline: l10n.miscPaywallTierPlusTagline,
           priceParts: _priceParts(plus?.price, SubscriptionTier.plus),
-          features: const [
-            ('Sınırsız tracker · 5 alan', false, false),
-            ('Günlük AI içgörü · 4 ajan', false, false),
-            ('Sınırsız geçmiş + arama', false, false),
-            ('iCloud / Drive yedek', false, false),
-            ('Banka senkronizasyonu · 2 hesap', false, false),
+          features: [
+            (l10n.miscPaywallPlusFeature1, false, false),
+            (l10n.miscPaywallPlusFeature2, false, false),
+            (l10n.miscPaywallPlusFeature3, false, false),
+            (l10n.miscPaywallPlusFeature4, false, false),
+            (l10n.miscPaywallPlusFeature5, false, false),
           ],
-          ctaLabel: 'Plus\'a geç',
+          ctaLabel: l10n.miscPaywallPlusCta,
           ctaMuted: false,
           recommended: false,
           onTap: () =>
@@ -256,16 +257,17 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         const SizedBox(height: 14),
         _TierCard(
           title: 'Pro',
-          tagline: '"Defter konuşsun."',
+          tagline: l10n.miscPaywallTierProTagline,
           priceParts: _priceParts(pro?.price, SubscriptionTier.pro),
-          features: const [
-            ('Plus\'taki her şey', false, true),
-            ('Çoklu-ajan koçluk · sınırsız sohbet', false, false),
-            ('Proaktif uyarılar · korelasyon motoru', false, false),
-            ('Sınırsız banka + OBD-II + wearable', false, false),
-            ('Aile paylaşımı · 5 üyeye kadar', false, false),
+          features: [
+            (l10n.miscPaywallProFeature1, false, true),
+            (l10n.miscPaywallProFeature2, false, false),
+            (l10n.miscPaywallProFeature3, false, false),
+            (l10n.miscPaywallProFeature4, false, false),
+            (l10n.miscPaywallProFeature5, false, false),
           ],
-          ctaLabel: 'Pro\'ya geç · ${pro?.price ?? _fallbackPrice(SubscriptionTier.pro)}',
+          ctaLabel: l10n.miscPaywallProCta(
+              pro?.price ?? _fallbackPrice(SubscriptionTier.pro)),
           ctaMuted: false,
           recommended: true,
           onTap: () =>
@@ -278,7 +280,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 
   _PriceParts _priceParts(String? raw, SubscriptionTier tier) {
     final p = raw ?? _fallbackPrice(tier);
-    return _PriceParts(amount: p, periodLabel: '/ay');
+    return _PriceParts(
+        amount: p,
+        periodLabel: AppLocalizations.of(context)!.miscPaywallPeriodMonthly);
   }
 
   SubscriptionProduct? _findProduct(
@@ -322,7 +326,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     if (product == null) {
       setState(() {
         _errorMessage =
-            'Seçilen ürün şu anda mağazadan getirilemiyor. Birkaç saniye sonra tekrar deneyin.';
+            AppLocalizations.of(context)!.miscPaywallProductUnavailable;
       });
       return;
     }
@@ -344,8 +348,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         break;
       case PurchasePending():
         setState(() {
-          _errorMessage =
-              'Satın alma onay bekliyor. Onaylandığında bilgilendirileceksin.';
+          _errorMessage = l10n.miscPaywallPurchasePending;
         });
       case PurchaseError():
         setState(() => _errorMessage = result.message);
@@ -366,7 +369,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      setState(() => _errorMessage = 'Geri yükleme başarısız: $e');
+      final l10n = AppLocalizations.of(context)!;
+      setState(() => _errorMessage = l10n.miscPaywallRestoreFailed(e));
     } finally {
       if (mounted) setState(() => _isPurchasing = false);
     }
@@ -440,7 +444,7 @@ class _TierCard extends StatelessWidget {
                     )),
                 const SizedBox(height: 16),
                 if (priceParts.free)
-                  Text('Ücretsiz',
+                  Text(AppLocalizations.of(context)!.miscPaywallFree,
                       style: LifeType.h1(context).copyWith(
                         fontSize: 22,
                         color: LifeTokens.inkSecondary,
@@ -503,7 +507,7 @@ class _TierCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
-                  'ÖNERİLEN',
+                  AppLocalizations.of(context)!.miscPaywallRecommended,
                   style: LifeType.sectionLabel(context).copyWith(
                     fontSize: 9.5,
                     color: LifeTokens.bgPrimary,

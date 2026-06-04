@@ -7,7 +7,10 @@ class SmartRemindersWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final today = DateTime.now();
+    // Normalize to a date-only key so the non-autoDispose .family doesn't
+    // accumulate a new entry (leak/churn) on every rebuild.
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final scoreAsync = ref.watch(healthScoreEngineProvider(today));
 
     return scoreAsync.when(

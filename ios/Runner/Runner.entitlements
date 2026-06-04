@@ -10,5 +10,17 @@
     <array>
         <string>group.app.lifeos</string>
     </array>
+    <!-- flutter_gemma: büyük cihaz-içi modeller (Gemma 4 E2B ~2.4GB / E4B ~4.3GB)
+         iOS varsayılan per-uygulama bellek limitini aşar → genişletilmiş bellek
+         yetkileri ŞART, yoksa iOS modeli yüklerken uygulamayı OOM-kill eder.
+         Bunlar standart cihaz yetenekleridir (kısıtlı/App-Services entitlement
+         DEĞİL) → ücretsiz Apple hesabıyla da imzalanır. İmza sorunu olursa bu üç
+         anahtarı geçici kaldır + daha küçük profil (basic 1B) ile test et. -->
+    <key>com.apple.developer.kernel.extended-virtual-addressing</key>
+    <true/>
+    <key>com.apple.developer.kernel.increased-memory-limit</key>
+    <true/>
+    <key>com.apple.developer.kernel.increased-debugging-memory-limit</key>
+    <true/>
 </dict>
 </plist>

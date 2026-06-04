@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -25,7 +27,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
 
     if (template == null) {
       return LifePageScaffold(
-        topBar: const LifeTopBar(leftLabel: 'Şablon bulunamadı'),
+        topBar: LifeTopBar(
+            leftLabel: AppLocalizations.of(context)!.templatesNotFoundTitle),
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -36,12 +39,12 @@ class TemplatePreviewScreen extends ConsumerWidget {
                     color: LifeTokens.inkTertiary, size: 48),
                 const SizedBox(height: 16),
                 Text(
-                  'Bu şablon mevcut değil',
+                  AppLocalizations.of(context)!.templatesNotFoundHeading,
                   style: LifeType.h2(context),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'ID: $templateId',
+                  AppLocalizations.of(context)!.templatesIdLabel(templateId),
                   style: LifeType.caption(context),
                 ),
               ],
@@ -53,7 +56,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: '${template.domain.label} · Şablon',
+        leftLabel:
+            AppLocalizations.of(context)!.templatesDomainTitle(template.domain.label),
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -103,14 +107,19 @@ class TemplatePreviewScreen extends ConsumerWidget {
               if (template.duration != null)
                 _metaChip(context, Icons.schedule, template.duration!,
                     LifeTokens.inkSecondary),
-              _metaChip(context, Icons.format_list_bulleted,
-                  '${template.items.length} öğe', LifeTokens.inkSecondary),
+              _metaChip(
+                  context,
+                  Icons.format_list_bulleted,
+                  AppLocalizations.of(context)!
+                      .templatesItemsCount(template.items.length),
+                  LifeTokens.inkSecondary),
             ],
           ),
           const SizedBox(height: LifeTokens.space5),
 
           // Description
-          Text('AÇIKLAMA', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.templatesSectionDescription,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           Text(
             template.description,
@@ -132,11 +141,11 @@ class TemplatePreviewScreen extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.lightbulb_outline,
+                    const Icon(Icons.lightbulb_outline,
                         size: 14, color: LifeTokens.accent),
                     const SizedBox(width: 6),
                     Text(
-                      'NEDEN BU?',
+                      AppLocalizations.of(context)!.templatesSectionWhy,
                       style: LifeType.sectionLabel(context).copyWith(
                         color: LifeTokens.accent,
                       ),
@@ -156,9 +165,16 @@ class TemplatePreviewScreen extends ConsumerWidget {
           ),
           const SizedBox(height: LifeTokens.space5),
 
+          // Bilimsel dayanak — yalnızca kanıt kartı varsa gösterilir
+          if (template.evidence != null) ...[
+            _EvidenceSection(evidence: template.evidence!),
+            const SizedBox(height: LifeTokens.space5),
+          ],
+
           // Items list
           if (template.items.isNotEmpty) ...[
-            Text('İÇİNDEKİLER', style: LifeType.sectionLabel(context)),
+            Text(AppLocalizations.of(context)!.templatesSectionContents,
+                style: LifeType.sectionLabel(context)),
             const SizedBox(height: 8),
             for (var i = 0; i < template.items.length; i++)
               _itemRow(context, i + 1, template.items[i]),
@@ -183,7 +199,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
                 const Icon(Icons.add, size: 18),
                 const SizedBox(width: 8),
                 Text(
-                  'Bu Şablonu Kullan',
+                  AppLocalizations.of(context)!.templatesUseCta,
                   style: LifeType.body(context).copyWith(
                     color: LifeTokens.bgPrimary,
                     fontWeight: FontWeight.w600,
@@ -204,10 +220,20 @@ class TemplatePreviewScreen extends ConsumerWidget {
               ),
             ),
             child: Text(
-              'Önce özelleştir',
+              AppLocalizations.of(context)!.templatesCustomizeFirst,
               style: LifeType.body(context),
             ),
           ),
+          if (template.items.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: () => context.push('/templates/play/${template.id}'),
+              icon: const Icon(Icons.play_circle_outline, size: 18),
+              label: Text(AppLocalizations.of(context)!.templatesStartStepByStep,
+                  style: LifeType.body(context)),
+              style: TextButton.styleFrom(foregroundColor: LifeTokens.accent),
+            ),
+          ],
         ],
       ),
     );
@@ -311,6 +337,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
   Future<void> _useTemplate(
       BuildContext context, WidgetRef ref, PresetTemplate t) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
     try {
       await ref.read(routineRepositoryProvider).createFromTemplate(t);
       // Schedule + reminder + tracker auto-link will follow in faz 1.1
@@ -319,7 +346,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
       messenger.showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: LifeTokens.danger,
-        content: Text('Rutin kaydedilemedi: $e'),
+        content: Text(l10n.templatesSaveFailed('$e')),
       ));
       return;
     }
@@ -327,7 +354,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
     messenger.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('✓ "${t.title}" rutin listenize eklendi'),
+        content: Text(l10n.templatesAddedToList(t.title)),
         duration: const Duration(milliseconds: 2200),
       ),
     );
@@ -345,7 +372,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
   void _customizeTemplate(BuildContext context, PresetTemplate t) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('"${t.title}" özelleştirme yakında'),
+        content: Text(AppLocalizations.of(context)!.templatesCustomizeSoon(t.title)),
       ),
     );
   }
@@ -382,5 +409,219 @@ class TemplatePreviewScreen extends ConsumerWidget {
       case TemplateDomain.goal:
         return '/life/goals/new';
     }
+  }
+}
+
+/// Şablonun bilimsel dayanağını gösteren genişleyebilir kart.
+///
+/// Başlıkta genel kanıt seviyesi rozeti; açıldığında her kaynak (dokununca
+/// açılır), metodolojik sınır (caveat) ve varsa kırmızı güvenlik uyarısı.
+class _EvidenceSection extends StatefulWidget {
+  final EvidenceCard evidence;
+  const _EvidenceSection({required this.evidence});
+
+  @override
+  State<_EvidenceSection> createState() => _EvidenceSectionState();
+}
+
+class _EvidenceSectionState extends State<_EvidenceSection> {
+  bool _expanded = false;
+
+  static Color _levelColor(EvidenceLevel level) {
+    switch (level) {
+      case EvidenceLevel.metaAnalysis:
+      case EvidenceLevel.systematicReview:
+      case EvidenceLevel.rct:
+        return LifeTokens.success;
+      case EvidenceLevel.cohort:
+      case EvidenceLevel.expertConsensus:
+        return LifeTokens.warning;
+      case EvidenceLevel.preliminary:
+        return LifeTokens.inkTertiary;
+    }
+  }
+
+  Future<void> _open(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // Kaynak açılamadı — sessizce yut, akışı bozma.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ev = widget.evidence;
+    final levelColor = _levelColor(ev.level);
+    return Container(
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Başlık — dokununca aç/kapa
+          GestureDetector(
+            onTap: () => setState(() => _expanded = !_expanded),
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  const Icon(Icons.science_outlined,
+                      size: 14, color: LifeTokens.inkSecondary),
+                  const SizedBox(width: 6),
+                  Text(AppLocalizations.of(context)!.templatesSectionEvidence,
+                      style: LifeType.sectionLabel(context)),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: levelColor.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      ev.level.label,
+                      style: LifeType.caption(context).copyWith(
+                        fontSize: 10,
+                        color: levelColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(_expanded ? Icons.expand_less : Icons.expand_more,
+                      size: 18, color: LifeTokens.inkTertiary),
+                ],
+              ),
+            ),
+          ),
+          if (_expanded) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+              child: Text(
+                ev.level.description,
+                style: LifeType.caption(context)
+                    .copyWith(fontSize: 11, color: LifeTokens.inkSecondary),
+              ),
+            ),
+            for (final c in ev.citations)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                child: GestureDetector(
+                  onTap: c.url == null ? null : () => _open(c.url!),
+                  behavior: HitTestBehavior.opaque,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        margin: const EdgeInsets.only(top: 6, right: 8),
+                        decoration: BoxDecoration(
+                            color: _levelColor(c.level),
+                            shape: BoxShape.circle),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    c.source,
+                                    style: LifeType.body(context).copyWith(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      decoration: c.url != null
+                                          ? TextDecoration.underline
+                                          : null,
+                                      decorationColor: LifeTokens.accent,
+                                    ),
+                                  ),
+                                ),
+                                if (c.url != null) ...[
+                                  const SizedBox(width: 4),
+                                  const Icon(Icons.open_in_new,
+                                      size: 12, color: LifeTokens.accent),
+                                ],
+                              ],
+                            ),
+                            if (c.finding != null) ...[
+                              const SizedBox(height: 2),
+                              Text(c.finding!,
+                                  style: LifeType.caption(context)
+                                      .copyWith(fontSize: 11)),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (ev.caveat != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.info_outline,
+                        size: 13, color: LifeTokens.inkTertiary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        ev.caveat!,
+                        style: LifeType.caption(context).copyWith(
+                          fontSize: 11,
+                          fontStyle: FontStyle.italic,
+                          color: LifeTokens.inkTertiary,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            if (ev.safety != null)
+              Container(
+                margin: const EdgeInsets.fromLTRB(12, 2, 12, 12),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: LifeTokens.danger.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                      color: LifeTokens.danger.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.health_and_safety_outlined,
+                        size: 14, color: LifeTokens.danger),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        ev.safety!,
+                        style: LifeType.caption(context).copyWith(
+                          fontSize: 11,
+                          color: LifeTokens.danger,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
   }
 }

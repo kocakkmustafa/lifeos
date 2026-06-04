@@ -4,7 +4,7 @@ part 'routine_schedule.freezed.dart';
 part 'routine_schedule.g.dart';
 
 @freezed
-class RoutineSchedule with _$RoutineSchedule {
+abstract class RoutineSchedule with _$RoutineSchedule {
   const factory RoutineSchedule({
     required String id,
     required String routineId,

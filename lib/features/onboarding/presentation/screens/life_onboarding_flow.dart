@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/onboarding/presentation/providers/life_onboarding_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class LifeOnboardingFlow extends ConsumerStatefulWidget {
   const LifeOnboardingFlow({super.key});
@@ -27,31 +29,45 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
   final _goalTargetCtrl = TextEditingController();
   String _selectedHorizon = '1Y';
 
-  static const _bgColor = Color(0xFF0F1115);
-  static const _surfaceColor = Color(0xFF1A1D24);
-  static const _accentColor = Color(0xFFA159D7);
-
   static const _identityTags = [
-    'Disciplined',
-    'Financially Independent',
-    'Fit',
-    'Calm',
-    'Strategic',
-    'Deep Thinker',
-    'Leader',
-    'Creator',
-    'Resilient',
-    'Focused',
-    'Empathetic',
-    'Ambitious',
+    'Disiplinli',
+    'Finansal Bağımsız',
+    'Formda',
+    'Sakin',
+    'Stratejik',
+    'Derin Düşünen',
+    'Lider',
+    'Üretken',
+    'Dayanıklı',
+    'Odaklı',
+    'Empatik',
+    'Hırslı',
   ];
 
-  static const _alignmentRules = {
-    'minimum_1_critical_task': 'Complete at least 1 critical task',
-    '3_productive_hours': 'Log 3+ productive hours',
-    'follow_routine': 'Follow my daily routine',
-    'custom': 'Custom rule',
-  };
+  // Persisted alignment-rule keys (stored via setAlignmentRule). Display labels
+  // are resolved per-locale by [_alignmentRuleLabel].
+  static const _alignmentRuleKeys = [
+    'minimum_1_critical_task',
+    '3_productive_hours',
+    'follow_routine',
+    'custom',
+  ];
+
+  String _alignmentRuleLabel(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (key) {
+      case 'minimum_1_critical_task':
+        return l10n.onboardingFlowLifeAlignmentMinTask;
+      case '3_productive_hours':
+        return l10n.onboardingFlowLifeAlignmentProductiveHours;
+      case 'follow_routine':
+        return l10n.onboardingFlowLifeAlignmentFollowRoutine;
+      case 'custom':
+        return l10n.onboardingFlowLifeAlignmentCustom;
+      default:
+        return key;
+    }
+  }
 
   void _nextPage() {
     if (_currentPage < _totalSteps - 1) {
@@ -89,21 +105,31 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
     final notifier = ref.read(lifeOnboardingProvider.notifier);
 
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: LifeTokens.bgPrimary,
       appBar: AppBar(
-        backgroundColor: _bgColor,
+        backgroundColor: LifeTokens.bgPrimary,
         elevation: 0,
-        title: const Text('Life Setup', style: TextStyle(color: Colors.white)),
+        scrolledUnderElevation: 0,
+        surfaceTintColor: LifeTokens.bgPrimary,
+        title: Text(AppLocalizations.of(context)!.onboardingFlowLifeAppBarTitle,
+            style: LifeType.h2(context)),
         leading: _currentPage > 0
             ? IconButton(
-                icon: const Icon(Icons.arrow_back, color: _accentColor),
+                icon: const Icon(Icons.arrow_back_ios_new,
+                    size: 18, color: LifeTokens.inkPrimary),
                 onPressed: _prevPage,
               )
             : null,
         actions: [
           TextButton(
             onPressed: () => context.go('/life-dashboard'),
-            child: const Text('Skip', style: TextStyle(color: Color(0xFF8A887F))),
+            child: Text(
+              AppLocalizations.of(context)!.onboardingFlowSkip,
+              style: LifeType.body(context).copyWith(
+                fontSize: 14,
+                color: LifeTokens.inkSecondary,
+              ),
+            ),
           ),
         ],
       ),
@@ -122,8 +148,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                             height: 4,
                             decoration: BoxDecoration(
                               color: i <= _currentPage
-                                  ? _accentColor
-                                  : _surfaceColor.withValues(alpha: 0.5),
+                                  ? LifeTokens.accent
+                                  : LifeTokens.bgInset,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           ),
@@ -155,51 +181,73 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
   Widget _buildStep1Identity(
       LifeOnboardingState state, LifeOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Who Do You Want to Become?',
-      subtitle: 'Define the person you are building towards.',
+      title: AppLocalizations.of(context)!.onboardingFlowLifeIdentityTitle,
+      subtitle: AppLocalizations.of(context)!.onboardingFlowLifeIdentitySubtitle,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextField(
             controller: _identityCtrl,
             maxLines: 3,
-            style: const TextStyle(color: Colors.white),
+            cursorColor: LifeTokens.accent,
+            style: LifeType.body(context),
             decoration: InputDecoration(
-              hintText:
-                  'e.g. A disciplined, financially independent creator who lives on their own terms.',
-              hintStyle: const TextStyle(color: Color(0xFF8A887F)),
+              hintText: AppLocalizations.of(context)!
+                  .onboardingFlowLifeIdentityHint,
+              hintStyle: LifeType.body(context).copyWith(
+                fontSize: 14,
+                color: LifeTokens.inkTertiary,
+              ),
               filled: true,
-              fillColor: _surfaceColor,
+              fillColor: LifeTokens.bgInset,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
+                borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                borderSide: const BorderSide(color: LifeTokens.line),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                borderSide: const BorderSide(color: LifeTokens.line),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                borderSide: const BorderSide(color: LifeTokens.accent),
               ),
             ),
             onChanged: (val) => notifier.setIdentity(val, state.identityTags),
           ),
           const SizedBox(height: 24),
-          const Text('Identity Tags',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600)),
+          Text(AppLocalizations.of(context)!.onboardingFlowLifeIdentityTagsLabel,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: _identityTags.map((tag) {
               final selected = state.identityTags.contains(tag);
-              return FilterChip(
-                label: Text(tag),
-                selected: selected,
-                onSelected: (_) => notifier.toggleTag(tag),
-                selectedColor: _accentColor.withValues(alpha: 0.3),
-                backgroundColor: _surfaceColor,
-                labelStyle:
-                    TextStyle(color: selected ? _accentColor : const Color(0xFF5C5A53)),
-                checkmarkColor: _accentColor,
-                side: BorderSide(
-                    color: selected ? _accentColor : Colors.transparent),
+              return GestureDetector(
+                onTap: () => notifier.toggleTag(tag),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? LifeTokens.accentSoft
+                        : LifeTokens.bgElevated,
+                    borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+                    border: Border.all(
+                        color: selected ? LifeTokens.accent : LifeTokens.line),
+                  ),
+                  child: Text(
+                    tag,
+                    style: LifeType.body(context).copyWith(
+                      fontSize: 13,
+                      color: selected
+                          ? LifeTokens.accent
+                          : LifeTokens.inkSecondary,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                ),
               );
             }).toList(),
           ),
@@ -213,12 +261,34 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
 
   // ── STEP 2: Domain Priorities ─────────────────────────────────────
 
+  // Presentation-only labels. The map KEYS stay English because they
+  // are persisted (jsonEncode(domainWeights)) and read by the provider.
+  String _domainLabel(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (key) {
+      case 'Health':
+        return l10n.onboardingFlowLifeDomainHealth;
+      case 'Finance':
+        return l10n.onboardingFlowLifeDomainFinance;
+      case 'Education':
+        return l10n.onboardingFlowLifeDomainEducation;
+      case 'Relationships':
+        return l10n.onboardingFlowLifeDomainRelationships;
+      case 'Mindset':
+        return l10n.onboardingFlowLifeDomainMindset;
+      case 'Freedom':
+        return l10n.onboardingFlowLifeDomainFreedom;
+      default:
+        return key;
+    }
+  }
+
   Widget _buildStep2Domains(
       LifeOnboardingState state, LifeOnboardingNotifier notifier) {
     final domains = state.domainWeights.entries.toList();
     return _WizardPage(
-      title: 'Life Priorities',
-      subtitle: 'Rate the importance of each domain in your life (1–5).',
+      title: AppLocalizations.of(context)!.onboardingFlowLifeDomainTitle,
+      subtitle: AppLocalizations.of(context)!.onboardingFlowLifeDomainSubtitle,
       content: Column(
         children: domains.map((entry) {
           return Padding(
@@ -227,17 +297,17 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
               children: [
                 SizedBox(
                   width: 110,
-                  child: Text(entry.key,
+                  child: Text(_domainLabel(context, entry.key),
                       style:
-                          const TextStyle(color: Colors.white, fontSize: 15)),
+                          LifeType.body(context).copyWith(fontSize: 14)),
                 ),
                 Expanded(
                   child: SliderTheme(
-                    data: SliderThemeData(
-                      activeTrackColor: _accentColor,
-                      inactiveTrackColor: _surfaceColor,
-                      thumbColor: _accentColor,
-                      overlayColor: _accentColor.withValues(alpha: 0.2),
+                    data: SliderTheme.of(context).copyWith(
+                      activeTrackColor: LifeTokens.accent,
+                      inactiveTrackColor: LifeTokens.bgInset,
+                      thumbColor: LifeTokens.accent,
+                      overlayColor: LifeTokens.accent.withValues(alpha: 0.15),
                     ),
                     child: Slider(
                       value: entry.value.toDouble(),
@@ -254,10 +324,11 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                   width: 28,
                   child: Text(
                     entry.value.toString(),
-                    style: const TextStyle(
-                        color: _accentColor,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16),
+                    style: LifeType.numInline(context).copyWith(
+                      color: LifeTokens.accent,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -275,16 +346,17 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
   Widget _buildStep3Vision(
       LifeOnboardingState state, LifeOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Long-Term Vision',
-      subtitle: 'Add goals across different time horizons.',
+      title: AppLocalizations.of(context)!.onboardingFlowLifeVisionTitle,
+      subtitle: AppLocalizations.of(context)!.onboardingFlowLifeVisionSubtitle,
       content: Column(
         children: [
           ...state.goals.map((g) => Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: _surfaceColor,
-                  borderRadius: BorderRadius.circular(10),
+                  color: LifeTokens.bgElevated,
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                  border: Border.all(color: LifeTokens.line),
                 ),
                 child: Row(
                   children: [
@@ -292,14 +364,14 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: _accentColor.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(6),
+                        color: LifeTokens.accentSoft,
+                        borderRadius: BorderRadius.circular(LifeTokens.radiusSm),
                       ),
                       child: Text(g.horizon,
-                          style: const TextStyle(
-                              color: _accentColor,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12)),
+                          style: LifeType.numCaption(context).copyWith(
+                            color: LifeTokens.accent,
+                            fontWeight: FontWeight.w600,
+                          )),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -307,19 +379,18 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(g.title,
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600)),
+                              style: LifeType.body(context).copyWith(
+                                fontWeight: FontWeight.w600,
+                              )),
                           if (g.measurableTarget.isNotEmpty)
                             Text(g.measurableTarget,
-                                style: const TextStyle(
-                                    color: Color(0xFF8A887F), fontSize: 12)),
+                                style: LifeType.caption(context)),
                         ],
                       ),
                     ),
                     IconButton(
-                      icon:
-                          const Icon(Icons.close, color: Color(0xFF8A887F), size: 18),
+                      icon: const Icon(Icons.close,
+                          color: LifeTokens.inkTertiary, size: 18),
                       onPressed: () => notifier.removeGoal(g.id),
                     ),
                   ],
@@ -330,14 +401,18 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: () => _showAddGoalDialog(notifier),
-              icon: const Icon(Icons.add, color: _accentColor),
-              label:
-                  const Text('Add Goal', style: TextStyle(color: _accentColor)),
+              icon: const Icon(Icons.add, size: 16, color: LifeTokens.accent),
+              label: Text(AppLocalizations.of(context)!.onboardingFlowLifeAddGoal,
+                  style: LifeType.body(context).copyWith(
+                    fontSize: 13,
+                    color: LifeTokens.accent,
+                    fontWeight: FontWeight.w500,
+                  )),
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: _accentColor),
+                side: const BorderSide(color: LifeTokens.accent),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(LifeTokens.radiusCard)),
               ),
             ),
           ),
@@ -353,29 +428,51 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
     _goalTargetCtrl.clear();
     _selectedHorizon = '1Y';
 
+    InputDecoration dialogField(String label, {String? hint}) =>
+        InputDecoration(
+          labelText: label,
+          hintText: hint,
+          labelStyle: LifeType.body(context).copyWith(
+            fontSize: 14,
+            color: LifeTokens.inkSecondary,
+          ),
+          hintStyle: LifeType.body(context).copyWith(
+            fontSize: 13,
+            color: LifeTokens.inkTertiary,
+          ),
+          filled: true,
+          fillColor: LifeTokens.bgInset,
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+              borderSide: const BorderSide(color: LifeTokens.line)),
+          enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+              borderSide: const BorderSide(color: LifeTokens.line)),
+          focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+              borderSide: const BorderSide(color: LifeTokens.accent)),
+        );
+
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: _surfaceColor,
-          title: const Text('Add Goal', style: TextStyle(color: Colors.white)),
+          backgroundColor: LifeTokens.bgPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+          ),
+          title: Text(AppLocalizations.of(context)!.onboardingFlowLifeAddGoal,
+              style: LifeType.h2(ctx)),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
                   initialValue: _selectedHorizon,
-                  dropdownColor: _surfaceColor,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    labelText: 'Horizon',
-                    labelStyle: const TextStyle(color: Color(0xFF8A887F)),
-                    filled: true,
-                    fillColor: _bgColor,
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide.none),
-                  ),
+                  dropdownColor: LifeTokens.bgElevated,
+                  style: LifeType.body(ctx),
+                  decoration: dialogField(AppLocalizations.of(context)!
+                      .onboardingFlowLifeGoalHorizonLabel),
                   items: ['1Y', '3Y', '5Y', '10Y']
                       .map((h) => DropdownMenuItem(value: h, child: Text(h)))
                       .toList(),
@@ -385,32 +482,21 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _goalTitleCtrl,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    labelText: 'Title',
-                    labelStyle: const TextStyle(color: Color(0xFF8A887F)),
-                    filled: true,
-                    fillColor: _bgColor,
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide.none),
-                  ),
+                  cursorColor: LifeTokens.accent,
+                  style: LifeType.body(ctx),
+                  decoration: dialogField(AppLocalizations.of(context)!
+                      .onboardingFlowLifeGoalTitleLabel),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _goalTargetCtrl,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    labelText: 'Measurable Target',
-                    hintText: 'e.g. \$100k net worth',
-                    hintStyle: const TextStyle(color: Color(0xFF8A887F)),
-                    labelStyle: const TextStyle(color: Color(0xFF8A887F)),
-                    filled: true,
-                    fillColor: _bgColor,
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide.none),
-                  ),
+                  cursorColor: LifeTokens.accent,
+                  style: LifeType.body(ctx),
+                  decoration: dialogField(
+                      AppLocalizations.of(context)!
+                          .onboardingFlowLifeGoalTargetLabel,
+                      hint: AppLocalizations.of(context)!
+                          .onboardingFlowLifeGoalTargetHint),
                 ),
               ],
             ),
@@ -418,8 +504,11 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child:
-                    const Text('Cancel', style: TextStyle(color: Color(0xFF8A887F)))),
+                child: Text(AppLocalizations.of(context)!.onboardingFlowCancel,
+                    style: LifeType.body(ctx).copyWith(
+                      fontSize: 14,
+                      color: LifeTokens.inkSecondary,
+                    ))),
             FilledButton(
               onPressed: () {
                 if (_goalTitleCtrl.text.isNotEmpty) {
@@ -432,8 +521,12 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                   Navigator.pop(ctx);
                 }
               },
-              style: FilledButton.styleFrom(backgroundColor: _accentColor),
-              child: const Text('Add'),
+              style: FilledButton.styleFrom(
+                backgroundColor: LifeTokens.accent,
+                foregroundColor: Colors.white,
+                elevation: 0,
+              ),
+              child: Text(AppLocalizations.of(context)!.onboardingFlowAdd),
             ),
           ],
         ),
@@ -446,46 +539,70 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
   Widget _buildStep4Direction(
       LifeOnboardingState state, LifeOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Strategic Direction',
-      subtitle: 'What guides your decisions this year?',
+      title: AppLocalizations.of(context)!.onboardingFlowLifeDirectionTitle,
+      subtitle:
+          AppLocalizations.of(context)!.onboardingFlowLifeDirectionSubtitle,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Primary Focus This Year',
-              style: TextStyle(color: Color(0xFF5C5A53), fontSize: 14)),
+          Text(
+              AppLocalizations.of(context)!.onboardingFlowLifePrimaryFocusLabel,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           TextField(
             controller: _focusCtrl,
             maxLines: 2,
-            style: const TextStyle(color: Colors.white),
+            cursorColor: LifeTokens.accent,
+            style: LifeType.body(context),
             decoration: InputDecoration(
-              hintText: 'e.g. Build financial independence through my startup',
-              hintStyle: const TextStyle(color: Color(0xFF8A887F)),
+              hintText: AppLocalizations.of(context)!
+                  .onboardingFlowLifePrimaryFocusHint,
+              hintStyle: LifeType.body(context).copyWith(
+                fontSize: 14,
+                color: LifeTokens.inkTertiary,
+              ),
               filled: true,
-              fillColor: _surfaceColor,
+              fillColor: LifeTokens.bgInset,
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none),
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                  borderSide: const BorderSide(color: LifeTokens.line)),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                  borderSide: const BorderSide(color: LifeTokens.line)),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                  borderSide: const BorderSide(color: LifeTokens.accent)),
             ),
             onChanged: (val) =>
                 notifier.setStrategicDirection(val, _changeCtrl.text),
           ),
           const SizedBox(height: 24),
-          const Text('What Must Change',
-              style: TextStyle(color: Color(0xFF5C5A53), fontSize: 14)),
+          Text(AppLocalizations.of(context)!.onboardingFlowLifeChangeLabel,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           TextField(
             controller: _changeCtrl,
             maxLines: 2,
-            style: const TextStyle(color: Colors.white),
+            cursorColor: LifeTokens.accent,
+            style: LifeType.body(context),
             decoration: InputDecoration(
-              hintText: 'e.g. Stop procrastinating on deep work sessions',
-              hintStyle: const TextStyle(color: Color(0xFF8A887F)),
+              hintText:
+                  AppLocalizations.of(context)!.onboardingFlowLifeChangeHint,
+              hintStyle: LifeType.body(context).copyWith(
+                fontSize: 14,
+                color: LifeTokens.inkTertiary,
+              ),
               filled: true,
-              fillColor: _surfaceColor,
+              fillColor: LifeTokens.bgInset,
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none),
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                  borderSide: const BorderSide(color: LifeTokens.line)),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                  borderSide: const BorderSide(color: LifeTokens.line)),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                  borderSide: const BorderSide(color: LifeTokens.accent)),
             ),
             onChanged: (val) =>
                 notifier.setStrategicDirection(_focusCtrl.text, val),
@@ -501,32 +618,34 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
   Widget _buildStep5Alignment(LifeOnboardingState state,
       LifeOnboardingNotifier notifier, BuildContext context) {
     return _WizardPage(
-      title: 'Alignment Rule',
-      subtitle: 'When should a day count as aligned with your goals?',
+      title: AppLocalizations.of(context)!.onboardingFlowLifeAlignmentTitle,
+      subtitle:
+          AppLocalizations.of(context)!.onboardingFlowLifeAlignmentSubtitle,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ..._alignmentRules.entries.map((entry) {
-            final selected = state.alignmentRule == entry.key;
+          ..._alignmentRuleKeys.map((ruleKey) {
+            final selected = state.alignmentRule == ruleKey;
             return GestureDetector(
-              onTap: () => notifier.setAlignmentRule(entry.key),
+              onTap: () => notifier.setAlignmentRule(ruleKey),
               child: Container(
                 width: double.infinity,
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: selected
-                      ? _accentColor.withValues(alpha: 0.15)
-                      : _surfaceColor,
-                  borderRadius: BorderRadius.circular(12),
+                      ? LifeTokens.accentSoft
+                      : LifeTokens.bgElevated,
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
                   border: Border.all(
-                      color: selected ? _accentColor : Colors.transparent),
+                      color: selected ? LifeTokens.accent : LifeTokens.line),
                 ),
                 child: Text(
-                  entry.value,
-                  style: TextStyle(
-                    color: selected ? _accentColor : const Color(0xFF5C5A53),
-                    fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                  _alignmentRuleLabel(context, ruleKey),
+                  style: LifeType.body(context).copyWith(
+                    color:
+                        selected ? LifeTokens.accent : LifeTokens.inkPrimary,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
               ),
@@ -537,7 +656,10 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Text(state.error!,
-                  style: const TextStyle(color: Color(0xFFA84A3A))),
+                  style: LifeType.body(context).copyWith(
+                    fontSize: 13,
+                    color: LifeTokens.danger,
+                  )),
             ),
         ],
       ),
@@ -554,11 +676,15 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
               } catch (e) {
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Setup failed: $e')),
+                  SnackBar(
+                      content: Text(AppLocalizations.of(context)!
+                          .onboardingSetupFailed(e))),
                 );
               }
             },
-      nextLabel: state.isSubmitting ? 'Building...' : 'Finish Life Setup',
+      nextLabel: state.isSubmitting
+          ? AppLocalizations.of(context)!.onboardingFlowBuilding
+          : AppLocalizations.of(context)!.onboardingFlowLifeFinishButton,
     );
   }
 }
@@ -570,31 +696,27 @@ class _WizardPage extends StatelessWidget {
   final String subtitle;
   final Widget content;
   final VoidCallback? onNext;
-  final String nextLabel;
+  final String? nextLabel;
 
   const _WizardPage({
     required this.title,
     required this.subtitle,
     required this.content,
     this.onNext,
-    this.nextLabel = 'Next',
+    this.nextLabel,
   });
 
   @override
   Widget build(BuildContext context) {
+    final label = nextLabel ?? AppLocalizations.of(context)!.onboardingFlowNext;
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold)),
+          Text(title, style: LifeType.h1(context)),
           const SizedBox(height: 8),
-          Text(subtitle,
-              style: const TextStyle(color: Color(0xFF8A887F), fontSize: 15)),
+          Text(subtitle, style: LifeType.caption(context)),
           const SizedBox(height: 28),
           Expanded(child: SingleChildScrollView(child: content)),
           SizedBox(
@@ -602,16 +724,22 @@ class _WizardPage extends StatelessWidget {
             child: FilledButton(
               onPressed: onNext,
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFA159D7),
+                backgroundColor: LifeTokens.accent,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: LifeTokens.bgInset,
+                disabledForegroundColor: LifeTokens.inkTertiary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
+                elevation: 0,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(LifeTokens.radiusCard)),
               ),
-              child: Text(nextLabel,
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16)),
+              child: Text(label,
+                  style: LifeType.body(context).copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color:
+                        onNext == null ? LifeTokens.inkTertiary : Colors.white,
+                  )),
             ),
           ),
         ],

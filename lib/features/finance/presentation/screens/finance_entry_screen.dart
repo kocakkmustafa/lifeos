@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 import 'package:lifeos/app/di/exports/finance_models.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
@@ -22,28 +23,30 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
   String? _selectedAssetId;
 
   String get _title {
+    final l10n = AppLocalizations.of(context)!;
     switch (widget.entryType) {
       case FinanceEntryType.income:
-        return 'Gelir Ekle';
+        return l10n.financeEntryAddIncomeTitle;
       case FinanceEntryType.expense:
-        return 'Gider Ekle';
+        return l10n.financeEntryAddExpenseTitle;
       case FinanceEntryType.savings:
-        return 'Tasarruf Ekle';
+        return l10n.financeEntryAddSavingsTitle;
       default:
-        return 'Finans';
+        return l10n.financeEntryDefaultTitle;
     }
   }
 
   String get _entryNoun {
+    final l10n = AppLocalizations.of(context)!;
     switch (widget.entryType) {
       case FinanceEntryType.income:
-        return 'Gelir';
+        return l10n.financeEntryNounIncome;
       case FinanceEntryType.expense:
-        return 'Gider';
+        return l10n.financeEntryNounExpense;
       case FinanceEntryType.savings:
-        return 'Tasarruf';
+        return l10n.financeEntryNounSavings;
       default:
-        return 'Kayıt';
+        return l10n.financeEntryNounRecord;
     }
   }
 
@@ -80,6 +83,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isSavings = widget.entryType == FinanceEntryType.savings;
     final assets =
         isSavings ? ref.watch(portfolioProvider) : <PortfolioAsset>[];
@@ -107,7 +111,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("Bugünün toplamı",
+                  Text(l10n.financeEntryTodaysTotal,
                       style: LifeType.caption(context).copyWith(
                           color: LifeTokens.inkSecondary, fontSize: 13)),
                   Text(
@@ -127,7 +131,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('TUTAR',
+                  Text(l10n.financeEntryAmountLabel,
                       style: LifeType.sectionLabel(context)),
                   const SizedBox(height: 10),
                   TextField(
@@ -157,7 +161,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                   const SizedBox(height: 16),
 
                   // Category
-                  Text('KATEGORİ',
+                  Text(l10n.financeEntryCategoryLabel,
                       style: LifeType.sectionLabel(context)),
                   const SizedBox(height: 8),
                   Wrap(
@@ -199,7 +203,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                   // Target asset (savings only)
                   if (isSavings && assets.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    Text('HEDEF YATIRIM',
+                    Text(l10n.financeEntryTargetInvestmentLabel,
                         style: LifeType.sectionLabel(context)),
                     const SizedBox(height: 8),
                     ...assets.map((asset) {
@@ -248,7 +252,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                     style: LifeType.body(context),
                     maxLines: 2,
                     decoration: InputDecoration(
-                      hintText: 'Not (opsiyonel)',
+                      hintText: l10n.financeEntryNoteHint,
                       hintStyle: LifeType.body(context)
                           .copyWith(color: LifeTokens.inkTertiary),
                       filled: true,
@@ -274,7 +278,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
               child: ElevatedButton.icon(
                 onPressed: _save,
                 icon: const Icon(Icons.save, size: 18),
-                label: Text('${_entryNoun}i kaydet',
+                label: Text(l10n.financeEntrySaveButton(_entryNoun),
                     style: LifeType.body(context)
                         .copyWith(fontWeight: FontWeight.w600)),
                 style: ElevatedButton.styleFrom(
@@ -292,7 +296,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
             // Today's entries
             if (entries.isNotEmpty) ...[
               Text(
-                'BUGÜNKÜ ${_entryNoun.toUpperCase()} KAYITLARI',
+                l10n.financeEntryTodaysRecords(_entryNoun.toUpperCase()),
                 style: LifeType.sectionLabel(context),
               ),
               const SizedBox(height: 10),
@@ -344,7 +348,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
     if (amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Geçerli bir tutar gir',
+          content: Text(AppLocalizations.of(context)!.financeEntryInvalidAmountSnack,
               style: LifeType.body(context)
                   .copyWith(color: LifeTokens.bgPrimary)),
           backgroundColor: LifeTokens.danger,

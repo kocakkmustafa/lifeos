@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/finance/providers/finance_provider.dart';
 import 'package:lifeos/features/finance/models/finance_models.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
@@ -21,22 +22,26 @@ class NewsFeedScreen extends ConsumerStatefulWidget {
 
 class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
   int _pill = 5;
-  static const _pills = [
-    'Bugün',
-    'Portföy',
-    'Bütçe',
-    'Hedefler',
-    'Abonelikler',
-    'Haberler',
-  ];
+
+  /// Display-only nav labels; navigation is index-driven (`_pill`), so these
+  /// are localized at build time without affecting any state comparison.
+  static List<String> _financePills(AppLocalizations l10n) => [
+        l10n.financePillToday,
+        l10n.financePillPortfolio,
+        l10n.financePillBudget,
+        l10n.financePillGoals,
+        l10n.financePillSubscriptions,
+        l10n.financePillNews,
+      ];
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final newsAsync = ref.watch(marketNewsProvider);
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Finans · Haberler',
+      topBar: LifeTopBar(
+        leftLabel: l10n.financeTopBarNews,
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
@@ -45,7 +50,7 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
           children: [
             PillNav(
-              items: _pills,
+              items: _financePills(l10n),
               selectedIndex: _pill,
               onChanged: (i) {
                 setState(() => _pill = i);
@@ -66,14 +71,14 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
               },
             ),
             const SizedBox(height: LifeTokens.space5),
-            Text('PİYASA ÖZETİ',
+            Text(l10n.financeNewsSectionMarketSummary,
                 style: LifeType.sectionLabel(context)),
             const SizedBox(height: 6),
-            Text('Bugünün başlıkları.',
+            Text(l10n.financeNewsHeroTitle,
                 style: LifeType.h1(context).copyWith(fontSize: 24)),
             const SizedBox(height: 16),
-            const AiCard(
-              roleTag: 'YORUMCU',
+            AiCard(
+              roleTag: l10n.financeRoleTagCommentator,
               body:
                   '"Bugünün ana teması: enflasyon — portföyünün %38\'i USD bazlı, korunaklı."',
             ),
@@ -82,7 +87,7 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
               Container(
                 padding: const EdgeInsets.all(20),
                 alignment: Alignment.center,
-                child: Text('Haber yok.',
+                child: Text(l10n.financeNewsEmptyState,
                     style: LifeType.body(context)
                         .copyWith(color: LifeTokens.inkTertiary)),
               )
@@ -96,7 +101,7 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
         loading: () => const Center(
             child: CircularProgressIndicator(color: LifeTokens.accent)),
         error: (err, _) => Center(
-          child: Text('Hata: $err',
+          child: Text(l10n.financeNewsErrorPrefix(err.toString()),
               style: LifeType.body(context)
                   .copyWith(color: LifeTokens.danger)),
         ),
@@ -186,6 +191,7 @@ class _SentimentTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     late final Color color;
     late final String text;
     late final IconData icon;
@@ -193,15 +199,15 @@ class _SentimentTag extends StatelessWidget {
     switch (sentiment) {
       case NewsSentiment.positive:
         color = LifeTokens.success;
-        text = 'Yükseliş';
+        text = l10n.financeNewsSentimentPositive;
         icon = Icons.trending_up;
       case NewsSentiment.negative:
         color = LifeTokens.danger;
-        text = 'Düşüş';
+        text = l10n.financeNewsSentimentNegative;
         icon = Icons.trending_down;
       case NewsSentiment.neutral:
         color = LifeTokens.inkTertiary;
-        text = 'Nötr';
+        text = l10n.financeNewsSentimentNeutral;
         icon = Icons.remove;
     }
 

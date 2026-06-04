@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,7 +12,10 @@ import 'package:lifeos/domain/models/cross_module/routine_log.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/routines/widgets/routine_heatmap.dart';
 import 'package:lifeos/features/routines/widgets/value_checkin_sheet.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/brain/presentation/streak_views.dart';
+import 'package:lifeos/features/brain/routine_brain_sync.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Loads a single routine + its log history for the detail screen.
@@ -39,16 +43,17 @@ class RoutineDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(_routineDetailProvider(routineId));
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Rutin'),
+      topBar: LifeTopBar(leftLabel: l10n.routinesDetailTopBarTitle),
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text('Yüklenemedi: $e',
+            child: Text(l10n.miscLoadFailed(e),
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger),
                 textAlign: TextAlign.center),
@@ -85,19 +90,20 @@ class RoutineDetailScreen extends ConsumerWidget {
                       color: LifeTokens.inkSecondary),
                   if (r.critical)
                     _Pill(
-                        label: 'Kritik',
+                        label: l10n.routinesPillCritical,
                         icon: Icons.priority_high,
                         color: LifeTokens.accent),
                   _Pill(
-                      label:
-                          r.streakType == 'flexible' ? 'Nazik streak' : 'Sıkı streak',
+                      label: r.streakType == 'flexible'
+                          ? l10n.routinesPillGentleStreak
+                          : l10n.routinesPillStrictStreak,
                       icon: r.streakType == 'flexible'
                           ? Icons.spa
                           : Icons.local_fire_department,
                       color: LifeTokens.inkSecondary),
                   if (_reminderTimeOf(r) != null)
                     _Pill(
-                        label: 'Her gün ${_reminderTimeOf(r)}',
+                        label: l10n.routinesEveryDayAt(_reminderTimeOf(r)!),
                         icon: Icons.alarm,
                         color: LifeTokens.accent),
                   if (_typeLabelOf(r) != null)
@@ -108,36 +114,48 @@ class RoutineDetailScreen extends ConsumerWidget {
                 ],
               ),
 
+              // Identity statement (Atoms-inspired "why / who" — metadata.identityStatement)
+              ..._identityBlock(context, r),
+
               // Template source attribution (when routine was created
               // from a preset template — pulled from metadata.templateSource)
               ..._templateSourceBlock(context, r),
 
               const SizedBox(height: LifeTokens.space6),
 
-              // Streak stats
-              Row(children: [
-                _StatBlock(
-                    label: 'Mevcut seri',
-                    value: '${stats.currentStreak} gün'),
-                const SizedBox(width: 12),
-                _StatBlock(
-                    label: 'En uzun seri',
-                    value: '${stats.longestStreak} gün'),
-                const SizedBox(width: 12),
-                _StatBlock(
-                    label: 'Son 30 gün',
-                    value: '${stats.last30Count} tamamlama'),
-              ]),
+              // Streak — affedici görünüm (Claude Design): mevcut/en uzun seri +
+              // freeze rozeti + (kırıldıysa) "yeniden başla" pozitif tonu.
+              StreakStatusBar(
+                current: stats.currentStreak,
+                longest: stats.longestStreak,
+                freezeActive: stats.freezeActive,
+              ),
+
+              // Kilometre taşı rozetleri (7 / 30 / 100 gün).
+              const SizedBox(height: LifeTokens.space4),
+              MilestoneBadges(best: stats.longestStreak),
 
               const SizedBox(height: LifeTokens.space6),
 
               // Heatmap
-              Text('SON 12 HAFTA',
+              Text(l10n.routinesHeatmapSectionLabel,
                   style: LifeType.sectionLabel(context)),
               const SizedBox(height: LifeTokens.space2),
               RoutineHeatmap(completedDates: completedDates),
 
               const SizedBox(height: LifeTokens.space6),
+
+              // Consistency trend — 7-day rolling completion rate (smooths the
+              // fragile binary streak so one missed day doesn't erase progress)
+              Text(l10n.routinesConsistencySectionLabel,
+                  style: LifeType.sectionLabel(context)),
+              const SizedBox(height: LifeTokens.space2),
+              _ConsistencyChart(completedDates: completedDates),
+
+              const SizedBox(height: LifeTokens.space6),
+
+              // Recent per-day notes (RoutineLog.note — Slice 7)
+              ..._recentNotesBlock(context, logs),
 
               // Edit button
               OutlinedButton.icon(
@@ -147,9 +165,9 @@ class RoutineDetailScreen extends ConsumerWidget {
                   // ignore: unused_result
                   ref.refresh(_routineDetailProvider(routineId));
                 },
-                icon: Icon(Icons.edit_outlined,
+                icon: const Icon(Icons.edit_outlined,
                     size: 18, color: LifeTokens.accent),
-                label: Text('Düzenle',
+                label: Text(l10n.routinesEditButton,
                     style: LifeType.body(context).copyWith(
                         color: LifeTokens.accent,
                         fontWeight: FontWeight.w600)),
@@ -180,10 +198,18 @@ class RoutineDetailScreen extends ConsumerWidget {
                     value = result.value;
                     note = result.note;
                   }
+                  final completedAt = DateTime.now();
                   await ref
                       .read(routineRepositoryProvider)
-                      .markCompleted(r.id, DateTime.now(),
+                      .markCompleted(r.id, completedAt,
                           value: value, note: note);
+                  // Beyin köprüsü: elle giriş beyni de besler → içgörü/öneri.
+                  await ref.read(routineBrainSyncProvider).ingestCompletion(
+                        routineId: r.id,
+                        date: completedAt,
+                        value: value,
+                        note: note,
+                      );
                   // ignore: unused_result
                   ref.refresh(_routineDetailProvider(routineId));
                   // ignore: unused_result
@@ -191,12 +217,12 @@ class RoutineDetailScreen extends ConsumerWidget {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     behavior: SnackBarBehavior.floating,
-                    content: Text('✓ "${r.name}" bugün tamamlandı'),
+                    content: Text(l10n.routinesCompletedSnack(r.name)),
                     duration: const Duration(milliseconds: 1400),
                   ));
                 },
                 icon: const Icon(Icons.check_circle, size: 20),
-                label: Text('Bugün tamamla',
+                label: Text(l10n.routinesCompleteTodayButton,
                     style: LifeType.body(context).copyWith(
                       color: LifeTokens.bgPrimary,
                       fontWeight: FontWeight.w600,
@@ -218,18 +244,17 @@ class RoutineDetailScreen extends ConsumerWidget {
                   final confirmed = await showDialog<bool>(
                     context: context,
                     builder: (ctx) => AlertDialog(
-                      title: const Text('Rutini sil?'),
-                      content: Text(
-                          '"${r.name}" silinecek. Bu işlem geri alınabilir değil.'),
+                      title: Text(l10n.routinesDeleteConfirmTitle),
+                      content: Text(l10n.routinesDeleteConfirm(r.name)),
                       actions: [
                         TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('Vazgeç')),
+                            child: Text(l10n.routinesDeleteCancel)),
                         FilledButton(
                           onPressed: () => Navigator.pop(ctx, true),
                           style: FilledButton.styleFrom(
                               backgroundColor: LifeTokens.danger),
-                          child: const Text('Sil'),
+                          child: Text(l10n.routinesDeleteConfirmButton),
                         ),
                       ],
                     ),
@@ -247,13 +272,13 @@ class RoutineDetailScreen extends ConsumerWidget {
                   context.pop();
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     behavior: SnackBarBehavior.floating,
-                    content: Text('"${r.name}" silindi'),
+                    content: Text(l10n.routinesDeletedSnack(r.name)),
                   ));
                 },
                 icon: Icon(Icons.delete_outline,
                     size: 18,
                     color: LifeTokens.danger.withValues(alpha: 0.85)),
-                label: Text('Rutini sil',
+                label: Text(l10n.routinesDeleteRoutineButton,
                     style: LifeType.body(context).copyWith(
                         color: LifeTokens.danger.withValues(alpha: 0.85))),
               ),
@@ -315,6 +340,7 @@ class RoutineDetailScreen extends ConsumerWidget {
       currentStreak: current,
       longestStreak: longest,
       last30Count: last30,
+      freezeActive: kindStreak && freezeUsed && current > 0,
     );
   }
 
@@ -356,6 +382,7 @@ class RoutineDetailScreen extends ConsumerWidget {
             }
             return '$target ${unit ?? ''}'.trim();
           }
+          if (kind == 'avoid') return 'Bırakma';
         }
       }
     } catch (_) {}
@@ -372,6 +399,7 @@ class RoutineDetailScreen extends ConsumerWidget {
           if (kind == 'quantity') return Icons.numbers;
           if (kind == 'duration') return Icons.timer_outlined;
           if (kind == 'targetByDate') return Icons.event;
+          if (kind == 'avoid') return Icons.do_not_disturb_on_outlined;
         }
       }
     } catch (_) {}
@@ -421,7 +449,7 @@ class RoutineDetailScreen extends ConsumerWidget {
                   color: LifeTokens.inkSecondary.withValues(alpha: 0.9)),
               const SizedBox(width: 6),
               Text(
-                'ŞABLON KAYNAĞI',
+                AppLocalizations.of(context)!.routinesTemplateSourceLabel,
                 style: LifeType.caption(context).copyWith(
                   fontSize: 10,
                   letterSpacing: 0.8,
@@ -455,6 +483,131 @@ class RoutineDetailScreen extends ConsumerWidget {
       ),
     ];
   }
+
+  /// Identity statement block — the user's "I want to become X" framing
+  /// captured at creation (metadata.identityStatement). Empty list if none.
+  List<Widget> _identityBlock(BuildContext context, Routine r) {
+    String? identity;
+    try {
+      final decoded = jsonDecode(r.metadataJson);
+      if (decoded is Map<String, dynamic>) {
+        final v = decoded['identityStatement'];
+        if (v is String && v.trim().isNotEmpty) identity = v.trim();
+      }
+    } catch (_) {}
+    if (identity == null) return const [];
+
+    return [
+      const SizedBox(height: LifeTokens.space4),
+      Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: LifeTokens.accent.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(10),
+          border:
+              Border.all(color: LifeTokens.accent.withValues(alpha: 0.25)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const Icon(Icons.self_improvement_outlined,
+                  size: 14, color: LifeTokens.accent),
+              const SizedBox(width: 6),
+              Text(
+                AppLocalizations.of(context)!.routinesIdentityLabel,
+                style: LifeType.caption(context).copyWith(
+                  fontSize: 10,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w700,
+                  color: LifeTokens.accent,
+                ),
+              ),
+            ]),
+            const SizedBox(height: 6),
+            Text(
+              identity,
+              style: LifeType.body(context).copyWith(
+                fontSize: 14,
+                fontStyle: FontStyle.italic,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  /// Recent per-day notes (the optional free-text recorded with a completion
+  /// via the value check-in sheet). Surfaces the latest 5; empty list if none.
+  List<Widget> _recentNotesBlock(BuildContext context, List<RoutineLog> logs) {
+    final withNotes = logs
+        .where((l) => (l.note ?? '').trim().isNotEmpty)
+        .toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
+    if (withNotes.isEmpty) return const [];
+    final recent = withNotes.take(5);
+    return [
+      Text(AppLocalizations.of(context)!.routinesNotesLabel,
+          style: LifeType.sectionLabel(context)),
+      const SizedBox(height: LifeTokens.space2),
+      for (final l in recent)
+        Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          decoration: BoxDecoration(
+            color: LifeTokens.bgInset,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: LifeTokens.line),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.event_note_outlined,
+                      size: 12, color: LifeTokens.inkTertiary),
+                  const SizedBox(width: 6),
+                  Text(
+                    _formatNoteDate(l.date),
+                    style: LifeType.caption(context).copyWith(
+                      fontSize: 11,
+                      color: LifeTokens.inkTertiary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (l.value != null) ...[
+                    const Spacer(),
+                    Text(
+                      _trimNum(l.value!),
+                      style: LifeType.numCaption(context)
+                          .copyWith(color: LifeTokens.accent),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l.note!.trim(),
+                style: LifeType.body(context).copyWith(fontSize: 13, height: 1.4),
+              ),
+            ],
+          ),
+        ),
+      const SizedBox(height: LifeTokens.space6),
+    ];
+  }
+
+  /// 'YYYY-MM-DD' -> 'DD.MM' for compact note timestamps.
+  static String _formatNoteDate(String iso) {
+    final parts = iso.split('-');
+    if (parts.length == 3) return '${parts[2]}.${parts[1]}';
+    return iso;
+  }
+
+  static String _trimNum(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
   static Color _moduleColor(String m) {
     switch (m) {
@@ -503,11 +656,98 @@ class _Stats {
   final int currentStreak;
   final int longestStreak;
   final int last30Count;
+
+  /// True when the current (kind) streak is being held together by the one
+  /// allowed "freeze"/grace day — i.e. a recent miss was bridged. Drives the
+  /// recovery copy. Does not change the streak count itself.
+  final bool freezeActive;
   const _Stats({
     required this.currentStreak,
     required this.longestStreak,
     required this.last30Count,
+    this.freezeActive = false,
   });
+}
+
+/// Recovery copy for the kind ("Nazik") streak's one grace day — makes the
+/// otherwise-invisible 2-Day Rule visible and motivational. Echoes the
+/// 7-day rolling completion-rate trend over the last 12 weeks. Smooths the
+/// fragile binary streak into a line so a single missed day doesn't visually
+/// erase progress — a documented retention lever vs. raw streak graphs.
+class _ConsistencyChart extends StatelessWidget {
+  final Set<String> completedDates;
+  const _ConsistencyChart({required this.completedDates});
+
+  static const _days = 84; // 12 weeks — matches the heatmap window
+  static const _window = 7;
+
+  List<FlSpot> _series() {
+    final today = DateTime.now();
+    String key(DateTime d) =>
+        '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    final spots = <FlSpot>[];
+    for (int i = 0; i < _days; i++) {
+      // i=0 is the oldest day in the window; i=_days-1 is today.
+      final day = today.subtract(Duration(days: _days - 1 - i));
+      var hits = 0;
+      for (int w = 0; w < _window; w++) {
+        if (completedDates.contains(key(day.subtract(Duration(days: w))))) {
+          hits++;
+        }
+      }
+      spots.add(FlSpot(i.toDouble(), hits / _window * 100));
+    }
+    return spots;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final spots = _series();
+    if (!spots.any((s) => s.y > 0)) {
+      return Text(
+        AppLocalizations.of(context)!.routinesConsistencyChartEmpty,
+        style: LifeType.caption(context),
+      );
+    }
+    return SizedBox(
+      height: 140,
+      child: LineChart(
+        LineChartData(
+          gridData: const FlGridData(
+              show: true, drawVerticalLine: false, horizontalInterval: 25),
+          titlesData: const FlTitlesData(
+            topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles:
+                AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            bottomTitles:
+                AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            leftTitles: AxisTitles(
+                sideTitles: SideTitles(
+                    showTitles: true, reservedSize: 28, interval: 50)),
+          ),
+          borderData: FlBorderData(show: false),
+          minX: 0,
+          maxX: (_days - 1).toDouble(),
+          minY: 0,
+          maxY: 100,
+          lineBarsData: [
+            LineChartBarData(
+              spots: spots,
+              isCurved: true,
+              color: LifeTokens.accent,
+              barWidth: 2.5,
+              isStrokeCapRound: true,
+              dotData: const FlDotData(show: false),
+              belowBarData: BarAreaData(
+                show: true,
+                color: LifeTokens.accent.withValues(alpha: 0.12),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _Pill extends StatelessWidget {
@@ -541,39 +781,3 @@ class _Pill extends StatelessWidget {
   }
 }
 
-class _StatBlock extends StatelessWidget {
-  final String label;
-  final String value;
-  const _StatBlock({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: LifeTokens.accentSoft.withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label.toUpperCase(),
-                style: LifeType.caption(context).copyWith(
-                  fontSize: 10,
-                  letterSpacing: 0.8,
-                  fontWeight: FontWeight.w600,
-                  color: LifeTokens.inkSecondary,
-                )),
-            const SizedBox(height: 4),
-            Text(value,
-                style: LifeType.h1(context).copyWith(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                )),
-          ],
-        ),
-      ),
-    );
-  }
-}

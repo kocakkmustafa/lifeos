@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/features/life/models/life_models.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -14,13 +15,13 @@ class ProjectDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: 'Yaşam · ${project.title}',
+        leftLabel: AppLocalizations.of(context)!.lifeProjectTitle(project.title),
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('PROJE DETAYI',
+          Text(AppLocalizations.of(context)!.lifeProjectDetailHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
           Text(project.title,
@@ -60,11 +61,14 @@ class ProjectDetailScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('DURUM',
+                      Text(AppLocalizations.of(context)!.lifeProjectStatus,
                           style: LifeType.sectionLabel(context)),
                       const SizedBox(height: 4),
                       Text(
-                        project.isCompleted ? 'Tamamlandı' : 'Devam ediyor',
+                        project.isCompleted
+                            ? AppLocalizations.of(context)!.lifeProjectCompleted
+                            : AppLocalizations.of(context)!
+                                .lifeProjectInProgress,
                         style: LifeType.body(context)
                             .copyWith(fontWeight: FontWeight.w600),
                       ),
@@ -82,7 +86,7 @@ class ProjectDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('MİLESTONE\'LAR',
+          Text(AppLocalizations.of(context)!.lifeProjectMilestones,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           if (project.milestones.isEmpty) ...[
@@ -93,7 +97,7 @@ class ProjectDetailScreen extends StatelessWidget {
           ] else
             ...project.milestones.map((m) => _milestone(context, false, m)),
           const SizedBox(height: LifeTokens.space5),
-          Text('GEREKEN KAYNAKLAR',
+          Text(AppLocalizations.of(context)!.lifeProjectRequiredResources,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           Container(

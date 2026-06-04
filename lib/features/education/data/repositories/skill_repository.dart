@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/education/domain/entities/skill_metric.dart';
 import 'package:lifeos/features/education/data/models/skill_metric_model.dart';
 

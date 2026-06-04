@@ -6,6 +6,7 @@ import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/entitlement/feature_gate.dart';
 import 'package:lifeos/core/entitlement/feature.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Backwards-compatible entrypoint kept for callers that still trigger the
 /// "old" upgrade prompt. Forwards to the new full-screen paywall and routes
@@ -97,21 +98,20 @@ class _LockedScreen extends StatelessWidget {
               const Icon(Icons.lock_outline, size: 48),
               const SizedBox(height: 12),
               Text(
-                '$domain Premium bir özellik',
+                AppLocalizations.of(context)!.miscPaywallLockedTitle(domain),
                 style:
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Tüm alanların kilidini açmak ve gelişmiş analitiğe erişmek '
-                'için aboneliğini başlat.',
+              Text(
+                AppLocalizations.of(context)!.miscPaywallLockedBody,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () =>
                     showPaywall(context, contextLabel: domain),
-                child: const Text('Yükselt'),
+                child: Text(AppLocalizations.of(context)!.miscPaywallUpgrade),
               ),
             ],
           ),

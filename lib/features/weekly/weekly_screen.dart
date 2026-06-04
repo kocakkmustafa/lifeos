@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -15,31 +16,31 @@ import 'package:lifeos/shared/design/tokens.dart';
 class WeeklyScreen extends ConsumerWidget {
   const WeeklyScreen({super.key});
 
-  static const _summary = <_SummaryCard>[
-    _SummaryCard(
-      label: 'Mood ortalama',
-      value: '7.4',
-      delta: '+0.6',
-      detail: 'geçen hafta 6.8',
-      isPositive: true,
-    ),
-    _SummaryCard(
-      label: 'Odak saati',
-      value: '18.5',
-      unit: 'sa',
-      detail: '+3.2 sa · zirvende',
-    ),
-    _SummaryCard(
-      label: 'Alışkanlık',
-      value: '%82',
-      detail: '35/43 · −%4',
-    ),
-    _SummaryCard(
-      label: 'Hizalama',
-      value: '7.2',
-      detail: '+0.3 · sosyal düşük',
-    ),
-  ];
+  List<_SummaryCard> _summaryCards(AppLocalizations l10n) => <_SummaryCard>[
+        _SummaryCard(
+          label: l10n.miscWeeklyCardMood,
+          value: '7.4',
+          delta: '+0.6',
+          detail: 'geçen hafta 6.8',
+          isPositive: true,
+        ),
+        _SummaryCard(
+          label: l10n.miscWeeklyCardFocus,
+          value: '18.5',
+          unit: 'sa',
+          detail: '+3.2 sa · zirvende',
+        ),
+        _SummaryCard(
+          label: l10n.miscWeeklyCardHabit,
+          value: '%82',
+          detail: '35/43 · −%4',
+        ),
+        _SummaryCard(
+          label: l10n.miscWeeklyCardAlignment,
+          value: '7.2',
+          detail: '+0.3 · sosyal düşük',
+        ),
+      ];
 
   static const _themes = <_ThemeWord>[
     _ThemeWord('odak', 22, LifeTokens.inkPrimary),
@@ -58,18 +59,21 @@ class WeeklyScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Yaşam · Refleksiyon',
+      topBar: LifeTopBar(
+        leftLabel: l10n.miscWeeklyTopBarLabel,
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'insights'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('Z-Raporu', style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(l10n.miscWeeklyTitle,
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 10),
-          Text('BU HAFTANIN ÖZÜ', style: LifeType.sectionLabel(context)),
+          Text(l10n.miscWeeklySectionEssence,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           GridView.count(
             shrinkWrap: true,
@@ -78,34 +82,36 @@ class WeeklyScreen extends ConsumerWidget {
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
             childAspectRatio: 1.5,
-            children: _summary.map((c) => _summaryTile(context, c)).toList(),
+            children:
+                _summaryCards(l10n).map((c) => _summaryTile(context, c)).toList(),
           ),
           const SizedBox(height: LifeTokens.space5),
-          const AiCard(
-            roleTag: 'REFLEKSİYON · YAPAY ZEKA',
+          AiCard(
+            roleTag: l10n.miscWeeklyAiRoleTag,
             body:
                 '"Bu hafta odak ve mood tarafında en güçlü 4 haftandasın. Sosyal ihmali ve uykuyu erteleme dürtün — buradan başlayalım mı?"',
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('3 SORULUK İNZİVA', style: LifeType.sectionLabel(context)),
+          Text(l10n.miscWeeklySectionRetreat,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _refBlock(
             context,
-            label: 'soru 1',
+            label: l10n.miscWeeklyQuestion1Label,
             question: '"Bu hafta seni en çok besleyen tek an neydi?"',
             answer:
                 '"Cumartesi sabah Beyoğlu\'nda yürüyüş, sonra Marquez başlamak. İçim doldu — uzun zamandır olmamıştı."',
           ),
           _refBlock(
             context,
-            label: 'soru 2',
+            label: l10n.miscWeeklyQuestion2Label,
             question: '"Hangi paterni gördün ama henüz değiştirmedin?"',
             answer:
                 '"Akşam yemeğini hep 21\'den sonraya bırakıyorum. Sonra uyku da kayıyor. Niyet ediyorum ama ortam değişmiyor."',
           ),
           _refBlock(
             context,
-            label: 'soru 3',
+            label: l10n.miscWeeklyQuestion3Label,
             question: '"Önümüzdeki hafta için tek bir kasıtlı seçim?"',
             answer: '— bekleniyor —',
             pendingAnswer: true,
@@ -115,7 +121,7 @@ class WeeklyScreen extends ConsumerWidget {
             elevated: true,
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('TEMA BULUTLARI (SON 30G)',
+          Text(l10n.miscWeeklySectionThemes,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
           Wrap(
@@ -135,7 +141,7 @@ class WeeklyScreen extends ConsumerWidget {
                   foregroundColor: LifeTokens.bgPrimary,
                   shape: const StadiumBorder(),
                 ),
-                child: const Text('Haftalık raporu kaydet'),
+                child: Text(l10n.miscWeeklySaveReport),
               ),
               OutlinedButton(
                 onPressed: () {},
@@ -144,7 +150,7 @@ class WeeklyScreen extends ConsumerWidget {
                   side: const BorderSide(color: LifeTokens.line),
                   shape: const StadiumBorder(),
                 ),
-                child: const Text('Geçmiş raporlar (28)'),
+                child: Text(l10n.miscWeeklyPastReports),
               ),
             ],
           ),

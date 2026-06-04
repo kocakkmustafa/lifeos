@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:lifeos/features/education/domain/models/flow_entry.dart';
 
 /// Flow State Measurement Service
@@ -92,28 +91,33 @@ class FlowStateService {
   ) {
     final highSkill = skillLevel >= skillBaseline;
     final highChallenge = challengeLevel >= challengeBaseline;
-    final veryHighChallenge =
-        challengeLevel >= challengeBaseline + 2.0; // severe
+    // Anxiety is the extreme high-challenge / very-low-skill corner of the
+    // octant; arousal is the milder high-challenge state nearer flow (skill
+    // low but not collapsed). Requiring both axes to be extreme keeps the two
+    // distinct (per Massimini & Carli's 1987 8-channel model).
+    final veryHighChallenge = challengeLevel >= challengeBaseline + 3.0;
     final veryLowSkill = skillLevel < skillBaseline - 2.0;
 
     if (highSkill && highChallenge) return FlowChannel.flow;
-    if (!highSkill && highChallenge && veryHighChallenge) {
-      return FlowChannel.anxiety;
+    if (!highSkill && highChallenge) {
+      if (veryLowSkill && veryHighChallenge) return FlowChannel.anxiety;
+      return FlowChannel.arousal;
     }
-    if (!highSkill && highChallenge) return FlowChannel.arousal;
     if (highSkill && !highChallenge) {
       // distinguish boredom vs control vs relaxation by skill margin
       final margin = skillLevel - challengeLevel;
       if (margin > 3) return FlowChannel.boredom;
       return FlowChannel.control;
     }
-    // low skill, low challenge
+    // Low-skill / low-challenge region (both at or below baseline):
+    //  • worry      — skill collapses well below baseline (anxious, unskilled)
+    //  • relaxation — some skill margin over the (low) challenge
+    //  • apathy     — challenge and skill both low and roughly balanced
+    // Per the canonical model, "both challenge and skill low ⇒ apathy", with
+    // relaxation reserved for the low-challenge-relative-to-skill case.
     if (veryLowSkill) return FlowChannel.worry;
-    if (skillLevel < skillBaseline - 0.5 &&
-        challengeLevel < challengeBaseline - 0.5) {
-      return FlowChannel.apathy;
-    }
-    return FlowChannel.relaxation;
+    if (skillLevel > challengeLevel) return FlowChannel.relaxation;
+    return FlowChannel.apathy;
   }
 
   // ─── Recommendations (Turkish) ─────────────────────────────────────

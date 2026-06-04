@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/core/services/programs_repository.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// "This week's letter" card — Fabulous Letters-inspired weekly note
@@ -46,15 +46,18 @@ class ProgramWeeklyLetter extends StatefulWidget {
 }
 
 class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
-  late Future<String> _bodyFuture;
+  Future<String>? _bodyFuture;
 
   @override
-  void initState() {
-    super.initState();
-    _bodyFuture = _generateBody();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Initialise once — the template fallback needs a localized string,
+    // so we build the future here (where an inherited AppLocalizations
+    // is available) rather than in initState.
+    _bodyFuture ??= _generateBody(AppLocalizations.of(context)!);
   }
 
-  Future<String> _generateBody() async {
+  Future<String> _generateBody(AppLocalizations l10n) async {
     final weekNumber = widget.currentDay ~/ 7;
     final daysThisWeek = widget.enrollment.completedDays
         .where((d) => d > (weekNumber - 1) * 7 && d <= weekNumber * 7)
@@ -70,39 +73,29 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
         if (remote != null && remote.isNotEmpty) return remote;
       } catch (_) {/* fall through to template */}
     }
-    return _templateLetter(weekNumber: weekNumber, daysThisWeek: daysThisWeek);
+    return _templateLetter(
+        l10n: l10n, weekNumber: weekNumber, daysThisWeek: daysThisWeek);
   }
 
   /// Behaviourally-grounded template body — varies tone based on this
   /// week's consistency. Mirrors the supportive (not shaming) framing
   /// from the Kind Streak default.
   String _templateLetter({
+    required AppLocalizations l10n,
     required int weekNumber,
     required int daysThisWeek,
   }) {
     final program = widget.program.name;
     if (daysThisWeek >= 6) {
-      return 'Hafta $weekNumber bitti ve neredeyse her gün işaretledin '
-          '($daysThisWeek/7). "$program" programının ritmi içine giriyorsun — '
-          'bu hafta yapmadığın şey ne kadar zor olduğunu unutma. Geçen hafta '
-          'belki uzaktı; şimdi alışkanlık oluyor. Bu hız muhteşem.';
+      return l10n.programsWeeklyLetterHigh(weekNumber, daysThisWeek, program);
     }
     if (daysThisWeek >= 4) {
-      return 'Hafta $weekNumber\'da $daysThisWeek/7 gün adımı attın. '
-          'Beden ve zihin adapte oluyor — yarısının üstündesin ve bu '
-          'sürdürülebilir bir oran. Aksamayan günlerdeki ortak nokta neydi? '
-          'Önümüzdeki hafta o ortamı korumaya çalış.';
+      return l10n.programsWeeklyLetterMid(weekNumber, daysThisWeek);
     }
     if (daysThisWeek >= 2) {
-      return 'Hafta $weekNumber için $daysThisWeek/7. Az değil — sıfırdan iyi. '
-          'Eksik günler için kendine yüklenme; sebep tembellik değil, '
-          'tetikleyici eksik veya zorluk fazlaydı. Bir adımı küçült: '
-          'mesela 10 dk yerine 3 dk dene. Bir sonraki hafta başla.';
+      return l10n.programsWeeklyLetterLow(weekNumber, daysThisWeek);
     }
-    return 'Hafta $weekNumber kapandı. Henüz tutmadı, ve sorun değil. '
-        'Çoğu insan başlangıçta düşer, kalkar, tekrar dener. Program seni '
-        'beklemiyor — istediğin zaman 1. günden başlayabilirsin. Bu hafta '
-        'eksik kalan sebep neydi? Onu çöz, programa dön.';
+    return l10n.programsWeeklyLetterZero(weekNumber);
   }
 
   Future<String?> _fetchFromGemini({
@@ -170,7 +163,7 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
             Icon(Icons.mail_outline,
                 color: LifeTokens.accent.withValues(alpha: 0.9), size: 18),
             const SizedBox(width: 8),
-            Text('HAFTA $weekNumber · MEKTUBUN',
+            Text(AppLocalizations.of(context)!.miscProgramWeeklyLetterBadge(weekNumber),
                 style: LifeType.caption(context).copyWith(
                     color: LifeTokens.accent,
                     fontWeight: FontWeight.w800,
@@ -184,7 +177,7 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(children: [
-                    SizedBox(
+                    const SizedBox(
                       width: 14,
                       height: 14,
                       child: CircularProgressIndicator(
@@ -194,7 +187,7 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Text('Mektubun hazırlanıyor…',
+                    Text(AppLocalizations.of(ctx)!.miscProgramLetterPreparing,
                         style: LifeType.caption(ctx)),
                   ]),
                 );

@@ -9,7 +9,7 @@ part of 'growth_recommendation_model.dart';
 class GrowthRecommendationModelAdapter
     extends TypeAdapter<GrowthRecommendationModel> {
   @override
-  final int typeId = 32;
+  final typeId = 32;
 
   @override
   GrowthRecommendationModel read(BinaryReader reader) {
@@ -26,7 +26,7 @@ class GrowthRecommendationModelAdapter
       ..url = fields[5] as String
       ..reasonTag = fields[6] as String
       ..relatedSkill = fields[7] as String
-      ..estimatedMinutes = fields[8] as int
+      ..estimatedMinutes = (fields[8] as num).toInt()
       ..difficulty = fields[9] as String
       ..createdAt = fields[10] as DateTime
       ..isSaved = fields[11] as bool

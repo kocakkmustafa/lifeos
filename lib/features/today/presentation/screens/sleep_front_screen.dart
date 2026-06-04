@@ -5,6 +5,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/logic/sleep_metrics_calculator.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/today/health/sleep` — Claude Design V2.
@@ -59,7 +60,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
     final hasSaved = existingTst.isNotEmpty || _saved;
 
     return GlassScreenScaffold(
-      title: 'Uyku',
+      title: AppLocalizations.of(context)!.todaySleepTitle,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
@@ -87,15 +88,15 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('MANUEL UYKU GİRİŞİ',
+                Text(AppLocalizations.of(context)!.todaySleepManualEntryHeader,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
-                _timePickerRow(context, 'Yatış saati', _bedtime, (t) {
+                _timePickerRow(context, AppLocalizations.of(context)!.todaySleepBedtime, _bedtime, (t) {
                   setState(() => _bedtime = t);
                   _recompute();
                 }),
                 const SizedBox(height: 10),
-                _timePickerRow(context, 'Kalkış saati', _waketime, (t) {
+                _timePickerRow(context, AppLocalizations.of(context)!.todaySleepWaketime, _waketime, (t) {
                   setState(() => _waketime = t);
                   _recompute();
                 }),
@@ -103,10 +104,10 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Uykuya geçiş (SOL)',
+                    Text(AppLocalizations.of(context)!.todaySleepSol,
                         style: LifeType.caption(context).copyWith(
                             color: LifeTokens.inkSecondary, fontSize: 13)),
-                    Text('${_solMinutes.toInt()} dk',
+                    Text(AppLocalizations.of(context)!.todayMinutesShort(_solMinutes.toInt()),
                         style: LifeType.numCaption(context)
                             .copyWith(fontWeight: FontWeight.w600)),
                   ],
@@ -126,10 +127,10 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Gece uyanma (WASO)',
+                    Text(AppLocalizations.of(context)!.todaySleepWaso,
                         style: LifeType.caption(context).copyWith(
                             color: LifeTokens.inkSecondary, fontSize: 13)),
-                    Text('${_wasoMinutes.toInt()} dk',
+                    Text(AppLocalizations.of(context)!.todayMinutesShort(_wasoMinutes.toInt()),
                         style: LifeType.numCaption(context)
                             .copyWith(fontWeight: FontWeight.w600)),
                   ],
@@ -165,7 +166,9 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
               ),
               onPressed: hasSaved ? null : _saveSleep,
               child: Text(
-                hasSaved ? 'Kaydedildi' : 'Uyku verisini kaydet',
+                hasSaved
+                    ? AppLocalizations.of(context)!.todaySaved
+                    : AppLocalizations.of(context)!.todaySleepSave,
                 style: LifeType.body(context)
                     .copyWith(fontWeight: FontWeight.w600),
               ),
@@ -181,7 +184,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('SON 7 GÜN',
+                Text(AppLocalizations.of(context)!.todaySectionLast7Days,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
                 SizedBox(height: 80, child: _buildMiniTrend(date)),
@@ -285,7 +288,15 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][d.weekday - 1],
+              [
+                AppLocalizations.of(context)!.todayWeekdayShortMon,
+                AppLocalizations.of(context)!.todayWeekdayShortTue,
+                AppLocalizations.of(context)!.todayWeekdayShortWed,
+                AppLocalizations.of(context)!.todayWeekdayShortThu,
+                AppLocalizations.of(context)!.todayWeekdayShortFri,
+                AppLocalizations.of(context)!.todayWeekdayShortSat,
+                AppLocalizations.of(context)!.todayWeekdayShortSun,
+              ][d.weekday - 1],
               style: LifeType.caption(context).copyWith(
                 fontSize: 9,
                 color: isToday

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/shared/widgets/glass_button.dart';
@@ -19,9 +20,9 @@ class MarkerDetailScreen extends StatelessWidget {
       return Scaffold(
         backgroundColor: GlassTheme.bgPrimary,
         appBar: AppBar(backgroundColor: Colors.transparent),
-        body: const Center(
-          child: Text('Marker bulunamadı',
-              style: TextStyle(color: GlassTheme.textPrimary)),
+        body: Center(
+          child: Text(AppLocalizations.of(context)!.healthMarkerNotFound,
+              style: const TextStyle(color: GlassTheme.textPrimary)),
         ),
       );
     }
@@ -51,7 +52,7 @@ class MarkerDetailScreen extends StatelessWidget {
             _ImpactCard(marker: marker),
             const SizedBox(height: 24),
             GlassButton(
-              label: 'Yeni değer gir',
+              label: AppLocalizations.of(context)!.healthEnterNewValue,
               icon: Icons.add_rounded,
               variant: GlassButtonVariant.primary,
               expand: true,
@@ -129,7 +130,7 @@ class _RangeCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Referans aralığı',
+          Text(AppLocalizations.of(context)!.healthReferenceRange,
               style: GlassTheme.manrope(
                   fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 14),
@@ -140,16 +141,21 @@ class _RangeCard extends StatelessWidget {
               refHigh: marker.refHigh,
               unit: marker.unit),
           const SizedBox(height: 14),
-          const Row(
+          Row(
             children: [
-              _StatusChip(status: BloodMarkerStatus.low, label: 'Düşük'),
-              SizedBox(width: 8),
-              _StatusChip(status: BloodMarkerStatus.optimal, label: 'Optimal'),
-              SizedBox(width: 8),
+              const _StatusChip(status: BloodMarkerStatus.low, label: 'Düşük'),
+              const SizedBox(width: 8),
               _StatusChip(
-                  status: BloodMarkerStatus.borderline, label: 'Sınırda'),
-              SizedBox(width: 8),
-              _StatusChip(status: BloodMarkerStatus.high, label: 'Yüksek'),
+                  status: BloodMarkerStatus.optimal,
+                  label: AppLocalizations.of(context)!.healthStatusOptimal),
+              const SizedBox(width: 8),
+              _StatusChip(
+                  status: BloodMarkerStatus.borderline,
+                  label: AppLocalizations.of(context)!.healthStatusBorderlineLong),
+              const SizedBox(width: 8),
+              _StatusChip(
+                  status: BloodMarkerStatus.high,
+                  label: AppLocalizations.of(context)!.healthStatusHigh),
             ],
           ),
           if (marker.optimalLow != null || marker.optimalHigh != null) ...[
@@ -295,7 +301,7 @@ class _ImpactCard extends StatelessWidget {
           _ImpactRow(
             color: const Color(0xFF3B82F6),
             icon: Icons.arrow_downward_rounded,
-            title: 'Düşük olduğunda',
+            title: AppLocalizations.of(context)!.healthWhenLow,
             body: marker.lowImpact,
           ),
           const SizedBox(height: 14),
@@ -304,7 +310,7 @@ class _ImpactCard extends StatelessWidget {
           _ImpactRow(
             color: const Color(0xFFEF4444),
             icon: Icons.arrow_upward_rounded,
-            title: 'Yüksek olduğunda',
+            title: AppLocalizations.of(context)!.healthWhenHigh,
             body: marker.highImpact,
           ),
         ],

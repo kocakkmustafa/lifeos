@@ -85,22 +85,53 @@ Rules:
       throw AiParseException('API error ${response.statusCode}');
     }
 
-    final json = jsonDecode(response.body) as Map<String, dynamic>;
-    final candidates = json['candidates'] as List<dynamic>?;
-
-    if (candidates == null || candidates.isEmpty) {
-      throw AiParseException('No candidates returned');
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map<String, dynamic>) {
+      return _emptyResult;
     }
 
-    final text = candidates[0]['content']['parts'][0]['text'] as String;
+    final candidates = decoded['candidates'];
+    if (candidates is! List || candidates.isEmpty) {
+      // No candidates (e.g. safety block or empty response) — degrade to a
+      // low-confidence empty result instead of crashing the entry flow.
+      return _emptyResult;
+    }
+
+    final text = _extractText(candidates.first);
+    if (text == null || text.trim().isEmpty) {
+      return _emptyResult;
+    }
+
     final cleanText = _stripCodeFences(text.trim());
 
     try {
-      final parsed = jsonDecode(cleanText) as Map<String, dynamic>;
+      final parsed = jsonDecode(cleanText);
+      if (parsed is! Map<String, dynamic>) {
+        return _emptyResult;
+      }
       return AiParseResult.fromJson(parsed);
     } catch (e) {
       throw AiParseException('JSON parse failed: $e');
     }
+  }
+
+  /// Low-confidence, no-action result. Because [AiParseResult.needsConfirmation]
+  /// is true when confidence < 0.6, a malformed/empty Gemini response routes to
+  /// the manual confirmation path rather than throwing.
+  static const _emptyResult = AiParseResult(confidence: 0.0, actions: []);
+
+  /// Safely walks `candidate['content']['parts'][0]['text']`, returning null if
+  /// any hop is missing or the wrong type.
+  String? _extractText(dynamic candidate) {
+    if (candidate is! Map) return null;
+    final content = candidate['content'];
+    if (content is! Map) return null;
+    final parts = content['parts'];
+    if (parts is! List || parts.isEmpty) return null;
+    final first = parts.first;
+    if (first is! Map) return null;
+    final text = first['text'];
+    return text is String ? text : null;
   }
 
   String _stripCodeFences(String input) {

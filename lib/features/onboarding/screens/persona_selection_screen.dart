@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 
 /// Keys used in the (now secure) settings store for the persona feature.
@@ -54,64 +55,96 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
   String? _selected;
   bool _saving = false;
 
+  // NOTE: `id` is the stable identity persisted to Hive and used in
+  // equality checks (`p.id == _selected`). Only the displayed `title` /
+  // `tagline` are localized — resolved by id in [_personaTitle] /
+  // [_personaTagline] so storage + comparison stay untouched.
   static const _personas = <_Persona>[
     _Persona(
       id: 'athlete',
-      title: 'Sporcu',
-      tagline: 'Performans, recovery, antrenman',
       icon: Icons.fitness_center,
       color: Color(0xFFFF6B6B),
       defaultDashboards: ['Health', 'Recovery', 'Workout'],
     ),
     _Persona(
       id: 'professional',
-      title: 'Profesyonel',
-      tagline: 'Verimlilik, finans, denge',
       icon: Icons.work_outline,
       color: Color(0xFF4ECDC4),
       defaultDashboards: ['Finance', 'Today', 'Health'],
     ),
     _Persona(
       id: 'student',
-      title: 'Öğrenci',
-      tagline: 'Çalışma, flashcard, focus',
       icon: Icons.school_outlined,
       color: Color(0xFFFFD93D),
       defaultDashboards: ['Education', 'Today', 'Habits'],
     ),
     _Persona(
       id: 'parent',
-      title: 'Ebeveyn',
-      tagline: 'Aile, rutin, planlama',
       icon: Icons.family_restroom,
       color: Color(0xFFFF8FAB),
       defaultDashboards: ['Today', 'Finance', 'Health'],
     ),
     _Persona(
       id: 'retiree',
-      title: 'Emekli',
-      tagline: 'Sağlık, sosyal, hobi',
       icon: Icons.elderly,
       color: Color(0xFF95E1D3),
       defaultDashboards: ['Health', 'Life', 'Journal'],
     ),
     _Persona(
       id: 'entrepreneur',
-      title: 'Girişimci',
-      tagline: 'OKR, metric, growth',
       icon: Icons.rocket_launch,
       color: Color(0xFFC86B3C),
       defaultDashboards: ['Finance', 'Goals', 'Analytics'],
     ),
     _Persona(
       id: 'custom',
-      title: 'Özel',
-      tagline: 'Tüm dashboard\'lar açık, sen kur',
       icon: Icons.tune,
       color: Color(0xFF8800DE),
       defaultDashboards: [],
     ),
   ];
+
+  /// Localized display title for a persona id (storage uses the id).
+  static String _personaTitle(AppLocalizations l10n, String id) {
+    switch (id) {
+      case 'athlete':
+        return l10n.onboardingPersonaAthleteTitle;
+      case 'professional':
+        return l10n.onboardingPersonaProfessionalTitle;
+      case 'student':
+        return l10n.onboardingPersonaStudentTitle;
+      case 'parent':
+        return l10n.onboardingPersonaParentTitle;
+      case 'retiree':
+        return l10n.onboardingPersonaRetireeTitle;
+      case 'entrepreneur':
+        return l10n.onboardingPersonaEntrepreneurTitle;
+      case 'custom':
+      default:
+        return l10n.onboardingPersonaCustomTitle;
+    }
+  }
+
+  /// Localized display tagline for a persona id.
+  static String _personaTagline(AppLocalizations l10n, String id) {
+    switch (id) {
+      case 'athlete':
+        return l10n.onboardingPersonaAthleteTagline;
+      case 'professional':
+        return l10n.onboardingPersonaProfessionalTagline;
+      case 'student':
+        return l10n.onboardingPersonaStudentTagline;
+      case 'parent':
+        return l10n.onboardingPersonaParentTagline;
+      case 'retiree':
+        return l10n.onboardingPersonaRetireeTagline;
+      case 'entrepreneur':
+        return l10n.onboardingPersonaEntrepreneurTagline;
+      case 'custom':
+      default:
+        return l10n.onboardingPersonaCustomTagline;
+    }
+  }
 
   Future<void> _confirm() async {
     if (_selected == null) return;
@@ -166,7 +199,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      'KİMLİK SEÇİMİ',
+                      AppLocalizations.of(context)!.onboardingPersonaHeaderLabel,
                       style: TextStyle(
                         color: muted,
                         fontSize: 12,
@@ -184,7 +217,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Sen kimsin?',
+                    AppLocalizations.of(context)!.onboardingPersonaTitle,
                     style: TextStyle(
                       color: fg,
                       fontSize: 32,
@@ -194,9 +227,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Seçimin LifeOS\'u senin etrafında kurar — '
-                    'dashboard\'lar, varsayılan hedefler ve '
-                    'AI önerileri buna göre şekillenir.',
+                    AppLocalizations.of(context)!.onboardingPersonaSubtitle,
                     style: TextStyle(
                       color: muted,
                       fontSize: 14,
@@ -216,6 +247,10 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   for (final p in _personas)
                     _PersonaCard(
                       persona: p,
+                      title: _personaTitle(
+                          AppLocalizations.of(context)!, p.id),
+                      tagline: _personaTagline(
+                          AppLocalizations.of(context)!, p.id),
                       selected: _selected == p.id,
                       isDark: isDark,
                       fg: fg,
@@ -259,8 +294,10 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                           ),
                         )
                       : Text(_selected == null
-                          ? 'BİR KİMLİK SEÇ'
-                          : 'KİMLİĞİMİ ONAYLA →'),
+                          ? AppLocalizations.of(context)!
+                              .onboardingPersonaConfirmEmpty
+                          : AppLocalizations.of(context)!
+                              .onboardingPersonaConfirmSelected),
                 ),
               ),
             ),
@@ -273,16 +310,12 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
 
 class _Persona {
   final String id;
-  final String title;
-  final String tagline;
   final IconData icon;
   final Color color;
   final List<String> defaultDashboards;
 
   const _Persona({
     required this.id,
-    required this.title,
-    required this.tagline,
     required this.icon,
     required this.color,
     required this.defaultDashboards,
@@ -291,6 +324,8 @@ class _Persona {
 
 class _PersonaCard extends StatelessWidget {
   final _Persona persona;
+  final String title;
+  final String tagline;
   final bool selected;
   final bool isDark;
   final Color fg;
@@ -299,6 +334,8 @@ class _PersonaCard extends StatelessWidget {
 
   const _PersonaCard({
     required this.persona,
+    required this.title,
+    required this.tagline,
     required this.selected,
     required this.isDark,
     required this.fg,
@@ -359,7 +396,7 @@ class _PersonaCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    persona.title,
+                    title,
                     style: TextStyle(
                       color: fg,
                       fontSize: 18,
@@ -368,7 +405,7 @@ class _PersonaCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    persona.tagline,
+                    tagline,
                     style: TextStyle(
                       color: muted,
                       fontSize: 13,

@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/brain/routine_brain_sync.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// A compact "RUTİNLERİM" section for the Today screen.
@@ -36,12 +37,15 @@ class TodayRoutinesSection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Text('RUTİNLERİM', style: LifeType.sectionLabel(context)),
+              Text(AppLocalizations.of(context)!.routinesTodaySectionLabel,
+                  style: LifeType.sectionLabel(context)),
               const Spacer(),
               GestureDetector(
                 onTap: () => context.push('/routines'),
                 child: Text(
-                  remaining > 0 ? 'Tümünü gör (+$remaining)' : 'Tümünü gör',
+                  remaining > 0
+                      ? '${AppLocalizations.of(context)!.routinesTodaySeeAll} (+$remaining)'
+                      : AppLocalizations.of(context)!.routinesTodaySeeAll,
                   style: LifeType.caption(context).copyWith(
                     color: LifeTokens.accent,
                     fontWeight: FontWeight.w600,
@@ -55,13 +59,19 @@ class TodayRoutinesSection extends ConsumerWidget {
                   meta: '${_moduleLabel(r.moduleType)} · ${r.frequency}',
                   isKind: r.streakType == 'flexible',
                   onComplete: () async {
+                    final completedAt = DateTime.now();
                     await ref
                         .read(routineRepositoryProvider)
-                        .markCompleted(r.id, DateTime.now());
+                        .markCompleted(r.id, completedAt);
+                    // Beyin köprüsü: tamamlama beyni besler (içgörü için).
+                    await ref
+                        .read(routineBrainSyncProvider)
+                        .ingestCompletion(routineId: r.id, date: completedAt);
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content: Text('✓ "${r.name}" tamamlandı'),
+                      content: Text(AppLocalizations.of(context)!
+                          .routinesTodayCompletedSnack(r.name)),
                       duration: const Duration(milliseconds: 1400),
                     ));
                   },
@@ -91,12 +101,12 @@ class TodayRoutinesSection extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Henüz rutinin yok',
+                  AppLocalizations.of(context)!.routinesTodayEmptyTitle,
                   style: LifeType.body(context)
                       .copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  'Şablon kütüphanesinden seç ya da kendi rutinini oluştur',
+                  AppLocalizations.of(context)!.routinesTodayEmptySubtitle,
                   style: LifeType.caption(context),
                 ),
               ],
@@ -160,7 +170,7 @@ class _RoutineRow extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 4),
                     child: Tooltip(
-                      message: 'Nazik streak',
+                      message: AppLocalizations.of(context)!.routinesTodayGentleStreakTooltip,
                       child: Icon(Icons.spa,
                           size: 12,
                           color: LifeTokens.inkSecondary
@@ -177,11 +187,11 @@ class _RoutineRow extends StatelessWidget {
         ),
         IconButton(
           onPressed: onComplete,
-          icon: Icon(Icons.check_circle_outline,
+          icon: const Icon(Icons.check_circle_outline,
               color: LifeTokens.accent, size: 22),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-          tooltip: 'Tamamla',
+          tooltip: AppLocalizations.of(context)!.routinesTodayCompleteTooltip,
         ),
       ]),
     );

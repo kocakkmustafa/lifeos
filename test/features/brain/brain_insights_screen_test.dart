@@ -1,0 +1,203 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:lifeos/features/brain/brain_providers.dart';
+import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
+import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/semantic_index.dart';
+import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+
+/// Konfigüre edilebilir sahte cihaz-içi AI: model VARMIŞ gibi davranır
+/// (embed sabit vektör, generate sabit metin). Beyne-sor akışının grounded
+/// dalını test etmeyi sağlar — gerçek Gemma/indirme olmadan.
+class _FakeAi implements LocalAiService {
+  _FakeAi({this.gen = 'test cevabı'});
+
+  final String gen;
+
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<AiModelInfo> activeModel() async => AiModelInfo.none;
+  @override
+  Future<String> generate(String prompt,
+          {int maxTokens = 1024, double temperature = 0.7}) async =>
+      gen;
+  @override
+  Future<List<double>> embed(String text) async => const [1.0, 0.0];
+  @override
+  Future<Map<String, Object?>> extractStructured(
+          String prompt, Map<String, Object?> jsonSchema) async =>
+      const {};
+  @override
+  Future<String> transcribe(String audioPath, {String locale = 'tr-TR'}) async =>
+      '';
+  @override
+  Future<String> describeImage(String imagePath, String prompt) async => '';
+}
+
+/// Güçlü pozitif korelasyonlu (sleep ↔ mood) ölçüm hücreleriyle dolu repo +
+/// hücreleri sahte-embed vektörüyle hizalı semantic index üretir.
+///
+/// sleep/mood değerleri tam aynı yönde (r≈1.0) → BrainInsightService.scan
+/// strong verdict döndürür → ekran bir içgörü kartı gösterir.
+Future<(InMemoryBrainRepository, InMemorySemanticIndex)> _populated() async {
+  final repo = InMemoryBrainRepository();
+  final index = InMemorySemanticIndex();
+
+  const sleep = {1: 6.0, 2: 7.0, 3: 8.0, 4: 5.0, 5: 9.0, 6: 7.0};
+  const mood = {1: 6.0, 2: 7.0, 3: 8.0, 4: 5.0, 5: 9.0, 6: 7.0};
+
+  Future<void> add(String kind, Map<int, double> dayToValue) async {
+    for (final e in dayToValue.entries) {
+      final at = DateTime(2026, 5, e.key, 21);
+      final cell = Cell(
+        id: '$kind-${e.key}',
+        family: CellFamily.measurement,
+        domain: LifeDomain.health,
+        kind: kind,
+        label: kind,
+        occurredAt: at,
+        recordedAt: at,
+        provenance: Provenance.aiInferred,
+        data: {'value': e.value},
+      );
+      await repo.upsertCell(cell);
+      // Sahte embed vektörüyle ([1,0]) hizalı → GraphRAG tohumu bulur.
+      await index.put(cell.id, const [1.0, 0.0]);
+    }
+  }
+
+  await add('sleep', sleep);
+  await add('mood', mood);
+  return (repo, index);
+}
+
+Widget _harness({
+  required InMemoryBrainRepository repo,
+  required SemanticIndex index,
+  required LocalAiService ai,
+}) {
+  return ProviderScope(
+    overrides: [
+      brainRepositoryProvider.overrideWithValue(repo),
+      semanticIndexProvider.overrideWithValue(index),
+      localAiServiceProvider.overrideWithValue(ai),
+    ],
+    child: const MaterialApp(
+      locale: Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: BrainInsightsScreen(),
+    ),
+  );
+}
+
+/// Uzun test yüzeyi → tüm ListView içeriği (hero + örüntüler + BEYNE SOR +
+/// dipnot) tek karede render olur (lazy ListView off-screen build etmez).
+void _useTallView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1200, 7000);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+void main() {
+  testWidgets('ekran exception\'sız render olur ve içgörü kartı görünür',
+      (tester) async {
+    _useTallView(tester);
+    final (repo, index) = await _populated();
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, ai: _FakeAi()),
+    );
+    // FutureProvider taraması çözülür.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // Hero + bölüm etiketleri render oldu (Cross-Domain Insights v2 tasarımı).
+    expect(find.text('Çapraz örüntüler.'), findsOneWidget);
+    expect(find.text('SON 90 GÜN'), findsOneWidget);
+    expect(find.text('BEYNE SOR'), findsOneWidget);
+
+    // sleep × mood güçlü örüntü satırı: tag (okunur kanonik etiket) + yön-cümle +
+    // güç değeri (|r|≈1.00) + "Güçlü · N" filtre çipi.
+    expect(find.text('UYKU × RUH HALI'), findsOneWidget);
+    expect(find.textContaining('yükselme eğiliminde'), findsOneWidget);
+    expect(find.textContaining('Güçlü · 1'), findsOneWidget);
+
+    // Disclaimer dipnotu daima var.
+    expect(
+      find.textContaining('teşhis/yatırım tavsiyesi'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('beyne-sor akışı (grounded): cevap + dayanak hücre notu gösterir',
+      (tester) async {
+    _useTallView(tester);
+    final (repo, index) = await _populated();
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, ai: _FakeAi(gen: 'test cevabı')),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.enterText(find.byType(TextField), 'nasıl uyuyorum?');
+    await tester.tap(find.widgetWithText(LifeButton, 'Beyne sor'));
+    await tester.pump(); // setState: _asking = true
+    await tester.pump(const Duration(milliseconds: 50)); // answer future çözülür
+
+    // Sahte Gemma metni + "dayandığı N hücre" şeffaflık notu.
+    expect(find.text('test cevabı'), findsOneWidget);
+    expect(find.textContaining('Dayandığı'), findsOneWidget);
+    expect(find.textContaining('hücre'), findsWidgets);
+  });
+
+  testWidgets('boş repo → nazik boş-durum görünür, ekran patlamaz',
+      (tester) async {
+    _useTallView(tester);
+    final repo = InMemoryBrainRepository();
+    final index = InMemorySemanticIndex();
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, ai: _FakeAi()),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(
+      find.textContaining('Yeterli veri toplandıkça'),
+      findsOneWidget,
+    );
+    // İçgörü kartı YOK.
+    expect(find.text('sleep ↔ mood'), findsNothing);
+  });
+
+  testWidgets('model yok (stub): beyne-sor deterministik fallback gösterir',
+      (tester) async {
+    _useTallView(tester);
+    final (repo, index) = await _populated();
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, ai: const LocalAiServiceStub()),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.enterText(find.byType(TextField), 'bir soru');
+    await tester.tap(find.widgetWithText(LifeButton, 'Beyne sor'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // Stub embed boş → grounded=false → dürüst fallback: sohbet için model
+    // gerekir + deterministik örüntülere yönlendirir (dead-end değil).
+    expect(
+      find.textContaining('cihaz-içi AI modeli gerekir'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('örüntüler'), findsWidgets);
+  });
+}

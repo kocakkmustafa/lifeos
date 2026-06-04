@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/app/di/exports/finance_models.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -29,22 +32,39 @@ class _FinanceQuickEntryScreenState
   bool _editingDecimal = false;
   int _categoryIdx = 0;
 
-  static const _categories = [
-    ('Market', Icons.shopping_basket_outlined),
-    ('Yemek', Icons.restaurant_outlined),
-    ('Ulaşım', Icons.directions_car_outlined),
-    ('Faturalar', Icons.receipt_long_outlined),
-    ('Sağlık', Icons.health_and_safety_outlined),
-    ('Eğlence', Icons.celebration_outlined),
-    ('Eğitim', Icons.menu_book_outlined),
-    ('Diğer', Icons.more_horiz),
+  // Display-only category labels; selection is index-based (`_categoryIdx`),
+  // so labels are localized at build time without affecting any comparison.
+  static const _categoryIcons = [
+    Icons.shopping_basket_outlined,
+    Icons.restaurant_outlined,
+    Icons.directions_car_outlined,
+    Icons.receipt_long_outlined,
+    Icons.health_and_safety_outlined,
+    Icons.celebration_outlined,
+    Icons.menu_book_outlined,
+    Icons.more_horiz,
   ];
+
+  List<String> _categoryLabels(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      l10n.financeCategoryGroceries,
+      l10n.financeCategoryFood,
+      l10n.financeCategoryTransport,
+      l10n.financeCategoryBills,
+      l10n.financeCategoryHealth,
+      l10n.financeCategoryEntertainment,
+      l10n.financeCategoryEducation,
+      l10n.financeCategoryOther,
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: 'Finans · Yeni işlem',
+        leftLabel: l10n.financeTopBarNewEntry,
         trailing: [
           IconButton(
             icon: const Icon(Icons.close, size: 18),
@@ -62,15 +82,16 @@ class _FinanceQuickEntryScreenState
           const SizedBox(height: LifeTokens.space5),
           _amountDisplay(context),
           const SizedBox(height: LifeTokens.space4),
-          _field(context, 'Açıklama', 'Migros · Akmerkez'),
-          _field(context, 'Tarih', 'Bugün · 18:42'),
-          _field(context, 'Hesap', 'Garanti · Bonus',
+          _field(context, l10n.financeQuickFieldDescription, 'Migros · Akmerkez'),
+          _field(context, l10n.financeQuickFieldDate, 'Bugün · 18:42'),
+          _field(context, l10n.financeQuickFieldAccount, 'Garanti · Bonus',
               trailingIcon: Icons.keyboard_arrow_down),
-          _field(context, 'Etiket', '+ etiket ekle', placeholder: true),
+          _field(context, l10n.financeQuickFieldTag,
+              l10n.financeQuickAddTagPlaceholder, placeholder: true),
           const SizedBox(height: LifeTokens.space5),
           _aiSuggestion(context),
           const SizedBox(height: LifeTokens.space5),
-          Text('KATEGORİ', style: LifeType.sectionLabel(context)),
+          Text(l10n.financeQuickCategoryLabel, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _categoryGrid(context),
           const SizedBox(height: LifeTokens.space5),
@@ -84,10 +105,10 @@ class _FinanceQuickEntryScreenState
               child: InkWell(
                 borderRadius:
                     BorderRadius.circular(LifeTokens.radiusCard),
-                onTap: () {},
+                onTap: _save,
                 child: Center(
                   child: Text(
-                    'İşlemi kaydet',
+                    l10n.financeQuickSaveButton,
                     style: LifeType.body(context).copyWith(
                       fontSize: 14,
                       color: LifeTokens.bgPrimary,
@@ -104,8 +125,13 @@ class _FinanceQuickEntryScreenState
   }
 
   Widget _segmentControl(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final opts = const [_TxType.expense, _TxType.income, _TxType.transfer];
-    const labels = ['Gider', 'Gelir', 'Transfer'];
+    final labels = [
+      l10n.financeQuickSegmentExpense,
+      l10n.financeQuickSegmentIncome,
+      l10n.financeQuickSegmentTransfer,
+    ];
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -218,6 +244,7 @@ class _FinanceQuickEntryScreenState
   }
 
   Widget _aiSuggestion(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -244,12 +271,12 @@ class _FinanceQuickEntryScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '"Market" kategorisi olarak işaretledim.',
+                  l10n.financeQuickAiCategorized,
                   style: LifeType.aiVoice(context).copyWith(fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Konum + tutar + saat → Migros marketi pattern\'iyle eşleşti. Yanlışsa aşağıdan değiştir.',
+                  l10n.financeQuickAiCategorizedDetail,
                   style: LifeType.caption(context).copyWith(fontSize: 13),
                 ),
               ],
@@ -261,6 +288,7 @@ class _FinanceQuickEntryScreenState
   }
 
   Widget _categoryGrid(BuildContext context) {
+    final labels = _categoryLabels(context);
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -269,7 +297,7 @@ class _FinanceQuickEntryScreenState
       crossAxisSpacing: 10,
       childAspectRatio: 1.05,
       children: [
-        for (var i = 0; i < _categories.length; i++)
+        for (var i = 0; i < _categoryIcons.length; i++)
           GestureDetector(
             onTap: () => setState(() => _categoryIdx = i),
             child: Container(
@@ -289,7 +317,7 @@ class _FinanceQuickEntryScreenState
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
-                    _categories[i].$2,
+                    _categoryIcons[i],
                     size: 22,
                     color: i == _categoryIdx
                         ? LifeTokens.bgPrimary
@@ -297,7 +325,7 @@ class _FinanceQuickEntryScreenState
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _categories[i].$1,
+                    labels[i],
                     style: LifeType.caption(context).copyWith(
                       fontSize: 12,
                       color: i == _categoryIdx
@@ -346,6 +374,71 @@ class _FinanceQuickEntryScreenState
           ),
       ],
     );
+  }
+
+  /// Maps the three UI segments onto the persisted [FinanceEntryType]s.
+  /// The data model has no dedicated "transfer" type; a transfer keeps money
+  /// you own, so it is recorded as a savings movement.
+  String get _entryType {
+    switch (_type) {
+      case _TxType.income:
+        return FinanceEntryType.income;
+      case _TxType.transfer:
+        return FinanceEntryType.savings;
+      case _TxType.expense:
+        return FinanceEntryType.expense;
+    }
+  }
+
+  void _save() {
+    final l10n = AppLocalizations.of(context)!;
+    // Build the amount from the numpad state (whole + up to 2 decimals).
+    final decimals = _decimal.isEmpty ? '0' : _decimal;
+    final amount = double.tryParse('$_whole.$decimals') ?? 0;
+
+    if (amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.financeEntryInvalidAmountSnack,
+            style:
+                LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
+          ),
+          backgroundColor: LifeTokens.danger,
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
+      return;
+    }
+
+    final date = ref.read(financeTodayDateProvider);
+    final entry = DailyFinanceEntry(
+      date: date,
+      type: _entryType,
+      amount: amount,
+      category: _categoryLabels(context)[_categoryIdx],
+    );
+    ref.read(financeEntriesProvider(date).notifier).addEntry(entry);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.todaySaved,
+          style: LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
+        ),
+        backgroundColor: LifeTokens.inkPrimary,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/finance');
+    }
   }
 
   void _onKey(String k) {

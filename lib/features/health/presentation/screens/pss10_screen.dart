@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
@@ -47,8 +48,8 @@ class _PSS10ScreenState extends ConsumerState<PSS10Screen> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        title: const Text('PSS-10 Değerlendirmesi',
-            style: TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600)),
+        title: Text(AppLocalizations.of(context)!.healthPss10ScreenTitle,
+            style: const TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600)),
         backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,
         elevation: 0,
         iconTheme: const IconThemeData(color: Color(0xFF1F1E1B), size: 18),

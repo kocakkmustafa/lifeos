@@ -319,8 +319,11 @@ void main() {
 
       test('getNutritionSummary isGoalMet for met goals', () {
         final today = DateTime.now();
+        // Chicken breast 100g = 165 kcal. isGoalMet('calories') uses a >= 0.9
+        // progress threshold, so the calorie goal must be one the logged meal
+        // actually reaches (165 / 150 = 1.10 ≥ 0.9).
         final goals = {
-          'calories': 200.0,
+          'calories': 150.0,
           'protein': 20.0,
           'carbs': 100.0,
           'fat': 30.0,
@@ -565,8 +568,10 @@ void main() {
 
       test('setDailyGoals affects getNutritionSummary', () {
         final today = DateTime.now();
+        // Apple 100g = 52 kcal. To assert progress exceeds the goal, the
+        // calorie goal must sit below the logged energy (52 / 40 = 1.30 > 1.0).
         final newGoals = {
-          'calories': 150.0,
+          'calories': 40.0,
           'protein': 10.0,
           'carbs': 20.0,
           'fat': 5.0,

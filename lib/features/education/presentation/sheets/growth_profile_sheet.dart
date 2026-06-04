@@ -4,6 +4,7 @@ import 'package:lifeos/features/education/domain/entities/growth_profile.dart';
 import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class GrowthProfileSheet extends ConsumerStatefulWidget {
   const GrowthProfileSheet({super.key});
@@ -87,47 +88,47 @@ class _GrowthProfileSheetState extends ConsumerState<GrowthProfileSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('GELİŞİM PROFİLİ',
+            Text(AppLocalizations.of(context)!.educationGrowthProfileLabel,
                 style: LifeType.sectionLabel(context)),
             const SizedBox(height: 6),
-            Text('Profili Kişiselleştir',
+            Text(AppLocalizations.of(context)!.educationGrowthProfileTitle,
                 style: LifeType.h1(context).copyWith(fontSize: 20)),
             const SizedBox(height: 4),
-            Text('Öğrenme motorunu kişiselleştir.',
+            Text(AppLocalizations.of(context)!.educationGrowthProfileSubtitle,
                 style: LifeType.caption(context)),
             const SizedBox(height: 16),
-            _buildTextField(context, 'Kariyer Hedefi',
-                'örn. Senior ML Engineer', _goalController),
+            _buildTextField(context, AppLocalizations.of(context)!.educationGrowthProfileCareerGoal,
+                AppLocalizations.of(context)!.educationGrowthProfileCareerGoalHint, _goalController),
             const SizedBox(height: 12),
             _buildTextField(
                 context,
-                'İlgi Alanları',
-                'Virgülle ayır (örn. Python, Sistem Tasarımı)',
+                AppLocalizations.of(context)!.educationGrowthProfileInterests,
+                AppLocalizations.of(context)!.educationGrowthProfileInterestsHint,
                 _interestsController),
             const SizedBox(height: 12),
             _buildDropdown(
                 context,
-                'Seviye',
+                AppLocalizations.of(context)!.educationGrowthProfileLevel,
                 _skillLevel,
                 const ['beginner', 'intermediate', 'advanced'],
                 (v) => setState(() => _skillLevel = v!)),
             const SizedBox(height: 12),
             _buildDropdown(
                 context,
-                'Öğrenme Tercihi',
+                AppLocalizations.of(context)!.educationGrowthProfileLearningPreference,
                 _learningPreference,
                 const ['reading', 'video', 'podcast', 'mixed'],
                 (v) => setState(() => _learningPreference = v!)),
             const SizedBox(height: 12),
             _buildDropdown(
                 context,
-                'Odak Yoğunluğu',
+                AppLocalizations.of(context)!.educationGrowthProfileFocusIntensity,
                 _focusIntensity,
                 const ['low', 'medium', 'high'],
                 (v) => setState(() => _focusIntensity = v!)),
             const SizedBox(height: 24),
             LifeButton.accent(
-              label: 'Profili Kaydet',
+              label: AppLocalizations.of(context)!.educationGrowthProfileSave,
               onPressed: _save,
             ),
             const SizedBox(height: 16),
