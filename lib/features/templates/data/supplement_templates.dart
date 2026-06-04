@@ -26,7 +26,7 @@ class SupplementTemplates {
         _omega3,
       ];
 
-  static final _foundationalStack = PresetTemplate(
+  static final _foundationalStack = const PresetTemplate(
     id: 'foundational',
     title: 'Temel Stack — Çoğu için',
     subtitle: 'D3 · Magnezyum · Omega-3 — başlangıç',
@@ -42,8 +42,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'evidenceLevel': 'A', 'safety': 'high'},
-    evidence: const EvidenceCard(
+    metadata: {'evidenceLevel': 'A', 'safety': 'high'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -66,7 +66,7 @@ class SupplementTemplates {
       safety:
           'D3: hiperkalsemi/sarkoidoz/hiperparatiroidizmde dikkat; 4.000 IU/gün üzerini kendi kendinize kullanmayın. Omega-3: >3 g/gün AF + antikoagülanla kanama riski.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Vitamin D3',
         detail: '2000-4000 IU/gün',
@@ -85,7 +85,7 @@ class SupplementTemplates {
     ],
   );
 
-  static final _morningStack = PresetTemplate(
+  static final _morningStack = const PresetTemplate(
     id: 'morning_stack',
     title: 'Sabah Stack — Enerji + Odak',
     subtitle: 'Uyanıştan 1 saat sonra',
@@ -100,8 +100,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'timeOfDay': 'morning'},
-    evidence: const EvidenceCard(
+    metadata: {'timeOfDay': 'morning'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -117,7 +117,7 @@ class SupplementTemplates {
       safety:
           'Kronik böbrek hastalığı/yetmezliğinde hekime danışmadan kullanmayın. Kreatin serum kreatinin değerini yükseltebilir — bu bir lab artefaktıdır, gerçek böbrek hasarı değildir.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Vitamin D3',
         detail: '4000 IU',
@@ -141,7 +141,7 @@ class SupplementTemplates {
     ],
   );
 
-  static final _eveningStack = PresetTemplate(
+  static final _eveningStack = const PresetTemplate(
     id: 'evening_stack',
     title: 'Akşam Stack — Uyku + Toparlanma',
     subtitle: 'Yatmadan 30-60 dk önce',
@@ -156,8 +156,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'timeOfDay': 'evening'},
-    evidence: const EvidenceCard(
+    metadata: {'timeOfDay': 'evening'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -181,7 +181,7 @@ class SupplementTemplates {
       safety:
           'Otoimmün hastalık (RA/lupus/MS), gebelik ve tiroid ilacı (TSH takibi) ile dikkat. Nadir idiyosenkratik hepatotoksisite: sarılık veya yüksek ALT/AST\'de hemen kesin. Sedatif/immünosupresanla doktor onayı.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Magnezyum Glisinat',
         detail: '300-400 mg',
@@ -205,7 +205,7 @@ class SupplementTemplates {
     ],
   );
 
-  static final _preWorkoutStack = PresetTemplate(
+  static final _preWorkoutStack = const PresetTemplate(
     id: 'pre_workout',
     title: 'Antrenman Öncesi — Performans',
     subtitle: '30-45 dk önce',
@@ -219,8 +219,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Antrenman günleri',
-    metadata: const {'timing': '30-45min pre-workout'},
-    evidence: const EvidenceCard(
+    metadata: {'timing': '30-45min pre-workout'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -236,7 +236,7 @@ class SupplementTemplates {
       safety:
           'Kronik böbrek hastalığında hekime danışın. Kafein içeriği nedeniyle akşam antrenmanlarında düşük doz/kafeinsiz tercih edin (uyku korunması).',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Kafein',
         detail: '200-400 mg',
@@ -260,7 +260,7 @@ class SupplementTemplates {
     ],
   );
 
-  static final _longevityStack = PresetTemplate(
+  static final _longevityStack = const PresetTemplate(
     id: 'longevity',
     title: 'Uzun Ömür Stack',
     subtitle: 'Bryan Johnson + Huberman + Sinclair',
@@ -275,8 +275,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.expert,
     duration: 'Sürekli',
-    metadata: const {'evidenceLevel': 'B', 'cost': 'high'},
-    evidence: const EvidenceCard(
+    metadata: {'evidenceLevel': 'B', 'cost': 'high'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -299,7 +299,7 @@ class SupplementTemplates {
       safety:
           'Omega-3 >3 g/gün AF riski; D3 granülomatöz hastalıkta izlem; antikoagülan kullananlar doktor görüşü almalı.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'NMN',
         detail: '500-1000 mg/sabah',
@@ -328,7 +328,7 @@ class SupplementTemplates {
     ],
   );
 
-  static final _sleepStack = PresetTemplate(
+  static final _sleepStack = const PresetTemplate(
     id: 'sleep',
     title: 'Uyku Optimizasyon Stack',
     subtitle: 'Derin uyku + REM artırma',
@@ -343,8 +343,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Gerektiğinde',
-    metadata: const {'timeOfDay': 'evening_45min_before_bed'},
-    evidence: const EvidenceCard(
+    metadata: {'timeOfDay': 'evening_45min_before_bed'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -367,7 +367,7 @@ class SupplementTemplates {
       safety:
           'Magnezyum: ciddi böbrek yetmezliğinde (eGFR<30) kontrendike; antibiyotiklerle 2 saat arayla. Melatonin: gebelik/çocukta doktor gözetimi; otoimmün/antikoagülanla dikkat.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Magnezyum Threonate',
         detail: '144 mg',
@@ -391,7 +391,7 @@ class SupplementTemplates {
     ],
   );
 
-  static final _immunityStack = PresetTemplate(
+  static final _immunityStack = const PresetTemplate(
     id: 'immunity',
     title: 'Bağışıklık Stack',
     subtitle: 'Soğuk algınlığı + viral korunma',
@@ -406,8 +406,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Mevsimsel',
-    metadata: const {'season': 'winter'},
-    evidence: const EvidenceCard(
+    metadata: {'season': 'winter'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -423,7 +423,7 @@ class SupplementTemplates {
       safety:
           'Uzun süre >40 mg/gün çinko bakır eksikliğine + nöropatiye yol açabilir. Antibiyotik/demir ile şelasyon (2 saat arayla); mide bulantısı için yemekle alın.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Vitamin C',
         detail: '1000-2000 mg',
@@ -452,7 +452,7 @@ class SupplementTemplates {
     ],
   );
 
-  static final _veganStack = PresetTemplate(
+  static final _veganStack = const PresetTemplate(
     id: 'vegan',
     title: 'Vegan/Vegetariyan Zorunlu Stack',
     subtitle: 'Eksiklik önleme — kritik',
@@ -467,8 +467,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'mandatory': true, 'diet': 'vegan'},
-    evidence: const EvidenceCard(
+    metadata: {'mandatory': true, 'diet': 'vegan'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -484,7 +484,7 @@ class SupplementTemplates {
       safety:
           'Veganlar için güvenlik açısından KRİTİK takviye — atlanmamalı. Leber kalıtsal optik nöropatisinde siyanokobalamin kontrendike → hidroksikobalamin kullanın.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'B12 (Methylcobalamin)',
         detail: '1000 mcg/gün',
@@ -520,7 +520,7 @@ class SupplementTemplates {
 
   // ── Yeni: kadın fizyolojisi (eksik-alan araştırmasından) ──
 
-  static final _pmsCalcium = PresetTemplate(
+  static final _pmsCalcium = const PresetTemplate(
     id: 'pms_calcium',
     title: 'PMS için Kalsiyum Takviyesi',
     subtitle: 'Luteal faz · semptom azaltma',
@@ -535,14 +535,14 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.beginner,
     duration: 'En az 3 döngü',
-    metadata: const {'dose': '1000-1200mg', 'phase': 'luteal'},
-    items: const [
+    metadata: {'dose': '1000-1200mg', 'phase': 'luteal'},
+    items: [
       TemplateItem(name: 'Önce diyet', detail: 'Süt ürünleri/yeşillikle artır'),
       TemplateItem(
           name: 'Bölünmüş doz', detail: '600 mg × 2 (toplam 1000-1200)'),
       TemplateItem(name: 'En az 3 döngü', detail: 'Etki birikimli'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.rct,
       citations: [
         Citation(
@@ -561,7 +561,7 @@ class SupplementTemplates {
     ),
   );
 
-  static final _menstrualIron = PresetTemplate(
+  static final _menstrualIron = const PresetTemplate(
     id: 'menstrual_iron',
     title: 'Menstrüel Demir Takibi',
     subtitle: 'Ferritin izle · enerji & performans',
@@ -577,8 +577,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yılda bir kontrol',
-    metadata: const {'biomarker': 'ferritin'},
-    items: const [
+    metadata: {'biomarker': 'ferritin'},
+    items: [
       TemplateItem(name: 'Yılda bir ferritin', detail: 'Kan testiyle ölç'),
       TemplateItem(
           name: 'Emilimi artır', detail: 'C vitaminiyle, çay/kahveden uzak'),
@@ -586,7 +586,7 @@ class SupplementTemplates {
           name: 'Doktor gözetimi',
           detail: 'Doz kan sonucuna göre kişiselleştir'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -606,7 +606,7 @@ class SupplementTemplates {
 
   // ── Yeni: bağırsak sağlığı / mikrobiyom (eksik-alan araştırmasından) ──
 
-  static final _prebioticFiber = PresetTemplate(
+  static final _prebioticFiber = const PresetTemplate(
     id: 'prebiotic_fiber',
     title: 'Prebiyotik Lif (İnülin/FOS/GOS)',
     subtitle: 'Faydalı bakterileri besle',
@@ -622,14 +622,14 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'dose': '5-10g'},
-    items: const [
+    metadata: {'dose': '5-10g'},
+    items: [
       TemplateItem(name: '3-5 g ile başla', detail: 'GI uyumu için'),
       TemplateItem(name: '2 haftada 5-10 g', detail: 'Kademeli artır'),
       TemplateItem(
           name: 'Besinden de al', detail: 'Soğan, sarımsak, pırasa, muz'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -647,7 +647,7 @@ class SupplementTemplates {
     ),
   );
 
-  static final _probioticGutBrain = PresetTemplate(
+  static final _probioticGutBrain = const PresetTemplate(
     id: 'probiotic_gut_brain',
     title: 'Probiyotik — Bağırsak-Beyin Ekseni',
     subtitle: 'Ruh hali · tedavi yerine geçmez',
@@ -663,14 +663,14 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.intermediate,
     duration: '4-8 hafta',
-    metadata: const {'cfu': '>=1e9', 'multistrain': true},
-    items: const [
+    metadata: {'cfu': '>=1e9', 'multistrain': true},
+    items: [
       TemplateItem(
           name: 'Çok-suşlu', detail: 'Lactobacillus + Bifidobacterium'),
       TemplateItem(name: '≥10⁹ CFU/gün', detail: 'Yeterli doz'),
       TemplateItem(name: '4-8 hafta', detail: 'Standart tedaviye EK olarak'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -689,7 +689,7 @@ class SupplementTemplates {
   );
 
   // ── Dismenore için bitkisel/mineral destek ────────────────────────────
-  static final _periodGinger = PresetTemplate(
+  static final _periodGinger = const PresetTemplate(
     id: 'period_ginger',
     title: 'Dismenore için Zencefil',
     subtitle: 'İlk 3-4 gün · 750-2000 mg',
@@ -707,8 +707,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Adetin ilk 3-4 günü',
-    metadata: const {'phase': 'menstrual', 'dose': '750-2000mg'},
-    evidence: const EvidenceCard(
+    metadata: {'phase': 'menstrual', 'dose': '750-2000mg'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -724,14 +724,14 @@ class SupplementTemplates {
       safety:
           'Yüksek doz zencefil mide rahatsızlığı yapabilir ve kan sulandırıcılarla (warfarin vb.) etkileşebilir; kanama bozukluğu, ameliyat öncesi dönem veya antikoagülan kullanımında hekime danış. Gebelikte yüksek dozdan kaçın. Şiddetli/ilerleyen adet ağrısında jinekolojik değerlendirme şart.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '750-2000 mg/gün', detail: 'Bölünmüş doz (250-500 mg ×3)'),
       TemplateItem(name: 'İlk 3-4 gün', detail: 'İsteğe bağlı 1-2 gün önce başla'),
       TemplateItem(name: 'Sadece ağrılı döngüde', detail: 'Tetiklenen alışkanlık'),
     ],
   );
 
-  static final _periodZinc = PresetTemplate(
+  static final _periodZinc = const PresetTemplate(
     id: 'period_zinc',
     title: 'Dismenore için Çinko',
     subtitle: 'İkincil seçenek · ≥8 hafta',
@@ -748,8 +748,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.beginner,
     duration: '≥8 hafta',
-    metadata: const {'phase': 'menstrual', 'dose': '7-50mg'},
-    evidence: const EvidenceCard(
+    metadata: {'phase': 'menstrual', 'dose': '7-50mg'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -765,7 +765,7 @@ class SupplementTemplates {
       safety:
           'Uzun süreli yüksek doz çinko (>40 mg/gün) bakır eksikliğine ve bağışıklık baskılanmasına yol açabilir; üst güvenli sınır genel olarak 40 mg/gün elementer çinkodur. Sürekli yüksek doz kullanmadan önce hekime danış. Şiddetli adet ağrısında jinekolojik değerlendirme şart.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '~7-50 mg elementer çinko', detail: 'Ör. çinko glukonat'),
       TemplateItem(
         name: '≥8 hafta düzenli',
@@ -777,7 +777,7 @@ class SupplementTemplates {
   );
 
   // ── Standalone mikrobesinler (D3 / Magnezyum / Omega-3) ───────────────
-  static final _vitaminD3 = PresetTemplate(
+  static final _vitaminD3 = const PresetTemplate(
     id: 'vitamin_d3',
     title: 'D Vitamini (D3) — Hedefli',
     subtitle: 'Önce ölç, eksikse düzelt',
@@ -796,8 +796,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Eksikse, takiple',
-    metadata: const {'measure_first': true, 'ul': 4000},
-    evidence: const EvidenceCard(
+    metadata: {'measure_first': true, 'ul': 4000},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -834,7 +834,7 @@ class SupplementTemplates {
       safety:
           'Üst sınır 4000 IU/gün — rutin aşmayın; hekim önerisi olmadan mega-doz (≥10.000 IU/gün) ALMAYIN. Dikkat: hiperkalsemi/hiperparatiroidi/sarkoidoz/lenfoma (aşırı duyarlılık), böbrek taşı öyküsü (kalsiyum+D taş riskini ~%17 artırdı), tiazid/digoksin etkileşimi. Hiperkalsemi belirtileri (aşırı susama, bulantı, kabızlık, halsizlik, kafa karışıklığı) → durdurup hekime başvur. En güvenlisi: önce 25-OH-D ölçtür, yalnızca düşükse düzelt.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Önce 25-OH-D ölçtür',
         detail: 'Kan düzeyi',
@@ -845,7 +845,7 @@ class SupplementTemplates {
     ],
   );
 
-  static final _magnesium = PresetTemplate(
+  static final _magnesium = const PresetTemplate(
     id: 'magnesium',
     title: 'Magnezyum Takviyesi',
     subtitle: 'Kabızlık/uyku · orta-karışık kanıt',
@@ -863,8 +863,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Endikasyona göre',
-    metadata: const {'ul_supplement': 350, 'form': 'sitrat/glisinat'},
-    evidence: const EvidenceCard(
+    metadata: {'ul_supplement': 350, 'form': 'sitrat/glisinat'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -901,7 +901,7 @@ class SupplementTemplates {
       safety:
           'Takviye üst sınırı 350 mg/gün elementer magnezyum (gıdadan geleni kapsamaz). En sık yan etki ishal. BÖBREK YETMEZLİĞİ/kronik böbrek hastalığında birikir → hayatı tehdit eden hipermagnezemi (düşük tansiyon, kas güçsüzlüğü, solunum baskılanması, kalp durması); bu grupta hekim gözetimi olmadan KULLANILMAMALI. Antibiyotik (tetrasiklin/kinolon), bifosfonat ve tiroid ilacıyla en az 2 saat arayla alın.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Form: sitrat/glisinat', detail: 'Oksit zayıf emilir'),
       TemplateItem(name: 'Takviye UL 350 mg/gün', detail: 'Aşma'),
       TemplateItem(
@@ -912,7 +912,7 @@ class SupplementTemplates {
     ],
   );
 
-  static final _omega3 = PresetTemplate(
+  static final _omega3 = const PresetTemplate(
     id: 'omega3',
     title: 'Omega-3 (EPA+DHA)',
     subtitle: 'Trigliserit güçlü · genel KV karışık',
@@ -931,8 +931,8 @@ class SupplementTemplates {
     domain: TemplateDomain.supplement,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'otc_max': '1-2g', 'high_dose': 'hekim'},
-    evidence: const EvidenceCard(
+    metadata: {'otc_max': '1-2g', 'high_dose': 'hekim'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.rct,
       citations: [
         Citation(
@@ -969,7 +969,7 @@ class SupplementTemplates {
       safety:
           'Reçetesiz takviyede genel olarak ≤1-2 g/gün EPA+DHA makul; 3-4 g/gün yalnızca hekim gözetiminde. Dikkat/kaçınma: atriyal fibrilasyon öyküsü (yüksek doz AF riskini ~1.5×), kan sulandırıcı (varfarin/DOAK/aspirin) veya ameliyat öncesi (kanama — ~7 gün önce kesilmesi önerilir), yüksek LDL (DHA ağırlıklı ürünler LDL\'yi biraz yükseltebilir), balık alerjisi. Üçüncü-taraf test edilmiş (saflık/tazelik) ürün tercih et; acımış balık yağı pro-oksidandır.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'OTC ≤1-2 g/gün EPA+DHA', detail: 'Yüksek doz hekimle'),
       TemplateItem(
         name: 'AF/kan sulandırıcıda dikkat',

@@ -25,7 +25,7 @@ class FinanceTemplates {
     _payYourselfFirst,
   ];
 
-  static final _fiftyThirtyTwenty = PresetTemplate(
+  static final _fiftyThirtyTwenty = const PresetTemplate(
     id: 'budget_50_30_20',
     title: '50/30/20 Kuralı',
     subtitle: 'Senator Elizabeth Warren · klasik',
@@ -41,8 +41,8 @@ class FinanceTemplates {
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Aylık',
-    metadata: const {'needs': 50, 'wants': 30, 'savings': 20},
-    evidence: const EvidenceCard(
+    metadata: {'needs': 50, 'wants': 30, 'savings': 20},
+    evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
@@ -56,7 +56,7 @@ class FinanceTemplates {
       caveat:
           '50/30/20\'nin deneysel doğrulaması YOK — iflaslardan türetilmiş bir buluşsal kuraldır. Birçok kentte konut tek başına gelirin %40-50\'sini aşıyor; bunu bir reçete değil, hizalanma sorununu tespit eden TANISAL araç olarak kullan.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: '%50 İhtiyaç',
         detail: 'Kira, fatura, market, ulaşım',
@@ -75,7 +75,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _zeroBased = PresetTemplate(
+  static final _zeroBased = const PresetTemplate(
     id: 'zero_based',
     title: 'Sıfır-Bazlı Bütçe',
     subtitle: 'YNAB · her kuruşun görevi var',
@@ -90,8 +90,8 @@ class FinanceTemplates {
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.advanced,
     duration: 'Aylık',
-    metadata: const {'method': 'zero_sum', 'tool': 'YNAB'},
-    evidence: const EvidenceCard(
+    metadata: {'method': 'zero_sum', 'tool': 'YNAB'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.expertConsensus,
       citations: [
         Citation(
@@ -124,7 +124,7 @@ class FinanceTemplates {
       safety:
           'Saf ZBB bakiyeyi sıfırladığı için önce acil-durum fonu + gerçekçi "tampon kategori" ayır, yoksa beklenmedik giderde kart borcuna düşersin. Sürekli kalem-kalem izleme yorucudur; bırakılırsa sistem çöker — terk edilen ZBB yerine tutarlı bir 50/30/20 daha iyidir. Bu bir bütçe disiplinidir, getiri stratejisi değil.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '1. Tüm geliri yaz', detail: 'Maaş + ek gelirler'),
       TemplateItem(
         name: '2. Sabit giderler',
@@ -145,7 +145,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _envelope = PresetTemplate(
+  static final _envelope = const PresetTemplate(
     id: 'envelope',
     title: 'Zarf Yöntemi',
     subtitle: 'Klasik nakit disiplini',
@@ -160,8 +160,8 @@ class FinanceTemplates {
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Aylık',
-    metadata: const {'physical': 'cash_or_separate_accounts'},
-    evidence: const EvidenceCard(
+    metadata: {'physical': 'cash_or_separate_accounts'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
@@ -191,7 +191,7 @@ class FinanceTemplates {
       safety:
           'Bu harcama-azaltma için, getiri tavsiyesi değil. Büyük nakit tutmak hırsızlık/enflasyon riski — dijital "zarf" (kategori bütçe uygulaması) aynı partitioning faydasını nakit riski olmadan sağlar. Otomatik sabit giderlere (kira/fatura) zarf uygun değil.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '📩 Market', detail: '₺2,500 — ay başında nakit/kart'),
       TemplateItem(name: '📩 Eğlence', detail: '₺1,000'),
       TemplateItem(name: '📩 Yakıt/Ulaşım', detail: '₺1,500'),
@@ -204,7 +204,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _payYourselfFirst = PresetTemplate(
+  static final _payYourselfFirst = const PresetTemplate(
     id: 'pay_yourself_first',
     title: 'Pay Yourself First',
     subtitle: 'David Bach · otomatik tasarruf',
@@ -219,8 +219,8 @@ class FinanceTemplates {
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'automation': true, 'percent_first': 20},
-    evidence: const EvidenceCard(
+    metadata: {'automation': true, 'percent_first': 20},
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -245,7 +245,7 @@ class FinanceTemplates {
       safety:
           'Yüksek faizli borcun varsa önce borç-tasarruf matematiğini kontrol et — borç faizi tasarruf getirisini aşıyorsa önceliği borca ver.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: '1. Maaş yatınca',
         detail: 'Otomatik %20 tasarruf hesabına',
@@ -277,7 +277,7 @@ class FinanceTemplates {
     _allWeather,
   ];
 
-  static final _dollarCostAveraging = PresetTemplate(
+  static final _dollarCostAveraging = const PresetTemplate(
     id: 'dca',
     title: 'Dollar Cost Averaging (DCA)',
     subtitle: 'Bogleheads · zamana dağıt',
@@ -292,8 +292,8 @@ class FinanceTemplates {
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli (uzun vade)',
-    metadata: const {'frequency': 'monthly', 'horizon': '10+ years'},
-    evidence: const EvidenceCard(
+    metadata: {'frequency': 'monthly', 'horizon': '10+ years'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -318,7 +318,7 @@ class FinanceTemplates {
       safety:
           'Hiçbir strateji kayba karşı koruma SAĞLAMAZ; DCA sadece ortalama maliyeti yumuşatır. "Düşüşte daha çok al" yalnızca çeşitlendirilmiş, düşük-maliyetli geniş endeks için geçerlidir — tek hisse/kriptoda DCA zararı BÜYÜTEBİLİR. Önce acil fon + yüksek-faizli borç tasfiyesi.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Aylık miktar belirle',
         detail: '₺500-₺5,000 (geliriin %10-25)',
@@ -340,7 +340,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _threeFundPortfolio = PresetTemplate(
+  static final _threeFundPortfolio = const PresetTemplate(
     id: 'three_fund',
     title: 'Three-Fund Portfolio',
     subtitle: 'Bogleheads · 3 fon ile tam diversifikasyon',
@@ -355,8 +355,8 @@ class FinanceTemplates {
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Uzun vade',
-    metadata: const {'funds': 3, 'rebalance': 'yearly'},
-    evidence: const EvidenceCard(
+    metadata: {'funds': 3, 'rebalance': 'yearly'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -380,7 +380,7 @@ class FinanceTemplates {
       safety:
           'Geçmiş getiri geleceği garanti etmez; düşüşlerde ciddi geçici kayıp (-%30/-%50) olabilir, panik satışı kalıcı zarara çevirir. Türkiye\'de: yüksek enflasyon, TL değer kaybı, yerel fon/ETF\'lerde yüksek gider oranı (TER) ve döviz/vergi-stopaj kurallarını kontrol et — "düşük maliyet" avantajı yüksek komisyon/vergiyle silinebilir.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: '%60 Yerli',
         detail: 'BIST 100 endeks fonu',
@@ -400,7 +400,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _sixtyForty = PresetTemplate(
+  static final _sixtyForty = const PresetTemplate(
     id: '60_40',
     title: '60/40 Klasik Portföy',
     subtitle: 'Modern Portfolio Theory · dengeli',
@@ -415,8 +415,8 @@ class FinanceTemplates {
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Uzun vade',
-    metadata: const {'stocks': 60, 'bonds': 40, 'age_adjusted': true},
-    evidence: const EvidenceCard(
+    metadata: {'stocks': 60, 'bonds': 40, 'age_adjusted': true},
+    evidence: EvidenceCard(
       level: EvidenceLevel.expertConsensus,
       citations: [
         Citation(
@@ -449,7 +449,7 @@ class FinanceTemplates {
       safety:
           '2022 gösterdi: 60/40 tek yılda %17-25 kaybedebilir ve hisse+tahvil AYNI ANDA düşebilir — "tahvil dengeler" koruması her zaman çalışmaz. Kısa vadede gerekecek parayı bu portföyde tutma; tek-ülkeye (yalnız ABD veya BIST) aşırı yüklenme.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '%60 Hisse', detail: 'Endeks fonu (BIST + global)'),
       TemplateItem(name: '%40 Tahvil', detail: 'Devlet + corporate'),
       TemplateItem(
@@ -459,7 +459,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _allWeather = PresetTemplate(
+  static final _allWeather = const PresetTemplate(
     id: 'all_weather',
     title: 'All Weather (Ray Dalio)',
     subtitle: 'Bridgewater · her piyasa için',
@@ -475,8 +475,8 @@ class FinanceTemplates {
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.advanced,
     duration: 'Uzun vade',
-    metadata: const {'risk_parity': true, 'creator': 'Ray Dalio'},
-    evidence: const EvidenceCard(
+    metadata: {'risk_parity': true, 'creator': 'Ray Dalio'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
@@ -500,7 +500,7 @@ class FinanceTemplates {
       safety:
           'Teorik avantaj KALDIRAÇA bağlı; kaldıraç faiz şoklarında + hisse/tahvil birlikte düşünce kayıpları büyütür (2022). Kaldıraçsız versiyon riski azaltır ama getiriyi de düşürür ve faiz artışında 60/40\'ın gerisinde kalabilir. 1990-2020 tailwind\'i büyük ölçüde tükendi.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '%30 Hisse senedi', detail: 'Endeks fonları'),
       TemplateItem(name: '%40 Uzun vadeli tahvil', detail: '20+ yıl vade'),
       TemplateItem(name: '%15 Orta vadeli tahvil', detail: '7-10 yıl'),
@@ -519,7 +519,7 @@ class FinanceTemplates {
     _debtConsolidation,
   ];
 
-  static final _debtSnowball = PresetTemplate(
+  static final _debtSnowball = const PresetTemplate(
     id: 'snowball',
     title: 'Snowball (Kar Topu)',
     subtitle: 'Dave Ramsey · psikolojik kazanım',
@@ -534,8 +534,8 @@ class FinanceTemplates {
     domain: TemplateDomain.debt,
     difficulty: TemplateDifficulty.beginner,
     duration: '6-36 ay',
-    metadata: const {'method': 'smallest_first', 'creator': 'Dave Ramsey'},
-    evidence: const EvidenceCard(
+    metadata: {'method': 'smallest_first', 'creator': 'Dave Ramsey'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -550,7 +550,7 @@ class FinanceTemplates {
       caveat:
           'Hiçbir RKÇ kar topunu çığa karşı doğrudan rastgele atamadı; psikolojik üstünlük motivasyon çalışmalarıyla desteklenir, uzun-vadeli borçsuzluk çıktısıyla değil. Faizler birbirine yakınsa pratik fark minimumdur.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: '1. Tüm borçları listele',
         detail: 'Miktar + faiz oranı + min ödeme',
@@ -571,7 +571,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _debtAvalanche = PresetTemplate(
+  static final _debtAvalanche = const PresetTemplate(
     id: 'avalanche',
     title: 'Avalanche (Çığ)',
     subtitle: 'Matematiksel optimum',
@@ -586,8 +586,8 @@ class FinanceTemplates {
     domain: TemplateDomain.debt,
     difficulty: TemplateDifficulty.intermediate,
     duration: '12-48 ay',
-    metadata: const {'method': 'highest_interest_first'},
-    evidence: const EvidenceCard(
+    metadata: {'method': 'highest_interest_first'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -601,7 +601,7 @@ class FinanceTemplates {
       caveat:
           'Çığ (en yüksek faiz önce) matematiksel olarak en az faizi öder, ama insanlar doğal olarak bunu yapmaz; en yüksek faizli borç çok büyükse motivasyonel olarak kar topu daha sürdürülebilir olabilir. İkisinden BİRİNE odaklanmak, dağıtmaktan iyidir.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: '1. Borçları faize göre sırala',
         detail: 'Yüksek faiz en üstte',
@@ -617,7 +617,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _debtConsolidation = PresetTemplate(
+  static final _debtConsolidation = const PresetTemplate(
     id: 'consolidation',
     title: 'Borç Birleştirme',
     subtitle: 'Düşük faizli tek kredi',
@@ -632,8 +632,8 @@ class FinanceTemplates {
     domain: TemplateDomain.debt,
     difficulty: TemplateDifficulty.intermediate,
     duration: '12-60 ay',
-    metadata: const {'method': 'consolidation_loan'},
-    evidence: const EvidenceCard(
+    metadata: {'method': 'consolidation_loan'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -657,7 +657,7 @@ class FinanceTemplates {
       safety:
           'Yeniden-borçlanma tuzağı belgelenmiş: boşalan kartları tekrar doldurursan çift borç olur — kartları kapat/limit düşür. Düşük aylık taksit genelde daha UZUN vade = daha çok toplam faiz; kararı "toplam geri ödeme + APR"ye göre ver. Teminatlı konsolidasyon (ev/araç) ödeyemezsen teminatı kaybettirir.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: '1. Tüm borç tutarını topla',
         detail: 'Kart + kredi + ödemeler',
@@ -689,7 +689,7 @@ class FinanceTemplates {
     _baristaFire,
   ];
 
-  static final _fire25x = PresetTemplate(
+  static final _fire25x = const PresetTemplate(
     id: 'fire_25x',
     title: 'FIRE 25× Kuralı',
     subtitle: 'Trinity Study · 4% withdrawal',
@@ -705,8 +705,8 @@ class FinanceTemplates {
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.advanced,
     duration: '15-25 yıl',
-    metadata: const {'rule': '25x', 'withdrawal_rate': 4},
-    evidence: const EvidenceCard(
+    metadata: {'rule': '25x', 'withdrawal_rate': 4},
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -737,7 +737,7 @@ class FinanceTemplates {
       safety:
           '%4 garanti değil tarihsel olasılık; Pfau senaryolarında ~%30 başarısızlık ihtimali. Erken/uzun ufukta sabit %4 fazla agresif — daha temkinli %3.25-3.5 başlangıç, kötü piyasada harcama kısma esnekliği (guardrails), nakit tamponu düşün. TR\'ye özgü enflasyon/kur/vergi gerçeğinde ABD backtest\'i doğrudan geçerli olmayabilir.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Yıllık giderini hesapla',
         detail: 'Aylık gider × 12',
@@ -757,7 +757,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _leanFire = PresetTemplate(
+  static final _leanFire = const PresetTemplate(
     id: 'lean_fire',
     title: 'Lean FIRE',
     subtitle: 'Minimalizm · daha az gerekli',
@@ -772,8 +772,8 @@ class FinanceTemplates {
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.expert,
     duration: '10-15 yıl',
-    metadata: const {'lifestyle': 'minimal', 'annual_expense': '50-100k'},
-    evidence: const EvidenceCard(
+    metadata: {'lifestyle': 'minimal', 'annual_expense': '50-100k'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.expertConsensus,
       citations: [
         Citation(
@@ -797,7 +797,7 @@ class FinanceTemplates {
       safety:
           'Düşük tampon, beklenmedik büyük gider veya yüksek enflasyonda portföyü hızla tüketebilir; kemer sıkma çoğu zaman mümkün değil. Erken emeklilikte %3.25-3.5 daha savunulabilir (= daha büyük birikim). Kırılganlığı azaltmak için: esnek çekim kuralı, 1-2 yıl nakit tampon, yarı-zamanlı gelir (Barista FIRE), ayrı sağlık/acil fonu.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Yıllık gider', detail: '₺50-100k'),
       TemplateItem(name: 'Hedef portföy', detail: '₺1.5M-₺2.5M'),
       TemplateItem(name: 'Yaşam', detail: 'Küçük ev, eski araba, ev yemeği'),
@@ -805,7 +805,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _coastFire = PresetTemplate(
+  static final _coastFire = const PresetTemplate(
     id: 'coast_fire',
     title: 'Coast FIRE',
     subtitle: '"Yeterli yatırım" sonra rahatla',
@@ -820,8 +820,8 @@ class FinanceTemplates {
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.intermediate,
     duration: '5-10 yıl yoğun yatırım',
-    metadata: const {'phase': 'front_loaded'},
-    evidence: const EvidenceCard(
+    metadata: {'phase': 'front_loaded'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.expertConsensus,
       citations: [
         Citation(
@@ -846,7 +846,7 @@ class FinanceTemplates {
       safety:
           'Katkıları erken kesip yanlış (iyimser) getiri varsayarsan, uzun ayı piyasası/enflasyon gerçeğini ancak 15-20 yıl sonra, telafisi zorken görürsün. %5-6 gibi muhafazakâr reel getiriyle planla, periyodik yeniden hesapla, güvenlik marjı bırak.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Yoğun yatırım',
         detail: '5-10 yıl agresif',
@@ -866,7 +866,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _baristaFire = PresetTemplate(
+  static final _baristaFire = const PresetTemplate(
     id: 'barista_fire',
     title: 'Barista FIRE',
     subtitle: 'Yarı emekli · part-time iş',
@@ -881,8 +881,8 @@ class FinanceTemplates {
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.intermediate,
     duration: '10-15 yıl',
-    metadata: const {'phase': 'semi_retirement'},
-    evidence: const EvidenceCard(
+    metadata: {'phase': 'semi_retirement'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.expertConsensus,
       citations: [
         Citation(
@@ -913,7 +913,7 @@ class FinanceTemplates {
       safety:
           'Sağlık-sigortası köprüsü kırılgan (ABD ACA subsidy cliff 2026\'da dönüyor; iş kaybıyla işveren sigortası anında yok olur). Sıralı-getiri riski: erken yıllarda piyasa düşükse ve çekmek zorunda kalırsan kalıcı hasar — barista geliri yetmezse %4 uzun ufukta sürdürülemez (~%3.25-3.5).',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Yatırımlar = giderin yarısı',
         detail: '12.5× yıllık gider',
@@ -942,7 +942,7 @@ class FinanceTemplates {
     _expenseJournal,
   ];
 
-  static final _savingsReminder = PresetTemplate(
+  static final _savingsReminder = const PresetTemplate(
     id: 'savings_reminder',
     title: 'Hedefe-Özgü Birikim Hatırlatması',
     subtitle: 'Haftalık · "ne için" biriktirdiğini hatırla',
@@ -959,8 +959,8 @@ class FinanceTemplates {
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Haftalık',
-    metadata: const {'cadence': 'weekly'},
-    evidence: const EvidenceCard(
+    metadata: {'cadence': 'weekly'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.rct,
       citations: [
         Citation(
@@ -982,7 +982,7 @@ class FinanceTemplates {
       caveat:
           'Etki büyüklüğü mütevazı (birkaç % ila bir miktar mevduat artışı) ve kanıt gelişmekte olan ülkelerdeki banka-hesabı bağlamlarından geliyor; yüksek gelirli bağlamda etki daha küçük olabilir. Çok sık bildirim "hatırlatma yorgunluğu" yaratıp etkiyi zayıflatabilir.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Hedefi adıyla yaz',
         detail: '"Tatil", "acil fon" — somut isim',
@@ -993,7 +993,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _selfSpendingRule = PresetTemplate(
+  static final _selfSpendingRule = const PresetTemplate(
     id: 'self_spending_rule',
     title: 'Kendi Harcama-Frenleme Kuralın',
     subtitle: 'Kendi yazdığın kural · d=0.57',
@@ -1010,8 +1010,8 @@ class FinanceTemplates {
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'type': 'self_generated_rule'},
-    evidence: const EvidenceCard(
+    metadata: {'type': 'self_generated_rule'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -1032,7 +1032,7 @@ class FinanceTemplates {
       caveat:
           'Meta-analiz yüksek heterojenlik (I²=%88) ve yayın yanlılığı içeriyor; çalışmaların büyük çoğunluğu laboratuvar ortamlı, gerçek-hayat bütçe etkisi daha belirsiz. "Kendin-üret" bulgusu tek bir araştırma grubundan.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Kuralı kendin yaz',
         detail: 'Kendi dilinle, somut eşik',
@@ -1043,7 +1043,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _earmarkPartition = PresetTemplate(
+  static final _earmarkPartition = const PresetTemplate(
     id: 'earmark_partition',
     title: 'Birikimi Etiketle ve Ayır',
     subtitle: 'İsimlendir + böl · ~%72 artış',
@@ -1060,8 +1060,8 @@ class FinanceTemplates {
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'mechanism': 'mental_accounting'},
-    evidence: const EvidenceCard(
+    metadata: {'mechanism': 'mental_accounting'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.rct,
       citations: [
         Citation(
@@ -1077,7 +1077,7 @@ class FinanceTemplates {
       safety:
           'Aşırı katı "dokunulmazlık" ters tepebilir: acil ihtiyaçta etiketli birikime erişmekten kaçınmak yüksek faizli borca yol açabilir. Acil durumlar için etiketli fonu kullanmak normaldir.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Hedefe göre isimlendir', detail: 'Ayrı hesap/zarf'),
       TemplateItem(
         name: 'İkiye böl',
@@ -1088,7 +1088,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _shoppingListFirst = PresetTemplate(
+  static final _shoppingListFirst = const PresetTemplate(
     id: 'shopping_list_first',
     title: 'Önce Liste, Sonra Alışveriş',
     subtitle: 'Plansız (impulse) alımı azalt',
@@ -1104,8 +1104,8 @@ class FinanceTemplates {
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Her alışveriş',
-    metadata: const {'type': 'pre_commitment'},
-    evidence: const EvidenceCard(
+    metadata: {'type': 'pre_commitment'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.rct,
       citations: [
         Citation(
@@ -1125,7 +1125,7 @@ class FinanceTemplates {
       caveat:
           'Birincil deney online market bağlamında ve görece küçük örneklemli; mutlak tasarruf mütevazı (~10-13 dolar). Mağaza-içi uzun-vadeli bütçe etkisi daha az test edilmiş.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Listeyi önceden yap',
         detail: 'Sakin bir anda, alıştan önce',
@@ -1136,7 +1136,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _subscriptionAudit = PresetTemplate(
+  static final _subscriptionAudit = const PresetTemplate(
     id: 'subscription_audit',
     title: 'Aylık Abonelik Denetimi',
     subtitle: 'Kullanmadığını iptal et',
@@ -1153,8 +1153,8 @@ class FinanceTemplates {
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Aylık',
-    metadata: const {'cadence': 'monthly'},
-    evidence: const EvidenceCard(
+    metadata: {'cadence': 'monthly'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -1174,7 +1174,7 @@ class FinanceTemplates {
       caveat:
           'Kanıt esas olarak SATICILARIN atalet kaynaklı kâr ettiğini gösteriyor; "düzenli denetimin tüketici tasarrufunu artırdığı" makul bir çıkarım ama doğrudan bir tüketici-müdahalesi RCT\'siyle test edilmiş değil. Yine de kullanılmayan aboneliği iptal etmek net tasarruf sağlar.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Tekrarlayan ödemeleri listele', detail: 'Hepsi tek yerde'),
       TemplateItem(name: 'Son 30 günde kullandığını işaretle', detail: 'Gerçek kullanım'),
       TemplateItem(
@@ -1185,7 +1185,7 @@ class FinanceTemplates {
     ],
   );
 
-  static final _expenseJournal = PresetTemplate(
+  static final _expenseJournal = const PresetTemplate(
     id: 'expense_journal',
     title: 'Elle Harcama Günlüğü',
     subtitle: 'Manuel kayıt · farkındalık',
@@ -1203,8 +1203,8 @@ class FinanceTemplates {
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Günlük',
-    metadata: const {'type': 'manual_tracking'},
-    evidence: const EvidenceCard(
+    metadata: {'type': 'manual_tracking'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -1224,7 +1224,7 @@ class FinanceTemplates {
       caveat:
           'Birincil RCT düşük-gelirli kırsal kadın örneklemli; genellenebilirliği sınırlı. "Manuel > otomatik" üstünlüğü mekanizma düzeyinde/gözlemsel — doğrudan randomize karşılaştırma zayıf (bu yüzden seviye kohort\'a çekildi). Aşırı ayrıntılı kayıt yorgunluk yaratıp bıraktırabilir; basit tut.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Harcama anında yaz', detail: 'Tutar + ne için'),
       TemplateItem(
         name: 'Basit tut',

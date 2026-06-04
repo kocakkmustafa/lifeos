@@ -30,7 +30,7 @@ class HabitTemplates {
         _ergonomicSetup,
       ];
 
-  static final _atomicHabits = PresetTemplate(
+  static final _atomicHabits = const PresetTemplate(
     id: 'atomic_habits',
     title: 'Atomic Habits — Temel 4',
     subtitle: 'James Clear · %1 günlük gelişim',
@@ -45,8 +45,8 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: '90 gün',
-    metadata: const {'framework': 'atomic_habits', 'author': 'James Clear'},
-    evidence: const EvidenceCard(
+    metadata: {'framework': 'atomic_habits', 'author': 'James Clear'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.rct,
       citations: [
         Citation(
@@ -70,7 +70,7 @@ class HabitTemplates {
       caveat:
           'Bireysel varyasyon yüksektir; alışkanlık oluşumu uzun vadeli sürdürülebilirliği tek başına garanti etmez.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: '1. Hareket',
         detail: '2 dk yürüyüş veya 10 push-up',
@@ -94,7 +94,7 @@ class HabitTemplates {
     ],
   );
 
-  static final _miracleMorning = PresetTemplate(
+  static final _miracleMorning = const PresetTemplate(
     id: 'miracle_morning',
     title: 'Miracle Morning (SAVERS)',
     subtitle: 'Hal Elrod · Sabah 60 dk rutini',
@@ -109,8 +109,8 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.intermediate,
     duration: '30 gün challenge',
-    metadata: const {'framework': 'SAVERS', 'totalMinutes': 60},
-    evidence: const EvidenceCard(
+    metadata: {'framework': 'SAVERS', 'totalMinutes': 60},
+    evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
@@ -125,7 +125,7 @@ class HabitTemplates {
       caveat:
           'SAVERS bileşenlerinin (meditasyon, egzersiz, yazma) tek tek kanıtı vardır; ancak "Miracle Morning" paketinin kendisini test eden RKÇ yoktur. Yoğun sabah rutinlerinde bırakılma oranı yüksektir.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'S — Silence', detail: '10 dk meditasyon/sessizlik'),
       TemplateItem(name: 'A — Affirmations', detail: '10 dk olumlu beyanlar'),
       TemplateItem(name: 'V — Visualization', detail: '10 dk gün/hedef görselleştirme'),
@@ -135,7 +135,7 @@ class HabitTemplates {
     ],
   );
 
-  static final _seventyFiveHard = PresetTemplate(
+  static final _seventyFiveHard = const PresetTemplate(
     id: '75_hard',
     title: '75 Hard Challenge',
     subtitle: 'Andy Frisella · Mental dayanıklılık',
@@ -151,8 +151,8 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.expert,
     duration: '75 gün (kesintisiz)',
-    metadata: const {'restartOnSkip': true, 'difficulty': 'extreme'},
-    evidence: const EvidenceCard(
+    metadata: {'restartOnSkip': true, 'difficulty': 'extreme'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -177,7 +177,7 @@ class HabitTemplates {
       safety:
           'Günlük ilaç (antikoagülan, antiepileptik, insülin) veya kronik hastalık yönetiminde "bir gün atlamak sorun değil" ilkesi UYGULANMAZ. Günde 2 antrenman + sıfırlama baskısı aşırı kullanım yaralanması ve egzersiz/yeme takıntısı riskini artırır.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: '1. İki antrenman',
         detail: '2× 45 dk · 1\'i mutlaka açık hava',
@@ -206,7 +206,7 @@ class HabitTemplates {
     ],
   );
 
-  static final _tinyHabits = PresetTemplate(
+  static final _tinyHabits = const PresetTemplate(
     id: 'tiny_habits',
     title: 'Tiny Habits (BJ Fogg)',
     subtitle: 'Stanford davranış lab — ufak adımlar',
@@ -221,8 +221,8 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'framework': 'Fogg Behavior Model'},
-    evidence: const EvidenceCard(
+    metadata: {'framework': 'Fogg Behavior Model'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.expertConsensus,
       citations: [
         Citation(
@@ -237,7 +237,7 @@ class HabitTemplates {
       caveat:
           'BJ Fogg davranış modeli (B=MAP) köklü bir uzman çerçevesidir; "minik adım + kutlama" reçetesini doğrudan test eden bağımsız RKÇ sınırlıdır. Asıl ampirik destek, yığınlama (anchoring) mekanizmasındadır.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Antrenman',
         detail: '2 push-up sabah tuvalet sonrası',
@@ -261,7 +261,7 @@ class HabitTemplates {
     ],
   );
 
-  static final _deepWorkRoutine = PresetTemplate(
+  static final _deepWorkRoutine = const PresetTemplate(
     id: 'deep_work',
     title: 'Deep Work Routine — Cal Newport',
     subtitle: 'Bilişsel ürün için zaman bloğu',
@@ -277,8 +277,8 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.advanced,
     duration: 'Çalışma günleri',
-    metadata: const {'blockMinutes': 90, 'blocksPerDay': '2-4'},
-    evidence: const EvidenceCard(
+    metadata: {'blockMinutes': 90, 'blocksPerDay': '2-4'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -302,7 +302,7 @@ class HabitTemplates {
       caveat:
           'Sık alıntılanan "23 dakikada toparlanma" rakamı hakemli bir yayına değil medya röportajına dayanır — kesintinin maliyeti gerçektir, ama bu kesin sayı güvenilir değildir. "Tam 90 dk ultradian blok" için de kesin kanıt zayıftır.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Bloks 1: 09:00-10:30',
         detail: 'En zor görev',
@@ -331,7 +331,7 @@ class HabitTemplates {
     ],
   );
 
-  static final _morningStack = PresetTemplate(
+  static final _morningStack = const PresetTemplate(
     id: 'morning_routine_60',
     title: 'Sabah Rutini — 60 dk minimal',
     subtitle: 'Pratik · sürdürülebilir',
@@ -346,8 +346,8 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'totalMinutes': 60},
-    evidence: const EvidenceCard(
+    metadata: {'totalMinutes': 60},
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -370,7 +370,7 @@ class HabitTemplates {
       caveat:
           'Sabah ışığının sirkadiyen mekanizması iyi desteklenir; ancak "kaç dakika" gibi kesin reçeteler güçlü RKÇ ile test edilmemiştir. Vardiyalı çalışanlarda sabah vurgusu pratik olmayabilir.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '06:30 Uyanış', detail: 'Alarm dışarıda — kalkmak için yürümeli'),
       TemplateItem(name: '06:35 Güneş ışığı', detail: '10 dk dışarı (Huberman protokolü)'),
       TemplateItem(name: '06:45 1 bardak su', detail: 'Sodyum + limon ops.'),
@@ -381,7 +381,7 @@ class HabitTemplates {
     ],
   );
 
-  static final _eveningStack = PresetTemplate(
+  static final _eveningStack = const PresetTemplate(
     id: 'evening_routine_45',
     title: 'Akşam Rutini — Uyku Hazırlığı',
     subtitle: 'Matt Walker uyku hijyeni',
@@ -396,8 +396,8 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'startBeforeBed': 90},
-    evidence: const EvidenceCard(
+    metadata: {'startBeforeBed': 90},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -421,7 +421,7 @@ class HabitTemplates {
       safety:
           'Ciddi kardiyovasküler hastalık, hipotansiyon veya diyabetik nöropatide sıcak su sıcaklığı dikkatle ayarlanmalıdır.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '21:30 Ekran kapansın', detail: 'Mavi ışık filtresi açık'),
       TemplateItem(name: '21:35 Sıcak duş', detail: 'Cilt damarları açılır'),
       TemplateItem(name: '21:50 Loş ışık', detail: 'Sadece kırmızı/sarı lamba'),
@@ -431,7 +431,7 @@ class HabitTemplates {
     ],
   );
 
-  static final _digitalDetox = PresetTemplate(
+  static final _digitalDetox = const PresetTemplate(
     id: 'digital_detox',
     title: 'Dijital Detoks — 7 Gün',
     subtitle: 'Sosyal medya bağımlılığı kırma',
@@ -446,8 +446,8 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.advanced,
     duration: '7 gün challenge',
-    metadata: const {'social_media_block': true},
-    evidence: const EvidenceCard(
+    metadata: {'social_media_block': true},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -468,7 +468,7 @@ class HabitTemplates {
       caveat:
           'Çok alıntılanan Ward (2017) "telefonun varlığı zihinsel kapasiteyi düşürür" bulgusu ön-kayıtlı replikasyonda doğrulanamadı; 2024 meta-analizinde etki neredeyse sıfır (d=-0.02). Gerçek etki küçük ve bağlama bağlıdır — abartılı "%40 iyileşme" türü iddialar desteklenmez.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Gün 1', detail: 'Bütün sosyal app sil (geri yüklenebilir)'),
       TemplateItem(name: 'Gün 2-3', detail: 'En zor 48 saat. Sıkıntı normal.'),
       TemplateItem(name: 'Gün 4-5', detail: 'Odak ve uyku iyileşmeye başlar'),
@@ -483,7 +483,7 @@ class HabitTemplates {
 
   // ── Yeni: atomik (tek-pratik) kanıt-temelli alışkanlıklar ──
 
-  static final _consistentSleepSchedule = PresetTemplate(
+  static final _consistentSleepSchedule = const PresetTemplate(
     id: 'consistent_sleep_schedule',
     title: 'Sabit Uyku Takvimi',
     subtitle: 'Aynı saatte yat-kalk · uykunun #1 kuralı',
@@ -498,12 +498,12 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {
+    metadata: {
       'anchor': 'wake_time',
       'healthSource': 'sleep',
       'sleepMinTarget': 360,
     },
-    items: const [
+    items: [
       TemplateItem(
         name: 'Kalkma saatini sabitle',
         detail: 'Hafta sonu dahil ±30 dk',
@@ -512,7 +512,7 @@ class HabitTemplates {
       TemplateItem(name: 'Yatma saatini sabitle', detail: '±30-60 dk pencere'),
       TemplateItem(name: 'Uyanınca ışık al', detail: '10-30 dk gün ışığı'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -537,7 +537,7 @@ class HabitTemplates {
     ),
   );
 
-  static final _morningSunlight = PresetTemplate(
+  static final _morningSunlight = const PresetTemplate(
     id: 'morning_sunlight',
     title: 'Sabah Güneş Işığı',
     subtitle: 'Uyanınca 10-30 dk dışarı · sirkadiyen sıfırlama',
@@ -552,8 +552,8 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: '10-30 dk/sabah',
-    metadata: const {'timeOfDay': 'morning', 'minutes': '10-30'},
-    items: const [
+    metadata: {'timeOfDay': 'morning', 'minutes': '10-30'},
+    items: [
       TemplateItem(name: 'Zamanlama', detail: 'Uyanıştan sonraki 60 dk içinde'),
       TemplateItem(name: 'Süre', detail: '10-30 dk (bulutlu: 20-30 dk)'),
       TemplateItem(
@@ -562,7 +562,7 @@ class HabitTemplates {
         note: 'Doğrudan güneşe bakma — pencere camı arkasından zayıftır.',
       ),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -589,7 +589,7 @@ class HabitTemplates {
     ),
   );
 
-  static final _lutealHrvRest = PresetTemplate(
+  static final _lutealHrvRest = const PresetTemplate(
     id: 'luteal_hrv_rest',
     title: 'Luteal Fazda HRV ile Dinlenme Sinyali',
     subtitle: 'Döngüye duyarlı toparlanma · giyilebilir',
@@ -606,8 +606,8 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Döngü boyunca',
-    metadata: const {'signal': 'HRV', 'phase': 'luteal'},
-    items: const [
+    metadata: {'signal': 'HRV', 'phase': 'luteal'},
+    items: [
       TemplateItem(
           name: 'Taban çizgisi kur', detail: 'En az 2-3 tam döngü HRV verisi'),
       TemplateItem(
@@ -619,7 +619,7 @@ class HabitTemplates {
         note: 'HRV tek başına karar verici olmamalı.',
       ),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -639,7 +639,7 @@ class HabitTemplates {
 
   // ── Yeni: alkol / zarar azaltma (eksik-alan araştırmasından) ──
 
-  static final _alcoholFreeDays = PresetTemplate(
+  static final _alcoholFreeDays = const PresetTemplate(
     id: 'alcohol_free_days',
     title: 'Alkol İçilmeyen Günler',
     subtitle: 'Haftada 2-3 temiz gün · azaltma',
@@ -654,13 +654,13 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'trackingKind': 'avoid', 'weeklyTarget': '2-3'},
-    items: const [
+    metadata: {'trackingKind': 'avoid', 'weeklyTarget': '2-3'},
+    items: [
       TemplateItem(name: 'Hedef belirle', detail: 'Haftada 2-3 temiz gün'),
       TemplateItem(name: 'Her günü kaydet', detail: 'İçtin mi, içmedin mi'),
       TemplateItem(name: 'Kademeli artır', detail: 'Hedef gün sayısını yükselt'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -678,7 +678,7 @@ class HabitTemplates {
     ),
   );
 
-  static final _dryJanuary = PresetTemplate(
+  static final _dryJanuary = const PresetTemplate(
     id: 'dry_january',
     title: 'Geçici Çekimserlik (Dry January)',
     subtitle: '28+ gün alkolsüz · biyolojik reset',
@@ -693,13 +693,13 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.intermediate,
     duration: '28 gün',
-    metadata: const {'durationDays': 28},
-    items: const [
+    metadata: {'durationDays': 28},
+    items: [
       TemplateItem(name: 'Başlangıç', detail: 'Tarihi kaydet'),
       TemplateItem(name: 'Her temiz gün', detail: 'İşaretle, seriyi kur'),
       TemplateItem(name: '28 günü tamamla', detail: 'Kazanımlar ~4. haftada'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -724,7 +724,7 @@ class HabitTemplates {
     ),
   );
 
-  static final _auditSelfCheck = PresetTemplate(
+  static final _auditSelfCheck = const PresetTemplate(
     id: 'audit_self_check',
     title: 'AUDIT Öz-Değerlendirmesi',
     subtitle: 'Riskli kullanımı erken yakala',
@@ -739,14 +739,14 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: '3 ayda bir',
-    metadata: const {'tool': 'AUDIT-10', 'riskCutoff': 8},
-    items: const [
+    metadata: {'tool': 'AUDIT-10', 'riskCutoff': 8},
+    items: [
       TemplateItem(name: 'AUDIT-10 doldur', detail: '10 soruluk standart test'),
       TemplateItem(
           name: 'Skoru yorumla', detail: '≥8 riskli · ≥15 klinik değerlendirme'),
       TemplateItem(name: 'Haftalık birim', detail: 'Standart içki cinsinden'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -765,7 +765,7 @@ class HabitTemplates {
     ),
   );
 
-  static final _sleepAlcoholLink = PresetTemplate(
+  static final _sleepAlcoholLink = const PresetTemplate(
     id: 'sleep_alcohol_link',
     title: 'Uyku-Alkol İlişkisini İzle',
     subtitle: 'REM bastırması · kişisel eşik',
@@ -780,13 +780,13 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'metric': 'sleep_quality_0_10'},
-    items: const [
+    metadata: {'metric': 'sleep_quality_0_10'},
+    items: [
       TemplateItem(name: 'İçki gecesini işaretle', detail: 'Kaç standart içki'),
       TemplateItem(name: 'Ertesi uyku', detail: 'Kaliteyi 0-10 puanla'),
       TemplateItem(name: 'Eşiğini gör', detail: 'Biriken veriyle örüntü çıkar'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -805,7 +805,7 @@ class HabitTemplates {
     ),
   );
 
-  static final _urgeSurfing = PresetTemplate(
+  static final _urgeSurfing = const PresetTemplate(
     id: 'urge_surfing',
     title: 'Urge Surfing — Arzu Farkındalığı',
     subtitle: 'Arzuyu dalga gibi izle',
@@ -821,8 +821,8 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Gerektiğinde',
-    metadata: const {'technique': 'urge_surfing'},
-    items: const [
+    metadata: {'technique': 'urge_surfing'},
+    items: [
       TemplateItem(name: 'İsteği fark et', detail: 'Bastırma, gözlemle'),
       TemplateItem(
           name: 'Kaydet', detail: 'Zaman · yoğunluk (0-10) · tetikleyici'),
@@ -831,7 +831,7 @@ class HabitTemplates {
           detail: 'Geçmesini bekle',
           note: 'Arzu bir dalga gibi yükselir ve düşer.'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -852,7 +852,7 @@ class HabitTemplates {
 
   // ── Yeni: duruş / ergonomi / hareketsizlik (eksik-alan araştırmasından) ──
 
-  static final _sittingBreaks = PresetTemplate(
+  static final _sittingBreaks = const PresetTemplate(
     id: 'sitting_breaks',
     title: '30 Dakikada Bir Hareket Molası',
     subtitle: 'Otururken her 30 dk · 2-5 dk yürü',
@@ -867,14 +867,14 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: 'İş günü boyunca',
-    metadata: const {'interval': '20-30min', 'breakDuration': '2-5min'},
-    items: const [
+    metadata: {'interval': '20-30min', 'breakDuration': '2-5min'},
+    items: [
       TemplateItem(name: 'Zamanlayıcı kur', detail: 'Her 30 dk hatırlatma'),
       TemplateItem(name: '2-5 dk yürü', detail: 'Hafif tempo'),
       TemplateItem(
           name: 'Hareket et', detail: 'Sadece ayakta durmak yeterli değil'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -892,7 +892,7 @@ class HabitTemplates {
     ),
   );
 
-  static final _sitStandDesk = PresetTemplate(
+  static final _sitStandDesk = const PresetTemplate(
     id: 'sit_stand_desk',
     title: 'Yükseklik Ayarlı Masa',
     subtitle: 'Oturma süresini azalt · ağrı',
@@ -908,13 +908,13 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'reduceSitting': '68-88min'},
-    items: const [
+    metadata: {'reduceSitting': '68-88min'},
+    items: [
       TemplateItem(name: 'Otur-kalk değiştir', detail: 'Gün içinde dönüşümlü'),
       TemplateItem(name: 'Hatırlatıcı kur', detail: 'Masa tek başına yetmez'),
       TemplateItem(name: 'Hareketle birleştir', detail: 'Yürüyüş molalarıyla'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -932,7 +932,7 @@ class HabitTemplates {
     ),
   );
 
-  static final _ergonomicSetup = PresetTemplate(
+  static final _ergonomicSetup = const PresetTemplate(
     id: 'ergonomic_setup',
     title: 'Ergonomik Çalışma İstasyonu',
     subtitle: 'Monitör · dirsek · bilek · sandalye',
@@ -948,14 +948,14 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Bir kez kur + sürdür',
-    metadata: const {'monitor': 'eye_level', 'elbows': '90deg'},
-    items: const [
+    metadata: {'monitor': 'eye_level', 'elbows': '90deg'},
+    items: [
       TemplateItem(
           name: 'Monitör', detail: 'Üst kenar göz hizası, 50-70 cm uzak'),
       TemplateItem(name: 'Dirsek/bilek', detail: '~90°, bilek nötr'),
       TemplateItem(name: 'Sandalye', detail: 'Bel desteği, kalça ~90-100°'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -974,7 +974,7 @@ class HabitTemplates {
   );
 
   // ── Kadın fizyolojisi: dismenore & perimenopoz pratikleri ──────────────
-  static final _periodHeatTherapy = PresetTemplate(
+  static final _periodHeatTherapy = const PresetTemplate(
     id: 'period_heat_therapy',
     title: 'Adet Ağrısına Lokal Isı',
     subtitle: 'Dismenore · ibuprofen kadar etkili',
@@ -992,8 +992,8 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Adet günleri',
-    metadata: const {'phase': 'menstrual'},
-    evidence: const EvidenceCard(
+    metadata: {'phase': 'menstrual'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -1016,7 +1016,7 @@ class HabitTemplates {
       safety:
           'Cilt yanığını önlemek için kaynağı doğrudan cilde değil ince kumaş üzerine koy, uyurken yüksek ısıda bırakma. Ağrı her ay ısı/ilaçla geçmeyecek kadar şiddetliyse, adet dışı pelvik ağrı, anormal kanama veya yeni başlayan şiddetli ağrı varsa sekonder nedenler (endometriozis vb.) için hekime/jinekoloğa başvur.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: '~40°C lokal ısı',
         detail: 'Alt karın/bel, ince kumaş üzerine',
@@ -1026,7 +1026,7 @@ class HabitTemplates {
     ],
   );
 
-  static final _perimenopauseCbti = PresetTemplate(
+  static final _perimenopauseCbti = const PresetTemplate(
     id: 'perimenopause_cbti',
     title: 'Perimenopoz Uykusu için CBT-I',
     subtitle: 'Uyku-kısıtlama + uyaran-kontrolü',
@@ -1045,8 +1045,8 @@ class HabitTemplates {
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.intermediate,
     duration: '6-8 hafta',
-    metadata: const {'phase': 'perimenopause'},
-    evidence: const EvidenceCard(
+    metadata: {'phase': 'perimenopause'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.rct,
       citations: [
         Citation(
@@ -1062,7 +1062,7 @@ class HabitTemplates {
       safety:
           'Uyku-kısıtlama gündüz uykululuğunu artırabilir; araç kullanıyorsan dikkat et. Şiddetli/dirençli vazomotor semptomlar, gece terlemesiyle birlikte kilo kaybı veya düzensiz/yeniden başlayan kanama varsa hekime başvur; menopozal hormon tedavisi bir seçenek olabilir, doktorunla değerlendir.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Sabit kalkış saati', detail: 'Hafta sonu dahil'),
       TemplateItem(
         name: 'Uykulu değilsen yataktan kalk',

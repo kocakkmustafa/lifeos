@@ -365,7 +365,7 @@ class WorkoutTemplates {
         _pmsAerobic,
       ];
 
-  static final _stronglifts5x5 = PresetTemplate(
+  static final _stronglifts5x5 = const PresetTemplate(
     id: 'stronglifts_5x5',
     title: 'StrongLifts 5×5',
     subtitle: 'Başlangıç güç programı — 3 gün/hafta',
@@ -382,8 +382,8 @@ class WorkoutTemplates {
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.beginner,
     duration: '12 hafta',
-    metadata: const {'daysPerWeek': 3, 'sessionMinutes': 45, 'split': 'A/B alternating'},
-    evidence: const EvidenceCard(
+    metadata: {'daysPerWeek': 3, 'sessionMinutes': 45, 'split': 'A/B alternating'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -408,7 +408,7 @@ class WorkoutTemplates {
       safety:
           'Hipertansiyonda Valsalva (nefes tutma) manevrasından kaçının; yaralanma sonrası düşük yükle kademeli başlayın.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Workout A: Squat', detail: '5×5'),
       TemplateItem(name: 'Workout A: Bench Press', detail: '5×5'),
       TemplateItem(name: 'Workout A: Barbell Row', detail: '5×5'),
@@ -418,7 +418,7 @@ class WorkoutTemplates {
     ],
   );
 
-  static final _pushPullLegs = PresetTemplate(
+  static final _pushPullLegs = const PresetTemplate(
     id: 'ppl_3day',
     title: 'Push / Pull / Legs (3 Gün)',
     subtitle: 'Orta seviye — kas grubu bölünmesi',
@@ -434,8 +434,8 @@ class WorkoutTemplates {
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.intermediate,
     duration: '8-12 hafta',
-    metadata: const {'daysPerWeek': 3, 'sessionMinutes': 60, 'split': 'PPL'},
-    evidence: const EvidenceCard(
+    metadata: {'daysPerWeek': 3, 'sessionMinutes': 60, 'split': 'PPL'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -451,14 +451,14 @@ class WorkoutTemplates {
       safety:
           'Aktif kas/eklem yaralanmasında önce rehabilitasyon; osteoporoz veya KV risk faktöründe hekim onayı.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Push Day', detail: 'Göğüs · Omuz · Triceps'),
       TemplateItem(name: 'Pull Day', detail: 'Sırt · Biceps'),
       TemplateItem(name: 'Leg Day', detail: 'Bacak · Karın · Glute'),
     ],
   );
 
-  static final _ppl6Day = PresetTemplate(
+  static final _ppl6Day = const PresetTemplate(
     id: 'ppl_6day',
     title: 'PPL 6 Gün — Hipertrofi',
     subtitle: 'İleri seviye — maksimum kas büyümesi',
@@ -473,8 +473,8 @@ class WorkoutTemplates {
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.advanced,
     duration: '12-16 hafta',
-    metadata: const {'daysPerWeek': 6, 'sessionMinutes': 75, 'split': 'PPL × 2'},
-    evidence: const EvidenceCard(
+    metadata: {'daysPerWeek': 6, 'sessionMinutes': 75, 'split': 'PPL × 2'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -497,7 +497,7 @@ class WorkoutTemplates {
       safety:
           'İleri seviyeye uygundur; toparlanma kapasitesi aşılırsa aşırı kullanım yaralanması riski artar.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Pzt: Push (Bench-focused)', detail: 'Heavy compound'),
       TemplateItem(name: 'Sal: Pull (Deadlift-focused)', detail: 'Heavy'),
       TemplateItem(name: 'Çar: Legs (Squat-focused)', detail: 'Heavy'),
@@ -507,7 +507,7 @@ class WorkoutTemplates {
     ],
   );
 
-  static final _upperLower = PresetTemplate(
+  static final _upperLower = const PresetTemplate(
     id: 'upper_lower',
     title: 'Upper / Lower (4 Gün)',
     subtitle: 'Güç + hipertrofi dengeli',
@@ -521,8 +521,8 @@ class WorkoutTemplates {
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.intermediate,
     duration: '12 hafta',
-    metadata: const {'daysPerWeek': 4, 'sessionMinutes': 65, 'split': 'Upper/Lower'},
-    evidence: const EvidenceCard(
+    metadata: {'daysPerWeek': 4, 'sessionMinutes': 65, 'split': 'Upper/Lower'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -545,7 +545,7 @@ class WorkoutTemplates {
       caveat:
           'Sonucu, sıklıktan çok haftalık toplam set hacmi ve çabaya yakınlık (RIR) belirler.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Pzt: Upper Heavy', detail: '5-8 tekrar'),
       TemplateItem(name: 'Sal: Lower Heavy', detail: '5-8 tekrar'),
       TemplateItem(name: 'Per: Upper Volume', detail: '8-12 tekrar'),
@@ -553,7 +553,7 @@ class WorkoutTemplates {
     ],
   );
 
-  static final _fullBody3x = PresetTemplate(
+  static final _fullBody3x = const PresetTemplate(
     id: 'full_body_3x',
     title: 'Full Body (3 Gün)',
     subtitle: 'Zaman kısıtlı için optimum',
@@ -567,8 +567,8 @@ class WorkoutTemplates {
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.beginner,
     duration: '8-12 hafta',
-    metadata: const {'daysPerWeek': 3, 'sessionMinutes': 60, 'split': 'Full Body'},
-    evidence: const EvidenceCard(
+    metadata: {'daysPerWeek': 3, 'sessionMinutes': 60, 'split': 'Full Body'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -584,14 +584,14 @@ class WorkoutTemplates {
       safety:
           'Aktif yaralanmada önce rehabilitasyon; başlangıçta form > yük.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Day A: Squat + Bench + Row + Curl', detail: '60 dk'),
       TemplateItem(name: 'Day B: Deadlift + OHP + Pull-up + Dip', detail: '60 dk'),
       TemplateItem(name: 'Day C: Front Squat + Incline + Cable Row', detail: '60 dk'),
     ],
   );
 
-  static final _bodyweightBeginner = PresetTemplate(
+  static final _bodyweightBeginner = const PresetTemplate(
     id: 'bodyweight_beginner',
     title: 'Vücut Ağırlığı Başlangıç',
     subtitle: 'Salon yok — evde başla',
@@ -605,8 +605,8 @@ class WorkoutTemplates {
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.beginner,
     duration: '6 hafta',
-    metadata: const {'daysPerWeek': 3, 'sessionMinutes': 30, 'equipment': 'none'},
-    evidence: const EvidenceCard(
+    metadata: {'daysPerWeek': 3, 'sessionMinutes': 30, 'equipment': 'none'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -622,7 +622,7 @@ class WorkoutTemplates {
       caveat:
           'Vücut ağırlığında aşırı yüklenme, harekete zorluk ekleyerek (tek bacak, açı, tempo) sağlanır; yeterli çabaya (RIR 0-3) ulaşmak gerekir.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Push-up Progression', detail: 'Diz → Klasik → Diamond'),
       TemplateItem(name: 'Squat Progression', detail: 'Air → Bulgarian → Pistol'),
       TemplateItem(name: 'Plank Progression', detail: '30 sn → 90 sn → Side plank'),
@@ -630,7 +630,7 @@ class WorkoutTemplates {
     ],
   );
 
-  static final _couchTo5K = PresetTemplate(
+  static final _couchTo5K = const PresetTemplate(
     id: 'couch_to_5k',
     title: 'Sedanter → 5K Koşu (C25K)',
     subtitle: 'NHS\'in resmi koşu programı — 9 hafta',
@@ -645,8 +645,8 @@ class WorkoutTemplates {
     domain: TemplateDomain.cardio,
     difficulty: TemplateDifficulty.beginner,
     duration: '9 hafta',
-    metadata: const {'daysPerWeek': 3, 'sessionMinutes': 30, 'goal': '5K nonstop'},
-    evidence: const EvidenceCard(
+    metadata: {'daysPerWeek': 3, 'sessionMinutes': 30, 'goal': '5K nonstop'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -663,7 +663,7 @@ class WorkoutTemplates {
       safety:
           'Kontrolsüz hipertansiyon veya yakın kardiyak olay geçmişinde başlamadan önce tıbbi onay alın.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Hafta 1-2', detail: '1 dk koş / 90 sn yürü × 8'),
       TemplateItem(name: 'Hafta 3-4', detail: '3 dk koş / 90 sn yürü × 5'),
       TemplateItem(name: 'Hafta 5-6', detail: '5-8 dk koş / 3 dk yürü × 3'),
@@ -672,7 +672,7 @@ class WorkoutTemplates {
     ],
   );
 
-  static final _intervalRunner = PresetTemplate(
+  static final _intervalRunner = const PresetTemplate(
     id: 'interval_runner',
     title: 'Interval Training (HIIT)',
     subtitle: 'Hız + VO2max — 4 hafta',
@@ -687,8 +687,8 @@ class WorkoutTemplates {
     domain: TemplateDomain.cardio,
     difficulty: TemplateDifficulty.advanced,
     duration: '4-8 hafta',
-    metadata: const {'daysPerWeek': 3, 'sessionMinutes': 28, 'protocol': '4x4'},
-    evidence: const EvidenceCard(
+    metadata: {'daysPerWeek': 3, 'sessionMinutes': 28, 'protocol': '4x4'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -713,7 +713,7 @@ class WorkoutTemplates {
       safety:
           'Kontrolsüz hipertansiyon, yakın kardiyak olay, hipertrofik kardiyomiyopati veya Long QT sendromunda tıbbi gözetim olmadan HIIT YAPILMAMALIDIR.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Isınma', detail: '5 dk hafif tempo'),
       TemplateItem(name: 'Set 1', detail: '4 dk %85-95 MHR / 3 dk %70'),
       TemplateItem(name: 'Set 2', detail: '4 dk %85-95 MHR / 3 dk %70'),
@@ -725,7 +725,7 @@ class WorkoutTemplates {
 
   // ── Yeni: sürdürülebilir aerobik kardiyo şablonları (kanıt-temelli) ──
 
-  static final _zone2Cardio = PresetTemplate(
+  static final _zone2Cardio = const PresetTemplate(
     id: 'zone2_cardio',
     title: 'Sürdürülebilir Aerobik (Zone 2)',
     subtitle: 'Konuşma testi temposu · dayanıklılık temeli',
@@ -741,14 +741,14 @@ class WorkoutTemplates {
     domain: TemplateDomain.cardio,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Haftada 180-240 dk',
-    metadata: const {'intensityPct': '60-70', 'weeklyMinutes': '180-240'},
-    items: const [
+    metadata: {'intensityPct': '60-70', 'weeklyMinutes': '180-240'},
+    items: [
       TemplateItem(
           name: 'Tempo', detail: 'Konuşma testi geçer — %60-70 maks. nabız'),
       TemplateItem(name: 'Süre', detail: 'Seans 45-90 dk'),
       TemplateItem(name: 'Sıklık', detail: 'Haftada 3-5 gün'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -773,7 +773,7 @@ class WorkoutTemplates {
     ),
   );
 
-  static final _mictCardio = PresetTemplate(
+  static final _mictCardio = const PresetTemplate(
     id: 'mict_cardio',
     title: 'Orta Yoğunluklu Sürekli Kardiyo (MICT)',
     subtitle: 'HIIT alternatifi · kalp dostu',
@@ -788,13 +788,13 @@ class WorkoutTemplates {
     domain: TemplateDomain.cardio,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Haftada 3-5 × 30-60 dk',
-    metadata: const {'intensityPct': '60-75'},
-    items: const [
+    metadata: {'intensityPct': '60-75'},
+    items: [
       TemplateItem(name: 'Tempo', detail: '%60-75 maks. nabız, sürekli'),
       TemplateItem(name: 'Süre', detail: '30-60 dk'),
       TemplateItem(name: 'Sıklık', detail: 'Haftada 3-5 gün'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -820,7 +820,7 @@ class WorkoutTemplates {
     ),
   );
 
-  static final _dailySteps = PresetTemplate(
+  static final _dailySteps = const PresetTemplate(
     id: 'daily_steps',
     title: 'Günlük Adım Hedefi',
     subtitle: '7.000-10.000 adım · mortalite azaltımı',
@@ -835,19 +835,19 @@ class WorkoutTemplates {
     domain: TemplateDomain.cardio,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Her gün',
-    metadata: const {
+    metadata: {
       'target': '7000-10000',
       'healthSource': 'steps',
       'stepTarget': 7000,
     },
-    items: const [
+    items: [
       TemplateItem(
           name: 'Hedef', detail: '7.000+ (60- yaş: 8-10k · 60+ yaş: 6-8k)'),
       TemplateItem(
           name: 'Tempo bonusu', detail: '>100 adım/dk hızlı yürüyüş ek fayda'),
       TemplateItem(name: 'Ölçüm', detail: 'Telefon/saat adımsayar'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -875,7 +875,7 @@ class WorkoutTemplates {
 
   // ── Yeni: kadın fizyolojisi (eksik-alan araştırmasından) ──
 
-  static final _perimenopauseStrength = PresetTemplate(
+  static final _perimenopauseStrength = const PresetTemplate(
     id: 'perimenopause_resistance',
     title: 'Perimenopozda Direnç Antrenmanı',
     subtitle: 'Kas + kemik koruma · haftada 2-3×',
@@ -892,12 +892,12 @@ class WorkoutTemplates {
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Haftada 2-3 × ≥48 hafta',
-    metadata: const {
+    metadata: {
       'intensity': '>=70% 1RM',
       'frequency': '2-3/week',
       'population': 'perimenopause'
     },
-    items: const [
+    items: [
       TemplateItem(name: 'Yük', detail: '≥%70 1RM, kademeli artış'),
       TemplateItem(
           name: 'Sıklık', detail: 'Haftada 2-3 gün · tüm büyük kas grupları'),
@@ -905,7 +905,7 @@ class WorkoutTemplates {
           name: 'Süre', detail: 'En az 48 hafta (kemik adaptasyonu yavaştır)'),
       TemplateItem(name: 'Destek', detail: 'Günlük 1.2-1.6 g/kg protein'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -924,7 +924,7 @@ class WorkoutTemplates {
     ),
   );
 
-  static final _cyclePhaseStrength = PresetTemplate(
+  static final _cyclePhaseStrength = const PresetTemplate(
     id: 'cycle_phase_strength',
     title: 'Döngü Fazına Göre Kuvvet (Keşifsel)',
     subtitle: 'Tartışmalı · zorunlu değil, yardımcı araç',
@@ -940,15 +940,15 @@ class WorkoutTemplates {
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.advanced,
     duration: 'Döngü boyunca (deneysel)',
-    metadata: const {'phase': 'late_follicular', 'status': 'experimental'},
-    items: const [
+    metadata: {'phase': 'late_follicular', 'status': 'experimental'},
+    items: [
       TemplateItem(name: 'Döngünü takip et', detail: 'Faz farkındalığı'),
       TemplateItem(name: 'Yoğun kuvveti dene', detail: 'Yaklaşık gün 10-14'),
       TemplateItem(
           name: 'Kendi verinle değerlendir',
           detail: 'Sana işe yarıyor mu, gözlemle'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
@@ -975,7 +975,7 @@ class WorkoutTemplates {
   );
 
   // ── PMS için aerobik egzersiz ──────────────────────────────────────────
-  static final _pmsAerobic = PresetTemplate(
+  static final _pmsAerobic = const PresetTemplate(
     id: 'pms_aerobic',
     title: 'PMS için Aerobik Egzersiz',
     subtitle: 'Haftada 3-5 gün · 30 dk',
@@ -994,8 +994,8 @@ class WorkoutTemplates {
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli (haftada 3-5)',
-    metadata: const {'phase': 'all'},
-    evidence: const EvidenceCard(
+    metadata: {'phase': 'all'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.rct,
       citations: [
         Citation(
@@ -1011,7 +1011,7 @@ class WorkoutTemplates {
       safety:
           'Şiddetli ruh hali bozukluğu, işleve engel olan PMDD belirtileri (yoğun depresyon, intihar düşüncesi) varsa egzersiz tek başına yeterli değildir; hekime başvur. Hormonal kontraseptifler PMS/PMDD\'yi değiştirebilir.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Haftada 3-5 gün', detail: '30 dk orta yoğunluk'),
       TemplateItem(name: 'Tüm döngü boyunca', detail: 'Sadece luteal değil'),
       TemplateItem(

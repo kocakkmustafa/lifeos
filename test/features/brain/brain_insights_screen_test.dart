@@ -89,11 +89,11 @@ Widget _harness({
       semanticIndexProvider.overrideWithValue(index),
       localAiServiceProvider.overrideWithValue(ai),
     ],
-    child: MaterialApp(
-      locale: const Locale('tr'),
+    child: const MaterialApp(
+      locale: Locale('tr'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const BrainInsightsScreen(),
+      home: BrainInsightsScreen(),
     ),
   );
 }

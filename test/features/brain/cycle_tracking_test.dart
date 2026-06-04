@@ -7,11 +7,11 @@ import 'package:lifeos/l10n/app_localizations.dart';
 
 Widget _harness(Override override) => ProviderScope(
       overrides: [override],
-      child: MaterialApp(
-        locale: const Locale('tr'),
+      child: const MaterialApp(
+        locale: Locale('tr'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const Scaffold(
+        home: Scaffold(
           body: SingleChildScrollView(
             padding: EdgeInsets.all(16),
             child: CycleSection(),

@@ -104,11 +104,11 @@ Widget _harness({
       brainRepositoryProvider.overrideWithValue(repo),
       localAiServiceProvider.overrideWithValue(ai),
     ],
-    child: MaterialApp(
-      locale: const Locale('tr'),
+    child: const MaterialApp(
+      locale: Locale('tr'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const BrainSettingsScreen(),
+      home: BrainSettingsScreen(),
     ),
   );
 }

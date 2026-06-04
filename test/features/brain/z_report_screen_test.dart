@@ -113,11 +113,11 @@ Widget _harness({
       audioCaptureServiceProvider.overrideWithValue(audio ?? _FakeAudio()),
       photoCaptureServiceProvider.overrideWithValue(photo ?? _FakePhoto()),
     ],
-    child: MaterialApp(
-      locale: const Locale('tr'),
+    child: const MaterialApp(
+      locale: Locale('tr'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const ZReportScreen(),
+      home: ZReportScreen(),
     ),
   );
 }

@@ -17,12 +17,12 @@ void _useTallView(WidgetTester tester) {
 }
 
 Widget _harness() {
-  return ProviderScope(
+  return const ProviderScope(
     child: MaterialApp(
-      locale: const Locale('tr'),
+      locale: Locale('tr'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const PaywallScreen(),
+      home: PaywallScreen(),
     ),
   );
 }

@@ -141,7 +141,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.lightbulb_outline,
+                    const Icon(Icons.lightbulb_outline,
                         size: 14, color: LifeTokens.accent),
                     const SizedBox(width: 6),
                     Text(
@@ -473,7 +473,7 @@ class _EvidenceSectionState extends State<_EvidenceSection> {
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
-                  Icon(Icons.science_outlined,
+                  const Icon(Icons.science_outlined,
                       size: 14, color: LifeTokens.inkSecondary),
                   const SizedBox(width: 6),
                   Text(AppLocalizations.of(context)!.templatesSectionEvidence,
@@ -549,7 +549,7 @@ class _EvidenceSectionState extends State<_EvidenceSection> {
                                 ),
                                 if (c.url != null) ...[
                                   const SizedBox(width: 4),
-                                  Icon(Icons.open_in_new,
+                                  const Icon(Icons.open_in_new,
                                       size: 12, color: LifeTokens.accent),
                                 ],
                               ],
@@ -573,7 +573,7 @@ class _EvidenceSectionState extends State<_EvidenceSection> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline,
+                    const Icon(Icons.info_outline,
                         size: 13, color: LifeTokens.inkTertiary),
                     const SizedBox(width: 6),
                     Expanded(
@@ -603,7 +603,7 @@ class _EvidenceSectionState extends State<_EvidenceSection> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.health_and_safety_outlined,
+                    const Icon(Icons.health_and_safety_outlined,
                         size: 14, color: LifeTokens.danger),
                     const SizedBox(width: 6),
                     Expanded(

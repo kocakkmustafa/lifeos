@@ -85,7 +85,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.auto_awesome_outlined,
+                  const Icon(Icons.auto_awesome_outlined,
                       size: 18, color: LifeTokens.accent),
                   const SizedBox(width: 10),
                   Expanded(
@@ -159,7 +159,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
               child: Center(
                 child: Column(
                   children: [
-                    Icon(Icons.search_off,
+                    const Icon(Icons.search_off,
                         color: LifeTokens.inkTertiary, size: 32),
                     const SizedBox(height: 8),
                     Text(AppLocalizations.of(context)!.templatesNoMatch,
@@ -257,7 +257,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Icon(Icons.schedule,
+                    const Icon(Icons.schedule,
                         size: 12, color: LifeTokens.inkTertiary),
                     const SizedBox(width: 4),
                     Text(
@@ -266,7 +266,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
                           .copyWith(fontSize: 11),
                     ),
                     const SizedBox(width: 12),
-                    Icon(Icons.format_list_bulleted,
+                    const Icon(Icons.format_list_bulleted,
                         size: 12, color: LifeTokens.inkTertiary),
                     const SizedBox(width: 4),
                     Text(

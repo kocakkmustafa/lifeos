@@ -49,11 +49,11 @@ void main() {
             hasLife: false,
           )),
         ],
-        child: MaterialApp(
-          locale: const Locale('tr'),
+        child: const MaterialApp(
+          locale: Locale('tr'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const TodayScreen(),
+          home: TodayScreen(),
         ),
       ));
       

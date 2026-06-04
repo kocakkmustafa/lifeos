@@ -21,7 +21,7 @@ class NutritionTemplates {
         _periodOmega3,
       ];
 
-  static final _cuttingDiet = PresetTemplate(
+  static final _cuttingDiet = const PresetTemplate(
     id: 'cutting_diet',
     title: 'Cut — Yağ Yakımı Planı',
     subtitle: '-500 kcal/gün açık · 2g/kg protein',
@@ -37,8 +37,8 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
     duration: '8-16 hafta',
-    metadata: const {'deficit': '-500 kcal', 'proteinPerKg': 2.2, 'goal': 'fat_loss'},
-    evidence: const EvidenceCard(
+    metadata: {'deficit': '-500 kcal', 'proteinPerKg': 2.2, 'goal': 'fat_loss'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -54,7 +54,7 @@ class NutritionTemplates {
       safety:
           'Kronik böbrek hastalığında (evre 3-5) yüksek protein GFR düşüşünü hızlandırabilir → 0.6-0.8 g/kg kısıtlama; doktor onayı zorunludur. Amino asit metabolizma bozukluklarında (ör. fenilketonüri) kontrendike.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Kalori', detail: 'TDEE − 500 (örn. 2000 kcal)'),
       TemplateItem(name: 'Protein', detail: '2.0-2.4 g/kg (örn. 155 g)'),
       TemplateItem(name: 'Yağ', detail: '0.8-1.0 g/kg (örn. 60 g)'),
@@ -63,7 +63,7 @@ class NutritionTemplates {
     ],
   );
 
-  static final _bulkingDiet = PresetTemplate(
+  static final _bulkingDiet = const PresetTemplate(
     id: 'bulking_diet',
     title: 'Lean Bulk — Kas Yapımı',
     subtitle: '+250 kcal/gün fazla · 1.8g/kg protein',
@@ -78,8 +78,8 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
     duration: '12-20 hafta',
-    metadata: const {'surplus': '+250 kcal', 'proteinPerKg': 1.8, 'goal': 'muscle_gain'},
-    evidence: const EvidenceCard(
+    metadata: {'surplus': '+250 kcal', 'proteinPerKg': 1.8, 'goal': 'muscle_gain'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -95,7 +95,7 @@ class NutritionTemplates {
       safety:
           'Kronik böbrek hastalığında yüksek protein alımı doktor onayı gerektirir.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Kalori', detail: 'TDEE + 250 (örn. 2750 kcal)'),
       TemplateItem(name: 'Protein', detail: '1.8-2.0 g/kg (örn. 140 g)'),
       TemplateItem(name: 'Yağ', detail: '1.0 g/kg (örn. 70 g)'),
@@ -104,7 +104,7 @@ class NutritionTemplates {
     ],
   );
 
-  static final _maintainDiet = PresetTemplate(
+  static final _maintainDiet = const PresetTemplate(
     id: 'maintain_diet',
     title: 'Maintenance — Form Koruma',
     subtitle: 'TDEE eşit · Performans + sağlık',
@@ -119,8 +119,8 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sürekli',
-    metadata: const {'deficit': '0', 'proteinPerKg': 2.0, 'goal': 'maintain'},
-    evidence: const EvidenceCard(
+    metadata: {'deficit': '0', 'proteinPerKg': 2.0, 'goal': 'maintain'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -136,7 +136,7 @@ class NutritionTemplates {
       safety:
           'Kronik böbrek hastalığında protein 0.6-0.8 g/kg ile sınırlanmalı (doktor gözetimi).',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Kalori', detail: 'TDEE (örn. 2500 kcal)'),
       TemplateItem(name: 'Protein', detail: '2.0 g/kg'),
       TemplateItem(name: 'Yağ', detail: '0.8-1.0 g/kg'),
@@ -144,7 +144,7 @@ class NutritionTemplates {
     ],
   );
 
-  static final _mediterraneanDiet = PresetTemplate(
+  static final _mediterraneanDiet = const PresetTemplate(
     id: 'mediterranean',
     title: 'Akdeniz Diyeti',
     subtitle: 'Klinik onaylı · Kalp + uzun ömür',
@@ -159,8 +159,8 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Yaşam tarzı',
-    metadata: const {'evidenceLevel': 'A', 'focus': 'longevity_heart'},
-    evidence: const EvidenceCard(
+    metadata: {'evidenceLevel': 'A', 'focus': 'longevity_heart'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -183,7 +183,7 @@ class NutritionTemplates {
       caveat:
           'En güçlü kanıta sahip beslenme örüntüsü olsa da, meta-analizlerin %84\'ü düşük/çok-düşük kalite (Hareer 2024) ve veri büyük ölçüde gözlemsel — nedensellik temkinli yorumlanmalı.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Zeytin yağı', detail: 'Günlük ana yağ kaynağı'),
       TemplateItem(name: 'Balık', detail: 'Haftada 2-3 (somon, sardalya)'),
       TemplateItem(name: 'Sebze + meyve', detail: '5+ porsiyon/gün'),
@@ -194,7 +194,7 @@ class NutritionTemplates {
     ],
   );
 
-  static final _ketoDiet = PresetTemplate(
+  static final _ketoDiet = const PresetTemplate(
     id: 'keto',
     title: 'Ketojenik Diyet',
     subtitle: '<50g karb · Ketozis · Hızlı kayıp',
@@ -209,8 +209,8 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.advanced,
     duration: '8-24 hafta',
-    metadata: const {'carbLimit': 50, 'fatPct': 70, 'goal': 'ketosis'},
-    evidence: const EvidenceCard(
+    metadata: {'carbLimit': 50, 'fatPct': 70, 'goal': 'ketosis'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -247,7 +247,7 @@ class NutritionTemplates {
       safety:
           'Doktora danışmadan başlamamalı: Tip-1 diyabet (ketoasidoz), SGLT2-inhibitörü/insülin/sülfonilüre kullananlar (öglisemik DKA — doz hekimce ayarlanmalı), gebe/emziren, akut pankreatit, ileri karaciğer/böbrek hastalığı, ailesel hiperkolesterolemi, yeme bozukluğu öyküsü. Başlangıçta ve 8-12 haftada lipid paneli kontrol ettir; böbrek taşı (~%5.9) için bol su; lif/potasyum/magnezyum/D-vitamini eksikliğine dikkat. Tip-2 diyabette ilaç dozları hızla değişebileceğinden kendi kendine uygulanmamalı.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Yağ %70', detail: 'Avokado, zeytin yağı, kuruyemiş'),
       TemplateItem(name: 'Protein %25', detail: 'Et, balık, yumurta'),
       TemplateItem(name: 'Karb %5', detail: 'Yeşil yapraklı sebze sadece'),
@@ -256,7 +256,7 @@ class NutritionTemplates {
     ],
   );
 
-  static final _intermittentFasting = PresetTemplate(
+  static final _intermittentFasting = const PresetTemplate(
     id: 'intermittent_fasting',
     title: 'Aralıklı Oruç (16/8)',
     subtitle: '16 saat oruç · 8 saat yeme penceresi',
@@ -271,8 +271,8 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yaşam tarzı',
-    metadata: const {'fastHours': 16, 'eatHours': 8, 'protocol': '16/8'},
-    evidence: const EvidenceCard(
+    metadata: {'fastHours': 16, 'eatHours': 8, 'protocol': '16/8'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -297,7 +297,7 @@ class NutritionTemplates {
       safety:
           'Gebelik/emzirmede kontrendike. İnsülin veya sülfonilüre kullanan diyabetlilerde ciddi hipoglisemi riski (ilaç zamanlaması tıbbi gözetimle). Yeme bozukluğu öyküsünde riski artırır; çocuk/ergenlerde önerilmez.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '21:00 - 13:00', detail: 'Oruç (su, kahve, çay OK)'),
       TemplateItem(name: '13:00', detail: 'İlk öğün — büyük + protein ağırlıklı'),
       TemplateItem(name: '17:00', detail: 'Ara öğün veya antrenman'),
@@ -305,7 +305,7 @@ class NutritionTemplates {
     ],
   );
 
-  static final _plantBased = PresetTemplate(
+  static final _plantBased = const PresetTemplate(
     id: 'plant_based',
     title: 'Bitki Bazlı (Plant-Based)',
     subtitle: 'Vegan/Vegetariyan · Etik + sağlık',
@@ -320,8 +320,8 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yaşam tarzı',
-    metadata: const {'animalProducts': 'none', 'requiredSupps': ['B12', 'D3', 'Omega-3']},
-    evidence: const EvidenceCard(
+    metadata: {'animalProducts': 'none', 'requiredSupps': ['B12', 'D3', 'Omega-3']},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -338,7 +338,7 @@ class NutritionTemplates {
       safety:
           'B12, D vitamini, omega-3, demir ve çinko izlenmeli/takviye edilmeli. Kronik böbrek hastalığında yüksek potasyumlu gıdalar hiperkalemi riski taşır (planlı tüketim, hekim gözetimi).',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Protein', detail: 'Mercimek, nohut, tofu, tempeh, seitan'),
       TemplateItem(name: 'Karbonhidrat', detail: 'Tam tahıl, kinoa, batates'),
       TemplateItem(name: 'Yağ', detail: 'Avokado, zeytin yağı, ceviz'),
@@ -347,7 +347,7 @@ class NutritionTemplates {
     ],
   );
 
-  static final _carnivore = PresetTemplate(
+  static final _carnivore = const PresetTemplate(
     id: 'carnivore',
     title: 'Karnivor Diyeti',
     subtitle: 'Sadece hayvansal · Eliminasyon protokolü',
@@ -362,8 +362,8 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.expert,
     duration: '30-90 gün (protokol)',
-    metadata: const {'plants': 'none', 'experimental': true},
-    evidence: const EvidenceCard(
+    metadata: {'plants': 'none', 'experimental': true},
+    evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
@@ -386,7 +386,7 @@ class NutritionTemplates {
       safety:
           'Kimler kaçınmalı: böbrek hastalığı/taş öyküsü (yüksek protein+pürin), ailesel/yüksek kolesterol veya kalp-damar hastalığı (LDL ikiye-üçe katlanabilir), gebe/emziren ve çocuklar (folat/kalsiyum/C-vitamini/lif eksikliği — gelişimsel risk), bağışıklığı baskılanmışlar (çiğ/az pişmiş et patojeni), gut. Riskler: belirgin LDL artışı, lif yokluğu (kabızlık, mikrobiyota bozulması), mikrobesin eksikliği (C-vitamini eksikliğinde skorbüt). Başlamadan hekime danışın, lipid/böbrek/mikrobesin izletin. İlaçlarınızı hekim onayı olmadan bırakmayın.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'İzin verilen', detail: 'Sığır, kuzu, balık, yumurta, tereyağı'),
       TemplateItem(name: 'Süt ürünleri', detail: 'Toleranslıysa peynir, tereyağı, ekşi krema'),
       TemplateItem(name: 'Tuz + su', detail: 'Yüksek sodyum + elektrolit'),
@@ -395,7 +395,7 @@ class NutritionTemplates {
     ],
   );
 
-  static final _carbCycling = PresetTemplate(
+  static final _carbCycling = const PresetTemplate(
     id: 'carb_cycling',
     title: 'Karbonhidrat Döngüsü',
     subtitle: 'Antrenman günü yüksek, off günü düşük',
@@ -410,8 +410,8 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.advanced,
     duration: '8-16 hafta',
-    metadata: const {'training_carb': '4-6g/kg', 'rest_carb': '2-3g/kg'},
-    evidence: const EvidenceCard(
+    metadata: {'training_carb': '4-6g/kg', 'rest_carb': '2-3g/kg'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
@@ -441,7 +441,7 @@ class NutritionTemplates {
       safety:
           'Dikkat/kaçınma: insülin veya sülfonilüre kullanan diyabetliler (düşük-karb günlerinde ciddi hipoglisemi — doz için hekim şart), adet gören genç kadınlar ve dayanıklılık sporcuları (düşük enerji → RED-S, adet düzensizliği, kemik kaybı), gebe/emziren, yeme bozukluğu öyküsü, böbrek hastalığı, ailesel hiperkolesterolemi/yüksek-LDL zayıf bireyler. Düşük-karb günlerini sürekli 50 g altına çekmeyin; lif/kalsiyum/D-vitamini/demir/magnezyum/çinko için besin çeşitliliğini koruyun.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Antrenman günü', detail: '+50% karb, -25% yağ'),
       TemplateItem(name: 'Dinlenme günü', detail: '-25% karb, +25% yağ'),
       TemplateItem(name: 'Protein', detail: 'Her gün sabit (2 g/kg)'),
@@ -451,7 +451,7 @@ class NutritionTemplates {
 
   // ── Yeni: bağırsak sağlığı / mikrobiyom (eksik-alan araştırmasından) ──
 
-  static final _plantVariety = PresetTemplate(
+  static final _plantVariety = const PresetTemplate(
     id: 'plant_variety_30',
     title: 'Haftada 30 Farklı Bitki',
     subtitle: 'Mikrobiyom çeşitliliği',
@@ -466,13 +466,13 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Haftalık',
-    metadata: const {'target': '30_plants_week'},
-    items: const [
+    metadata: {'target': '30_plants_week'},
+    items: [
       TemplateItem(name: 'Türleri say', detail: 'Ot ve baharatlar da dahil'),
       TemplateItem(name: 'Kademeli artır', detail: '2-4 haftada (GI için)'),
       TemplateItem(name: 'Çeşitliliğe odaklan', detail: 'Miktardan çok tür'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
@@ -490,7 +490,7 @@ class NutritionTemplates {
     ),
   );
 
-  static final _fermentedFoods = PresetTemplate(
+  static final _fermentedFoods = const PresetTemplate(
     id: 'fermented_foods',
     title: 'Fermente Gıda Çeşitliliği',
     subtitle: 'Yoğurt/kefir/kimchi · canlı kültür',
@@ -506,14 +506,14 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Günlük',
-    metadata: const {'servings': '1-6'},
-    items: const [
+    metadata: {'servings': '1-6'},
+    items: [
       TemplateItem(name: 'Çeşitli ürünler', detail: 'Tek tip değil, karışım'),
       TemplateItem(
           name: 'Canlı kültür ara', detail: 'Pastörize/ısıl işlemli değil'),
       TemplateItem(name: 'Günde 1-6 porsiyon', detail: 'Kademeli başla'),
     ],
-    evidence: const EvidenceCard(
+    evidence: EvidenceCard(
       level: EvidenceLevel.rct,
       citations: [
         Citation(
@@ -532,7 +532,7 @@ class NutritionTemplates {
   );
 
   // ── Dismenore için anti-inflamatuar omega-3 ───────────────────────────
-  static final _periodOmega3 = PresetTemplate(
+  static final _periodOmega3 = const PresetTemplate(
     id: 'period_omega3',
     title: 'Dismenore için Omega-3',
     subtitle: 'Anti-inflamatuar · 2-3 ay',
@@ -551,8 +551,8 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.beginner,
     duration: '2-3 ay (sürekli)',
-    metadata: const {'dose': '300-1800mg', 'onset': 'weeks'},
-    evidence: const EvidenceCard(
+    metadata: {'dose': '300-1800mg', 'onset': 'weeks'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -568,7 +568,7 @@ class NutritionTemplates {
       safety:
           'Yüksek doz balık yağı kanama süresini uzatabilir ve antikoagülanlarla etkileşebilir; kanama bozukluğu/ameliyat öncesi veya kan sulandırıcı kullanımında hekime danış. Şiddetli, ilerleyen veya yeni başlayan dismenorede sekonder nedenler için jinekolojik değerlendirme gereklidir.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '300-1800 mg/gün EPA+DHA', detail: 'Balık yağı veya yağlı balık'),
       TemplateItem(
         name: '2-3 ay sürekli',

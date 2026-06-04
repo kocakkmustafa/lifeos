@@ -24,7 +24,7 @@ class MindfulnessTemplates {
     _coherentBreathing,
   ];
 
-  static final _boxBreathing = PresetTemplate(
+  static final _boxBreathing = const PresetTemplate(
     id: 'box_breathing',
     title: 'Box Breathing (4-4-4-4)',
     subtitle: 'Navy SEAL · Anksiyete kontrolü',
@@ -38,8 +38,8 @@ class MindfulnessTemplates {
     domain: TemplateDomain.breathing,
     difficulty: TemplateDifficulty.beginner,
     duration: '5-10 dk',
-    metadata: const {'inhale': 4, 'hold1': 4, 'exhale': 4, 'hold2': 4},
-    evidence: const EvidenceCard(
+    metadata: {'inhale': 4, 'hold1': 4, 'exhale': 4, 'hold2': 4},
+    evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
@@ -55,7 +55,7 @@ class MindfulnessTemplates {
       caveat:
           'Genel yavaş nefes kanıtı güçlü; ancak spesifik 4-4-4-4 "box" protokolünü doğrudan test eden bağımsız RKÇ yoktur — fayda büyük ölçüde yavaş nefes mekanizmasına atfedilir.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '1. Nefes al', detail: '4 sn burundan'),
       TemplateItem(name: '2. Tut', detail: '4 sn'),
       TemplateItem(name: '3. Nefes ver', detail: '4 sn ağızdan yavaşça'),
@@ -64,7 +64,7 @@ class MindfulnessTemplates {
     ],
   );
 
-  static final _fourSevenEight = PresetTemplate(
+  static final _fourSevenEight = const PresetTemplate(
     id: '4_7_8_breathing',
     title: '4-7-8 Nefes (Dr. Weil)',
     subtitle: 'Uyku başlatıcı · 60 saniye',
@@ -79,8 +79,8 @@ class MindfulnessTemplates {
     domain: TemplateDomain.breathing,
     difficulty: TemplateDifficulty.beginner,
     duration: '60 saniye',
-    metadata: const {'inhale': 4, 'hold': 7, 'exhale': 8, 'cycles': 4},
-    evidence: const EvidenceCard(
+    metadata: {'inhale': 4, 'hold': 7, 'exhale': 8, 'cycles': 4},
+    evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
@@ -96,7 +96,7 @@ class MindfulnessTemplates {
       caveat:
           'Uzun nefes vermenin sakinleştirici mekanizması makul; ancak spesifik 4-7-8 protokolünü doğrudan test eden bağımsız RKÇ bulunmamaktadır.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '1. Nefes al', detail: '4 sn burundan'),
       TemplateItem(name: '2. Tut', detail: '7 sn'),
       TemplateItem(name: '3. Nefes ver', detail: '8 sn ıslıkla ağızdan'),
@@ -104,7 +104,7 @@ class MindfulnessTemplates {
     ],
   );
 
-  static final _wimHof = PresetTemplate(
+  static final _wimHof = const PresetTemplate(
     id: 'wim_hof',
     title: 'Wim Hof Method',
     subtitle: 'Hiperventilasyon + nefes tutma',
@@ -119,8 +119,8 @@ class MindfulnessTemplates {
     domain: TemplateDomain.breathing,
     difficulty: TemplateDifficulty.intermediate,
     duration: '10-15 dk',
-    metadata: const {'rounds': 4, 'warning': 'not_in_water_or_driving'},
-    evidence: const EvidenceCard(
+    metadata: {'rounds': 4, 'warning': 'not_in_water_or_driving'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -137,7 +137,7 @@ class MindfulnessTemplates {
       safety:
           'KRİTİK: Hiperventilasyonlu nefes (Wim Hof dahil) su içinde veya yanında ASLA yapılmamalı — bayılma ve boğulma riski (en az 32 ölüm raporu). Kontrolsüz hipertansiyon, kalp aritmisi, gebelik ve Raynaud\'da tıbbi gözetim gerekir.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Tur 1: 30 hızlı nefes',
         detail: 'Derin al, hafif ver',
@@ -157,7 +157,7 @@ class MindfulnessTemplates {
     ],
   );
 
-  static final _physiologicalSigh = PresetTemplate(
+  static final _physiologicalSigh = const PresetTemplate(
     id: 'physiological_sigh',
     title: 'Fizyolojik İç Çekme',
     subtitle: 'Huberman · 30 saniyede stres düşür',
@@ -172,8 +172,8 @@ class MindfulnessTemplates {
     domain: TemplateDomain.breathing,
     difficulty: TemplateDifficulty.beginner,
     duration: '30 saniye',
-    metadata: const {'researcher': 'Huberman Lab'},
-    evidence: const EvidenceCard(
+    metadata: {'researcher': 'Huberman Lab'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.rct,
       citations: [
         Citation(
@@ -188,7 +188,7 @@ class MindfulnessTemplates {
       caveat:
           'Çalışma uzaktan ve öz-bildirime dayalı, 28 günlük kısa süreli; etki büyüklüğü mütevazı.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'İlk nefes',
         detail: 'Burundan orta yoğunlukta al',
@@ -205,7 +205,7 @@ class MindfulnessTemplates {
     ],
   );
 
-  static final _coherentBreathing = PresetTemplate(
+  static final _coherentBreathing = const PresetTemplate(
     id: 'coherent_breathing',
     title: 'Coherent Breathing (5.5/5.5)',
     subtitle: 'HRV artırma · Meditasyon hazırlık',
@@ -220,8 +220,8 @@ class MindfulnessTemplates {
     domain: TemplateDomain.breathing,
     difficulty: TemplateDifficulty.beginner,
     duration: '5-20 dk',
-    metadata: const {'inhale': 5.5, 'exhale': 5.5, 'breathsPerMinute': 5.5},
-    evidence: const EvidenceCard(
+    metadata: {'inhale': 5.5, 'exhale': 5.5, 'breathsPerMinute': 5.5},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -246,7 +246,7 @@ class MindfulnessTemplates {
       safety:
           'Hiperventilasyon varyantlarından kaçının; uzun ekshalasyona odaklanın. Ciddi KOAH/solunum yetmezliğinde uzman görüşü alın.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Otur veya yat', detail: 'Rahat pozisyon'),
       TemplateItem(name: 'Nefes al', detail: '5.5 sn (sayar app kullan)'),
       TemplateItem(name: 'Nefes ver', detail: '5.5 sn'),
@@ -266,7 +266,7 @@ class MindfulnessTemplates {
     _morningMeditation10,
   ];
 
-  static final _mindfulness10Day = PresetTemplate(
+  static final _mindfulness10Day = const PresetTemplate(
     id: 'mindfulness_10day',
     title: '10 Günlük Mindfulness',
     subtitle: 'Headspace tarzı başlangıç',
@@ -281,8 +281,8 @@ class MindfulnessTemplates {
     domain: TemplateDomain.meditation,
     difficulty: TemplateDifficulty.beginner,
     duration: '10 gün × 10 dk',
-    metadata: const {'sessions': 10, 'minutesPerSession': 10},
-    evidence: const EvidenceCard(
+    metadata: {'sessions': 10, 'minutesPerSession': 10},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -307,7 +307,7 @@ class MindfulnessTemplates {
       safety:
           'Aktif psikoz, tedavi edilmemiş PTSD veya dissosiyatif bozuklukta klinik rehberlik olmadan yoğun pratikten kaçının.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Gün 1-3', detail: 'Nefes farkındalığı'),
       TemplateItem(name: 'Gün 4-6', detail: 'Beden tarama'),
       TemplateItem(name: 'Gün 7-9', detail: 'Düşünce ve duygu fark etme'),
@@ -315,7 +315,7 @@ class MindfulnessTemplates {
     ],
   );
 
-  static final _vipassana = PresetTemplate(
+  static final _vipassana = const PresetTemplate(
     id: 'vipassana',
     title: 'Vipassana — Geleneksel',
     subtitle: 'S.N. Goenka · 45 dk × 2 günde',
@@ -331,8 +331,8 @@ class MindfulnessTemplates {
     domain: TemplateDomain.meditation,
     difficulty: TemplateDifficulty.advanced,
     duration: 'Sürekli (45 dk × 2)',
-    metadata: const {'tradition': 'Theravada', 'lineage': 'Goenka'},
-    evidence: const EvidenceCard(
+    metadata: {'tradition': 'Theravada', 'lineage': 'Goenka'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
@@ -347,7 +347,7 @@ class MindfulnessTemplates {
       caveat:
           'Kanıt çoğunlukla farkındalık/MBSR programlarına aittir; geleneksel yoğun (10 günlük) Vipassana inzivaları doğrudan daha az çalışılmıştır. Yoğun formatlarda nadir ciddi advers olaylar bildirilmiştir.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Sabah 06:00', detail: '45 dk oturuş'),
       TemplateItem(name: 'Akşam 19:00', detail: '45 dk oturuş'),
       TemplateItem(
@@ -358,7 +358,7 @@ class MindfulnessTemplates {
     ],
   );
 
-  static final _lovingKindness = PresetTemplate(
+  static final _lovingKindness = const PresetTemplate(
     id: 'loving_kindness',
     title: 'Loving-Kindness (Metta)',
     subtitle: 'Empati + öz-şefkat',
@@ -374,8 +374,8 @@ class MindfulnessTemplates {
     domain: TemplateDomain.meditation,
     difficulty: TemplateDifficulty.intermediate,
     duration: '15-20 dk',
-    metadata: const {'tradition': 'Theravada', 'effect': 'compassion'},
-    evidence: const EvidenceCard(
+    metadata: {'tradition': 'Theravada', 'effect': 'compassion'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -389,7 +389,7 @@ class MindfulnessTemplates {
       caveat:
           'Aktif kontrol gruplarıyla karşılaştırıldığında etki zayıflar (Gu 2022, RKÇ\'lerde g=0.11, anlamsız). En iyi sonuç diğer meditasyon biçimleriyle birlikte alınır.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: '1. Kendine',
         detail: '3-5 dk',
@@ -402,7 +402,7 @@ class MindfulnessTemplates {
     ],
   );
 
-  static final _bodyScanRelax = PresetTemplate(
+  static final _bodyScanRelax = const PresetTemplate(
     id: 'body_scan',
     title: 'Vücut Tarama (Body Scan)',
     subtitle: 'Yoga Nidra · derin rahatlama',
@@ -417,8 +417,8 @@ class MindfulnessTemplates {
     domain: TemplateDomain.meditation,
     difficulty: TemplateDifficulty.beginner,
     duration: '20-45 dk',
-    metadata: const {'position': 'lying', 'effect': 'relaxation'},
-    evidence: const EvidenceCard(
+    metadata: {'position': 'lying', 'effect': 'relaxation'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -435,7 +435,7 @@ class MindfulnessTemplates {
       safety:
           'Dissosiyatif bozukluk veya yeme bozukluğu geçmişi olanlar uzman denetiminde ilerlemelidir.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'Yatay pozisyon', detail: 'Sırt üstü, eller serbest'),
       TemplateItem(name: 'Ayak parmakları → baş', detail: 'Her bölgeyi 30-60 sn'),
       TemplateItem(name: 'Yargısız gözlem', detail: 'Hissetmeden değil hissedeli'),
@@ -443,7 +443,7 @@ class MindfulnessTemplates {
     ],
   );
 
-  static final _morningMeditation10 = PresetTemplate(
+  static final _morningMeditation10 = const PresetTemplate(
     id: 'morning_meditation_10',
     title: 'Sabah Meditasyonu — 10 dk',
     subtitle: 'Günü kurmak için',
@@ -458,8 +458,8 @@ class MindfulnessTemplates {
     domain: TemplateDomain.meditation,
     difficulty: TemplateDifficulty.beginner,
     duration: '10 dk',
-    metadata: const {'timeOfDay': 'morning'},
-    evidence: const EvidenceCard(
+    metadata: {'timeOfDay': 'morning'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -482,7 +482,7 @@ class MindfulnessTemplates {
       caveat:
           'Frekans-üstünlüğü bulgusu gözlemseldir (nedensellik iddia edilemez). Düzenli kısa seanslar, seyrek uzun seanslardan daha etkilidir.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '5 dk', detail: 'Nefes farkındalığı'),
       TemplateItem(name: '3 dk', detail: 'Gün niyetleri (3 öncelik)'),
       TemplateItem(name: '2 dk', detail: '3 şükran'),
@@ -499,7 +499,7 @@ class MindfulnessTemplates {
     _stoicReflection,
   ];
 
-  static final _basicGratitude = PresetTemplate(
+  static final _basicGratitude = const PresetTemplate(
     id: 'gratitude_3',
     title: '3 Şükran Pratiği',
     subtitle: 'Klasik · 5 dakika · kanıtlı',
@@ -514,8 +514,8 @@ class MindfulnessTemplates {
     domain: TemplateDomain.gratitude,
     difficulty: TemplateDifficulty.beginner,
     duration: '5 dk/gece',
-    metadata: const {'evidenceLevel': 'A'},
-    evidence: const EvidenceCard(
+    metadata: {'evidenceLevel': 'A'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
@@ -539,7 +539,7 @@ class MindfulnessTemplates {
       safety:
           'Akut yas, aktif travma veya ağır depresyonda zorlama şükran duyguları bastırabilir; bu dönemlerde klinik destek önerilir.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: '1. Küçük an',
         detail: 'Bugün gülümseten an',
@@ -558,7 +558,7 @@ class MindfulnessTemplates {
     ],
   );
 
-  static final _morningPages = PresetTemplate(
+  static final _morningPages = const PresetTemplate(
     id: 'morning_pages',
     title: 'Morning Pages — Julia Cameron',
     subtitle: 'Bilinç akışı · 3 sayfa el yazısı',
@@ -573,8 +573,8 @@ class MindfulnessTemplates {
     domain: TemplateDomain.gratitude,
     difficulty: TemplateDifficulty.intermediate,
     duration: '20-30 dk',
-    metadata: const {'pages': 3, 'medium': 'handwriting'},
-    evidence: const EvidenceCard(
+    metadata: {'pages': 3, 'medium': 'handwriting'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -598,7 +598,7 @@ class MindfulnessTemplates {
       safety:
           'Aktif PTSD, ağır depresyon veya devam eden travmada klinisyen gözetiminde yapılmalıdır.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Uyanır uyanmaz',
         detail: 'Yataktan çıkmadan veya hemen sonra',
@@ -619,7 +619,7 @@ class MindfulnessTemplates {
     ],
   );
 
-  static final _stoicReflection = PresetTemplate(
+  static final _stoicReflection = const PresetTemplate(
     id: 'stoic_evening',
     title: 'Stoik Akşam Yansıması',
     subtitle: 'Marcus Aurelius · 3 soru',
@@ -634,8 +634,8 @@ class MindfulnessTemplates {
     domain: TemplateDomain.gratitude,
     difficulty: TemplateDifficulty.intermediate,
     duration: '10 dk/akşam',
-    metadata: const {'philosophy': 'stoicism', 'source': 'Meditations'},
-    evidence: const EvidenceCard(
+    metadata: {'philosophy': 'stoicism', 'source': 'Meditations'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
@@ -649,7 +649,7 @@ class MindfulnessTemplates {
       caveat:
           'Dahil edilen çalışmaların kalitesi düşük-orta ve çoğu üniversite örneklemi; kalıcı etki için düzenli tekrar gerekir. Modern bilişsel davranışçı terapi (BDT) bu yansıtma pratiğinden esinlenmiştir.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: '1. Ne kötü yaptım?',
         detail: 'Yargısız, sadece gözlem',

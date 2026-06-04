@@ -23,7 +23,7 @@ class MiscTemplates {
   // ARAÇ BAKIM ŞABLONLARI
   // ════════════════════════════════════════════════════════════════════
 
-  static final _genericServiceSchedule = PresetTemplate(
+  static final _genericServiceSchedule = const PresetTemplate(
     id: 'service_generic',
     title: 'Standart Servis Takvimi',
     subtitle: '10K · 20K · 40K · 60K km',
@@ -37,8 +37,8 @@ class MiscTemplates {
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Yıllık takvim',
-    metadata: const {'fuel': 'any'},
-    items: const [
+    metadata: {'fuel': 'any'},
+    items: [
       TemplateItem(
         name: '10,000 km / 1 yıl',
         detail: 'Yağ + yağ filtresi',
@@ -68,7 +68,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _gasolineService = PresetTemplate(
+  static final _gasolineService = const PresetTemplate(
     id: 'service_gasoline',
     title: 'Benzinli Araç',
     subtitle: 'Detaylı benzinli motor bakımı',
@@ -82,8 +82,8 @@ class MiscTemplates {
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Yıllık takvim',
-    metadata: const {'fuel': 'gasoline'},
-    items: const [
+    metadata: {'fuel': 'gasoline'},
+    items: [
       TemplateItem(name: '10K km', detail: 'Motor yağı + yağ filtresi'),
       TemplateItem(name: '20K km', detail: 'Hava filtresi + polen filtresi'),
       TemplateItem(name: '30K km', detail: 'Buji (iridyum ise 60K)'),
@@ -92,7 +92,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _dieselService = PresetTemplate(
+  static final _dieselService = const PresetTemplate(
     id: 'service_diesel',
     title: 'Dizel Araç',
     subtitle: 'DPF, EGR, common rail dikkat',
@@ -108,8 +108,8 @@ class MiscTemplates {
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yıllık takvim',
-    metadata: const {'fuel': 'diesel'},
-    items: const [
+    metadata: {'fuel': 'diesel'},
+    items: [
       TemplateItem(name: '10K km', detail: 'Motor yağı + yağ filtresi'),
       TemplateItem(name: '15-20K km', detail: 'Yakıt filtresi (zorunlu)'),
       TemplateItem(name: '40K km', detail: 'AdBlue tankı (varsa) kontrol'),
@@ -122,7 +122,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _hybridEvService = PresetTemplate(
+  static final _hybridEvService = const PresetTemplate(
     id: 'service_ev',
     title: 'Hybrid / Elektrikli',
     subtitle: 'Batarya odaklı bakım',
@@ -137,8 +137,8 @@ class MiscTemplates {
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yıllık takvim',
-    metadata: const {'fuel': 'ev_hybrid'},
-    items: const [
+    metadata: {'fuel': 'ev_hybrid'},
+    items: [
       TemplateItem(name: '15K km', detail: 'Lastik rotasyonu + fren kontrol'),
       TemplateItem(name: '30K km', detail: 'Klima filtresi + cabin filter'),
       TemplateItem(
@@ -157,7 +157,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _winterPrep = PresetTemplate(
+  static final _winterPrep = const PresetTemplate(
     id: 'winter_prep',
     title: 'Kış Hazırlığı (Ekim-Kasım)',
     subtitle: 'Donmadan önce kontroller',
@@ -172,8 +172,8 @@ class MiscTemplates {
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sezonluk',
-    metadata: const {'season': 'winter_prep'},
-    items: const [
+    metadata: {'season': 'winter_prep'},
+    items: [
       TemplateItem(
         name: 'Kış lastiği',
         detail: '7°C\'altında zorunlu (Aralık-Mart)',
@@ -201,7 +201,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _summerPrep = PresetTemplate(
+  static final _summerPrep = const PresetTemplate(
     id: 'summer_prep',
     title: 'Yaz Hazırlığı (Mart-Nisan)',
     subtitle: 'Tatil rotaları öncesi',
@@ -216,8 +216,8 @@ class MiscTemplates {
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Sezonluk',
-    metadata: const {'season': 'summer_prep'},
-    items: const [
+    metadata: {'season': 'summer_prep'},
+    items: [
       TemplateItem(name: 'Yaz lastiği', detail: 'Kış lastiğini değiştir'),
       TemplateItem(name: 'Klima gaz dolumu', detail: '2 yılda 1 zorunlu'),
       TemplateItem(name: 'Fren kontrolü', detail: 'Balata + disk + hidrolik'),
@@ -231,7 +231,7 @@ class MiscTemplates {
   // HEDEF ÇERÇEVELERİ
   // ════════════════════════════════════════════════════════════════════
 
-  static final _smart = PresetTemplate(
+  static final _smart = const PresetTemplate(
     id: 'smart_goal',
     title: 'SMART Hedef',
     subtitle: 'Klasik · 5 kriter',
@@ -247,8 +247,8 @@ class MiscTemplates {
     domain: TemplateDomain.goal,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Hedef başına',
-    metadata: const {'framework': 'SMART'},
-    evidence: const EvidenceCard(
+    metadata: {'framework': 'SMART'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.expertConsensus,
       citations: [
         Citation(
@@ -277,7 +277,7 @@ class MiscTemplates {
       safety:
           'Bireysel bağlamda genel güvenli; ancak "Achievable" vurgusu hedefleri gereğinden kolay tutmayı meşrulaştırabilir — gerçek ilerleme için hedefi yeterince zor tut.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: 'S — Specific', detail: 'Ne tam olarak başaracaksın?'),
       TemplateItem(name: 'M — Measurable', detail: 'Nasıl ölçeceksin?'),
       TemplateItem(name: 'A — Achievable', detail: 'Gerçekçi mi?'),
@@ -286,7 +286,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _okr = PresetTemplate(
+  static final _okr = const PresetTemplate(
     id: 'okr',
     title: 'OKR (Objectives & Key Results)',
     subtitle: 'Google · John Doerr · 3 ay döngü',
@@ -302,8 +302,8 @@ class MiscTemplates {
     domain: TemplateDomain.goal,
     difficulty: TemplateDifficulty.intermediate,
     duration: '3 ay',
-    metadata: const {'framework': 'OKR', 'cadence': 'quarterly'},
-    evidence: const EvidenceCard(
+    metadata: {'framework': 'OKR', 'cadence': 'quarterly'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.expertConsensus,
       citations: [
         Citation(
@@ -332,7 +332,7 @@ class MiscTemplates {
       safety:
           'Bireysel: agresif "stretch" OKR\'lar gerçekçi olmayan beklentiyle tükenmişliğe yol açabilir. Ölçülemeyen değerlerin (etik, psikolojik güvenlik) yok sayılma riski; aşırı dış-hedef odağı iç motivasyonu zedeleyebilir (self-determination theory).',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: 'Objective',
         detail: 'Ne istiyorum? — vizyoner, ilham verici',
@@ -361,7 +361,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _bhag = PresetTemplate(
+  static final _bhag = const PresetTemplate(
     id: 'bhag',
     title: 'BHAG — Big Hairy Audacious Goal',
     subtitle: 'Jim Collins · 10 yıllık vizyon',
@@ -376,8 +376,8 @@ class MiscTemplates {
     domain: TemplateDomain.goal,
     difficulty: TemplateDifficulty.expert,
     duration: '10-30 yıl',
-    metadata: const {'horizon': '10+ years'},
-    evidence: const EvidenceCard(
+    metadata: {'horizon': '10+ years'},
+    evidence: EvidenceCard(
       level: EvidenceLevel.expertConsensus,
       citations: [
         Citation(
@@ -408,7 +408,7 @@ class MiscTemplates {
       safety:
           'Aşırı zorlu "stretch" hedeflerin belgelenmiş riskleri var (Ordóñez 2009): dar odak nedeniyle sağlık/ilişki gibi alanların ihmali, çarpık risk alma, başarısızlıkta moral çöküşü ve iç motivasyon kaybı, etik-dışı kısayollar. Güvenli kullanım: BHAG\'ı küçük geri-bildirimli ara hedeflerle destekle, "öğrenme hedefi" çerçevesi kullan, hedef-dışı alanlar (uyku/ilişki/sağlık) için koruma sınırı belirle. Kaygı/depresyon geçmişinde ulaşılamaz hedef tükenmişlik riskini büyütebilir.',
     ),
-    items: const [
+    items: [
       TemplateItem(
         name: '1. Görev tanımı',
         detail: 'Hayatımın amacı nedir?',
@@ -430,7 +430,7 @@ class MiscTemplates {
     ],
   );
 
-  static final _wholeLife = PresetTemplate(
+  static final _wholeLife = const PresetTemplate(
     id: 'whole_life',
     title: 'Whole Life Goals — 8 Alan',
     subtitle: 'Dengeli yaşam çerçevesi',
@@ -445,8 +445,8 @@ class MiscTemplates {
     domain: TemplateDomain.goal,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yıllık',
-    metadata: const {'areas': 8},
-    evidence: const EvidenceCard(
+    metadata: {'areas': 8},
+    evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
@@ -469,7 +469,7 @@ class MiscTemplates {
       safety:
           'Klinik depresyon/anksiyete/travma geçmişinde yaşam alanlarını puanlamak utanç/suçluluk tetikleyebilir. Yalnızca öz-keşif ve motivasyon için kullanılmalı; terapi yerine geçmez.',
     ),
-    items: const [
+    items: [
       TemplateItem(name: '1. Sağlık', detail: 'Fiziksel + mental'),
       TemplateItem(name: '2. Kariyer', detail: 'İş + profesyonel gelişim'),
       TemplateItem(name: '3. Finans', detail: 'Birikim + yatırım'),
