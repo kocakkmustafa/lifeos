@@ -513,7 +513,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
               }
             },
       nextLabel: state.isSubmitting
-          ? 'Oluşturuluyor...'
+          ? AppLocalizations.of(context)!.onboardingFlowBuilding
           : AppLocalizations.of(context)!.onboardingFinanceSubmitButton,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -709,7 +709,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
                   const TextInputType.numberWithOptions(decimal: true),
               style: LifeType.body(ctx),
               cursorColor: LifeTokens.accent,
-              decoration: dialogField('Güncel Değer (\$)'),
+              decoration: dialogField(
+                  AppLocalizations.of(context)!.onboardingFlowFinanceAssetValueLabel),
               onChanged: (v) => valueStr = v,
             ),
           ],
@@ -754,18 +755,19 @@ class _WizardPage extends StatelessWidget {
   final String subtitle;
   final Widget child;
   final VoidCallback? onNext;
-  final String nextLabel;
+  final String? nextLabel;
 
   const _WizardPage({
     required this.title,
     required this.subtitle,
     required this.child,
     this.onNext,
-    this.nextLabel = 'İleri',
+    this.nextLabel,
   });
 
   @override
   Widget build(BuildContext context) {
+    final label = nextLabel ?? AppLocalizations.of(context)!.onboardingFlowNext;
     return Padding(
       padding: const EdgeInsets.all(24.0),
       child: Column(
@@ -791,7 +793,7 @@ class _WizardPage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(LifeTokens.radiusCard)),
               ),
               onPressed: onNext,
-              child: Text(nextLabel,
+              child: Text(label,
                   style: LifeType.body(context).copyWith(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,

@@ -57,7 +57,9 @@ class _EducationOnboardingFlowState
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: LifeTokens.bgPrimary,
-        title: Text('Eğitim Kurulumu', style: LifeType.h2(context)),
+        title: Text(
+            AppLocalizations.of(context)!.onboardingFlowEducationAppBarTitle,
+            style: LifeType.h2(context)),
         leading: _currentPage > 0
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_ios_new,
@@ -72,7 +74,7 @@ class _EducationOnboardingFlowState
               context.go('/education');
             },
             child: Text(
-              'Atla',
+              AppLocalizations.of(context)!.onboardingFlowSkip,
               style: LifeType.body(context).copyWith(
                 fontSize: 14,
                 color: LifeTokens.inkSecondary,
@@ -130,8 +132,9 @@ class _EducationOnboardingFlowState
   Widget _buildStep1Profile(
       EducationOnboardingState state, EducationOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Mevcut Odak',
-      subtitle: 'Şu anki birincil eğitim veya kariyer hedefin nedir?',
+      title: AppLocalizations.of(context)!.onboardingFlowEducationFocusTitle,
+      subtitle:
+          AppLocalizations.of(context)!.onboardingFlowEducationFocusSubtitle,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -143,7 +146,8 @@ class _EducationOnboardingFlowState
           ),
           const SizedBox(height: 24),
           TagInput(
-            label: 'İlgi Etiketleri',
+            label: AppLocalizations.of(context)!
+                .onboardingFlowEducationInterestTagsLabel,
             tags: state.interestTags,
             onChanged: (tags) => notifier.setProfile(
                 state.primaryFocus ?? 'university',
@@ -154,7 +158,9 @@ class _EducationOnboardingFlowState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Haftalık Hedef',
+              Text(
+                  AppLocalizations.of(context)!
+                      .onboardingFlowEducationWeeklyTarget,
                   style: LifeType.body(context)
                       .copyWith(fontWeight: FontWeight.w600)),
               Text('${state.weeklyTargetHours.toStringAsFixed(1)} saat',
@@ -191,9 +197,9 @@ class _EducationOnboardingFlowState
   Widget _buildStep2Items(
       EducationOnboardingState state, EducationOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Çalışma Konuları',
+      title: AppLocalizations.of(context)!.onboardingFlowEducationItemsTitle,
       subtitle:
-          'Şu anda üzerinde çalıştığın dersleri, kitapları veya projeleri ekle.',
+          AppLocalizations.of(context)!.onboardingFlowEducationItemsSubtitle,
       content: Column(
         children: [
           ...state.courses.map((c) => Container(
@@ -234,7 +240,7 @@ class _EducationOnboardingFlowState
           Align(
             alignment: Alignment.centerLeft,
             child: LifeButton.ghost(
-              label: 'Konu Ekle',
+              label: AppLocalizations.of(context)!.onboardingFlowEducationAddItem,
               icon: Icons.add,
               onPressed: () {
                 // Show dialog to add course
@@ -248,25 +254,50 @@ class _EducationOnboardingFlowState
     );
   }
 
+  String _dayLabel(BuildContext context, String code) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (code) {
+      case 'Monday':
+        return l10n.onboardingFlowDayMonday;
+      case 'Tuesday':
+        return l10n.onboardingFlowDayTuesday;
+      case 'Wednesday':
+        return l10n.onboardingFlowDayWednesday;
+      case 'Thursday':
+        return l10n.onboardingFlowDayThursday;
+      case 'Friday':
+        return l10n.onboardingFlowDayFriday;
+      case 'Saturday':
+        return l10n.onboardingFlowDaySaturday;
+      case 'Sunday':
+        return l10n.onboardingFlowDaySunday;
+      default:
+        return code;
+    }
+  }
+
   Widget _buildStep3Availability(
       EducationOnboardingState state, EducationOnboardingNotifier notifier) {
-    const days = [
-      ('Monday', 'Pazartesi'),
-      ('Tuesday', 'Salı'),
-      ('Wednesday', 'Çarşamba'),
-      ('Thursday', 'Perşembe'),
-      ('Friday', 'Cuma'),
-      ('Saturday', 'Cumartesi'),
-      ('Sunday', 'Pazar'),
+    // English codes are persisted (availableDays); display labels resolved per-locale.
+    const dayCodes = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
     ];
     return _WizardPage(
-      title: 'Haftalık Uygunluk',
-      subtitle: 'Hangi günler çalışmaya uygunsun?',
+      title:
+          AppLocalizations.of(context)!.onboardingFlowEducationAvailabilityTitle,
+      subtitle: AppLocalizations.of(context)!
+          .onboardingFlowEducationAvailabilitySubtitle,
       content: Column(
-        children: days.map((day) {
-          final isSelected = state.availableDays.contains(day.$1);
+        children: dayCodes.map((dayCode) {
+          final isSelected = state.availableDays.contains(dayCode);
           return GestureDetector(
-            onTap: () => notifier.toggleAvailableDay(day.$1),
+            onTap: () => notifier.toggleAvailableDay(dayCode),
             child: Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -281,7 +312,7 @@ class _EducationOnboardingFlowState
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(day.$2,
+                  Text(_dayLabel(context, dayCode),
                       style: LifeType.body(context).copyWith(
                         color: isSelected
                             ? LifeTokens.accent
@@ -304,11 +335,14 @@ class _EducationOnboardingFlowState
   Widget _buildStep4Schedule(
       EducationOnboardingState state, EducationOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Program Oluşturucu',
-      subtitle: 'Haftalık dakikalarını eşit dağıttık. Gerekirse düzenle.',
+      title: AppLocalizations.of(context)!.onboardingFlowEducationScheduleTitle,
+      subtitle:
+          AppLocalizations.of(context)!.onboardingFlowEducationScheduleSubtitle,
       content: state.studyProgram.isEmpty
           ? Center(
-              child: Text('Henüz program oluşturulmadı.',
+              child: Text(
+                  AppLocalizations.of(context)!
+                      .onboardingFlowEducationScheduleEmpty,
                   style: LifeType.caption(context)))
           : Column(
               children: state.studyProgram.entries
@@ -381,17 +415,23 @@ class _EducationOnboardingFlowState
   Widget _buildStep5Review(EducationOnboardingState state,
       EducationOnboardingNotifier notifier, BuildContext context) {
     return _WizardPage(
-      title: 'Gözden Geçir & Oluştur',
-      subtitle: 'Eğitim ortamın hazır.',
+      title: AppLocalizations.of(context)!.onboardingFlowEducationReviewTitle,
+      subtitle:
+          AppLocalizations.of(context)!.onboardingFlowEducationReviewSubtitle,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ReviewItem(label: 'Odak', value: state.primaryFocus ?? ''),
           _ReviewItem(
-              label: 'Haftalık Hedef',
+              label: AppLocalizations.of(context)!
+                  .onboardingFlowEducationReviewFocusLabel,
+              value: state.primaryFocus ?? ''),
+          _ReviewItem(
+              label: AppLocalizations.of(context)!
+                  .onboardingFlowEducationWeeklyTarget,
               value: '${state.weeklyTargetHours.toStringAsFixed(1)} sa'),
           _ReviewItem(
-              label: 'Aktif Konular',
+              label: AppLocalizations.of(context)!
+                  .onboardingFlowEducationReviewActiveItems,
               value: AppLocalizations.of(context)!
                   .onboardingItemsCount(state.courses.length)),
           const SizedBox(height: 24),
@@ -415,7 +455,9 @@ class _EducationOnboardingFlowState
                 context.go('/education');
               }
             },
-      nextLabel: state.isSubmitting ? 'Oluşturuluyor...' : 'Kurulumu Bitir',
+      nextLabel: state.isSubmitting
+          ? AppLocalizations.of(context)!.onboardingFlowBuilding
+          : AppLocalizations.of(context)!.onboardingFlowEducationFinishButton,
     );
   }
 
@@ -424,12 +466,22 @@ class _EducationOnboardingFlowState
     required String? currentValue,
     required Function(String) onChanged,
   }) {
-    const labels = {
-      'university': 'ÜNİVERSİTE',
-      'exam': 'SINAV',
-      'career-switch': 'KARİYER DEĞİŞİMİ',
-      'skill-building': 'BECERİ GELİŞTİRME',
-    };
+    final l10n = AppLocalizations.of(context)!;
+    String labelFor(String opt) {
+      switch (opt) {
+        case 'university':
+          return l10n.onboardingFlowEducationFocusUniversity;
+        case 'exam':
+          return l10n.onboardingFlowEducationFocusExam;
+        case 'career-switch':
+          return l10n.onboardingFlowEducationFocusCareerSwitch;
+        case 'skill-building':
+          return l10n.onboardingFlowEducationFocusSkillBuilding;
+        default:
+          return opt.toUpperCase();
+      }
+    }
+
     return Column(
       children: options.map((opt) {
         final isSelected = opt == currentValue;
@@ -447,7 +499,7 @@ class _EducationOnboardingFlowState
                   color: isSelected ? LifeTokens.accent : LifeTokens.line),
             ),
             child: Text(
-              labels[opt] ?? opt.toUpperCase(),
+              labelFor(opt),
               textAlign: TextAlign.center,
               style: LifeType.body(context).copyWith(
                 color:
@@ -475,14 +527,17 @@ class _EducationOnboardingFlowState
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
           ),
-          title: Text('Konu Ekle', style: LifeType.h2(ctx)),
+          title: Text(
+              AppLocalizations.of(context)!.onboardingFlowEducationAddItem,
+              style: LifeType.h2(ctx)),
           content: TextField(
             controller: ctrl,
             autofocus: true,
             cursorColor: LifeTokens.accent,
             style: LifeType.body(ctx),
             decoration: InputDecoration(
-              hintText: 'Örn. Kalkülüs 101, Python Kampı',
+              hintText: AppLocalizations.of(context)!
+                  .onboardingFlowEducationAddItemHint,
               hintStyle: LifeType.body(ctx).copyWith(
                 fontSize: 14,
                 color: LifeTokens.inkTertiary,
@@ -504,7 +559,7 @@ class _EducationOnboardingFlowState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('İptal',
+              child: Text(AppLocalizations.of(context)!.onboardingFlowCancel,
                   style: LifeType.body(ctx).copyWith(
                     fontSize: 14,
                     color: LifeTokens.inkSecondary,
@@ -517,7 +572,7 @@ class _EducationOnboardingFlowState
                   Navigator.pop(ctx);
                 }
               },
-              child: Text('Ekle',
+              child: Text(AppLocalizations.of(context)!.onboardingFlowAdd,
                   style: LifeType.body(ctx).copyWith(
                     fontSize: 14,
                     color: LifeTokens.accent,
@@ -536,18 +591,19 @@ class _WizardPage extends StatelessWidget {
   final String subtitle;
   final Widget content;
   final VoidCallback? onNext;
-  final String nextLabel;
+  final String? nextLabel;
 
   const _WizardPage({
     required this.title,
     required this.subtitle,
     required this.content,
     this.onNext,
-    this.nextLabel = 'İleri',
+    this.nextLabel,
   });
 
   @override
   Widget build(BuildContext context) {
+    final label = nextLabel ?? AppLocalizations.of(context)!.onboardingFlowNext;
     return Padding(
       padding: const EdgeInsets.all(24.0),
       child: Column(
@@ -577,7 +633,7 @@ class _WizardPage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(LifeTokens.radiusCard)),
               ),
               onPressed: onNext,
-              child: Text(nextLabel,
+              child: Text(label,
                   style: LifeType.body(context).copyWith(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,

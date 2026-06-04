@@ -44,12 +44,30 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
     'Hırslı',
   ];
 
-  static const _alignmentRules = {
-    'minimum_1_critical_task': 'En az 1 kritik görevi tamamla',
-    '3_productive_hours': '3+ verimli saat kaydet',
-    'follow_routine': 'Günlük rutinime uy',
-    'custom': 'Özel kural',
-  };
+  // Persisted alignment-rule keys (stored via setAlignmentRule). Display labels
+  // are resolved per-locale by [_alignmentRuleLabel].
+  static const _alignmentRuleKeys = [
+    'minimum_1_critical_task',
+    '3_productive_hours',
+    'follow_routine',
+    'custom',
+  ];
+
+  String _alignmentRuleLabel(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (key) {
+      case 'minimum_1_critical_task':
+        return l10n.onboardingFlowLifeAlignmentMinTask;
+      case '3_productive_hours':
+        return l10n.onboardingFlowLifeAlignmentProductiveHours;
+      case 'follow_routine':
+        return l10n.onboardingFlowLifeAlignmentFollowRoutine;
+      case 'custom':
+        return l10n.onboardingFlowLifeAlignmentCustom;
+      default:
+        return key;
+    }
+  }
 
   void _nextPage() {
     if (_currentPage < _totalSteps - 1) {
@@ -93,7 +111,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: LifeTokens.bgPrimary,
-        title: Text('Yaşam Kurulumu', style: LifeType.h2(context)),
+        title: Text(AppLocalizations.of(context)!.onboardingFlowLifeAppBarTitle,
+            style: LifeType.h2(context)),
         leading: _currentPage > 0
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_ios_new,
@@ -105,7 +124,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
           TextButton(
             onPressed: () => context.go('/life-dashboard'),
             child: Text(
-              'Atla',
+              AppLocalizations.of(context)!.onboardingFlowSkip,
               style: LifeType.body(context).copyWith(
                 fontSize: 14,
                 color: LifeTokens.inkSecondary,
@@ -162,8 +181,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
   Widget _buildStep1Identity(
       LifeOnboardingState state, LifeOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Kim Olmak İstiyorsun?',
-      subtitle: 'Olmaya çalıştığın kişiyi tanımla.',
+      title: AppLocalizations.of(context)!.onboardingFlowLifeIdentityTitle,
+      subtitle: AppLocalizations.of(context)!.onboardingFlowLifeIdentitySubtitle,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -173,8 +192,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             cursorColor: LifeTokens.accent,
             style: LifeType.body(context),
             decoration: InputDecoration(
-              hintText:
-                  'örn. Kendi şartlarında yaşayan, disiplinli ve finansal bağımsız bir üretici.',
+              hintText: AppLocalizations.of(context)!
+                  .onboardingFlowLifeIdentityHint,
               hintStyle: LifeType.body(context).copyWith(
                 fontSize: 14,
                 color: LifeTokens.inkTertiary,
@@ -197,7 +216,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             onChanged: (val) => notifier.setIdentity(val, state.identityTags),
           ),
           const SizedBox(height: 24),
-          Text('KİMLİK ETİKETLERİ', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.onboardingFlowLifeIdentityTagsLabel,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -241,23 +261,34 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
 
   // ── STEP 2: Domain Priorities ─────────────────────────────────────
 
-  // Presentation-only Turkish labels. The map KEYS stay English because they
+  // Presentation-only labels. The map KEYS stay English because they
   // are persisted (jsonEncode(domainWeights)) and read by the provider.
-  static const _domainLabels = {
-    'Health': 'Sağlık',
-    'Finance': 'Finans',
-    'Education': 'Eğitim',
-    'Relationships': 'İlişkiler',
-    'Mindset': 'Zihniyet',
-    'Freedom': 'Özgürlük',
-  };
+  String _domainLabel(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (key) {
+      case 'Health':
+        return l10n.onboardingFlowLifeDomainHealth;
+      case 'Finance':
+        return l10n.onboardingFlowLifeDomainFinance;
+      case 'Education':
+        return l10n.onboardingFlowLifeDomainEducation;
+      case 'Relationships':
+        return l10n.onboardingFlowLifeDomainRelationships;
+      case 'Mindset':
+        return l10n.onboardingFlowLifeDomainMindset;
+      case 'Freedom':
+        return l10n.onboardingFlowLifeDomainFreedom;
+      default:
+        return key;
+    }
+  }
 
   Widget _buildStep2Domains(
       LifeOnboardingState state, LifeOnboardingNotifier notifier) {
     final domains = state.domainWeights.entries.toList();
     return _WizardPage(
-      title: 'Yaşam Öncelikleri',
-      subtitle: 'Her alanın hayatındaki önemini değerlendir (1–5).',
+      title: AppLocalizations.of(context)!.onboardingFlowLifeDomainTitle,
+      subtitle: AppLocalizations.of(context)!.onboardingFlowLifeDomainSubtitle,
       content: Column(
         children: domains.map((entry) {
           return Padding(
@@ -266,7 +297,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
               children: [
                 SizedBox(
                   width: 110,
-                  child: Text(_domainLabels[entry.key] ?? entry.key,
+                  child: Text(_domainLabel(context, entry.key),
                       style:
                           LifeType.body(context).copyWith(fontSize: 14)),
                 ),
@@ -315,8 +346,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
   Widget _buildStep3Vision(
       LifeOnboardingState state, LifeOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Uzun Vadeli Vizyon',
-      subtitle: 'Farklı zaman ufuklarında hedefler ekle.',
+      title: AppLocalizations.of(context)!.onboardingFlowLifeVisionTitle,
+      subtitle: AppLocalizations.of(context)!.onboardingFlowLifeVisionSubtitle,
       content: Column(
         children: [
           ...state.goals.map((g) => Container(
@@ -371,7 +402,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             child: OutlinedButton.icon(
               onPressed: () => _showAddGoalDialog(notifier),
               icon: const Icon(Icons.add, size: 16, color: LifeTokens.accent),
-              label: Text('Hedef Ekle',
+              label: Text(AppLocalizations.of(context)!.onboardingFlowLifeAddGoal,
                   style: LifeType.body(context).copyWith(
                     fontSize: 13,
                     color: LifeTokens.accent,
@@ -430,7 +461,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
           ),
-          title: Text('Hedef Ekle', style: LifeType.h2(ctx)),
+          title: Text(AppLocalizations.of(context)!.onboardingFlowLifeAddGoal,
+              style: LifeType.h2(ctx)),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -439,7 +471,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                   initialValue: _selectedHorizon,
                   dropdownColor: LifeTokens.bgElevated,
                   style: LifeType.body(ctx),
-                  decoration: dialogField('Ufuk'),
+                  decoration: dialogField(AppLocalizations.of(context)!
+                      .onboardingFlowLifeGoalHorizonLabel),
                   items: ['1Y', '3Y', '5Y', '10Y']
                       .map((h) => DropdownMenuItem(value: h, child: Text(h)))
                       .toList(),
@@ -451,15 +484,19 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                   controller: _goalTitleCtrl,
                   cursorColor: LifeTokens.accent,
                   style: LifeType.body(ctx),
-                  decoration: dialogField('Başlık'),
+                  decoration: dialogField(AppLocalizations.of(context)!
+                      .onboardingFlowLifeGoalTitleLabel),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _goalTargetCtrl,
                   cursorColor: LifeTokens.accent,
                   style: LifeType.body(ctx),
-                  decoration: dialogField('Ölçülebilir Hedef',
-                      hint: 'örn. 100 bin TL net değer'),
+                  decoration: dialogField(
+                      AppLocalizations.of(context)!
+                          .onboardingFlowLifeGoalTargetLabel,
+                      hint: AppLocalizations.of(context)!
+                          .onboardingFlowLifeGoalTargetHint),
                 ),
               ],
             ),
@@ -467,7 +504,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text('İptal',
+                child: Text(AppLocalizations.of(context)!.onboardingFlowCancel,
                     style: LifeType.body(ctx).copyWith(
                       fontSize: 14,
                       color: LifeTokens.inkSecondary,
@@ -489,7 +526,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                 foregroundColor: Colors.white,
                 elevation: 0,
               ),
-              child: const Text('Ekle'),
+              child: Text(AppLocalizations.of(context)!.onboardingFlowAdd),
             ),
           ],
         ),
@@ -502,12 +539,14 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
   Widget _buildStep4Direction(
       LifeOnboardingState state, LifeOnboardingNotifier notifier) {
     return _WizardPage(
-      title: 'Stratejik Yön',
-      subtitle: 'Bu yıl kararlarına ne yön veriyor?',
+      title: AppLocalizations.of(context)!.onboardingFlowLifeDirectionTitle,
+      subtitle:
+          AppLocalizations.of(context)!.onboardingFlowLifeDirectionSubtitle,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('BU YILKİ BİRİNCİL ODAK',
+          Text(
+              AppLocalizations.of(context)!.onboardingFlowLifePrimaryFocusLabel,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           TextField(
@@ -516,7 +555,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             cursorColor: LifeTokens.accent,
             style: LifeType.body(context),
             decoration: InputDecoration(
-              hintText: 'örn. Girişimimle finansal bağımsızlık inşa etmek',
+              hintText: AppLocalizations.of(context)!
+                  .onboardingFlowLifePrimaryFocusHint,
               hintStyle: LifeType.body(context).copyWith(
                 fontSize: 14,
                 color: LifeTokens.inkTertiary,
@@ -537,7 +577,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                 notifier.setStrategicDirection(val, _changeCtrl.text),
           ),
           const SizedBox(height: 24),
-          Text('NE DEĞİŞMELİ', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.onboardingFlowLifeChangeLabel,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           TextField(
             controller: _changeCtrl,
@@ -545,7 +586,8 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
             cursorColor: LifeTokens.accent,
             style: LifeType.body(context),
             decoration: InputDecoration(
-              hintText: 'örn. Derin çalışma seanslarını ertelemeyi bırakmak',
+              hintText:
+                  AppLocalizations.of(context)!.onboardingFlowLifeChangeHint,
               hintStyle: LifeType.body(context).copyWith(
                 fontSize: 14,
                 color: LifeTokens.inkTertiary,
@@ -576,15 +618,16 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
   Widget _buildStep5Alignment(LifeOnboardingState state,
       LifeOnboardingNotifier notifier, BuildContext context) {
     return _WizardPage(
-      title: 'Hizalama Kuralı',
-      subtitle: 'Bir gün ne zaman hedeflerinle hizalı sayılmalı?',
+      title: AppLocalizations.of(context)!.onboardingFlowLifeAlignmentTitle,
+      subtitle:
+          AppLocalizations.of(context)!.onboardingFlowLifeAlignmentSubtitle,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ..._alignmentRules.entries.map((entry) {
-            final selected = state.alignmentRule == entry.key;
+          ..._alignmentRuleKeys.map((ruleKey) {
+            final selected = state.alignmentRule == ruleKey;
             return GestureDetector(
-              onTap: () => notifier.setAlignmentRule(entry.key),
+              onTap: () => notifier.setAlignmentRule(ruleKey),
               child: Container(
                 width: double.infinity,
                 margin: const EdgeInsets.only(bottom: 8),
@@ -598,7 +641,7 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                       color: selected ? LifeTokens.accent : LifeTokens.line),
                 ),
                 child: Text(
-                  entry.value,
+                  _alignmentRuleLabel(context, ruleKey),
                   style: LifeType.body(context).copyWith(
                     color:
                         selected ? LifeTokens.accent : LifeTokens.inkPrimary,
@@ -639,7 +682,9 @@ class _LifeOnboardingFlowState extends ConsumerState<LifeOnboardingFlow> {
                 );
               }
             },
-      nextLabel: state.isSubmitting ? 'Oluşturuluyor...' : 'Yaşam Kurulumunu Bitir',
+      nextLabel: state.isSubmitting
+          ? AppLocalizations.of(context)!.onboardingFlowBuilding
+          : AppLocalizations.of(context)!.onboardingFlowLifeFinishButton,
     );
   }
 }
@@ -651,18 +696,19 @@ class _WizardPage extends StatelessWidget {
   final String subtitle;
   final Widget content;
   final VoidCallback? onNext;
-  final String nextLabel;
+  final String? nextLabel;
 
   const _WizardPage({
     required this.title,
     required this.subtitle,
     required this.content,
     this.onNext,
-    this.nextLabel = 'İleri',
+    this.nextLabel,
   });
 
   @override
   Widget build(BuildContext context) {
+    final label = nextLabel ?? AppLocalizations.of(context)!.onboardingFlowNext;
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -687,7 +733,7 @@ class _WizardPage extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(LifeTokens.radiusCard)),
               ),
-              child: Text(nextLabel,
+              child: Text(label,
                   style: LifeType.body(context).copyWith(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
