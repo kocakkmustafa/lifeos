@@ -437,11 +437,16 @@ class FlutterGemmaLocalAiService implements LocalAiService {
 
   @override
   Future<List<double>> embed(String text) async {
-    await ensureReady();
+    // Caller'ı (potansiyel GB'lerce) model indirmesinde ASLA bloklama: embedder
+    // henüz yüklü değilse lazy init'i ARKA PLANDA tetikle ve şimdilik boş dön.
+    // Aksi halde ilk-açılış UI'si (onboarding) indirme bitene kadar donardı
+    // (App Store reddi: "app launch'ta donuyor"). ensureReady() bitince sonraki
+    // embed() çağrıları gerçek vektör döndürür; idempotent (_initFuture ??=).
     final embedder = _embeddingModel;
     if (!embeddingEnabled || embedder == null) {
       // Embedder ana inference model'den AYRI; yokken RAG semantik arama devre
       // dışı. (HF token/indirme yoksa _installAndLoadEmbedder sessizce atlar.)
+      unawaited(ensureReady());
       return const [];
     }
     try {
