@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -94,7 +95,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       return;
     }
     // Onay akışı: Privacy/Terms/AI onayı son adımda.
-    final consent = await _showConsentDialog(context);
+    // Skip consent dialog in debug/screenshot mode.
+    final consent = kDebugMode ? true : await _showConsentDialog(context);
     if (consent != true) return;
     await ref.read(identityProvider.notifier).saveIdentity();
     // Beyin köprüsü (herkese ulaşır): kimlik profilini — yaş/cinsiyet/biyometri/
