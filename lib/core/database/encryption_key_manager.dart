@@ -33,6 +33,20 @@ class EncryptionKeyManager {
     if (Platform.isMacOS && kDebugMode) {
       return _devMacosKey;
     }
+    // iOS Simulator DEV/DEBUG fallback — unsigned simulator builds lack the
+    // keychain-access-groups entitlement (-34018). Use a deterministic dev key
+    // for screenshot/QA builds. Never reached in device or release builds.
+    if (Platform.isIOS && kDebugMode) {
+      // Check if running in simulator (no actual device entitlements)
+      try {
+        await _storage.read(key: 'lifeos_entitlement_check');
+      } catch (e) {
+        if (e.toString().contains('-34018') ||
+            e.toString().contains('entitlement')) {
+          return _devMacosKey; // Same dev key for simulator QA
+        }
+      }
+    }
     String? activeId = await _storage.read(key: _activeKeyIdName);
 
     if (activeId == null) {
