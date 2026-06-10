@@ -1,5 +1,7 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -49,6 +51,27 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   late SubscriptionTier _selectedTier;
   bool _isPurchasing = false;
   String? _errorMessage;
+
+  // Apple 3.1.2: the paywall must carry FUNCTIONAL Terms of Use (EULA)
+  // and Privacy Policy links — underlined-but-dead text gets rejected.
+  late final TapGestureRecognizer _termsTap = TapGestureRecognizer()
+    ..onTap = () => _openLegal('https://lifeos-legal.vercel.app/terms');
+  late final TapGestureRecognizer _privacyTap = TapGestureRecognizer()
+    ..onTap = () => _openLegal('https://lifeos-legal.vercel.app/privacy');
+
+  Future<void> _openLegal(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+    }
+  }
+
+  @override
+  void dispose() {
+    _termsTap.dispose();
+    _privacyTap.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -183,6 +206,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                               const TextSpan(text: ' · '),
                               TextSpan(
                                 text: l10n.miscPaywallTermsOfUse,
+                                recognizer: _termsTap,
                                 style: const TextStyle(
                                   color: LifeTokens.inkSecondary,
                                   decoration: TextDecoration.underline,
@@ -191,6 +215,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                               const TextSpan(text: ' · '),
                               TextSpan(
                                 text: l10n.miscPaywallPrivacyNotice,
+                                recognizer: _privacyTap,
                                 style: const TextStyle(
                                   color: LifeTokens.inkSecondary,
                                   decoration: TextDecoration.underline,
