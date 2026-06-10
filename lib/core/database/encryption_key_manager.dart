@@ -9,9 +9,10 @@ class EncryptionKeyManager {
   static const String _activeKeyIdName = 'lifeos_db_active_key_id';
   static const String _keyPrefix = 'lifeos_db_key_';
 
-  /// Deterministic 32-byte base64Url key used on macOS desktop dev
-  /// builds where keychain access is unavailable. NOT SECURE — only for
-  /// local UI testing.
+  /// Deterministic 32-byte base64Url key used ONLY on macOS desktop DEBUG
+  /// builds where keychain access is unavailable. NOT SECURE — local UI
+  /// testing only. Never reached in release builds (see [kDebugMode] gate in
+  /// [getOrGenerateKey]).
   static const String _devMacosKey =
       'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=';
 
@@ -25,10 +26,26 @@ class EncryptionKeyManager {
 
   /// Gets the encryption key from secure storage, generating one if it doesn't exist.
   static Future<String> getOrGenerateKey() async {
-    // macOS desktop dev fallback — keychain requires entitlement we
-    // can't ship with ad-hoc signing.
-    if (Platform.isMacOS) {
+    // macOS desktop DEV/DEBUG fallback only — keychain requires an entitlement
+    // we can't ship with ad-hoc signing. Gated behind [kDebugMode] so a RELEASE
+    // macOS build never ships this source-visible key; release uses the real
+    // secure-storage key-generation path below like every other platform.
+    if (Platform.isMacOS && kDebugMode) {
       return _devMacosKey;
+    }
+    // iOS Simulator DEV/DEBUG fallback — unsigned simulator builds lack the
+    // keychain-access-groups entitlement (-34018). Use a deterministic dev key
+    // for screenshot/QA builds. Never reached in device or release builds.
+    if (Platform.isIOS && kDebugMode) {
+      // Check if running in simulator (no actual device entitlements)
+      try {
+        await _storage.read(key: 'lifeos_entitlement_check');
+      } catch (e) {
+        if (e.toString().contains('-34018') ||
+            e.toString().contains('entitlement')) {
+          return _devMacosKey; // Same dev key for simulator QA
+        }
+      }
     }
     String? activeId = await _storage.read(key: _activeKeyIdName);
 

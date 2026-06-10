@@ -12,96 +12,153 @@ class $PortfolioAssetsTable extends PortfolioAssets
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _assetTypeMeta =
-      const VerificationMeta('assetType');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _assetTypeMeta = const VerificationMeta(
+    'assetType',
+  );
   @override
   late final GeneratedColumn<String> assetType = GeneratedColumn<String>(
-      'asset_type', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'asset_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _tickerMeta = const VerificationMeta('ticker');
   @override
   late final GeneratedColumn<String> ticker = GeneratedColumn<String>(
-      'ticker', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'ticker',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
-      'name', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _currencyCodeMeta =
-      const VerificationMeta('currencyCode');
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta(
+    'currencyCode',
+  );
   @override
   late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
-      'currency_code', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('USD'));
-  static const VerificationMeta _quantityMeta =
-      const VerificationMeta('quantity');
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('USD'),
+  );
+  static const VerificationMeta _quantityMeta = const VerificationMeta(
+    'quantity',
+  );
   @override
   late final GeneratedColumn<double> quantity = GeneratedColumn<double>(
-      'quantity', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _avgBuyPriceMeta =
-      const VerificationMeta('avgBuyPrice');
+    'quantity',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _avgBuyPriceMeta = const VerificationMeta(
+    'avgBuyPrice',
+  );
   @override
   late final GeneratedColumn<double> avgBuyPrice = GeneratedColumn<double>(
-      'avg_buy_price', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _currentPriceMeta =
-      const VerificationMeta('currentPrice');
+    'avg_buy_price',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currentPriceMeta = const VerificationMeta(
+    'currentPrice',
+  );
   @override
   late final GeneratedColumn<double> currentPrice = GeneratedColumn<double>(
-      'current_price', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _volatilityMeta =
-      const VerificationMeta('volatility');
+    'current_price',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _volatilityMeta = const VerificationMeta(
+    'volatility',
+  );
   @override
   late final GeneratedColumn<double> volatility = GeneratedColumn<double>(
-      'volatility', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
+    'volatility',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _betaMeta = const VerificationMeta('beta');
   @override
   late final GeneratedColumn<double> beta = GeneratedColumn<double>(
-      'beta', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'beta',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _lastUpdatedMeta =
-      const VerificationMeta('lastUpdated');
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastUpdatedMeta = const VerificationMeta(
+    'lastUpdated',
+  );
   @override
   late final GeneratedColumn<int> lastUpdated = GeneratedColumn<int>(
-      'last_updated', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
+    'last_updated',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        assetType,
-        ticker,
-        name,
-        currencyCode,
-        quantity,
-        avgBuyPrice,
-        currentPrice,
-        volatility,
-        beta,
-        createdAt,
-        lastUpdated
-      ];
+    id,
+    assetType,
+    ticker,
+    name,
+    currencyCode,
+    quantity,
+    avgBuyPrice,
+    currentPrice,
+    volatility,
+    beta,
+    createdAt,
+    lastUpdated,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'portfolio_assets';
   @override
-  VerificationContext validateIntegrity(Insertable<PortfolioAsset> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<PortfolioAsset> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -110,74 +167,98 @@ class $PortfolioAssetsTable extends PortfolioAssets
       context.missing(_idMeta);
     }
     if (data.containsKey('asset_type')) {
-      context.handle(_assetTypeMeta,
-          assetType.isAcceptableOrUnknown(data['asset_type']!, _assetTypeMeta));
+      context.handle(
+        _assetTypeMeta,
+        assetType.isAcceptableOrUnknown(data['asset_type']!, _assetTypeMeta),
+      );
     } else if (isInserting) {
       context.missing(_assetTypeMeta);
     }
     if (data.containsKey('ticker')) {
-      context.handle(_tickerMeta,
-          ticker.isAcceptableOrUnknown(data['ticker']!, _tickerMeta));
+      context.handle(
+        _tickerMeta,
+        ticker.isAcceptableOrUnknown(data['ticker']!, _tickerMeta),
+      );
     }
     if (data.containsKey('name')) {
       context.handle(
-          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('currency_code')) {
       context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(
+          data['currency_code']!,
           _currencyCodeMeta,
-          currencyCode.isAcceptableOrUnknown(
-              data['currency_code']!, _currencyCodeMeta));
+        ),
+      );
     }
     if (data.containsKey('quantity')) {
-      context.handle(_quantityMeta,
-          quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta));
+      context.handle(
+        _quantityMeta,
+        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
+      );
     } else if (isInserting) {
       context.missing(_quantityMeta);
     }
     if (data.containsKey('avg_buy_price')) {
       context.handle(
+        _avgBuyPriceMeta,
+        avgBuyPrice.isAcceptableOrUnknown(
+          data['avg_buy_price']!,
           _avgBuyPriceMeta,
-          avgBuyPrice.isAcceptableOrUnknown(
-              data['avg_buy_price']!, _avgBuyPriceMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_avgBuyPriceMeta);
     }
     if (data.containsKey('current_price')) {
       context.handle(
+        _currentPriceMeta,
+        currentPrice.isAcceptableOrUnknown(
+          data['current_price']!,
           _currentPriceMeta,
-          currentPrice.isAcceptableOrUnknown(
-              data['current_price']!, _currentPriceMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_currentPriceMeta);
     }
     if (data.containsKey('volatility')) {
       context.handle(
-          _volatilityMeta,
-          volatility.isAcceptableOrUnknown(
-              data['volatility']!, _volatilityMeta));
+        _volatilityMeta,
+        volatility.isAcceptableOrUnknown(data['volatility']!, _volatilityMeta),
+      );
     } else if (isInserting) {
       context.missing(_volatilityMeta);
     }
     if (data.containsKey('beta')) {
       context.handle(
-          _betaMeta, beta.isAcceptableOrUnknown(data['beta']!, _betaMeta));
+        _betaMeta,
+        beta.isAcceptableOrUnknown(data['beta']!, _betaMeta),
+      );
     } else if (isInserting) {
       context.missing(_betaMeta);
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
     if (data.containsKey('last_updated')) {
       context.handle(
+        _lastUpdatedMeta,
+        lastUpdated.isAcceptableOrUnknown(
+          data['last_updated']!,
           _lastUpdatedMeta,
-          lastUpdated.isAcceptableOrUnknown(
-              data['last_updated']!, _lastUpdatedMeta));
+        ),
+      );
     }
     return context;
   }
@@ -188,30 +269,54 @@ class $PortfolioAssetsTable extends PortfolioAssets
   PortfolioAsset map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PortfolioAsset(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      assetType: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}asset_type'])!,
-      ticker: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}ticker']),
-      name: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
-      currencyCode: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}currency_code'])!,
-      quantity: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}quantity'])!,
-      avgBuyPrice: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}avg_buy_price'])!,
-      currentPrice: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}current_price'])!,
-      volatility: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}volatility'])!,
-      beta: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}beta'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
-      lastUpdated: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}last_updated']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      assetType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}asset_type'],
+      )!,
+      ticker: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ticker'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
+      quantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quantity'],
+      )!,
+      avgBuyPrice: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}avg_buy_price'],
+      )!,
+      currentPrice: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}current_price'],
+      )!,
+      volatility: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}volatility'],
+      )!,
+      beta: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}beta'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      lastUpdated: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_updated'],
+      ),
     );
   }
 
@@ -234,19 +339,20 @@ class PortfolioAsset extends DataClass implements Insertable<PortfolioAsset> {
   final double beta;
   final int createdAt;
   final int? lastUpdated;
-  const PortfolioAsset(
-      {required this.id,
-      required this.assetType,
-      this.ticker,
-      required this.name,
-      required this.currencyCode,
-      required this.quantity,
-      required this.avgBuyPrice,
-      required this.currentPrice,
-      required this.volatility,
-      required this.beta,
-      required this.createdAt,
-      this.lastUpdated});
+  const PortfolioAsset({
+    required this.id,
+    required this.assetType,
+    this.ticker,
+    required this.name,
+    required this.currencyCode,
+    required this.quantity,
+    required this.avgBuyPrice,
+    required this.currentPrice,
+    required this.volatility,
+    required this.beta,
+    required this.createdAt,
+    this.lastUpdated,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -273,8 +379,9 @@ class PortfolioAsset extends DataClass implements Insertable<PortfolioAsset> {
     return PortfolioAssetsCompanion(
       id: Value(id),
       assetType: Value(assetType),
-      ticker:
-          ticker == null && nullToAbsent ? const Value.absent() : Value(ticker),
+      ticker: ticker == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ticker),
       name: Value(name),
       currencyCode: Value(currencyCode),
       quantity: Value(quantity),
@@ -289,8 +396,10 @@ class PortfolioAsset extends DataClass implements Insertable<PortfolioAsset> {
     );
   }
 
-  factory PortfolioAsset.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory PortfolioAsset.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PortfolioAsset(
       id: serializer.fromJson<String>(json['id']),
@@ -326,33 +435,33 @@ class PortfolioAsset extends DataClass implements Insertable<PortfolioAsset> {
     };
   }
 
-  PortfolioAsset copyWith(
-          {String? id,
-          String? assetType,
-          Value<String?> ticker = const Value.absent(),
-          String? name,
-          String? currencyCode,
-          double? quantity,
-          double? avgBuyPrice,
-          double? currentPrice,
-          double? volatility,
-          double? beta,
-          int? createdAt,
-          Value<int?> lastUpdated = const Value.absent()}) =>
-      PortfolioAsset(
-        id: id ?? this.id,
-        assetType: assetType ?? this.assetType,
-        ticker: ticker.present ? ticker.value : this.ticker,
-        name: name ?? this.name,
-        currencyCode: currencyCode ?? this.currencyCode,
-        quantity: quantity ?? this.quantity,
-        avgBuyPrice: avgBuyPrice ?? this.avgBuyPrice,
-        currentPrice: currentPrice ?? this.currentPrice,
-        volatility: volatility ?? this.volatility,
-        beta: beta ?? this.beta,
-        createdAt: createdAt ?? this.createdAt,
-        lastUpdated: lastUpdated.present ? lastUpdated.value : this.lastUpdated,
-      );
+  PortfolioAsset copyWith({
+    String? id,
+    String? assetType,
+    Value<String?> ticker = const Value.absent(),
+    String? name,
+    String? currencyCode,
+    double? quantity,
+    double? avgBuyPrice,
+    double? currentPrice,
+    double? volatility,
+    double? beta,
+    int? createdAt,
+    Value<int?> lastUpdated = const Value.absent(),
+  }) => PortfolioAsset(
+    id: id ?? this.id,
+    assetType: assetType ?? this.assetType,
+    ticker: ticker.present ? ticker.value : this.ticker,
+    name: name ?? this.name,
+    currencyCode: currencyCode ?? this.currencyCode,
+    quantity: quantity ?? this.quantity,
+    avgBuyPrice: avgBuyPrice ?? this.avgBuyPrice,
+    currentPrice: currentPrice ?? this.currentPrice,
+    volatility: volatility ?? this.volatility,
+    beta: beta ?? this.beta,
+    createdAt: createdAt ?? this.createdAt,
+    lastUpdated: lastUpdated.present ? lastUpdated.value : this.lastUpdated,
+  );
   PortfolioAsset copyWithCompanion(PortfolioAssetsCompanion data) {
     return PortfolioAsset(
       id: data.id.present ? data.id.value : this.id,
@@ -363,17 +472,20 @@ class PortfolioAsset extends DataClass implements Insertable<PortfolioAsset> {
           ? data.currencyCode.value
           : this.currencyCode,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
-      avgBuyPrice:
-          data.avgBuyPrice.present ? data.avgBuyPrice.value : this.avgBuyPrice,
+      avgBuyPrice: data.avgBuyPrice.present
+          ? data.avgBuyPrice.value
+          : this.avgBuyPrice,
       currentPrice: data.currentPrice.present
           ? data.currentPrice.value
           : this.currentPrice,
-      volatility:
-          data.volatility.present ? data.volatility.value : this.volatility,
+      volatility: data.volatility.present
+          ? data.volatility.value
+          : this.volatility,
       beta: data.beta.present ? data.beta.value : this.beta,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      lastUpdated:
-          data.lastUpdated.present ? data.lastUpdated.value : this.lastUpdated,
+      lastUpdated: data.lastUpdated.present
+          ? data.lastUpdated.value
+          : this.lastUpdated,
     );
   }
 
@@ -398,18 +510,19 @@ class PortfolioAsset extends DataClass implements Insertable<PortfolioAsset> {
 
   @override
   int get hashCode => Object.hash(
-      id,
-      assetType,
-      ticker,
-      name,
-      currencyCode,
-      quantity,
-      avgBuyPrice,
-      currentPrice,
-      volatility,
-      beta,
-      createdAt,
-      lastUpdated);
+    id,
+    assetType,
+    ticker,
+    name,
+    currencyCode,
+    quantity,
+    avgBuyPrice,
+    currentPrice,
+    volatility,
+    beta,
+    createdAt,
+    lastUpdated,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -471,15 +584,15 @@ class PortfolioAssetsCompanion extends UpdateCompanion<PortfolioAsset> {
     required int createdAt,
     this.lastUpdated = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        assetType = Value(assetType),
-        name = Value(name),
-        quantity = Value(quantity),
-        avgBuyPrice = Value(avgBuyPrice),
-        currentPrice = Value(currentPrice),
-        volatility = Value(volatility),
-        beta = Value(beta),
-        createdAt = Value(createdAt);
+  }) : id = Value(id),
+       assetType = Value(assetType),
+       name = Value(name),
+       quantity = Value(quantity),
+       avgBuyPrice = Value(avgBuyPrice),
+       currentPrice = Value(currentPrice),
+       volatility = Value(volatility),
+       beta = Value(beta),
+       createdAt = Value(createdAt);
   static Insertable<PortfolioAsset> custom({
     Expression<String>? id,
     Expression<String>? assetType,
@@ -512,20 +625,21 @@ class PortfolioAssetsCompanion extends UpdateCompanion<PortfolioAsset> {
     });
   }
 
-  PortfolioAssetsCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? assetType,
-      Value<String?>? ticker,
-      Value<String>? name,
-      Value<String>? currencyCode,
-      Value<double>? quantity,
-      Value<double>? avgBuyPrice,
-      Value<double>? currentPrice,
-      Value<double>? volatility,
-      Value<double>? beta,
-      Value<int>? createdAt,
-      Value<int?>? lastUpdated,
-      Value<int>? rowid}) {
+  PortfolioAssetsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? assetType,
+    Value<String?>? ticker,
+    Value<String>? name,
+    Value<String>? currencyCode,
+    Value<double>? quantity,
+    Value<double>? avgBuyPrice,
+    Value<double>? currentPrice,
+    Value<double>? volatility,
+    Value<double>? beta,
+    Value<int>? createdAt,
+    Value<int?>? lastUpdated,
+    Value<int>? rowid,
+  }) {
     return PortfolioAssetsCompanion(
       id: id ?? this.id,
       assetType: assetType ?? this.assetType,
@@ -618,53 +732,97 @@ class $PortfolioTransactionsTable extends PortfolioTransactions
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _assetIdMeta =
-      const VerificationMeta('assetId');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _assetIdMeta = const VerificationMeta(
+    'assetId',
+  );
   @override
   late final GeneratedColumn<String> assetId = GeneratedColumn<String>(
-      'asset_id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: true,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES portfolio_assets (id) ON DELETE CASCADE'));
-  static const VerificationMeta _transactionTypeMeta =
-      const VerificationMeta('transactionType');
+    'asset_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES portfolio_assets (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _transactionTypeMeta = const VerificationMeta(
+    'transactionType',
+  );
   @override
   late final GeneratedColumn<String> transactionType = GeneratedColumn<String>(
-      'transaction_type', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _quantityMeta =
-      const VerificationMeta('quantity');
+    'transaction_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quantityMeta = const VerificationMeta(
+    'quantity',
+  );
   @override
   late final GeneratedColumn<double> quantity = GeneratedColumn<double>(
-      'quantity', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
+    'quantity',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _priceMeta = const VerificationMeta('price');
   @override
   late final GeneratedColumn<double> price = GeneratedColumn<double>(
-      'price', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
+    'price',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _feeMeta = const VerificationMeta('fee');
   @override
   late final GeneratedColumn<double> fee = GeneratedColumn<double>(
-      'fee', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
+    'fee',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _dateMeta = const VerificationMeta('date');
   @override
   late final GeneratedColumn<int> date = GeneratedColumn<int>(
-      'date', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, assetId, transactionType, quantity, price, fee, date, createdAt];
+  List<GeneratedColumn> get $columns => [
+    id,
+    assetId,
+    transactionType,
+    quantity,
+    price,
+    fee,
+    date,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -672,8 +830,9 @@ class $PortfolioTransactionsTable extends PortfolioTransactions
   static const String $name = 'portfolio_transactions';
   @override
   VerificationContext validateIntegrity(
-      Insertable<PortfolioTransaction> instance,
-      {bool isInserting = false}) {
+    Insertable<PortfolioTransaction> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -682,46 +841,61 @@ class $PortfolioTransactionsTable extends PortfolioTransactions
       context.missing(_idMeta);
     }
     if (data.containsKey('asset_id')) {
-      context.handle(_assetIdMeta,
-          assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta));
+      context.handle(
+        _assetIdMeta,
+        assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_assetIdMeta);
     }
     if (data.containsKey('transaction_type')) {
       context.handle(
+        _transactionTypeMeta,
+        transactionType.isAcceptableOrUnknown(
+          data['transaction_type']!,
           _transactionTypeMeta,
-          transactionType.isAcceptableOrUnknown(
-              data['transaction_type']!, _transactionTypeMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_transactionTypeMeta);
     }
     if (data.containsKey('quantity')) {
-      context.handle(_quantityMeta,
-          quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta));
+      context.handle(
+        _quantityMeta,
+        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
+      );
     } else if (isInserting) {
       context.missing(_quantityMeta);
     }
     if (data.containsKey('price')) {
       context.handle(
-          _priceMeta, price.isAcceptableOrUnknown(data['price']!, _priceMeta));
+        _priceMeta,
+        price.isAcceptableOrUnknown(data['price']!, _priceMeta),
+      );
     } else if (isInserting) {
       context.missing(_priceMeta);
     }
     if (data.containsKey('fee')) {
       context.handle(
-          _feeMeta, fee.isAcceptableOrUnknown(data['fee']!, _feeMeta));
+        _feeMeta,
+        fee.isAcceptableOrUnknown(data['fee']!, _feeMeta),
+      );
     } else if (isInserting) {
       context.missing(_feeMeta);
     }
     if (data.containsKey('date')) {
       context.handle(
-          _dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -734,22 +908,38 @@ class $PortfolioTransactionsTable extends PortfolioTransactions
   PortfolioTransaction map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PortfolioTransaction(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      assetId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}asset_id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}asset_id'],
+      )!,
       transactionType: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}transaction_type'])!,
-      quantity: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}quantity'])!,
-      price: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}price'])!,
-      fee: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}fee'])!,
-      date: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}date'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+        DriftSqlType.string,
+        data['${effectivePrefix}transaction_type'],
+      )!,
+      quantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quantity'],
+      )!,
+      price: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}price'],
+      )!,
+      fee: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fee'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}date'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
     );
   }
 
@@ -769,15 +959,16 @@ class PortfolioTransaction extends DataClass
   final double fee;
   final int date;
   final int createdAt;
-  const PortfolioTransaction(
-      {required this.id,
-      required this.assetId,
-      required this.transactionType,
-      required this.quantity,
-      required this.price,
-      required this.fee,
-      required this.date,
-      required this.createdAt});
+  const PortfolioTransaction({
+    required this.id,
+    required this.assetId,
+    required this.transactionType,
+    required this.quantity,
+    required this.price,
+    required this.fee,
+    required this.date,
+    required this.createdAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -805,8 +996,10 @@ class PortfolioTransaction extends DataClass
     );
   }
 
-  factory PortfolioTransaction.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory PortfolioTransaction.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PortfolioTransaction(
       id: serializer.fromJson<String>(json['id']),
@@ -834,25 +1027,25 @@ class PortfolioTransaction extends DataClass
     };
   }
 
-  PortfolioTransaction copyWith(
-          {String? id,
-          String? assetId,
-          String? transactionType,
-          double? quantity,
-          double? price,
-          double? fee,
-          int? date,
-          int? createdAt}) =>
-      PortfolioTransaction(
-        id: id ?? this.id,
-        assetId: assetId ?? this.assetId,
-        transactionType: transactionType ?? this.transactionType,
-        quantity: quantity ?? this.quantity,
-        price: price ?? this.price,
-        fee: fee ?? this.fee,
-        date: date ?? this.date,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  PortfolioTransaction copyWith({
+    String? id,
+    String? assetId,
+    String? transactionType,
+    double? quantity,
+    double? price,
+    double? fee,
+    int? date,
+    int? createdAt,
+  }) => PortfolioTransaction(
+    id: id ?? this.id,
+    assetId: assetId ?? this.assetId,
+    transactionType: transactionType ?? this.transactionType,
+    quantity: quantity ?? this.quantity,
+    price: price ?? this.price,
+    fee: fee ?? this.fee,
+    date: date ?? this.date,
+    createdAt: createdAt ?? this.createdAt,
+  );
   PortfolioTransaction copyWithCompanion(PortfolioTransactionsCompanion data) {
     return PortfolioTransaction(
       id: data.id.present ? data.id.value : this.id,
@@ -885,7 +1078,15 @@ class PortfolioTransaction extends DataClass
 
   @override
   int get hashCode => Object.hash(
-      id, assetId, transactionType, quantity, price, fee, date, createdAt);
+    id,
+    assetId,
+    transactionType,
+    quantity,
+    price,
+    fee,
+    date,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -932,14 +1133,14 @@ class PortfolioTransactionsCompanion
     required int date,
     required int createdAt,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        assetId = Value(assetId),
-        transactionType = Value(transactionType),
-        quantity = Value(quantity),
-        price = Value(price),
-        fee = Value(fee),
-        date = Value(date),
-        createdAt = Value(createdAt);
+  }) : id = Value(id),
+       assetId = Value(assetId),
+       transactionType = Value(transactionType),
+       quantity = Value(quantity),
+       price = Value(price),
+       fee = Value(fee),
+       date = Value(date),
+       createdAt = Value(createdAt);
   static Insertable<PortfolioTransaction> custom({
     Expression<String>? id,
     Expression<String>? assetId,
@@ -964,16 +1165,17 @@ class PortfolioTransactionsCompanion
     });
   }
 
-  PortfolioTransactionsCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? assetId,
-      Value<String>? transactionType,
-      Value<double>? quantity,
-      Value<double>? price,
-      Value<double>? fee,
-      Value<int>? date,
-      Value<int>? createdAt,
-      Value<int>? rowid}) {
+  PortfolioTransactionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? assetId,
+    Value<String>? transactionType,
+    Value<double>? quantity,
+    Value<double>? price,
+    Value<double>? fee,
+    Value<int>? date,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
     return PortfolioTransactionsCompanion(
       id: id ?? this.id,
       assetId: assetId ?? this.assetId,
@@ -1046,52 +1248,92 @@ class $BudgetEntriesTable extends BudgetEntries
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
   late final GeneratedColumn<String> type = GeneratedColumn<String>(
-      'type', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _categoryMeta =
-      const VerificationMeta('category');
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
   @override
   late final GeneratedColumn<String> category = GeneratedColumn<String>(
-      'category', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _amountMeta = const VerificationMeta('amount');
   @override
   late final GeneratedColumn<double> amount = GeneratedColumn<double>(
-      'amount', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _recurringMeta =
-      const VerificationMeta('recurring');
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recurringMeta = const VerificationMeta(
+    'recurring',
+  );
   @override
   late final GeneratedColumn<int> recurring = GeneratedColumn<int>(
-      'recurring', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'recurring',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _dateMeta = const VerificationMeta('date');
   @override
   late final GeneratedColumn<int> date = GeneratedColumn<int>(
-      'date', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, type, category, amount, recurring, date, createdAt];
+  List<GeneratedColumn> get $columns => [
+    id,
+    type,
+    category,
+    amount,
+    recurring,
+    date,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'budget_entries';
   @override
-  VerificationContext validateIntegrity(Insertable<BudgetEntry> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<BudgetEntry> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -1101,37 +1343,49 @@ class $BudgetEntriesTable extends BudgetEntries
     }
     if (data.containsKey('type')) {
       context.handle(
-          _typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
     } else if (isInserting) {
       context.missing(_typeMeta);
     }
     if (data.containsKey('category')) {
-      context.handle(_categoryMeta,
-          category.isAcceptableOrUnknown(data['category']!, _categoryMeta));
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
     } else if (isInserting) {
       context.missing(_categoryMeta);
     }
     if (data.containsKey('amount')) {
-      context.handle(_amountMeta,
-          amount.isAcceptableOrUnknown(data['amount']!, _amountMeta));
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
     } else if (isInserting) {
       context.missing(_amountMeta);
     }
     if (data.containsKey('recurring')) {
-      context.handle(_recurringMeta,
-          recurring.isAcceptableOrUnknown(data['recurring']!, _recurringMeta));
+      context.handle(
+        _recurringMeta,
+        recurring.isAcceptableOrUnknown(data['recurring']!, _recurringMeta),
+      );
     } else if (isInserting) {
       context.missing(_recurringMeta);
     }
     if (data.containsKey('date')) {
       context.handle(
-          _dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -1144,20 +1398,34 @@ class $BudgetEntriesTable extends BudgetEntries
   BudgetEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return BudgetEntry(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      type: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}type'])!,
-      category: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}category'])!,
-      amount: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}amount'])!,
-      recurring: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}recurring'])!,
-      date: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}date'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      )!,
+      recurring: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}recurring'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}date'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
     );
   }
 
@@ -1175,14 +1443,15 @@ class BudgetEntry extends DataClass implements Insertable<BudgetEntry> {
   final int recurring;
   final int date;
   final int createdAt;
-  const BudgetEntry(
-      {required this.id,
-      required this.type,
-      required this.category,
-      required this.amount,
-      required this.recurring,
-      required this.date,
-      required this.createdAt});
+  const BudgetEntry({
+    required this.id,
+    required this.type,
+    required this.category,
+    required this.amount,
+    required this.recurring,
+    required this.date,
+    required this.createdAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1208,8 +1477,10 @@ class BudgetEntry extends DataClass implements Insertable<BudgetEntry> {
     );
   }
 
-  factory BudgetEntry.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory BudgetEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return BudgetEntry(
       id: serializer.fromJson<String>(json['id']),
@@ -1235,23 +1506,23 @@ class BudgetEntry extends DataClass implements Insertable<BudgetEntry> {
     };
   }
 
-  BudgetEntry copyWith(
-          {String? id,
-          String? type,
-          String? category,
-          double? amount,
-          int? recurring,
-          int? date,
-          int? createdAt}) =>
-      BudgetEntry(
-        id: id ?? this.id,
-        type: type ?? this.type,
-        category: category ?? this.category,
-        amount: amount ?? this.amount,
-        recurring: recurring ?? this.recurring,
-        date: date ?? this.date,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  BudgetEntry copyWith({
+    String? id,
+    String? type,
+    String? category,
+    double? amount,
+    int? recurring,
+    int? date,
+    int? createdAt,
+  }) => BudgetEntry(
+    id: id ?? this.id,
+    type: type ?? this.type,
+    category: category ?? this.category,
+    amount: amount ?? this.amount,
+    recurring: recurring ?? this.recurring,
+    date: date ?? this.date,
+    createdAt: createdAt ?? this.createdAt,
+  );
   BudgetEntry copyWithCompanion(BudgetEntriesCompanion data) {
     return BudgetEntry(
       id: data.id.present ? data.id.value : this.id,
@@ -1322,13 +1593,13 @@ class BudgetEntriesCompanion extends UpdateCompanion<BudgetEntry> {
     required int date,
     required int createdAt,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        type = Value(type),
-        category = Value(category),
-        amount = Value(amount),
-        recurring = Value(recurring),
-        date = Value(date),
-        createdAt = Value(createdAt);
+  }) : id = Value(id),
+       type = Value(type),
+       category = Value(category),
+       amount = Value(amount),
+       recurring = Value(recurring),
+       date = Value(date),
+       createdAt = Value(createdAt);
   static Insertable<BudgetEntry> custom({
     Expression<String>? id,
     Expression<String>? type,
@@ -1351,15 +1622,16 @@ class BudgetEntriesCompanion extends UpdateCompanion<BudgetEntry> {
     });
   }
 
-  BudgetEntriesCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? type,
-      Value<String>? category,
-      Value<double>? amount,
-      Value<int>? recurring,
-      Value<int>? date,
-      Value<int>? createdAt,
-      Value<int>? rowid}) {
+  BudgetEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? type,
+    Value<String>? category,
+    Value<double>? amount,
+    Value<int>? recurring,
+    Value<int>? date,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
     return BudgetEntriesCompanion(
       id: id ?? this.id,
       type: type ?? this.type,
@@ -1426,62 +1698,98 @@ class $DebtsTable extends Debts with TableInfo<$DebtsTable, Debt> {
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _debtTypeMeta =
-      const VerificationMeta('debtType');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _debtTypeMeta = const VerificationMeta(
+    'debtType',
+  );
   @override
   late final GeneratedColumn<String> debtType = GeneratedColumn<String>(
-      'debt_type', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _principalMeta =
-      const VerificationMeta('principal');
+    'debt_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _principalMeta = const VerificationMeta(
+    'principal',
+  );
   @override
   late final GeneratedColumn<double> principal = GeneratedColumn<double>(
-      'principal', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _interestRateMeta =
-      const VerificationMeta('interestRate');
+    'principal',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _interestRateMeta = const VerificationMeta(
+    'interestRate',
+  );
   @override
   late final GeneratedColumn<double> interestRate = GeneratedColumn<double>(
-      'interest_rate', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _remainingBalanceMeta =
-      const VerificationMeta('remainingBalance');
+    'interest_rate',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remainingBalanceMeta = const VerificationMeta(
+    'remainingBalance',
+  );
   @override
   late final GeneratedColumn<double> remainingBalance = GeneratedColumn<double>(
-      'remaining_balance', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _minimumPaymentMeta =
-      const VerificationMeta('minimumPayment');
+    'remaining_balance',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _minimumPaymentMeta = const VerificationMeta(
+    'minimumPayment',
+  );
   @override
   late final GeneratedColumn<double> minimumPayment = GeneratedColumn<double>(
-      'minimum_payment', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'minimum_payment',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        debtType,
-        principal,
-        interestRate,
-        remainingBalance,
-        minimumPayment,
-        createdAt
-      ];
+    id,
+    debtType,
+    principal,
+    interestRate,
+    remainingBalance,
+    minimumPayment,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'debts';
   @override
-  VerificationContext validateIntegrity(Insertable<Debt> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<Debt> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -1490,44 +1798,59 @@ class $DebtsTable extends Debts with TableInfo<$DebtsTable, Debt> {
       context.missing(_idMeta);
     }
     if (data.containsKey('debt_type')) {
-      context.handle(_debtTypeMeta,
-          debtType.isAcceptableOrUnknown(data['debt_type']!, _debtTypeMeta));
+      context.handle(
+        _debtTypeMeta,
+        debtType.isAcceptableOrUnknown(data['debt_type']!, _debtTypeMeta),
+      );
     } else if (isInserting) {
       context.missing(_debtTypeMeta);
     }
     if (data.containsKey('principal')) {
-      context.handle(_principalMeta,
-          principal.isAcceptableOrUnknown(data['principal']!, _principalMeta));
+      context.handle(
+        _principalMeta,
+        principal.isAcceptableOrUnknown(data['principal']!, _principalMeta),
+      );
     } else if (isInserting) {
       context.missing(_principalMeta);
     }
     if (data.containsKey('interest_rate')) {
       context.handle(
+        _interestRateMeta,
+        interestRate.isAcceptableOrUnknown(
+          data['interest_rate']!,
           _interestRateMeta,
-          interestRate.isAcceptableOrUnknown(
-              data['interest_rate']!, _interestRateMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_interestRateMeta);
     }
     if (data.containsKey('remaining_balance')) {
       context.handle(
+        _remainingBalanceMeta,
+        remainingBalance.isAcceptableOrUnknown(
+          data['remaining_balance']!,
           _remainingBalanceMeta,
-          remainingBalance.isAcceptableOrUnknown(
-              data['remaining_balance']!, _remainingBalanceMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_remainingBalanceMeta);
     }
     if (data.containsKey('minimum_payment')) {
       context.handle(
+        _minimumPaymentMeta,
+        minimumPayment.isAcceptableOrUnknown(
+          data['minimum_payment']!,
           _minimumPaymentMeta,
-          minimumPayment.isAcceptableOrUnknown(
-              data['minimum_payment']!, _minimumPaymentMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_minimumPaymentMeta);
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -1540,20 +1863,34 @@ class $DebtsTable extends Debts with TableInfo<$DebtsTable, Debt> {
   Debt map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Debt(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      debtType: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}debt_type'])!,
-      principal: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}principal'])!,
-      interestRate: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}interest_rate'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      debtType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}debt_type'],
+      )!,
+      principal: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}principal'],
+      )!,
+      interestRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}interest_rate'],
+      )!,
       remainingBalance: attachedDatabase.typeMapping.read(
-          DriftSqlType.double, data['${effectivePrefix}remaining_balance'])!,
+        DriftSqlType.double,
+        data['${effectivePrefix}remaining_balance'],
+      )!,
       minimumPayment: attachedDatabase.typeMapping.read(
-          DriftSqlType.double, data['${effectivePrefix}minimum_payment'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+        DriftSqlType.double,
+        data['${effectivePrefix}minimum_payment'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
     );
   }
 
@@ -1571,14 +1908,15 @@ class Debt extends DataClass implements Insertable<Debt> {
   final double remainingBalance;
   final double minimumPayment;
   final int createdAt;
-  const Debt(
-      {required this.id,
-      required this.debtType,
-      required this.principal,
-      required this.interestRate,
-      required this.remainingBalance,
-      required this.minimumPayment,
-      required this.createdAt});
+  const Debt({
+    required this.id,
+    required this.debtType,
+    required this.principal,
+    required this.interestRate,
+    required this.remainingBalance,
+    required this.minimumPayment,
+    required this.createdAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1604,8 +1942,10 @@ class Debt extends DataClass implements Insertable<Debt> {
     );
   }
 
-  factory Debt.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory Debt.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Debt(
       id: serializer.fromJson<String>(json['id']),
@@ -1631,23 +1971,23 @@ class Debt extends DataClass implements Insertable<Debt> {
     };
   }
 
-  Debt copyWith(
-          {String? id,
-          String? debtType,
-          double? principal,
-          double? interestRate,
-          double? remainingBalance,
-          double? minimumPayment,
-          int? createdAt}) =>
-      Debt(
-        id: id ?? this.id,
-        debtType: debtType ?? this.debtType,
-        principal: principal ?? this.principal,
-        interestRate: interestRate ?? this.interestRate,
-        remainingBalance: remainingBalance ?? this.remainingBalance,
-        minimumPayment: minimumPayment ?? this.minimumPayment,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  Debt copyWith({
+    String? id,
+    String? debtType,
+    double? principal,
+    double? interestRate,
+    double? remainingBalance,
+    double? minimumPayment,
+    int? createdAt,
+  }) => Debt(
+    id: id ?? this.id,
+    debtType: debtType ?? this.debtType,
+    principal: principal ?? this.principal,
+    interestRate: interestRate ?? this.interestRate,
+    remainingBalance: remainingBalance ?? this.remainingBalance,
+    minimumPayment: minimumPayment ?? this.minimumPayment,
+    createdAt: createdAt ?? this.createdAt,
+  );
   Debt copyWithCompanion(DebtsCompanion data) {
     return Debt(
       id: data.id.present ? data.id.value : this.id,
@@ -1681,8 +2021,15 @@ class Debt extends DataClass implements Insertable<Debt> {
   }
 
   @override
-  int get hashCode => Object.hash(id, debtType, principal, interestRate,
-      remainingBalance, minimumPayment, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    debtType,
+    principal,
+    interestRate,
+    remainingBalance,
+    minimumPayment,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1724,13 +2071,13 @@ class DebtsCompanion extends UpdateCompanion<Debt> {
     required double minimumPayment,
     required int createdAt,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        debtType = Value(debtType),
-        principal = Value(principal),
-        interestRate = Value(interestRate),
-        remainingBalance = Value(remainingBalance),
-        minimumPayment = Value(minimumPayment),
-        createdAt = Value(createdAt);
+  }) : id = Value(id),
+       debtType = Value(debtType),
+       principal = Value(principal),
+       interestRate = Value(interestRate),
+       remainingBalance = Value(remainingBalance),
+       minimumPayment = Value(minimumPayment),
+       createdAt = Value(createdAt);
   static Insertable<Debt> custom({
     Expression<String>? id,
     Expression<String>? debtType,
@@ -1753,15 +2100,16 @@ class DebtsCompanion extends UpdateCompanion<Debt> {
     });
   }
 
-  DebtsCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? debtType,
-      Value<double>? principal,
-      Value<double>? interestRate,
-      Value<double>? remainingBalance,
-      Value<double>? minimumPayment,
-      Value<int>? createdAt,
-      Value<int>? rowid}) {
+  DebtsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? debtType,
+    Value<double>? principal,
+    Value<double>? interestRate,
+    Value<double>? remainingBalance,
+    Value<double>? minimumPayment,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
     return DebtsCompanion(
       id: id ?? this.id,
       debtType: debtType ?? this.debtType,
@@ -1829,62 +2177,98 @@ class $AssetGoalsTable extends AssetGoals
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _targetAssetTypeMeta =
-      const VerificationMeta('targetAssetType');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetAssetTypeMeta = const VerificationMeta(
+    'targetAssetType',
+  );
   @override
   late final GeneratedColumn<String> targetAssetType = GeneratedColumn<String>(
-      'target_asset_type', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _targetTickerMeta =
-      const VerificationMeta('targetTicker');
+    'target_asset_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetTickerMeta = const VerificationMeta(
+    'targetTicker',
+  );
   @override
   late final GeneratedColumn<String> targetTicker = GeneratedColumn<String>(
-      'target_ticker', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'target_ticker',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _monthlyTargetAmountMeta =
       const VerificationMeta('monthlyTargetAmount');
   @override
   late final GeneratedColumn<double> monthlyTargetAmount =
-      GeneratedColumn<double>('monthly_target_amount', aliasedName, false,
-          type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _startDateMeta =
-      const VerificationMeta('startDate');
+      GeneratedColumn<double>(
+        'monthly_target_amount',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _startDateMeta = const VerificationMeta(
+    'startDate',
+  );
   @override
   late final GeneratedColumn<int> startDate = GeneratedColumn<int>(
-      'start_date', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _endDateMeta =
-      const VerificationMeta('endDate');
+    'start_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endDateMeta = const VerificationMeta(
+    'endDate',
+  );
   @override
   late final GeneratedColumn<int> endDate = GeneratedColumn<int>(
-      'end_date', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'end_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        targetAssetType,
-        targetTicker,
-        monthlyTargetAmount,
-        startDate,
-        endDate,
-        createdAt
-      ];
+    id,
+    targetAssetType,
+    targetTicker,
+    monthlyTargetAmount,
+    startDate,
+    endDate,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'asset_goals';
   @override
-  VerificationContext validateIntegrity(Insertable<AssetGoal> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<AssetGoal> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -1894,41 +2278,56 @@ class $AssetGoalsTable extends AssetGoals
     }
     if (data.containsKey('target_asset_type')) {
       context.handle(
+        _targetAssetTypeMeta,
+        targetAssetType.isAcceptableOrUnknown(
+          data['target_asset_type']!,
           _targetAssetTypeMeta,
-          targetAssetType.isAcceptableOrUnknown(
-              data['target_asset_type']!, _targetAssetTypeMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_targetAssetTypeMeta);
     }
     if (data.containsKey('target_ticker')) {
       context.handle(
+        _targetTickerMeta,
+        targetTicker.isAcceptableOrUnknown(
+          data['target_ticker']!,
           _targetTickerMeta,
-          targetTicker.isAcceptableOrUnknown(
-              data['target_ticker']!, _targetTickerMeta));
+        ),
+      );
     }
     if (data.containsKey('monthly_target_amount')) {
       context.handle(
+        _monthlyTargetAmountMeta,
+        monthlyTargetAmount.isAcceptableOrUnknown(
+          data['monthly_target_amount']!,
           _monthlyTargetAmountMeta,
-          monthlyTargetAmount.isAcceptableOrUnknown(
-              data['monthly_target_amount']!, _monthlyTargetAmountMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_monthlyTargetAmountMeta);
     }
     if (data.containsKey('start_date')) {
-      context.handle(_startDateMeta,
-          startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta));
+      context.handle(
+        _startDateMeta,
+        startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta),
+      );
     } else if (isInserting) {
       context.missing(_startDateMeta);
     }
     if (data.containsKey('end_date')) {
-      context.handle(_endDateMeta,
-          endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta));
+      context.handle(
+        _endDateMeta,
+        endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta),
+      );
     } else if (isInserting) {
       context.missing(_endDateMeta);
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -1941,21 +2340,34 @@ class $AssetGoalsTable extends AssetGoals
   AssetGoal map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return AssetGoal(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       targetAssetType: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}target_asset_type'])!,
-      targetTicker: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}target_ticker']),
+        DriftSqlType.string,
+        data['${effectivePrefix}target_asset_type'],
+      )!,
+      targetTicker: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_ticker'],
+      ),
       monthlyTargetAmount: attachedDatabase.typeMapping.read(
-          DriftSqlType.double,
-          data['${effectivePrefix}monthly_target_amount'])!,
-      startDate: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}start_date'])!,
-      endDate: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}end_date'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+        DriftSqlType.double,
+        data['${effectivePrefix}monthly_target_amount'],
+      )!,
+      startDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_date'],
+      )!,
+      endDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_date'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
     );
   }
 
@@ -1973,14 +2385,15 @@ class AssetGoal extends DataClass implements Insertable<AssetGoal> {
   final int startDate;
   final int endDate;
   final int createdAt;
-  const AssetGoal(
-      {required this.id,
-      required this.targetAssetType,
-      this.targetTicker,
-      required this.monthlyTargetAmount,
-      required this.startDate,
-      required this.endDate,
-      required this.createdAt});
+  const AssetGoal({
+    required this.id,
+    required this.targetAssetType,
+    this.targetTicker,
+    required this.monthlyTargetAmount,
+    required this.startDate,
+    required this.endDate,
+    required this.createdAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2010,15 +2423,18 @@ class AssetGoal extends DataClass implements Insertable<AssetGoal> {
     );
   }
 
-  factory AssetGoal.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory AssetGoal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AssetGoal(
       id: serializer.fromJson<String>(json['id']),
       targetAssetType: serializer.fromJson<String>(json['targetAssetType']),
       targetTicker: serializer.fromJson<String?>(json['targetTicker']),
-      monthlyTargetAmount:
-          serializer.fromJson<double>(json['monthlyTargetAmount']),
+      monthlyTargetAmount: serializer.fromJson<double>(
+        json['monthlyTargetAmount'],
+      ),
       startDate: serializer.fromJson<int>(json['startDate']),
       endDate: serializer.fromJson<int>(json['endDate']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
@@ -2038,24 +2454,23 @@ class AssetGoal extends DataClass implements Insertable<AssetGoal> {
     };
   }
 
-  AssetGoal copyWith(
-          {String? id,
-          String? targetAssetType,
-          Value<String?> targetTicker = const Value.absent(),
-          double? monthlyTargetAmount,
-          int? startDate,
-          int? endDate,
-          int? createdAt}) =>
-      AssetGoal(
-        id: id ?? this.id,
-        targetAssetType: targetAssetType ?? this.targetAssetType,
-        targetTicker:
-            targetTicker.present ? targetTicker.value : this.targetTicker,
-        monthlyTargetAmount: monthlyTargetAmount ?? this.monthlyTargetAmount,
-        startDate: startDate ?? this.startDate,
-        endDate: endDate ?? this.endDate,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  AssetGoal copyWith({
+    String? id,
+    String? targetAssetType,
+    Value<String?> targetTicker = const Value.absent(),
+    double? monthlyTargetAmount,
+    int? startDate,
+    int? endDate,
+    int? createdAt,
+  }) => AssetGoal(
+    id: id ?? this.id,
+    targetAssetType: targetAssetType ?? this.targetAssetType,
+    targetTicker: targetTicker.present ? targetTicker.value : this.targetTicker,
+    monthlyTargetAmount: monthlyTargetAmount ?? this.monthlyTargetAmount,
+    startDate: startDate ?? this.startDate,
+    endDate: endDate ?? this.endDate,
+    createdAt: createdAt ?? this.createdAt,
+  );
   AssetGoal copyWithCompanion(AssetGoalsCompanion data) {
     return AssetGoal(
       id: data.id.present ? data.id.value : this.id,
@@ -2089,8 +2504,15 @@ class AssetGoal extends DataClass implements Insertable<AssetGoal> {
   }
 
   @override
-  int get hashCode => Object.hash(id, targetAssetType, targetTicker,
-      monthlyTargetAmount, startDate, endDate, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    targetAssetType,
+    targetTicker,
+    monthlyTargetAmount,
+    startDate,
+    endDate,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2132,12 +2554,12 @@ class AssetGoalsCompanion extends UpdateCompanion<AssetGoal> {
     required int endDate,
     required int createdAt,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        targetAssetType = Value(targetAssetType),
-        monthlyTargetAmount = Value(monthlyTargetAmount),
-        startDate = Value(startDate),
-        endDate = Value(endDate),
-        createdAt = Value(createdAt);
+  }) : id = Value(id),
+       targetAssetType = Value(targetAssetType),
+       monthlyTargetAmount = Value(monthlyTargetAmount),
+       startDate = Value(startDate),
+       endDate = Value(endDate),
+       createdAt = Value(createdAt);
   static Insertable<AssetGoal> custom({
     Expression<String>? id,
     Expression<String>? targetAssetType,
@@ -2161,15 +2583,16 @@ class AssetGoalsCompanion extends UpdateCompanion<AssetGoal> {
     });
   }
 
-  AssetGoalsCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? targetAssetType,
-      Value<String?>? targetTicker,
-      Value<double>? monthlyTargetAmount,
-      Value<int>? startDate,
-      Value<int>? endDate,
-      Value<int>? createdAt,
-      Value<int>? rowid}) {
+  AssetGoalsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? targetAssetType,
+    Value<String?>? targetTicker,
+    Value<double>? monthlyTargetAmount,
+    Value<int>? startDate,
+    Value<int>? endDate,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
     return AssetGoalsCompanion(
       id: id ?? this.id,
       targetAssetType: targetAssetType ?? this.targetAssetType,
@@ -2195,8 +2618,9 @@ class AssetGoalsCompanion extends UpdateCompanion<AssetGoal> {
       map['target_ticker'] = Variable<String>(targetTicker.value);
     }
     if (monthlyTargetAmount.present) {
-      map['monthly_target_amount'] =
-          Variable<double>(monthlyTargetAmount.value);
+      map['monthly_target_amount'] = Variable<double>(
+        monthlyTargetAmount.value,
+      );
     }
     if (startDate.present) {
       map['start_date'] = Variable<int>(startDate.value);
@@ -2238,116 +2662,190 @@ class $WeeklySummariesTable extends WeeklySummaries
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _yearMeta = const VerificationMeta('year');
   @override
   late final GeneratedColumn<int> year = GeneratedColumn<int>(
-      'year', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _isoWeekMeta =
-      const VerificationMeta('isoWeek');
+    'year',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isoWeekMeta = const VerificationMeta(
+    'isoWeek',
+  );
   @override
   late final GeneratedColumn<int> isoWeek = GeneratedColumn<int>(
-      'iso_week', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _periodStartMeta =
-      const VerificationMeta('periodStart');
+    'iso_week',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _periodStartMeta = const VerificationMeta(
+    'periodStart',
+  );
   @override
   late final GeneratedColumn<int> periodStart = GeneratedColumn<int>(
-      'period_start', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _periodEndMeta =
-      const VerificationMeta('periodEnd');
+    'period_start',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _periodEndMeta = const VerificationMeta(
+    'periodEnd',
+  );
   @override
   late final GeneratedColumn<int> periodEnd = GeneratedColumn<int>(
-      'period_end', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _totalIncomeMeta =
-      const VerificationMeta('totalIncome');
+    'period_end',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalIncomeMeta = const VerificationMeta(
+    'totalIncome',
+  );
   @override
   late final GeneratedColumn<double> totalIncome = GeneratedColumn<double>(
-      'total_income', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _totalExpenseMeta =
-      const VerificationMeta('totalExpense');
+    'total_income',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalExpenseMeta = const VerificationMeta(
+    'totalExpense',
+  );
   @override
   late final GeneratedColumn<double> totalExpense = GeneratedColumn<double>(
-      'total_expense', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _savingsRateMeta =
-      const VerificationMeta('savingsRate');
+    'total_expense',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _savingsRateMeta = const VerificationMeta(
+    'savingsRate',
+  );
   @override
   late final GeneratedColumn<double> savingsRate = GeneratedColumn<double>(
-      'savings_rate', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _liquidityMonthsMeta =
-      const VerificationMeta('liquidityMonths');
+    'savings_rate',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _liquidityMonthsMeta = const VerificationMeta(
+    'liquidityMonths',
+  );
   @override
   late final GeneratedColumn<double> liquidityMonths = GeneratedColumn<double>(
-      'liquidity_months', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _debtRatioMeta =
-      const VerificationMeta('debtRatio');
+    'liquidity_months',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _debtRatioMeta = const VerificationMeta(
+    'debtRatio',
+  );
   @override
   late final GeneratedColumn<double> debtRatio = GeneratedColumn<double>(
-      'debt_ratio', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _portfolioReturnMeta =
-      const VerificationMeta('portfolioReturn');
+    'debt_ratio',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _portfolioReturnMeta = const VerificationMeta(
+    'portfolioReturn',
+  );
   @override
   late final GeneratedColumn<double> portfolioReturn = GeneratedColumn<double>(
-      'portfolio_return', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _volatilityMeta =
-      const VerificationMeta('volatility');
+    'portfolio_return',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _volatilityMeta = const VerificationMeta(
+    'volatility',
+  );
   @override
   late final GeneratedColumn<double> volatility = GeneratedColumn<double>(
-      'volatility', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
+    'volatility',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _sharpeMeta = const VerificationMeta('sharpe');
   @override
   late final GeneratedColumn<double> sharpe = GeneratedColumn<double>(
-      'sharpe', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _riskScoreMeta =
-      const VerificationMeta('riskScore');
+    'sharpe',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _riskScoreMeta = const VerificationMeta(
+    'riskScore',
+  );
   @override
   late final GeneratedColumn<double> riskScore = GeneratedColumn<double>(
-      'risk_score', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'risk_score',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        year,
-        isoWeek,
-        periodStart,
-        periodEnd,
-        totalIncome,
-        totalExpense,
-        savingsRate,
-        liquidityMonths,
-        debtRatio,
-        portfolioReturn,
-        volatility,
-        sharpe,
-        riskScore,
-        createdAt
-      ];
+    id,
+    year,
+    isoWeek,
+    periodStart,
+    periodEnd,
+    totalIncome,
+    totalExpense,
+    savingsRate,
+    liquidityMonths,
+    debtRatio,
+    portfolioReturn,
+    volatility,
+    sharpe,
+    riskScore,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'weekly_summaries';
   @override
-  VerificationContext validateIntegrity(Insertable<WeeklySummary> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<WeeklySummary> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -2357,99 +2855,131 @@ class $WeeklySummariesTable extends WeeklySummaries
     }
     if (data.containsKey('year')) {
       context.handle(
-          _yearMeta, year.isAcceptableOrUnknown(data['year']!, _yearMeta));
+        _yearMeta,
+        year.isAcceptableOrUnknown(data['year']!, _yearMeta),
+      );
     } else if (isInserting) {
       context.missing(_yearMeta);
     }
     if (data.containsKey('iso_week')) {
-      context.handle(_isoWeekMeta,
-          isoWeek.isAcceptableOrUnknown(data['iso_week']!, _isoWeekMeta));
+      context.handle(
+        _isoWeekMeta,
+        isoWeek.isAcceptableOrUnknown(data['iso_week']!, _isoWeekMeta),
+      );
     } else if (isInserting) {
       context.missing(_isoWeekMeta);
     }
     if (data.containsKey('period_start')) {
       context.handle(
+        _periodStartMeta,
+        periodStart.isAcceptableOrUnknown(
+          data['period_start']!,
           _periodStartMeta,
-          periodStart.isAcceptableOrUnknown(
-              data['period_start']!, _periodStartMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_periodStartMeta);
     }
     if (data.containsKey('period_end')) {
-      context.handle(_periodEndMeta,
-          periodEnd.isAcceptableOrUnknown(data['period_end']!, _periodEndMeta));
+      context.handle(
+        _periodEndMeta,
+        periodEnd.isAcceptableOrUnknown(data['period_end']!, _periodEndMeta),
+      );
     } else if (isInserting) {
       context.missing(_periodEndMeta);
     }
     if (data.containsKey('total_income')) {
       context.handle(
+        _totalIncomeMeta,
+        totalIncome.isAcceptableOrUnknown(
+          data['total_income']!,
           _totalIncomeMeta,
-          totalIncome.isAcceptableOrUnknown(
-              data['total_income']!, _totalIncomeMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_totalIncomeMeta);
     }
     if (data.containsKey('total_expense')) {
       context.handle(
+        _totalExpenseMeta,
+        totalExpense.isAcceptableOrUnknown(
+          data['total_expense']!,
           _totalExpenseMeta,
-          totalExpense.isAcceptableOrUnknown(
-              data['total_expense']!, _totalExpenseMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_totalExpenseMeta);
     }
     if (data.containsKey('savings_rate')) {
       context.handle(
+        _savingsRateMeta,
+        savingsRate.isAcceptableOrUnknown(
+          data['savings_rate']!,
           _savingsRateMeta,
-          savingsRate.isAcceptableOrUnknown(
-              data['savings_rate']!, _savingsRateMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_savingsRateMeta);
     }
     if (data.containsKey('liquidity_months')) {
       context.handle(
+        _liquidityMonthsMeta,
+        liquidityMonths.isAcceptableOrUnknown(
+          data['liquidity_months']!,
           _liquidityMonthsMeta,
-          liquidityMonths.isAcceptableOrUnknown(
-              data['liquidity_months']!, _liquidityMonthsMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_liquidityMonthsMeta);
     }
     if (data.containsKey('debt_ratio')) {
-      context.handle(_debtRatioMeta,
-          debtRatio.isAcceptableOrUnknown(data['debt_ratio']!, _debtRatioMeta));
+      context.handle(
+        _debtRatioMeta,
+        debtRatio.isAcceptableOrUnknown(data['debt_ratio']!, _debtRatioMeta),
+      );
     } else if (isInserting) {
       context.missing(_debtRatioMeta);
     }
     if (data.containsKey('portfolio_return')) {
       context.handle(
+        _portfolioReturnMeta,
+        portfolioReturn.isAcceptableOrUnknown(
+          data['portfolio_return']!,
           _portfolioReturnMeta,
-          portfolioReturn.isAcceptableOrUnknown(
-              data['portfolio_return']!, _portfolioReturnMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_portfolioReturnMeta);
     }
     if (data.containsKey('volatility')) {
       context.handle(
-          _volatilityMeta,
-          volatility.isAcceptableOrUnknown(
-              data['volatility']!, _volatilityMeta));
+        _volatilityMeta,
+        volatility.isAcceptableOrUnknown(data['volatility']!, _volatilityMeta),
+      );
     } else if (isInserting) {
       context.missing(_volatilityMeta);
     }
     if (data.containsKey('sharpe')) {
-      context.handle(_sharpeMeta,
-          sharpe.isAcceptableOrUnknown(data['sharpe']!, _sharpeMeta));
+      context.handle(
+        _sharpeMeta,
+        sharpe.isAcceptableOrUnknown(data['sharpe']!, _sharpeMeta),
+      );
     } else if (isInserting) {
       context.missing(_sharpeMeta);
     }
     if (data.containsKey('risk_score')) {
-      context.handle(_riskScoreMeta,
-          riskScore.isAcceptableOrUnknown(data['risk_score']!, _riskScoreMeta));
+      context.handle(
+        _riskScoreMeta,
+        riskScore.isAcceptableOrUnknown(data['risk_score']!, _riskScoreMeta),
+      );
     } else if (isInserting) {
       context.missing(_riskScoreMeta);
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -2460,42 +2990,72 @@ class $WeeklySummariesTable extends WeeklySummaries
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
-        {year, isoWeek},
-      ];
+    {year, isoWeek},
+  ];
   @override
   WeeklySummary map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return WeeklySummary(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      year: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}year'])!,
-      isoWeek: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}iso_week'])!,
-      periodStart: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}period_start'])!,
-      periodEnd: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}period_end'])!,
-      totalIncome: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}total_income'])!,
-      totalExpense: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}total_expense'])!,
-      savingsRate: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}savings_rate'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      year: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}year'],
+      )!,
+      isoWeek: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}iso_week'],
+      )!,
+      periodStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}period_start'],
+      )!,
+      periodEnd: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}period_end'],
+      )!,
+      totalIncome: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_income'],
+      )!,
+      totalExpense: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_expense'],
+      )!,
+      savingsRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}savings_rate'],
+      )!,
       liquidityMonths: attachedDatabase.typeMapping.read(
-          DriftSqlType.double, data['${effectivePrefix}liquidity_months'])!,
-      debtRatio: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}debt_ratio'])!,
+        DriftSqlType.double,
+        data['${effectivePrefix}liquidity_months'],
+      )!,
+      debtRatio: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}debt_ratio'],
+      )!,
       portfolioReturn: attachedDatabase.typeMapping.read(
-          DriftSqlType.double, data['${effectivePrefix}portfolio_return'])!,
-      volatility: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}volatility'])!,
-      sharpe: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}sharpe'])!,
-      riskScore: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}risk_score'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+        DriftSqlType.double,
+        data['${effectivePrefix}portfolio_return'],
+      )!,
+      volatility: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}volatility'],
+      )!,
+      sharpe: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sharpe'],
+      )!,
+      riskScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}risk_score'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
     );
   }
 
@@ -2521,22 +3081,23 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
   final double sharpe;
   final double riskScore;
   final int createdAt;
-  const WeeklySummary(
-      {required this.id,
-      required this.year,
-      required this.isoWeek,
-      required this.periodStart,
-      required this.periodEnd,
-      required this.totalIncome,
-      required this.totalExpense,
-      required this.savingsRate,
-      required this.liquidityMonths,
-      required this.debtRatio,
-      required this.portfolioReturn,
-      required this.volatility,
-      required this.sharpe,
-      required this.riskScore,
-      required this.createdAt});
+  const WeeklySummary({
+    required this.id,
+    required this.year,
+    required this.isoWeek,
+    required this.periodStart,
+    required this.periodEnd,
+    required this.totalIncome,
+    required this.totalExpense,
+    required this.savingsRate,
+    required this.liquidityMonths,
+    required this.debtRatio,
+    required this.portfolioReturn,
+    required this.volatility,
+    required this.sharpe,
+    required this.riskScore,
+    required this.createdAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2578,8 +3139,10 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
     );
   }
 
-  factory WeeklySummary.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory WeeklySummary.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return WeeklySummary(
       id: serializer.fromJson<String>(json['id']),
@@ -2621,54 +3184,57 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
     };
   }
 
-  WeeklySummary copyWith(
-          {String? id,
-          int? year,
-          int? isoWeek,
-          int? periodStart,
-          int? periodEnd,
-          double? totalIncome,
-          double? totalExpense,
-          double? savingsRate,
-          double? liquidityMonths,
-          double? debtRatio,
-          double? portfolioReturn,
-          double? volatility,
-          double? sharpe,
-          double? riskScore,
-          int? createdAt}) =>
-      WeeklySummary(
-        id: id ?? this.id,
-        year: year ?? this.year,
-        isoWeek: isoWeek ?? this.isoWeek,
-        periodStart: periodStart ?? this.periodStart,
-        periodEnd: periodEnd ?? this.periodEnd,
-        totalIncome: totalIncome ?? this.totalIncome,
-        totalExpense: totalExpense ?? this.totalExpense,
-        savingsRate: savingsRate ?? this.savingsRate,
-        liquidityMonths: liquidityMonths ?? this.liquidityMonths,
-        debtRatio: debtRatio ?? this.debtRatio,
-        portfolioReturn: portfolioReturn ?? this.portfolioReturn,
-        volatility: volatility ?? this.volatility,
-        sharpe: sharpe ?? this.sharpe,
-        riskScore: riskScore ?? this.riskScore,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  WeeklySummary copyWith({
+    String? id,
+    int? year,
+    int? isoWeek,
+    int? periodStart,
+    int? periodEnd,
+    double? totalIncome,
+    double? totalExpense,
+    double? savingsRate,
+    double? liquidityMonths,
+    double? debtRatio,
+    double? portfolioReturn,
+    double? volatility,
+    double? sharpe,
+    double? riskScore,
+    int? createdAt,
+  }) => WeeklySummary(
+    id: id ?? this.id,
+    year: year ?? this.year,
+    isoWeek: isoWeek ?? this.isoWeek,
+    periodStart: periodStart ?? this.periodStart,
+    periodEnd: periodEnd ?? this.periodEnd,
+    totalIncome: totalIncome ?? this.totalIncome,
+    totalExpense: totalExpense ?? this.totalExpense,
+    savingsRate: savingsRate ?? this.savingsRate,
+    liquidityMonths: liquidityMonths ?? this.liquidityMonths,
+    debtRatio: debtRatio ?? this.debtRatio,
+    portfolioReturn: portfolioReturn ?? this.portfolioReturn,
+    volatility: volatility ?? this.volatility,
+    sharpe: sharpe ?? this.sharpe,
+    riskScore: riskScore ?? this.riskScore,
+    createdAt: createdAt ?? this.createdAt,
+  );
   WeeklySummary copyWithCompanion(WeeklySummariesCompanion data) {
     return WeeklySummary(
       id: data.id.present ? data.id.value : this.id,
       year: data.year.present ? data.year.value : this.year,
       isoWeek: data.isoWeek.present ? data.isoWeek.value : this.isoWeek,
-      periodStart:
-          data.periodStart.present ? data.periodStart.value : this.periodStart,
+      periodStart: data.periodStart.present
+          ? data.periodStart.value
+          : this.periodStart,
       periodEnd: data.periodEnd.present ? data.periodEnd.value : this.periodEnd,
-      totalIncome:
-          data.totalIncome.present ? data.totalIncome.value : this.totalIncome,
+      totalIncome: data.totalIncome.present
+          ? data.totalIncome.value
+          : this.totalIncome,
       totalExpense: data.totalExpense.present
           ? data.totalExpense.value
           : this.totalExpense,
-      savingsRate:
-          data.savingsRate.present ? data.savingsRate.value : this.savingsRate,
+      savingsRate: data.savingsRate.present
+          ? data.savingsRate.value
+          : this.savingsRate,
       liquidityMonths: data.liquidityMonths.present
           ? data.liquidityMonths.value
           : this.liquidityMonths,
@@ -2676,8 +3242,9 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
       portfolioReturn: data.portfolioReturn.present
           ? data.portfolioReturn.value
           : this.portfolioReturn,
-      volatility:
-          data.volatility.present ? data.volatility.value : this.volatility,
+      volatility: data.volatility.present
+          ? data.volatility.value
+          : this.volatility,
       sharpe: data.sharpe.present ? data.sharpe.value : this.sharpe,
       riskScore: data.riskScore.present ? data.riskScore.value : this.riskScore,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -2708,21 +3275,22 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
 
   @override
   int get hashCode => Object.hash(
-      id,
-      year,
-      isoWeek,
-      periodStart,
-      periodEnd,
-      totalIncome,
-      totalExpense,
-      savingsRate,
-      liquidityMonths,
-      debtRatio,
-      portfolioReturn,
-      volatility,
-      sharpe,
-      riskScore,
-      createdAt);
+    id,
+    year,
+    isoWeek,
+    periodStart,
+    periodEnd,
+    totalIncome,
+    totalExpense,
+    savingsRate,
+    liquidityMonths,
+    debtRatio,
+    portfolioReturn,
+    volatility,
+    sharpe,
+    riskScore,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2796,21 +3364,21 @@ class WeeklySummariesCompanion extends UpdateCompanion<WeeklySummary> {
     required double riskScore,
     required int createdAt,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        year = Value(year),
-        isoWeek = Value(isoWeek),
-        periodStart = Value(periodStart),
-        periodEnd = Value(periodEnd),
-        totalIncome = Value(totalIncome),
-        totalExpense = Value(totalExpense),
-        savingsRate = Value(savingsRate),
-        liquidityMonths = Value(liquidityMonths),
-        debtRatio = Value(debtRatio),
-        portfolioReturn = Value(portfolioReturn),
-        volatility = Value(volatility),
-        sharpe = Value(sharpe),
-        riskScore = Value(riskScore),
-        createdAt = Value(createdAt);
+  }) : id = Value(id),
+       year = Value(year),
+       isoWeek = Value(isoWeek),
+       periodStart = Value(periodStart),
+       periodEnd = Value(periodEnd),
+       totalIncome = Value(totalIncome),
+       totalExpense = Value(totalExpense),
+       savingsRate = Value(savingsRate),
+       liquidityMonths = Value(liquidityMonths),
+       debtRatio = Value(debtRatio),
+       portfolioReturn = Value(portfolioReturn),
+       volatility = Value(volatility),
+       sharpe = Value(sharpe),
+       riskScore = Value(riskScore),
+       createdAt = Value(createdAt);
   static Insertable<WeeklySummary> custom({
     Expression<String>? id,
     Expression<int>? year,
@@ -2849,23 +3417,24 @@ class WeeklySummariesCompanion extends UpdateCompanion<WeeklySummary> {
     });
   }
 
-  WeeklySummariesCompanion copyWith(
-      {Value<String>? id,
-      Value<int>? year,
-      Value<int>? isoWeek,
-      Value<int>? periodStart,
-      Value<int>? periodEnd,
-      Value<double>? totalIncome,
-      Value<double>? totalExpense,
-      Value<double>? savingsRate,
-      Value<double>? liquidityMonths,
-      Value<double>? debtRatio,
-      Value<double>? portfolioReturn,
-      Value<double>? volatility,
-      Value<double>? sharpe,
-      Value<double>? riskScore,
-      Value<int>? createdAt,
-      Value<int>? rowid}) {
+  WeeklySummariesCompanion copyWith({
+    Value<String>? id,
+    Value<int>? year,
+    Value<int>? isoWeek,
+    Value<int>? periodStart,
+    Value<int>? periodEnd,
+    Value<double>? totalIncome,
+    Value<double>? totalExpense,
+    Value<double>? savingsRate,
+    Value<double>? liquidityMonths,
+    Value<double>? debtRatio,
+    Value<double>? portfolioReturn,
+    Value<double>? volatility,
+    Value<double>? sharpe,
+    Value<double>? riskScore,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
     return WeeklySummariesCompanion(
       id: id ?? this.id,
       year: year ?? this.year,
@@ -2973,115 +3542,188 @@ class $MonthlySummariesTable extends MonthlySummaries
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _yearMeta = const VerificationMeta('year');
   @override
   late final GeneratedColumn<int> year = GeneratedColumn<int>(
-      'year', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'year',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _monthMeta = const VerificationMeta('month');
   @override
   late final GeneratedColumn<int> month = GeneratedColumn<int>(
-      'month', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _periodStartMeta =
-      const VerificationMeta('periodStart');
+    'month',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _periodStartMeta = const VerificationMeta(
+    'periodStart',
+  );
   @override
   late final GeneratedColumn<int> periodStart = GeneratedColumn<int>(
-      'period_start', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _periodEndMeta =
-      const VerificationMeta('periodEnd');
+    'period_start',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _periodEndMeta = const VerificationMeta(
+    'periodEnd',
+  );
   @override
   late final GeneratedColumn<int> periodEnd = GeneratedColumn<int>(
-      'period_end', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _totalIncomeMeta =
-      const VerificationMeta('totalIncome');
+    'period_end',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalIncomeMeta = const VerificationMeta(
+    'totalIncome',
+  );
   @override
   late final GeneratedColumn<double> totalIncome = GeneratedColumn<double>(
-      'total_income', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _totalExpenseMeta =
-      const VerificationMeta('totalExpense');
+    'total_income',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalExpenseMeta = const VerificationMeta(
+    'totalExpense',
+  );
   @override
   late final GeneratedColumn<double> totalExpense = GeneratedColumn<double>(
-      'total_expense', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _savingsRateMeta =
-      const VerificationMeta('savingsRate');
+    'total_expense',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _savingsRateMeta = const VerificationMeta(
+    'savingsRate',
+  );
   @override
   late final GeneratedColumn<double> savingsRate = GeneratedColumn<double>(
-      'savings_rate', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _liquidityMonthsMeta =
-      const VerificationMeta('liquidityMonths');
+    'savings_rate',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _liquidityMonthsMeta = const VerificationMeta(
+    'liquidityMonths',
+  );
   @override
   late final GeneratedColumn<double> liquidityMonths = GeneratedColumn<double>(
-      'liquidity_months', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _debtRatioMeta =
-      const VerificationMeta('debtRatio');
+    'liquidity_months',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _debtRatioMeta = const VerificationMeta(
+    'debtRatio',
+  );
   @override
   late final GeneratedColumn<double> debtRatio = GeneratedColumn<double>(
-      'debt_ratio', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _portfolioReturnMeta =
-      const VerificationMeta('portfolioReturn');
+    'debt_ratio',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _portfolioReturnMeta = const VerificationMeta(
+    'portfolioReturn',
+  );
   @override
   late final GeneratedColumn<double> portfolioReturn = GeneratedColumn<double>(
-      'portfolio_return', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _volatilityMeta =
-      const VerificationMeta('volatility');
+    'portfolio_return',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _volatilityMeta = const VerificationMeta(
+    'volatility',
+  );
   @override
   late final GeneratedColumn<double> volatility = GeneratedColumn<double>(
-      'volatility', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
+    'volatility',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _sharpeMeta = const VerificationMeta('sharpe');
   @override
   late final GeneratedColumn<double> sharpe = GeneratedColumn<double>(
-      'sharpe', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _riskScoreMeta =
-      const VerificationMeta('riskScore');
+    'sharpe',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _riskScoreMeta = const VerificationMeta(
+    'riskScore',
+  );
   @override
   late final GeneratedColumn<double> riskScore = GeneratedColumn<double>(
-      'risk_score', aliasedName, false,
-      type: DriftSqlType.double, requiredDuringInsert: true);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'risk_score',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        year,
-        month,
-        periodStart,
-        periodEnd,
-        totalIncome,
-        totalExpense,
-        savingsRate,
-        liquidityMonths,
-        debtRatio,
-        portfolioReturn,
-        volatility,
-        sharpe,
-        riskScore,
-        createdAt
-      ];
+    id,
+    year,
+    month,
+    periodStart,
+    periodEnd,
+    totalIncome,
+    totalExpense,
+    savingsRate,
+    liquidityMonths,
+    debtRatio,
+    portfolioReturn,
+    volatility,
+    sharpe,
+    riskScore,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'monthly_summaries';
   @override
-  VerificationContext validateIntegrity(Insertable<MonthlySummary> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<MonthlySummary> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -3091,99 +3733,131 @@ class $MonthlySummariesTable extends MonthlySummaries
     }
     if (data.containsKey('year')) {
       context.handle(
-          _yearMeta, year.isAcceptableOrUnknown(data['year']!, _yearMeta));
+        _yearMeta,
+        year.isAcceptableOrUnknown(data['year']!, _yearMeta),
+      );
     } else if (isInserting) {
       context.missing(_yearMeta);
     }
     if (data.containsKey('month')) {
       context.handle(
-          _monthMeta, month.isAcceptableOrUnknown(data['month']!, _monthMeta));
+        _monthMeta,
+        month.isAcceptableOrUnknown(data['month']!, _monthMeta),
+      );
     } else if (isInserting) {
       context.missing(_monthMeta);
     }
     if (data.containsKey('period_start')) {
       context.handle(
+        _periodStartMeta,
+        periodStart.isAcceptableOrUnknown(
+          data['period_start']!,
           _periodStartMeta,
-          periodStart.isAcceptableOrUnknown(
-              data['period_start']!, _periodStartMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_periodStartMeta);
     }
     if (data.containsKey('period_end')) {
-      context.handle(_periodEndMeta,
-          periodEnd.isAcceptableOrUnknown(data['period_end']!, _periodEndMeta));
+      context.handle(
+        _periodEndMeta,
+        periodEnd.isAcceptableOrUnknown(data['period_end']!, _periodEndMeta),
+      );
     } else if (isInserting) {
       context.missing(_periodEndMeta);
     }
     if (data.containsKey('total_income')) {
       context.handle(
+        _totalIncomeMeta,
+        totalIncome.isAcceptableOrUnknown(
+          data['total_income']!,
           _totalIncomeMeta,
-          totalIncome.isAcceptableOrUnknown(
-              data['total_income']!, _totalIncomeMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_totalIncomeMeta);
     }
     if (data.containsKey('total_expense')) {
       context.handle(
+        _totalExpenseMeta,
+        totalExpense.isAcceptableOrUnknown(
+          data['total_expense']!,
           _totalExpenseMeta,
-          totalExpense.isAcceptableOrUnknown(
-              data['total_expense']!, _totalExpenseMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_totalExpenseMeta);
     }
     if (data.containsKey('savings_rate')) {
       context.handle(
+        _savingsRateMeta,
+        savingsRate.isAcceptableOrUnknown(
+          data['savings_rate']!,
           _savingsRateMeta,
-          savingsRate.isAcceptableOrUnknown(
-              data['savings_rate']!, _savingsRateMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_savingsRateMeta);
     }
     if (data.containsKey('liquidity_months')) {
       context.handle(
+        _liquidityMonthsMeta,
+        liquidityMonths.isAcceptableOrUnknown(
+          data['liquidity_months']!,
           _liquidityMonthsMeta,
-          liquidityMonths.isAcceptableOrUnknown(
-              data['liquidity_months']!, _liquidityMonthsMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_liquidityMonthsMeta);
     }
     if (data.containsKey('debt_ratio')) {
-      context.handle(_debtRatioMeta,
-          debtRatio.isAcceptableOrUnknown(data['debt_ratio']!, _debtRatioMeta));
+      context.handle(
+        _debtRatioMeta,
+        debtRatio.isAcceptableOrUnknown(data['debt_ratio']!, _debtRatioMeta),
+      );
     } else if (isInserting) {
       context.missing(_debtRatioMeta);
     }
     if (data.containsKey('portfolio_return')) {
       context.handle(
+        _portfolioReturnMeta,
+        portfolioReturn.isAcceptableOrUnknown(
+          data['portfolio_return']!,
           _portfolioReturnMeta,
-          portfolioReturn.isAcceptableOrUnknown(
-              data['portfolio_return']!, _portfolioReturnMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_portfolioReturnMeta);
     }
     if (data.containsKey('volatility')) {
       context.handle(
-          _volatilityMeta,
-          volatility.isAcceptableOrUnknown(
-              data['volatility']!, _volatilityMeta));
+        _volatilityMeta,
+        volatility.isAcceptableOrUnknown(data['volatility']!, _volatilityMeta),
+      );
     } else if (isInserting) {
       context.missing(_volatilityMeta);
     }
     if (data.containsKey('sharpe')) {
-      context.handle(_sharpeMeta,
-          sharpe.isAcceptableOrUnknown(data['sharpe']!, _sharpeMeta));
+      context.handle(
+        _sharpeMeta,
+        sharpe.isAcceptableOrUnknown(data['sharpe']!, _sharpeMeta),
+      );
     } else if (isInserting) {
       context.missing(_sharpeMeta);
     }
     if (data.containsKey('risk_score')) {
-      context.handle(_riskScoreMeta,
-          riskScore.isAcceptableOrUnknown(data['risk_score']!, _riskScoreMeta));
+      context.handle(
+        _riskScoreMeta,
+        riskScore.isAcceptableOrUnknown(data['risk_score']!, _riskScoreMeta),
+      );
     } else if (isInserting) {
       context.missing(_riskScoreMeta);
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -3194,42 +3868,72 @@ class $MonthlySummariesTable extends MonthlySummaries
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
-        {year, month},
-      ];
+    {year, month},
+  ];
   @override
   MonthlySummary map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MonthlySummary(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      year: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}year'])!,
-      month: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}month'])!,
-      periodStart: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}period_start'])!,
-      periodEnd: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}period_end'])!,
-      totalIncome: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}total_income'])!,
-      totalExpense: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}total_expense'])!,
-      savingsRate: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}savings_rate'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      year: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}year'],
+      )!,
+      month: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}month'],
+      )!,
+      periodStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}period_start'],
+      )!,
+      periodEnd: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}period_end'],
+      )!,
+      totalIncome: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_income'],
+      )!,
+      totalExpense: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_expense'],
+      )!,
+      savingsRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}savings_rate'],
+      )!,
       liquidityMonths: attachedDatabase.typeMapping.read(
-          DriftSqlType.double, data['${effectivePrefix}liquidity_months'])!,
-      debtRatio: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}debt_ratio'])!,
+        DriftSqlType.double,
+        data['${effectivePrefix}liquidity_months'],
+      )!,
+      debtRatio: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}debt_ratio'],
+      )!,
       portfolioReturn: attachedDatabase.typeMapping.read(
-          DriftSqlType.double, data['${effectivePrefix}portfolio_return'])!,
-      volatility: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}volatility'])!,
-      sharpe: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}sharpe'])!,
-      riskScore: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}risk_score'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+        DriftSqlType.double,
+        data['${effectivePrefix}portfolio_return'],
+      )!,
+      volatility: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}volatility'],
+      )!,
+      sharpe: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sharpe'],
+      )!,
+      riskScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}risk_score'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
     );
   }
 
@@ -3255,22 +3959,23 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
   final double sharpe;
   final double riskScore;
   final int createdAt;
-  const MonthlySummary(
-      {required this.id,
-      required this.year,
-      required this.month,
-      required this.periodStart,
-      required this.periodEnd,
-      required this.totalIncome,
-      required this.totalExpense,
-      required this.savingsRate,
-      required this.liquidityMonths,
-      required this.debtRatio,
-      required this.portfolioReturn,
-      required this.volatility,
-      required this.sharpe,
-      required this.riskScore,
-      required this.createdAt});
+  const MonthlySummary({
+    required this.id,
+    required this.year,
+    required this.month,
+    required this.periodStart,
+    required this.periodEnd,
+    required this.totalIncome,
+    required this.totalExpense,
+    required this.savingsRate,
+    required this.liquidityMonths,
+    required this.debtRatio,
+    required this.portfolioReturn,
+    required this.volatility,
+    required this.sharpe,
+    required this.riskScore,
+    required this.createdAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3312,8 +4017,10 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
     );
   }
 
-  factory MonthlySummary.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory MonthlySummary.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MonthlySummary(
       id: serializer.fromJson<String>(json['id']),
@@ -3355,54 +4062,57 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
     };
   }
 
-  MonthlySummary copyWith(
-          {String? id,
-          int? year,
-          int? month,
-          int? periodStart,
-          int? periodEnd,
-          double? totalIncome,
-          double? totalExpense,
-          double? savingsRate,
-          double? liquidityMonths,
-          double? debtRatio,
-          double? portfolioReturn,
-          double? volatility,
-          double? sharpe,
-          double? riskScore,
-          int? createdAt}) =>
-      MonthlySummary(
-        id: id ?? this.id,
-        year: year ?? this.year,
-        month: month ?? this.month,
-        periodStart: periodStart ?? this.periodStart,
-        periodEnd: periodEnd ?? this.periodEnd,
-        totalIncome: totalIncome ?? this.totalIncome,
-        totalExpense: totalExpense ?? this.totalExpense,
-        savingsRate: savingsRate ?? this.savingsRate,
-        liquidityMonths: liquidityMonths ?? this.liquidityMonths,
-        debtRatio: debtRatio ?? this.debtRatio,
-        portfolioReturn: portfolioReturn ?? this.portfolioReturn,
-        volatility: volatility ?? this.volatility,
-        sharpe: sharpe ?? this.sharpe,
-        riskScore: riskScore ?? this.riskScore,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  MonthlySummary copyWith({
+    String? id,
+    int? year,
+    int? month,
+    int? periodStart,
+    int? periodEnd,
+    double? totalIncome,
+    double? totalExpense,
+    double? savingsRate,
+    double? liquidityMonths,
+    double? debtRatio,
+    double? portfolioReturn,
+    double? volatility,
+    double? sharpe,
+    double? riskScore,
+    int? createdAt,
+  }) => MonthlySummary(
+    id: id ?? this.id,
+    year: year ?? this.year,
+    month: month ?? this.month,
+    periodStart: periodStart ?? this.periodStart,
+    periodEnd: periodEnd ?? this.periodEnd,
+    totalIncome: totalIncome ?? this.totalIncome,
+    totalExpense: totalExpense ?? this.totalExpense,
+    savingsRate: savingsRate ?? this.savingsRate,
+    liquidityMonths: liquidityMonths ?? this.liquidityMonths,
+    debtRatio: debtRatio ?? this.debtRatio,
+    portfolioReturn: portfolioReturn ?? this.portfolioReturn,
+    volatility: volatility ?? this.volatility,
+    sharpe: sharpe ?? this.sharpe,
+    riskScore: riskScore ?? this.riskScore,
+    createdAt: createdAt ?? this.createdAt,
+  );
   MonthlySummary copyWithCompanion(MonthlySummariesCompanion data) {
     return MonthlySummary(
       id: data.id.present ? data.id.value : this.id,
       year: data.year.present ? data.year.value : this.year,
       month: data.month.present ? data.month.value : this.month,
-      periodStart:
-          data.periodStart.present ? data.periodStart.value : this.periodStart,
+      periodStart: data.periodStart.present
+          ? data.periodStart.value
+          : this.periodStart,
       periodEnd: data.periodEnd.present ? data.periodEnd.value : this.periodEnd,
-      totalIncome:
-          data.totalIncome.present ? data.totalIncome.value : this.totalIncome,
+      totalIncome: data.totalIncome.present
+          ? data.totalIncome.value
+          : this.totalIncome,
       totalExpense: data.totalExpense.present
           ? data.totalExpense.value
           : this.totalExpense,
-      savingsRate:
-          data.savingsRate.present ? data.savingsRate.value : this.savingsRate,
+      savingsRate: data.savingsRate.present
+          ? data.savingsRate.value
+          : this.savingsRate,
       liquidityMonths: data.liquidityMonths.present
           ? data.liquidityMonths.value
           : this.liquidityMonths,
@@ -3410,8 +4120,9 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
       portfolioReturn: data.portfolioReturn.present
           ? data.portfolioReturn.value
           : this.portfolioReturn,
-      volatility:
-          data.volatility.present ? data.volatility.value : this.volatility,
+      volatility: data.volatility.present
+          ? data.volatility.value
+          : this.volatility,
       sharpe: data.sharpe.present ? data.sharpe.value : this.sharpe,
       riskScore: data.riskScore.present ? data.riskScore.value : this.riskScore,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -3442,21 +4153,22 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
 
   @override
   int get hashCode => Object.hash(
-      id,
-      year,
-      month,
-      periodStart,
-      periodEnd,
-      totalIncome,
-      totalExpense,
-      savingsRate,
-      liquidityMonths,
-      debtRatio,
-      portfolioReturn,
-      volatility,
-      sharpe,
-      riskScore,
-      createdAt);
+    id,
+    year,
+    month,
+    periodStart,
+    periodEnd,
+    totalIncome,
+    totalExpense,
+    savingsRate,
+    liquidityMonths,
+    debtRatio,
+    portfolioReturn,
+    volatility,
+    sharpe,
+    riskScore,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3530,21 +4242,21 @@ class MonthlySummariesCompanion extends UpdateCompanion<MonthlySummary> {
     required double riskScore,
     required int createdAt,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        year = Value(year),
-        month = Value(month),
-        periodStart = Value(periodStart),
-        periodEnd = Value(periodEnd),
-        totalIncome = Value(totalIncome),
-        totalExpense = Value(totalExpense),
-        savingsRate = Value(savingsRate),
-        liquidityMonths = Value(liquidityMonths),
-        debtRatio = Value(debtRatio),
-        portfolioReturn = Value(portfolioReturn),
-        volatility = Value(volatility),
-        sharpe = Value(sharpe),
-        riskScore = Value(riskScore),
-        createdAt = Value(createdAt);
+  }) : id = Value(id),
+       year = Value(year),
+       month = Value(month),
+       periodStart = Value(periodStart),
+       periodEnd = Value(periodEnd),
+       totalIncome = Value(totalIncome),
+       totalExpense = Value(totalExpense),
+       savingsRate = Value(savingsRate),
+       liquidityMonths = Value(liquidityMonths),
+       debtRatio = Value(debtRatio),
+       portfolioReturn = Value(portfolioReturn),
+       volatility = Value(volatility),
+       sharpe = Value(sharpe),
+       riskScore = Value(riskScore),
+       createdAt = Value(createdAt);
   static Insertable<MonthlySummary> custom({
     Expression<String>? id,
     Expression<int>? year,
@@ -3583,23 +4295,24 @@ class MonthlySummariesCompanion extends UpdateCompanion<MonthlySummary> {
     });
   }
 
-  MonthlySummariesCompanion copyWith(
-      {Value<String>? id,
-      Value<int>? year,
-      Value<int>? month,
-      Value<int>? periodStart,
-      Value<int>? periodEnd,
-      Value<double>? totalIncome,
-      Value<double>? totalExpense,
-      Value<double>? savingsRate,
-      Value<double>? liquidityMonths,
-      Value<double>? debtRatio,
-      Value<double>? portfolioReturn,
-      Value<double>? volatility,
-      Value<double>? sharpe,
-      Value<double>? riskScore,
-      Value<int>? createdAt,
-      Value<int>? rowid}) {
+  MonthlySummariesCompanion copyWith({
+    Value<String>? id,
+    Value<int>? year,
+    Value<int>? month,
+    Value<int>? periodStart,
+    Value<int>? periodEnd,
+    Value<double>? totalIncome,
+    Value<double>? totalExpense,
+    Value<double>? savingsRate,
+    Value<double>? liquidityMonths,
+    Value<double>? debtRatio,
+    Value<double>? portfolioReturn,
+    Value<double>? volatility,
+    Value<double>? sharpe,
+    Value<double>? riskScore,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
     return MonthlySummariesCompanion(
       id: id ?? this.id,
       year: year ?? this.year,
@@ -3707,120 +4420,181 @@ class $TrackerDefinitionsTable extends TrackerDefinitions
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      clientDefault: _generateUuid);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: _generateUuid,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _updatedAtMeta =
-      const VerificationMeta('updatedAt');
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-      'updated_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _deletedAtMeta =
-      const VerificationMeta('deletedAt');
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-      'deleted_at', aliasedName, true,
-      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
   @override
   late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
-      'dirty', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("dirty" IN (0, 1))'),
-      defaultValue: const Constant(true));
-  static const VerificationMeta _versionMeta =
-      const VerificationMeta('version');
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
-      'version', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(1));
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
   static const VerificationMeta _keyMeta = const VerificationMeta('key');
   @override
   late final GeneratedColumn<String> key = GeneratedColumn<String>(
-      'key', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: true,
-      defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'));
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
   static const VerificationMeta _moduleMeta = const VerificationMeta('module');
   @override
   late final GeneratedColumn<String> module = GeneratedColumn<String>(
-      'module', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'module',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
   late final GeneratedColumn<String> type = GeneratedColumn<String>(
-      'type', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _aggregationMeta =
-      const VerificationMeta('aggregation');
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _aggregationMeta = const VerificationMeta(
+    'aggregation',
+  );
   @override
   late final GeneratedColumn<String> aggregation = GeneratedColumn<String>(
-      'aggregation', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'aggregation',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _unitMeta = const VerificationMeta('unit');
   @override
   late final GeneratedColumn<String> unit = GeneratedColumn<String>(
-      'unit', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _minMeta = const VerificationMeta('min');
   @override
   late final GeneratedColumn<double> min = GeneratedColumn<double>(
-      'min', aliasedName, true,
-      type: DriftSqlType.double, requiredDuringInsert: false);
+    'min',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _maxMeta = const VerificationMeta('max');
   @override
   late final GeneratedColumn<double> max = GeneratedColumn<double>(
-      'max', aliasedName, true,
-      type: DriftSqlType.double, requiredDuringInsert: false);
+    'max',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _stepMeta = const VerificationMeta('step');
   @override
   late final GeneratedColumn<double> step = GeneratedColumn<double>(
-      'step', aliasedName, true,
-      type: DriftSqlType.double, requiredDuringInsert: false);
-  static const VerificationMeta _isActiveMeta =
-      const VerificationMeta('isActive');
+    'step',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
   @override
   late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
-      'is_active', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
-      defaultValue: const Constant(true));
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        createdAt,
-        updatedAt,
-        deletedAt,
-        dirty,
-        version,
-        key,
-        module,
-        type,
-        aggregation,
-        unit,
-        min,
-        max,
-        step,
-        isActive
-      ];
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    key,
+    module,
+    type,
+    aggregation,
+    unit,
+    min,
+    max,
+    step,
+    isActive,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3828,78 +4602,108 @@ class $TrackerDefinitionsTable extends TrackerDefinitions
   static const String $name = 'tracker_definitions';
   @override
   VerificationContext validateIntegrity(
-      Insertable<TrackerDefinitionRow> instance,
-      {bool isInserting = false}) {
+    Insertable<TrackerDefinitionRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta,
-          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(_deletedAtMeta,
-          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
     }
     if (data.containsKey('dirty')) {
       context.handle(
-          _dirtyMeta, dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta));
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta,
-          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     }
     if (data.containsKey('key')) {
       context.handle(
-          _keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
     } else if (isInserting) {
       context.missing(_keyMeta);
     }
     if (data.containsKey('module')) {
-      context.handle(_moduleMeta,
-          module.isAcceptableOrUnknown(data['module']!, _moduleMeta));
+      context.handle(
+        _moduleMeta,
+        module.isAcceptableOrUnknown(data['module']!, _moduleMeta),
+      );
     } else if (isInserting) {
       context.missing(_moduleMeta);
     }
     if (data.containsKey('type')) {
       context.handle(
-          _typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
     } else if (isInserting) {
       context.missing(_typeMeta);
     }
     if (data.containsKey('aggregation')) {
       context.handle(
+        _aggregationMeta,
+        aggregation.isAcceptableOrUnknown(
+          data['aggregation']!,
           _aggregationMeta,
-          aggregation.isAcceptableOrUnknown(
-              data['aggregation']!, _aggregationMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_aggregationMeta);
     }
     if (data.containsKey('unit')) {
       context.handle(
-          _unitMeta, unit.isAcceptableOrUnknown(data['unit']!, _unitMeta));
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
     }
     if (data.containsKey('min')) {
       context.handle(
-          _minMeta, min.isAcceptableOrUnknown(data['min']!, _minMeta));
+        _minMeta,
+        min.isAcceptableOrUnknown(data['min']!, _minMeta),
+      );
     }
     if (data.containsKey('max')) {
       context.handle(
-          _maxMeta, max.isAcceptableOrUnknown(data['max']!, _maxMeta));
+        _maxMeta,
+        max.isAcceptableOrUnknown(data['max']!, _maxMeta),
+      );
     }
     if (data.containsKey('step')) {
       context.handle(
-          _stepMeta, step.isAcceptableOrUnknown(data['step']!, _stepMeta));
+        _stepMeta,
+        step.isAcceptableOrUnknown(data['step']!, _stepMeta),
+      );
     }
     if (data.containsKey('is_active')) {
-      context.handle(_isActiveMeta,
-          isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
     }
     return context;
   }
@@ -3910,36 +4714,66 @@ class $TrackerDefinitionsTable extends TrackerDefinitions
   TrackerDefinitionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return TrackerDefinitionRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
-      updatedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
-      deletedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
-      dirty: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}dirty'])!,
-      version: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
-      key: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}key'])!,
-      module: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}module'])!,
-      type: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}type'])!,
-      aggregation: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}aggregation'])!,
-      unit: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}unit']),
-      min: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}min']),
-      max: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}max']),
-      step: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}step']),
-      isActive: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      module: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}module'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      aggregation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aggregation'],
+      )!,
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      ),
+      min: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}min'],
+      ),
+      max: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}max'],
+      ),
+      step: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}step'],
+      ),
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
     );
   }
 
@@ -3966,22 +4800,23 @@ class TrackerDefinitionRow extends DataClass
   final double? max;
   final double? step;
   final bool isActive;
-  const TrackerDefinitionRow(
-      {required this.id,
-      required this.createdAt,
-      required this.updatedAt,
-      this.deletedAt,
-      required this.dirty,
-      required this.version,
-      required this.key,
-      required this.module,
-      required this.type,
-      required this.aggregation,
-      this.unit,
-      this.min,
-      this.max,
-      this.step,
-      required this.isActive});
+  const TrackerDefinitionRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.dirty,
+    required this.version,
+    required this.key,
+    required this.module,
+    required this.type,
+    required this.aggregation,
+    this.unit,
+    this.min,
+    this.max,
+    this.step,
+    required this.isActive,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -4035,8 +4870,10 @@ class TrackerDefinitionRow extends DataClass
     );
   }
 
-  factory TrackerDefinitionRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory TrackerDefinitionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TrackerDefinitionRow(
       id: serializer.fromJson<String>(json['id']),
@@ -4078,39 +4915,39 @@ class TrackerDefinitionRow extends DataClass
     };
   }
 
-  TrackerDefinitionRow copyWith(
-          {String? id,
-          DateTime? createdAt,
-          DateTime? updatedAt,
-          Value<DateTime?> deletedAt = const Value.absent(),
-          bool? dirty,
-          int? version,
-          String? key,
-          String? module,
-          String? type,
-          String? aggregation,
-          Value<String?> unit = const Value.absent(),
-          Value<double?> min = const Value.absent(),
-          Value<double?> max = const Value.absent(),
-          Value<double?> step = const Value.absent(),
-          bool? isActive}) =>
-      TrackerDefinitionRow(
-        id: id ?? this.id,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-        dirty: dirty ?? this.dirty,
-        version: version ?? this.version,
-        key: key ?? this.key,
-        module: module ?? this.module,
-        type: type ?? this.type,
-        aggregation: aggregation ?? this.aggregation,
-        unit: unit.present ? unit.value : this.unit,
-        min: min.present ? min.value : this.min,
-        max: max.present ? max.value : this.max,
-        step: step.present ? step.value : this.step,
-        isActive: isActive ?? this.isActive,
-      );
+  TrackerDefinitionRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? dirty,
+    int? version,
+    String? key,
+    String? module,
+    String? type,
+    String? aggregation,
+    Value<String?> unit = const Value.absent(),
+    Value<double?> min = const Value.absent(),
+    Value<double?> max = const Value.absent(),
+    Value<double?> step = const Value.absent(),
+    bool? isActive,
+  }) => TrackerDefinitionRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    dirty: dirty ?? this.dirty,
+    version: version ?? this.version,
+    key: key ?? this.key,
+    module: module ?? this.module,
+    type: type ?? this.type,
+    aggregation: aggregation ?? this.aggregation,
+    unit: unit.present ? unit.value : this.unit,
+    min: min.present ? min.value : this.min,
+    max: max.present ? max.value : this.max,
+    step: step.present ? step.value : this.step,
+    isActive: isActive ?? this.isActive,
+  );
   TrackerDefinitionRow copyWithCompanion(TrackerDefinitionsCompanion data) {
     return TrackerDefinitionRow(
       id: data.id.present ? data.id.value : this.id,
@@ -4122,8 +4959,9 @@ class TrackerDefinitionRow extends DataClass
       key: data.key.present ? data.key.value : this.key,
       module: data.module.present ? data.module.value : this.module,
       type: data.type.present ? data.type.value : this.type,
-      aggregation:
-          data.aggregation.present ? data.aggregation.value : this.aggregation,
+      aggregation: data.aggregation.present
+          ? data.aggregation.value
+          : this.aggregation,
       unit: data.unit.present ? data.unit.value : this.unit,
       min: data.min.present ? data.min.value : this.min,
       max: data.max.present ? data.max.value : this.max,
@@ -4155,8 +4993,23 @@ class TrackerDefinitionRow extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(id, createdAt, updatedAt, deletedAt, dirty,
-      version, key, module, type, aggregation, unit, min, max, step, isActive);
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    key,
+    module,
+    type,
+    aggregation,
+    unit,
+    min,
+    max,
+    step,
+    isActive,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4231,10 +5084,10 @@ class TrackerDefinitionsCompanion
     this.step = const Value.absent(),
     this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : key = Value(key),
-        module = Value(module),
-        type = Value(type),
-        aggregation = Value(aggregation);
+  }) : key = Value(key),
+       module = Value(module),
+       type = Value(type),
+       aggregation = Value(aggregation);
   static Insertable<TrackerDefinitionRow> custom({
     Expression<String>? id,
     Expression<DateTime>? createdAt,
@@ -4273,23 +5126,24 @@ class TrackerDefinitionsCompanion
     });
   }
 
-  TrackerDefinitionsCompanion copyWith(
-      {Value<String>? id,
-      Value<DateTime>? createdAt,
-      Value<DateTime>? updatedAt,
-      Value<DateTime?>? deletedAt,
-      Value<bool>? dirty,
-      Value<int>? version,
-      Value<String>? key,
-      Value<String>? module,
-      Value<String>? type,
-      Value<String>? aggregation,
-      Value<String?>? unit,
-      Value<double?>? min,
-      Value<double?>? max,
-      Value<double?>? step,
-      Value<bool>? isActive,
-      Value<int>? rowid}) {
+  TrackerDefinitionsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? dirty,
+    Value<int>? version,
+    Value<String>? key,
+    Value<String>? module,
+    Value<String>? type,
+    Value<String>? aggregation,
+    Value<String?>? unit,
+    Value<double?>? min,
+    Value<double?>? max,
+    Value<double?>? step,
+    Value<bool>? isActive,
+    Value<int>? rowid,
+  }) {
     return TrackerDefinitionsCompanion(
       id: id ?? this.id,
       createdAt: createdAt ?? this.createdAt,
@@ -4397,136 +5251,198 @@ class $RoutineTemplatesTable extends RoutineTemplates
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      clientDefault: _generateUuid);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: _generateUuid,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _updatedAtMeta =
-      const VerificationMeta('updatedAt');
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-      'updated_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _deletedAtMeta =
-      const VerificationMeta('deletedAt');
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-      'deleted_at', aliasedName, true,
-      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
   @override
   late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
-      'dirty', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("dirty" IN (0, 1))'),
-      defaultValue: const Constant(true));
-  static const VerificationMeta _versionMeta =
-      const VerificationMeta('version');
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
-      'version', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(1));
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
   static const VerificationMeta _moduleMeta = const VerificationMeta('module');
   @override
   late final GeneratedColumn<String> module = GeneratedColumn<String>(
-      'module', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'module',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
-      'title', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _iconKeyMeta =
-      const VerificationMeta('iconKey');
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _iconKeyMeta = const VerificationMeta(
+    'iconKey',
+  );
   @override
   late final GeneratedColumn<String> iconKey = GeneratedColumn<String>(
-      'icon_key', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _themeKeyMeta =
-      const VerificationMeta('themeKey');
+    'icon_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _themeKeyMeta = const VerificationMeta(
+    'themeKey',
+  );
   @override
   late final GeneratedColumn<String> themeKey = GeneratedColumn<String>(
-      'theme_key', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'theme_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        createdAt,
-        updatedAt,
-        deletedAt,
-        dirty,
-        version,
-        module,
-        title,
-        iconKey,
-        themeKey
-      ];
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    module,
+    title,
+    iconKey,
+    themeKey,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'routine_templates';
   @override
-  VerificationContext validateIntegrity(Insertable<RoutineTemplateRow> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<RoutineTemplateRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta,
-          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(_deletedAtMeta,
-          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
     }
     if (data.containsKey('dirty')) {
       context.handle(
-          _dirtyMeta, dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta));
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta,
-          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     }
     if (data.containsKey('module')) {
-      context.handle(_moduleMeta,
-          module.isAcceptableOrUnknown(data['module']!, _moduleMeta));
+      context.handle(
+        _moduleMeta,
+        module.isAcceptableOrUnknown(data['module']!, _moduleMeta),
+      );
     } else if (isInserting) {
       context.missing(_moduleMeta);
     }
     if (data.containsKey('title')) {
       context.handle(
-          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
     if (data.containsKey('icon_key')) {
-      context.handle(_iconKeyMeta,
-          iconKey.isAcceptableOrUnknown(data['icon_key']!, _iconKeyMeta));
+      context.handle(
+        _iconKeyMeta,
+        iconKey.isAcceptableOrUnknown(data['icon_key']!, _iconKeyMeta),
+      );
     }
     if (data.containsKey('theme_key')) {
-      context.handle(_themeKeyMeta,
-          themeKey.isAcceptableOrUnknown(data['theme_key']!, _themeKeyMeta));
+      context.handle(
+        _themeKeyMeta,
+        themeKey.isAcceptableOrUnknown(data['theme_key']!, _themeKeyMeta),
+      );
     }
     return context;
   }
@@ -4537,26 +5453,46 @@ class $RoutineTemplatesTable extends RoutineTemplates
   RoutineTemplateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return RoutineTemplateRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
-      updatedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
-      deletedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
-      dirty: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}dirty'])!,
-      version: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
-      module: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}module'])!,
-      title: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
-      iconKey: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}icon_key']),
-      themeKey: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}theme_key']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      module: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}module'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      iconKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_key'],
+      ),
+      themeKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme_key'],
+      ),
     );
   }
 
@@ -4578,17 +5514,18 @@ class RoutineTemplateRow extends DataClass
   final String title;
   final String? iconKey;
   final String? themeKey;
-  const RoutineTemplateRow(
-      {required this.id,
-      required this.createdAt,
-      required this.updatedAt,
-      this.deletedAt,
-      required this.dirty,
-      required this.version,
-      required this.module,
-      required this.title,
-      this.iconKey,
-      this.themeKey});
+  const RoutineTemplateRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.dirty,
+    required this.version,
+    required this.module,
+    required this.title,
+    this.iconKey,
+    this.themeKey,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -4632,8 +5569,10 @@ class RoutineTemplateRow extends DataClass
     );
   }
 
-  factory RoutineTemplateRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory RoutineTemplateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return RoutineTemplateRow(
       id: serializer.fromJson<String>(json['id']),
@@ -4665,29 +5604,29 @@ class RoutineTemplateRow extends DataClass
     };
   }
 
-  RoutineTemplateRow copyWith(
-          {String? id,
-          DateTime? createdAt,
-          DateTime? updatedAt,
-          Value<DateTime?> deletedAt = const Value.absent(),
-          bool? dirty,
-          int? version,
-          String? module,
-          String? title,
-          Value<String?> iconKey = const Value.absent(),
-          Value<String?> themeKey = const Value.absent()}) =>
-      RoutineTemplateRow(
-        id: id ?? this.id,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-        dirty: dirty ?? this.dirty,
-        version: version ?? this.version,
-        module: module ?? this.module,
-        title: title ?? this.title,
-        iconKey: iconKey.present ? iconKey.value : this.iconKey,
-        themeKey: themeKey.present ? themeKey.value : this.themeKey,
-      );
+  RoutineTemplateRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? dirty,
+    int? version,
+    String? module,
+    String? title,
+    Value<String?> iconKey = const Value.absent(),
+    Value<String?> themeKey = const Value.absent(),
+  }) => RoutineTemplateRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    dirty: dirty ?? this.dirty,
+    version: version ?? this.version,
+    module: module ?? this.module,
+    title: title ?? this.title,
+    iconKey: iconKey.present ? iconKey.value : this.iconKey,
+    themeKey: themeKey.present ? themeKey.value : this.themeKey,
+  );
   RoutineTemplateRow copyWithCompanion(RoutineTemplatesCompanion data) {
     return RoutineTemplateRow(
       id: data.id.present ? data.id.value : this.id,
@@ -4721,8 +5660,18 @@ class RoutineTemplateRow extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(id, createdAt, updatedAt, deletedAt, dirty,
-      version, module, title, iconKey, themeKey);
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    module,
+    title,
+    iconKey,
+    themeKey,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4776,8 +5725,8 @@ class RoutineTemplatesCompanion extends UpdateCompanion<RoutineTemplateRow> {
     this.iconKey = const Value.absent(),
     this.themeKey = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : module = Value(module),
-        title = Value(title);
+  }) : module = Value(module),
+       title = Value(title);
   static Insertable<RoutineTemplateRow> custom({
     Expression<String>? id,
     Expression<DateTime>? createdAt,
@@ -4806,18 +5755,19 @@ class RoutineTemplatesCompanion extends UpdateCompanion<RoutineTemplateRow> {
     });
   }
 
-  RoutineTemplatesCompanion copyWith(
-      {Value<String>? id,
-      Value<DateTime>? createdAt,
-      Value<DateTime>? updatedAt,
-      Value<DateTime?>? deletedAt,
-      Value<bool>? dirty,
-      Value<int>? version,
-      Value<String>? module,
-      Value<String>? title,
-      Value<String?>? iconKey,
-      Value<String?>? themeKey,
-      Value<int>? rowid}) {
+  RoutineTemplatesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? dirty,
+    Value<int>? version,
+    Value<String>? module,
+    Value<String>? title,
+    Value<String?>? iconKey,
+    Value<String?>? themeKey,
+    Value<int>? rowid,
+  }) {
     return RoutineTemplatesCompanion(
       id: id ?? this.id,
       createdAt: createdAt ?? this.createdAt,
@@ -4900,131 +5850,188 @@ class $RoutineSchedulesTable extends RoutineSchedules
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      clientDefault: _generateUuid);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: _generateUuid,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _updatedAtMeta =
-      const VerificationMeta('updatedAt');
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-      'updated_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _deletedAtMeta =
-      const VerificationMeta('deletedAt');
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-      'deleted_at', aliasedName, true,
-      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
   @override
   late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
-      'dirty', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("dirty" IN (0, 1))'),
-      defaultValue: const Constant(true));
-  static const VerificationMeta _versionMeta =
-      const VerificationMeta('version');
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
-      'version', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(1));
-  static const VerificationMeta _routineIdMeta =
-      const VerificationMeta('routineId');
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _routineIdMeta = const VerificationMeta(
+    'routineId',
+  );
   @override
   late final GeneratedColumn<String> routineId = GeneratedColumn<String>(
-      'routine_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _weekMaskMeta =
-      const VerificationMeta('weekMask');
+    'routine_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _weekMaskMeta = const VerificationMeta(
+    'weekMask',
+  );
   @override
   late final GeneratedColumn<int> weekMask = GeneratedColumn<int>(
-      'week_mask', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _isEnabledMeta =
-      const VerificationMeta('isEnabled');
+    'week_mask',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isEnabledMeta = const VerificationMeta(
+    'isEnabled',
+  );
   @override
   late final GeneratedColumn<bool> isEnabled = GeneratedColumn<bool>(
-      'is_enabled', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("is_enabled" IN (0, 1))'),
-      defaultValue: const Constant(true));
+    'is_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        createdAt,
-        updatedAt,
-        deletedAt,
-        dirty,
-        version,
-        routineId,
-        weekMask,
-        isEnabled
-      ];
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    routineId,
+    weekMask,
+    isEnabled,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'routine_schedules';
   @override
-  VerificationContext validateIntegrity(Insertable<RoutineScheduleRow> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<RoutineScheduleRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta,
-          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(_deletedAtMeta,
-          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
     }
     if (data.containsKey('dirty')) {
       context.handle(
-          _dirtyMeta, dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta));
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta,
-          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     }
     if (data.containsKey('routine_id')) {
-      context.handle(_routineIdMeta,
-          routineId.isAcceptableOrUnknown(data['routine_id']!, _routineIdMeta));
+      context.handle(
+        _routineIdMeta,
+        routineId.isAcceptableOrUnknown(data['routine_id']!, _routineIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_routineIdMeta);
     }
     if (data.containsKey('week_mask')) {
-      context.handle(_weekMaskMeta,
-          weekMask.isAcceptableOrUnknown(data['week_mask']!, _weekMaskMeta));
+      context.handle(
+        _weekMaskMeta,
+        weekMask.isAcceptableOrUnknown(data['week_mask']!, _weekMaskMeta),
+      );
     } else if (isInserting) {
       context.missing(_weekMaskMeta);
     }
     if (data.containsKey('is_enabled')) {
-      context.handle(_isEnabledMeta,
-          isEnabled.isAcceptableOrUnknown(data['is_enabled']!, _isEnabledMeta));
+      context.handle(
+        _isEnabledMeta,
+        isEnabled.isAcceptableOrUnknown(data['is_enabled']!, _isEnabledMeta),
+      );
     }
     return context;
   }
@@ -5035,24 +6042,42 @@ class $RoutineSchedulesTable extends RoutineSchedules
   RoutineScheduleRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return RoutineScheduleRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
-      updatedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
-      deletedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
-      dirty: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}dirty'])!,
-      version: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
-      routineId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}routine_id'])!,
-      weekMask: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}week_mask'])!,
-      isEnabled: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}is_enabled'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      routineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}routine_id'],
+      )!,
+      weekMask: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}week_mask'],
+      )!,
+      isEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_enabled'],
+      )!,
     );
   }
 
@@ -5073,16 +6098,17 @@ class RoutineScheduleRow extends DataClass
   final String routineId;
   final int weekMask;
   final bool isEnabled;
-  const RoutineScheduleRow(
-      {required this.id,
-      required this.createdAt,
-      required this.updatedAt,
-      this.deletedAt,
-      required this.dirty,
-      required this.version,
-      required this.routineId,
-      required this.weekMask,
-      required this.isEnabled});
+  const RoutineScheduleRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.dirty,
+    required this.version,
+    required this.routineId,
+    required this.weekMask,
+    required this.isEnabled,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -5116,8 +6142,10 @@ class RoutineScheduleRow extends DataClass
     );
   }
 
-  factory RoutineScheduleRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory RoutineScheduleRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return RoutineScheduleRow(
       id: serializer.fromJson<String>(json['id']),
@@ -5147,27 +6175,27 @@ class RoutineScheduleRow extends DataClass
     };
   }
 
-  RoutineScheduleRow copyWith(
-          {String? id,
-          DateTime? createdAt,
-          DateTime? updatedAt,
-          Value<DateTime?> deletedAt = const Value.absent(),
-          bool? dirty,
-          int? version,
-          String? routineId,
-          int? weekMask,
-          bool? isEnabled}) =>
-      RoutineScheduleRow(
-        id: id ?? this.id,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-        dirty: dirty ?? this.dirty,
-        version: version ?? this.version,
-        routineId: routineId ?? this.routineId,
-        weekMask: weekMask ?? this.weekMask,
-        isEnabled: isEnabled ?? this.isEnabled,
-      );
+  RoutineScheduleRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? dirty,
+    int? version,
+    String? routineId,
+    int? weekMask,
+    bool? isEnabled,
+  }) => RoutineScheduleRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    dirty: dirty ?? this.dirty,
+    version: version ?? this.version,
+    routineId: routineId ?? this.routineId,
+    weekMask: weekMask ?? this.weekMask,
+    isEnabled: isEnabled ?? this.isEnabled,
+  );
   RoutineScheduleRow copyWithCompanion(RoutineSchedulesCompanion data) {
     return RoutineScheduleRow(
       id: data.id.present ? data.id.value : this.id,
@@ -5199,8 +6227,17 @@ class RoutineScheduleRow extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(id, createdAt, updatedAt, deletedAt, dirty,
-      version, routineId, weekMask, isEnabled);
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    routineId,
+    weekMask,
+    isEnabled,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5250,8 +6287,8 @@ class RoutineSchedulesCompanion extends UpdateCompanion<RoutineScheduleRow> {
     required int weekMask,
     this.isEnabled = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : routineId = Value(routineId),
-        weekMask = Value(weekMask);
+  }) : routineId = Value(routineId),
+       weekMask = Value(weekMask);
   static Insertable<RoutineScheduleRow> custom({
     Expression<String>? id,
     Expression<DateTime>? createdAt,
@@ -5278,17 +6315,18 @@ class RoutineSchedulesCompanion extends UpdateCompanion<RoutineScheduleRow> {
     });
   }
 
-  RoutineSchedulesCompanion copyWith(
-      {Value<String>? id,
-      Value<DateTime>? createdAt,
-      Value<DateTime>? updatedAt,
-      Value<DateTime?>? deletedAt,
-      Value<bool>? dirty,
-      Value<int>? version,
-      Value<String>? routineId,
-      Value<int>? weekMask,
-      Value<bool>? isEnabled,
-      Value<int>? rowid}) {
+  RoutineSchedulesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? dirty,
+    Value<int>? version,
+    Value<String>? routineId,
+    Value<int>? weekMask,
+    Value<bool>? isEnabled,
+    Value<int>? rowid,
+  }) {
     return RoutineSchedulesCompanion(
       id: id ?? this.id,
       createdAt: createdAt ?? this.createdAt,
@@ -5366,79 +6404,118 @@ class $RoutineTrackerLinksTable extends RoutineTrackerLinks
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      clientDefault: _generateUuid);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: _generateUuid,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _updatedAtMeta =
-      const VerificationMeta('updatedAt');
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-      'updated_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _deletedAtMeta =
-      const VerificationMeta('deletedAt');
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-      'deleted_at', aliasedName, true,
-      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
   @override
   late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
-      'dirty', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("dirty" IN (0, 1))'),
-      defaultValue: const Constant(true));
-  static const VerificationMeta _versionMeta =
-      const VerificationMeta('version');
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
-      'version', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(1));
-  static const VerificationMeta _routineIdMeta =
-      const VerificationMeta('routineId');
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _routineIdMeta = const VerificationMeta(
+    'routineId',
+  );
   @override
   late final GeneratedColumn<String> routineId = GeneratedColumn<String>(
-      'routine_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'routine_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _trackerDefinitionIdMeta =
       const VerificationMeta('trackerDefinitionId');
   @override
   late final GeneratedColumn<String> trackerDefinitionId =
-      GeneratedColumn<String>('tracker_definition_id', aliasedName, false,
-          type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _targetValueMeta =
-      const VerificationMeta('targetValue');
+      GeneratedColumn<String>(
+        'tracker_definition_id',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _targetValueMeta = const VerificationMeta(
+    'targetValue',
+  );
   @override
   late final GeneratedColumn<double> targetValue = GeneratedColumn<double>(
-      'target_value', aliasedName, true,
-      type: DriftSqlType.double, requiredDuringInsert: false);
+    'target_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        createdAt,
-        updatedAt,
-        deletedAt,
-        dirty,
-        version,
-        routineId,
-        trackerDefinitionId,
-        targetValue
-      ];
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    routineId,
+    trackerDefinitionId,
+    targetValue,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -5446,52 +6523,71 @@ class $RoutineTrackerLinksTable extends RoutineTrackerLinks
   static const String $name = 'routine_tracker_links';
   @override
   VerificationContext validateIntegrity(
-      Insertable<RoutineTrackerLinkRow> instance,
-      {bool isInserting = false}) {
+    Insertable<RoutineTrackerLinkRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta,
-          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(_deletedAtMeta,
-          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
     }
     if (data.containsKey('dirty')) {
       context.handle(
-          _dirtyMeta, dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta));
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta,
-          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     }
     if (data.containsKey('routine_id')) {
-      context.handle(_routineIdMeta,
-          routineId.isAcceptableOrUnknown(data['routine_id']!, _routineIdMeta));
+      context.handle(
+        _routineIdMeta,
+        routineId.isAcceptableOrUnknown(data['routine_id']!, _routineIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_routineIdMeta);
     }
     if (data.containsKey('tracker_definition_id')) {
       context.handle(
+        _trackerDefinitionIdMeta,
+        trackerDefinitionId.isAcceptableOrUnknown(
+          data['tracker_definition_id']!,
           _trackerDefinitionIdMeta,
-          trackerDefinitionId.isAcceptableOrUnknown(
-              data['tracker_definition_id']!, _trackerDefinitionIdMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_trackerDefinitionIdMeta);
     }
     if (data.containsKey('target_value')) {
       context.handle(
+        _targetValueMeta,
+        targetValue.isAcceptableOrUnknown(
+          data['target_value']!,
           _targetValueMeta,
-          targetValue.isAcceptableOrUnknown(
-              data['target_value']!, _targetValueMeta));
+        ),
+      );
     }
     return context;
   }
@@ -5502,25 +6598,42 @@ class $RoutineTrackerLinksTable extends RoutineTrackerLinks
   RoutineTrackerLinkRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return RoutineTrackerLinkRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
-      updatedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
-      deletedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
-      dirty: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}dirty'])!,
-      version: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
-      routineId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}routine_id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      routineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}routine_id'],
+      )!,
       trackerDefinitionId: attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}tracker_definition_id'])!,
-      targetValue: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}target_value']),
+        DriftSqlType.string,
+        data['${effectivePrefix}tracker_definition_id'],
+      )!,
+      targetValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target_value'],
+      ),
     );
   }
 
@@ -5541,16 +6654,17 @@ class RoutineTrackerLinkRow extends DataClass
   final String routineId;
   final String trackerDefinitionId;
   final double? targetValue;
-  const RoutineTrackerLinkRow(
-      {required this.id,
-      required this.createdAt,
-      required this.updatedAt,
-      this.deletedAt,
-      required this.dirty,
-      required this.version,
-      required this.routineId,
-      required this.trackerDefinitionId,
-      this.targetValue});
+  const RoutineTrackerLinkRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.dirty,
+    required this.version,
+    required this.routineId,
+    required this.trackerDefinitionId,
+    this.targetValue,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -5588,8 +6702,10 @@ class RoutineTrackerLinkRow extends DataClass
     );
   }
 
-  factory RoutineTrackerLinkRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory RoutineTrackerLinkRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return RoutineTrackerLinkRow(
       id: serializer.fromJson<String>(json['id']),
@@ -5599,8 +6715,9 @@ class RoutineTrackerLinkRow extends DataClass
       dirty: serializer.fromJson<bool>(json['dirty']),
       version: serializer.fromJson<int>(json['version']),
       routineId: serializer.fromJson<String>(json['routineId']),
-      trackerDefinitionId:
-          serializer.fromJson<String>(json['trackerDefinitionId']),
+      trackerDefinitionId: serializer.fromJson<String>(
+        json['trackerDefinitionId'],
+      ),
       targetValue: serializer.fromJson<double?>(json['targetValue']),
     );
   }
@@ -5620,27 +6737,27 @@ class RoutineTrackerLinkRow extends DataClass
     };
   }
 
-  RoutineTrackerLinkRow copyWith(
-          {String? id,
-          DateTime? createdAt,
-          DateTime? updatedAt,
-          Value<DateTime?> deletedAt = const Value.absent(),
-          bool? dirty,
-          int? version,
-          String? routineId,
-          String? trackerDefinitionId,
-          Value<double?> targetValue = const Value.absent()}) =>
-      RoutineTrackerLinkRow(
-        id: id ?? this.id,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-        dirty: dirty ?? this.dirty,
-        version: version ?? this.version,
-        routineId: routineId ?? this.routineId,
-        trackerDefinitionId: trackerDefinitionId ?? this.trackerDefinitionId,
-        targetValue: targetValue.present ? targetValue.value : this.targetValue,
-      );
+  RoutineTrackerLinkRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? dirty,
+    int? version,
+    String? routineId,
+    String? trackerDefinitionId,
+    Value<double?> targetValue = const Value.absent(),
+  }) => RoutineTrackerLinkRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    dirty: dirty ?? this.dirty,
+    version: version ?? this.version,
+    routineId: routineId ?? this.routineId,
+    trackerDefinitionId: trackerDefinitionId ?? this.trackerDefinitionId,
+    targetValue: targetValue.present ? targetValue.value : this.targetValue,
+  );
   RoutineTrackerLinkRow copyWithCompanion(RoutineTrackerLinksCompanion data) {
     return RoutineTrackerLinkRow(
       id: data.id.present ? data.id.value : this.id,
@@ -5653,8 +6770,9 @@ class RoutineTrackerLinkRow extends DataClass
       trackerDefinitionId: data.trackerDefinitionId.present
           ? data.trackerDefinitionId.value
           : this.trackerDefinitionId,
-      targetValue:
-          data.targetValue.present ? data.targetValue.value : this.targetValue,
+      targetValue: data.targetValue.present
+          ? data.targetValue.value
+          : this.targetValue,
     );
   }
 
@@ -5675,8 +6793,17 @@ class RoutineTrackerLinkRow extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(id, createdAt, updatedAt, deletedAt, dirty,
-      version, routineId, trackerDefinitionId, targetValue);
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    routineId,
+    trackerDefinitionId,
+    targetValue,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5727,8 +6854,8 @@ class RoutineTrackerLinksCompanion
     required String trackerDefinitionId,
     this.targetValue = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : routineId = Value(routineId),
-        trackerDefinitionId = Value(trackerDefinitionId);
+  }) : routineId = Value(routineId),
+       trackerDefinitionId = Value(trackerDefinitionId);
   static Insertable<RoutineTrackerLinkRow> custom({
     Expression<String>? id,
     Expression<DateTime>? createdAt,
@@ -5756,17 +6883,18 @@ class RoutineTrackerLinksCompanion
     });
   }
 
-  RoutineTrackerLinksCompanion copyWith(
-      {Value<String>? id,
-      Value<DateTime>? createdAt,
-      Value<DateTime>? updatedAt,
-      Value<DateTime?>? deletedAt,
-      Value<bool>? dirty,
-      Value<int>? version,
-      Value<String>? routineId,
-      Value<String>? trackerDefinitionId,
-      Value<double?>? targetValue,
-      Value<int>? rowid}) {
+  RoutineTrackerLinksCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? dirty,
+    Value<int>? version,
+    Value<String>? routineId,
+    Value<String>? trackerDefinitionId,
+    Value<double?>? targetValue,
+    Value<int>? rowid,
+  }) {
     return RoutineTrackerLinksCompanion(
       id: id ?? this.id,
       createdAt: createdAt ?? this.createdAt,
@@ -5806,8 +6934,9 @@ class RoutineTrackerLinksCompanion
       map['routine_id'] = Variable<String>(routineId.value);
     }
     if (trackerDefinitionId.present) {
-      map['tracker_definition_id'] =
-          Variable<String>(trackerDefinitionId.value);
+      map['tracker_definition_id'] = Variable<String>(
+        trackerDefinitionId.value,
+      );
     }
     if (targetValue.present) {
       map['target_value'] = Variable<double>(targetValue.value);
@@ -5844,164 +6973,242 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      clientDefault: _generateUuid);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: _generateUuid,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _updatedAtMeta =
-      const VerificationMeta('updatedAt');
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-      'updated_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _deletedAtMeta =
-      const VerificationMeta('deletedAt');
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-      'deleted_at', aliasedName, true,
-      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
   @override
   late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
-      'dirty', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("dirty" IN (0, 1))'),
-      defaultValue: const Constant(true));
-  static const VerificationMeta _versionMeta =
-      const VerificationMeta('version');
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
-      'version', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(1));
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
   static const VerificationMeta _moduleMeta = const VerificationMeta('module');
   @override
   late final GeneratedColumn<String> module = GeneratedColumn<String>(
-      'module', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'module',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
-      'title', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _goalTypeMeta =
-      const VerificationMeta('goalType');
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _goalTypeMeta = const VerificationMeta(
+    'goalType',
+  );
   @override
   late final GeneratedColumn<String> goalType = GeneratedColumn<String>(
-      'goal_type', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _metricKeyMeta =
-      const VerificationMeta('metricKey');
+    'goal_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _metricKeyMeta = const VerificationMeta(
+    'metricKey',
+  );
   @override
   late final GeneratedColumn<String> metricKey = GeneratedColumn<String>(
-      'metric_key', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _targetValueMeta =
-      const VerificationMeta('targetValue');
+    'metric_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetValueMeta = const VerificationMeta(
+    'targetValue',
+  );
   @override
   late final GeneratedColumn<double> targetValue = GeneratedColumn<double>(
-      'target_value', aliasedName, true,
-      type: DriftSqlType.double, requiredDuringInsert: false);
-  static const VerificationMeta _descriptionMeta =
-      const VerificationMeta('description');
+    'target_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
   @override
   late final GeneratedColumn<String> description = GeneratedColumn<String>(
-      'description', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        createdAt,
-        updatedAt,
-        deletedAt,
-        dirty,
-        version,
-        module,
-        title,
-        goalType,
-        metricKey,
-        targetValue,
-        description
-      ];
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    module,
+    title,
+    goalType,
+    metricKey,
+    targetValue,
+    description,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'goals';
   @override
-  VerificationContext validateIntegrity(Insertable<GoalRow> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<GoalRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta,
-          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(_deletedAtMeta,
-          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
     }
     if (data.containsKey('dirty')) {
       context.handle(
-          _dirtyMeta, dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta));
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta,
-          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     }
     if (data.containsKey('module')) {
-      context.handle(_moduleMeta,
-          module.isAcceptableOrUnknown(data['module']!, _moduleMeta));
+      context.handle(
+        _moduleMeta,
+        module.isAcceptableOrUnknown(data['module']!, _moduleMeta),
+      );
     } else if (isInserting) {
       context.missing(_moduleMeta);
     }
     if (data.containsKey('title')) {
       context.handle(
-          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
     if (data.containsKey('goal_type')) {
-      context.handle(_goalTypeMeta,
-          goalType.isAcceptableOrUnknown(data['goal_type']!, _goalTypeMeta));
+      context.handle(
+        _goalTypeMeta,
+        goalType.isAcceptableOrUnknown(data['goal_type']!, _goalTypeMeta),
+      );
     } else if (isInserting) {
       context.missing(_goalTypeMeta);
     }
     if (data.containsKey('metric_key')) {
-      context.handle(_metricKeyMeta,
-          metricKey.isAcceptableOrUnknown(data['metric_key']!, _metricKeyMeta));
+      context.handle(
+        _metricKeyMeta,
+        metricKey.isAcceptableOrUnknown(data['metric_key']!, _metricKeyMeta),
+      );
     }
     if (data.containsKey('target_value')) {
       context.handle(
+        _targetValueMeta,
+        targetValue.isAcceptableOrUnknown(
+          data['target_value']!,
           _targetValueMeta,
-          targetValue.isAcceptableOrUnknown(
-              data['target_value']!, _targetValueMeta));
+        ),
+      );
     }
     if (data.containsKey('description')) {
       context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
           _descriptionMeta,
-          description.isAcceptableOrUnknown(
-              data['description']!, _descriptionMeta));
+        ),
+      );
     }
     return context;
   }
@@ -6012,30 +7219,54 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
   GoalRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return GoalRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
-      updatedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
-      deletedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
-      dirty: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}dirty'])!,
-      version: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
-      module: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}module'])!,
-      title: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
-      goalType: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}goal_type'])!,
-      metricKey: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}metric_key']),
-      targetValue: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}target_value']),
-      description: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}description']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      module: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}module'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      goalType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_type'],
+      )!,
+      metricKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metric_key'],
+      ),
+      targetValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target_value'],
+      ),
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
     );
   }
 
@@ -6058,19 +7289,20 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
   final String? metricKey;
   final double? targetValue;
   final String? description;
-  const GoalRow(
-      {required this.id,
-      required this.createdAt,
-      required this.updatedAt,
-      this.deletedAt,
-      required this.dirty,
-      required this.version,
-      required this.module,
-      required this.title,
-      required this.goalType,
-      this.metricKey,
-      this.targetValue,
-      this.description});
+  const GoalRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.dirty,
+    required this.version,
+    required this.module,
+    required this.title,
+    required this.goalType,
+    this.metricKey,
+    this.targetValue,
+    this.description,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -6122,8 +7354,10 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     );
   }
 
-  factory GoalRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory GoalRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return GoalRow(
       id: serializer.fromJson<String>(json['id']),
@@ -6159,33 +7393,33 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     };
   }
 
-  GoalRow copyWith(
-          {String? id,
-          DateTime? createdAt,
-          DateTime? updatedAt,
-          Value<DateTime?> deletedAt = const Value.absent(),
-          bool? dirty,
-          int? version,
-          String? module,
-          String? title,
-          String? goalType,
-          Value<String?> metricKey = const Value.absent(),
-          Value<double?> targetValue = const Value.absent(),
-          Value<String?> description = const Value.absent()}) =>
-      GoalRow(
-        id: id ?? this.id,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-        dirty: dirty ?? this.dirty,
-        version: version ?? this.version,
-        module: module ?? this.module,
-        title: title ?? this.title,
-        goalType: goalType ?? this.goalType,
-        metricKey: metricKey.present ? metricKey.value : this.metricKey,
-        targetValue: targetValue.present ? targetValue.value : this.targetValue,
-        description: description.present ? description.value : this.description,
-      );
+  GoalRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? dirty,
+    int? version,
+    String? module,
+    String? title,
+    String? goalType,
+    Value<String?> metricKey = const Value.absent(),
+    Value<double?> targetValue = const Value.absent(),
+    Value<String?> description = const Value.absent(),
+  }) => GoalRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    dirty: dirty ?? this.dirty,
+    version: version ?? this.version,
+    module: module ?? this.module,
+    title: title ?? this.title,
+    goalType: goalType ?? this.goalType,
+    metricKey: metricKey.present ? metricKey.value : this.metricKey,
+    targetValue: targetValue.present ? targetValue.value : this.targetValue,
+    description: description.present ? description.value : this.description,
+  );
   GoalRow copyWithCompanion(GoalsCompanion data) {
     return GoalRow(
       id: data.id.present ? data.id.value : this.id,
@@ -6198,10 +7432,12 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
       title: data.title.present ? data.title.value : this.title,
       goalType: data.goalType.present ? data.goalType.value : this.goalType,
       metricKey: data.metricKey.present ? data.metricKey.value : this.metricKey,
-      targetValue:
-          data.targetValue.present ? data.targetValue.value : this.targetValue,
-      description:
-          data.description.present ? data.description.value : this.description,
+      targetValue: data.targetValue.present
+          ? data.targetValue.value
+          : this.targetValue,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
     );
   }
 
@@ -6225,8 +7461,20 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, createdAt, updatedAt, deletedAt, dirty,
-      version, module, title, goalType, metricKey, targetValue, description);
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    module,
+    title,
+    goalType,
+    metricKey,
+    targetValue,
+    description,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6288,9 +7536,9 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     this.targetValue = const Value.absent(),
     this.description = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : module = Value(module),
-        title = Value(title),
-        goalType = Value(goalType);
+  }) : module = Value(module),
+       title = Value(title),
+       goalType = Value(goalType);
   static Insertable<GoalRow> custom({
     Expression<String>? id,
     Expression<DateTime>? createdAt,
@@ -6323,20 +7571,21 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     });
   }
 
-  GoalsCompanion copyWith(
-      {Value<String>? id,
-      Value<DateTime>? createdAt,
-      Value<DateTime>? updatedAt,
-      Value<DateTime?>? deletedAt,
-      Value<bool>? dirty,
-      Value<int>? version,
-      Value<String>? module,
-      Value<String>? title,
-      Value<String>? goalType,
-      Value<String?>? metricKey,
-      Value<double?>? targetValue,
-      Value<String?>? description,
-      Value<int>? rowid}) {
+  GoalsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? dirty,
+    Value<int>? version,
+    Value<String>? module,
+    Value<String>? title,
+    Value<String>? goalType,
+    Value<String?>? metricKey,
+    Value<double?>? targetValue,
+    Value<String?>? description,
+    Value<int>? rowid,
+  }) {
     return GoalsCompanion(
       id: id ?? this.id,
       createdAt: createdAt ?? this.createdAt,
@@ -6429,199 +7678,292 @@ class $TrackerEntriesTable extends TrackerEntries
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      clientDefault: _generateUuid);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: _generateUuid,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _updatedAtMeta =
-      const VerificationMeta('updatedAt');
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-      'updated_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _deletedAtMeta =
-      const VerificationMeta('deletedAt');
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-      'deleted_at', aliasedName, true,
-      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
   @override
   late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
-      'dirty', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("dirty" IN (0, 1))'),
-      defaultValue: const Constant(true));
-  static const VerificationMeta _versionMeta =
-      const VerificationMeta('version');
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
-      'version', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(1));
-  static const VerificationMeta _entryAtMeta =
-      const VerificationMeta('entryAt');
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _entryAtMeta = const VerificationMeta(
+    'entryAt',
+  );
   @override
   late final GeneratedColumn<DateTime> entryAt = GeneratedColumn<DateTime>(
-      'entry_at', aliasedName, false,
-      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+    'entry_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _moduleMeta = const VerificationMeta('module');
   @override
   late final GeneratedColumn<String> module = GeneratedColumn<String>(
-      'module', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _trackerKeyMeta =
-      const VerificationMeta('trackerKey');
+    'module',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trackerKeyMeta = const VerificationMeta(
+    'trackerKey',
+  );
   @override
   late final GeneratedColumn<String> trackerKey = GeneratedColumn<String>(
-      'tracker_key', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _valueNumMeta =
-      const VerificationMeta('valueNum');
+    'tracker_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueNumMeta = const VerificationMeta(
+    'valueNum',
+  );
   @override
   late final GeneratedColumn<double> valueNum = GeneratedColumn<double>(
-      'value_num', aliasedName, true,
-      type: DriftSqlType.double, requiredDuringInsert: false);
-  static const VerificationMeta _valueIntMeta =
-      const VerificationMeta('valueInt');
+    'value_num',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _valueIntMeta = const VerificationMeta(
+    'valueInt',
+  );
   @override
   late final GeneratedColumn<int> valueInt = GeneratedColumn<int>(
-      'value_int', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _valueBoolMeta =
-      const VerificationMeta('valueBool');
+    'value_int',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _valueBoolMeta = const VerificationMeta(
+    'valueBool',
+  );
   @override
   late final GeneratedColumn<bool> valueBool = GeneratedColumn<bool>(
-      'value_bool', aliasedName, true,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("value_bool" IN (0, 1))'));
-  static const VerificationMeta _valueTextMeta =
-      const VerificationMeta('valueText');
+    'value_bool',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("value_bool" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _valueTextMeta = const VerificationMeta(
+    'valueText',
+  );
   @override
   late final GeneratedColumn<String> valueText = GeneratedColumn<String>(
-      'value_text', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'value_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sourceMeta = const VerificationMeta('source');
   @override
   late final GeneratedColumn<String> source = GeneratedColumn<String>(
-      'source', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('manual'));
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('manual'),
+  );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
-      'note', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        createdAt,
-        updatedAt,
-        deletedAt,
-        dirty,
-        version,
-        entryAt,
-        module,
-        trackerKey,
-        valueNum,
-        valueInt,
-        valueBool,
-        valueText,
-        source,
-        note
-      ];
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    entryAt,
+    module,
+    trackerKey,
+    valueNum,
+    valueInt,
+    valueBool,
+    valueText,
+    source,
+    note,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'tracker_entries';
   @override
-  VerificationContext validateIntegrity(Insertable<TrackerEntryRow> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<TrackerEntryRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta,
-          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(_deletedAtMeta,
-          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
     }
     if (data.containsKey('dirty')) {
       context.handle(
-          _dirtyMeta, dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta));
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta,
-          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     }
     if (data.containsKey('entry_at')) {
-      context.handle(_entryAtMeta,
-          entryAt.isAcceptableOrUnknown(data['entry_at']!, _entryAtMeta));
+      context.handle(
+        _entryAtMeta,
+        entryAt.isAcceptableOrUnknown(data['entry_at']!, _entryAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_entryAtMeta);
     }
     if (data.containsKey('module')) {
-      context.handle(_moduleMeta,
-          module.isAcceptableOrUnknown(data['module']!, _moduleMeta));
+      context.handle(
+        _moduleMeta,
+        module.isAcceptableOrUnknown(data['module']!, _moduleMeta),
+      );
     } else if (isInserting) {
       context.missing(_moduleMeta);
     }
     if (data.containsKey('tracker_key')) {
       context.handle(
-          _trackerKeyMeta,
-          trackerKey.isAcceptableOrUnknown(
-              data['tracker_key']!, _trackerKeyMeta));
+        _trackerKeyMeta,
+        trackerKey.isAcceptableOrUnknown(data['tracker_key']!, _trackerKeyMeta),
+      );
     } else if (isInserting) {
       context.missing(_trackerKeyMeta);
     }
     if (data.containsKey('value_num')) {
-      context.handle(_valueNumMeta,
-          valueNum.isAcceptableOrUnknown(data['value_num']!, _valueNumMeta));
+      context.handle(
+        _valueNumMeta,
+        valueNum.isAcceptableOrUnknown(data['value_num']!, _valueNumMeta),
+      );
     }
     if (data.containsKey('value_int')) {
-      context.handle(_valueIntMeta,
-          valueInt.isAcceptableOrUnknown(data['value_int']!, _valueIntMeta));
+      context.handle(
+        _valueIntMeta,
+        valueInt.isAcceptableOrUnknown(data['value_int']!, _valueIntMeta),
+      );
     }
     if (data.containsKey('value_bool')) {
-      context.handle(_valueBoolMeta,
-          valueBool.isAcceptableOrUnknown(data['value_bool']!, _valueBoolMeta));
+      context.handle(
+        _valueBoolMeta,
+        valueBool.isAcceptableOrUnknown(data['value_bool']!, _valueBoolMeta),
+      );
     }
     if (data.containsKey('value_text')) {
-      context.handle(_valueTextMeta,
-          valueText.isAcceptableOrUnknown(data['value_text']!, _valueTextMeta));
+      context.handle(
+        _valueTextMeta,
+        valueText.isAcceptableOrUnknown(data['value_text']!, _valueTextMeta),
+      );
     }
     if (data.containsKey('source')) {
-      context.handle(_sourceMeta,
-          source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
     }
     if (data.containsKey('note')) {
       context.handle(
-          _noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
     }
     return context;
   }
@@ -6632,36 +7974,66 @@ class $TrackerEntriesTable extends TrackerEntries
   TrackerEntryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return TrackerEntryRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
-      updatedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
-      deletedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
-      dirty: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}dirty'])!,
-      version: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
-      entryAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}entry_at'])!,
-      module: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}module'])!,
-      trackerKey: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}tracker_key'])!,
-      valueNum: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}value_num']),
-      valueInt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}value_int']),
-      valueBool: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}value_bool']),
-      valueText: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}value_text']),
-      source: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}source'])!,
-      note: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}note']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      entryAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}entry_at'],
+      )!,
+      module: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}module'],
+      )!,
+      trackerKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tracker_key'],
+      )!,
+      valueNum: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}value_num'],
+      ),
+      valueInt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}value_int'],
+      ),
+      valueBool: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}value_bool'],
+      ),
+      valueText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value_text'],
+      ),
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
     );
   }
 
@@ -6687,22 +8059,23 @@ class TrackerEntryRow extends DataClass implements Insertable<TrackerEntryRow> {
   final String? valueText;
   final String source;
   final String? note;
-  const TrackerEntryRow(
-      {required this.id,
-      required this.createdAt,
-      required this.updatedAt,
-      this.deletedAt,
-      required this.dirty,
-      required this.version,
-      required this.entryAt,
-      required this.module,
-      required this.trackerKey,
-      this.valueNum,
-      this.valueInt,
-      this.valueBool,
-      this.valueText,
-      required this.source,
-      this.note});
+  const TrackerEntryRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.dirty,
+    required this.version,
+    required this.entryAt,
+    required this.module,
+    required this.trackerKey,
+    this.valueNum,
+    this.valueInt,
+    this.valueBool,
+    this.valueText,
+    required this.source,
+    this.note,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -6766,8 +8139,10 @@ class TrackerEntryRow extends DataClass implements Insertable<TrackerEntryRow> {
     );
   }
 
-  factory TrackerEntryRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory TrackerEntryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TrackerEntryRow(
       id: serializer.fromJson<String>(json['id']),
@@ -6809,39 +8184,39 @@ class TrackerEntryRow extends DataClass implements Insertable<TrackerEntryRow> {
     };
   }
 
-  TrackerEntryRow copyWith(
-          {String? id,
-          DateTime? createdAt,
-          DateTime? updatedAt,
-          Value<DateTime?> deletedAt = const Value.absent(),
-          bool? dirty,
-          int? version,
-          DateTime? entryAt,
-          String? module,
-          String? trackerKey,
-          Value<double?> valueNum = const Value.absent(),
-          Value<int?> valueInt = const Value.absent(),
-          Value<bool?> valueBool = const Value.absent(),
-          Value<String?> valueText = const Value.absent(),
-          String? source,
-          Value<String?> note = const Value.absent()}) =>
-      TrackerEntryRow(
-        id: id ?? this.id,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-        dirty: dirty ?? this.dirty,
-        version: version ?? this.version,
-        entryAt: entryAt ?? this.entryAt,
-        module: module ?? this.module,
-        trackerKey: trackerKey ?? this.trackerKey,
-        valueNum: valueNum.present ? valueNum.value : this.valueNum,
-        valueInt: valueInt.present ? valueInt.value : this.valueInt,
-        valueBool: valueBool.present ? valueBool.value : this.valueBool,
-        valueText: valueText.present ? valueText.value : this.valueText,
-        source: source ?? this.source,
-        note: note.present ? note.value : this.note,
-      );
+  TrackerEntryRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? dirty,
+    int? version,
+    DateTime? entryAt,
+    String? module,
+    String? trackerKey,
+    Value<double?> valueNum = const Value.absent(),
+    Value<int?> valueInt = const Value.absent(),
+    Value<bool?> valueBool = const Value.absent(),
+    Value<String?> valueText = const Value.absent(),
+    String? source,
+    Value<String?> note = const Value.absent(),
+  }) => TrackerEntryRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    dirty: dirty ?? this.dirty,
+    version: version ?? this.version,
+    entryAt: entryAt ?? this.entryAt,
+    module: module ?? this.module,
+    trackerKey: trackerKey ?? this.trackerKey,
+    valueNum: valueNum.present ? valueNum.value : this.valueNum,
+    valueInt: valueInt.present ? valueInt.value : this.valueInt,
+    valueBool: valueBool.present ? valueBool.value : this.valueBool,
+    valueText: valueText.present ? valueText.value : this.valueText,
+    source: source ?? this.source,
+    note: note.present ? note.value : this.note,
+  );
   TrackerEntryRow copyWithCompanion(TrackerEntriesCompanion data) {
     return TrackerEntryRow(
       id: data.id.present ? data.id.value : this.id,
@@ -6852,8 +8227,9 @@ class TrackerEntryRow extends DataClass implements Insertable<TrackerEntryRow> {
       version: data.version.present ? data.version.value : this.version,
       entryAt: data.entryAt.present ? data.entryAt.value : this.entryAt,
       module: data.module.present ? data.module.value : this.module,
-      trackerKey:
-          data.trackerKey.present ? data.trackerKey.value : this.trackerKey,
+      trackerKey: data.trackerKey.present
+          ? data.trackerKey.value
+          : this.trackerKey,
       valueNum: data.valueNum.present ? data.valueNum.value : this.valueNum,
       valueInt: data.valueInt.present ? data.valueInt.value : this.valueInt,
       valueBool: data.valueBool.present ? data.valueBool.value : this.valueBool,
@@ -6887,21 +8263,22 @@ class TrackerEntryRow extends DataClass implements Insertable<TrackerEntryRow> {
 
   @override
   int get hashCode => Object.hash(
-      id,
-      createdAt,
-      updatedAt,
-      deletedAt,
-      dirty,
-      version,
-      entryAt,
-      module,
-      trackerKey,
-      valueNum,
-      valueInt,
-      valueBool,
-      valueText,
-      source,
-      note);
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    entryAt,
+    module,
+    trackerKey,
+    valueNum,
+    valueInt,
+    valueBool,
+    valueText,
+    source,
+    note,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6975,9 +8352,9 @@ class TrackerEntriesCompanion extends UpdateCompanion<TrackerEntryRow> {
     this.source = const Value.absent(),
     this.note = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : entryAt = Value(entryAt),
-        module = Value(module),
-        trackerKey = Value(trackerKey);
+  }) : entryAt = Value(entryAt),
+       module = Value(module),
+       trackerKey = Value(trackerKey);
   static Insertable<TrackerEntryRow> custom({
     Expression<String>? id,
     Expression<DateTime>? createdAt,
@@ -7016,23 +8393,24 @@ class TrackerEntriesCompanion extends UpdateCompanion<TrackerEntryRow> {
     });
   }
 
-  TrackerEntriesCompanion copyWith(
-      {Value<String>? id,
-      Value<DateTime>? createdAt,
-      Value<DateTime>? updatedAt,
-      Value<DateTime?>? deletedAt,
-      Value<bool>? dirty,
-      Value<int>? version,
-      Value<DateTime>? entryAt,
-      Value<String>? module,
-      Value<String>? trackerKey,
-      Value<double?>? valueNum,
-      Value<int?>? valueInt,
-      Value<bool?>? valueBool,
-      Value<String?>? valueText,
-      Value<String>? source,
-      Value<String?>? note,
-      Value<int>? rowid}) {
+  TrackerEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? dirty,
+    Value<int>? version,
+    Value<DateTime>? entryAt,
+    Value<String>? module,
+    Value<String>? trackerKey,
+    Value<double?>? valueNum,
+    Value<int?>? valueInt,
+    Value<bool?>? valueBool,
+    Value<String?>? valueText,
+    Value<String>? source,
+    Value<String?>? note,
+    Value<int>? rowid,
+  }) {
     return TrackerEntriesCompanion(
       id: id ?? this.id,
       createdAt: createdAt ?? this.createdAt,
@@ -7140,133 +8518,186 @@ class $UserPreferencesTable extends UserPreferences
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      clientDefault: _generateUuid);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: _generateUuid,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _updatedAtMeta =
-      const VerificationMeta('updatedAt');
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-      'updated_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _deletedAtMeta =
-      const VerificationMeta('deletedAt');
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-      'deleted_at', aliasedName, true,
-      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
   @override
   late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
-      'dirty', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("dirty" IN (0, 1))'),
-      defaultValue: const Constant(true));
-  static const VerificationMeta _versionMeta =
-      const VerificationMeta('version');
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
-      'version', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(1));
-  static const VerificationMeta _weightUnitMeta =
-      const VerificationMeta('weightUnit');
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _weightUnitMeta = const VerificationMeta(
+    'weightUnit',
+  );
   @override
   late final GeneratedColumn<String> weightUnit = GeneratedColumn<String>(
-      'weight_unit', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('kg'));
-  static const VerificationMeta _waterUnitMeta =
-      const VerificationMeta('waterUnit');
+    'weight_unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('kg'),
+  );
+  static const VerificationMeta _waterUnitMeta = const VerificationMeta(
+    'waterUnit',
+  );
   @override
   late final GeneratedColumn<String> waterUnit = GeneratedColumn<String>(
-      'water_unit', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('ml'));
-  static const VerificationMeta _currencyCodeMeta =
-      const VerificationMeta('currencyCode');
+    'water_unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('ml'),
+  );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta(
+    'currencyCode',
+  );
   @override
   late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
-      'currency_code', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('TRY'));
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('TRY'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        createdAt,
-        updatedAt,
-        deletedAt,
-        dirty,
-        version,
-        weightUnit,
-        waterUnit,
-        currencyCode
-      ];
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    weightUnit,
+    waterUnit,
+    currencyCode,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'user_preferences';
   @override
-  VerificationContext validateIntegrity(Insertable<UserPreference> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<UserPreference> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta,
-          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(_deletedAtMeta,
-          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
     }
     if (data.containsKey('dirty')) {
       context.handle(
-          _dirtyMeta, dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta));
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta,
-          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     }
     if (data.containsKey('weight_unit')) {
       context.handle(
-          _weightUnitMeta,
-          weightUnit.isAcceptableOrUnknown(
-              data['weight_unit']!, _weightUnitMeta));
+        _weightUnitMeta,
+        weightUnit.isAcceptableOrUnknown(data['weight_unit']!, _weightUnitMeta),
+      );
     }
     if (data.containsKey('water_unit')) {
-      context.handle(_waterUnitMeta,
-          waterUnit.isAcceptableOrUnknown(data['water_unit']!, _waterUnitMeta));
+      context.handle(
+        _waterUnitMeta,
+        waterUnit.isAcceptableOrUnknown(data['water_unit']!, _waterUnitMeta),
+      );
     }
     if (data.containsKey('currency_code')) {
       context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(
+          data['currency_code']!,
           _currencyCodeMeta,
-          currencyCode.isAcceptableOrUnknown(
-              data['currency_code']!, _currencyCodeMeta));
+        ),
+      );
     }
     return context;
   }
@@ -7277,24 +8708,42 @@ class $UserPreferencesTable extends UserPreferences
   UserPreference map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return UserPreference(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
-      updatedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
-      deletedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
-      dirty: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}dirty'])!,
-      version: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
-      weightUnit: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}weight_unit'])!,
-      waterUnit: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}water_unit'])!,
-      currencyCode: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}currency_code'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      weightUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}weight_unit'],
+      )!,
+      waterUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}water_unit'],
+      )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
     );
   }
 
@@ -7314,16 +8763,17 @@ class UserPreference extends DataClass implements Insertable<UserPreference> {
   final String weightUnit;
   final String waterUnit;
   final String currencyCode;
-  const UserPreference(
-      {required this.id,
-      required this.createdAt,
-      required this.updatedAt,
-      this.deletedAt,
-      required this.dirty,
-      required this.version,
-      required this.weightUnit,
-      required this.waterUnit,
-      required this.currencyCode});
+  const UserPreference({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.dirty,
+    required this.version,
+    required this.weightUnit,
+    required this.waterUnit,
+    required this.currencyCode,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -7357,8 +8807,10 @@ class UserPreference extends DataClass implements Insertable<UserPreference> {
     );
   }
 
-  factory UserPreference.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory UserPreference.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return UserPreference(
       id: serializer.fromJson<String>(json['id']),
@@ -7388,27 +8840,27 @@ class UserPreference extends DataClass implements Insertable<UserPreference> {
     };
   }
 
-  UserPreference copyWith(
-          {String? id,
-          DateTime? createdAt,
-          DateTime? updatedAt,
-          Value<DateTime?> deletedAt = const Value.absent(),
-          bool? dirty,
-          int? version,
-          String? weightUnit,
-          String? waterUnit,
-          String? currencyCode}) =>
-      UserPreference(
-        id: id ?? this.id,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-        dirty: dirty ?? this.dirty,
-        version: version ?? this.version,
-        weightUnit: weightUnit ?? this.weightUnit,
-        waterUnit: waterUnit ?? this.waterUnit,
-        currencyCode: currencyCode ?? this.currencyCode,
-      );
+  UserPreference copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? dirty,
+    int? version,
+    String? weightUnit,
+    String? waterUnit,
+    String? currencyCode,
+  }) => UserPreference(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    dirty: dirty ?? this.dirty,
+    version: version ?? this.version,
+    weightUnit: weightUnit ?? this.weightUnit,
+    waterUnit: waterUnit ?? this.waterUnit,
+    currencyCode: currencyCode ?? this.currencyCode,
+  );
   UserPreference copyWithCompanion(UserPreferencesCompanion data) {
     return UserPreference(
       id: data.id.present ? data.id.value : this.id,
@@ -7417,8 +8869,9 @@ class UserPreference extends DataClass implements Insertable<UserPreference> {
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       dirty: data.dirty.present ? data.dirty.value : this.dirty,
       version: data.version.present ? data.version.value : this.version,
-      weightUnit:
-          data.weightUnit.present ? data.weightUnit.value : this.weightUnit,
+      weightUnit: data.weightUnit.present
+          ? data.weightUnit.value
+          : this.weightUnit,
       waterUnit: data.waterUnit.present ? data.waterUnit.value : this.waterUnit,
       currencyCode: data.currencyCode.present
           ? data.currencyCode.value
@@ -7443,8 +8896,17 @@ class UserPreference extends DataClass implements Insertable<UserPreference> {
   }
 
   @override
-  int get hashCode => Object.hash(id, createdAt, updatedAt, deletedAt, dirty,
-      version, weightUnit, waterUnit, currencyCode);
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dirty,
+    version,
+    weightUnit,
+    waterUnit,
+    currencyCode,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7521,17 +8983,18 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreference> {
     });
   }
 
-  UserPreferencesCompanion copyWith(
-      {Value<String>? id,
-      Value<DateTime>? createdAt,
-      Value<DateTime>? updatedAt,
-      Value<DateTime?>? deletedAt,
-      Value<bool>? dirty,
-      Value<int>? version,
-      Value<String>? weightUnit,
-      Value<String>? waterUnit,
-      Value<String>? currencyCode,
-      Value<int>? rowid}) {
+  UserPreferencesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? dirty,
+    Value<int>? version,
+    Value<String>? weightUnit,
+    Value<String>? waterUnit,
+    Value<String>? currencyCode,
+    Value<int>? rowid,
+  }) {
     return UserPreferencesCompanion(
       id: id ?? this.id,
       createdAt: createdAt ?? this.createdAt,
@@ -7603,154 +9066,190 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreference> {
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
-  late final $PortfolioAssetsTable portfolioAssets =
-      $PortfolioAssetsTable(this);
+  late final $PortfolioAssetsTable portfolioAssets = $PortfolioAssetsTable(
+    this,
+  );
   late final $PortfolioTransactionsTable portfolioTransactions =
       $PortfolioTransactionsTable(this);
   late final $BudgetEntriesTable budgetEntries = $BudgetEntriesTable(this);
   late final $DebtsTable debts = $DebtsTable(this);
   late final $AssetGoalsTable assetGoals = $AssetGoalsTable(this);
-  late final $WeeklySummariesTable weeklySummaries =
-      $WeeklySummariesTable(this);
-  late final $MonthlySummariesTable monthlySummaries =
-      $MonthlySummariesTable(this);
+  late final $WeeklySummariesTable weeklySummaries = $WeeklySummariesTable(
+    this,
+  );
+  late final $MonthlySummariesTable monthlySummaries = $MonthlySummariesTable(
+    this,
+  );
   late final $TrackerDefinitionsTable trackerDefinitions =
       $TrackerDefinitionsTable(this);
-  late final $RoutineTemplatesTable routineTemplates =
-      $RoutineTemplatesTable(this);
-  late final $RoutineSchedulesTable routineSchedules =
-      $RoutineSchedulesTable(this);
+  late final $RoutineTemplatesTable routineTemplates = $RoutineTemplatesTable(
+    this,
+  );
+  late final $RoutineSchedulesTable routineSchedules = $RoutineSchedulesTable(
+    this,
+  );
   late final $RoutineTrackerLinksTable routineTrackerLinks =
       $RoutineTrackerLinksTable(this);
   late final $GoalsTable goals = $GoalsTable(this);
   late final $TrackerEntriesTable trackerEntries = $TrackerEntriesTable(this);
-  late final $UserPreferencesTable userPreferences =
-      $UserPreferencesTable(this);
-  late final Index idxPortfolioAssetType = Index('idx_portfolio_asset_type',
-      'CREATE INDEX idx_portfolio_asset_type ON portfolio_assets (asset_type)');
-  late final Index idxPortfolioTicker = Index('idx_portfolio_ticker',
-      'CREATE INDEX idx_portfolio_ticker ON portfolio_assets (ticker)');
-  late final Index idxTransactionAssetId = Index('idx_transaction_asset_id',
-      'CREATE INDEX idx_transaction_asset_id ON portfolio_transactions (asset_id)');
-  late final Index idxTransactionDate = Index('idx_transaction_date',
-      'CREATE INDEX idx_transaction_date ON portfolio_transactions (date)');
-  late final Index idxBudgetType = Index('idx_budget_type',
-      'CREATE INDEX idx_budget_type ON budget_entries (type)');
-  late final Index idxBudgetCategory = Index('idx_budget_category',
-      'CREATE INDEX idx_budget_category ON budget_entries (category)');
-  late final Index idxBudgetDate = Index('idx_budget_date',
-      'CREATE INDEX idx_budget_date ON budget_entries (date)');
-  late final Index idxGoalStartDate = Index('idx_goal_start_date',
-      'CREATE INDEX idx_goal_start_date ON asset_goals (start_date)');
-  late final Index idxGoalEndDate = Index('idx_goal_end_date',
-      'CREATE INDEX idx_goal_end_date ON asset_goals (end_date)');
+  late final $UserPreferencesTable userPreferences = $UserPreferencesTable(
+    this,
+  );
+  late final Index idxPortfolioAssetType = Index(
+    'idx_portfolio_asset_type',
+    'CREATE INDEX idx_portfolio_asset_type ON portfolio_assets (asset_type)',
+  );
+  late final Index idxPortfolioTicker = Index(
+    'idx_portfolio_ticker',
+    'CREATE INDEX idx_portfolio_ticker ON portfolio_assets (ticker)',
+  );
+  late final Index idxTransactionAssetId = Index(
+    'idx_transaction_asset_id',
+    'CREATE INDEX idx_transaction_asset_id ON portfolio_transactions (asset_id)',
+  );
+  late final Index idxTransactionDate = Index(
+    'idx_transaction_date',
+    'CREATE INDEX idx_transaction_date ON portfolio_transactions (date)',
+  );
+  late final Index idxBudgetType = Index(
+    'idx_budget_type',
+    'CREATE INDEX idx_budget_type ON budget_entries (type)',
+  );
+  late final Index idxBudgetCategory = Index(
+    'idx_budget_category',
+    'CREATE INDEX idx_budget_category ON budget_entries (category)',
+  );
+  late final Index idxBudgetDate = Index(
+    'idx_budget_date',
+    'CREATE INDEX idx_budget_date ON budget_entries (date)',
+  );
+  late final Index idxGoalStartDate = Index(
+    'idx_goal_start_date',
+    'CREATE INDEX idx_goal_start_date ON asset_goals (start_date)',
+  );
+  late final Index idxGoalEndDate = Index(
+    'idx_goal_end_date',
+    'CREATE INDEX idx_goal_end_date ON asset_goals (end_date)',
+  );
   late final PortfolioDao portfolioDao = PortfolioDao(this as AppDatabase);
   late final BudgetDao budgetDao = BudgetDao(this as AppDatabase);
   late final DebtDao debtDao = DebtDao(this as AppDatabase);
   late final GoalDao goalDao = GoalDao(this as AppDatabase);
   late final SummaryDao summaryDao = SummaryDao(this as AppDatabase);
   late final GlobalDao globalDao = GlobalDao(this as AppDatabase);
-  late final PreferencesDao preferencesDao =
-      PreferencesDao(this as AppDatabase);
+  late final PreferencesDao preferencesDao = PreferencesDao(
+    this as AppDatabase,
+  );
   late final TodayDao todayDao = TodayDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-        portfolioAssets,
-        portfolioTransactions,
-        budgetEntries,
-        debts,
-        assetGoals,
-        weeklySummaries,
-        monthlySummaries,
-        trackerDefinitions,
-        routineTemplates,
-        routineSchedules,
-        routineTrackerLinks,
-        goals,
-        trackerEntries,
-        userPreferences,
-        idxPortfolioAssetType,
-        idxPortfolioTicker,
-        idxTransactionAssetId,
-        idxTransactionDate,
-        idxBudgetType,
-        idxBudgetCategory,
-        idxBudgetDate,
-        idxGoalStartDate,
-        idxGoalEndDate
-      ];
+    portfolioAssets,
+    portfolioTransactions,
+    budgetEntries,
+    debts,
+    assetGoals,
+    weeklySummaries,
+    monthlySummaries,
+    trackerDefinitions,
+    routineTemplates,
+    routineSchedules,
+    routineTrackerLinks,
+    goals,
+    trackerEntries,
+    userPreferences,
+    idxPortfolioAssetType,
+    idxPortfolioTicker,
+    idxTransactionAssetId,
+    idxTransactionDate,
+    idxBudgetType,
+    idxBudgetCategory,
+    idxBudgetDate,
+    idxGoalStartDate,
+    idxGoalEndDate,
+  ];
   @override
-  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
-        [
-          WritePropagation(
-            on: TableUpdateQuery.onTableName('portfolio_assets',
-                limitUpdateKind: UpdateKind.delete),
-            result: [
-              TableUpdate('portfolio_transactions', kind: UpdateKind.delete),
-            ],
-          ),
-        ],
-      );
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'portfolio_assets',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('portfolio_transactions', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
-typedef $$PortfolioAssetsTableCreateCompanionBuilder = PortfolioAssetsCompanion
-    Function({
-  required String id,
-  required String assetType,
-  Value<String?> ticker,
-  required String name,
-  Value<String> currencyCode,
-  required double quantity,
-  required double avgBuyPrice,
-  required double currentPrice,
-  required double volatility,
-  required double beta,
-  required int createdAt,
-  Value<int?> lastUpdated,
-  Value<int> rowid,
-});
-typedef $$PortfolioAssetsTableUpdateCompanionBuilder = PortfolioAssetsCompanion
-    Function({
-  Value<String> id,
-  Value<String> assetType,
-  Value<String?> ticker,
-  Value<String> name,
-  Value<String> currencyCode,
-  Value<double> quantity,
-  Value<double> avgBuyPrice,
-  Value<double> currentPrice,
-  Value<double> volatility,
-  Value<double> beta,
-  Value<int> createdAt,
-  Value<int?> lastUpdated,
-  Value<int> rowid,
-});
+typedef $$PortfolioAssetsTableCreateCompanionBuilder =
+    PortfolioAssetsCompanion Function({
+      required String id,
+      required String assetType,
+      Value<String?> ticker,
+      required String name,
+      Value<String> currencyCode,
+      required double quantity,
+      required double avgBuyPrice,
+      required double currentPrice,
+      required double volatility,
+      required double beta,
+      required int createdAt,
+      Value<int?> lastUpdated,
+      Value<int> rowid,
+    });
+typedef $$PortfolioAssetsTableUpdateCompanionBuilder =
+    PortfolioAssetsCompanion Function({
+      Value<String> id,
+      Value<String> assetType,
+      Value<String?> ticker,
+      Value<String> name,
+      Value<String> currencyCode,
+      Value<double> quantity,
+      Value<double> avgBuyPrice,
+      Value<double> currentPrice,
+      Value<double> volatility,
+      Value<double> beta,
+      Value<int> createdAt,
+      Value<int?> lastUpdated,
+      Value<int> rowid,
+    });
 
-final class $$PortfolioAssetsTableReferences extends BaseReferences<
-    _$AppDatabase, $PortfolioAssetsTable, PortfolioAsset> {
+final class $$PortfolioAssetsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $PortfolioAssetsTable, PortfolioAsset> {
   $$PortfolioAssetsTableReferences(
-      super.$_db, super.$_table, super.$_typedResult);
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
 
-  static MultiTypedResultKey<$PortfolioTransactionsTable,
-      List<PortfolioTransaction>> _portfolioTransactionsRefsTable(
-          _$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(db.portfolioTransactions,
-          aliasName: $_aliasNameGenerator(
-              db.portfolioAssets.id, db.portfolioTransactions.assetId));
+  static MultiTypedResultKey<
+    $PortfolioTransactionsTable,
+    List<PortfolioTransaction>
+  >
+  _portfolioTransactionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.portfolioTransactions,
+        aliasName: $_aliasNameGenerator(
+          db.portfolioAssets.id,
+          db.portfolioTransactions.assetId,
+        ),
+      );
 
   $$PortfolioTransactionsTableProcessedTableManager
-      get portfolioTransactionsRefs {
+  get portfolioTransactionsRefs {
     final manager = $$PortfolioTransactionsTableTableManager(
-            $_db, $_db.portfolioTransactions)
-        .filter((f) => f.assetId.id($_item.id));
+      $_db,
+      $_db.portfolioTransactions,
+    ).filter((f) => f.assetId.id.sqlEquals($_itemColumn<String>('id')!));
 
-    final cache =
-        $_typedResult.readTableOrNull(_portfolioTransactionsRefsTable($_db));
+    final cache = $_typedResult.readTableOrNull(
+      _portfolioTransactionsRefsTable($_db),
+    );
     return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: cache));
+      manager.$state.copyWith(prefetchedData: cache),
+    );
   }
 }
 
@@ -7764,61 +9263,88 @@ class $$PortfolioAssetsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get assetType => $composableBuilder(
-      column: $table.assetType, builder: (column) => ColumnFilters(column));
+    column: $table.assetType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get ticker => $composableBuilder(
-      column: $table.ticker, builder: (column) => ColumnFilters(column));
+    column: $table.ticker,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get name => $composableBuilder(
-      column: $table.name, builder: (column) => ColumnFilters(column));
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get currencyCode => $composableBuilder(
-      column: $table.currencyCode, builder: (column) => ColumnFilters(column));
+    column: $table.currencyCode,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get quantity => $composableBuilder(
-      column: $table.quantity, builder: (column) => ColumnFilters(column));
+    column: $table.quantity,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get avgBuyPrice => $composableBuilder(
-      column: $table.avgBuyPrice, builder: (column) => ColumnFilters(column));
+    column: $table.avgBuyPrice,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get currentPrice => $composableBuilder(
-      column: $table.currentPrice, builder: (column) => ColumnFilters(column));
+    column: $table.currentPrice,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get volatility => $composableBuilder(
-      column: $table.volatility, builder: (column) => ColumnFilters(column));
+    column: $table.volatility,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get beta => $composableBuilder(
-      column: $table.beta, builder: (column) => ColumnFilters(column));
+    column: $table.beta,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get lastUpdated => $composableBuilder(
-      column: $table.lastUpdated, builder: (column) => ColumnFilters(column));
+    column: $table.lastUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
 
   Expression<bool> portfolioTransactionsRefs(
-      Expression<bool> Function($$PortfolioTransactionsTableFilterComposer f)
-          f) {
+    Expression<bool> Function($$PortfolioTransactionsTableFilterComposer f) f,
+  ) {
     final $$PortfolioTransactionsTableFilterComposer composer =
         $composerBuilder(
-            composer: this,
-            getCurrentColumn: (t) => t.id,
-            referencedTable: $db.portfolioTransactions,
-            getReferencedColumn: (t) => t.assetId,
-            builder: (joinBuilder,
-                    {$addJoinBuilderToRootComposer,
-                    $removeJoinBuilderFromRootComposer}) =>
-                $$PortfolioTransactionsTableFilterComposer(
-                  $db: $db,
-                  $table: $db.portfolioTransactions,
-                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                  joinBuilder: joinBuilder,
-                  $removeJoinBuilderFromRootComposer:
-                      $removeJoinBuilderFromRootComposer,
-                ));
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.portfolioTransactions,
+          getReferencedColumn: (t) => t.assetId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PortfolioTransactionsTableFilterComposer(
+                $db: $db,
+                $table: $db.portfolioTransactions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -7833,42 +9359,64 @@ class $$PortfolioAssetsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get assetType => $composableBuilder(
-      column: $table.assetType, builder: (column) => ColumnOrderings(column));
+    column: $table.assetType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get ticker => $composableBuilder(
-      column: $table.ticker, builder: (column) => ColumnOrderings(column));
+    column: $table.ticker,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get name => $composableBuilder(
-      column: $table.name, builder: (column) => ColumnOrderings(column));
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get currencyCode => $composableBuilder(
-      column: $table.currencyCode,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.currencyCode,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get quantity => $composableBuilder(
-      column: $table.quantity, builder: (column) => ColumnOrderings(column));
+    column: $table.quantity,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get avgBuyPrice => $composableBuilder(
-      column: $table.avgBuyPrice, builder: (column) => ColumnOrderings(column));
+    column: $table.avgBuyPrice,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get currentPrice => $composableBuilder(
-      column: $table.currentPrice,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.currentPrice,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get volatility => $composableBuilder(
-      column: $table.volatility, builder: (column) => ColumnOrderings(column));
+    column: $table.volatility,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get beta => $composableBuilder(
-      column: $table.beta, builder: (column) => ColumnOrderings(column));
+    column: $table.beta,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get lastUpdated => $composableBuilder(
-      column: $table.lastUpdated, builder: (column) => ColumnOrderings(column));
+    column: $table.lastUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PortfolioAssetsTableAnnotationComposer
@@ -7893,19 +9441,27 @@ class $$PortfolioAssetsTableAnnotationComposer
       $composableBuilder(column: $table.name, builder: (column) => column);
 
   GeneratedColumn<String> get currencyCode => $composableBuilder(
-      column: $table.currencyCode, builder: (column) => column);
+    column: $table.currencyCode,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get quantity =>
       $composableBuilder(column: $table.quantity, builder: (column) => column);
 
   GeneratedColumn<double> get avgBuyPrice => $composableBuilder(
-      column: $table.avgBuyPrice, builder: (column) => column);
+    column: $table.avgBuyPrice,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get currentPrice => $composableBuilder(
-      column: $table.currentPrice, builder: (column) => column);
+    column: $table.currentPrice,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get volatility => $composableBuilder(
-      column: $table.volatility, builder: (column) => column);
+    column: $table.volatility,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get beta =>
       $composableBuilder(column: $table.beta, builder: (column) => column);
@@ -7914,47 +9470,57 @@ class $$PortfolioAssetsTableAnnotationComposer
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
   GeneratedColumn<int> get lastUpdated => $composableBuilder(
-      column: $table.lastUpdated, builder: (column) => column);
+    column: $table.lastUpdated,
+    builder: (column) => column,
+  );
 
   Expression<T> portfolioTransactionsRefs<T extends Object>(
-      Expression<T> Function($$PortfolioTransactionsTableAnnotationComposer a)
-          f) {
+    Expression<T> Function($$PortfolioTransactionsTableAnnotationComposer a) f,
+  ) {
     final $$PortfolioTransactionsTableAnnotationComposer composer =
         $composerBuilder(
-            composer: this,
-            getCurrentColumn: (t) => t.id,
-            referencedTable: $db.portfolioTransactions,
-            getReferencedColumn: (t) => t.assetId,
-            builder: (joinBuilder,
-                    {$addJoinBuilderToRootComposer,
-                    $removeJoinBuilderFromRootComposer}) =>
-                $$PortfolioTransactionsTableAnnotationComposer(
-                  $db: $db,
-                  $table: $db.portfolioTransactions,
-                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                  joinBuilder: joinBuilder,
-                  $removeJoinBuilderFromRootComposer:
-                      $removeJoinBuilderFromRootComposer,
-                ));
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.portfolioTransactions,
+          getReferencedColumn: (t) => t.assetId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PortfolioTransactionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.portfolioTransactions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
 
-class $$PortfolioAssetsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $PortfolioAssetsTable,
-    PortfolioAsset,
-    $$PortfolioAssetsTableFilterComposer,
-    $$PortfolioAssetsTableOrderingComposer,
-    $$PortfolioAssetsTableAnnotationComposer,
-    $$PortfolioAssetsTableCreateCompanionBuilder,
-    $$PortfolioAssetsTableUpdateCompanionBuilder,
-    (PortfolioAsset, $$PortfolioAssetsTableReferences),
-    PortfolioAsset,
-    PrefetchHooks Function({bool portfolioTransactionsRefs})> {
+class $$PortfolioAssetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PortfolioAssetsTable,
+          PortfolioAsset,
+          $$PortfolioAssetsTableFilterComposer,
+          $$PortfolioAssetsTableOrderingComposer,
+          $$PortfolioAssetsTableAnnotationComposer,
+          $$PortfolioAssetsTableCreateCompanionBuilder,
+          $$PortfolioAssetsTableUpdateCompanionBuilder,
+          (PortfolioAsset, $$PortfolioAssetsTableReferences),
+          PortfolioAsset,
+          PrefetchHooks Function({bool portfolioTransactionsRefs})
+        > {
   $$PortfolioAssetsTableTableManager(
-      _$AppDatabase db, $PortfolioAssetsTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $PortfolioAssetsTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -7963,155 +9529,182 @@ class $$PortfolioAssetsTableTableManager extends RootTableManager<
               $$PortfolioAssetsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$PortfolioAssetsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> assetType = const Value.absent(),
-            Value<String?> ticker = const Value.absent(),
-            Value<String> name = const Value.absent(),
-            Value<String> currencyCode = const Value.absent(),
-            Value<double> quantity = const Value.absent(),
-            Value<double> avgBuyPrice = const Value.absent(),
-            Value<double> currentPrice = const Value.absent(),
-            Value<double> volatility = const Value.absent(),
-            Value<double> beta = const Value.absent(),
-            Value<int> createdAt = const Value.absent(),
-            Value<int?> lastUpdated = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              PortfolioAssetsCompanion(
-            id: id,
-            assetType: assetType,
-            ticker: ticker,
-            name: name,
-            currencyCode: currencyCode,
-            quantity: quantity,
-            avgBuyPrice: avgBuyPrice,
-            currentPrice: currentPrice,
-            volatility: volatility,
-            beta: beta,
-            createdAt: createdAt,
-            lastUpdated: lastUpdated,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String assetType,
-            Value<String?> ticker = const Value.absent(),
-            required String name,
-            Value<String> currencyCode = const Value.absent(),
-            required double quantity,
-            required double avgBuyPrice,
-            required double currentPrice,
-            required double volatility,
-            required double beta,
-            required int createdAt,
-            Value<int?> lastUpdated = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              PortfolioAssetsCompanion.insert(
-            id: id,
-            assetType: assetType,
-            ticker: ticker,
-            name: name,
-            currencyCode: currencyCode,
-            quantity: quantity,
-            avgBuyPrice: avgBuyPrice,
-            currentPrice: currentPrice,
-            volatility: volatility,
-            beta: beta,
-            createdAt: createdAt,
-            lastUpdated: lastUpdated,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> assetType = const Value.absent(),
+                Value<String?> ticker = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
+                Value<double> quantity = const Value.absent(),
+                Value<double> avgBuyPrice = const Value.absent(),
+                Value<double> currentPrice = const Value.absent(),
+                Value<double> volatility = const Value.absent(),
+                Value<double> beta = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int?> lastUpdated = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PortfolioAssetsCompanion(
+                id: id,
+                assetType: assetType,
+                ticker: ticker,
+                name: name,
+                currencyCode: currencyCode,
+                quantity: quantity,
+                avgBuyPrice: avgBuyPrice,
+                currentPrice: currentPrice,
+                volatility: volatility,
+                beta: beta,
+                createdAt: createdAt,
+                lastUpdated: lastUpdated,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String assetType,
+                Value<String?> ticker = const Value.absent(),
+                required String name,
+                Value<String> currencyCode = const Value.absent(),
+                required double quantity,
+                required double avgBuyPrice,
+                required double currentPrice,
+                required double volatility,
+                required double beta,
+                required int createdAt,
+                Value<int?> lastUpdated = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PortfolioAssetsCompanion.insert(
+                id: id,
+                assetType: assetType,
+                ticker: ticker,
+                name: name,
+                currencyCode: currencyCode,
+                quantity: quantity,
+                avgBuyPrice: avgBuyPrice,
+                currentPrice: currentPrice,
+                volatility: volatility,
+                beta: beta,
+                createdAt: createdAt,
+                lastUpdated: lastUpdated,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (
-                    e.readTable(table),
-                    $$PortfolioAssetsTableReferences(db, table, e)
-                  ))
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$PortfolioAssetsTableReferences(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: ({portfolioTransactionsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
-                if (portfolioTransactionsRefs) db.portfolioTransactions
+                if (portfolioTransactionsRefs) db.portfolioTransactions,
               ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (portfolioTransactionsRefs)
-                    await $_getPrefetchedData(
-                        currentTable: table,
-                        referencedTable: $$PortfolioAssetsTableReferences
-                            ._portfolioTransactionsRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$PortfolioAssetsTableReferences(db, table, p0)
-                                .portfolioTransactionsRefs,
-                        referencedItemsForCurrentItem: (item,
-                                referencedItems) =>
-                            referencedItems.where((e) => e.assetId == item.id),
-                        typedResults: items)
+                    await $_getPrefetchedData<
+                      PortfolioAsset,
+                      $PortfolioAssetsTable,
+                      PortfolioTransaction
+                    >(
+                      currentTable: table,
+                      referencedTable: $$PortfolioAssetsTableReferences
+                          ._portfolioTransactionsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$PortfolioAssetsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).portfolioTransactionsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.assetId == item.id),
+                      typedResults: items,
+                    ),
                 ];
               },
             );
           },
-        ));
+        ),
+      );
 }
 
-typedef $$PortfolioAssetsTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $PortfolioAssetsTable,
-    PortfolioAsset,
-    $$PortfolioAssetsTableFilterComposer,
-    $$PortfolioAssetsTableOrderingComposer,
-    $$PortfolioAssetsTableAnnotationComposer,
-    $$PortfolioAssetsTableCreateCompanionBuilder,
-    $$PortfolioAssetsTableUpdateCompanionBuilder,
-    (PortfolioAsset, $$PortfolioAssetsTableReferences),
-    PortfolioAsset,
-    PrefetchHooks Function({bool portfolioTransactionsRefs})>;
-typedef $$PortfolioTransactionsTableCreateCompanionBuilder
-    = PortfolioTransactionsCompanion Function({
-  required String id,
-  required String assetId,
-  required String transactionType,
-  required double quantity,
-  required double price,
-  required double fee,
-  required int date,
-  required int createdAt,
-  Value<int> rowid,
-});
-typedef $$PortfolioTransactionsTableUpdateCompanionBuilder
-    = PortfolioTransactionsCompanion Function({
-  Value<String> id,
-  Value<String> assetId,
-  Value<String> transactionType,
-  Value<double> quantity,
-  Value<double> price,
-  Value<double> fee,
-  Value<int> date,
-  Value<int> createdAt,
-  Value<int> rowid,
-});
+typedef $$PortfolioAssetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PortfolioAssetsTable,
+      PortfolioAsset,
+      $$PortfolioAssetsTableFilterComposer,
+      $$PortfolioAssetsTableOrderingComposer,
+      $$PortfolioAssetsTableAnnotationComposer,
+      $$PortfolioAssetsTableCreateCompanionBuilder,
+      $$PortfolioAssetsTableUpdateCompanionBuilder,
+      (PortfolioAsset, $$PortfolioAssetsTableReferences),
+      PortfolioAsset,
+      PrefetchHooks Function({bool portfolioTransactionsRefs})
+    >;
+typedef $$PortfolioTransactionsTableCreateCompanionBuilder =
+    PortfolioTransactionsCompanion Function({
+      required String id,
+      required String assetId,
+      required String transactionType,
+      required double quantity,
+      required double price,
+      required double fee,
+      required int date,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$PortfolioTransactionsTableUpdateCompanionBuilder =
+    PortfolioTransactionsCompanion Function({
+      Value<String> id,
+      Value<String> assetId,
+      Value<String> transactionType,
+      Value<double> quantity,
+      Value<double> price,
+      Value<double> fee,
+      Value<int> date,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
 
-final class $$PortfolioTransactionsTableReferences extends BaseReferences<
-    _$AppDatabase, $PortfolioTransactionsTable, PortfolioTransaction> {
+final class $$PortfolioTransactionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $PortfolioTransactionsTable,
+          PortfolioTransaction
+        > {
   $$PortfolioTransactionsTableReferences(
-      super.$_db, super.$_table, super.$_typedResult);
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
 
   static $PortfolioAssetsTable _assetIdTable(_$AppDatabase db) =>
-      db.portfolioAssets.createAlias($_aliasNameGenerator(
-          db.portfolioTransactions.assetId, db.portfolioAssets.id));
+      db.portfolioAssets.createAlias(
+        $_aliasNameGenerator(
+          db.portfolioTransactions.assetId,
+          db.portfolioAssets.id,
+        ),
+      );
 
-  $$PortfolioAssetsTableProcessedTableManager? get assetId {
-    if ($_item.assetId == null) return null;
-    final manager =
-        $$PortfolioAssetsTableTableManager($_db, $_db.portfolioAssets)
-            .filter((f) => f.id($_item.assetId!));
+  $$PortfolioAssetsTableProcessedTableManager get assetId {
+    final $_column = $_itemColumn<String>('asset_id')!;
+
+    final manager = $$PortfolioAssetsTableTableManager(
+      $_db,
+      $_db.portfolioAssets,
+    ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: [item]));
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
   }
 }
 
@@ -8125,44 +9718,60 @@ class $$PortfolioTransactionsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get transactionType => $composableBuilder(
-      column: $table.transactionType,
-      builder: (column) => ColumnFilters(column));
+    column: $table.transactionType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get quantity => $composableBuilder(
-      column: $table.quantity, builder: (column) => ColumnFilters(column));
+    column: $table.quantity,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get price => $composableBuilder(
-      column: $table.price, builder: (column) => ColumnFilters(column));
+    column: $table.price,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get fee => $composableBuilder(
-      column: $table.fee, builder: (column) => ColumnFilters(column));
+    column: $table.fee,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get date => $composableBuilder(
-      column: $table.date, builder: (column) => ColumnFilters(column));
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$PortfolioAssetsTableFilterComposer get assetId {
     final $$PortfolioAssetsTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.assetId,
-        referencedTable: $db.portfolioAssets,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$PortfolioAssetsTableFilterComposer(
-              $db: $db,
-              $table: $db.portfolioAssets,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.portfolioAssets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PortfolioAssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.portfolioAssets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
@@ -8177,44 +9786,60 @@ class $$PortfolioTransactionsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get transactionType => $composableBuilder(
-      column: $table.transactionType,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.transactionType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get quantity => $composableBuilder(
-      column: $table.quantity, builder: (column) => ColumnOrderings(column));
+    column: $table.quantity,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get price => $composableBuilder(
-      column: $table.price, builder: (column) => ColumnOrderings(column));
+    column: $table.price,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get fee => $composableBuilder(
-      column: $table.fee, builder: (column) => ColumnOrderings(column));
+    column: $table.fee,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get date => $composableBuilder(
-      column: $table.date, builder: (column) => ColumnOrderings(column));
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$PortfolioAssetsTableOrderingComposer get assetId {
     final $$PortfolioAssetsTableOrderingComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.assetId,
-        referencedTable: $db.portfolioAssets,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$PortfolioAssetsTableOrderingComposer(
-              $db: $db,
-              $table: $db.portfolioAssets,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.portfolioAssets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PortfolioAssetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.portfolioAssets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
@@ -8232,7 +9857,9 @@ class $$PortfolioTransactionsTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get transactionType => $composableBuilder(
-      column: $table.transactionType, builder: (column) => column);
+    column: $table.transactionType,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get quantity =>
       $composableBuilder(column: $table.quantity, builder: (column) => column);
@@ -8251,107 +9878,124 @@ class $$PortfolioTransactionsTableAnnotationComposer
 
   $$PortfolioAssetsTableAnnotationComposer get assetId {
     final $$PortfolioAssetsTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.assetId,
-        referencedTable: $db.portfolioAssets,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$PortfolioAssetsTableAnnotationComposer(
-              $db: $db,
-              $table: $db.portfolioAssets,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.portfolioAssets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PortfolioAssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.portfolioAssets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
 
-class $$PortfolioTransactionsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $PortfolioTransactionsTable,
-    PortfolioTransaction,
-    $$PortfolioTransactionsTableFilterComposer,
-    $$PortfolioTransactionsTableOrderingComposer,
-    $$PortfolioTransactionsTableAnnotationComposer,
-    $$PortfolioTransactionsTableCreateCompanionBuilder,
-    $$PortfolioTransactionsTableUpdateCompanionBuilder,
-    (PortfolioTransaction, $$PortfolioTransactionsTableReferences),
-    PortfolioTransaction,
-    PrefetchHooks Function({bool assetId})> {
+class $$PortfolioTransactionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PortfolioTransactionsTable,
+          PortfolioTransaction,
+          $$PortfolioTransactionsTableFilterComposer,
+          $$PortfolioTransactionsTableOrderingComposer,
+          $$PortfolioTransactionsTableAnnotationComposer,
+          $$PortfolioTransactionsTableCreateCompanionBuilder,
+          $$PortfolioTransactionsTableUpdateCompanionBuilder,
+          (PortfolioTransaction, $$PortfolioTransactionsTableReferences),
+          PortfolioTransaction,
+          PrefetchHooks Function({bool assetId})
+        > {
   $$PortfolioTransactionsTableTableManager(
-      _$AppDatabase db, $PortfolioTransactionsTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $PortfolioTransactionsTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
               $$PortfolioTransactionsTableFilterComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createOrderingComposer: () =>
               $$PortfolioTransactionsTableOrderingComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
               $$PortfolioTransactionsTableAnnotationComposer(
-                  $db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> assetId = const Value.absent(),
-            Value<String> transactionType = const Value.absent(),
-            Value<double> quantity = const Value.absent(),
-            Value<double> price = const Value.absent(),
-            Value<double> fee = const Value.absent(),
-            Value<int> date = const Value.absent(),
-            Value<int> createdAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              PortfolioTransactionsCompanion(
-            id: id,
-            assetId: assetId,
-            transactionType: transactionType,
-            quantity: quantity,
-            price: price,
-            fee: fee,
-            date: date,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String assetId,
-            required String transactionType,
-            required double quantity,
-            required double price,
-            required double fee,
-            required int date,
-            required int createdAt,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              PortfolioTransactionsCompanion.insert(
-            id: id,
-            assetId: assetId,
-            transactionType: transactionType,
-            quantity: quantity,
-            price: price,
-            fee: fee,
-            date: date,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> assetId = const Value.absent(),
+                Value<String> transactionType = const Value.absent(),
+                Value<double> quantity = const Value.absent(),
+                Value<double> price = const Value.absent(),
+                Value<double> fee = const Value.absent(),
+                Value<int> date = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PortfolioTransactionsCompanion(
+                id: id,
+                assetId: assetId,
+                transactionType: transactionType,
+                quantity: quantity,
+                price: price,
+                fee: fee,
+                date: date,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String assetId,
+                required String transactionType,
+                required double quantity,
+                required double price,
+                required double fee,
+                required int date,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PortfolioTransactionsCompanion.insert(
+                id: id,
+                assetId: assetId,
+                transactionType: transactionType,
+                quantity: quantity,
+                price: price,
+                fee: fee,
+                date: date,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (
-                    e.readTable(table),
-                    $$PortfolioTransactionsTableReferences(db, table, e)
-                  ))
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$PortfolioTransactionsTableReferences(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: ({assetId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
-              addJoins: <
-                  T extends TableManagerState<
+              addJoins:
+                  <
+                    T extends TableManagerState<
                       dynamic,
                       dynamic,
                       dynamic,
@@ -8362,64 +10006,72 @@ class $$PortfolioTransactionsTableTableManager extends RootTableManager<
                       dynamic,
                       dynamic,
                       dynamic,
-                      dynamic>>(state) {
-                if (assetId) {
-                  state = state.withJoin(
-                    currentTable: table,
-                    currentColumn: table.assetId,
-                    referencedTable: $$PortfolioTransactionsTableReferences
-                        ._assetIdTable(db),
-                    referencedColumn: $$PortfolioTransactionsTableReferences
-                        ._assetIdTable(db)
-                        .id,
-                  ) as T;
-                }
+                      dynamic
+                    >
+                  >(state) {
+                    if (assetId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.assetId,
+                                referencedTable:
+                                    $$PortfolioTransactionsTableReferences
+                                        ._assetIdTable(db),
+                                referencedColumn:
+                                    $$PortfolioTransactionsTableReferences
+                                        ._assetIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
 
-                return state;
-              },
+                    return state;
+                  },
               getPrefetchedDataCallback: (items) async {
                 return [];
               },
             );
           },
-        ));
+        ),
+      );
 }
 
-typedef $$PortfolioTransactionsTableProcessedTableManager
-    = ProcessedTableManager<
-        _$AppDatabase,
-        $PortfolioTransactionsTable,
-        PortfolioTransaction,
-        $$PortfolioTransactionsTableFilterComposer,
-        $$PortfolioTransactionsTableOrderingComposer,
-        $$PortfolioTransactionsTableAnnotationComposer,
-        $$PortfolioTransactionsTableCreateCompanionBuilder,
-        $$PortfolioTransactionsTableUpdateCompanionBuilder,
-        (PortfolioTransaction, $$PortfolioTransactionsTableReferences),
-        PortfolioTransaction,
-        PrefetchHooks Function({bool assetId})>;
-typedef $$BudgetEntriesTableCreateCompanionBuilder = BudgetEntriesCompanion
-    Function({
-  required String id,
-  required String type,
-  required String category,
-  required double amount,
-  required int recurring,
-  required int date,
-  required int createdAt,
-  Value<int> rowid,
-});
-typedef $$BudgetEntriesTableUpdateCompanionBuilder = BudgetEntriesCompanion
-    Function({
-  Value<String> id,
-  Value<String> type,
-  Value<String> category,
-  Value<double> amount,
-  Value<int> recurring,
-  Value<int> date,
-  Value<int> createdAt,
-  Value<int> rowid,
-});
+typedef $$PortfolioTransactionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PortfolioTransactionsTable,
+      PortfolioTransaction,
+      $$PortfolioTransactionsTableFilterComposer,
+      $$PortfolioTransactionsTableOrderingComposer,
+      $$PortfolioTransactionsTableAnnotationComposer,
+      $$PortfolioTransactionsTableCreateCompanionBuilder,
+      $$PortfolioTransactionsTableUpdateCompanionBuilder,
+      (PortfolioTransaction, $$PortfolioTransactionsTableReferences),
+      PortfolioTransaction,
+      PrefetchHooks Function({bool assetId})
+    >;
+typedef $$BudgetEntriesTableCreateCompanionBuilder =
+    BudgetEntriesCompanion Function({
+      required String id,
+      required String type,
+      required String category,
+      required double amount,
+      required int recurring,
+      required int date,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$BudgetEntriesTableUpdateCompanionBuilder =
+    BudgetEntriesCompanion Function({
+      Value<String> id,
+      Value<String> type,
+      Value<String> category,
+      Value<double> amount,
+      Value<int> recurring,
+      Value<int> date,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
 
 class $$BudgetEntriesTableFilterComposer
     extends Composer<_$AppDatabase, $BudgetEntriesTable> {
@@ -8431,25 +10083,39 @@ class $$BudgetEntriesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get type => $composableBuilder(
-      column: $table.type, builder: (column) => ColumnFilters(column));
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get category => $composableBuilder(
-      column: $table.category, builder: (column) => ColumnFilters(column));
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get amount => $composableBuilder(
-      column: $table.amount, builder: (column) => ColumnFilters(column));
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get recurring => $composableBuilder(
-      column: $table.recurring, builder: (column) => ColumnFilters(column));
+    column: $table.recurring,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get date => $composableBuilder(
-      column: $table.date, builder: (column) => ColumnFilters(column));
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$BudgetEntriesTableOrderingComposer
@@ -8462,25 +10128,39 @@ class $$BudgetEntriesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get type => $composableBuilder(
-      column: $table.type, builder: (column) => ColumnOrderings(column));
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get category => $composableBuilder(
-      column: $table.category, builder: (column) => ColumnOrderings(column));
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get amount => $composableBuilder(
-      column: $table.amount, builder: (column) => ColumnOrderings(column));
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get recurring => $composableBuilder(
-      column: $table.recurring, builder: (column) => ColumnOrderings(column));
+    column: $table.recurring,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get date => $composableBuilder(
-      column: $table.date, builder: (column) => ColumnOrderings(column));
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BudgetEntriesTableAnnotationComposer
@@ -8514,23 +10194,27 @@ class $$BudgetEntriesTableAnnotationComposer
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
-class $$BudgetEntriesTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $BudgetEntriesTable,
-    BudgetEntry,
-    $$BudgetEntriesTableFilterComposer,
-    $$BudgetEntriesTableOrderingComposer,
-    $$BudgetEntriesTableAnnotationComposer,
-    $$BudgetEntriesTableCreateCompanionBuilder,
-    $$BudgetEntriesTableUpdateCompanionBuilder,
-    (
-      BudgetEntry,
-      BaseReferences<_$AppDatabase, $BudgetEntriesTable, BudgetEntry>
-    ),
-    BudgetEntry,
-    PrefetchHooks Function()> {
+class $$BudgetEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BudgetEntriesTable,
+          BudgetEntry,
+          $$BudgetEntriesTableFilterComposer,
+          $$BudgetEntriesTableOrderingComposer,
+          $$BudgetEntriesTableAnnotationComposer,
+          $$BudgetEntriesTableCreateCompanionBuilder,
+          $$BudgetEntriesTableUpdateCompanionBuilder,
+          (
+            BudgetEntry,
+            BaseReferences<_$AppDatabase, $BudgetEntriesTable, BudgetEntry>,
+          ),
+          BudgetEntry,
+          PrefetchHooks Function()
+        > {
   $$BudgetEntriesTableTableManager(_$AppDatabase db, $BudgetEntriesTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -8539,88 +10223,93 @@ class $$BudgetEntriesTableTableManager extends RootTableManager<
               $$BudgetEntriesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$BudgetEntriesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> type = const Value.absent(),
-            Value<String> category = const Value.absent(),
-            Value<double> amount = const Value.absent(),
-            Value<int> recurring = const Value.absent(),
-            Value<int> date = const Value.absent(),
-            Value<int> createdAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              BudgetEntriesCompanion(
-            id: id,
-            type: type,
-            category: category,
-            amount: amount,
-            recurring: recurring,
-            date: date,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String type,
-            required String category,
-            required double amount,
-            required int recurring,
-            required int date,
-            required int createdAt,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              BudgetEntriesCompanion.insert(
-            id: id,
-            type: type,
-            category: category,
-            amount: amount,
-            recurring: recurring,
-            date: date,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<double> amount = const Value.absent(),
+                Value<int> recurring = const Value.absent(),
+                Value<int> date = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BudgetEntriesCompanion(
+                id: id,
+                type: type,
+                category: category,
+                amount: amount,
+                recurring: recurring,
+                date: date,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String type,
+                required String category,
+                required double amount,
+                required int recurring,
+                required int date,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => BudgetEntriesCompanion.insert(
+                id: id,
+                type: type,
+                category: category,
+                amount: amount,
+                recurring: recurring,
+                date: date,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$BudgetEntriesTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $BudgetEntriesTable,
-    BudgetEntry,
-    $$BudgetEntriesTableFilterComposer,
-    $$BudgetEntriesTableOrderingComposer,
-    $$BudgetEntriesTableAnnotationComposer,
-    $$BudgetEntriesTableCreateCompanionBuilder,
-    $$BudgetEntriesTableUpdateCompanionBuilder,
-    (
+typedef $$BudgetEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BudgetEntriesTable,
       BudgetEntry,
-      BaseReferences<_$AppDatabase, $BudgetEntriesTable, BudgetEntry>
-    ),
-    BudgetEntry,
-    PrefetchHooks Function()>;
-typedef $$DebtsTableCreateCompanionBuilder = DebtsCompanion Function({
-  required String id,
-  required String debtType,
-  required double principal,
-  required double interestRate,
-  required double remainingBalance,
-  required double minimumPayment,
-  required int createdAt,
-  Value<int> rowid,
-});
-typedef $$DebtsTableUpdateCompanionBuilder = DebtsCompanion Function({
-  Value<String> id,
-  Value<String> debtType,
-  Value<double> principal,
-  Value<double> interestRate,
-  Value<double> remainingBalance,
-  Value<double> minimumPayment,
-  Value<int> createdAt,
-  Value<int> rowid,
-});
+      $$BudgetEntriesTableFilterComposer,
+      $$BudgetEntriesTableOrderingComposer,
+      $$BudgetEntriesTableAnnotationComposer,
+      $$BudgetEntriesTableCreateCompanionBuilder,
+      $$BudgetEntriesTableUpdateCompanionBuilder,
+      (
+        BudgetEntry,
+        BaseReferences<_$AppDatabase, $BudgetEntriesTable, BudgetEntry>,
+      ),
+      BudgetEntry,
+      PrefetchHooks Function()
+    >;
+typedef $$DebtsTableCreateCompanionBuilder =
+    DebtsCompanion Function({
+      required String id,
+      required String debtType,
+      required double principal,
+      required double interestRate,
+      required double remainingBalance,
+      required double minimumPayment,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$DebtsTableUpdateCompanionBuilder =
+    DebtsCompanion Function({
+      Value<String> id,
+      Value<String> debtType,
+      Value<double> principal,
+      Value<double> interestRate,
+      Value<double> remainingBalance,
+      Value<double> minimumPayment,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
 
 class $$DebtsTableFilterComposer extends Composer<_$AppDatabase, $DebtsTable> {
   $$DebtsTableFilterComposer({
@@ -8631,27 +10320,39 @@ class $$DebtsTableFilterComposer extends Composer<_$AppDatabase, $DebtsTable> {
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get debtType => $composableBuilder(
-      column: $table.debtType, builder: (column) => ColumnFilters(column));
+    column: $table.debtType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get principal => $composableBuilder(
-      column: $table.principal, builder: (column) => ColumnFilters(column));
+    column: $table.principal,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get interestRate => $composableBuilder(
-      column: $table.interestRate, builder: (column) => ColumnFilters(column));
+    column: $table.interestRate,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get remainingBalance => $composableBuilder(
-      column: $table.remainingBalance,
-      builder: (column) => ColumnFilters(column));
+    column: $table.remainingBalance,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get minimumPayment => $composableBuilder(
-      column: $table.minimumPayment,
-      builder: (column) => ColumnFilters(column));
+    column: $table.minimumPayment,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$DebtsTableOrderingComposer
@@ -8664,28 +10365,39 @@ class $$DebtsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get debtType => $composableBuilder(
-      column: $table.debtType, builder: (column) => ColumnOrderings(column));
+    column: $table.debtType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get principal => $composableBuilder(
-      column: $table.principal, builder: (column) => ColumnOrderings(column));
+    column: $table.principal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get interestRate => $composableBuilder(
-      column: $table.interestRate,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.interestRate,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get remainingBalance => $composableBuilder(
-      column: $table.remainingBalance,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.remainingBalance,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get minimumPayment => $composableBuilder(
-      column: $table.minimumPayment,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.minimumPayment,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DebtsTableAnnotationComposer
@@ -8707,32 +10419,42 @@ class $$DebtsTableAnnotationComposer
       $composableBuilder(column: $table.principal, builder: (column) => column);
 
   GeneratedColumn<double> get interestRate => $composableBuilder(
-      column: $table.interestRate, builder: (column) => column);
+    column: $table.interestRate,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get remainingBalance => $composableBuilder(
-      column: $table.remainingBalance, builder: (column) => column);
+    column: $table.remainingBalance,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get minimumPayment => $composableBuilder(
-      column: $table.minimumPayment, builder: (column) => column);
+    column: $table.minimumPayment,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
-class $$DebtsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $DebtsTable,
-    Debt,
-    $$DebtsTableFilterComposer,
-    $$DebtsTableOrderingComposer,
-    $$DebtsTableAnnotationComposer,
-    $$DebtsTableCreateCompanionBuilder,
-    $$DebtsTableUpdateCompanionBuilder,
-    (Debt, BaseReferences<_$AppDatabase, $DebtsTable, Debt>),
-    Debt,
-    PrefetchHooks Function()> {
+class $$DebtsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DebtsTable,
+          Debt,
+          $$DebtsTableFilterComposer,
+          $$DebtsTableOrderingComposer,
+          $$DebtsTableAnnotationComposer,
+          $$DebtsTableCreateCompanionBuilder,
+          $$DebtsTableUpdateCompanionBuilder,
+          (Debt, BaseReferences<_$AppDatabase, $DebtsTable, Debt>),
+          Debt,
+          PrefetchHooks Function()
+        > {
   $$DebtsTableTableManager(_$AppDatabase db, $DebtsTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -8741,85 +10463,90 @@ class $$DebtsTableTableManager extends RootTableManager<
               $$DebtsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$DebtsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> debtType = const Value.absent(),
-            Value<double> principal = const Value.absent(),
-            Value<double> interestRate = const Value.absent(),
-            Value<double> remainingBalance = const Value.absent(),
-            Value<double> minimumPayment = const Value.absent(),
-            Value<int> createdAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              DebtsCompanion(
-            id: id,
-            debtType: debtType,
-            principal: principal,
-            interestRate: interestRate,
-            remainingBalance: remainingBalance,
-            minimumPayment: minimumPayment,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String debtType,
-            required double principal,
-            required double interestRate,
-            required double remainingBalance,
-            required double minimumPayment,
-            required int createdAt,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              DebtsCompanion.insert(
-            id: id,
-            debtType: debtType,
-            principal: principal,
-            interestRate: interestRate,
-            remainingBalance: remainingBalance,
-            minimumPayment: minimumPayment,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> debtType = const Value.absent(),
+                Value<double> principal = const Value.absent(),
+                Value<double> interestRate = const Value.absent(),
+                Value<double> remainingBalance = const Value.absent(),
+                Value<double> minimumPayment = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DebtsCompanion(
+                id: id,
+                debtType: debtType,
+                principal: principal,
+                interestRate: interestRate,
+                remainingBalance: remainingBalance,
+                minimumPayment: minimumPayment,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String debtType,
+                required double principal,
+                required double interestRate,
+                required double remainingBalance,
+                required double minimumPayment,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => DebtsCompanion.insert(
+                id: id,
+                debtType: debtType,
+                principal: principal,
+                interestRate: interestRate,
+                remainingBalance: remainingBalance,
+                minimumPayment: minimumPayment,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$DebtsTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $DebtsTable,
-    Debt,
-    $$DebtsTableFilterComposer,
-    $$DebtsTableOrderingComposer,
-    $$DebtsTableAnnotationComposer,
-    $$DebtsTableCreateCompanionBuilder,
-    $$DebtsTableUpdateCompanionBuilder,
-    (Debt, BaseReferences<_$AppDatabase, $DebtsTable, Debt>),
-    Debt,
-    PrefetchHooks Function()>;
-typedef $$AssetGoalsTableCreateCompanionBuilder = AssetGoalsCompanion Function({
-  required String id,
-  required String targetAssetType,
-  Value<String?> targetTicker,
-  required double monthlyTargetAmount,
-  required int startDate,
-  required int endDate,
-  required int createdAt,
-  Value<int> rowid,
-});
-typedef $$AssetGoalsTableUpdateCompanionBuilder = AssetGoalsCompanion Function({
-  Value<String> id,
-  Value<String> targetAssetType,
-  Value<String?> targetTicker,
-  Value<double> monthlyTargetAmount,
-  Value<int> startDate,
-  Value<int> endDate,
-  Value<int> createdAt,
-  Value<int> rowid,
-});
+typedef $$DebtsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DebtsTable,
+      Debt,
+      $$DebtsTableFilterComposer,
+      $$DebtsTableOrderingComposer,
+      $$DebtsTableAnnotationComposer,
+      $$DebtsTableCreateCompanionBuilder,
+      $$DebtsTableUpdateCompanionBuilder,
+      (Debt, BaseReferences<_$AppDatabase, $DebtsTable, Debt>),
+      Debt,
+      PrefetchHooks Function()
+    >;
+typedef $$AssetGoalsTableCreateCompanionBuilder =
+    AssetGoalsCompanion Function({
+      required String id,
+      required String targetAssetType,
+      Value<String?> targetTicker,
+      required double monthlyTargetAmount,
+      required int startDate,
+      required int endDate,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$AssetGoalsTableUpdateCompanionBuilder =
+    AssetGoalsCompanion Function({
+      Value<String> id,
+      Value<String> targetAssetType,
+      Value<String?> targetTicker,
+      Value<double> monthlyTargetAmount,
+      Value<int> startDate,
+      Value<int> endDate,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
 
 class $$AssetGoalsTableFilterComposer
     extends Composer<_$AppDatabase, $AssetGoalsTable> {
@@ -8831,27 +10558,39 @@ class $$AssetGoalsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get targetAssetType => $composableBuilder(
-      column: $table.targetAssetType,
-      builder: (column) => ColumnFilters(column));
+    column: $table.targetAssetType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get targetTicker => $composableBuilder(
-      column: $table.targetTicker, builder: (column) => ColumnFilters(column));
+    column: $table.targetTicker,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get monthlyTargetAmount => $composableBuilder(
-      column: $table.monthlyTargetAmount,
-      builder: (column) => ColumnFilters(column));
+    column: $table.monthlyTargetAmount,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get startDate => $composableBuilder(
-      column: $table.startDate, builder: (column) => ColumnFilters(column));
+    column: $table.startDate,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get endDate => $composableBuilder(
-      column: $table.endDate, builder: (column) => ColumnFilters(column));
+    column: $table.endDate,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AssetGoalsTableOrderingComposer
@@ -8864,28 +10603,39 @@ class $$AssetGoalsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get targetAssetType => $composableBuilder(
-      column: $table.targetAssetType,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.targetAssetType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get targetTicker => $composableBuilder(
-      column: $table.targetTicker,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.targetTicker,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get monthlyTargetAmount => $composableBuilder(
-      column: $table.monthlyTargetAmount,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.monthlyTargetAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get startDate => $composableBuilder(
-      column: $table.startDate, builder: (column) => ColumnOrderings(column));
+    column: $table.startDate,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get endDate => $composableBuilder(
-      column: $table.endDate, builder: (column) => ColumnOrderings(column));
+    column: $table.endDate,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AssetGoalsTableAnnotationComposer
@@ -8901,13 +10651,19 @@ class $$AssetGoalsTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get targetAssetType => $composableBuilder(
-      column: $table.targetAssetType, builder: (column) => column);
+    column: $table.targetAssetType,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get targetTicker => $composableBuilder(
-      column: $table.targetTicker, builder: (column) => column);
+    column: $table.targetTicker,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get monthlyTargetAmount => $composableBuilder(
-      column: $table.monthlyTargetAmount, builder: (column) => column);
+    column: $table.monthlyTargetAmount,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get startDate =>
       $composableBuilder(column: $table.startDate, builder: (column) => column);
@@ -8919,20 +10675,27 @@ class $$AssetGoalsTableAnnotationComposer
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
-class $$AssetGoalsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $AssetGoalsTable,
-    AssetGoal,
-    $$AssetGoalsTableFilterComposer,
-    $$AssetGoalsTableOrderingComposer,
-    $$AssetGoalsTableAnnotationComposer,
-    $$AssetGoalsTableCreateCompanionBuilder,
-    $$AssetGoalsTableUpdateCompanionBuilder,
-    (AssetGoal, BaseReferences<_$AppDatabase, $AssetGoalsTable, AssetGoal>),
-    AssetGoal,
-    PrefetchHooks Function()> {
+class $$AssetGoalsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AssetGoalsTable,
+          AssetGoal,
+          $$AssetGoalsTableFilterComposer,
+          $$AssetGoalsTableOrderingComposer,
+          $$AssetGoalsTableAnnotationComposer,
+          $$AssetGoalsTableCreateCompanionBuilder,
+          $$AssetGoalsTableUpdateCompanionBuilder,
+          (
+            AssetGoal,
+            BaseReferences<_$AppDatabase, $AssetGoalsTable, AssetGoal>,
+          ),
+          AssetGoal,
+          PrefetchHooks Function()
+        > {
   $$AssetGoalsTableTableManager(_$AppDatabase db, $AssetGoalsTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -8941,103 +10704,106 @@ class $$AssetGoalsTableTableManager extends RootTableManager<
               $$AssetGoalsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$AssetGoalsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> targetAssetType = const Value.absent(),
-            Value<String?> targetTicker = const Value.absent(),
-            Value<double> monthlyTargetAmount = const Value.absent(),
-            Value<int> startDate = const Value.absent(),
-            Value<int> endDate = const Value.absent(),
-            Value<int> createdAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              AssetGoalsCompanion(
-            id: id,
-            targetAssetType: targetAssetType,
-            targetTicker: targetTicker,
-            monthlyTargetAmount: monthlyTargetAmount,
-            startDate: startDate,
-            endDate: endDate,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String targetAssetType,
-            Value<String?> targetTicker = const Value.absent(),
-            required double monthlyTargetAmount,
-            required int startDate,
-            required int endDate,
-            required int createdAt,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              AssetGoalsCompanion.insert(
-            id: id,
-            targetAssetType: targetAssetType,
-            targetTicker: targetTicker,
-            monthlyTargetAmount: monthlyTargetAmount,
-            startDate: startDate,
-            endDate: endDate,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> targetAssetType = const Value.absent(),
+                Value<String?> targetTicker = const Value.absent(),
+                Value<double> monthlyTargetAmount = const Value.absent(),
+                Value<int> startDate = const Value.absent(),
+                Value<int> endDate = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AssetGoalsCompanion(
+                id: id,
+                targetAssetType: targetAssetType,
+                targetTicker: targetTicker,
+                monthlyTargetAmount: monthlyTargetAmount,
+                startDate: startDate,
+                endDate: endDate,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String targetAssetType,
+                Value<String?> targetTicker = const Value.absent(),
+                required double monthlyTargetAmount,
+                required int startDate,
+                required int endDate,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AssetGoalsCompanion.insert(
+                id: id,
+                targetAssetType: targetAssetType,
+                targetTicker: targetTicker,
+                monthlyTargetAmount: monthlyTargetAmount,
+                startDate: startDate,
+                endDate: endDate,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$AssetGoalsTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $AssetGoalsTable,
-    AssetGoal,
-    $$AssetGoalsTableFilterComposer,
-    $$AssetGoalsTableOrderingComposer,
-    $$AssetGoalsTableAnnotationComposer,
-    $$AssetGoalsTableCreateCompanionBuilder,
-    $$AssetGoalsTableUpdateCompanionBuilder,
-    (AssetGoal, BaseReferences<_$AppDatabase, $AssetGoalsTable, AssetGoal>),
-    AssetGoal,
-    PrefetchHooks Function()>;
-typedef $$WeeklySummariesTableCreateCompanionBuilder = WeeklySummariesCompanion
-    Function({
-  required String id,
-  required int year,
-  required int isoWeek,
-  required int periodStart,
-  required int periodEnd,
-  required double totalIncome,
-  required double totalExpense,
-  required double savingsRate,
-  required double liquidityMonths,
-  required double debtRatio,
-  required double portfolioReturn,
-  required double volatility,
-  required double sharpe,
-  required double riskScore,
-  required int createdAt,
-  Value<int> rowid,
-});
-typedef $$WeeklySummariesTableUpdateCompanionBuilder = WeeklySummariesCompanion
-    Function({
-  Value<String> id,
-  Value<int> year,
-  Value<int> isoWeek,
-  Value<int> periodStart,
-  Value<int> periodEnd,
-  Value<double> totalIncome,
-  Value<double> totalExpense,
-  Value<double> savingsRate,
-  Value<double> liquidityMonths,
-  Value<double> debtRatio,
-  Value<double> portfolioReturn,
-  Value<double> volatility,
-  Value<double> sharpe,
-  Value<double> riskScore,
-  Value<int> createdAt,
-  Value<int> rowid,
-});
+typedef $$AssetGoalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AssetGoalsTable,
+      AssetGoal,
+      $$AssetGoalsTableFilterComposer,
+      $$AssetGoalsTableOrderingComposer,
+      $$AssetGoalsTableAnnotationComposer,
+      $$AssetGoalsTableCreateCompanionBuilder,
+      $$AssetGoalsTableUpdateCompanionBuilder,
+      (AssetGoal, BaseReferences<_$AppDatabase, $AssetGoalsTable, AssetGoal>),
+      AssetGoal,
+      PrefetchHooks Function()
+    >;
+typedef $$WeeklySummariesTableCreateCompanionBuilder =
+    WeeklySummariesCompanion Function({
+      required String id,
+      required int year,
+      required int isoWeek,
+      required int periodStart,
+      required int periodEnd,
+      required double totalIncome,
+      required double totalExpense,
+      required double savingsRate,
+      required double liquidityMonths,
+      required double debtRatio,
+      required double portfolioReturn,
+      required double volatility,
+      required double sharpe,
+      required double riskScore,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$WeeklySummariesTableUpdateCompanionBuilder =
+    WeeklySummariesCompanion Function({
+      Value<String> id,
+      Value<int> year,
+      Value<int> isoWeek,
+      Value<int> periodStart,
+      Value<int> periodEnd,
+      Value<double> totalIncome,
+      Value<double> totalExpense,
+      Value<double> savingsRate,
+      Value<double> liquidityMonths,
+      Value<double> debtRatio,
+      Value<double> portfolioReturn,
+      Value<double> volatility,
+      Value<double> sharpe,
+      Value<double> riskScore,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
 
 class $$WeeklySummariesTableFilterComposer
     extends Composer<_$AppDatabase, $WeeklySummariesTable> {
@@ -9049,51 +10815,79 @@ class $$WeeklySummariesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get year => $composableBuilder(
-      column: $table.year, builder: (column) => ColumnFilters(column));
+    column: $table.year,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get isoWeek => $composableBuilder(
-      column: $table.isoWeek, builder: (column) => ColumnFilters(column));
+    column: $table.isoWeek,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get periodStart => $composableBuilder(
-      column: $table.periodStart, builder: (column) => ColumnFilters(column));
+    column: $table.periodStart,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get periodEnd => $composableBuilder(
-      column: $table.periodEnd, builder: (column) => ColumnFilters(column));
+    column: $table.periodEnd,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get totalIncome => $composableBuilder(
-      column: $table.totalIncome, builder: (column) => ColumnFilters(column));
+    column: $table.totalIncome,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get totalExpense => $composableBuilder(
-      column: $table.totalExpense, builder: (column) => ColumnFilters(column));
+    column: $table.totalExpense,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get savingsRate => $composableBuilder(
-      column: $table.savingsRate, builder: (column) => ColumnFilters(column));
+    column: $table.savingsRate,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get liquidityMonths => $composableBuilder(
-      column: $table.liquidityMonths,
-      builder: (column) => ColumnFilters(column));
+    column: $table.liquidityMonths,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get debtRatio => $composableBuilder(
-      column: $table.debtRatio, builder: (column) => ColumnFilters(column));
+    column: $table.debtRatio,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get portfolioReturn => $composableBuilder(
-      column: $table.portfolioReturn,
-      builder: (column) => ColumnFilters(column));
+    column: $table.portfolioReturn,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get volatility => $composableBuilder(
-      column: $table.volatility, builder: (column) => ColumnFilters(column));
+    column: $table.volatility,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get sharpe => $composableBuilder(
-      column: $table.sharpe, builder: (column) => ColumnFilters(column));
+    column: $table.sharpe,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get riskScore => $composableBuilder(
-      column: $table.riskScore, builder: (column) => ColumnFilters(column));
+    column: $table.riskScore,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$WeeklySummariesTableOrderingComposer
@@ -9106,52 +10900,79 @@ class $$WeeklySummariesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get year => $composableBuilder(
-      column: $table.year, builder: (column) => ColumnOrderings(column));
+    column: $table.year,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get isoWeek => $composableBuilder(
-      column: $table.isoWeek, builder: (column) => ColumnOrderings(column));
+    column: $table.isoWeek,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get periodStart => $composableBuilder(
-      column: $table.periodStart, builder: (column) => ColumnOrderings(column));
+    column: $table.periodStart,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get periodEnd => $composableBuilder(
-      column: $table.periodEnd, builder: (column) => ColumnOrderings(column));
+    column: $table.periodEnd,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get totalIncome => $composableBuilder(
-      column: $table.totalIncome, builder: (column) => ColumnOrderings(column));
+    column: $table.totalIncome,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get totalExpense => $composableBuilder(
-      column: $table.totalExpense,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.totalExpense,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get savingsRate => $composableBuilder(
-      column: $table.savingsRate, builder: (column) => ColumnOrderings(column));
+    column: $table.savingsRate,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get liquidityMonths => $composableBuilder(
-      column: $table.liquidityMonths,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.liquidityMonths,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get debtRatio => $composableBuilder(
-      column: $table.debtRatio, builder: (column) => ColumnOrderings(column));
+    column: $table.debtRatio,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get portfolioReturn => $composableBuilder(
-      column: $table.portfolioReturn,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.portfolioReturn,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get volatility => $composableBuilder(
-      column: $table.volatility, builder: (column) => ColumnOrderings(column));
+    column: $table.volatility,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get sharpe => $composableBuilder(
-      column: $table.sharpe, builder: (column) => ColumnOrderings(column));
+    column: $table.sharpe,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get riskScore => $composableBuilder(
-      column: $table.riskScore, builder: (column) => ColumnOrderings(column));
+    column: $table.riskScore,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WeeklySummariesTableAnnotationComposer
@@ -9173,31 +10994,45 @@ class $$WeeklySummariesTableAnnotationComposer
       $composableBuilder(column: $table.isoWeek, builder: (column) => column);
 
   GeneratedColumn<int> get periodStart => $composableBuilder(
-      column: $table.periodStart, builder: (column) => column);
+    column: $table.periodStart,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get periodEnd =>
       $composableBuilder(column: $table.periodEnd, builder: (column) => column);
 
   GeneratedColumn<double> get totalIncome => $composableBuilder(
-      column: $table.totalIncome, builder: (column) => column);
+    column: $table.totalIncome,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get totalExpense => $composableBuilder(
-      column: $table.totalExpense, builder: (column) => column);
+    column: $table.totalExpense,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get savingsRate => $composableBuilder(
-      column: $table.savingsRate, builder: (column) => column);
+    column: $table.savingsRate,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get liquidityMonths => $composableBuilder(
-      column: $table.liquidityMonths, builder: (column) => column);
+    column: $table.liquidityMonths,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get debtRatio =>
       $composableBuilder(column: $table.debtRatio, builder: (column) => column);
 
   GeneratedColumn<double> get portfolioReturn => $composableBuilder(
-      column: $table.portfolioReturn, builder: (column) => column);
+    column: $table.portfolioReturn,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get volatility => $composableBuilder(
-      column: $table.volatility, builder: (column) => column);
+    column: $table.volatility,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get sharpe =>
       $composableBuilder(column: $table.sharpe, builder: (column) => column);
@@ -9209,24 +11044,29 @@ class $$WeeklySummariesTableAnnotationComposer
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
-class $$WeeklySummariesTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $WeeklySummariesTable,
-    WeeklySummary,
-    $$WeeklySummariesTableFilterComposer,
-    $$WeeklySummariesTableOrderingComposer,
-    $$WeeklySummariesTableAnnotationComposer,
-    $$WeeklySummariesTableCreateCompanionBuilder,
-    $$WeeklySummariesTableUpdateCompanionBuilder,
-    (
-      WeeklySummary,
-      BaseReferences<_$AppDatabase, $WeeklySummariesTable, WeeklySummary>
-    ),
-    WeeklySummary,
-    PrefetchHooks Function()> {
+class $$WeeklySummariesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WeeklySummariesTable,
+          WeeklySummary,
+          $$WeeklySummariesTableFilterComposer,
+          $$WeeklySummariesTableOrderingComposer,
+          $$WeeklySummariesTableAnnotationComposer,
+          $$WeeklySummariesTableCreateCompanionBuilder,
+          $$WeeklySummariesTableUpdateCompanionBuilder,
+          (
+            WeeklySummary,
+            BaseReferences<_$AppDatabase, $WeeklySummariesTable, WeeklySummary>,
+          ),
+          WeeklySummary,
+          PrefetchHooks Function()
+        > {
   $$WeeklySummariesTableTableManager(
-      _$AppDatabase db, $WeeklySummariesTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $WeeklySummariesTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -9235,138 +11075,141 @@ class $$WeeklySummariesTableTableManager extends RootTableManager<
               $$WeeklySummariesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$WeeklySummariesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<int> year = const Value.absent(),
-            Value<int> isoWeek = const Value.absent(),
-            Value<int> periodStart = const Value.absent(),
-            Value<int> periodEnd = const Value.absent(),
-            Value<double> totalIncome = const Value.absent(),
-            Value<double> totalExpense = const Value.absent(),
-            Value<double> savingsRate = const Value.absent(),
-            Value<double> liquidityMonths = const Value.absent(),
-            Value<double> debtRatio = const Value.absent(),
-            Value<double> portfolioReturn = const Value.absent(),
-            Value<double> volatility = const Value.absent(),
-            Value<double> sharpe = const Value.absent(),
-            Value<double> riskScore = const Value.absent(),
-            Value<int> createdAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              WeeklySummariesCompanion(
-            id: id,
-            year: year,
-            isoWeek: isoWeek,
-            periodStart: periodStart,
-            periodEnd: periodEnd,
-            totalIncome: totalIncome,
-            totalExpense: totalExpense,
-            savingsRate: savingsRate,
-            liquidityMonths: liquidityMonths,
-            debtRatio: debtRatio,
-            portfolioReturn: portfolioReturn,
-            volatility: volatility,
-            sharpe: sharpe,
-            riskScore: riskScore,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required int year,
-            required int isoWeek,
-            required int periodStart,
-            required int periodEnd,
-            required double totalIncome,
-            required double totalExpense,
-            required double savingsRate,
-            required double liquidityMonths,
-            required double debtRatio,
-            required double portfolioReturn,
-            required double volatility,
-            required double sharpe,
-            required double riskScore,
-            required int createdAt,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              WeeklySummariesCompanion.insert(
-            id: id,
-            year: year,
-            isoWeek: isoWeek,
-            periodStart: periodStart,
-            periodEnd: periodEnd,
-            totalIncome: totalIncome,
-            totalExpense: totalExpense,
-            savingsRate: savingsRate,
-            liquidityMonths: liquidityMonths,
-            debtRatio: debtRatio,
-            portfolioReturn: portfolioReturn,
-            volatility: volatility,
-            sharpe: sharpe,
-            riskScore: riskScore,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> year = const Value.absent(),
+                Value<int> isoWeek = const Value.absent(),
+                Value<int> periodStart = const Value.absent(),
+                Value<int> periodEnd = const Value.absent(),
+                Value<double> totalIncome = const Value.absent(),
+                Value<double> totalExpense = const Value.absent(),
+                Value<double> savingsRate = const Value.absent(),
+                Value<double> liquidityMonths = const Value.absent(),
+                Value<double> debtRatio = const Value.absent(),
+                Value<double> portfolioReturn = const Value.absent(),
+                Value<double> volatility = const Value.absent(),
+                Value<double> sharpe = const Value.absent(),
+                Value<double> riskScore = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WeeklySummariesCompanion(
+                id: id,
+                year: year,
+                isoWeek: isoWeek,
+                periodStart: periodStart,
+                periodEnd: periodEnd,
+                totalIncome: totalIncome,
+                totalExpense: totalExpense,
+                savingsRate: savingsRate,
+                liquidityMonths: liquidityMonths,
+                debtRatio: debtRatio,
+                portfolioReturn: portfolioReturn,
+                volatility: volatility,
+                sharpe: sharpe,
+                riskScore: riskScore,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int year,
+                required int isoWeek,
+                required int periodStart,
+                required int periodEnd,
+                required double totalIncome,
+                required double totalExpense,
+                required double savingsRate,
+                required double liquidityMonths,
+                required double debtRatio,
+                required double portfolioReturn,
+                required double volatility,
+                required double sharpe,
+                required double riskScore,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => WeeklySummariesCompanion.insert(
+                id: id,
+                year: year,
+                isoWeek: isoWeek,
+                periodStart: periodStart,
+                periodEnd: periodEnd,
+                totalIncome: totalIncome,
+                totalExpense: totalExpense,
+                savingsRate: savingsRate,
+                liquidityMonths: liquidityMonths,
+                debtRatio: debtRatio,
+                portfolioReturn: portfolioReturn,
+                volatility: volatility,
+                sharpe: sharpe,
+                riskScore: riskScore,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$WeeklySummariesTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $WeeklySummariesTable,
-    WeeklySummary,
-    $$WeeklySummariesTableFilterComposer,
-    $$WeeklySummariesTableOrderingComposer,
-    $$WeeklySummariesTableAnnotationComposer,
-    $$WeeklySummariesTableCreateCompanionBuilder,
-    $$WeeklySummariesTableUpdateCompanionBuilder,
-    (
+typedef $$WeeklySummariesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WeeklySummariesTable,
       WeeklySummary,
-      BaseReferences<_$AppDatabase, $WeeklySummariesTable, WeeklySummary>
-    ),
-    WeeklySummary,
-    PrefetchHooks Function()>;
-typedef $$MonthlySummariesTableCreateCompanionBuilder
-    = MonthlySummariesCompanion Function({
-  required String id,
-  required int year,
-  required int month,
-  required int periodStart,
-  required int periodEnd,
-  required double totalIncome,
-  required double totalExpense,
-  required double savingsRate,
-  required double liquidityMonths,
-  required double debtRatio,
-  required double portfolioReturn,
-  required double volatility,
-  required double sharpe,
-  required double riskScore,
-  required int createdAt,
-  Value<int> rowid,
-});
-typedef $$MonthlySummariesTableUpdateCompanionBuilder
-    = MonthlySummariesCompanion Function({
-  Value<String> id,
-  Value<int> year,
-  Value<int> month,
-  Value<int> periodStart,
-  Value<int> periodEnd,
-  Value<double> totalIncome,
-  Value<double> totalExpense,
-  Value<double> savingsRate,
-  Value<double> liquidityMonths,
-  Value<double> debtRatio,
-  Value<double> portfolioReturn,
-  Value<double> volatility,
-  Value<double> sharpe,
-  Value<double> riskScore,
-  Value<int> createdAt,
-  Value<int> rowid,
-});
+      $$WeeklySummariesTableFilterComposer,
+      $$WeeklySummariesTableOrderingComposer,
+      $$WeeklySummariesTableAnnotationComposer,
+      $$WeeklySummariesTableCreateCompanionBuilder,
+      $$WeeklySummariesTableUpdateCompanionBuilder,
+      (
+        WeeklySummary,
+        BaseReferences<_$AppDatabase, $WeeklySummariesTable, WeeklySummary>,
+      ),
+      WeeklySummary,
+      PrefetchHooks Function()
+    >;
+typedef $$MonthlySummariesTableCreateCompanionBuilder =
+    MonthlySummariesCompanion Function({
+      required String id,
+      required int year,
+      required int month,
+      required int periodStart,
+      required int periodEnd,
+      required double totalIncome,
+      required double totalExpense,
+      required double savingsRate,
+      required double liquidityMonths,
+      required double debtRatio,
+      required double portfolioReturn,
+      required double volatility,
+      required double sharpe,
+      required double riskScore,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$MonthlySummariesTableUpdateCompanionBuilder =
+    MonthlySummariesCompanion Function({
+      Value<String> id,
+      Value<int> year,
+      Value<int> month,
+      Value<int> periodStart,
+      Value<int> periodEnd,
+      Value<double> totalIncome,
+      Value<double> totalExpense,
+      Value<double> savingsRate,
+      Value<double> liquidityMonths,
+      Value<double> debtRatio,
+      Value<double> portfolioReturn,
+      Value<double> volatility,
+      Value<double> sharpe,
+      Value<double> riskScore,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
 
 class $$MonthlySummariesTableFilterComposer
     extends Composer<_$AppDatabase, $MonthlySummariesTable> {
@@ -9378,51 +11221,79 @@ class $$MonthlySummariesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get year => $composableBuilder(
-      column: $table.year, builder: (column) => ColumnFilters(column));
+    column: $table.year,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get month => $composableBuilder(
-      column: $table.month, builder: (column) => ColumnFilters(column));
+    column: $table.month,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get periodStart => $composableBuilder(
-      column: $table.periodStart, builder: (column) => ColumnFilters(column));
+    column: $table.periodStart,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get periodEnd => $composableBuilder(
-      column: $table.periodEnd, builder: (column) => ColumnFilters(column));
+    column: $table.periodEnd,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get totalIncome => $composableBuilder(
-      column: $table.totalIncome, builder: (column) => ColumnFilters(column));
+    column: $table.totalIncome,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get totalExpense => $composableBuilder(
-      column: $table.totalExpense, builder: (column) => ColumnFilters(column));
+    column: $table.totalExpense,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get savingsRate => $composableBuilder(
-      column: $table.savingsRate, builder: (column) => ColumnFilters(column));
+    column: $table.savingsRate,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get liquidityMonths => $composableBuilder(
-      column: $table.liquidityMonths,
-      builder: (column) => ColumnFilters(column));
+    column: $table.liquidityMonths,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get debtRatio => $composableBuilder(
-      column: $table.debtRatio, builder: (column) => ColumnFilters(column));
+    column: $table.debtRatio,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get portfolioReturn => $composableBuilder(
-      column: $table.portfolioReturn,
-      builder: (column) => ColumnFilters(column));
+    column: $table.portfolioReturn,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get volatility => $composableBuilder(
-      column: $table.volatility, builder: (column) => ColumnFilters(column));
+    column: $table.volatility,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get sharpe => $composableBuilder(
-      column: $table.sharpe, builder: (column) => ColumnFilters(column));
+    column: $table.sharpe,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get riskScore => $composableBuilder(
-      column: $table.riskScore, builder: (column) => ColumnFilters(column));
+    column: $table.riskScore,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$MonthlySummariesTableOrderingComposer
@@ -9435,52 +11306,79 @@ class $$MonthlySummariesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get year => $composableBuilder(
-      column: $table.year, builder: (column) => ColumnOrderings(column));
+    column: $table.year,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get month => $composableBuilder(
-      column: $table.month, builder: (column) => ColumnOrderings(column));
+    column: $table.month,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get periodStart => $composableBuilder(
-      column: $table.periodStart, builder: (column) => ColumnOrderings(column));
+    column: $table.periodStart,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get periodEnd => $composableBuilder(
-      column: $table.periodEnd, builder: (column) => ColumnOrderings(column));
+    column: $table.periodEnd,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get totalIncome => $composableBuilder(
-      column: $table.totalIncome, builder: (column) => ColumnOrderings(column));
+    column: $table.totalIncome,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get totalExpense => $composableBuilder(
-      column: $table.totalExpense,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.totalExpense,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get savingsRate => $composableBuilder(
-      column: $table.savingsRate, builder: (column) => ColumnOrderings(column));
+    column: $table.savingsRate,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get liquidityMonths => $composableBuilder(
-      column: $table.liquidityMonths,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.liquidityMonths,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get debtRatio => $composableBuilder(
-      column: $table.debtRatio, builder: (column) => ColumnOrderings(column));
+    column: $table.debtRatio,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get portfolioReturn => $composableBuilder(
-      column: $table.portfolioReturn,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.portfolioReturn,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get volatility => $composableBuilder(
-      column: $table.volatility, builder: (column) => ColumnOrderings(column));
+    column: $table.volatility,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get sharpe => $composableBuilder(
-      column: $table.sharpe, builder: (column) => ColumnOrderings(column));
+    column: $table.sharpe,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get riskScore => $composableBuilder(
-      column: $table.riskScore, builder: (column) => ColumnOrderings(column));
+    column: $table.riskScore,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MonthlySummariesTableAnnotationComposer
@@ -9502,31 +11400,45 @@ class $$MonthlySummariesTableAnnotationComposer
       $composableBuilder(column: $table.month, builder: (column) => column);
 
   GeneratedColumn<int> get periodStart => $composableBuilder(
-      column: $table.periodStart, builder: (column) => column);
+    column: $table.periodStart,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get periodEnd =>
       $composableBuilder(column: $table.periodEnd, builder: (column) => column);
 
   GeneratedColumn<double> get totalIncome => $composableBuilder(
-      column: $table.totalIncome, builder: (column) => column);
+    column: $table.totalIncome,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get totalExpense => $composableBuilder(
-      column: $table.totalExpense, builder: (column) => column);
+    column: $table.totalExpense,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get savingsRate => $composableBuilder(
-      column: $table.savingsRate, builder: (column) => column);
+    column: $table.savingsRate,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get liquidityMonths => $composableBuilder(
-      column: $table.liquidityMonths, builder: (column) => column);
+    column: $table.liquidityMonths,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get debtRatio =>
       $composableBuilder(column: $table.debtRatio, builder: (column) => column);
 
   GeneratedColumn<double> get portfolioReturn => $composableBuilder(
-      column: $table.portfolioReturn, builder: (column) => column);
+    column: $table.portfolioReturn,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get volatility => $composableBuilder(
-      column: $table.volatility, builder: (column) => column);
+    column: $table.volatility,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get sharpe =>
       $composableBuilder(column: $table.sharpe, builder: (column) => column);
@@ -9538,24 +11450,33 @@ class $$MonthlySummariesTableAnnotationComposer
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
-class $$MonthlySummariesTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $MonthlySummariesTable,
-    MonthlySummary,
-    $$MonthlySummariesTableFilterComposer,
-    $$MonthlySummariesTableOrderingComposer,
-    $$MonthlySummariesTableAnnotationComposer,
-    $$MonthlySummariesTableCreateCompanionBuilder,
-    $$MonthlySummariesTableUpdateCompanionBuilder,
-    (
-      MonthlySummary,
-      BaseReferences<_$AppDatabase, $MonthlySummariesTable, MonthlySummary>
-    ),
-    MonthlySummary,
-    PrefetchHooks Function()> {
+class $$MonthlySummariesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MonthlySummariesTable,
+          MonthlySummary,
+          $$MonthlySummariesTableFilterComposer,
+          $$MonthlySummariesTableOrderingComposer,
+          $$MonthlySummariesTableAnnotationComposer,
+          $$MonthlySummariesTableCreateCompanionBuilder,
+          $$MonthlySummariesTableUpdateCompanionBuilder,
+          (
+            MonthlySummary,
+            BaseReferences<
+              _$AppDatabase,
+              $MonthlySummariesTable,
+              MonthlySummary
+            >,
+          ),
+          MonthlySummary,
+          PrefetchHooks Function()
+        > {
   $$MonthlySummariesTableTableManager(
-      _$AppDatabase db, $MonthlySummariesTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $MonthlySummariesTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -9564,138 +11485,141 @@ class $$MonthlySummariesTableTableManager extends RootTableManager<
               $$MonthlySummariesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$MonthlySummariesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<int> year = const Value.absent(),
-            Value<int> month = const Value.absent(),
-            Value<int> periodStart = const Value.absent(),
-            Value<int> periodEnd = const Value.absent(),
-            Value<double> totalIncome = const Value.absent(),
-            Value<double> totalExpense = const Value.absent(),
-            Value<double> savingsRate = const Value.absent(),
-            Value<double> liquidityMonths = const Value.absent(),
-            Value<double> debtRatio = const Value.absent(),
-            Value<double> portfolioReturn = const Value.absent(),
-            Value<double> volatility = const Value.absent(),
-            Value<double> sharpe = const Value.absent(),
-            Value<double> riskScore = const Value.absent(),
-            Value<int> createdAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              MonthlySummariesCompanion(
-            id: id,
-            year: year,
-            month: month,
-            periodStart: periodStart,
-            periodEnd: periodEnd,
-            totalIncome: totalIncome,
-            totalExpense: totalExpense,
-            savingsRate: savingsRate,
-            liquidityMonths: liquidityMonths,
-            debtRatio: debtRatio,
-            portfolioReturn: portfolioReturn,
-            volatility: volatility,
-            sharpe: sharpe,
-            riskScore: riskScore,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required int year,
-            required int month,
-            required int periodStart,
-            required int periodEnd,
-            required double totalIncome,
-            required double totalExpense,
-            required double savingsRate,
-            required double liquidityMonths,
-            required double debtRatio,
-            required double portfolioReturn,
-            required double volatility,
-            required double sharpe,
-            required double riskScore,
-            required int createdAt,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              MonthlySummariesCompanion.insert(
-            id: id,
-            year: year,
-            month: month,
-            periodStart: periodStart,
-            periodEnd: periodEnd,
-            totalIncome: totalIncome,
-            totalExpense: totalExpense,
-            savingsRate: savingsRate,
-            liquidityMonths: liquidityMonths,
-            debtRatio: debtRatio,
-            portfolioReturn: portfolioReturn,
-            volatility: volatility,
-            sharpe: sharpe,
-            riskScore: riskScore,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> year = const Value.absent(),
+                Value<int> month = const Value.absent(),
+                Value<int> periodStart = const Value.absent(),
+                Value<int> periodEnd = const Value.absent(),
+                Value<double> totalIncome = const Value.absent(),
+                Value<double> totalExpense = const Value.absent(),
+                Value<double> savingsRate = const Value.absent(),
+                Value<double> liquidityMonths = const Value.absent(),
+                Value<double> debtRatio = const Value.absent(),
+                Value<double> portfolioReturn = const Value.absent(),
+                Value<double> volatility = const Value.absent(),
+                Value<double> sharpe = const Value.absent(),
+                Value<double> riskScore = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MonthlySummariesCompanion(
+                id: id,
+                year: year,
+                month: month,
+                periodStart: periodStart,
+                periodEnd: periodEnd,
+                totalIncome: totalIncome,
+                totalExpense: totalExpense,
+                savingsRate: savingsRate,
+                liquidityMonths: liquidityMonths,
+                debtRatio: debtRatio,
+                portfolioReturn: portfolioReturn,
+                volatility: volatility,
+                sharpe: sharpe,
+                riskScore: riskScore,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int year,
+                required int month,
+                required int periodStart,
+                required int periodEnd,
+                required double totalIncome,
+                required double totalExpense,
+                required double savingsRate,
+                required double liquidityMonths,
+                required double debtRatio,
+                required double portfolioReturn,
+                required double volatility,
+                required double sharpe,
+                required double riskScore,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => MonthlySummariesCompanion.insert(
+                id: id,
+                year: year,
+                month: month,
+                periodStart: periodStart,
+                periodEnd: periodEnd,
+                totalIncome: totalIncome,
+                totalExpense: totalExpense,
+                savingsRate: savingsRate,
+                liquidityMonths: liquidityMonths,
+                debtRatio: debtRatio,
+                portfolioReturn: portfolioReturn,
+                volatility: volatility,
+                sharpe: sharpe,
+                riskScore: riskScore,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$MonthlySummariesTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $MonthlySummariesTable,
-    MonthlySummary,
-    $$MonthlySummariesTableFilterComposer,
-    $$MonthlySummariesTableOrderingComposer,
-    $$MonthlySummariesTableAnnotationComposer,
-    $$MonthlySummariesTableCreateCompanionBuilder,
-    $$MonthlySummariesTableUpdateCompanionBuilder,
-    (
+typedef $$MonthlySummariesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MonthlySummariesTable,
       MonthlySummary,
-      BaseReferences<_$AppDatabase, $MonthlySummariesTable, MonthlySummary>
-    ),
-    MonthlySummary,
-    PrefetchHooks Function()>;
-typedef $$TrackerDefinitionsTableCreateCompanionBuilder
-    = TrackerDefinitionsCompanion Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  required String key,
-  required String module,
-  required String type,
-  required String aggregation,
-  Value<String?> unit,
-  Value<double?> min,
-  Value<double?> max,
-  Value<double?> step,
-  Value<bool> isActive,
-  Value<int> rowid,
-});
-typedef $$TrackerDefinitionsTableUpdateCompanionBuilder
-    = TrackerDefinitionsCompanion Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  Value<String> key,
-  Value<String> module,
-  Value<String> type,
-  Value<String> aggregation,
-  Value<String?> unit,
-  Value<double?> min,
-  Value<double?> max,
-  Value<double?> step,
-  Value<bool> isActive,
-  Value<int> rowid,
-});
+      $$MonthlySummariesTableFilterComposer,
+      $$MonthlySummariesTableOrderingComposer,
+      $$MonthlySummariesTableAnnotationComposer,
+      $$MonthlySummariesTableCreateCompanionBuilder,
+      $$MonthlySummariesTableUpdateCompanionBuilder,
+      (
+        MonthlySummary,
+        BaseReferences<_$AppDatabase, $MonthlySummariesTable, MonthlySummary>,
+      ),
+      MonthlySummary,
+      PrefetchHooks Function()
+    >;
+typedef $$TrackerDefinitionsTableCreateCompanionBuilder =
+    TrackerDefinitionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      required String key,
+      required String module,
+      required String type,
+      required String aggregation,
+      Value<String?> unit,
+      Value<double?> min,
+      Value<double?> max,
+      Value<double?> step,
+      Value<bool> isActive,
+      Value<int> rowid,
+    });
+typedef $$TrackerDefinitionsTableUpdateCompanionBuilder =
+    TrackerDefinitionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      Value<String> key,
+      Value<String> module,
+      Value<String> type,
+      Value<String> aggregation,
+      Value<String?> unit,
+      Value<double?> min,
+      Value<double?> max,
+      Value<double?> step,
+      Value<bool> isActive,
+      Value<int> rowid,
+    });
 
 class $$TrackerDefinitionsTableFilterComposer
     extends Composer<_$AppDatabase, $TrackerDefinitionsTable> {
@@ -9707,49 +11631,79 @@ class $$TrackerDefinitionsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnFilters(column));
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnFilters(column));
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get key => $composableBuilder(
-      column: $table.key, builder: (column) => ColumnFilters(column));
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get module => $composableBuilder(
-      column: $table.module, builder: (column) => ColumnFilters(column));
+    column: $table.module,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get type => $composableBuilder(
-      column: $table.type, builder: (column) => ColumnFilters(column));
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get aggregation => $composableBuilder(
-      column: $table.aggregation, builder: (column) => ColumnFilters(column));
+    column: $table.aggregation,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get unit => $composableBuilder(
-      column: $table.unit, builder: (column) => ColumnFilters(column));
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get min => $composableBuilder(
-      column: $table.min, builder: (column) => ColumnFilters(column));
+    column: $table.min,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get max => $composableBuilder(
-      column: $table.max, builder: (column) => ColumnFilters(column));
+    column: $table.max,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get step => $composableBuilder(
-      column: $table.step, builder: (column) => ColumnFilters(column));
+    column: $table.step,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get isActive => $composableBuilder(
-      column: $table.isActive, builder: (column) => ColumnFilters(column));
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$TrackerDefinitionsTableOrderingComposer
@@ -9762,49 +11716,79 @@ class $$TrackerDefinitionsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnOrderings(column));
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnOrderings(column));
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get key => $composableBuilder(
-      column: $table.key, builder: (column) => ColumnOrderings(column));
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get module => $composableBuilder(
-      column: $table.module, builder: (column) => ColumnOrderings(column));
+    column: $table.module,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get type => $composableBuilder(
-      column: $table.type, builder: (column) => ColumnOrderings(column));
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get aggregation => $composableBuilder(
-      column: $table.aggregation, builder: (column) => ColumnOrderings(column));
+    column: $table.aggregation,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get unit => $composableBuilder(
-      column: $table.unit, builder: (column) => ColumnOrderings(column));
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get min => $composableBuilder(
-      column: $table.min, builder: (column) => ColumnOrderings(column));
+    column: $table.min,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get max => $composableBuilder(
-      column: $table.max, builder: (column) => ColumnOrderings(column));
+    column: $table.max,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get step => $composableBuilder(
-      column: $table.step, builder: (column) => ColumnOrderings(column));
+    column: $table.step,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get isActive => $composableBuilder(
-      column: $table.isActive, builder: (column) => ColumnOrderings(column));
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TrackerDefinitionsTableAnnotationComposer
@@ -9844,7 +11828,9 @@ class $$TrackerDefinitionsTableAnnotationComposer
       $composableBuilder(column: $table.type, builder: (column) => column);
 
   GeneratedColumn<String> get aggregation => $composableBuilder(
-      column: $table.aggregation, builder: (column) => column);
+    column: $table.aggregation,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get unit =>
       $composableBuilder(column: $table.unit, builder: (column) => column);
@@ -9862,25 +11848,33 @@ class $$TrackerDefinitionsTableAnnotationComposer
       $composableBuilder(column: $table.isActive, builder: (column) => column);
 }
 
-class $$TrackerDefinitionsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $TrackerDefinitionsTable,
-    TrackerDefinitionRow,
-    $$TrackerDefinitionsTableFilterComposer,
-    $$TrackerDefinitionsTableOrderingComposer,
-    $$TrackerDefinitionsTableAnnotationComposer,
-    $$TrackerDefinitionsTableCreateCompanionBuilder,
-    $$TrackerDefinitionsTableUpdateCompanionBuilder,
-    (
-      TrackerDefinitionRow,
-      BaseReferences<_$AppDatabase, $TrackerDefinitionsTable,
-          TrackerDefinitionRow>
-    ),
-    TrackerDefinitionRow,
-    PrefetchHooks Function()> {
+class $$TrackerDefinitionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TrackerDefinitionsTable,
+          TrackerDefinitionRow,
+          $$TrackerDefinitionsTableFilterComposer,
+          $$TrackerDefinitionsTableOrderingComposer,
+          $$TrackerDefinitionsTableAnnotationComposer,
+          $$TrackerDefinitionsTableCreateCompanionBuilder,
+          $$TrackerDefinitionsTableUpdateCompanionBuilder,
+          (
+            TrackerDefinitionRow,
+            BaseReferences<
+              _$AppDatabase,
+              $TrackerDefinitionsTable,
+              TrackerDefinitionRow
+            >,
+          ),
+          TrackerDefinitionRow,
+          PrefetchHooks Function()
+        > {
   $$TrackerDefinitionsTableTableManager(
-      _$AppDatabase db, $TrackerDefinitionsTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $TrackerDefinitionsTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -9889,130 +11883,138 @@ class $$TrackerDefinitionsTableTableManager extends RootTableManager<
               $$TrackerDefinitionsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$TrackerDefinitionsTableAnnotationComposer(
-                  $db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            Value<String> key = const Value.absent(),
-            Value<String> module = const Value.absent(),
-            Value<String> type = const Value.absent(),
-            Value<String> aggregation = const Value.absent(),
-            Value<String?> unit = const Value.absent(),
-            Value<double?> min = const Value.absent(),
-            Value<double?> max = const Value.absent(),
-            Value<double?> step = const Value.absent(),
-            Value<bool> isActive = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              TrackerDefinitionsCompanion(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            key: key,
-            module: module,
-            type: type,
-            aggregation: aggregation,
-            unit: unit,
-            min: min,
-            max: max,
-            step: step,
-            isActive: isActive,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            required String key,
-            required String module,
-            required String type,
-            required String aggregation,
-            Value<String?> unit = const Value.absent(),
-            Value<double?> min = const Value.absent(),
-            Value<double?> max = const Value.absent(),
-            Value<double?> step = const Value.absent(),
-            Value<bool> isActive = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              TrackerDefinitionsCompanion.insert(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            key: key,
-            module: module,
-            type: type,
-            aggregation: aggregation,
-            unit: unit,
-            min: min,
-            max: max,
-            step: step,
-            isActive: isActive,
-            rowid: rowid,
-          ),
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> key = const Value.absent(),
+                Value<String> module = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> aggregation = const Value.absent(),
+                Value<String?> unit = const Value.absent(),
+                Value<double?> min = const Value.absent(),
+                Value<double?> max = const Value.absent(),
+                Value<double?> step = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrackerDefinitionsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                key: key,
+                module: module,
+                type: type,
+                aggregation: aggregation,
+                unit: unit,
+                min: min,
+                max: max,
+                step: step,
+                isActive: isActive,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                required String key,
+                required String module,
+                required String type,
+                required String aggregation,
+                Value<String?> unit = const Value.absent(),
+                Value<double?> min = const Value.absent(),
+                Value<double?> max = const Value.absent(),
+                Value<double?> step = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrackerDefinitionsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                key: key,
+                module: module,
+                type: type,
+                aggregation: aggregation,
+                unit: unit,
+                min: min,
+                max: max,
+                step: step,
+                isActive: isActive,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$TrackerDefinitionsTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $TrackerDefinitionsTable,
-    TrackerDefinitionRow,
-    $$TrackerDefinitionsTableFilterComposer,
-    $$TrackerDefinitionsTableOrderingComposer,
-    $$TrackerDefinitionsTableAnnotationComposer,
-    $$TrackerDefinitionsTableCreateCompanionBuilder,
-    $$TrackerDefinitionsTableUpdateCompanionBuilder,
-    (
+typedef $$TrackerDefinitionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TrackerDefinitionsTable,
       TrackerDefinitionRow,
-      BaseReferences<_$AppDatabase, $TrackerDefinitionsTable,
-          TrackerDefinitionRow>
-    ),
-    TrackerDefinitionRow,
-    PrefetchHooks Function()>;
-typedef $$RoutineTemplatesTableCreateCompanionBuilder
-    = RoutineTemplatesCompanion Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  required String module,
-  required String title,
-  Value<String?> iconKey,
-  Value<String?> themeKey,
-  Value<int> rowid,
-});
-typedef $$RoutineTemplatesTableUpdateCompanionBuilder
-    = RoutineTemplatesCompanion Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  Value<String> module,
-  Value<String> title,
-  Value<String?> iconKey,
-  Value<String?> themeKey,
-  Value<int> rowid,
-});
+      $$TrackerDefinitionsTableFilterComposer,
+      $$TrackerDefinitionsTableOrderingComposer,
+      $$TrackerDefinitionsTableAnnotationComposer,
+      $$TrackerDefinitionsTableCreateCompanionBuilder,
+      $$TrackerDefinitionsTableUpdateCompanionBuilder,
+      (
+        TrackerDefinitionRow,
+        BaseReferences<
+          _$AppDatabase,
+          $TrackerDefinitionsTable,
+          TrackerDefinitionRow
+        >,
+      ),
+      TrackerDefinitionRow,
+      PrefetchHooks Function()
+    >;
+typedef $$RoutineTemplatesTableCreateCompanionBuilder =
+    RoutineTemplatesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      required String module,
+      required String title,
+      Value<String?> iconKey,
+      Value<String?> themeKey,
+      Value<int> rowid,
+    });
+typedef $$RoutineTemplatesTableUpdateCompanionBuilder =
+    RoutineTemplatesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      Value<String> module,
+      Value<String> title,
+      Value<String?> iconKey,
+      Value<String?> themeKey,
+      Value<int> rowid,
+    });
 
 class $$RoutineTemplatesTableFilterComposer
     extends Composer<_$AppDatabase, $RoutineTemplatesTable> {
@@ -10024,34 +12026,54 @@ class $$RoutineTemplatesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnFilters(column));
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnFilters(column));
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get module => $composableBuilder(
-      column: $table.module, builder: (column) => ColumnFilters(column));
+    column: $table.module,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get title => $composableBuilder(
-      column: $table.title, builder: (column) => ColumnFilters(column));
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get iconKey => $composableBuilder(
-      column: $table.iconKey, builder: (column) => ColumnFilters(column));
+    column: $table.iconKey,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get themeKey => $composableBuilder(
-      column: $table.themeKey, builder: (column) => ColumnFilters(column));
+    column: $table.themeKey,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$RoutineTemplatesTableOrderingComposer
@@ -10064,34 +12086,54 @@ class $$RoutineTemplatesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnOrderings(column));
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnOrderings(column));
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get module => $composableBuilder(
-      column: $table.module, builder: (column) => ColumnOrderings(column));
+    column: $table.module,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get title => $composableBuilder(
-      column: $table.title, builder: (column) => ColumnOrderings(column));
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get iconKey => $composableBuilder(
-      column: $table.iconKey, builder: (column) => ColumnOrderings(column));
+    column: $table.iconKey,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get themeKey => $composableBuilder(
-      column: $table.themeKey, builder: (column) => ColumnOrderings(column));
+    column: $table.themeKey,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RoutineTemplatesTableAnnotationComposer
@@ -10134,24 +12176,33 @@ class $$RoutineTemplatesTableAnnotationComposer
       $composableBuilder(column: $table.themeKey, builder: (column) => column);
 }
 
-class $$RoutineTemplatesTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $RoutineTemplatesTable,
-    RoutineTemplateRow,
-    $$RoutineTemplatesTableFilterComposer,
-    $$RoutineTemplatesTableOrderingComposer,
-    $$RoutineTemplatesTableAnnotationComposer,
-    $$RoutineTemplatesTableCreateCompanionBuilder,
-    $$RoutineTemplatesTableUpdateCompanionBuilder,
-    (
-      RoutineTemplateRow,
-      BaseReferences<_$AppDatabase, $RoutineTemplatesTable, RoutineTemplateRow>
-    ),
-    RoutineTemplateRow,
-    PrefetchHooks Function()> {
+class $$RoutineTemplatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RoutineTemplatesTable,
+          RoutineTemplateRow,
+          $$RoutineTemplatesTableFilterComposer,
+          $$RoutineTemplatesTableOrderingComposer,
+          $$RoutineTemplatesTableAnnotationComposer,
+          $$RoutineTemplatesTableCreateCompanionBuilder,
+          $$RoutineTemplatesTableUpdateCompanionBuilder,
+          (
+            RoutineTemplateRow,
+            BaseReferences<
+              _$AppDatabase,
+              $RoutineTemplatesTable,
+              RoutineTemplateRow
+            >,
+          ),
+          RoutineTemplateRow,
+          PrefetchHooks Function()
+        > {
   $$RoutineTemplatesTableTableManager(
-      _$AppDatabase db, $RoutineTemplatesTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $RoutineTemplatesTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -10160,106 +12211,113 @@ class $$RoutineTemplatesTableTableManager extends RootTableManager<
               $$RoutineTemplatesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$RoutineTemplatesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            Value<String> module = const Value.absent(),
-            Value<String> title = const Value.absent(),
-            Value<String?> iconKey = const Value.absent(),
-            Value<String?> themeKey = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              RoutineTemplatesCompanion(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            module: module,
-            title: title,
-            iconKey: iconKey,
-            themeKey: themeKey,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            required String module,
-            required String title,
-            Value<String?> iconKey = const Value.absent(),
-            Value<String?> themeKey = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              RoutineTemplatesCompanion.insert(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            module: module,
-            title: title,
-            iconKey: iconKey,
-            themeKey: themeKey,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> module = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> iconKey = const Value.absent(),
+                Value<String?> themeKey = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RoutineTemplatesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                module: module,
+                title: title,
+                iconKey: iconKey,
+                themeKey: themeKey,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                required String module,
+                required String title,
+                Value<String?> iconKey = const Value.absent(),
+                Value<String?> themeKey = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RoutineTemplatesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                module: module,
+                title: title,
+                iconKey: iconKey,
+                themeKey: themeKey,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$RoutineTemplatesTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $RoutineTemplatesTable,
-    RoutineTemplateRow,
-    $$RoutineTemplatesTableFilterComposer,
-    $$RoutineTemplatesTableOrderingComposer,
-    $$RoutineTemplatesTableAnnotationComposer,
-    $$RoutineTemplatesTableCreateCompanionBuilder,
-    $$RoutineTemplatesTableUpdateCompanionBuilder,
-    (
+typedef $$RoutineTemplatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RoutineTemplatesTable,
       RoutineTemplateRow,
-      BaseReferences<_$AppDatabase, $RoutineTemplatesTable, RoutineTemplateRow>
-    ),
-    RoutineTemplateRow,
-    PrefetchHooks Function()>;
-typedef $$RoutineSchedulesTableCreateCompanionBuilder
-    = RoutineSchedulesCompanion Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  required String routineId,
-  required int weekMask,
-  Value<bool> isEnabled,
-  Value<int> rowid,
-});
-typedef $$RoutineSchedulesTableUpdateCompanionBuilder
-    = RoutineSchedulesCompanion Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  Value<String> routineId,
-  Value<int> weekMask,
-  Value<bool> isEnabled,
-  Value<int> rowid,
-});
+      $$RoutineTemplatesTableFilterComposer,
+      $$RoutineTemplatesTableOrderingComposer,
+      $$RoutineTemplatesTableAnnotationComposer,
+      $$RoutineTemplatesTableCreateCompanionBuilder,
+      $$RoutineTemplatesTableUpdateCompanionBuilder,
+      (
+        RoutineTemplateRow,
+        BaseReferences<
+          _$AppDatabase,
+          $RoutineTemplatesTable,
+          RoutineTemplateRow
+        >,
+      ),
+      RoutineTemplateRow,
+      PrefetchHooks Function()
+    >;
+typedef $$RoutineSchedulesTableCreateCompanionBuilder =
+    RoutineSchedulesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      required String routineId,
+      required int weekMask,
+      Value<bool> isEnabled,
+      Value<int> rowid,
+    });
+typedef $$RoutineSchedulesTableUpdateCompanionBuilder =
+    RoutineSchedulesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      Value<String> routineId,
+      Value<int> weekMask,
+      Value<bool> isEnabled,
+      Value<int> rowid,
+    });
 
 class $$RoutineSchedulesTableFilterComposer
     extends Composer<_$AppDatabase, $RoutineSchedulesTable> {
@@ -10271,31 +12329,49 @@ class $$RoutineSchedulesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnFilters(column));
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnFilters(column));
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get routineId => $composableBuilder(
-      column: $table.routineId, builder: (column) => ColumnFilters(column));
+    column: $table.routineId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get weekMask => $composableBuilder(
-      column: $table.weekMask, builder: (column) => ColumnFilters(column));
+    column: $table.weekMask,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get isEnabled => $composableBuilder(
-      column: $table.isEnabled, builder: (column) => ColumnFilters(column));
+    column: $table.isEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$RoutineSchedulesTableOrderingComposer
@@ -10308,31 +12384,49 @@ class $$RoutineSchedulesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnOrderings(column));
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnOrderings(column));
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get routineId => $composableBuilder(
-      column: $table.routineId, builder: (column) => ColumnOrderings(column));
+    column: $table.routineId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get weekMask => $composableBuilder(
-      column: $table.weekMask, builder: (column) => ColumnOrderings(column));
+    column: $table.weekMask,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get isEnabled => $composableBuilder(
-      column: $table.isEnabled, builder: (column) => ColumnOrderings(column));
+    column: $table.isEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RoutineSchedulesTableAnnotationComposer
@@ -10372,24 +12466,33 @@ class $$RoutineSchedulesTableAnnotationComposer
       $composableBuilder(column: $table.isEnabled, builder: (column) => column);
 }
 
-class $$RoutineSchedulesTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $RoutineSchedulesTable,
-    RoutineScheduleRow,
-    $$RoutineSchedulesTableFilterComposer,
-    $$RoutineSchedulesTableOrderingComposer,
-    $$RoutineSchedulesTableAnnotationComposer,
-    $$RoutineSchedulesTableCreateCompanionBuilder,
-    $$RoutineSchedulesTableUpdateCompanionBuilder,
-    (
-      RoutineScheduleRow,
-      BaseReferences<_$AppDatabase, $RoutineSchedulesTable, RoutineScheduleRow>
-    ),
-    RoutineScheduleRow,
-    PrefetchHooks Function()> {
+class $$RoutineSchedulesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RoutineSchedulesTable,
+          RoutineScheduleRow,
+          $$RoutineSchedulesTableFilterComposer,
+          $$RoutineSchedulesTableOrderingComposer,
+          $$RoutineSchedulesTableAnnotationComposer,
+          $$RoutineSchedulesTableCreateCompanionBuilder,
+          $$RoutineSchedulesTableUpdateCompanionBuilder,
+          (
+            RoutineScheduleRow,
+            BaseReferences<
+              _$AppDatabase,
+              $RoutineSchedulesTable,
+              RoutineScheduleRow
+            >,
+          ),
+          RoutineScheduleRow,
+          PrefetchHooks Function()
+        > {
   $$RoutineSchedulesTableTableManager(
-      _$AppDatabase db, $RoutineSchedulesTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $RoutineSchedulesTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -10398,102 +12501,109 @@ class $$RoutineSchedulesTableTableManager extends RootTableManager<
               $$RoutineSchedulesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$RoutineSchedulesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            Value<String> routineId = const Value.absent(),
-            Value<int> weekMask = const Value.absent(),
-            Value<bool> isEnabled = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              RoutineSchedulesCompanion(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            routineId: routineId,
-            weekMask: weekMask,
-            isEnabled: isEnabled,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            required String routineId,
-            required int weekMask,
-            Value<bool> isEnabled = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              RoutineSchedulesCompanion.insert(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            routineId: routineId,
-            weekMask: weekMask,
-            isEnabled: isEnabled,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> routineId = const Value.absent(),
+                Value<int> weekMask = const Value.absent(),
+                Value<bool> isEnabled = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RoutineSchedulesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                routineId: routineId,
+                weekMask: weekMask,
+                isEnabled: isEnabled,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                required String routineId,
+                required int weekMask,
+                Value<bool> isEnabled = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RoutineSchedulesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                routineId: routineId,
+                weekMask: weekMask,
+                isEnabled: isEnabled,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$RoutineSchedulesTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $RoutineSchedulesTable,
-    RoutineScheduleRow,
-    $$RoutineSchedulesTableFilterComposer,
-    $$RoutineSchedulesTableOrderingComposer,
-    $$RoutineSchedulesTableAnnotationComposer,
-    $$RoutineSchedulesTableCreateCompanionBuilder,
-    $$RoutineSchedulesTableUpdateCompanionBuilder,
-    (
+typedef $$RoutineSchedulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RoutineSchedulesTable,
       RoutineScheduleRow,
-      BaseReferences<_$AppDatabase, $RoutineSchedulesTable, RoutineScheduleRow>
-    ),
-    RoutineScheduleRow,
-    PrefetchHooks Function()>;
-typedef $$RoutineTrackerLinksTableCreateCompanionBuilder
-    = RoutineTrackerLinksCompanion Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  required String routineId,
-  required String trackerDefinitionId,
-  Value<double?> targetValue,
-  Value<int> rowid,
-});
-typedef $$RoutineTrackerLinksTableUpdateCompanionBuilder
-    = RoutineTrackerLinksCompanion Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  Value<String> routineId,
-  Value<String> trackerDefinitionId,
-  Value<double?> targetValue,
-  Value<int> rowid,
-});
+      $$RoutineSchedulesTableFilterComposer,
+      $$RoutineSchedulesTableOrderingComposer,
+      $$RoutineSchedulesTableAnnotationComposer,
+      $$RoutineSchedulesTableCreateCompanionBuilder,
+      $$RoutineSchedulesTableUpdateCompanionBuilder,
+      (
+        RoutineScheduleRow,
+        BaseReferences<
+          _$AppDatabase,
+          $RoutineSchedulesTable,
+          RoutineScheduleRow
+        >,
+      ),
+      RoutineScheduleRow,
+      PrefetchHooks Function()
+    >;
+typedef $$RoutineTrackerLinksTableCreateCompanionBuilder =
+    RoutineTrackerLinksCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      required String routineId,
+      required String trackerDefinitionId,
+      Value<double?> targetValue,
+      Value<int> rowid,
+    });
+typedef $$RoutineTrackerLinksTableUpdateCompanionBuilder =
+    RoutineTrackerLinksCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      Value<String> routineId,
+      Value<String> trackerDefinitionId,
+      Value<double?> targetValue,
+      Value<int> rowid,
+    });
 
 class $$RoutineTrackerLinksTableFilterComposer
     extends Composer<_$AppDatabase, $RoutineTrackerLinksTable> {
@@ -10505,32 +12615,49 @@ class $$RoutineTrackerLinksTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnFilters(column));
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnFilters(column));
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get routineId => $composableBuilder(
-      column: $table.routineId, builder: (column) => ColumnFilters(column));
+    column: $table.routineId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get trackerDefinitionId => $composableBuilder(
-      column: $table.trackerDefinitionId,
-      builder: (column) => ColumnFilters(column));
+    column: $table.trackerDefinitionId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get targetValue => $composableBuilder(
-      column: $table.targetValue, builder: (column) => ColumnFilters(column));
+    column: $table.targetValue,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$RoutineTrackerLinksTableOrderingComposer
@@ -10543,32 +12670,49 @@ class $$RoutineTrackerLinksTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnOrderings(column));
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnOrderings(column));
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get routineId => $composableBuilder(
-      column: $table.routineId, builder: (column) => ColumnOrderings(column));
+    column: $table.routineId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get trackerDefinitionId => $composableBuilder(
-      column: $table.trackerDefinitionId,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.trackerDefinitionId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get targetValue => $composableBuilder(
-      column: $table.targetValue, builder: (column) => ColumnOrderings(column));
+    column: $table.targetValue,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RoutineTrackerLinksTableAnnotationComposer
@@ -10602,142 +12746,166 @@ class $$RoutineTrackerLinksTableAnnotationComposer
       $composableBuilder(column: $table.routineId, builder: (column) => column);
 
   GeneratedColumn<String> get trackerDefinitionId => $composableBuilder(
-      column: $table.trackerDefinitionId, builder: (column) => column);
+    column: $table.trackerDefinitionId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get targetValue => $composableBuilder(
-      column: $table.targetValue, builder: (column) => column);
+    column: $table.targetValue,
+    builder: (column) => column,
+  );
 }
 
-class $$RoutineTrackerLinksTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $RoutineTrackerLinksTable,
-    RoutineTrackerLinkRow,
-    $$RoutineTrackerLinksTableFilterComposer,
-    $$RoutineTrackerLinksTableOrderingComposer,
-    $$RoutineTrackerLinksTableAnnotationComposer,
-    $$RoutineTrackerLinksTableCreateCompanionBuilder,
-    $$RoutineTrackerLinksTableUpdateCompanionBuilder,
-    (
-      RoutineTrackerLinkRow,
-      BaseReferences<_$AppDatabase, $RoutineTrackerLinksTable,
-          RoutineTrackerLinkRow>
-    ),
-    RoutineTrackerLinkRow,
-    PrefetchHooks Function()> {
+class $$RoutineTrackerLinksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RoutineTrackerLinksTable,
+          RoutineTrackerLinkRow,
+          $$RoutineTrackerLinksTableFilterComposer,
+          $$RoutineTrackerLinksTableOrderingComposer,
+          $$RoutineTrackerLinksTableAnnotationComposer,
+          $$RoutineTrackerLinksTableCreateCompanionBuilder,
+          $$RoutineTrackerLinksTableUpdateCompanionBuilder,
+          (
+            RoutineTrackerLinkRow,
+            BaseReferences<
+              _$AppDatabase,
+              $RoutineTrackerLinksTable,
+              RoutineTrackerLinkRow
+            >,
+          ),
+          RoutineTrackerLinkRow,
+          PrefetchHooks Function()
+        > {
   $$RoutineTrackerLinksTableTableManager(
-      _$AppDatabase db, $RoutineTrackerLinksTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $RoutineTrackerLinksTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
               $$RoutineTrackerLinksTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
               $$RoutineTrackerLinksTableOrderingComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
               $$RoutineTrackerLinksTableAnnotationComposer(
-                  $db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            Value<String> routineId = const Value.absent(),
-            Value<String> trackerDefinitionId = const Value.absent(),
-            Value<double?> targetValue = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              RoutineTrackerLinksCompanion(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            routineId: routineId,
-            trackerDefinitionId: trackerDefinitionId,
-            targetValue: targetValue,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            required String routineId,
-            required String trackerDefinitionId,
-            Value<double?> targetValue = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              RoutineTrackerLinksCompanion.insert(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            routineId: routineId,
-            trackerDefinitionId: trackerDefinitionId,
-            targetValue: targetValue,
-            rowid: rowid,
-          ),
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> routineId = const Value.absent(),
+                Value<String> trackerDefinitionId = const Value.absent(),
+                Value<double?> targetValue = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RoutineTrackerLinksCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                routineId: routineId,
+                trackerDefinitionId: trackerDefinitionId,
+                targetValue: targetValue,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                required String routineId,
+                required String trackerDefinitionId,
+                Value<double?> targetValue = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RoutineTrackerLinksCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                routineId: routineId,
+                trackerDefinitionId: trackerDefinitionId,
+                targetValue: targetValue,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$RoutineTrackerLinksTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $RoutineTrackerLinksTable,
-    RoutineTrackerLinkRow,
-    $$RoutineTrackerLinksTableFilterComposer,
-    $$RoutineTrackerLinksTableOrderingComposer,
-    $$RoutineTrackerLinksTableAnnotationComposer,
-    $$RoutineTrackerLinksTableCreateCompanionBuilder,
-    $$RoutineTrackerLinksTableUpdateCompanionBuilder,
-    (
+typedef $$RoutineTrackerLinksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RoutineTrackerLinksTable,
       RoutineTrackerLinkRow,
-      BaseReferences<_$AppDatabase, $RoutineTrackerLinksTable,
-          RoutineTrackerLinkRow>
-    ),
-    RoutineTrackerLinkRow,
-    PrefetchHooks Function()>;
-typedef $$GoalsTableCreateCompanionBuilder = GoalsCompanion Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  required String module,
-  required String title,
-  required String goalType,
-  Value<String?> metricKey,
-  Value<double?> targetValue,
-  Value<String?> description,
-  Value<int> rowid,
-});
-typedef $$GoalsTableUpdateCompanionBuilder = GoalsCompanion Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  Value<String> module,
-  Value<String> title,
-  Value<String> goalType,
-  Value<String?> metricKey,
-  Value<double?> targetValue,
-  Value<String?> description,
-  Value<int> rowid,
-});
+      $$RoutineTrackerLinksTableFilterComposer,
+      $$RoutineTrackerLinksTableOrderingComposer,
+      $$RoutineTrackerLinksTableAnnotationComposer,
+      $$RoutineTrackerLinksTableCreateCompanionBuilder,
+      $$RoutineTrackerLinksTableUpdateCompanionBuilder,
+      (
+        RoutineTrackerLinkRow,
+        BaseReferences<
+          _$AppDatabase,
+          $RoutineTrackerLinksTable,
+          RoutineTrackerLinkRow
+        >,
+      ),
+      RoutineTrackerLinkRow,
+      PrefetchHooks Function()
+    >;
+typedef $$GoalsTableCreateCompanionBuilder =
+    GoalsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      required String module,
+      required String title,
+      required String goalType,
+      Value<String?> metricKey,
+      Value<double?> targetValue,
+      Value<String?> description,
+      Value<int> rowid,
+    });
+typedef $$GoalsTableUpdateCompanionBuilder =
+    GoalsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      Value<String> module,
+      Value<String> title,
+      Value<String> goalType,
+      Value<String?> metricKey,
+      Value<double?> targetValue,
+      Value<String?> description,
+      Value<int> rowid,
+    });
 
 class $$GoalsTableFilterComposer extends Composer<_$AppDatabase, $GoalsTable> {
   $$GoalsTableFilterComposer({
@@ -10748,40 +12916,64 @@ class $$GoalsTableFilterComposer extends Composer<_$AppDatabase, $GoalsTable> {
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnFilters(column));
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnFilters(column));
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get module => $composableBuilder(
-      column: $table.module, builder: (column) => ColumnFilters(column));
+    column: $table.module,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get title => $composableBuilder(
-      column: $table.title, builder: (column) => ColumnFilters(column));
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get goalType => $composableBuilder(
-      column: $table.goalType, builder: (column) => ColumnFilters(column));
+    column: $table.goalType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get metricKey => $composableBuilder(
-      column: $table.metricKey, builder: (column) => ColumnFilters(column));
+    column: $table.metricKey,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get targetValue => $composableBuilder(
-      column: $table.targetValue, builder: (column) => ColumnFilters(column));
+    column: $table.targetValue,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get description => $composableBuilder(
-      column: $table.description, builder: (column) => ColumnFilters(column));
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$GoalsTableOrderingComposer
@@ -10794,40 +12986,64 @@ class $$GoalsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnOrderings(column));
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnOrderings(column));
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get module => $composableBuilder(
-      column: $table.module, builder: (column) => ColumnOrderings(column));
+    column: $table.module,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get title => $composableBuilder(
-      column: $table.title, builder: (column) => ColumnOrderings(column));
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get goalType => $composableBuilder(
-      column: $table.goalType, builder: (column) => ColumnOrderings(column));
+    column: $table.goalType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get metricKey => $composableBuilder(
-      column: $table.metricKey, builder: (column) => ColumnOrderings(column));
+    column: $table.metricKey,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get targetValue => $composableBuilder(
-      column: $table.targetValue, builder: (column) => ColumnOrderings(column));
+    column: $table.targetValue,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get description => $composableBuilder(
-      column: $table.description, builder: (column) => ColumnOrderings(column));
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$GoalsTableAnnotationComposer
@@ -10870,26 +13086,34 @@ class $$GoalsTableAnnotationComposer
       $composableBuilder(column: $table.metricKey, builder: (column) => column);
 
   GeneratedColumn<double> get targetValue => $composableBuilder(
-      column: $table.targetValue, builder: (column) => column);
+    column: $table.targetValue,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get description => $composableBuilder(
-      column: $table.description, builder: (column) => column);
+    column: $table.description,
+    builder: (column) => column,
+  );
 }
 
-class $$GoalsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $GoalsTable,
-    GoalRow,
-    $$GoalsTableFilterComposer,
-    $$GoalsTableOrderingComposer,
-    $$GoalsTableAnnotationComposer,
-    $$GoalsTableCreateCompanionBuilder,
-    $$GoalsTableUpdateCompanionBuilder,
-    (GoalRow, BaseReferences<_$AppDatabase, $GoalsTable, GoalRow>),
-    GoalRow,
-    PrefetchHooks Function()> {
+class $$GoalsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GoalsTable,
+          GoalRow,
+          $$GoalsTableFilterComposer,
+          $$GoalsTableOrderingComposer,
+          $$GoalsTableAnnotationComposer,
+          $$GoalsTableCreateCompanionBuilder,
+          $$GoalsTableUpdateCompanionBuilder,
+          (GoalRow, BaseReferences<_$AppDatabase, $GoalsTable, GoalRow>),
+          GoalRow,
+          PrefetchHooks Function()
+        > {
   $$GoalsTableTableManager(_$AppDatabase db, $GoalsTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -10898,123 +13122,126 @@ class $$GoalsTableTableManager extends RootTableManager<
               $$GoalsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$GoalsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            Value<String> module = const Value.absent(),
-            Value<String> title = const Value.absent(),
-            Value<String> goalType = const Value.absent(),
-            Value<String?> metricKey = const Value.absent(),
-            Value<double?> targetValue = const Value.absent(),
-            Value<String?> description = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              GoalsCompanion(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            module: module,
-            title: title,
-            goalType: goalType,
-            metricKey: metricKey,
-            targetValue: targetValue,
-            description: description,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            required String module,
-            required String title,
-            required String goalType,
-            Value<String?> metricKey = const Value.absent(),
-            Value<double?> targetValue = const Value.absent(),
-            Value<String?> description = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              GoalsCompanion.insert(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            module: module,
-            title: title,
-            goalType: goalType,
-            metricKey: metricKey,
-            targetValue: targetValue,
-            description: description,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> module = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> goalType = const Value.absent(),
+                Value<String?> metricKey = const Value.absent(),
+                Value<double?> targetValue = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                module: module,
+                title: title,
+                goalType: goalType,
+                metricKey: metricKey,
+                targetValue: targetValue,
+                description: description,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                required String module,
+                required String title,
+                required String goalType,
+                Value<String?> metricKey = const Value.absent(),
+                Value<double?> targetValue = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                module: module,
+                title: title,
+                goalType: goalType,
+                metricKey: metricKey,
+                targetValue: targetValue,
+                description: description,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$GoalsTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $GoalsTable,
-    GoalRow,
-    $$GoalsTableFilterComposer,
-    $$GoalsTableOrderingComposer,
-    $$GoalsTableAnnotationComposer,
-    $$GoalsTableCreateCompanionBuilder,
-    $$GoalsTableUpdateCompanionBuilder,
-    (GoalRow, BaseReferences<_$AppDatabase, $GoalsTable, GoalRow>),
-    GoalRow,
-    PrefetchHooks Function()>;
-typedef $$TrackerEntriesTableCreateCompanionBuilder = TrackerEntriesCompanion
-    Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  required DateTime entryAt,
-  required String module,
-  required String trackerKey,
-  Value<double?> valueNum,
-  Value<int?> valueInt,
-  Value<bool?> valueBool,
-  Value<String?> valueText,
-  Value<String> source,
-  Value<String?> note,
-  Value<int> rowid,
-});
-typedef $$TrackerEntriesTableUpdateCompanionBuilder = TrackerEntriesCompanion
-    Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  Value<DateTime> entryAt,
-  Value<String> module,
-  Value<String> trackerKey,
-  Value<double?> valueNum,
-  Value<int?> valueInt,
-  Value<bool?> valueBool,
-  Value<String?> valueText,
-  Value<String> source,
-  Value<String?> note,
-  Value<int> rowid,
-});
+typedef $$GoalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GoalsTable,
+      GoalRow,
+      $$GoalsTableFilterComposer,
+      $$GoalsTableOrderingComposer,
+      $$GoalsTableAnnotationComposer,
+      $$GoalsTableCreateCompanionBuilder,
+      $$GoalsTableUpdateCompanionBuilder,
+      (GoalRow, BaseReferences<_$AppDatabase, $GoalsTable, GoalRow>),
+      GoalRow,
+      PrefetchHooks Function()
+    >;
+typedef $$TrackerEntriesTableCreateCompanionBuilder =
+    TrackerEntriesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      required DateTime entryAt,
+      required String module,
+      required String trackerKey,
+      Value<double?> valueNum,
+      Value<int?> valueInt,
+      Value<bool?> valueBool,
+      Value<String?> valueText,
+      Value<String> source,
+      Value<String?> note,
+      Value<int> rowid,
+    });
+typedef $$TrackerEntriesTableUpdateCompanionBuilder =
+    TrackerEntriesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      Value<DateTime> entryAt,
+      Value<String> module,
+      Value<String> trackerKey,
+      Value<double?> valueNum,
+      Value<int?> valueInt,
+      Value<bool?> valueBool,
+      Value<String?> valueText,
+      Value<String> source,
+      Value<String?> note,
+      Value<int> rowid,
+    });
 
 class $$TrackerEntriesTableFilterComposer
     extends Composer<_$AppDatabase, $TrackerEntriesTable> {
@@ -11026,49 +13253,79 @@ class $$TrackerEntriesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnFilters(column));
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnFilters(column));
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get entryAt => $composableBuilder(
-      column: $table.entryAt, builder: (column) => ColumnFilters(column));
+    column: $table.entryAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get module => $composableBuilder(
-      column: $table.module, builder: (column) => ColumnFilters(column));
+    column: $table.module,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get trackerKey => $composableBuilder(
-      column: $table.trackerKey, builder: (column) => ColumnFilters(column));
+    column: $table.trackerKey,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get valueNum => $composableBuilder(
-      column: $table.valueNum, builder: (column) => ColumnFilters(column));
+    column: $table.valueNum,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get valueInt => $composableBuilder(
-      column: $table.valueInt, builder: (column) => ColumnFilters(column));
+    column: $table.valueInt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get valueBool => $composableBuilder(
-      column: $table.valueBool, builder: (column) => ColumnFilters(column));
+    column: $table.valueBool,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get valueText => $composableBuilder(
-      column: $table.valueText, builder: (column) => ColumnFilters(column));
+    column: $table.valueText,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get source => $composableBuilder(
-      column: $table.source, builder: (column) => ColumnFilters(column));
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get note => $composableBuilder(
-      column: $table.note, builder: (column) => ColumnFilters(column));
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$TrackerEntriesTableOrderingComposer
@@ -11081,49 +13338,79 @@ class $$TrackerEntriesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnOrderings(column));
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnOrderings(column));
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get entryAt => $composableBuilder(
-      column: $table.entryAt, builder: (column) => ColumnOrderings(column));
+    column: $table.entryAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get module => $composableBuilder(
-      column: $table.module, builder: (column) => ColumnOrderings(column));
+    column: $table.module,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get trackerKey => $composableBuilder(
-      column: $table.trackerKey, builder: (column) => ColumnOrderings(column));
+    column: $table.trackerKey,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get valueNum => $composableBuilder(
-      column: $table.valueNum, builder: (column) => ColumnOrderings(column));
+    column: $table.valueNum,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get valueInt => $composableBuilder(
-      column: $table.valueInt, builder: (column) => ColumnOrderings(column));
+    column: $table.valueInt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get valueBool => $composableBuilder(
-      column: $table.valueBool, builder: (column) => ColumnOrderings(column));
+    column: $table.valueBool,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get valueText => $composableBuilder(
-      column: $table.valueText, builder: (column) => ColumnOrderings(column));
+    column: $table.valueText,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get source => $composableBuilder(
-      column: $table.source, builder: (column) => ColumnOrderings(column));
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get note => $composableBuilder(
-      column: $table.note, builder: (column) => ColumnOrderings(column));
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TrackerEntriesTableAnnotationComposer
@@ -11160,7 +13447,9 @@ class $$TrackerEntriesTableAnnotationComposer
       $composableBuilder(column: $table.module, builder: (column) => column);
 
   GeneratedColumn<String> get trackerKey => $composableBuilder(
-      column: $table.trackerKey, builder: (column) => column);
+    column: $table.trackerKey,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get valueNum =>
       $composableBuilder(column: $table.valueNum, builder: (column) => column);
@@ -11181,24 +13470,33 @@ class $$TrackerEntriesTableAnnotationComposer
       $composableBuilder(column: $table.note, builder: (column) => column);
 }
 
-class $$TrackerEntriesTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $TrackerEntriesTable,
-    TrackerEntryRow,
-    $$TrackerEntriesTableFilterComposer,
-    $$TrackerEntriesTableOrderingComposer,
-    $$TrackerEntriesTableAnnotationComposer,
-    $$TrackerEntriesTableCreateCompanionBuilder,
-    $$TrackerEntriesTableUpdateCompanionBuilder,
-    (
-      TrackerEntryRow,
-      BaseReferences<_$AppDatabase, $TrackerEntriesTable, TrackerEntryRow>
-    ),
-    TrackerEntryRow,
-    PrefetchHooks Function()> {
+class $$TrackerEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TrackerEntriesTable,
+          TrackerEntryRow,
+          $$TrackerEntriesTableFilterComposer,
+          $$TrackerEntriesTableOrderingComposer,
+          $$TrackerEntriesTableAnnotationComposer,
+          $$TrackerEntriesTableCreateCompanionBuilder,
+          $$TrackerEntriesTableUpdateCompanionBuilder,
+          (
+            TrackerEntryRow,
+            BaseReferences<
+              _$AppDatabase,
+              $TrackerEntriesTable,
+              TrackerEntryRow
+            >,
+          ),
+          TrackerEntryRow,
+          PrefetchHooks Function()
+        > {
   $$TrackerEntriesTableTableManager(
-      _$AppDatabase db, $TrackerEntriesTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $TrackerEntriesTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -11207,126 +13505,129 @@ class $$TrackerEntriesTableTableManager extends RootTableManager<
               $$TrackerEntriesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$TrackerEntriesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            Value<DateTime> entryAt = const Value.absent(),
-            Value<String> module = const Value.absent(),
-            Value<String> trackerKey = const Value.absent(),
-            Value<double?> valueNum = const Value.absent(),
-            Value<int?> valueInt = const Value.absent(),
-            Value<bool?> valueBool = const Value.absent(),
-            Value<String?> valueText = const Value.absent(),
-            Value<String> source = const Value.absent(),
-            Value<String?> note = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              TrackerEntriesCompanion(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            entryAt: entryAt,
-            module: module,
-            trackerKey: trackerKey,
-            valueNum: valueNum,
-            valueInt: valueInt,
-            valueBool: valueBool,
-            valueText: valueText,
-            source: source,
-            note: note,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            required DateTime entryAt,
-            required String module,
-            required String trackerKey,
-            Value<double?> valueNum = const Value.absent(),
-            Value<int?> valueInt = const Value.absent(),
-            Value<bool?> valueBool = const Value.absent(),
-            Value<String?> valueText = const Value.absent(),
-            Value<String> source = const Value.absent(),
-            Value<String?> note = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              TrackerEntriesCompanion.insert(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            entryAt: entryAt,
-            module: module,
-            trackerKey: trackerKey,
-            valueNum: valueNum,
-            valueInt: valueInt,
-            valueBool: valueBool,
-            valueText: valueText,
-            source: source,
-            note: note,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime> entryAt = const Value.absent(),
+                Value<String> module = const Value.absent(),
+                Value<String> trackerKey = const Value.absent(),
+                Value<double?> valueNum = const Value.absent(),
+                Value<int?> valueInt = const Value.absent(),
+                Value<bool?> valueBool = const Value.absent(),
+                Value<String?> valueText = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrackerEntriesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                entryAt: entryAt,
+                module: module,
+                trackerKey: trackerKey,
+                valueNum: valueNum,
+                valueInt: valueInt,
+                valueBool: valueBool,
+                valueText: valueText,
+                source: source,
+                note: note,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                required DateTime entryAt,
+                required String module,
+                required String trackerKey,
+                Value<double?> valueNum = const Value.absent(),
+                Value<int?> valueInt = const Value.absent(),
+                Value<bool?> valueBool = const Value.absent(),
+                Value<String?> valueText = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrackerEntriesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                entryAt: entryAt,
+                module: module,
+                trackerKey: trackerKey,
+                valueNum: valueNum,
+                valueInt: valueInt,
+                valueBool: valueBool,
+                valueText: valueText,
+                source: source,
+                note: note,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$TrackerEntriesTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $TrackerEntriesTable,
-    TrackerEntryRow,
-    $$TrackerEntriesTableFilterComposer,
-    $$TrackerEntriesTableOrderingComposer,
-    $$TrackerEntriesTableAnnotationComposer,
-    $$TrackerEntriesTableCreateCompanionBuilder,
-    $$TrackerEntriesTableUpdateCompanionBuilder,
-    (
+typedef $$TrackerEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TrackerEntriesTable,
       TrackerEntryRow,
-      BaseReferences<_$AppDatabase, $TrackerEntriesTable, TrackerEntryRow>
-    ),
-    TrackerEntryRow,
-    PrefetchHooks Function()>;
-typedef $$UserPreferencesTableCreateCompanionBuilder = UserPreferencesCompanion
-    Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  Value<String> weightUnit,
-  Value<String> waterUnit,
-  Value<String> currencyCode,
-  Value<int> rowid,
-});
-typedef $$UserPreferencesTableUpdateCompanionBuilder = UserPreferencesCompanion
-    Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<bool> dirty,
-  Value<int> version,
-  Value<String> weightUnit,
-  Value<String> waterUnit,
-  Value<String> currencyCode,
-  Value<int> rowid,
-});
+      $$TrackerEntriesTableFilterComposer,
+      $$TrackerEntriesTableOrderingComposer,
+      $$TrackerEntriesTableAnnotationComposer,
+      $$TrackerEntriesTableCreateCompanionBuilder,
+      $$TrackerEntriesTableUpdateCompanionBuilder,
+      (
+        TrackerEntryRow,
+        BaseReferences<_$AppDatabase, $TrackerEntriesTable, TrackerEntryRow>,
+      ),
+      TrackerEntryRow,
+      PrefetchHooks Function()
+    >;
+typedef $$UserPreferencesTableCreateCompanionBuilder =
+    UserPreferencesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      Value<String> weightUnit,
+      Value<String> waterUnit,
+      Value<String> currencyCode,
+      Value<int> rowid,
+    });
+typedef $$UserPreferencesTableUpdateCompanionBuilder =
+    UserPreferencesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> dirty,
+      Value<int> version,
+      Value<String> weightUnit,
+      Value<String> waterUnit,
+      Value<String> currencyCode,
+      Value<int> rowid,
+    });
 
 class $$UserPreferencesTableFilterComposer
     extends Composer<_$AppDatabase, $UserPreferencesTable> {
@@ -11338,31 +13639,49 @@ class $$UserPreferencesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnFilters(column));
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnFilters(column));
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get weightUnit => $composableBuilder(
-      column: $table.weightUnit, builder: (column) => ColumnFilters(column));
+    column: $table.weightUnit,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get waterUnit => $composableBuilder(
-      column: $table.waterUnit, builder: (column) => ColumnFilters(column));
+    column: $table.waterUnit,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get currencyCode => $composableBuilder(
-      column: $table.currencyCode, builder: (column) => ColumnFilters(column));
+    column: $table.currencyCode,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$UserPreferencesTableOrderingComposer
@@ -11375,32 +13694,49 @@ class $$UserPreferencesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get dirty => $composableBuilder(
-      column: $table.dirty, builder: (column) => ColumnOrderings(column));
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get version => $composableBuilder(
-      column: $table.version, builder: (column) => ColumnOrderings(column));
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get weightUnit => $composableBuilder(
-      column: $table.weightUnit, builder: (column) => ColumnOrderings(column));
+    column: $table.weightUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get waterUnit => $composableBuilder(
-      column: $table.waterUnit, builder: (column) => ColumnOrderings(column));
+    column: $table.waterUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get currencyCode => $composableBuilder(
-      column: $table.currencyCode,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.currencyCode,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UserPreferencesTableAnnotationComposer
@@ -11431,33 +13767,46 @@ class $$UserPreferencesTableAnnotationComposer
       $composableBuilder(column: $table.version, builder: (column) => column);
 
   GeneratedColumn<String> get weightUnit => $composableBuilder(
-      column: $table.weightUnit, builder: (column) => column);
+    column: $table.weightUnit,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get waterUnit =>
       $composableBuilder(column: $table.waterUnit, builder: (column) => column);
 
   GeneratedColumn<String> get currencyCode => $composableBuilder(
-      column: $table.currencyCode, builder: (column) => column);
+    column: $table.currencyCode,
+    builder: (column) => column,
+  );
 }
 
-class $$UserPreferencesTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $UserPreferencesTable,
-    UserPreference,
-    $$UserPreferencesTableFilterComposer,
-    $$UserPreferencesTableOrderingComposer,
-    $$UserPreferencesTableAnnotationComposer,
-    $$UserPreferencesTableCreateCompanionBuilder,
-    $$UserPreferencesTableUpdateCompanionBuilder,
-    (
-      UserPreference,
-      BaseReferences<_$AppDatabase, $UserPreferencesTable, UserPreference>
-    ),
-    UserPreference,
-    PrefetchHooks Function()> {
+class $$UserPreferencesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserPreferencesTable,
+          UserPreference,
+          $$UserPreferencesTableFilterComposer,
+          $$UserPreferencesTableOrderingComposer,
+          $$UserPreferencesTableAnnotationComposer,
+          $$UserPreferencesTableCreateCompanionBuilder,
+          $$UserPreferencesTableUpdateCompanionBuilder,
+          (
+            UserPreference,
+            BaseReferences<
+              _$AppDatabase,
+              $UserPreferencesTable,
+              UserPreference
+            >,
+          ),
+          UserPreference,
+          PrefetchHooks Function()
+        > {
   $$UserPreferencesTableTableManager(
-      _$AppDatabase db, $UserPreferencesTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $UserPreferencesTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -11466,76 +13815,79 @@ class $$UserPreferencesTableTableManager extends RootTableManager<
               $$UserPreferencesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$UserPreferencesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            Value<String> weightUnit = const Value.absent(),
-            Value<String> waterUnit = const Value.absent(),
-            Value<String> currencyCode = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              UserPreferencesCompanion(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            weightUnit: weightUnit,
-            waterUnit: waterUnit,
-            currencyCode: currencyCode,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<DateTime?> deletedAt = const Value.absent(),
-            Value<bool> dirty = const Value.absent(),
-            Value<int> version = const Value.absent(),
-            Value<String> weightUnit = const Value.absent(),
-            Value<String> waterUnit = const Value.absent(),
-            Value<String> currencyCode = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              UserPreferencesCompanion.insert(
-            id: id,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            deletedAt: deletedAt,
-            dirty: dirty,
-            version: version,
-            weightUnit: weightUnit,
-            waterUnit: waterUnit,
-            currencyCode: currencyCode,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> weightUnit = const Value.absent(),
+                Value<String> waterUnit = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserPreferencesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                weightUnit: weightUnit,
+                waterUnit: waterUnit,
+                currencyCode: currencyCode,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> weightUnit = const Value.absent(),
+                Value<String> waterUnit = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserPreferencesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dirty: dirty,
+                version: version,
+                weightUnit: weightUnit,
+                waterUnit: waterUnit,
+                currencyCode: currencyCode,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$UserPreferencesTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $UserPreferencesTable,
-    UserPreference,
-    $$UserPreferencesTableFilterComposer,
-    $$UserPreferencesTableOrderingComposer,
-    $$UserPreferencesTableAnnotationComposer,
-    $$UserPreferencesTableCreateCompanionBuilder,
-    $$UserPreferencesTableUpdateCompanionBuilder,
-    (
+typedef $$UserPreferencesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserPreferencesTable,
       UserPreference,
-      BaseReferences<_$AppDatabase, $UserPreferencesTable, UserPreference>
-    ),
-    UserPreference,
-    PrefetchHooks Function()>;
+      $$UserPreferencesTableFilterComposer,
+      $$UserPreferencesTableOrderingComposer,
+      $$UserPreferencesTableAnnotationComposer,
+      $$UserPreferencesTableCreateCompanionBuilder,
+      $$UserPreferencesTableUpdateCompanionBuilder,
+      (
+        UserPreference,
+        BaseReferences<_$AppDatabase, $UserPreferencesTable, UserPreference>,
+      ),
+      UserPreference,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;

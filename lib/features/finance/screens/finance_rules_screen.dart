@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/services/finance_rules_service.dart';
 import 'package:lifeos/domain/finance/finance_rule.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -16,6 +17,7 @@ class FinanceRulesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final rules = ref.watch(financeRulesProvider);
     final active = rules.where((r) => r.enabled).length;
 
@@ -33,7 +35,7 @@ class FinanceRulesScreen extends ConsumerWidget {
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: const Icon(Icons.chevron_left,
                         size: 18, color: LifeTokens.inkSecondary),
-                    label: Text('Finans',
+                    label: Text(l10n.financeRulesBackLabel,
                         style: LifeType.body(context).copyWith(
                           fontSize: 14,
                           color: LifeTokens.inkSecondary,
@@ -47,7 +49,7 @@ class FinanceRulesScreen extends ConsumerWidget {
                   const Spacer(),
                   GestureDetector(
                     onTap: () => _openEditor(context, ref),
-                    child: Text('+ Yeni kural',
+                    child: Text(l10n.financeRulesNewRuleLink,
                         style: LifeType.body(context).copyWith(
                           fontSize: 13,
                           color: LifeTokens.accent,
@@ -61,17 +63,17 @@ class FinanceRulesScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
                 children: [
-                  Text('Otomatik kategori\nkuralları.',
+                  Text(l10n.financeRulesHeroTitle,
                       style:
                           LifeType.h1(context).copyWith(fontSize: 24, height: 1.15)),
                   const SizedBox(height: 8),
                   Text(
-                    'AUTO-KATEGORİ KURALLARI · $active AKTİF',
+                    l10n.financeRulesActiveCountLabel(active),
                     style: LifeType.sectionLabel(context),
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    '"İşlem geldiğinde sırayla bu kurallara bakar; ilk eşleşen kategori atanır."',
+                    l10n.financeRulesHeroSubtitle,
                     style: LifeType.aiVoice(context),
                   ),
                   const SizedBox(height: 22),
@@ -79,12 +81,16 @@ class FinanceRulesScreen extends ConsumerWidget {
                   // 3 stats
                   Row(
                     children: [
-                      Expanded(child: _StatTile(v: '$active', l: 'aktif kural')),
                       Expanded(
                           child: _StatTile(
-                              v: '${rules.length}', l: 'toplam kural')),
-                      const Expanded(
-                          child: _StatTile(v: '%94', l: 'doğruluk oranı')),
+                              v: '$active', l: l10n.financeRulesStatActive)),
+                      Expanded(
+                          child: _StatTile(
+                              v: '${rules.length}',
+                              l: l10n.financeRulesStatTotal)),
+                      Expanded(
+                          child: _StatTile(
+                              v: '%94', l: l10n.financeRulesStatAccuracy)),
                     ],
                   ),
 
@@ -108,7 +114,7 @@ class FinanceRulesScreen extends ConsumerWidget {
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                             content: Text(
-                                '"$name" kuralı silindi'),
+                                l10n.financeRulesDeletedSnack(name)),
                             duration: const Duration(seconds: 4),
                           ));
                         },
@@ -121,7 +127,7 @@ class FinanceRulesScreen extends ConsumerWidget {
                       border: Border(top: BorderSide(color: LifeTokens.line)),
                     ),
                     child: Text(
-                      'Kurallar sırayla işler. Eşleşme olmazsa AI kategori önerir — onayla ya da düzelt, sonraki sefer öğrenir.',
+                      l10n.financeRulesFooterNote,
                       style: LifeType.caption(context).copyWith(fontSize: 12),
                     ),
                   ),
@@ -207,6 +213,7 @@ class _RuleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Dismissible(
       key: ValueKey(rule.id),
       direction: DismissDirection.endToStart,
@@ -214,7 +221,7 @@ class _RuleRow extends StatelessWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 24),
         color: LifeTokens.danger,
-        child: Text('Sil',
+        child: Text(l10n.financeRulesDismissDelete,
             style: LifeType.body(context).copyWith(
               color: LifeTokens.bgPrimary,
               fontWeight: FontWeight.w500,
@@ -275,7 +282,7 @@ class _RuleRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'öncelik ${rule.priority}',
+                      l10n.financeRulesPriorityLabel(rule.priority),
                       style: LifeType.caption(context).copyWith(fontSize: 11),
                     ),
                   ],
@@ -332,6 +339,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 40),
       child: Column(
@@ -345,7 +353,7 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
             child: Text(
-              '"Henüz kural yok. Bir tane ekle, gelecekteki işlemler otomatik kategorize olsun."',
+              l10n.financeRulesEmptyState,
               style: LifeType.aiVoice(context).copyWith(fontSize: 15),
             ),
           ),
@@ -358,7 +366,7 @@ class _EmptyState extends StatelessWidget {
               shape: const StadiumBorder(),
               minimumSize: const Size.fromHeight(44),
             ),
-            child: const Text('+ İlk kuralı oluştur'),
+            child: Text(l10n.financeRulesCreateFirstButton),
           ),
         ],
       ),
@@ -407,6 +415,15 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
           );
       if (!mounted) return;
       Navigator.of(context).maybePop();
+    } catch (_) {
+      // Add can throw (ArgumentError / persist failure) — surface it and keep
+      // the editor open so the user can correct and retry instead of crashing.
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.categoriesActionFailed),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -414,6 +431,7 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         24,
@@ -425,14 +443,16 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Yeni kural.', style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(l10n.financeRulesEditorTitle,
+              style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 8),
           Text(
-            '"Bir koşul yaz, hedef kategoriyi seç. İlk işlemde test ederim."',
+            l10n.financeRulesEditorSubtitle,
             style: LifeType.aiVoice(context),
           ),
           const SizedBox(height: 22),
-          Text('EĞER', style: LifeType.sectionLabel(context)),
+          Text(l10n.financeRulesEditorIfLabel,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 6,
@@ -442,9 +462,10 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
                 _Pill(
                   label: switch (f) {
                     FinanceRuleField.merchant => 'merchant',
-                    FinanceRuleField.description => 'açıklama',
-                    FinanceRuleField.amount => 'tutar',
-                    FinanceRuleField.account => 'hesap',
+                    FinanceRuleField.description =>
+                      l10n.financeRulesFieldDescription,
+                    FinanceRuleField.amount => l10n.financeRulesFieldAmount,
+                    FinanceRuleField.account => l10n.financeRulesFieldAccount,
                   },
                   on: _field == f,
                   onTap: () => setState(() => _field = f),
@@ -452,13 +473,14 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
             ],
           ),
           const SizedBox(height: 16),
-          Text('İÇERİYORSA', style: LifeType.sectionLabel(context)),
+          Text(l10n.financeRulesContainsLabel,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           TextField(
             controller: _valueController,
             style: LifeType.body(context).copyWith(fontSize: 15),
             decoration: InputDecoration(
-              hintText: 'starbucks, kahve dünyası',
+              hintText: l10n.financeRulesValueHint,
               hintStyle: const TextStyle(color: LifeTokens.inkTertiary),
               filled: true,
               fillColor: LifeTokens.bgInset,
@@ -469,7 +491,8 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
             ),
           ),
           const SizedBox(height: 16),
-          Text('KATEGORİ ATA', style: LifeType.sectionLabel(context)),
+          Text(l10n.financeRulesAssignCategoryLabel,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           TextField(
             controller: _categoryController,
@@ -478,7 +501,7 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
               fontStyle: FontStyle.italic,
             ),
             decoration: InputDecoration(
-              hintText: 'cafes',
+              hintText: l10n.financeRulesCategoryHint,
               hintStyle: const TextStyle(color: LifeTokens.inkTertiary),
               filled: true,
               fillColor: LifeTokens.bgInset,
@@ -497,7 +520,7 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              '"Bu kuralı son 30 gün işlemine uygulayacağım — eşleşenler otomatik kategorize olur."',
+              l10n.financeRulesApplyNote,
               style: LifeType.aiVoice(context).copyWith(
                 fontSize: 13,
                 color: LifeTokens.inkPrimary,
@@ -517,7 +540,7 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
                     shape: const StadiumBorder(),
                     minimumSize: const Size.fromHeight(44),
                   ),
-                  child: const Text('Vazgeç'),
+                  child: Text(l10n.financeRulesCancelButton),
                 ),
               ),
               const SizedBox(width: 8),
@@ -530,7 +553,7 @@ class _RuleEditorSheetState extends ConsumerState<_RuleEditorSheet> {
                     shape: const StadiumBorder(),
                     minimumSize: const Size.fromHeight(44),
                   ),
-                  child: Text(_saving ? '…' : 'Kuralı kaydet'),
+                  child: Text(_saving ? '…' : l10n.financeRulesSaveButton),
                 ),
               ),
             ],

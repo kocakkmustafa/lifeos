@@ -7,6 +7,7 @@ import 'package:lifeos/features/education/domain/entities/routine_template.dart'
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class RoutineTemplateEditorScreen extends ConsumerStatefulWidget {
   final String? templateId;
@@ -55,7 +56,7 @@ class _RoutineTemplateEditorScreenState
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: 'Eğitim · Program Düzenle',
+        leftLabel: AppLocalizations.of(context)!.educationRoutineEditorAppBar,
         trailing: [
           InkWell(
             onTap: () async {
@@ -136,12 +137,12 @@ class _RoutineTemplateEditorScreenState
                         const Icon(Icons.calendar_today,
                             size: 36, color: LifeTokens.inkTertiary),
                         const SizedBox(height: 16),
-                        Text('Bu gün için blok yok',
+                        Text(AppLocalizations.of(context)!.educationRoutineEditorNoBlocks,
                             style: LifeType.body(context).copyWith(
                                 color: LifeTokens.inkSecondary)),
                         const SizedBox(height: 8),
                         LifeButton.ghost(
-                          label: 'Blok Ekle',
+                          label: AppLocalizations.of(context)!.educationRoutineEditorAddBlock,
                           onPressed: () =>
                               _showAddBlockSheet(context, trackers),
                         ),
@@ -273,14 +274,14 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('YENİ BLOK', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.educationRoutineEditorNewBlock, style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
-          Text('Bir çalışma bloku ekle',
+          Text(AppLocalizations.of(context)!.educationRoutineEditorAddStudyBlock,
               style: LifeType.h1(context).copyWith(fontSize: 20)),
           const SizedBox(height: 16),
           TextField(
             decoration: InputDecoration(
-              labelText: 'Başlık (örn. Sabah Çalışması)',
+              labelText: AppLocalizations.of(context)!.educationRoutineEditorTitleHint,
               filled: true,
               fillColor: LifeTokens.bgInset,
               border: OutlineInputBorder(
@@ -301,7 +302,7 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
                         context: context, initialTime: _start);
                     if (t != null) setState(() => _start = t);
                   },
-                  child: Text('Başlangıç: ${_start.format(context)}',
+                  child: Text(AppLocalizations.of(context)!.educationRoutineEditorStartTime(_start.format(context)),
                       style: LifeType.body(context).copyWith(
                           color: LifeTokens.inkPrimary)),
                 ),
@@ -313,7 +314,7 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
                         context: context, initialTime: _end);
                     if (t != null) setState(() => _end = t);
                   },
-                  child: Text('Bitiş: ${_end.format(context)}',
+                  child: Text(AppLocalizations.of(context)!.educationRoutineEditorEndTime(_end.format(context)),
                       style: LifeType.body(context).copyWith(
                           color: LifeTokens.inkPrimary)),
                 ),
@@ -323,7 +324,7 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             decoration: InputDecoration(
-              labelText: 'Konu (Opsiyonel)',
+              labelText: AppLocalizations.of(context)!.educationRoutineEditorSubjectOptional,
               filled: true,
               fillColor: LifeTokens.bgInset,
               border: OutlineInputBorder(
@@ -344,7 +345,7 @@ class _AddBlockSheetState extends State<_AddBlockSheet> {
           ),
           const SizedBox(height: 16),
           LifeButton.accent(
-            label: 'Blok Ekle',
+            label: AppLocalizations.of(context)!.educationRoutineEditorAddBlock,
             onPressed: () {
               if (_title.isEmpty) return;
               widget.onAdd(RoutineBlock(

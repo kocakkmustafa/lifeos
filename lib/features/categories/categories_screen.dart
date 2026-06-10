@@ -7,6 +7,7 @@ import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/utils/icon_resolver.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/common/bottom_nav_bar.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -42,7 +43,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               .toList();
 
       final topBar = LifeTopBar(
-        leftLabel: 'Kategoriler',
+        leftLabel: AppLocalizations.of(context)!.categoriesTitle,
         trailing: [
           InkWell(
             onTap: () => context.push('/settings/archive-center'),
@@ -50,7 +51,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(
                   horizontal: 8, vertical: 6),
-              child: Text('Arşiv',
+              child: Text(AppLocalizations.of(context)!.categoriesArchive,
                   style: LifeType.caption(context)
                       .copyWith(color: LifeTokens.inkSecondary)),
             ),
@@ -72,8 +73,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
           topBar: topBar,
           bottomBar: const AppBottomNavBar(),
           child: StateView.empty(
-            title: 'Henüz kategori yok',
-            message: 'Başlamak için ilk kategorini ekle.',
+            title: AppLocalizations.of(context)!.categoriesEmptyTitle,
+            message: AppLocalizations.of(context)!.categoriesEmptyMessage,
           ),
         );
       }
@@ -91,7 +92,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               controller: _searchController,
               style: LifeType.body(context),
               decoration: InputDecoration(
-                hintText: 'Kategori ara',
+                hintText: AppLocalizations.of(context)!.categoriesSearchHint,
                 hintStyle: LifeType.body(context)
                     .copyWith(color: LifeTokens.inkTertiary),
                 prefixIcon: const Icon(Icons.search,
@@ -114,8 +115,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             const SizedBox(height: 12),
             if (filtered.isEmpty)
               StateView.empty(
-                title: 'Eşleşme yok',
-                message: 'Farklı bir arama dene.',
+                title: AppLocalizations.of(context)!.categoriesNoMatchTitle,
+                message: AppLocalizations.of(context)!.categoriesNoMatchMessage,
               ),
             ...filtered.map((category) {
               final isBuiltIn = builtInIds.contains(category.id);
@@ -140,14 +141,15 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                       style: LifeType.body(context).copyWith(
                           fontWeight: FontWeight.w600, fontSize: 14)),
                   subtitle: Text(
-                    '${_typeLabel(category.valueType)}'
+                    '${_typeLabel(context, category.valueType)}'
                     '${category.unit.isNotEmpty ? ' • ${category.unit}' : ''}'
-                    '${category.isActive ? '' : ' • Pasif'}',
+                    '${category.isActive ? '' : ' • ${AppLocalizations.of(context)!.categoriesInactive}'}',
                     style: LifeType.caption(context),
                   ),
                   trailing: isBuiltIn
                       ? Chip(
-                          label: Text('Hazır',
+                          label: Text(
+                              AppLocalizations.of(context)!.categoriesBuiltIn,
                               style:
                                   LifeType.caption(context).copyWith(
                                       color: LifeTokens.inkSecondary)),
@@ -169,8 +171,10 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                                   SnackBar(
                                     content: Text(
                                       v
-                                          ? 'Kategori arşivden çıkarıldı'
-                                          : 'Kategori arşivlendi',
+                                          ? AppLocalizations.of(context)!
+                                              .categoriesUnarchived
+                                          : AppLocalizations.of(context)!
+                                              .categoriesArchived,
                                     ),
                                   ),
                                 );
@@ -178,8 +182,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                             } catch (_) {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('İşlem başarısız'),
+                                  SnackBar(
+                                    content: Text(AppLocalizations.of(context)!
+                                        .categoriesActionFailed),
                                   ),
                                 );
                               }
@@ -195,17 +200,19 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       );
     } catch (_) {
       return LifePageScaffold(
-        topBar: const LifeTopBar(leftLabel: 'Kategoriler'),
+        topBar:
+            LifeTopBar(leftLabel: AppLocalizations.of(context)!.categoriesTitle),
         bottomBar: const AppBottomNavBar(),
         child: StateView.error(
-          title: 'Kategoriler yüklenemedi',
-          message: 'Lütfen tekrar dene.',
+          title: AppLocalizations.of(context)!.categoriesLoadFailedTitle,
+          message: AppLocalizations.of(context)!.categoriesTryAgain,
         ),
       );
     }
   }
 
   Future<void> _openCreate(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
     final titleController = TextEditingController();
     final unitController = TextEditingController();
     final scaleMinController = TextEditingController();
@@ -218,33 +225,38 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setState) => AlertDialog(
-            title: const Text('Yeni Kategori'),
+            title: Text(AppLocalizations.of(context)!.categoriesNewCategory),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: titleController,
-                  decoration: const InputDecoration(labelText: 'Başlık'),
+                  decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context)!.categoriesFieldTitle),
                 ),
                 DropdownButtonFormField<CategoryValueType>(
                   initialValue: selectedType,
-                  decoration: const InputDecoration(labelText: 'Tip'),
-                  items: const [
+                  decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context)!.categoriesFieldType),
+                  items: [
                     DropdownMenuItem(
                       value: CategoryValueType.boolean,
-                      child: Text('Boolean (yap / yapma)'),
+                      child: Text(
+                          AppLocalizations.of(context)!.categoriesTypeBoolean),
                     ),
                     DropdownMenuItem(
                       value: CategoryValueType.numeric,
-                      child: Text('Sayısal (kg, dk, ₺, adet)'),
+                      child: Text(
+                          AppLocalizations.of(context)!.categoriesTypeNumeric),
                     ),
                     DropdownMenuItem(
                       value: CategoryValueType.text,
-                      child: Text('Metin'),
+                      child: Text(AppLocalizations.of(context)!.categoriesTypeText),
                     ),
                     DropdownMenuItem(
                       value: CategoryValueType.scale,
-                      child: Text('Skala (1-10, 0-5)'),
+                      child:
+                          Text(AppLocalizations.of(context)!.categoriesTypeScale),
                     ),
                   ],
                   onChanged: (value) {
@@ -254,24 +266,28 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 ),
                 TextField(
                   controller: unitController,
-                  decoration: const InputDecoration(labelText: 'Birim'),
+                  decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context)!.categoriesFieldUnit),
                 ),
                 if (selectedType == CategoryValueType.scale) ...[
                   TextField(
                     controller: scaleMinController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Min'),
+                    decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.categoriesFieldMin),
                   ),
                   TextField(
                     controller: scaleMaxController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Max'),
+                    decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.categoriesFieldMax),
                   ),
                 ],
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: selectedColor,
-                  decoration: const InputDecoration(labelText: 'Renk'),
+                  decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context)!.categoriesFieldColor),
                   items: _colorOptions
                       .map((c) => DropdownMenuItem(
                             value: c.hex,
@@ -295,7 +311,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<_IconOption>(
                   initialValue: selectedIcon,
-                  decoration: const InputDecoration(labelText: 'İkon'),
+                  decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context)!.categoriesFieldIcon),
                   items: _iconOptions
                       .map((i) => DropdownMenuItem(
                             value: i,
@@ -318,7 +335,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('İptal'),
+                child: Text(AppLocalizations.of(context)!.categoriesCancel),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
@@ -326,7 +343,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   foregroundColor: LifeTokens.bgPrimary,
                 ),
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Oluştur'),
+                child: Text(AppLocalizations.of(context)!.categoriesCreate),
               ),
             ],
           ),
@@ -345,7 +362,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     }
 
     if (title.isEmpty) {
-      showError('İsim gerekli');
+      showError(l10n.categoriesNameRequired);
       return;
     }
     final normalizedTitle = title.toLowerCase();
@@ -354,7 +371,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       (c) => c.title.trim().toLowerCase() == normalizedTitle,
     );
     if (hasDuplicate) {
-      showError('İsim zaten kullanılıyor');
+      showError(l10n.categoriesNameTaken);
       return;
     }
     final unit = selectedType == CategoryValueType.boolean ? 'count' : unitText;
@@ -383,30 +400,31 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       ref.read(appRefreshProvider.notifier).bump();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Kategori oluşturuldu')),
+          SnackBar(content: Text(l10n.categoriesCreated)),
         );
         context.push('/categories/$id');
       }
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Kategori oluşturulamadı')),
+          SnackBar(content: Text(l10n.categoriesCreateFailed)),
         );
       }
     }
   }
 
-  String _typeLabel(CategoryValueType type) {
+  String _typeLabel(BuildContext context, CategoryValueType type) {
+    final l10n = AppLocalizations.of(context)!;
     switch (type) {
       case CategoryValueType.boolean:
-        return 'Boolean';
+        return l10n.categoriesTypeShortBoolean;
       case CategoryValueType.text:
-        return 'Metin';
+        return l10n.categoriesTypeText;
       case CategoryValueType.scale:
-        return 'Skala';
+        return l10n.categoriesTypeShortScale;
       case CategoryValueType.numeric:
       default:
-        return 'Sayısal';
+        return l10n.categoriesTypeShortNumeric;
     }
   }
 }

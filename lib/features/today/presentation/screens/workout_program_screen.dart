@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/plan_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class WorkoutProgramScreen extends ConsumerWidget {
@@ -26,10 +27,10 @@ class WorkoutProgramScreen extends ConsumerWidget {
     }
 
     return GlassScreenScaffold(
-      title: 'Antrenman',
+      title: AppLocalizations.of(context)!.todayWorkoutTitle,
       child: plan.exercises.isEmpty
           ? Center(
-              child: Text('Dinlenme günü — Antrenman yok.',
+              child: Text(AppLocalizations.of(context)!.todayWorkoutRestDay,
                   style: LifeType.body(context).copyWith(
                       color: LifeTokens.inkTertiary, fontSize: 16)))
           : ListView(
@@ -52,7 +53,8 @@ class WorkoutProgramScreen extends ConsumerWidget {
                                     fontWeight: FontWeight.w600)),
                             const SizedBox(height: 4),
                             Text(
-                              '${completedKeys.length}/${plan.totalSets} set tamamlandı',
+                              AppLocalizations.of(context)!.todayWorkoutSetsCompleted(
+                                  completedKeys.length, plan.totalSets),
                               style: LifeType.caption(context).copyWith(
                                   color: LifeTokens.accent, fontSize: 13),
                             ),
@@ -268,13 +270,13 @@ class _SetRow extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Text(
-                'Set ${setIndex + 1}',
+                AppLocalizations.of(context)!.todayWorkoutSetLabel(setIndex + 1),
                 style: LifeType.body(context).copyWith(
                     fontSize: 14, fontWeight: FontWeight.w500),
               ),
               const Spacer(),
               Text(
-                '$targetReps tekrar${targetWeight != null ? ' × ${targetWeight}kg' : ''}',
+                '${AppLocalizations.of(context)!.todayWorkoutRepsLabel(targetReps)}${targetWeight != null ? ' × ${targetWeight}kg' : ''}',
                 style: LifeType.numCaption(context).copyWith(fontSize: 12),
               ),
             ],

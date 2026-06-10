@@ -2,15 +2,16 @@
 
 A privacy-first, offline-first personal life operating system built with Flutter.
 Track and improve five life domains — **Health**, **Finance**, **Education**,
-**Life**, and **Vehicle** — from a single app, with an AI companion that turns
-your data into actionable, science-backed guidance.
+**Life**, and **Vehicle** — from a single app, with a private, **on-device AI
+"brain"** that turns your data into actionable, science-backed guidance — your
+data never leaves the device.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  Health   ·   Finance   ·   Education   ·   Life   ·   Vehicle │
 │                                                              │
 │   ┌────────────────────────────────────────────────────┐     │
-│   │   Today                AI Companion                │     │
+│   │   Today                On-Device AI                │     │
 │   │   Home                 Journal · Z-Report          │     │
 │   │   Analytics            Cross-Domain Insights       │     │
 │   └────────────────────────────────────────────────────┘     │
@@ -64,10 +65,14 @@ architecture, gratitude / journal, meta-score panel.
 Multi-vehicle dashboard, service reminders, insurance expiry, monthly
 cost breakdown, fuel / service / tax / insurance expense tracking.
 
-### AI Companion
-Conversational guidance with quick action chips, Z-Report daily debrief,
-cross-domain correlation insights ("sleep → stress → spending" chains),
-daily focus recommendation, AI memory cards.
+### On-Device Brain (v2)
+A private **personal knowledge graph** (cells + edges) that lives entirely on the
+device. Routines, mood/energy, sleep, cycle, finances and notes become linked
+"cells"; a deterministic correlation engine surfaces cross-domain patterns
+("sleep ↔ mood ↔ workout") with **no model required**, while a local **Gemma**
+model ("Beyne Sor") gives personalised, on-device answers via GraphRAG — zero data
+egress. Daily capture through a voice **Z-Report** + meal photos that reconcile
+into the graph without double-counting.
 
 ### Cross-Domain
 Today command center, encrypted backup / restore, optional Supabase cloud
@@ -180,7 +185,7 @@ CI runs all three on every push (`.github/workflows/ci.yml`,
 |------|------------|
 | **Free** | Core trackers across the 5 domains, manual entry, weekly digest, single-domain insights |
 | **Plus** | + AI journal extraction, cross-domain correlation insights, HealthKit / Health Connect ingest, custom themes, monthly digest |
-| **Pro** | + AI Companion (voice Z-Report), proactive alerts, multi-agent coaching, advanced analytics, PDF / CSV export, multi-device cloud sync, priority support |
+| **Pro** | + on-device AI brain (voice Z-Report + "Beyne Sor"), proactive alerts, advanced analytics, PDF / CSV export, multi-device cloud sync, priority support |
 
 Product IDs (live on App Store Connect and Play Console):
 

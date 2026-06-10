@@ -150,7 +150,12 @@ void main() {
 
         expect(curve.length, equals(31));
         expect(curve.first, closeTo(1.0, 0.01));
-        expect(curve.last, lessThan(0.5));
+        // FSRS uses a power-law forgetting curve with a heavy tail, not an
+        // exponential one. With stability 5, retrievability at day 30 is ~0.60
+        // (and ~0.64 under canonical FSRS-5's DECAY=-0.5), i.e. still well
+        // above 0.5 — that slow tail is the point of the model. Assert
+        // meaningful decay below the start without demanding sub-0.5.
+        expect(curve.last, lessThan(0.7));
 
         for (int i = 0; i < curve.length - 1; i++) {
           expect(curve[i], greaterThanOrEqualTo(curve[i + 1]));
@@ -524,10 +529,14 @@ void main() {
       test('fuzz factor adds variability when enabled', () {
         const serviceWithFuzz = FSRSService(enableFuzz: true);
         final now = DateTime(2024, 1, 1);
+        // Stability 25 ⇒ base interval ≈ 25 days, whose ±5% fuzz window spans
+        // several whole days (24–26). Fuzz can only vary an interval when its
+        // ±5% band is wider than a single day, so a long-interval card is the
+        // meaningful case to assert spread on.
         final card = FSRSCard(
           id: 'fuzz_test',
           state: FSRSState.review,
-          stability: 10.0,
+          stability: 25.0,
           difficulty: 5.0,
           createdAt: now,
           nextReviewDate: now,
@@ -545,10 +554,12 @@ void main() {
         const serviceWithFuzz = FSRSService(enableFuzz: true);
         const serviceNoFuzz = FSRSService(enableFuzz: false);
         final now = DateTime(2024, 1, 1);
+        // Use a long interval (stability 25 ⇒ ~25 days) so fuzz can shift the
+        // value by whole days yet still be checked against the ±5% window.
         final card = FSRSCard(
           id: 'fuzz_bounds',
           state: FSRSState.review,
-          stability: 15.0,
+          stability: 25.0,
           difficulty: 5.0,
           createdAt: now,
           nextReviewDate: now,

@@ -7,9 +7,12 @@
     <!-- Google Play Billing (in_app_purchase plugin requires this on Android 12+) -->
     <uses-permission android:name="com.android.vending.BILLING"/>
 
-    <!-- Storage permissions for image picking -->
+    <!-- Image picking: Android 13+ uses the system photo picker (no
+         permission); READ_EXTERNAL_STORAGE covers API <= 32 only.
+         READ_MEDIA_IMAGES removed — Play's Photo and Video Permissions
+         policy requires a core-functionality declaration for it, and the
+         single-photo brain capture flow doesn't need broad media access. -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 
     <!-- Android 13+ notifications -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>

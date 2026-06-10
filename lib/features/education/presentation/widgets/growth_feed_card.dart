@@ -5,6 +5,7 @@ import 'package:lifeos/features/education/domain/providers/education_dashboard_p
 import 'package:lifeos/features/education/domain/entities/growth_recommendation.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class GrowthFeedCard extends ConsumerWidget {
   const GrowthFeedCard({super.key});
@@ -26,14 +27,14 @@ class GrowthFeedCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('GELİŞİM FEED\'İ',
+              Text(AppLocalizations.of(context)!.educationGrowthFeedTitle,
                   style: LifeType.sectionLabel(context)),
               InkWell(
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                         content: Text(
-                            'Feed arşivi Premium ile kullanılabilir.')),
+                            AppLocalizations.of(context)!.educationGrowthFeedArchivePremium)),
                   );
                 },
                 child: const Padding(
@@ -51,7 +52,7 @@ class GrowthFeedCard extends ConsumerWidget {
                     padding: EdgeInsets.all(16),
                     child: CircularProgressIndicator(
                         color: LifeTokens.accent))),
-            error: (e, s) => Text('Feed yüklenemedi: $e',
+            error: (e, s) => Text(AppLocalizations.of(context)!.educationGrowthFeedLoadError(e),
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger)),
             data: (feed) {
@@ -76,7 +77,7 @@ class GrowthFeedCard extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Center(
         child: Text(
-          'Kişisel öneriler için Gelişim Profilini tamamla.',
+          AppLocalizations.of(context)!.educationGrowthFeedEmptyState,
           textAlign: TextAlign.center,
           style:
               LifeType.caption(context).copyWith(color: LifeTokens.inkTertiary),
@@ -148,7 +149,7 @@ class _RecommendationItem extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Kaynak: ${item.sourceName}',
+                          AppLocalizations.of(context)!.educationGrowthFeedSource(item.sourceName),
                           style: LifeType.caption(context).copyWith(
                               fontStyle: FontStyle.italic,
                               color: LifeTokens.inkTertiary),
@@ -156,7 +157,7 @@ class _RecommendationItem extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       LifeButton(
-                        label: 'Şimdi oku',
+                        label: AppLocalizations.of(context)!.educationGrowthFeedReadNow,
                         style: LifeButtonStyle.accent,
                         onPressed: _launchUrl,
                       ),

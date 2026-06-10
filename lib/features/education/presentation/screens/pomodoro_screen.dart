@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// `/education/pomodoro` — Claude Design V2.
 ///
@@ -90,15 +91,15 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
     final progress = 1.0 - (_secondsLeft / dur);
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Eğitim · Pomodoro',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.educationPomodoroAppBar,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
           Text(
-            '${_completedSessions + 1}. seans · ${_secondsLeft ~/ 60} dakika kaldı.',
+            AppLocalizations.of(context)!.educationPomodoroSessionHeadline(_completedSessions + 1, _secondsLeft ~/ 60),
             style: LifeType.h1(context).copyWith(fontSize: 24),
           ),
           const SizedBox(height: 12),
@@ -131,10 +132,10 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                     children: [
                       Text(
                         _mode == PomodoroMode.focus
-                            ? 'odak modu'
+                            ? AppLocalizations.of(context)!.educationPomodoroFocusMode
                             : _mode == PomodoroMode.shortBreak
-                                ? 'kısa mola'
-                                : 'uzun mola',
+                                ? AppLocalizations.of(context)!.educationPomodoroShortBreak
+                                : AppLocalizations.of(context)!.educationPomodoroLongBreak,
                         style: LifeType.sectionLabel(context).copyWith(
                           fontSize: 11,
                           letterSpacing: 0.12 * 11,
@@ -193,7 +194,7 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                     shape: const StadiumBorder(),
                     minimumSize: const Size.fromHeight(44),
                   ),
-                  child: Text(_running ? 'Duraklat' : 'Devam'),
+                  child: Text(_running ? AppLocalizations.of(context)!.educationPomodoroPause : AppLocalizations.of(context)!.educationPomodoroResume),
                 ),
               ),
               const SizedBox(width: 8),
@@ -209,7 +210,7 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                     shape: const StadiumBorder(),
                     minimumSize: const Size.fromHeight(44),
                   ),
-                  child: const Text('Mola'),
+                  child: Text(AppLocalizations.of(context)!.educationPomodoroBreak),
                 ),
               ),
               const SizedBox(width: 8),
@@ -226,13 +227,13 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                     shape: const StadiumBorder(),
                     minimumSize: const Size.fromHeight(44),
                   ),
-                  child: const Text('Sıfırla'),
+                  child: Text(AppLocalizations.of(context)!.educationPomodoroReset),
                 ),
               ),
             ],
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('BUGÜNKÜ OTURUMLAR', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.educationPomodoroTodaySessions, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           for (final s in const [
             ('07:30 — 07:55', 'DDIA · partitioning', 'odak skoru 9/10 · 0 kesinti',
@@ -254,7 +255,7 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Bugünkü toplam odak',
+                Text(AppLocalizations.of(context)!.educationPomodoroTodayTotalFocus,
                     style: LifeType.body(context).copyWith(
                       fontSize: 13,
                       color: LifeTokens.inkSecondary,

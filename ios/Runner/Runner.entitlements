@@ -6,9 +6,25 @@
     <true/>
     <key>com.apple.developer.healthkit.access</key>
     <array/>
-    <key>com.apple.security.application-groups</key>
-    <array>
-        <string>group.app.lifeos</string>
-    </array>
+    <!-- NOT: com.apple.security.application-groups KALDIRILDI. Hiçbir kod / app
+         extension / widget `group.app.lifeos`'u kullanmıyordu; ama binary'de
+         beyan edilince auto-provisioning profile (grup atanmadığı için) eksik
+         üretiliyor, healthkit'i de düşürüyor → "Invalid Code Signing
+         Entitlements" → ASC ingestion sessiz reddi (build ASC'de hiç görünmedi).
+         Kullanılmayan app-group'u kaldırmak profili temiz üretir. Gelecekte
+         widget/extension eklenirse: App ID'ye grup oluştur+ata, sonra geri ekle. -->
+    <!-- flutter_gemma: büyük cihaz-içi modeller (Gemma 4 E2B ~2.4GB / E4B ~4.3GB)
+         iOS varsayılan per-uygulama bellek limitini aşar → genişletilmiş bellek
+         yetkileri ŞART, yoksa iOS modeli yüklerken uygulamayı OOM-kill eder.
+         Bunlar standart cihaz yetenekleridir (kısıtlı/App-Services entitlement
+         DEĞİL) → ücretsiz Apple hesabıyla da imzalanır.
+         NOT: increased-debugging-memory-limit App Store dağıtımında YASAK
+         (ASC error 91087, yalnız TestFlight-Internal). Kaldırıldı; aşağıdaki iki
+         anahtar (extended-virtual-addressing + increased-memory-limit) App Store'da
+         izinlidir ve Gemma için yeterli belleği sağlar. -->
+    <key>com.apple.developer.kernel.extended-virtual-addressing</key>
+    <true/>
+    <key>com.apple.developer.kernel.increased-memory-limit</key>
+    <true/>
 </dict>
 </plist>

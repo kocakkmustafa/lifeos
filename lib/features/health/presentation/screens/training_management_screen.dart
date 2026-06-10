@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/app/di/exports/health_models.dart';
 import 'package:lifeos/features/health/providers/health_management_providers.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
@@ -18,9 +19,9 @@ class TrainingManagementScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        title: const Text(
-          'Antrenman Yönetimi',
-          style: TextStyle(
+        title: Text(
+          AppLocalizations.of(context)!.healthTrainingManagementTitle,
+          style: const TextStyle(
               color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600),
         ),
         backgroundColor: const Color(0xFFFAF9F6),
@@ -70,9 +71,9 @@ class TrainingManagementScreen extends ConsumerWidget {
                   OutlinedButton.icon(
                     onPressed: () => _showProgramForm(context, ref, null),
                     icon: const Icon(Icons.add, color: Color(0xFFA84A3A)),
-                    label: const Text(
-                      'Program ekle',
-                      style: TextStyle(color: Color(0xFFC86B3C)),
+                    label: Text(
+                      AppLocalizations.of(context)!.healthAddProgram,
+                      style: const TextStyle(color: Color(0xFFC86B3C)),
                     ),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFFA84A3A)),

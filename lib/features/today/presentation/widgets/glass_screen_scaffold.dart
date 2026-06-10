@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `GlassScreenScaffold` — Claude Design V2 alias.
@@ -100,7 +101,7 @@ class _HowComputedSectionState extends State<HowComputedSection> {
             child: Row(
               children: [
                 Text(
-                  'NASIL HESAPLANIYOR',
+                  AppLocalizations.of(context)!.todayHowComputedHeader,
                   style: LifeType.sectionLabel(context).copyWith(
                     color: LifeTokens.accent,
                   ),

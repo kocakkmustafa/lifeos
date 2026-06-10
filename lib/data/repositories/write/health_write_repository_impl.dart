@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/domain/repositories/write/health_write_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';

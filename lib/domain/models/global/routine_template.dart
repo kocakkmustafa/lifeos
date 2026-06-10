@@ -5,7 +5,7 @@ part 'routine_template.freezed.dart';
 part 'routine_template.g.dart';
 
 @freezed
-class RoutineTemplate with _$RoutineTemplate {
+abstract class RoutineTemplate with _$RoutineTemplate {
   const factory RoutineTemplate({
     required String id,
     required AppModule module,

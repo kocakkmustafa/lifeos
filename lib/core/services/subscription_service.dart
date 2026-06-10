@@ -20,11 +20,10 @@ enum SubscriptionTier {
 
 /// Billing period for a subscription product.
 ///
-/// `lifetime` denotes a one-time non-consumable purchase that never expires —
-/// surfaced as the "LifeOS Pro Lifetime" SKU on App Store Connect and Play
-/// Console, designed to capture subscription-fatigued users (Streaks /
-/// Replika playbook).
-enum SubscriptionPeriod { monthly, yearly, lifetime }
+/// Tek dönem: aylık. Yearly ve lifetime varyantları v1.5.0+ ile kaldırıldı —
+/// piyasa testi sonucu yıllık discount + lifetime SKU'nun fiyat algısı
+/// zayıflattığı tespit edildi (Plus $8.90/ay, Pro $17.90/ay sabit fiyat).
+enum SubscriptionPeriod { monthly }
 
 /// A purchasable product surfaced on the paywall — combines a tier with a
 /// billing period and the resolved store metadata (price, currency, locale).
@@ -46,7 +45,7 @@ class SubscriptionProduct {
   final String title;
   final String description;
 
-  /// Localized formatted price string (e.g. "₺99,99").
+  /// Localized formatted price string (e.g. "$8.90").
   final String price;
   final String currencyCode;
 
@@ -108,22 +107,13 @@ class SubscriptionService {
   Stream<SubscriptionTier> get tierStream => _statusController.stream;
 
   // ── Product IDs (must match App Store Connect & Play Console) ─────────────
+  // Sadece 2 aylık SKU — Plus $8.90/ay, Pro $17.90/ay.
   static const _kPlusMonthlyId = 'com.mustafakaankocak.lifeos.plus.monthly';
-  static const _kPlusYearlyId = 'com.mustafakaankocak.lifeos.plus.yearly';
   static const _kProMonthlyId = 'com.mustafakaankocak.lifeos.pro.monthly';
-  static const _kProYearlyId = 'com.mustafakaankocak.lifeos.pro.yearly';
-
-  /// One-time, non-expiring lifetime entitlement (Pro tier).
-  /// SKU must be registered as a *non-consumable* on App Store Connect and
-  /// as a *one-time product* on Play Console.
-  static const _kProLifetimeId = 'com.mustafakaankocak.lifeos.pro.lifetime';
 
   static const Set<String> kProductIds = {
     _kPlusMonthlyId,
-    _kPlusYearlyId,
     _kProMonthlyId,
-    _kProYearlyId,
-    _kProLifetimeId,
   };
 
   bool _initialized = false;
@@ -314,30 +304,17 @@ class SubscriptionService {
   }
 
   Duration _durationFor(String productId) {
-    if (productId.endsWith('.lifetime')) {
-      // 100-year window — effectively never expires, but keeps the
-      // entitlement schema uniform with subscriptions.
-      return const Duration(days: 365 * 100);
-    }
-    if (productId.endsWith('.yearly')) return const Duration(days: 365);
+    // Tüm SKU'lar aylık (31 gün) — yearly/lifetime kaldırıldı.
     return const Duration(days: 31);
   }
 
   SubscriptionTier? _tierFromProductId(String id) {
-    if (id == _kPlusMonthlyId || id == _kPlusYearlyId) {
-      return SubscriptionTier.plus;
-    }
-    if (id == _kProMonthlyId ||
-        id == _kProYearlyId ||
-        id == _kProLifetimeId) {
-      return SubscriptionTier.pro;
-    }
+    if (id == _kPlusMonthlyId) return SubscriptionTier.plus;
+    if (id == _kProMonthlyId) return SubscriptionTier.pro;
     return null;
   }
 
   SubscriptionPeriod _periodFromProductId(String id) {
-    if (id.endsWith('.lifetime')) return SubscriptionPeriod.lifetime;
-    if (id.endsWith('.yearly')) return SubscriptionPeriod.yearly;
     return SubscriptionPeriod.monthly;
   }
 
@@ -358,12 +335,7 @@ class SubscriptionService {
 
   String _defaultTitle(SubscriptionTier tier, SubscriptionPeriod period) {
     final tierLabel = tier == SubscriptionTier.pro ? 'Pro' : 'Plus';
-    final periodLabel = switch (period) {
-      SubscriptionPeriod.lifetime => 'Ömür Boyu',
-      SubscriptionPeriod.yearly => 'Yıllık',
-      SubscriptionPeriod.monthly => 'Aylık',
-    };
-    return 'LifeOS $tierLabel — $periodLabel';
+    return 'LifeOS $tierLabel — Aylık';
   }
 
   Future<void> dispose() async {

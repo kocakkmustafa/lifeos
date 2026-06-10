@@ -8,7 +8,7 @@ part of 'skill_metric_model.dart';
 
 class SkillMetricModelAdapter extends TypeAdapter<SkillMetricModel> {
   @override
-  final int typeId = 31;
+  final typeId = 31;
 
   @override
   SkillMetricModel read(BinaryReader reader) {
@@ -18,7 +18,7 @@ class SkillMetricModelAdapter extends TypeAdapter<SkillMetricModel> {
     };
     return SkillMetricModel()
       ..skillName = fields[0] as String
-      ..score = fields[1] as double
+      ..score = (fields[1] as num).toDouble()
       ..trendDirection = fields[2] as String
       ..lastUpdated = fields[3] as DateTime;
   }

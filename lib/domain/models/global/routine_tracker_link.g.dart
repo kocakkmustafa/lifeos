@@ -6,17 +6,15 @@ part of 'routine_tracker_link.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$RoutineTrackerLinkImpl _$$RoutineTrackerLinkImplFromJson(
-        Map<String, dynamic> json) =>
-    _$RoutineTrackerLinkImpl(
+_RoutineTrackerLink _$RoutineTrackerLinkFromJson(Map<String, dynamic> json) =>
+    _RoutineTrackerLink(
       id: json['id'] as String,
       routineId: json['routineId'] as String,
       trackerDefinitionId: json['trackerDefinitionId'] as String,
       targetValue: (json['targetValue'] as num?)?.toDouble(),
     );
 
-Map<String, dynamic> _$$RoutineTrackerLinkImplToJson(
-        _$RoutineTrackerLinkImpl instance) =>
+Map<String, dynamic> _$RoutineTrackerLinkToJson(_RoutineTrackerLink instance) =>
     <String, dynamic>{
       'id': instance.id,
       'routineId': instance.routineId,

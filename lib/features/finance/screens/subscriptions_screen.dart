@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -85,6 +86,7 @@ class SubscriptionsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: LifeTokens.bgPrimary,
       body: SafeArea(
@@ -98,7 +100,7 @@ class SubscriptionsScreen extends StatelessWidget {
                     onPressed: () => context.go('/finance'),
                     icon: const Icon(Icons.chevron_left,
                         size: 18, color: LifeTokens.inkSecondary),
-                    label: Text('Finans',
+                    label: Text(l10n.financeSubsBackLabel,
                         style: LifeType.body(context).copyWith(
                           fontSize: 14,
                           color: LifeTokens.inkSecondary,
@@ -110,7 +112,7 @@ class SubscriptionsScreen extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  Text('+ Abonelik ekle',
+                  Text(l10n.financeSubsAddButton,
                       style: LifeType.body(context).copyWith(
                         fontSize: 13,
                         color: LifeTokens.accent,
@@ -198,20 +200,20 @@ class SubscriptionsScreen extends StatelessWidget {
                   ),
 
                   const SizedBox(height: LifeTokens.space5),
-                  const AiCard(
-                    roleTag: 'FİNANS',
+                  AiCard(
+                    roleTag: l10n.financeSubsRoleTagFinance,
                     body:
                         '"Bu ay 2 abonelik kullanılmıyor. ₺139 / ay · ₺1.668 / yıl iptal fırsatı var."',
                   ),
 
                   const SizedBox(height: LifeTokens.space5),
-                  Text('AKTİF · 5',
+                  Text(l10n.financeSubsSectionActive,
                       style: LifeType.sectionLabel(context)),
                   const SizedBox(height: LifeTokens.space2),
                   for (final s in _active) _SubRow(sub: s),
 
                   const SizedBox(height: LifeTokens.space5),
-                  Text('KULLANILMIYOR · 2',
+                  Text(l10n.financeSubsSectionUnused,
                       style: LifeType.sectionLabel(context)),
                   const SizedBox(height: LifeTokens.space2),
                   for (final s in _unused) _SubRow(sub: s),
@@ -249,7 +251,7 @@ class SubscriptionsScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'İkisini de iptal et →',
+                          l10n.financeSubsCancelBothLink,
                           style: LifeType.body(context).copyWith(
                             fontSize: 13,
                             color: LifeTokens.accent,
@@ -267,7 +269,7 @@ class SubscriptionsScreen extends StatelessWidget {
                       border: Border(top: BorderSide(color: LifeTokens.line)),
                     ),
                     child: Text(
-                      'Kullanım verisi, kayıtlı banka ekstresi + uygulama açılım sıklığıyla hesaplanır.',
+                      l10n.financeSubsFooterNote,
                       style: LifeType.caption(context).copyWith(fontSize: 12),
                     ),
                   ),
@@ -304,6 +306,7 @@ class _SubRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: const BoxDecoration(
@@ -350,7 +353,7 @@ class _SubRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                'Kullanılmıyor',
+                l10n.financeSubsUnusedBadge,
                 style: LifeType.caption(context).copyWith(
                   fontSize: 10,
                   color: LifeTokens.accent,

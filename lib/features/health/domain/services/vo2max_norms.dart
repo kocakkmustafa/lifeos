@@ -414,23 +414,39 @@ class VO2maxNormalizationService {
 
   /// Estimate cardiorespiratory age based on VO2max.
   ///
-  /// Returns an estimated "fitness age" - the age of an average person with
-  /// the same VO2max value. This provides intuitive feedback about fitness level.
+  /// Returns an estimated "fitness age" — the lower bound of the age bracket
+  /// in which the given VO2max sits at (or above) the median for that age and
+  /// gender. As people age the median VO2max falls, so a higher VO2max maps to
+  /// a younger fitness age. This gives intuitive feedback about fitness level.
   ///
-  /// Returns null if unable to estimate (missing norm data).
+  /// Walks brackets youngest → oldest and returns the first bracket whose
+  /// median the value reaches:
+  /// - A value at/above the youngest bracket's median ⇒ youngest age (most fit).
+  /// - A value below every bracket's median ⇒ the oldest bracket's age (floor).
+  ///
+  /// Returns null only when the value is implausibly high — above the youngest
+  /// bracket's 95th-percentile norm — i.e. effectively off the reference chart.
   static int? estimateCardiorespiratoryAge(
     double vo2max,
     Gender gender,
   ) {
-    // Find the age bracket where the vo2max matches the median (50th percentile)
-    for (int age = 18; age <= 65; age += 5) {
-      final norm = getNormGroup(age, gender);
-      if (norm == null) continue;
+    // Norm groups for this gender, sorted from youngest to oldest bracket.
+    final groups = _normGroups.where((g) => g.gender == gender).toList()
+      ..sort((a, b) => a.ageMin.compareTo(b.ageMin));
+    if (groups.isEmpty) return null;
 
-      if (vo2max <= norm.vo2max50th) {
-        return age;
+    // Implausibly high values (beyond the fittest, youngest 95th percentile)
+    // are treated as off-chart rather than mapped to age 18.
+    if (vo2max > groups.first.vo2max95th) return null;
+
+    // First (youngest) bracket whose median the value reaches.
+    for (final norm in groups) {
+      if (vo2max >= norm.vo2max50th) {
+        return norm.ageMin;
       }
     }
-    return null; // VO2max exceeds even 65+ norm group
+
+    // Below every median: use the oldest bracket as the realistic floor.
+    return groups.last.ageMin;
   }
 }

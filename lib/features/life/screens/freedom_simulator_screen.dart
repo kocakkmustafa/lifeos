@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/features/life/models/life_models.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -43,14 +44,14 @@ class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
   @override
   Widget build(BuildContext context) {
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Yaşam · Özgürlük simülatörü',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.lifeTopBarFreedom,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('Özgürlüğe ne kadar?',
+          Text(AppLocalizations.of(context)!.lifeFreedomTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 12),
           Container(
@@ -61,7 +62,8 @@ class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
               ),
             ),
             child: Text(
-              '"Şu anki tempoda — yani 4. mevsim DCA, %38 tasarruf — ${_freedomAge.round()} yaşında özgürsün."',
+              AppLocalizations.of(context)!
+                  .lifeFreedomAgeQuote(_freedomAge.round()),
               style: LifeType.aiVoice(context).copyWith(fontSize: 16),
             ),
           ),
@@ -73,13 +75,18 @@ class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
             crossAxisSpacing: 18,
             childAspectRatio: 1.6,
             children: [
-              _bigStat(context, 'Net değer', '₺487.350', '+%2.7 · 30g'),
-              _bigStat(context, 'Pasif gelir', '₺3.840', '/ ay · temettü + faiz'),
+              _bigStat(context, AppLocalizations.of(context)!.lifeFreedomNetWorth,
+                  '₺487.350', '+%2.7 · 30g'),
+              _bigStat(
+                  context,
+                  AppLocalizations.of(context)!.lifeFreedomPassiveIncome,
+                  '₺3.840',
+                  AppLocalizations.of(context)!.lifeFreedomPassiveIncomeDelta),
             ],
           ),
           const SizedBox(height: 22),
           Text(
-            'Ayda harcamak istediğin',
+            AppLocalizations.of(context)!.lifeFreedomMonthlySpendLabel,
             style: LifeType.body(context).copyWith(fontSize: 13, color: LifeTokens.inkSecondary),
           ),
           const SizedBox(height: 10),
@@ -170,7 +177,8 @@ class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${(_freedomAge - 35).round()} yıl sonra · 4% güvenli çekim oranı',
+                  AppLocalizations.of(context)!
+                      .lifeFreedomYearsSwr((_freedomAge - 35).round()),
                   style: LifeType.body(context).copyWith(
                     fontSize: 12.5,
                     color: LifeTokens.inkSecondary,
@@ -180,15 +188,22 @@ class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
             ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('VARSAYIMLAR', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.lifeFreedomAssumptions,
+              style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
-          _row(context, 'Aylık DCA', '₺${(_monthlySpend).toStringAsFixed(0)}'),
-          _row(context, 'Beklenen yıllık getiri', '%7.5 reel'),
-          _row(context, 'Enflasyon', '%4.0'),
-          _row(context, 'Güvenli çekim', '%4.0'),
+          _row(context, AppLocalizations.of(context)!.lifeFreedomAssumptionMonthlyDca,
+              '₺${(_monthlySpend).toStringAsFixed(0)}'),
+          _row(context,
+              AppLocalizations.of(context)!.lifeFreedomAssumptionExpectedReturn,
+              '%7.5 reel'),
+          _row(context, AppLocalizations.of(context)!.lifeFreedomAssumptionInflation,
+              '%4.0'),
+          _row(context,
+              AppLocalizations.of(context)!.lifeFreedomAssumptionSafeWithdrawal,
+              '%4.0'),
           _row(
             context,
-            'Hedef sermaye',
+            AppLocalizations.of(context)!.lifeFreedomAssumptionTargetCapital,
             '₺${(_monthlySpend * 12 * 25 / 1000000).toStringAsFixed(1)}M',
             isLast: true,
           ),
@@ -199,7 +214,7 @@ class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
               border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
             child: Text(
-              'Bu bir tahmindir, yatırım tavsiyesi değildir. Modeli varsayımlardan ayarlayabilirsin.',
+              AppLocalizations.of(context)!.lifeFreedomDisclaimer,
               style: LifeType.caption(context).copyWith(fontSize: 12),
             ),
           ),

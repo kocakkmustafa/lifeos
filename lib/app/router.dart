@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
 import 'package:lifeos/features/auth/auth_screen.dart';
 import 'package:lifeos/features/today/today_screen.dart';
 import 'package:lifeos/features/weekly/weekly_screen.dart';
@@ -12,6 +15,9 @@ import 'package:lifeos/features/categories/category_detail_screen.dart';
 import 'package:lifeos/features/quick_add/quick_add_screen.dart';
 import 'package:lifeos/features/search/search_screen.dart';
 import 'package:lifeos/features/onboarding/onboarding_screen.dart';
+import 'package:lifeos/features/onboarding/recommendation_screen.dart';
+import 'package:lifeos/features/routines/routine_insights_screen.dart';
+import 'package:lifeos/features/templates/screens/template_player_screen.dart';
 import 'package:lifeos/features/onboarding/presentation/screens/education_onboarding_flow.dart';
 import 'package:lifeos/features/onboarding/presentation/screens/finance_onboarding_flow.dart';
 import 'package:lifeos/features/onboarding/presentation/screens/life_onboarding_flow.dart';
@@ -27,13 +33,11 @@ import 'package:lifeos/features/calendar/calendar_page.dart';
 import 'package:lifeos/features/lifecenter/presentation/screens/lifecenter_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.dart';
-import 'package:lifeos/features/routines/routine_templates_screen.dart';
 import 'package:lifeos/features/templates/screens/template_library_screen.dart';
 import 'package:lifeos/features/templates/screens/template_preview_screen.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/features/legal/legal_screen.dart';
 // Legacy analytics_screen.dart removed; /analytics now redirects to /weekly.
-import 'package:lifeos/features/ai_companion/ai_companion_screen.dart';
 import 'package:lifeos/features/onboarding/screens/persona_selection_screen.dart';
 import 'package:lifeos/features/onboarding/screens/medical_disclaimer_screen.dart';
 
@@ -43,9 +47,21 @@ import 'package:lifeos/app/routes/finance_routes.dart';
 import 'package:lifeos/app/routes/education_routes.dart';
 import 'package:lifeos/app/routes/life_routes.dart';
 import 'package:lifeos/app/routes/settings_routes.dart';
+import 'package:lifeos/features/routines/smart_routine_builder_screen.dart';
+import 'package:lifeos/features/routines/routines_list_screen.dart';
+import 'package:lifeos/features/routines/routine_detail_screen.dart';
+import 'package:lifeos/features/programs/programs_list_screen.dart';
+import 'package:lifeos/features/programs/program_detail_screen.dart';
+import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
+import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
+import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
+import 'package:lifeos/features/brain/presentation/mood_checkin.dart';
+import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/home',
+  errorBuilder: (context, state) =>
+      _RouteNotFoundScreen(location: state.uri.toString()),
   redirect: (context, state) {
     final path = state.uri.path;
 
@@ -150,6 +166,43 @@ final router = GoRouter(
         // ── Quick add & Search ─────────────────────────────────
         GoRoute(path: '/quick-add', builder: (_, __) => const QuickAddScreen()),
         GoRoute(path: '/search', builder: (_, __) => const SearchScreen()),
+        GoRoute(
+            path: '/recommend',
+            builder: (_, __) => const RecommendationScreen()),
+        GoRoute(
+            path: '/routines/insights',
+            builder: (_, __) => const RoutineInsightsScreen()),
+
+        // ── Brain (v2) — kişiye özel içgörü + "beyne sor" ──────────
+        GoRoute(
+            path: '/brain/insights',
+            builder: (_, __) => const BrainInsightsScreen()),
+
+        // ── Brain (v2) — Z-Rapor (akşam günlük yakalama) ───────────
+        GoRoute(
+            path: '/brain/z-report',
+            builder: (_, __) => const ZReportScreen()),
+
+        // ── Brain (v2) — Beyin Kurulumu (ilk açılış anketi) ────────
+        GoRoute(
+            path: '/brain/setup',
+            builder: (_, __) => const BrainSetupScreen()),
+
+        // ── Brain (v2) — Beyin Ayarları (model durumu + gizlilik + sıfırla) ──
+        GoRoute(
+            path: '/brain/settings',
+            builder: (_, __) => const BrainSettingsScreen()),
+        GoRoute(
+            path: '/mood', builder: (_, __) => const MoodHistoryScreen()),
+
+        // NOT: '/paywall' YALNIZCA settingsRoutes'taki GERÇEK IAP paywall'ında
+        // kayıtlı. Buradaki brain stub-paywall route'u kaldırıldı (çift kayıttı;
+        // ileride sıralama değişirse satın-almasız paywall'ı sessizce devreye
+        // sokabilirdi). Brain PaywallScreen widget'ı duruyor (ileride kullanılır).
+        GoRoute(
+            path: '/templates/play/:id',
+            builder: (_, state) => TemplatePlayerScreen(
+                templateId: state.pathParameters['id'] ?? '')),
 
         // ── Categories ─────────────────────────────────────────
         GoRoute(
@@ -200,10 +253,44 @@ final router = GoRouter(
             path: '/today/mood',
             builder: (_, __) => const MoodTrackerScreen()),
 
-        // ── Routine Templates (legacy) ─────────────────────
+        // ── Legacy redirect: /routines/templates → unified library ──
         GoRoute(
             path: '/routines/templates',
-            builder: (_, __) => const RoutineTemplatesScreen()),
+            redirect: (_, __) => '/templates/library'),
+
+        // ── Smart Routine Builder (custom routine create) ─────────
+        GoRoute(
+            path: '/routines/new',
+            builder: (_, __) => const SmartRoutineBuilderScreen()),
+
+        // ── Smart Routine Builder (edit) ──────────────────────────
+        GoRoute(
+            path: '/routines/:id/edit',
+            builder: (ctx, state) => SmartRoutineBuilderScreen(
+                  editingRoutineId: state.pathParameters['id'],
+                )),
+
+        // ── Active routines list ──────────────────────────────────
+        GoRoute(
+            path: '/routines',
+            builder: (_, __) => const RoutinesListScreen()),
+
+        // ── Routine detail (heatmap + stats) ──────────────────────
+        GoRoute(
+            path: '/routines/:id',
+            builder: (ctx, state) => RoutineDetailScreen(
+                  routineId: state.pathParameters['id'] ?? '',
+                )),
+
+        // ── Programs (Faz 2 — Fabulous Journeys) ──────────────────
+        GoRoute(
+            path: '/programs',
+            builder: (_, __) => const ProgramsListScreen()),
+        GoRoute(
+            path: '/programs/:id',
+            builder: (ctx, state) => ProgramDetailScreen(
+                  programId: state.pathParameters['id'] ?? '',
+                )),
 
         // ── Preset Şablon Kütüphanesi ──────────────────────
         GoRoute(
@@ -244,12 +331,6 @@ final router = GoRouter(
         // ── Analytics (legacy) → redirects to Weekly Summary
         GoRoute(path: '/analytics', redirect: (_, __) => '/weekly'),
 
-        // ── AI Companion — chat with on-device Gemma assistant ──
-        GoRoute(
-            path: '/ai-companion',
-            builder: (_, __) => const AiCompanionScreen()),
-        GoRoute(path: '/ai-chat', redirect: (_, __) => '/ai-companion'),
-
         // ── Persona Selection (7-archetype onboarding extension) ──
         GoRoute(
             path: '/persona',
@@ -258,3 +339,52 @@ final router = GoRouter(
     ),
   ],
 );
+
+/// Friendly fallback shown by [GoRouter.errorBuilder] for any unmatched route
+/// (instead of GoRouter's raw red error screen). Uses the app's design system
+/// and offers a one-tap return to home.
+class _RouteNotFoundScreen extends StatelessWidget {
+  final String location;
+  const _RouteNotFoundScreen({required this.location});
+
+  @override
+  Widget build(BuildContext context) {
+    return LifePageScaffold(
+      topBar: const LifeTopBar(showBack: true),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: LifeTokens.space6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.explore_off_outlined,
+                size: 56,
+                color: LifeTokens.inkTertiary,
+              ),
+              const SizedBox(height: LifeTokens.space4),
+              Text(
+                'Page not found',
+                style: LifeType.h2(context),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: LifeTokens.space2),
+              Text(
+                "We couldn't find what you were looking for.\n$location",
+                style: LifeType.body(context)
+                    .copyWith(color: LifeTokens.inkSecondary),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: LifeTokens.space6),
+              LifeButton(
+                label: 'Go home',
+                icon: Icons.home_outlined,
+                onPressed: () => context.go('/'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

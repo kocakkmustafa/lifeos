@@ -1,0 +1,139 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/models/cross_module/routine.dart';
+import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
+import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/routine_metric_mapper.dart';
+import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/routine_brain_sync.dart';
+
+Routine _routine({
+  required String id,
+  required String name,
+  String moduleType = 'health',
+  String metadataJson = '{}',
+}) {
+  final now = DateTime(2026, 5, 1);
+  return Routine(
+    id: id,
+    moduleType: moduleType,
+    name: name,
+    frequency: 'Her gün',
+    frequencyType: 'daily',
+    specificDays: '[]',
+    critical: false,
+    streakType: 'flexible',
+    metadataJson: metadataJson,
+    createdAt: now,
+    updatedAt: now,
+  );
+}
+
+void main() {
+  group('routineDomainFromModule', () {
+    test('modül tipleri doğru domaine eşlenir (büyük/küçük + bilinmeyen→life)', () {
+      expect(routineDomainFromModule('health'), LifeDomain.health);
+      expect(routineDomainFromModule('finance'), LifeDomain.finance);
+      expect(routineDomainFromModule('education'), LifeDomain.education);
+      expect(routineDomainFromModule('life'), LifeDomain.life);
+      expect(routineDomainFromModule('VEHICLE'), LifeDomain.vehicle);
+      expect(routineDomainFromModule('bilinmeyen'), LifeDomain.life);
+    });
+  });
+
+  group('routineMetricKind', () {
+    test('açık metricKind metadata önceliklidir', () {
+      expect(routineMetricKind('Her neyse', {'metricKind': 'water'}), 'water');
+    });
+    test('ad kanonik metriğe eşlenir (TR/EN, Türkçe-fold)', () {
+      expect(routineMetricKind('Su iç 2.5L', const {}), 'water');
+      expect(routineMetricKind('Erken uyku', const {}), 'sleep');
+      expect(routineMetricKind('10k adım yürü', const {}), 'steps');
+      expect(routineMetricKind('Antrenman', const {}), 'workout');
+      expect(routineMetricKind('Meditasyon ve nefes', const {}), 'meditation');
+      expect(routineMetricKind('Kitap oku', const {}), 'reading');
+    });
+    test('eşleşmeyen ad kararlı slug olur (aynı ad → aynı kind)', () {
+      final k = routineMetricKind('Anneme telefon et', const {});
+      expect(k, startsWith('routine_'));
+      expect(routineMetricKind('Anneme telefon et', const {}), k);
+    });
+  });
+
+  group('RoutineBrainSync.ingestCompletion', () {
+    late InMemoryBrainRepository repo;
+    late BrainService brain;
+
+    setUp(() {
+      repo = InMemoryBrainRepository();
+      brain = BrainService(
+        repo: repo,
+        index: InMemorySemanticIndex(),
+        ai: const LocalAiServiceStub(), // embed [] → indexAndLink no-op
+      );
+    });
+
+    test('rutin tamamlama → userStated measurement hücresi (value taşınır)', () async {
+      final sync = RoutineBrainSync(
+        brain: brain,
+        lookupRoutine: (id) async =>
+            _routine(id: 'r1', name: 'Su iç', moduleType: 'health'),
+      );
+      final cell = await sync.ingestCompletion(
+        routineId: 'r1',
+        date: DateTime(2026, 5, 31),
+        value: 2.5,
+      );
+      expect(cell, isNotNull);
+      expect(cell!.family, CellFamily.measurement);
+      expect(cell.kind, 'water');
+      expect(cell.domain, LifeDomain.health);
+      expect(cell.provenance, Provenance.userStated);
+      expect(cell.confidence, 1.0);
+      expect(cell.data['value'], 2.5);
+      expect(cell.label, 'Su iç');
+      expect(cell.data['source'], 'routine');
+
+      final stored =
+          await repo.queryCells(family: CellFamily.measurement, kind: 'water');
+      expect(stored.length, 1);
+      expect(stored.first.id, 'rt:r1:2026-05-31');
+    });
+
+    test('value yoksa 1.0 (checkbox tamamlama beyne de yansır)', () async {
+      final sync = RoutineBrainSync(
+        brain: brain,
+        lookupRoutine: (id) async => _routine(id: 'r2', name: 'Günlük yaz'),
+      );
+      final cell =
+          await sync.ingestCompletion(routineId: 'r2', date: DateTime(2026, 5, 31));
+      expect(cell!.data['value'], 1.0);
+    });
+
+    test('aynı gün tekrar → idempotent (tek hücre, son değer kazanır)', () async {
+      final sync = RoutineBrainSync(
+        brain: brain,
+        lookupRoutine: (id) async => _routine(id: 'r3', name: 'Su iç'),
+      );
+      await sync.ingestCompletion(
+          routineId: 'r3', date: DateTime(2026, 5, 31), value: 1.0);
+      await sync.ingestCompletion(
+          routineId: 'r3', date: DateTime(2026, 5, 31), value: 3.0);
+      final stored = await repo.queryCells(kind: 'water');
+      expect(stored.length, 1);
+      expect(stored.first.data['value'], 3.0);
+    });
+
+    test('rutin bulunamazsa null döner, beyin boş kalır (akış bozulmaz)', () async {
+      final sync = RoutineBrainSync(
+        brain: brain,
+        lookupRoutine: (id) async => null,
+      );
+      final cell =
+          await sync.ingestCompletion(routineId: 'x', date: DateTime(2026, 5, 31));
+      expect(cell, isNull);
+      expect(await repo.cellCount(), 0);
+    });
+  });
+}

@@ -73,7 +73,12 @@ android {
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
-                throw GradleException("Release build requires key.properties — create android/app/key.properties from key.properties.example")
+                // key.properties absent (CI debug/smoke builds, fresh clones): fall back to
+                // debug signing so non-release builds configure cleanly instead of throwing at
+                // configuration time (which broke even `flutter build apk --debug`). Real store
+                // releases supply key.properties and use the release config above; a debug-signed
+                // release would be rejected by the stores anyway, so this fallback is safe.
+                signingConfigs.getByName("debug")
             }
         }
     }

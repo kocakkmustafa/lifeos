@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -103,14 +104,15 @@ class MeditationProgramsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Yaşam · Meditasyon'),
+      topBar: LifeTopBar(
+          leftLabel: AppLocalizations.of(context)!.lifeTopBarMeditation),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('Meditasyon Programları',
+          Text(AppLocalizations.of(context)!.lifeMeditationTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 4),
-          Text('Başlangıçtan ileri seviyeye rehberli pratikler',
+          Text(AppLocalizations.of(context)!.lifeMeditationSubtitle,
               style: LifeType.caption(context)),
           const SizedBox(height: LifeTokens.space5),
           ..._programs.map((p) => _ProgramCard(
@@ -172,7 +174,8 @@ class MeditationProgramsScreen extends StatelessWidget {
               const SizedBox(height: 16),
               Text(p.description, style: LifeType.body(context)),
               const SizedBox(height: 20),
-              Text('OTURUMLAR', style: LifeType.sectionLabel(context)),
+              Text(AppLocalizations.of(context)!.lifeMeditationSessions,
+                  style: LifeType.sectionLabel(context)),
               const SizedBox(height: 8),
               for (var idx = 0; idx < p.sessions.length; idx++)
                 Padding(
@@ -213,14 +216,15 @@ class MeditationProgramsScreen extends StatelessWidget {
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('${p.title} programı başlatıldı'),
+                        content: Text(AppLocalizations.of(context)!
+                            .lifeMeditationProgramStarted(p.title)),
                         backgroundColor: LifeTokens.success,
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
                   },
                   icon: const Icon(Icons.play_arrow, size: 18),
-                  label: const Text('PROGRAMI BAŞLAT'),
+                  label: Text(AppLocalizations.of(context)!.lifeMeditationStart),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: LifeTokens.accent,
                     foregroundColor: LifeTokens.bgPrimary,

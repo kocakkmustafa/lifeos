@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -44,17 +45,17 @@ class _BloodworkScreenState extends State<BloodworkScreen> {
   @override
   Widget build(BuildContext context) {
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Sağlık · Biyoloji · Kan tahlili',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.healthBloodworkTopBarLabel,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('SON TAHLİL · 14 ŞUBAT · PANEL 3',
+          Text(AppLocalizations.of(context)!.healthLastBloodworkMeta,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
-          Text('Tüm marker\'lar.',
+          Text(AppLocalizations.of(context)!.healthAllMarkersTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 12),
           Container(
@@ -102,7 +103,9 @@ class _BloodworkScreenState extends State<BloodworkScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          Text('${_markers.length} MARKER · 3 SINIR DIŞI',
+          Text(
+              AppLocalizations.of(context)!
+                  .healthMarkersOutOfRangeMeta(_markers.length),
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           for (var i = 0; i < _markers.length; i++)
@@ -119,7 +122,7 @@ class _BloodworkScreenState extends State<BloodworkScreen> {
                   side: const BorderSide(color: LifeTokens.accent),
                   shape: const StadiumBorder(),
                 ),
-                child: const Text('+ Panel ekle'),
+                child: Text(AppLocalizations.of(context)!.healthAddPanelButton),
               ),
               OutlinedButton(
                 onPressed: () {},
@@ -128,7 +131,7 @@ class _BloodworkScreenState extends State<BloodworkScreen> {
                   side: const BorderSide(color: LifeTokens.line),
                   shape: const StadiumBorder(),
                 ),
-                child: const Text('PDF olarak indir'),
+                child: Text(AppLocalizations.of(context)!.healthDownloadPdf),
               ),
               OutlinedButton(
                 onPressed: () {},
@@ -137,7 +140,7 @@ class _BloodworkScreenState extends State<BloodworkScreen> {
                   side: const BorderSide(color: LifeTokens.line),
                   shape: const StadiumBorder(),
                 ),
-                child: const Text('Doktora paylaş'),
+                child: Text(AppLocalizations.of(context)!.healthShareWithDoctor),
               ),
             ],
           ),
@@ -148,7 +151,7 @@ class _BloodworkScreenState extends State<BloodworkScreen> {
               border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
             child: Text(
-              'Panel PDF\'lerini sürükle bırak ya da fotoğraf çek — AI marker\'ları otomatik çıkarır. Referans aralıkları laboratuvara göre normalize edilir.',
+              AppLocalizations.of(context)!.healthBloodworkFooterHelp,
               style: LifeType.caption(context).copyWith(fontSize: 12),
             ),
           ),

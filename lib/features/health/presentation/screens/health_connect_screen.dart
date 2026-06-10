@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 
 /// Health Connect / HealthKit permissions and sync management screen.
@@ -31,6 +32,10 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
   bool _syncing = false;
   DateTime? _lastSync;
 
+  /// Conflict-resolution preference. false = prefer automatic (default),
+  /// true = prefer manual entries.
+  bool _preferManual = false;
+
   @override
   Widget build(BuildContext context) {
     final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
@@ -40,8 +45,8 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        title: const Text('Sağlık Entegrasyonları',
-            style: TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600)),
+        title: Text(AppLocalizations.of(context)!.healthConnectScreenTitle,
+            style: const TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600)),
         backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,
         elevation: 0,
         iconTheme: const IconThemeData(color: Color(0xFF1F1E1B), size: 18),
@@ -196,16 +201,16 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                     label: 'Prefer automatic (default)',
                     description:
                         'Uses wearable/API data. Manual entries kept as reference.',
-                    selected: true,
-                    onTap: () {},
+                    selected: !_preferManual,
+                    onTap: () => setState(() => _preferManual = false),
                   ),
                   const SizedBox(height: 6),
                   _ConflictOption(
                     label: 'Prefer manual',
                     description:
                         'Manual entries override automatic data when both exist.',
-                    selected: false,
-                    onTap: () {},
+                    selected: _preferManual,
+                    onTap: () => setState(() => _preferManual = true),
                   ),
                 ],
               ),

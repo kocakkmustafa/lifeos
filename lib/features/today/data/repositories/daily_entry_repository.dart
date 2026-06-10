@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 
 /// Offline-first repository for DailyEntry records.

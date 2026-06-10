@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/templates/data/template_registry.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -39,28 +40,72 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: _selectedDomain != null
-            ? 'Şablonlar · ${_selectedDomain!.label}'
-            : 'Şablon Kütüphanesi',
+            ? AppLocalizations.of(context)!
+                .templatesLibraryDomainHeader(_selectedDomain!.label)
+            : AppLocalizations.of(context)!.templatesLibraryTitle,
+      ),
+      floatingAction: FloatingActionButton.extended(
+        onPressed: () => context.push('/routines/new'),
+        backgroundColor: LifeTokens.accent,
+        foregroundColor: LifeTokens.bgPrimary,
+        icon: const Icon(Icons.add, size: 18),
+        label: Text(AppLocalizations.of(context)!.templatesScratchRoutine,
+            style: LifeType.body(context).copyWith(
+              color: LifeTokens.bgPrimary,
+              fontWeight: FontWeight.w600,
+            )),
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
         children: [
           // Hero header
           Text(
-            'Hazır Şablonlar',
+            AppLocalizations.of(context)!.templatesReadyHeading,
             style: LifeType.h1(context).copyWith(fontSize: 26),
           ),
           const SizedBox(height: 6),
           Text(
-            '${TemplateRegistry.all.length} uzman tasarımı · seç → özelleştir → kullan',
+            AppLocalizations.of(context)!
+                .templatesExpertDesignsTagline(TemplateRegistry.all.length),
             style: LifeType.caption(context),
+          ),
+          const SizedBox(height: LifeTokens.space5),
+
+          // "Senin için öneri" entry → recommendation flow
+          GestureDetector(
+            onTap: () => context.push('/recommend'),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+              decoration: BoxDecoration(
+                color: LifeTokens.accent.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                border: Border.all(
+                    color: LifeTokens.accent.withValues(alpha: 0.30)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.auto_awesome_outlined,
+                      size: 18, color: LifeTokens.accent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context)!.templatesRecommendCta,
+                      style: LifeType.caption(context),
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right,
+                      size: 18, color: LifeTokens.accent),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: LifeTokens.space5),
 
           // Search
           TextField(
             decoration: InputDecoration(
-              hintText: 'Şablon ara...',
+              hintText: AppLocalizations.of(context)!.templatesSearchHint,
               hintStyle: LifeType.body(context)
                   .copyWith(color: LifeTokens.inkTertiary),
               prefixIcon: const Icon(Icons.search,
@@ -93,7 +138,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _domainChip(null, 'Tümü'),
+              _domainChip(null, AppLocalizations.of(context)!.templatesDomainAll),
               for (final domain in TemplateDomain.values)
                 _domainChip(domain, domain.label),
             ],
@@ -102,7 +147,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
 
           // Results header
           Text(
-            '${templates.length} şablon',
+            AppLocalizations.of(context)!.templatesCount(templates.length),
             style: LifeType.sectionLabel(context),
           ),
           const SizedBox(height: LifeTokens.space2),
@@ -114,10 +159,10 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
               child: Center(
                 child: Column(
                   children: [
-                    Icon(Icons.search_off,
+                    const Icon(Icons.search_off,
                         color: LifeTokens.inkTertiary, size: 32),
                     const SizedBox(height: 8),
-                    Text('Eşleşen şablon yok',
+                    Text(AppLocalizations.of(context)!.templatesNoMatch,
                         style: LifeType.body(context)
                             .copyWith(color: LifeTokens.inkTertiary)),
                   ],
@@ -212,7 +257,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Icon(Icons.schedule,
+                    const Icon(Icons.schedule,
                         size: 12, color: LifeTokens.inkTertiary),
                     const SizedBox(width: 4),
                     Text(
@@ -221,11 +266,12 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
                           .copyWith(fontSize: 11),
                     ),
                     const SizedBox(width: 12),
-                    Icon(Icons.format_list_bulleted,
+                    const Icon(Icons.format_list_bulleted,
                         size: 12, color: LifeTokens.inkTertiary),
                     const SizedBox(width: 4),
                     Text(
-                      '${t.items.length} adım',
+                      AppLocalizations.of(context)!
+                          .templatesStepsCount(t.items.length),
                       style: LifeType.caption(context)
                           .copyWith(fontSize: 11),
                     ),

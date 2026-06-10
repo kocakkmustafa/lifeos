@@ -6,9 +6,8 @@ part of 'tracker_definition.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$TrackerDefinitionImpl _$$TrackerDefinitionImplFromJson(
-        Map<String, dynamic> json) =>
-    _$TrackerDefinitionImpl(
+_TrackerDefinition _$TrackerDefinitionFromJson(Map<String, dynamic> json) =>
+    _TrackerDefinition(
       id: json['id'] as String,
       key: json['key'] as String,
       module: $enumDecode(_$AppModuleEnumMap, json['module']),
@@ -21,8 +20,7 @@ _$TrackerDefinitionImpl _$$TrackerDefinitionImplFromJson(
       isActive: json['isActive'] as bool? ?? true,
     );
 
-Map<String, dynamic> _$$TrackerDefinitionImplToJson(
-        _$TrackerDefinitionImpl instance) =>
+Map<String, dynamic> _$TrackerDefinitionToJson(_TrackerDefinition instance) =>
     <String, dynamic>{
       'id': instance.id,
       'key': instance.key,

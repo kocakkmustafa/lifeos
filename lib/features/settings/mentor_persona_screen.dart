@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/mentor_persona_service.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/settings/mentor-persona` — Claude Design V2.
@@ -13,10 +14,12 @@ import 'package:lifeos/shared/design/tokens.dart';
 class MentorPersonaScreen extends ConsumerWidget {
   const MentorPersonaScreen({super.key});
 
+  // `id` (MentorPersona enum) is the stored/compared identity; only the
+  // displayed `name` is localized — resolved by id in [_personaName].
+  // `samples` stay as-is (no localization keys defined for them).
   static const _personas = <_PersonaInfo>[
     _PersonaInfo(
       id: MentorPersona.calm,
-      name: 'Sakin Koç',
       color: LifeTokens.success,
       samples: [
         '"Dün az uyumuşsun. Bugün kendine biraz alan ver, sert antrenmanı yarına bırakalım."',
@@ -25,7 +28,6 @@ class MentorPersonaScreen extends ConsumerWidget {
     ),
     _PersonaInfo(
       id: MentorPersona.tough,
-      name: 'Sert Koç',
       color: LifeTokens.warning,
       samples: [
         '"3 gündür antrenman atlıyorsun. Bahane değil, ayakkabıyı giy."',
@@ -34,7 +36,6 @@ class MentorPersonaScreen extends ConsumerWidget {
     ),
     _PersonaInfo(
       id: MentorPersona.stoic,
-      name: 'Stoik Bilge',
       color: LifeTokens.domainLife,
       samples: [
         '"Uyku elinde olan bir şey değildi. Bugün elinde olan şeye bak."',
@@ -43,9 +44,22 @@ class MentorPersonaScreen extends ConsumerWidget {
     ),
   ];
 
+  /// Localized display name for a persona (storage/compare use the enum id).
+  static String _personaName(AppLocalizations l10n, MentorPersona id) {
+    switch (id) {
+      case MentorPersona.calm:
+        return l10n.settingsMentorPersonaCalmName;
+      case MentorPersona.tough:
+        return l10n.settingsMentorPersonaToughName;
+      case MentorPersona.stoic:
+        return l10n.settingsMentorPersonaStoicName;
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(mentorPersonaProvider);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: LifeTokens.bgPrimary,
@@ -76,7 +90,7 @@ class MentorPersonaScreen extends ConsumerWidget {
                   ),
                   const Spacer(),
                   Text(
-                    'Kaydet',
+                    l10n.settingsMentorSaveButton,
                     style: LifeType.body(context).copyWith(
                       fontSize: 13,
                       color: LifeTokens.accent,
@@ -90,17 +104,18 @@ class MentorPersonaScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(28, 12, 28, 28),
                 children: [
-                  Text('MENTOR PERSONA',
+                  Text(l10n.settingsMentorSectionLabel,
                       style: LifeType.sectionLabel(context)),
                   const SizedBox(height: 14),
                   Text(
-                    '"Bir tonu seç. AI tüm cevaplarını bu sesle verecek."',
+                    l10n.settingsMentorIntroQuote,
                     style: LifeType.aiVoice(context).copyWith(fontSize: 16),
                   ),
                   const SizedBox(height: 28),
                   for (final p in _personas) ...[
                     _PersonaCard(
                       info: p,
+                      name: _personaName(l10n, p.id),
                       selected: current == p.id,
                       onTap: () => ref
                           .read(mentorPersonaProvider.notifier)
@@ -115,7 +130,7 @@ class MentorPersonaScreen extends ConsumerWidget {
                       border: Border(top: BorderSide(color: LifeTokens.line)),
                     ),
                     child: Text(
-                      'Persona, AI\'nın günlük cümlelerinde, refleksiyon sorularında ve Z-rapor özetlerinde belirleyici olur. Sohbet sırasında istediğin an değiştirebilirsin.',
+                      l10n.settingsMentorFooter,
                       style: LifeType.caption(context).copyWith(fontSize: 12),
                     ),
                   ),
@@ -131,12 +146,10 @@ class MentorPersonaScreen extends ConsumerWidget {
 
 class _PersonaInfo {
   final MentorPersona id;
-  final String name;
   final Color color;
   final List<String> samples;
   const _PersonaInfo({
     required this.id,
-    required this.name,
     required this.color,
     required this.samples,
   });
@@ -144,11 +157,13 @@ class _PersonaInfo {
 
 class _PersonaCard extends StatelessWidget {
   final _PersonaInfo info;
+  final String name;
   final bool selected;
   final VoidCallback onTap;
 
   const _PersonaCard({
     required this.info,
+    required this.name,
     required this.selected,
     required this.onTap,
   });
@@ -183,7 +198,7 @@ class _PersonaCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(info.name,
+                  child: Text(name,
                       style: LifeType.h2(context).copyWith(fontSize: 18)),
                 ),
                 Container(

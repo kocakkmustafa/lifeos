@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/education_providers.dart';
 import 'package:lifeos/features/education/domain/entities/education_settings.dart';
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class EducationSettingsSheet extends ConsumerStatefulWidget {
   const EducationSettingsSheet({super.key});
@@ -45,10 +46,10 @@ class _EducationSettingsSheetState
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('AYARLAR',
+                    Text(AppLocalizations.of(context)!.educationSettingsLabel,
                         style: LifeType.sectionLabel(context)),
                     const SizedBox(height: 6),
-                    Text('Eğitim Ayarları',
+                    Text(AppLocalizations.of(context)!.educationSettingsTitle,
                         style:
                             LifeType.h1(context).copyWith(fontSize: 20)),
                   ],
@@ -80,13 +81,13 @@ class _EducationSettingsSheetState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Bulut yedek & sync',
+                        Text(AppLocalizations.of(context)!.educationSettingsCloudBackupSync,
                             style: LifeType.body(context).copyWith(
                                 fontWeight: FontWeight.w600)),
                         Text(
                             settings.cloudSyncEnabled
-                                ? 'Aktif (son sync: bugün)'
-                                : 'Devre dışı',
+                                ? AppLocalizations.of(context)!.educationSettingsSyncActive
+                                : AppLocalizations.of(context)!.educationSettingsDisabled,
                             style: LifeType.caption(context)),
                       ],
                     ),
@@ -119,11 +120,11 @@ class _EducationSettingsSheetState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Günlük çalışma hedefi',
+                        Text(AppLocalizations.of(context)!.educationSettingsDailyStudyGoal,
                             style: LifeType.body(context).copyWith(
                                 fontWeight: FontWeight.w600)),
                         Text(
-                            'Seri için ${settings.minimumDailyMinutesForStreak} dakika',
+                            AppLocalizations.of(context)!.educationSettingsMinutesForStreak(settings.minimumDailyMinutesForStreak),
                             style: LifeType.caption(context)),
                       ],
                     ),
@@ -140,12 +141,12 @@ class _EducationSettingsSheetState
               ),
             ),
             const SizedBox(height: LifeTokens.space5),
-            Text('GELİŞTİRİCİ / DEBUG',
+            Text(AppLocalizations.of(context)!.educationSettingsDeveloperDebug,
                 style: LifeType.sectionLabel(context)),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text('Premium simüle et (Pro)',
+              title: Text(AppLocalizations.of(context)!.educationSettingsSimulatePremium,
                   style: LifeType.body(context)),
               value: settings.paywallTier == EducationPaywallTier.pro ||
                   settings.paywallTier == EducationPaywallTier.elite,

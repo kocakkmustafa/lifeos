@@ -8,7 +8,7 @@ part of 'growth_profile_model.dart';
 
 class GrowthProfileModelAdapter extends TypeAdapter<GrowthProfileModel> {
   @override
-  final int typeId = 30;
+  final typeId = 30;
 
   @override
   GrowthProfileModel read(BinaryReader reader) {
@@ -20,7 +20,7 @@ class GrowthProfileModelAdapter extends TypeAdapter<GrowthProfileModel> {
       ..careerGoal = fields[0] as String
       ..interests = (fields[1] as List).cast<String>()
       ..skillLevel = fields[2] as String
-      ..timeHorizonMonths = fields[3] as int
+      ..timeHorizonMonths = (fields[3] as num).toInt()
       ..learningPreference = fields[4] as String
       ..preferredStudyHours = (fields[5] as List).cast<int>()
       ..focusIntensity = fields[6] as String

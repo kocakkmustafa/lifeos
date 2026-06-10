@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/today/data/repositories/lifestyle_repository.dart';
 import 'package:lifeos/features/today/domain/models/lifestyle_factor_model.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 // ── State providers ─────────────────────────────────────────────
@@ -84,15 +85,15 @@ class _LifestyleJournalScreenState
     final saved = ref.watch(_savedProvider);
 
     return GlassScreenScaffold(
-      title: 'Yaşam Günlüğü',
+      title: AppLocalizations.of(context)!.todayLifestyleTitle,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           // ── Caffeine ────────────────────────────────────────
           _buildStepperSection(
             icon: '\u{2615}',
-            label: 'Kafein',
-            sublabel: 'bugünkü fincan',
+            label: AppLocalizations.of(context)!.todayLifestyleCaffeine,
+            sublabel: AppLocalizations.of(context)!.todayLifestyleCaffeineSub,
             value: caffeine,
             max: 10,
             onChanged: (v) =>
@@ -103,8 +104,8 @@ class _LifestyleJournalScreenState
           // ── Alcohol ─────────────────────────────────────────
           _buildStepperSection(
             icon: '\u{1F377}',
-            label: 'Alkol',
-            sublabel: 'bugünkü birim',
+            label: AppLocalizations.of(context)!.todayLifestyleAlcohol,
+            sublabel: AppLocalizations.of(context)!.todayLifestyleAlcoholSub,
             value: alcohol.toInt(),
             max: 10,
             onChanged: (v) =>
@@ -115,7 +116,7 @@ class _LifestyleJournalScreenState
           // ── Screen Time ─────────────────────────────────────
           _buildSliderSection(
             icon: '\u{1F4F1}',
-            label: 'Ekran Süresi',
+            label: AppLocalizations.of(context)!.todayLifestyleScreenTime,
             value: screenTime.toDouble(),
             min: 0,
             max: 600,
@@ -129,7 +130,7 @@ class _LifestyleJournalScreenState
           // ── Outdoor Time ────────────────────────────────────
           _buildSliderSection(
             icon: '\u{1F333}',
-            label: 'Dışarıda Süre',
+            label: AppLocalizations.of(context)!.todayLifestyleOutdoorTime,
             value: outdoorTime.toDouble(),
             min: 0,
             max: 300,
@@ -143,8 +144,8 @@ class _LifestyleJournalScreenState
           // ── Social Interactions ─────────────────────────────
           _buildStepperSection(
             icon: '\u{1F465}',
-            label: 'Sosyal Etkileşim',
-            sublabel: 'anlamlı temas',
+            label: AppLocalizations.of(context)!.todayLifestyleSocial,
+            sublabel: AppLocalizations.of(context)!.todayLifestyleSocialSub,
             value: social,
             max: 10,
             onChanged: (v) =>
@@ -165,7 +166,7 @@ class _LifestyleJournalScreenState
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      'Stres Seviyesi',
+                      AppLocalizations.of(context)!.todayLifestyleStressLevel,
                       style: LifeType.body(context).copyWith(
                           fontSize: 15, fontWeight: FontWeight.w600),
                     ),
@@ -180,7 +181,7 @@ class _LifestyleJournalScreenState
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Text('Sakin',
+                    Text(AppLocalizations.of(context)!.todayLifestyleStressCalm,
                         style: LifeType.caption(context).copyWith(
                             fontSize: 10, color: LifeTokens.inkTertiary)),
                     Expanded(
@@ -204,7 +205,7 @@ class _LifestyleJournalScreenState
                         ),
                       ),
                     ),
-                    Text('Maks',
+                    Text(AppLocalizations.of(context)!.todayLifestyleStressMax,
                         style: LifeType.caption(context).copyWith(
                             fontSize: 10, color: LifeTokens.inkTertiary)),
                   ],
@@ -225,7 +226,7 @@ class _LifestyleJournalScreenState
                         color: LifeTokens.inkTertiary, size: 20),
                     const SizedBox(width: 8),
                     Text(
-                      'Notlar',
+                      AppLocalizations.of(context)!.todayLifestyleNotes,
                       style: LifeType.body(context).copyWith(
                           fontSize: 15, fontWeight: FontWeight.w600),
                     ),
@@ -237,7 +238,7 @@ class _LifestyleJournalScreenState
                   maxLines: 4,
                   style: LifeType.body(context),
                   decoration: InputDecoration(
-                    hintText: 'Bugünkü dikkat çeken bir şey...',
+                    hintText: AppLocalizations.of(context)!.todayLifestyleNotesHint,
                     hintStyle: LifeType.body(context)
                         .copyWith(color: LifeTokens.inkTertiary),
                     filled: true,
@@ -275,7 +276,9 @@ class _LifestyleJournalScreenState
               ),
               onPressed: saved ? null : _save,
               child: Text(
-                saved ? 'Kaydedildi' : 'Günlüğü kaydet',
+                saved
+                    ? AppLocalizations.of(context)!.todaySaved
+                    : AppLocalizations.of(context)!.todayLifestyleSave,
                 style: LifeType.body(context)
                     .copyWith(fontWeight: FontWeight.w600),
               ),
@@ -450,7 +453,7 @@ class _LifestyleJournalScreenState
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Yaşam günlüğü kaydedildi',
+          content: Text(AppLocalizations.of(context)!.todayLifestyleSavedSnack,
               style: LifeType.body(context)
                   .copyWith(color: LifeTokens.bgPrimary)),
           backgroundColor: LifeTokens.success,

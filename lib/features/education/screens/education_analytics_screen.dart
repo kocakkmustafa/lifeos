@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// `/education/analytics` — Claude Design V2.
 ///
@@ -37,14 +38,14 @@ class EducationAnalyticsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Eğitim · Analytics',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.educationAnalyticsAppBar,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('30 günün haritası.',
+          Text(AppLocalizations.of(context)!.educationAnalyticsSubtitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 12),
           Container(
@@ -60,15 +61,15 @@ class EducationAnalyticsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 22),
-          const Row(
+          Row(
             children: [
-              Expanded(child: _Kpi(l: 'Toplam saat', v: '72', u: 'sa', d: '+11sa · vs 30g')),
-              Expanded(child: _Kpi(l: 'Streak', v: '23', u: 'gün', d: 'en uzun')),
-              Expanded(child: _Kpi(l: 'Odak %', v: '82', u: '%', d: '+6 puan')),
+              Expanded(child: _Kpi(l: AppLocalizations.of(context)!.educationAnalyticsKpiTotalHours, v: '72', u: 'sa', d: '+11sa · vs 30g')),
+              Expanded(child: _Kpi(l: AppLocalizations.of(context)!.educationAnalyticsKpiStreak, v: '23', u: 'gün', d: 'en uzun')),
+              Expanded(child: _Kpi(l: AppLocalizations.of(context)!.educationAnalyticsKpiFocusPercent, v: '82', u: '%', d: '+6 puan')),
             ],
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('SON 30 GÜN · GÜNLÜK SAAT',
+          Text(AppLocalizations.of(context)!.educationAnalyticsDailyHours,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           GridView.count(
@@ -103,7 +104,7 @@ class EducationAnalyticsScreen extends ConsumerWidget {
                 spacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text('az',
+                  Text(AppLocalizations.of(context)!.educationAnalyticsLegendLow,
                       style: LifeType.numCaption(context).copyWith(
                         fontSize: 10.5,
                         color: LifeTokens.inkTertiary,
@@ -117,14 +118,14 @@ class EducationAnalyticsScreen extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                  Text('çok',
+                  Text(AppLocalizations.of(context)!.educationAnalyticsLegendHigh,
                       style: LifeType.numCaption(context).copyWith(
                         fontSize: 10.5,
                         color: LifeTokens.inkTertiary,
                       )),
                 ],
               ),
-              Text('bugün',
+              Text(AppLocalizations.of(context)!.educationAnalyticsLegendToday,
                   style: LifeType.numCaption(context).copyWith(
                     fontSize: 10.5,
                     color: LifeTokens.inkTertiary,
@@ -132,7 +133,7 @@ class EducationAnalyticsScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('SAATE GÖRE ODAK YOĞUNLUĞU',
+          Text(AppLocalizations.of(context)!.educationAnalyticsFocusByHour,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           SizedBox(
@@ -180,7 +181,7 @@ class EducationAnalyticsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('KONU DAĞILIMI', style: LifeType.sectionLabel(context)),
+          Text(AppLocalizations.of(context)!.educationAnalyticsSubjectDistribution, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           for (final s in _subjects) _subjectRow(context, s),
           const SizedBox(height: 22),
@@ -190,7 +191,7 @@ class EducationAnalyticsScreen extends ConsumerWidget {
               border: Border(top: BorderSide(color: LifeTokens.line)),
             ),
             child: Text(
-              'Odak %, pomodoro içi kesinti ve telefon kullanımına bakar. Saat-yoğunluğu son 90g rolling.',
+              AppLocalizations.of(context)!.educationAnalyticsFootnote,
               style: LifeType.caption(context).copyWith(fontSize: 12),
             ),
           ),

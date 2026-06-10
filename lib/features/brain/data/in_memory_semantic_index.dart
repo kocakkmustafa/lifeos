@@ -1,0 +1,30 @@
+import 'package:lifeos/features/brain/domain/semantic_index.dart';
+
+/// Saf bellek-içi [SemanticIndex] (cosine brute-force) — test + GraphRAG
+/// mantığını ObjectBox-HNSW olmadan doğrulamak için. ObjectBox impl'i AYNI
+/// arayüzü uygular → GraphRagRetriever hiç değişmez.
+class InMemorySemanticIndex implements SemanticIndex {
+  final Map<String, List<double>> _vectors = {};
+
+  @override
+  Future<void> put(String cellId, List<double> vector) async {
+    _vectors[cellId] = vector;
+  }
+
+  @override
+  Future<void> remove(String cellId) async {
+    _vectors.remove(cellId);
+  }
+
+  @override
+  Future<int> size() async => _vectors.length;
+
+  @override
+  Future<List<ScoredId>> nearest(List<double> query, {int k = 8}) async {
+    final scored = _vectors.entries
+        .map((e) => ScoredId(e.key, cosineSimilarity(query, e.value)))
+        .toList()
+      ..sort((a, b) => b.score.compareTo(a.score));
+    return scored.take(k).toList();
+  }
+}

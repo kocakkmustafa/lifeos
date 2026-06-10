@@ -1,4 +1,4 @@
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 /// Status of a metric compared to the user's personal 30-day baseline.
 enum BaselineStatus { aboveNormal, normal, belowNormal, noData }

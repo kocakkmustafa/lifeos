@@ -16,10 +16,13 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.5.0+9
+version: 1.5.0+15
 
 environment:
-  sdk: '>=3.3.0 <4.0.0'
+  # Raised for the Brain v2 unblock stack: flutter_gemma 0.16.x wants >=3.6.0,
+  # json_serializable 6.13.x wants >=3.9.0, and drift 2.33 wants >=3.10.0 — so
+  # the binding floor is drift's 3.10.0. (Toolchain in use is Dart 3.11.)
+  sdk: '>=3.10.0 <4.0.0'
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -38,10 +41,10 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_riverpod: ^2.5.1
   go_router: ^17.0.1
-  freezed_annotation: ^2.2.0
+  freezed_annotation: ^3.1.0
   json_annotation: ^4.9.0
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
+  hive_ce: ^2.19.3
+  hive_ce_flutter: ^2.3.4
   uuid: ^4.5.3
   supabase_flutter: ^2.12.0
   flutter_secure_storage: ^10.0.0
@@ -50,15 +53,30 @@ dependencies:
   shared_preferences: ^2.5.4
   speech_to_text: ^7.3.0
   permission_handler: ^12.0.1
+  awesome_notifications: ^0.10.1
   path_provider: ^2.1.5
   image_picker: ^1.2.1
+  # Brain v2 capture I/O (real impls behind capture_services.dart abstractions):
+  # audio (Z-report voice) = record, location/geofence = geolocator.
+  # image_picker (above) already covers food-photo capture. Each real impl is a
+  # SEPARATE file that the DI layer can override onto the safe stub providers.
+  # record 7.x needs Dart >=3.12; this toolchain is 3.11, so pinned to the 6.x
+  # line (last supporting Dart 3.11). Bump to ^7 once the SDK floor rises.
+  record: ^6.2.1
+  geolocator: ^14.0.2
   fl_chart: ^1.1.1
   table_calendar: ^3.2.0
   timeago: ^3.7.1
   logging: ^1.2.0
-  drift: ^2.21.0
-  sqlcipher_flutter_libs: ^0.6.0+1
-  sqlite3: ^2.9.4
+  # Brain v2 unblock 3/N: drift 2.33 ships sqlite3 ^3.x support; combined with
+  # flutter_gemma's sqlite3 ^3.3.0 they resolve together at sqlite3 3.3.x.
+  # sqlcipher_flutter_libs REMOVED — encryption now via the bundled
+  # SQLite3MultipleCiphers native (drift's official `source: sqlite3mc` hook,
+  # see the `hooks:` block at the bottom of this file). PRAGMA cipher='sqlcipher'
+  # + PRAGMA legacy=4 in db_factory.dart open existing stock-v4 SQLCipher DBs
+  # transparently (no custom kdf_iter/page_size in LifeOS).
+  drift: ^2.33.0
+  sqlite3: ^3.3.1
   path: ^1.9.1
   crypto: ^3.0.7
   rxdart: ^0.28.0
@@ -76,6 +94,13 @@ dependencies:
   # injected via --dart-define=SENTRY_DSN=...). Strict opt-out by default
   # via privacy settings.
   sentry_flutter: ^9.6.0
+  # Brain v2 / on-device AI: now UNBLOCKED (drift 2.33 + sqlite3 3.3 above).
+  # flutter_gemma drives the on-device Gemma engine + EmbeddingGemma (RAG).
+  # The engine wrapper at
+  # lib/features/brain/integrations/flutter_gemma_local_ai_service.dart is still
+  # a SAFE SKELETON (its flutter_gemma import stays commented until activation —
+  # a separate step). Pinned to avoid the package's fast-moving API surprises.
+  flutter_gemma: ^0.16.3
 
 dev_dependencies:
   flutter_test:
@@ -91,12 +116,23 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
-  build_runner: ^2.3.3
-  freezed: ^2.3.2
-  json_serializable: ^6.6.1
-  hive_generator: ^2.0.0
+  build_runner: ^2.4.13
+  freezed: ^3.2.5
+  json_serializable: ^6.8.0
+  hive_ce_generator: ^1.8.1
   flutter_launcher_icons: ^0.14.4
-  drift_dev: ^2.21.2
+  drift_dev: ^2.33.0
+
+# Native-asset hook: build the `sqlite3` package against SQLite3MultipleCiphers
+# (sqlite3mc) instead of vanilla SQLite. This bundles an encryption-capable
+# SQLite at link time (replacing the removed sqlcipher_flutter_libs). With
+# `PRAGMA cipher='sqlcipher'; PRAGMA legacy=4;` it opens existing SQLCipher v4
+# databases transparently. Official drift guidance:
+# https://drift.simonbinder.eu/platforms/encryption/
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

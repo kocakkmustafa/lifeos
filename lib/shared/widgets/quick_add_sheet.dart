@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 
 /// Universal quick-add bottom sheet for fast data entry from any screen.
@@ -101,9 +102,9 @@ class _QuickAddSheetState extends State<QuickAddSheet>
                 const Icon(Icons.bolt_rounded,
                     color: GlassTheme.primary, size: 22),
                 const SizedBox(width: 8),
-                const Text(
-                  'Hizli Ekle',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.of(context)!.miscQuickAddTitle,
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: GlassTheme.textPrimary,
@@ -121,14 +122,14 @@ class _QuickAddSheetState extends State<QuickAddSheet>
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: GlassTheme.cardBorder),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.arrow_back_rounded,
+                          const Icon(Icons.arrow_back_rounded,
                               color: GlassTheme.textSecondary, size: 16),
-                          SizedBox(width: 4),
-                          Text('Geri',
-                              style: TextStyle(
+                          const SizedBox(width: 4),
+                          Text(AppLocalizations.of(context)!.miscQuickAddBack,
+                              style: const TextStyle(
                                   color: GlassTheme.textSecondary,
                                   fontSize: 13)),
                         ],
@@ -152,7 +153,7 @@ class _QuickAddSheetState extends State<QuickAddSheet>
                   ? _buildSuccessOverlay()
                   : _activeForm != null
                       ? _buildMiniForm(_activeForm!)
-                      : _buildGrid(),
+                      : _buildGrid(context),
             ),
           ),
         ],
@@ -188,8 +189,8 @@ class _QuickAddSheetState extends State<QuickAddSheet>
     );
   }
 
-  Widget _buildGrid() {
-    final items = _quickAddItems;
+  Widget _buildGrid(BuildContext context) {
+    final items = _quickAddItems(context);
     return GridView.count(
       crossAxisCount: 3,
       shrinkWrap: true,
@@ -272,68 +273,71 @@ class _QuickAddSheetState extends State<QuickAddSheet>
     }
   }
 
-  List<_QuickAddItem> get _quickAddItems => const [
-        _QuickAddItem(
-            key: 'water',
-            label: 'Su',
-            icon: Icons.water_drop_rounded,
-            color: Color(0xFF4DABF7)),
-        _QuickAddItem(
-            key: 'meal',
-            label: 'Yemek',
-            icon: Icons.restaurant_rounded,
-            color: Color(0xFFFF922B)),
-        _QuickAddItem(
-            key: 'medication',
-            label: 'Ilac',
-            icon: Icons.medication_rounded,
-            color: Color(0xFFDA77F2)),
-        _QuickAddItem(
-            key: 'weight',
-            label: 'Kilo',
-            icon: Icons.monitor_weight_rounded,
-            color: Color(0xFF51CF66)),
-        _QuickAddItem(
-            key: 'mood',
-            label: 'Ruh Hali',
-            icon: Icons.emoji_emotions_rounded,
-            color: Color(0xFFFFD43B)),
-        _QuickAddItem(
-            key: 'sleep',
-            label: 'Uyku',
-            icon: Icons.bedtime_rounded,
-            color: Color(0xFF748FFC)),
-        _QuickAddItem(
-            key: 'expense',
-            label: 'Harcama',
-            icon: Icons.shopping_cart_rounded,
-            color: Color(0xFFFF6B6B)),
-        _QuickAddItem(
-            key: 'income',
-            label: 'Gelir',
-            icon: Icons.account_balance_wallet_rounded,
-            color: Color(0xFF00D1B2)),
-        _QuickAddItem(
-            key: 'note',
-            label: 'Not',
-            icon: Icons.note_add_rounded,
-            color: Color(0xFF8B949E)),
-        _QuickAddItem(
-            key: 'exercise',
-            label: 'Egzersiz',
-            icon: Icons.fitness_center_rounded,
-            color: Color(0xFFF06595)),
-        _QuickAddItem(
-            key: 'steps',
-            label: 'Adim',
-            icon: Icons.directions_walk_rounded,
-            color: Color(0xFF20C997)),
-        _QuickAddItem(
-            key: 'routine',
-            label: 'Rutin',
-            icon: Icons.checklist_rounded,
-            color: Color(0xFFCE9FFC)),
-      ];
+  List<_QuickAddItem> _quickAddItems(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      _QuickAddItem(
+          key: 'water',
+          label: l10n.miscQuickAddWater,
+          icon: Icons.water_drop_rounded,
+          color: const Color(0xFF4DABF7)),
+      _QuickAddItem(
+          key: 'meal',
+          label: l10n.miscQuickAddMeal,
+          icon: Icons.restaurant_rounded,
+          color: const Color(0xFFFF922B)),
+      _QuickAddItem(
+          key: 'medication',
+          label: l10n.miscQuickAddMedication,
+          icon: Icons.medication_rounded,
+          color: const Color(0xFFDA77F2)),
+      _QuickAddItem(
+          key: 'weight',
+          label: l10n.miscQuickAddWeight,
+          icon: Icons.monitor_weight_rounded,
+          color: const Color(0xFF51CF66)),
+      _QuickAddItem(
+          key: 'mood',
+          label: l10n.miscQuickAddMood,
+          icon: Icons.emoji_emotions_rounded,
+          color: const Color(0xFFFFD43B)),
+      _QuickAddItem(
+          key: 'sleep',
+          label: l10n.miscQuickAddSleep,
+          icon: Icons.bedtime_rounded,
+          color: const Color(0xFF748FFC)),
+      _QuickAddItem(
+          key: 'expense',
+          label: l10n.miscQuickAddExpense,
+          icon: Icons.shopping_cart_rounded,
+          color: const Color(0xFFFF6B6B)),
+      _QuickAddItem(
+          key: 'income',
+          label: l10n.miscQuickAddIncome,
+          icon: Icons.account_balance_wallet_rounded,
+          color: const Color(0xFF00D1B2)),
+      _QuickAddItem(
+          key: 'note',
+          label: l10n.miscQuickAddNote,
+          icon: Icons.note_add_rounded,
+          color: const Color(0xFF8B949E)),
+      _QuickAddItem(
+          key: 'exercise',
+          label: l10n.miscQuickAddExercise,
+          icon: Icons.fitness_center_rounded,
+          color: const Color(0xFFF06595)),
+      _QuickAddItem(
+          key: 'steps',
+          label: l10n.miscQuickAddSteps,
+          icon: Icons.directions_walk_rounded,
+          color: const Color(0xFF20C997)),
+      _QuickAddItem(
+          key: 'routine',
+          label: l10n.miscQuickAddRoutine,
+          icon: Icons.checklist_rounded,
+          color: const Color(0xFFCE9FFC)),
+    ];
+  }
 }
 
 class _QuickAddItem {
@@ -394,10 +398,10 @@ class _SaveButton extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(14),
         ),
-        child: const Text(
-          'Kaydet',
+        child: Text(
+          AppLocalizations.of(context)!.miscQuickAddSave,
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w700,
             fontSize: 15,
@@ -493,14 +497,14 @@ class _WaterForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _FormHeader(
-          title: 'Su Ekle',
+        _FormHeader(
+          title: AppLocalizations.of(context)!.miscWaterFormTitle,
           icon: Icons.water_drop_rounded,
-          color: Color(0xFF4DABF7),
+          color: const Color(0xFF4DABF7),
         ),
         const SizedBox(height: 16),
-        const Text('Miktar sec:',
-            style: TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
+        Text(AppLocalizations.of(context)!.miscWaterFormSelectAmount,
+            style: const TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -565,15 +569,15 @@ class _WeightFormState extends State<_WeightForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _FormHeader(
-          title: 'Kilo Kaydet',
+        _FormHeader(
+          title: AppLocalizations.of(context)!.miscWeightFormTitle,
           icon: Icons.monitor_weight_rounded,
-          color: Color(0xFF51CF66),
+          color: const Color(0xFF51CF66),
         ),
         const SizedBox(height: 16),
         _inputField(
           controller: _controller,
-          hint: 'Kilonuz (kg)',
+          hint: AppLocalizations.of(context)!.miscWeightFormHint,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
         const SizedBox(height: 16),
@@ -596,28 +600,28 @@ class _MoodForm extends StatefulWidget {
 class _MoodFormState extends State<_MoodForm> {
   int? _selectedMood;
 
-  static const _moods = [
-    ('😢', 'Cok Kotu'),
-    ('😟', 'Kotu'),
-    ('😐', 'Normal'),
-    ('😊', 'Iyi'),
-    ('😄', 'Harika'),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final moods = <(String, String)>[
+      ('😢', l10n.miscMoodVeryBad),
+      ('😟', l10n.miscMoodBad),
+      ('😐', l10n.miscMoodNormal),
+      ('😊', l10n.miscMoodGood),
+      ('😄', l10n.miscMoodGreat),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _FormHeader(
-          title: 'Ruh Halin Nasil?',
+        _FormHeader(
+          title: l10n.miscMoodFormTitle,
           icon: Icons.emoji_emotions_rounded,
-          color: Color(0xFFFFD43B),
+          color: const Color(0xFFFFD43B),
         ),
         const SizedBox(height: 20),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: List.generate(_moods.length, (i) {
+          children: List.generate(moods.length, (i) {
             final selected = _selectedMood == i;
             return GestureDetector(
               onTap: () => setState(() => _selectedMood = i),
@@ -638,10 +642,10 @@ class _MoodFormState extends State<_MoodForm> {
                 ),
                 child: Column(
                   children: [
-                    Text(_moods[i].$1, style: const TextStyle(fontSize: 28)),
+                    Text(moods[i].$1, style: const TextStyle(fontSize: 28)),
                     const SizedBox(height: 4),
                     Text(
-                      _moods[i].$2,
+                      moods[i].$2,
                       style: TextStyle(
                         fontSize: 10,
                         color: selected
@@ -683,17 +687,6 @@ class _ExpenseFormState extends State<_ExpenseForm> {
   final _controller = TextEditingController();
   String? _selectedCategory;
 
-  static const _categories = [
-    'Yiyecek',
-    'Ulasim',
-    'Alisveris',
-    'Fatura',
-    'Saglik',
-    'Egitim',
-    'Eglence',
-    'Diger',
-  ];
-
   @override
   void dispose() {
     _controller.dispose();
@@ -702,28 +695,39 @@ class _ExpenseFormState extends State<_ExpenseForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final categories = <String>[
+      l10n.miscExpenseCatFood,
+      l10n.miscExpenseCatTransport,
+      l10n.miscExpenseCatShopping,
+      l10n.miscExpenseCatBill,
+      l10n.miscExpenseCatHealth,
+      l10n.miscExpenseCatEducation,
+      l10n.miscExpenseCatEntertainment,
+      l10n.miscCategoryOther,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _FormHeader(
-          title: 'Harcama Ekle',
+        _FormHeader(
+          title: l10n.miscExpenseFormTitle,
           icon: Icons.shopping_cart_rounded,
-          color: Color(0xFFFF6B6B),
+          color: const Color(0xFFFF6B6B),
         ),
         const SizedBox(height: 16),
         _inputField(
           controller: _controller,
-          hint: 'Tutar (TL)',
+          hint: l10n.miscAmountTryHint,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
         const SizedBox(height: 12),
-        const Text('Kategori:',
-            style: TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
+        Text(l10n.miscCategoryLabel,
+            style: const TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: _categories
+          children: categories
               .map((c) => _QuickChip(
                     label: c,
                     selected: _selectedCategory == c,
@@ -753,15 +757,6 @@ class _IncomeFormState extends State<_IncomeForm> {
   final _controller = TextEditingController();
   String? _selectedCategory;
 
-  static const _categories = [
-    'Maas',
-    'Serbest',
-    'Yatirim',
-    'Hediye',
-    'Iade',
-    'Diger',
-  ];
-
   @override
   void dispose() {
     _controller.dispose();
@@ -770,28 +765,37 @@ class _IncomeFormState extends State<_IncomeForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final categories = <String>[
+      l10n.miscIncomeCatSalary,
+      l10n.miscIncomeCatFreelance,
+      l10n.miscIncomeCatInvestment,
+      l10n.miscIncomeCatGift,
+      l10n.miscIncomeCatRefund,
+      l10n.miscCategoryOther,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _FormHeader(
-          title: 'Gelir Ekle',
+        _FormHeader(
+          title: l10n.miscIncomeFormTitle,
           icon: Icons.account_balance_wallet_rounded,
-          color: Color(0xFF00D1B2),
+          color: const Color(0xFF00D1B2),
         ),
         const SizedBox(height: 16),
         _inputField(
           controller: _controller,
-          hint: 'Tutar (TL)',
+          hint: l10n.miscAmountTryHint,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
         const SizedBox(height: 12),
-        const Text('Kategori:',
-            style: TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
+        Text(l10n.miscCategoryLabel,
+            style: const TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: _categories
+          children: categories
               .map((c) => _QuickChip(
                     label: c,
                     selected: _selectedCategory == c,
@@ -831,15 +835,15 @@ class _NoteFormState extends State<_NoteForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _FormHeader(
-          title: 'Hizli Not',
+        _FormHeader(
+          title: AppLocalizations.of(context)!.miscNoteFormTitle,
           icon: Icons.note_add_rounded,
-          color: Color(0xFF8B949E),
+          color: const Color(0xFF8B949E),
         ),
         const SizedBox(height: 16),
         _inputField(
           controller: _controller,
-          hint: 'Notunuzu yazin...',
+          hint: AppLocalizations.of(context)!.miscNoteFormHint,
           maxLines: 4,
         ),
         const SizedBox(height: 16),
@@ -863,26 +867,32 @@ class _SleepFormState extends State<_SleepForm> {
   double _hours = 7.0;
   double _quality = 3.0;
 
-  static const _qualityLabels = ['Cok Kotu', 'Kotu', 'Normal', 'Iyi', 'Harika'];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final qualityLabels = <String>[
+      l10n.miscMoodVeryBad,
+      l10n.miscMoodBad,
+      l10n.miscMoodNormal,
+      l10n.miscMoodGood,
+      l10n.miscMoodGreat,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _FormHeader(
-          title: 'Uyku Kaydet',
+        _FormHeader(
+          title: l10n.miscSleepFormTitle,
           icon: Icons.bedtime_rounded,
-          color: Color(0xFF748FFC),
+          color: const Color(0xFF748FFC),
         ),
         const SizedBox(height: 20),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Sure:',
-                style: TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
+            Text(l10n.miscSleepDurationLabel,
+                style: const TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
             Text(
-              '${_hours.toStringAsFixed(1)} saat',
+              l10n.miscSleepHoursValue(_hours.toStringAsFixed(1)),
               style: const TextStyle(
                 color: Color(0xFF748FFC),
                 fontWeight: FontWeight.w700,
@@ -904,10 +914,10 @@ class _SleepFormState extends State<_SleepForm> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Kalite:',
-                style: TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
+            Text(l10n.miscSleepQualityLabel,
+                style: const TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
             Text(
-              _qualityLabels[_quality.round() - 1],
+              qualityLabels[_quality.round() - 1],
               style: const TextStyle(
                 color: Color(0xFF748FFC),
                 fontWeight: FontWeight.w700,
@@ -943,75 +953,80 @@ class _MedicationForm extends StatefulWidget {
 }
 
 class _MedicationFormState extends State<_MedicationForm> {
-  final Map<String, bool> _meds = {
-    'Vitamin D': false,
-    'Omega 3': false,
-    'Multivitamin': false,
-    'Probiyotik': false,
-    'Demir': false,
-    'Magnezyum': false,
-  };
+  final List<bool> _checked = List<bool>.filled(6, false);
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final medLabels = <String>[
+      l10n.miscMedVitaminD,
+      l10n.miscMedOmega3,
+      l10n.miscMedMultivitamin,
+      l10n.miscMedProbiotic,
+      l10n.miscMedIron,
+      l10n.miscMedMagnesium,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _FormHeader(
-          title: 'Ilac Takibi',
+        _FormHeader(
+          title: l10n.miscMedicationFormTitle,
           icon: Icons.medication_rounded,
-          color: Color(0xFFDA77F2),
+          color: const Color(0xFFDA77F2),
         ),
         const SizedBox(height: 16),
-        const Text("Bugunun ilaclari:",
-            style: TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
+        Text(l10n.miscMedicationTodayLabel,
+            style: const TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
         const SizedBox(height: 8),
-        ..._meds.entries.map((e) => Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: GestureDetector(
-                onTap: () => setState(() => _meds[e.key] = !e.value),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: e.value
-                        ? const Color(0xFFDA77F2).withValues(alpha: 0.12)
-                        : GlassTheme.cardGlass,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: e.value
-                          ? const Color(0xFFDA77F2).withValues(alpha: 0.4)
-                          : GlassTheme.cardBorder,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        e.value
-                            ? Icons.check_circle_rounded
-                            : Icons.circle_outlined,
-                        color: e.value
-                            ? const Color(0xFFDA77F2)
-                            : GlassTheme.textTertiary,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        e.key,
-                        style: TextStyle(
-                          color: e.value
-                              ? GlassTheme.textPrimary
-                              : GlassTheme.textSecondary,
-                          fontWeight:
-                              e.value ? FontWeight.w600 : FontWeight.w400,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
+        ...List.generate(medLabels.length, (i) {
+          final checked = _checked[i];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: GestureDetector(
+              onTap: () => setState(() => _checked[i] = !checked),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: checked
+                      ? const Color(0xFFDA77F2).withValues(alpha: 0.12)
+                      : GlassTheme.cardGlass,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: checked
+                        ? const Color(0xFFDA77F2).withValues(alpha: 0.4)
+                        : GlassTheme.cardBorder,
                   ),
                 ),
+                child: Row(
+                  children: [
+                    Icon(
+                      checked
+                          ? Icons.check_circle_rounded
+                          : Icons.circle_outlined,
+                      color: checked
+                          ? const Color(0xFFDA77F2)
+                          : GlassTheme.textTertiary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      medLabels[i],
+                      style: TextStyle(
+                        color: checked
+                            ? GlassTheme.textPrimary
+                            : GlassTheme.textSecondary,
+                        fontWeight:
+                            checked ? FontWeight.w600 : FontWeight.w400,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            )),
+            ),
+          );
+        }),
         const SizedBox(height: 12),
         _SaveButton(onTap: widget.onSave, color: const Color(0xFFDA77F2)),
       ],
@@ -1033,17 +1048,6 @@ class _ExerciseFormState extends State<_ExerciseForm> {
   final _durationController = TextEditingController();
   String? _selectedType;
 
-  static const _types = [
-    'Kosu',
-    'Yuruyus',
-    'Agirlik',
-    'Yoga',
-    'Yuzme',
-    'Bisiklet',
-    'HIIT',
-    'Pilates',
-  ];
-
   @override
   void dispose() {
     _durationController.dispose();
@@ -1052,28 +1056,39 @@ class _ExerciseFormState extends State<_ExerciseForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final types = <String>[
+      l10n.miscExerciseRunning,
+      l10n.miscExerciseWalking,
+      l10n.miscExerciseWeights,
+      l10n.miscExerciseYoga,
+      l10n.miscExerciseSwimming,
+      l10n.miscExerciseCycling,
+      'HIIT',
+      l10n.miscExercisePilates,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _FormHeader(
-          title: 'Egzersiz Ekle',
+        _FormHeader(
+          title: l10n.miscExerciseFormTitle,
           icon: Icons.fitness_center_rounded,
-          color: Color(0xFFF06595),
+          color: const Color(0xFFF06595),
         ),
         const SizedBox(height: 16),
         _inputField(
           controller: _durationController,
-          hint: 'Sure (dakika)',
+          hint: l10n.miscExerciseDurationHint,
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: 12),
-        const Text('Tur:',
-            style: TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
+        Text(l10n.miscExerciseTypeLabel,
+            style: const TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: _types
+          children: types
               .map((t) => _QuickChip(
                     label: t,
                     selected: _selectedType == t,
@@ -1113,15 +1128,15 @@ class _StepsFormState extends State<_StepsForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _FormHeader(
-          title: 'Adim Sayisi',
+        _FormHeader(
+          title: AppLocalizations.of(context)!.miscStepsFormTitle,
           icon: Icons.directions_walk_rounded,
-          color: Color(0xFF20C997),
+          color: const Color(0xFF20C997),
         ),
         const SizedBox(height: 16),
         _inputField(
           controller: _controller,
-          hint: 'Adim sayisi',
+          hint: AppLocalizations.of(context)!.miscStepsFormHint,
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: 16),
@@ -1157,20 +1172,20 @@ class _MealFormState extends State<_MealForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _FormHeader(
-          title: 'Yemek Ekle',
+        _FormHeader(
+          title: AppLocalizations.of(context)!.miscMealFormTitle,
           icon: Icons.restaurant_rounded,
-          color: Color(0xFFFF922B),
+          color: const Color(0xFFFF922B),
         ),
         const SizedBox(height: 16),
         _inputField(
           controller: _nameController,
-          hint: 'Yemek adi',
+          hint: AppLocalizations.of(context)!.miscMealNameHint,
         ),
         const SizedBox(height: 10),
         _inputField(
           controller: _caloriesController,
-          hint: 'Kalori (kcal)',
+          hint: AppLocalizations.of(context)!.miscMealCaloriesHint,
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: 16),
@@ -1191,75 +1206,80 @@ class _RoutineForm extends StatefulWidget {
 }
 
 class _RoutineFormState extends State<_RoutineForm> {
-  final Map<String, bool> _routines = {
-    'Sabah meditasyonu': false,
-    'Kahvalti': false,
-    'Egzersiz': false,
-    'Kitap okuma': false,
-    'Jurnal yazma': false,
-    'Erken yatma': false,
-  };
+  final List<bool> _checked = List<bool>.filled(6, false);
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final routineLabels = <String>[
+      l10n.miscRoutineMorningMeditation,
+      l10n.miscRoutineBreakfast,
+      l10n.miscRoutineExercise,
+      l10n.miscRoutineReading,
+      l10n.miscRoutineJournaling,
+      l10n.miscRoutineEarlySleep,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _FormHeader(
-          title: 'Gunluk Rutinler',
+        _FormHeader(
+          title: l10n.miscRoutineFormTitle,
           icon: Icons.checklist_rounded,
-          color: Color(0xFFCE9FFC),
+          color: const Color(0xFFCE9FFC),
         ),
         const SizedBox(height: 16),
-        const Text("Bugunun rutinleri:",
-            style: TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
+        Text(l10n.miscRoutineTodayLabel,
+            style: const TextStyle(color: GlassTheme.textSecondary, fontSize: 13)),
         const SizedBox(height: 8),
-        ..._routines.entries.map((e) => Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: GestureDetector(
-                onTap: () => setState(() => _routines[e.key] = !e.value),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: e.value
-                        ? const Color(0xFFCE9FFC).withValues(alpha: 0.12)
-                        : GlassTheme.cardGlass,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: e.value
-                          ? const Color(0xFFCE9FFC).withValues(alpha: 0.4)
-                          : GlassTheme.cardBorder,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        e.value
-                            ? Icons.check_circle_rounded
-                            : Icons.circle_outlined,
-                        color: e.value
-                            ? const Color(0xFFCE9FFC)
-                            : GlassTheme.textTertiary,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        e.key,
-                        style: TextStyle(
-                          color: e.value
-                              ? GlassTheme.textPrimary
-                              : GlassTheme.textSecondary,
-                          fontWeight:
-                              e.value ? FontWeight.w600 : FontWeight.w400,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
+        ...List.generate(routineLabels.length, (i) {
+          final checked = _checked[i];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: GestureDetector(
+              onTap: () => setState(() => _checked[i] = !checked),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: checked
+                      ? const Color(0xFFCE9FFC).withValues(alpha: 0.12)
+                      : GlassTheme.cardGlass,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: checked
+                        ? const Color(0xFFCE9FFC).withValues(alpha: 0.4)
+                        : GlassTheme.cardBorder,
                   ),
                 ),
+                child: Row(
+                  children: [
+                    Icon(
+                      checked
+                          ? Icons.check_circle_rounded
+                          : Icons.circle_outlined,
+                      color: checked
+                          ? const Color(0xFFCE9FFC)
+                          : GlassTheme.textTertiary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      routineLabels[i],
+                      style: TextStyle(
+                        color: checked
+                            ? GlassTheme.textPrimary
+                            : GlassTheme.textSecondary,
+                        fontWeight:
+                            checked ? FontWeight.w600 : FontWeight.w400,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            )),
+            ),
+          );
+        }),
         const SizedBox(height: 12),
         _SaveButton(onTap: widget.onSave, color: const Color(0xFFCE9FFC)),
       ],

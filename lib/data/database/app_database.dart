@@ -42,6 +42,9 @@ part 'app_database.g.dart';
   DailyAlignmentLogs,
   Routines,
   RoutineLogs,
+  Programs,
+  ProgramDays,
+  ProgramEnrollments,
   DailyEntries,
   LegacyWeeklySummaries,
   LegacyMonthlySummaries,
@@ -60,7 +63,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 14;
 
   @override
   Future<void> close() {
@@ -259,6 +262,47 @@ class AppDatabase extends _$AppDatabase {
             await upgradeTableWithId(dailyAlignmentLogs);
             await upgradeTableWithId(dailyEntries);
             await upgradeTableWithId(dailyStatus);
+          }
+
+          // v11 → v12: Routine metadata JSON column
+          // Carries forward `RoutineType` (sealed), reminder rules, and
+          // tracker_link ids without re-migrating for each addition.
+          if (from < 12) {
+            try {
+              await m.addColumn(routines, routines.metadataJson);
+            } catch (e) {
+              if (!e.toString().contains('duplicate column name')) {
+                rethrow;
+              }
+            }
+          }
+
+          // v12 → v13: RoutineLogs per-day value + note
+          // Enables Quantity / Duration / TargetByDate routines to record
+          // a numeric value per day, plus an optional free-text note.
+          if (from < 13) {
+            Future<void> safeAddCol(dynamic table, GeneratedColumn col) async {
+              try {
+                await m.addColumn(table, col);
+              } catch (e) {
+                if (!e.toString().contains('duplicate column name')) {
+                  rethrow;
+                }
+              }
+            }
+
+            await safeAddCol(routineLogs, routineLogs.value);
+            await safeAddCol(routineLogs, routineLogs.note);
+          }
+
+          // v13 → v14: Faz 2 Programs — multi-day staged routine bundles.
+          // Three new tables: Programs (definition), ProgramDays (per-day
+          // step), ProgramEnrollments (user's active programs + completion
+          // bitmap). Pure additive; existing data untouched.
+          if (from < 14) {
+            await m.createTable(programs);
+            await m.createTable(programDays);
+            await m.createTable(programEnrollments);
           }
         },
         beforeOpen: (details) async {

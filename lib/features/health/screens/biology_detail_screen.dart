@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/models/health_models.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -26,10 +27,10 @@ class BiologyDetailScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('BİYOLOJİ & VİTALLER',
+          Text(AppLocalizations.of(context)!.healthBiologyVitalsHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
-          Text('Vital trendler ve panel.',
+          Text(AppLocalizations.of(context)!.healthVitalTrendsTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 16),
           const AiCard(
@@ -38,7 +39,7 @@ class BiologyDetailScreen extends ConsumerWidget {
                 '"Tüm vitaller sağlıklı aralıkta. Ferritin düşük — beslenmeye demir kaynağı ekle."',
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('VITAL TRENDLER',
+          Text(AppLocalizations.of(context)!.healthVitalTrendsHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           vitalsAsync.when(
@@ -47,12 +48,13 @@ class BiologyDetailScreen extends ConsumerWidget {
             ),
             loading: () => const Center(
                 child: CircularProgressIndicator(color: LifeTokens.accent)),
-            error: (e, _) => Text('Hata: $e',
+            error: (e, _) => Text(
+                AppLocalizations.of(context)!.healthErrorWithDetail(e.toString()),
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger)),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('KAN PANELİ',
+          Text(AppLocalizations.of(context)!.healthBloodPanelHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           Container(
@@ -67,7 +69,7 @@ class BiologyDetailScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Son kan paneli',
+                      Text(AppLocalizations.of(context)!.healthLastBloodPanel,
                           style: LifeType.body(context)
                               .copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
@@ -76,7 +78,7 @@ class BiologyDetailScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Text('Normal',
+                Text(AppLocalizations.of(context)!.healthStatusNormal,
                     style: LifeType.numCaption(context).copyWith(
                         color: LifeTokens.success,
                         fontWeight: FontWeight.w600)),
@@ -84,7 +86,7 @@ class BiologyDetailScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('BESİN PANELİ',
+          Text(AppLocalizations.of(context)!.healthNutrientPanelHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           Container(
@@ -100,14 +102,14 @@ class BiologyDetailScreen extends ConsumerWidget {
                 _nutrientRow(context, 'B12', '450 pg/mL', true),
                 const Divider(color: LifeTokens.line, height: 1),
                 _nutrientRow(context, 'Ferritin', '30 ng/mL', false,
-                    warning: 'Düşük'),
+                    warning: AppLocalizations.of(context)!.healthStatusLow),
                 const Divider(color: LifeTokens.line, height: 1),
                 _nutrientRow(context, 'Magnezyum', '2.1 mg/dL', true),
               ],
             ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text('SAĞLIK KAYITLARI',
+          Text(AppLocalizations.of(context)!.healthRecordsHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           Container(
@@ -125,11 +127,11 @@ class BiologyDetailScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Alerjiler',
+                      Text(AppLocalizations.of(context)!.healthAllergies,
                           style: LifeType.body(context)
                               .copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
-                      Text('Kaydedilmemiş',
+                      Text(AppLocalizations.of(context)!.healthNotRecorded,
                           style: LifeType.caption(context)),
                     ],
                   ),
@@ -154,7 +156,7 @@ class BiologyDetailScreen extends ConsumerWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(_label(v.type),
+              child: Text(_label(context, v.type),
                   style: LifeType.body(context)
                       .copyWith(fontWeight: FontWeight.w600)),
             ),
@@ -169,16 +171,16 @@ class BiologyDetailScreen extends ConsumerWidget {
     );
   }
 
-  String _label(HealthMetricType type) {
+  String _label(BuildContext context, HealthMetricType type) {
     switch (type) {
       case HealthMetricType.heartRate:
-        return 'Kalp atışı';
+        return AppLocalizations.of(context)!.healthVitalHeartRate;
       case HealthMetricType.bloodOxygen:
-        return 'Kan oksijeni';
+        return AppLocalizations.of(context)!.healthVitalBloodOxygen;
       case HealthMetricType.bodyTemp:
-        return 'Vücut ısısı';
+        return AppLocalizations.of(context)!.healthVitalBodyTemp;
       case HealthMetricType.bloodGlucose:
-        return 'Kan şekeri';
+        return AppLocalizations.of(context)!.healthVitalBloodGlucose;
       default:
         return type.name;
     }

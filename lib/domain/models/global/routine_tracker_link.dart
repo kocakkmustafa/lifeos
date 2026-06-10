@@ -4,7 +4,7 @@ part 'routine_tracker_link.freezed.dart';
 part 'routine_tracker_link.g.dart';
 
 @freezed
-class RoutineTrackerLink with _$RoutineTrackerLink {
+abstract class RoutineTrackerLink with _$RoutineTrackerLink {
   const factory RoutineTrackerLink({
     required String id,
     required String routineId,

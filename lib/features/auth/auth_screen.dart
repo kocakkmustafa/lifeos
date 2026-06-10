@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
+
 import 'package:lifeos/core/security/password_policy.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
@@ -59,12 +61,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     if (email.isEmpty || password.isEmpty) {
-      _showError('"E-posta ve şifre gerekli."');
+      _showError(AppLocalizations.of(context)!.authErrorEmailPasswordRequired);
       return;
     }
 
     if (_mode == AuthMode.signUp && !PasswordPolicy.isValid(password)) {
-      _showError('"Şifre güvenlik kurallarına uymuyor."');
+      _showError(AppLocalizations.of(context)!.authErrorPasswordPolicy);
       return;
     }
 
@@ -77,7 +79,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           password: password,
         );
         if (response == null) {
-          _showError('"E-postanı kontrol et — hesabını onayla."');
+          if (!mounted) return;
+          _showError(AppLocalizations.of(context)!.authConfirmEmailNotice);
         }
       } else {
         await authService.signInWithPassword(
@@ -114,7 +117,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       } catch (_) {
         debugPrint('Auth failure: $e');
       }
-      _showError('"E-posta ya da şifre eşleşmiyor. Bir daha denemek ister misin?"');
+      _showError(
+          AppLocalizations.of(context)!.authErrorCredentialsMismatch);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -133,13 +137,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
-        title: Text('Şifre sıfırlama', style: LifeType.h2(ctx)),
+        title: Text(AppLocalizations.of(ctx)!.authForgotPasswordTitle,
+            style: LifeType.h2(ctx)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'E-posta adresine sıfırlama bağlantısı gönderilecek.',
+              AppLocalizations.of(ctx)!.authForgotPasswordBody,
               style: LifeType.body(ctx).copyWith(fontSize: 14),
             ),
             const SizedBox(height: 14),
@@ -148,7 +153,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               keyboardType: TextInputType.emailAddress,
               autofocus: true,
               decoration: InputDecoration(
-                hintText: 'E-posta',
+                hintText: AppLocalizations.of(ctx)!.authEmailHint,
                 hintStyle: LifeType.body(ctx)
                     .copyWith(color: LifeTokens.inkTertiary),
                 filled: true,
@@ -164,7 +169,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('İptal',
+            child: Text(AppLocalizations.of(ctx)!.authCancel,
                 style: LifeType.body(ctx)
                     .copyWith(color: LifeTokens.inkTertiary)),
           ),
@@ -177,7 +182,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Gönder'),
+            child: Text(AppLocalizations.of(ctx)!.authSend),
           ),
         ],
       ),
@@ -186,7 +191,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     if (result != true) return;
     final email = ctrl.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      _showError('"Geçerli bir e-posta gerekli."');
+      if (!context.mounted) return;
+      _showError(AppLocalizations.of(context)!.authErrorValidEmailRequired);
       return;
     }
 
@@ -194,10 +200,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       await ref.read(authServiceProvider).sendPasswordReset(email: email);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sıfırlama bağlantısı $email adresine gönderildi')),
+        SnackBar(
+            content: Text(
+                AppLocalizations.of(context)!.authResetLinkSent(email))),
       );
     } catch (e) {
-      _showError('"Sıfırlama gönderilemedi: $e"');
+      if (!context.mounted) return;
+      _showError(AppLocalizations.of(context)!.authResetFailed(e));
     }
   }
 
@@ -236,7 +245,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   const SizedBox(height: 28),
                   // Hero
                   Text(
-                    'LifeOS\'a\nhoş geldin.',
+                    AppLocalizations.of(context)!.authWelcomeTitle,
                     style: LifeType.h1(context).copyWith(
                       fontSize: 36,
                       height: 1.08,
@@ -245,7 +254,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    '"Verilerin senin."',
+                    AppLocalizations.of(context)!.authWelcomeSubtitle,
                     style: LifeType.aiVoice(context).copyWith(
                       fontSize: 16,
                       color: LifeTokens.inkSecondary,
@@ -265,25 +274,27 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
                   // Email field
                   _Field(
-                    label: 'E-POSTA',
+                    label: AppLocalizations.of(context)!.authEmailLabel,
                     child: TextField(
                       key: const Key('auth_email'),
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       style: LifeType.body(context).copyWith(fontSize: 15),
-                      decoration: _inputDecoration('kaan@ornek.com'),
+                      decoration: _inputDecoration(
+                          AppLocalizations.of(context)!.authEmailSampleHint),
                     ),
                   ),
                   const SizedBox(height: 18),
 
                   // Password field
                   _Field(
-                    label: 'ŞİFRE',
+                    label: AppLocalizations.of(context)!.authPasswordLabel,
                     trailing: _mode == AuthMode.signIn
                         ? GestureDetector(
                             onTap: () => _showForgotPasswordDialog(context),
                             child: Text(
-                              'Şifremi unuttum',
+                              AppLocalizations.of(context)!
+                                  .authForgotPasswordLink,
                               style: LifeType.caption(context).copyWith(
                                 fontSize: 13,
                                 color: LifeTokens.inkSecondary,
@@ -298,7 +309,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       style: LifeType.body(context).copyWith(fontSize: 15),
                       decoration: _inputDecoration(
                         _mode == AuthMode.signUp
-                            ? 'en az 8 karakter'
+                            ? AppLocalizations.of(context)!.authPasswordMinHint
                             : '••••••••',
                         error: _error != null,
                       ),
@@ -357,7 +368,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'HATA',
+                            AppLocalizations.of(context)!.authErrorLabel,
                             style: LifeType.sectionLabel(context).copyWith(
                               fontSize: 10,
                               color: LifeTokens.danger,
@@ -401,49 +412,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         _loading
                             ? '…'
                             : (_mode == AuthMode.signUp
-                                ? 'Hesap oluştur'
-                                : 'Giriş yap'),
+                                ? AppLocalizations.of(context)!.authCreateAccount
+                                : AppLocalizations.of(context)!.authSignIn),
                       ),
                     ),
                   ),
 
                   const Spacer(),
                   const SizedBox(height: 36),
-
-                  // SSO row
-                  Center(
-                    child: Wrap(
-                      spacing: 16,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        GestureDetector(
-                          onTap: () {},
-                          child: Text(
-                            'Apple ile devam',
-                            style: LifeType.caption(context).copyWith(
-                              fontSize: 13,
-                              color: LifeTokens.inkTertiary,
-                            ),
-                          ),
-                        ),
-                        Text('·',
-                            style: LifeType.caption(context).copyWith(
-                              color: LifeTokens.line,
-                            )),
-                        GestureDetector(
-                          onTap: () {},
-                          child: Text(
-                            'Google ile devam',
-                            style: LifeType.caption(context).copyWith(
-                              fontSize: 13,
-                              color: LifeTokens.inkTertiary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 22),
 
                   // Legal
                   Center(
@@ -456,24 +432,32 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             color: LifeTokens.inkTertiary,
                             height: 1.55,
                           ),
-                          children: const [
-                            TextSpan(text: 'Devam ederek '),
+                          children: [
                             TextSpan(
-                              text: 'Kullanım koşulları',
-                              style: TextStyle(
+                                text: AppLocalizations.of(context)!
+                                    .authLegalPrefix),
+                            TextSpan(
+                              text:
+                                  AppLocalizations.of(context)!.authTermsOfUse,
+                              style: const TextStyle(
                                 color: LifeTokens.inkSecondary,
                                 decoration: TextDecoration.underline,
                               ),
                             ),
-                            TextSpan(text: ' ve '),
                             TextSpan(
-                              text: 'Gizlilik politikası',
-                              style: TextStyle(
+                                text:
+                                    AppLocalizations.of(context)!.authLegalAnd),
+                            TextSpan(
+                              text: AppLocalizations.of(context)!
+                                  .authPrivacyPolicy,
+                              style: const TextStyle(
                                 color: LifeTokens.inkSecondary,
                                 decoration: TextDecoration.underline,
                               ),
                             ),
-                            TextSpan(text: '\'nı kabul edersin.'),
+                            TextSpan(
+                                text: AppLocalizations.of(context)!
+                                    .authLegalSuffix),
                           ],
                         ),
                         textAlign: TextAlign.center,
@@ -595,8 +579,10 @@ class _SegmentControl extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _btn(context, AuthMode.signIn, 'Giriş yap'),
-          _btn(context, AuthMode.signUp, 'Kayıt ol'),
+          _btn(context, AuthMode.signIn,
+              AppLocalizations.of(context)!.authSignInTab),
+          _btn(context, AuthMode.signUp,
+              AppLocalizations.of(context)!.authSignUpTab),
         ],
       ),
     );

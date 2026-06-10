@@ -5,6 +5,7 @@ import 'package:lifeos/features/education/domain/entities/education_plan.dart';
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class PlanGeneratorSheet extends ConsumerStatefulWidget {
   const PlanGeneratorSheet({super.key});
@@ -32,13 +33,13 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('AKILLI PLAN',
+          Text(AppLocalizations.of(context)!.educationSmartPlanLabel,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
-          Text('Yarın için plan oluştur',
+          Text(AppLocalizations.of(context)!.educationSmartPlanTitle,
               style: LifeType.h1(context).copyWith(fontSize: 20)),
           const SizedBox(height: 16),
-          Text('Zaman bütçesi: $_timeBudget dk',
+          Text(AppLocalizations.of(context)!.educationSmartPlanTimeBudget(_timeBudget),
               style: LifeType.body(context)
                   .copyWith(fontWeight: FontWeight.w600)),
           SliderTheme(
@@ -59,7 +60,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
             ),
           ),
           const Divider(color: LifeTokens.line, height: 16),
-          Text('Odak modu',
+          Text(AppLocalizations.of(context)!.educationSmartPlanFocusMode,
               style: LifeType.body(context)
                   .copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
@@ -90,7 +91,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
           const Divider(color: LifeTokens.line, height: 16),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text('Rutin bloklarını dahil et',
+            title: Text(AppLocalizations.of(context)!.educationSmartPlanIncludeRoutineBlocks,
                 style: LifeType.body(context)),
             value: _includeRoutines,
             onChanged: (v) => setState(() => _includeRoutines = v),
@@ -98,7 +99,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
           ),
           const SizedBox(height: 16),
           LifeButton.accent(
-            label: _isGenerating ? 'Oluşturuluyor…' : 'Plan Oluştur',
+            label: _isGenerating ? AppLocalizations.of(context)!.educationSmartPlanGenerating : AppLocalizations.of(context)!.educationSmartPlanGenerate,
             icon: Icons.auto_awesome,
             onPressed: _isGenerating ? null : _generate,
           ),
@@ -125,7 +126,7 @@ class _PlanGeneratorSheetState extends ConsumerState<PlanGeneratorSheet> {
     if (mounted) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Plan oluşturuldu!')));
+          SnackBar(content: Text(AppLocalizations.of(context)!.educationSmartPlanCreated)));
     }
   }
 }

@@ -6,17 +6,19 @@ part of 'growth_profile.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$GrowthProfileImpl _$$GrowthProfileImplFromJson(Map<String, dynamic> json) =>
-    _$GrowthProfileImpl(
+_GrowthProfile _$GrowthProfileFromJson(Map<String, dynamic> json) =>
+    _GrowthProfile(
       careerGoal: json['careerGoal'] as String,
-      interests: (json['interests'] as List<dynamic>?)
+      interests:
+          (json['interests'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
           const [],
       skillLevel: json['skillLevel'] as String? ?? 'beginner',
       timeHorizonMonths: (json['timeHorizonMonths'] as num?)?.toInt() ?? 12,
       learningPreference: json['learningPreference'] as String? ?? 'mixed',
-      preferredStudyHours: (json['preferredStudyHours'] as List<dynamic>?)
+      preferredStudyHours:
+          (json['preferredStudyHours'] as List<dynamic>?)
               ?.map((e) => (e as num).toInt())
               .toList() ??
           const [],
@@ -24,7 +26,7 @@ _$GrowthProfileImpl _$$GrowthProfileImplFromJson(Map<String, dynamic> json) =>
       lastUpdated: DateTime.parse(json['lastUpdated'] as String),
     );
 
-Map<String, dynamic> _$$GrowthProfileImplToJson(_$GrowthProfileImpl instance) =>
+Map<String, dynamic> _$GrowthProfileToJson(_GrowthProfile instance) =>
     <String, dynamic>{
       'careerGoal': instance.careerGoal,
       'interests': instance.interests,

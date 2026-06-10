@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// GitHub-style day grid: last [days] days, intensity by minutes.
@@ -18,6 +19,7 @@ class ConsistencyHeatmapWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     int maxMin = 1;
@@ -32,7 +34,7 @@ class ConsistencyHeatmapWidget extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Son $days gün',
+          l10n.educationHeatmapLastNDays(days),
           style: LifeType.sectionLabel(context),
         ),
         const SizedBox(height: 8),

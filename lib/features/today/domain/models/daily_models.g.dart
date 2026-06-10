@@ -8,7 +8,7 @@ part of 'daily_models.dart';
 
 class DailySummaryAdapter extends TypeAdapter<DailySummary> {
   @override
-  final int typeId = 68;
+  final typeId = 68;
 
   @override
   DailySummary read(BinaryReader reader) {
@@ -54,7 +54,7 @@ class DailySummaryAdapter extends TypeAdapter<DailySummary> {
 
 class TrackedValueAdapter extends TypeAdapter<TrackedValue> {
   @override
-  final int typeId = 69;
+  final typeId = 69;
 
   @override
   TrackedValue read(BinaryReader reader) {
@@ -94,7 +94,7 @@ class TrackedValueAdapter extends TypeAdapter<TrackedValue> {
 
 class ComputedStressAdapter extends TypeAdapter<ComputedStress> {
   @override
-  final int typeId = 70;
+  final typeId = 70;
 
   @override
   ComputedStress read(BinaryReader reader) {
@@ -103,10 +103,10 @@ class ComputedStressAdapter extends TypeAdapter<ComputedStress> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return ComputedStress(
-      score: fields[0] as int,
+      score: (fields[0] as num).toInt(),
       label: fields[1] as String,
       breakdown: (fields[2] as List).cast<StressFactor>(),
-      confidence: fields[3] as double,
+      confidence: fields[3] == null ? 0.0 : (fields[3] as num).toDouble(),
     );
   }
 
@@ -137,7 +137,7 @@ class ComputedStressAdapter extends TypeAdapter<ComputedStress> {
 
 class StressFactorAdapter extends TypeAdapter<StressFactor> {
   @override
-  final int typeId = 71;
+  final typeId = 71;
 
   @override
   StressFactor read(BinaryReader reader) {
@@ -147,7 +147,7 @@ class StressFactorAdapter extends TypeAdapter<StressFactor> {
     };
     return StressFactor(
       name: fields[0] as String,
-      impact: fields[1] as double,
+      impact: (fields[1] as num).toDouble(),
       status: fields[2] as String,
     );
   }
@@ -177,7 +177,7 @@ class StressFactorAdapter extends TypeAdapter<StressFactor> {
 
 class DailyHealthDataAdapter extends TypeAdapter<DailyHealthData> {
   @override
-  final int typeId = 60;
+  final typeId = 60;
 
   @override
   DailyHealthData read(BinaryReader reader) {
@@ -187,26 +187,34 @@ class DailyHealthDataAdapter extends TypeAdapter<DailyHealthData> {
     };
     return DailyHealthData(
       fitnessProgramName: fields[0] as String,
-      fitnessProgress: fields[1] as double,
+      fitnessProgress: (fields[1] as num).toDouble(),
       isFitnessCompleted: fields[2] as bool,
-      workoutDurationMinutes: fields[3] as int,
-      caloriesBurned: fields[4] as int,
-      exercises: (fields[5] as List).cast<WorkoutExercise>(),
-      cardioProgramName: fields[6] as String,
-      cardioDurationMinutes: fields[7] as int,
-      cardioTargetMinutes: fields[8] as int,
-      isCardioCompleted: fields[9] as bool,
+      workoutDurationMinutes: fields[3] == null
+          ? 0
+          : (fields[3] as num).toInt(),
+      caloriesBurned: fields[4] == null ? 0 : (fields[4] as num).toInt(),
+      exercises: fields[5] == null
+          ? const []
+          : (fields[5] as List).cast<WorkoutExercise>(),
+      cardioProgramName: fields[6] == null ? "" : fields[6] as String,
+      cardioDurationMinutes: fields[7] == null ? 0 : (fields[7] as num).toInt(),
+      cardioTargetMinutes: fields[8] == null ? 0 : (fields[8] as num).toInt(),
+      isCardioCompleted: fields[9] == null ? false : fields[9] as bool,
       caloriesConsumed: fields[10] as TrackedValue,
-      caloriesGoal: fields[11] as int,
+      caloriesGoal: (fields[11] as num).toInt(),
       waterIntakeMl: fields[12] as TrackedValue,
-      waterGoalMl: fields[13] as int,
+      waterGoalMl: fields[13] == null ? 2500 : (fields[13] as num).toInt(),
       nextMeal: fields[14] as String,
-      dietProgress: fields[15] as double,
-      meals: (fields[16] as List).cast<DailyMeal>(),
+      dietProgress: (fields[15] as num).toDouble(),
+      meals: fields[16] == null
+          ? const []
+          : (fields[16] as List).cast<DailyMeal>(),
       sleepDuration: fields[17] as TrackedValue,
-      sleepQualityScore: fields[18] as int,
+      sleepQualityScore: fields[18] == null ? 0 : (fields[18] as num).toInt(),
       sleepEfficiency: fields[19] as TrackedValue,
-      sleepStages: (fields[20] as Map).cast<String, double>(),
+      sleepStages: fields[20] == null
+          ? const {}
+          : (fields[20] as Map).cast<String, double>(),
       sleepTargetMet: fields[21] as bool,
       stress: fields[22] as ComputedStress,
       meds: (fields[24] as List).cast<DailyMed>(),
@@ -280,7 +288,7 @@ class DailyHealthDataAdapter extends TypeAdapter<DailyHealthData> {
 
 class DailyMealAdapter extends TypeAdapter<DailyMeal> {
   @override
-  final int typeId = 61;
+  final typeId = 61;
 
   @override
   DailyMeal read(BinaryReader reader) {
@@ -290,9 +298,9 @@ class DailyMealAdapter extends TypeAdapter<DailyMeal> {
     };
     return DailyMeal(
       name: fields[0] as String,
-      calories: fields[1] as int,
+      calories: (fields[1] as num).toInt(),
       foods: (fields[3] as List).cast<String>(),
-      isCompleted: fields[2] as bool,
+      isCompleted: fields[2] == null ? false : fields[2] as bool,
     );
   }
 
@@ -323,7 +331,7 @@ class DailyMealAdapter extends TypeAdapter<DailyMeal> {
 
 class WorkoutExerciseAdapter extends TypeAdapter<WorkoutExercise> {
   @override
-  final int typeId = 62;
+  final typeId = 62;
 
   @override
   WorkoutExercise read(BinaryReader reader) {
@@ -334,7 +342,7 @@ class WorkoutExerciseAdapter extends TypeAdapter<WorkoutExercise> {
     return WorkoutExercise(
       name: fields[0] as String,
       setsReps: fields[1] as String,
-      isCompleted: fields[2] as bool,
+      isCompleted: fields[2] == null ? false : fields[2] as bool,
     );
   }
 
@@ -363,7 +371,7 @@ class WorkoutExerciseAdapter extends TypeAdapter<WorkoutExercise> {
 
 class DailyMedAdapter extends TypeAdapter<DailyMed> {
   @override
-  final int typeId = 63;
+  final typeId = 63;
 
   @override
   DailyMed read(BinaryReader reader) {
@@ -374,7 +382,7 @@ class DailyMedAdapter extends TypeAdapter<DailyMed> {
     return DailyMed(
       name: fields[0] as String,
       time: fields[1] as String,
-      isTaken: fields[2] as bool,
+      isTaken: fields[2] == null ? false : fields[2] as bool,
       takenAt: fields[3] as DateTime?,
     );
   }
@@ -406,7 +414,7 @@ class DailyMedAdapter extends TypeAdapter<DailyMed> {
 
 class DailyEducationDataAdapter extends TypeAdapter<DailyEducationData> {
   @override
-  final int typeId = 64;
+  final typeId = 64;
 
   @override
   DailyEducationData read(BinaryReader reader) {
@@ -415,8 +423,8 @@ class DailyEducationDataAdapter extends TypeAdapter<DailyEducationData> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return DailyEducationData(
-      focusedMinutes: fields[0] as double,
-      goalMinutes: fields[1] as double,
+      focusedMinutes: (fields[0] as num).toDouble(),
+      goalMinutes: (fields[1] as num).toDouble(),
       activeTasks: (fields[2] as List).cast<DailyTask>(),
       completedTasks: (fields[3] as List).cast<DailyTask>(),
     );
@@ -449,7 +457,7 @@ class DailyEducationDataAdapter extends TypeAdapter<DailyEducationData> {
 
 class DailyTaskAdapter extends TypeAdapter<DailyTask> {
   @override
-  final int typeId = 65;
+  final typeId = 65;
 
   @override
   DailyTask read(BinaryReader reader) {
@@ -459,7 +467,7 @@ class DailyTaskAdapter extends TypeAdapter<DailyTask> {
     };
     return DailyTask(
       title: fields[0] as String,
-      progress: fields[1] as double,
+      progress: (fields[1] as num).toDouble(),
       isCompleted: fields[2] as bool,
     );
   }
@@ -489,7 +497,7 @@ class DailyTaskAdapter extends TypeAdapter<DailyTask> {
 
 class DailyFinanceDataAdapter extends TypeAdapter<DailyFinanceData> {
   @override
-  final int typeId = 66;
+  final typeId = 66;
 
   @override
   DailyFinanceData read(BinaryReader reader) {
@@ -498,10 +506,10 @@ class DailyFinanceDataAdapter extends TypeAdapter<DailyFinanceData> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return DailyFinanceData(
-      todayNetChange: fields[0] as double,
-      todayIncome: fields[1] as double,
-      todayExpense: fields[2] as double,
-      todaySavings: fields[3] as double,
+      todayNetChange: (fields[0] as num).toDouble(),
+      todayIncome: (fields[1] as num).toDouble(),
+      todayExpense: (fields[2] as num).toDouble(),
+      todaySavings: (fields[3] as num).toDouble(),
       intradayTrend: (fields[4] as List).cast<double>(),
     );
   }
@@ -535,7 +543,7 @@ class DailyFinanceDataAdapter extends TypeAdapter<DailyFinanceData> {
 
 class DailyLifeDataAdapter extends TypeAdapter<DailyLifeData> {
   @override
-  final int typeId = 67;
+  final typeId = 67;
 
   @override
   DailyLifeData read(BinaryReader reader) {
@@ -544,7 +552,7 @@ class DailyLifeDataAdapter extends TypeAdapter<DailyLifeData> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return DailyLifeData(
-      alignmentScore: fields[0] as int,
+      alignmentScore: (fields[0] as num).toInt(),
       aiComment: fields[1] as String,
     );
   }

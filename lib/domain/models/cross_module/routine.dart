@@ -7,6 +7,11 @@ class Routine {
   final String specificDays;
   final bool critical;
   final String streakType;
+  /// JSON bag (default `'{}'`). Reserved keys per faz:
+  /// - `reminderTime`: "HH:mm" string (faz 1.1)
+  /// - `type`: sealed RoutineType payload (faz 1.2.1)
+  /// - `trackerLinkIds`: List<String> (faz 1.3)
+  final String metadataJson;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -20,6 +25,7 @@ class Routine {
     required this.specificDays,
     required this.critical,
     required this.streakType,
+    this.metadataJson = '{}',
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,

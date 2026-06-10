@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/education/domain/entities/education_settings.dart';
 import 'package:lifeos/features/education/data/models/education_settings_model.dart';
 

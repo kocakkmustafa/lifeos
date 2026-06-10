@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/logic/stress_index_calculator.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class StressFrontScreen extends ConsumerStatefulWidget {
@@ -71,7 +72,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
     final hasSaved = savedScoreEntries.isNotEmpty || _saved;
 
     return GlassScreenScaffold(
-      title: 'Stres',
+      title: AppLocalizations.of(context)!.todayStressTitle,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
@@ -138,7 +139,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('FAKTÖR DAĞILIMI',
+                Text(AppLocalizations.of(context)!.todayStressFactorBreakdownHeader,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
                 ...result.factors.map(_buildFactorRow),
@@ -152,23 +153,23 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('MANUEL GİRİŞLER (OPSİYONEL)',
+                Text(AppLocalizations.of(context)!.todayStressManualInputsHeader,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
                 _inputRow(
-                    'HRV RMSSD (ms)',
+                    AppLocalizations.of(context)!.todayStressInputRmssd,
                     _rmssd,
                     (v) => setState(() {
                           _rmssd = v;
                         })),
                 _inputRow(
-                    'İstirahat HR (bpm)',
+                    AppLocalizations.of(context)!.todayStressInputRestingHr,
                     _restingHR,
                     (v) => setState(() {
                           _restingHR = v;
                         })),
                 _inputRow(
-                    'NASA-TLX (0-100)',
+                    AppLocalizations.of(context)!.todayStressInputNasaTlx,
                     _nasaTlx,
                     (v) => setState(() {
                           _nasaTlx = v;
@@ -194,7 +195,9 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
               ),
               onPressed: hasSaved ? null : () => _save(result),
               child: Text(
-                hasSaved ? 'Kaydedildi' : 'Stres skorunu kaydet',
+                hasSaved
+                    ? AppLocalizations.of(context)!.todaySaved
+                    : AppLocalizations.of(context)!.todayStressSave,
                 style: LifeType.body(context)
                     .copyWith(fontWeight: FontWeight.w600),
               ),
@@ -213,7 +216,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('SON 7 GÜN',
+                Text(AppLocalizations.of(context)!.todaySectionLast7Days,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 12),
                 SizedBox(height: 80, child: _buildTrend(date)),
@@ -236,7 +239,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             children: [
               Expanded(
                 child: Text(
-                  '${f.name}${f.available ? '' : ' (varsayılan)'}',
+                  '${f.name}${f.available ? '' : AppLocalizations.of(context)!.todayStressFactorDefaultSuffix}',
                   style: LifeType.body(context).copyWith(
                       fontSize: 14, fontWeight: FontWeight.w500),
                 ),
@@ -348,7 +351,15 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][d.weekday - 1],
+              [
+                AppLocalizations.of(context)!.todayWeekdayShortMon,
+                AppLocalizations.of(context)!.todayWeekdayShortTue,
+                AppLocalizations.of(context)!.todayWeekdayShortWed,
+                AppLocalizations.of(context)!.todayWeekdayShortThu,
+                AppLocalizations.of(context)!.todayWeekdayShortFri,
+                AppLocalizations.of(context)!.todayWeekdayShortSat,
+                AppLocalizations.of(context)!.todayWeekdayShortSun,
+              ][d.weekday - 1],
               style: LifeType.caption(context).copyWith(
                 fontSize: 9,
                 color: isToday

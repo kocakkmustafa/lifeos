@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/config/supabase_config.dart';
+import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/theme_mode_provider.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
@@ -41,6 +42,20 @@ class _AppRootState extends ConsumerState<AppRoot> {
         }
       });
     }
+    // Initialize the routine notification service + rehydrate any
+    // existing reminders. The default no-op impl just logs; the real
+    // awesome_notifications impl will land in faz 1.1.2 and will
+    // re-register OS-level schedules on every app boot. Fire-and-forget
+    // so we don't block first-frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        final svc = ref.read(routineNotificationServiceProvider);
+        await svc.init();
+        await svc.rehydrateAll();
+      } catch (_) {
+        // Boot continues regardless — reminders are best-effort.
+      }
+    });
   }
 
   @override

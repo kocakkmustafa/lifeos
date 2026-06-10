@@ -3,6 +3,7 @@ import 'package:lifeos/features/education/domain/entities/education_tracker.dart
 import 'package:lifeos/features/education/domain/entities/education_task_entity.dart';
 import 'package:lifeos/features/education/domain/services/education_analytics_service.dart';
 import 'package:lifeos/features/education/presentation/screens/task_detail_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Mini header showing next 3 deadlines with days left, risk color, and optional risk % (Pro).
@@ -22,6 +23,7 @@ class DeadlineRadarHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (nextDeadlines.isEmpty) return const SizedBox.shrink();
     final trackers = trackersWithProgress ?? [];
     return Column(
@@ -32,7 +34,7 @@ class DeadlineRadarHeader extends StatelessWidget {
             const Icon(Icons.schedule,
                 size: 14, color: LifeTokens.accent),
             const SizedBox(width: 6),
-            Text('TESLİM TAKİBİ',
+            Text(l10n.educationDeadlineRadarHeader,
                 style: LifeType.sectionLabel(context)),
           ],
         ),
@@ -97,7 +99,9 @@ class DeadlineRadarHeader extends StatelessWidget {
                                     fontWeight: FontWeight.w600)),
                       ),
                     Text(
-                      days < 0 ? 'Gecikmiş' : '${days}g',
+                      days < 0
+                          ? l10n.educationDeadlineRadarOverdue
+                          : l10n.educationDeadlineRadarDaysLeft(days),
                       style: LifeType.numCaption(context).copyWith(
                           color: color,
                           fontWeight: FontWeight.w600),

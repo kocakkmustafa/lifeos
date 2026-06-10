@@ -4,6 +4,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/plan_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class MedsFrontScreen extends ConsumerWidget {
@@ -45,7 +46,7 @@ class MedsFrontScreen extends ConsumerWidget {
     }
 
     return GlassScreenScaffold(
-      title: 'İlaç ve Takviye',
+      title: AppLocalizations.of(context)!.todayMedsTitle,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
@@ -60,13 +61,13 @@ class MedsFrontScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('$totalTaken / ${plan.totalScheduledDoses} Alındı',
+                      Text(AppLocalizations.of(context)!.todayMedsTakenCount(totalTaken, plan.totalScheduledDoses),
                           style: LifeType.numInline(context).copyWith(
                               fontSize: 18, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       if (missing.isNotEmpty)
                         Text(
-                          '${missing.length} kaldı',
+                          AppLocalizations.of(context)!.todayMedsRemainingCount(missing.length),
                           style: LifeType.caption(context).copyWith(
                               color: LifeTokens.warning, fontSize: 12),
                         ),
@@ -81,7 +82,7 @@ class MedsFrontScreen extends ConsumerWidget {
 
           // Medications section
           if (plan.medications.isNotEmpty) ...[
-            _groupHeader(context, 'İLAÇLAR', Icons.local_pharmacy),
+            _groupHeader(context, AppLocalizations.of(context)!.todayMedsGroupMeds, Icons.local_pharmacy),
             ...plan.medications.map((med) => _MedItemCard(
                   item: med,
                   takenTimes: takenMap[med.id] ?? [],
@@ -92,7 +93,7 @@ class MedsFrontScreen extends ConsumerWidget {
 
           // Supplements section
           if (plan.supplements.isNotEmpty) ...[
-            _groupHeader(context, 'TAKVİYELER', Icons.eco),
+            _groupHeader(context, AppLocalizations.of(context)!.todayMedsGroupSupplements, Icons.eco),
             ...plan.supplements.map((supp) => _MedItemCard(
                   item: supp,
                   takenTimes: takenMap[supp.id] ?? [],
@@ -112,7 +113,7 @@ class MedsFrontScreen extends ConsumerWidget {
                       const Icon(Icons.warning_amber,
                           color: LifeTokens.warning, size: 20),
                       const SizedBox(width: 8),
-                      Text('EKSİK BUGÜN (${missing.length})',
+                      Text(AppLocalizations.of(context)!.todayMedsMissingHeader(missing.length),
                           style: LifeType.sectionLabel(context).copyWith(
                               color: LifeTokens.warning)),
                     ],
@@ -283,7 +284,9 @@ class _MedItemCard extends ConsumerWidget {
                                 color: LifeTokens.inkSecondary)),
                         const Spacer(),
                         Text(
-                          isTaken ? 'Alındı' : 'Almak için dokun',
+                          isTaken
+                              ? AppLocalizations.of(context)!.todayMedsTaken
+                              : AppLocalizations.of(context)!.todayMedsTapToTake,
                           style: LifeType.caption(context).copyWith(
                             color: isTaken
                                 ? LifeTokens.success

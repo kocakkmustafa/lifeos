@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,6 +33,17 @@ class MedicalDisclaimerScreen extends StatefulWidget {
 
 class _MedicalDisclaimerScreenState extends State<MedicalDisclaimerScreen> {
   bool _accepted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Auto-accept in debug/simulator builds for screenshot QA
+    if (kDebugMode && !widget.readOnly) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _confirm();
+      });
+    }
+  }
 
   Future<void> _confirm() async {
     if (widget.readOnly) {

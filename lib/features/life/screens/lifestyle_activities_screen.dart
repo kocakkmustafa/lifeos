@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/domain/lifestyle_activity.dart';
 import 'package:lifeos/core/services/lifestyle_repository.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -17,14 +18,16 @@ class LifestyleActivitiesScreen extends ConsumerWidget {
     return DefaultTabController(
       length: 3,
       child: LifePageScaffold(
-        topBar: const LifeTopBar(leftLabel: 'Yaşam · Yaşam Tarzı'),
+        topBar: LifeTopBar(
+            leftLabel: AppLocalizations.of(context)!.lifeTopBarLifestyle),
         floatingAction: FloatingActionButton(
           backgroundColor: LifeTokens.accent,
           foregroundColor: LifeTokens.bgPrimary,
           elevation: 0,
           onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                content: Text('Yakında: Aktivite ekleme')));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(
+                    AppLocalizations.of(context)!.lifeLifestyleAddComingSoon)));
           },
           child: const Icon(Icons.add),
         ),
@@ -34,19 +37,26 @@ class LifestyleActivitiesScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Lifestyle Hub',
+                child: Text(AppLocalizations.of(context)!.lifeLifestyleHubTitle,
                     style: LifeType.h1(context).copyWith(fontSize: 24)),
               ),
             ),
-            const TabBar(
+            TabBar(
               labelColor: LifeTokens.inkPrimary,
               unselectedLabelColor: LifeTokens.inkTertiary,
               indicatorColor: LifeTokens.accent,
               dividerColor: LifeTokens.line,
               tabs: [
-                Tab(icon: Icon(Icons.movie_outlined), text: 'İzleme'),
-                Tab(icon: Icon(Icons.menu_book_outlined), text: 'Kütüphane'),
-                Tab(icon: Icon(Icons.sports_esports_outlined), text: 'Oyun'),
+                Tab(
+                    icon: const Icon(Icons.movie_outlined),
+                    text: AppLocalizations.of(context)!.lifeLifestyleTabWatch),
+                Tab(
+                    icon: const Icon(Icons.menu_book_outlined),
+                    text:
+                        AppLocalizations.of(context)!.lifeLifestyleTabLibrary),
+                Tab(
+                    icon: const Icon(Icons.sports_esports_outlined),
+                    text: AppLocalizations.of(context)!.lifeLifestyleTabPlay),
               ],
             ),
             Expanded(
@@ -57,7 +67,8 @@ class LifestyleActivitiesScreen extends ConsumerWidget {
                         .where((a) => a.category == ActivityCategory.watch)
                         .toList(),
                     emptyIcon: Icons.movie_outlined,
-                    emptyLabel: 'Henüz film veya dizi yok',
+                    emptyLabel:
+                        AppLocalizations.of(context)!.lifeLifestyleEmptyWatch,
                     onDelete: (id) => LifestyleWriter.deleteActivity(id),
                   ),
                   _ActivityList(
@@ -65,7 +76,8 @@ class LifestyleActivitiesScreen extends ConsumerWidget {
                         .where((a) => a.category == ActivityCategory.read)
                         .toList(),
                     emptyIcon: Icons.menu_book_outlined,
-                    emptyLabel: 'Henüz kitap yok',
+                    emptyLabel:
+                        AppLocalizations.of(context)!.lifeLifestyleEmptyRead,
                     onDelete: (id) => LifestyleWriter.deleteActivity(id),
                   ),
                   _ActivityList(
@@ -75,7 +87,8 @@ class LifestyleActivitiesScreen extends ConsumerWidget {
                             a.category == ActivityCategory.hobby)
                         .toList(),
                     emptyIcon: Icons.sports_esports_outlined,
-                    emptyLabel: 'Henüz oyun veya hobi yok',
+                    emptyLabel:
+                        AppLocalizations.of(context)!.lifeLifestyleEmptyPlay,
                     onDelete: (id) => LifestyleWriter.deleteActivity(id),
                   ),
                 ],

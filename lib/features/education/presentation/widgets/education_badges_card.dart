@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/domain/providers/education_dashboard_providers.dart';
 import 'package:lifeos/features/education/domain/entities/education_badge.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class EducationBadgesCard extends ConsumerWidget {
@@ -9,6 +10,7 @@ class EducationBadgesCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final badgesAsync = ref.watch(educationBadgesProvider);
 
     return Container(
@@ -26,7 +28,7 @@ class EducationBadgesCard extends ConsumerWidget {
               const Icon(Icons.military_tech,
                   color: LifeTokens.warning, size: 18),
               const SizedBox(width: 8),
-              Text('BAŞARILAR',
+              Text(l10n.educationBadgesTitle,
                   style: LifeType.sectionLabel(context)),
             ],
           ),
@@ -35,7 +37,7 @@ class EducationBadgesCard extends ConsumerWidget {
             loading: () => const Center(
                 child: CircularProgressIndicator(
                     color: LifeTokens.accent)),
-            error: (e, s) => Text('Hata: $e',
+            error: (e, s) => Text(l10n.educationBadgesError(e.toString()),
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger)),
             data: (badges) {

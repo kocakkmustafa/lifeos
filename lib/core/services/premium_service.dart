@@ -12,8 +12,9 @@ class PremiumService {
 
   /// Master flag: when false, premium gating is disabled and all features are
   /// unlocked for all users. v1.0 launched with this disabled to gather usage
-  /// data; flip to true once the v1.1 IAP rollout is store-approved.
-  static const bool kPremiumGatingEnabled = false;
+  /// data; flipped to true with v1.5.0 paid-launch — Plus $8.90 / Pro $17.90
+  /// SKUs are live on App Store Connect and Google Play Console.
+  static const bool kPremiumGatingEnabled = true;
 
   /// Development override: set to true locally to act as a premium user during
   /// testing. MUST be false in any commit that ships to production.

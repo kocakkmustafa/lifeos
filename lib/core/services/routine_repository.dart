@@ -1,0 +1,297 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/mappers/cross_module/cross_module_mappers.dart';
+import 'package:lifeos/domain/models/cross_module/routine.dart';
+import 'package:lifeos/domain/models/cross_module/routine_log.dart';
+import 'package:lifeos/features/templates/models/preset_template.dart';
+
+/// Writes user-facing routines into the canonical `Routines` Drift table
+/// and their daily check-ins into `RoutineLogs`.
+///
+/// This is the single entry point for both:
+///   - `createFromTemplate` — used by the preset library "Bu Şablonu Kullan"
+///     button to turn a [PresetTemplate] into a persisted routine
+///   - `createCustom` — used by the Smart Routine Builder (Faz 1.1) for
+///     hand-rolled routines
+///
+/// The canonical schema (see `cross_module_tables.dart`) already supports
+/// the fields needed for a v1 release of the unified routine system. The
+/// richer sealed `RoutineType` union (Checkbox / Quantity / Duration /
+/// TargetByDate) and reminder/stacking metadata will arrive in a later
+/// migration (schemaVersion 11 → 12) without touching this repository's
+/// public surface — they will extend the optional parameters here.
+class RoutineRepository {
+  RoutineRepository(this._db, {Uuid? uuid}) : _uuid = uuid ?? const Uuid();
+
+  final AppDatabase _db;
+  final Uuid _uuid;
+
+  /// Create a routine from a preset template. The template's domain is
+  /// mapped to one of the canonical module strings (`health`, `life`,
+  /// `education`, `finance`) so downstream Today/Insights surfaces can
+  /// group routines correctly.
+  ///
+  /// Template metadata (framework, author, totalMinutes, trackerSuggestion,
+  /// rationale) is copied into the routine's `metadataJson` under a
+  /// `templateSource` namespace so downstream surfaces (detail, list)
+  /// can display "Şablon kaynağı: Atomic Habits / James Clear" etc.
+  /// without re-fetching the preset.
+  ///
+  /// Returns the id of the newly inserted routine.
+  Future<String> createFromTemplate(PresetTemplate t) async {
+    final now = DateTime.now().toUtc();
+    final id = _uuid.v4();
+
+    final templateMetadata = <String, dynamic>{
+      'templateId': t.id,
+      'templateRationale': t.rationale,
+      // Copy every known preset metadata key. The Map shape stays free-form
+      // so future preset additions (e.g. `evidenceLevel`) flow through.
+      if (t.metadata.isNotEmpty) ...t.metadata,
+    };
+
+    await _db.into(_db.routines).insert(
+          RoutinesCompanion.insert(
+            id: id,
+            moduleType: _moduleTypeForDomain(t.domain),
+            name: t.title,
+            frequency: t.duration ?? 'Her gün',
+            // Kind-streak by default — Gentler Streak / 2026 trend. Strict
+            // streak is opt-in via Settings later.
+            streakType: const Value('flexible'),
+            metadataJson: Value(jsonEncode({'templateSource': templateMetadata})),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+
+    return id;
+  }
+
+  /// Create a custom routine — no template backing.
+  ///
+  /// [specificDays] is a list of weekday integers (Mon=1 .. Sun=7) that
+  /// will be JSON-encoded into the `specificDays` column. Pass an empty
+  /// list when [frequencyType] is `daily`.
+  ///
+  /// [metadata] is an optional free-form JSON payload merged into the
+  /// `metadataJson` column. Used to carry forward `RoutineType` (sealed
+  /// union — faz 1.2.1), reminder rules (faz 1.1), tracker link ids
+  /// (faz 1.3). Defaults to an empty object so callers can safely
+  /// `jsonDecode` the column without null-check ceremony.
+  Future<String> createCustom({
+    required String name,
+    required String moduleType,
+    required String frequency,
+    String frequencyType = 'daily',
+    List<int> specificDays = const [],
+    bool critical = false,
+    String streakType = 'flexible',
+    Map<String, dynamic>? metadata,
+  }) async {
+    final now = DateTime.now().toUtc();
+    final id = _uuid.v4();
+
+    await _db.into(_db.routines).insert(
+          RoutinesCompanion.insert(
+            id: id,
+            moduleType: moduleType,
+            name: name,
+            frequency: frequency,
+            frequencyType: Value(frequencyType),
+            specificDays: Value(jsonEncode(specificDays)),
+            critical: Value(critical),
+            streakType: Value(streakType),
+            metadataJson: Value(jsonEncode(metadata ?? const {})),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+
+    return id;
+  }
+
+  /// Active (non-deleted) routines, optionally filtered by module.
+  Future<List<Routine>> listActive({String? moduleType}) async {
+    final query = _db.select(_db.routines)
+      ..where((r) => r.deletedAt.isNull())
+      ..orderBy([(r) => OrderingTerm.desc(r.createdAt)]);
+    if (moduleType != null) {
+      query.where((r) => r.moduleType.equals(moduleType));
+    }
+    final rows = await query.get();
+    return rows.map(RoutineMapper.fromData).toList();
+  }
+
+  /// Mark a routine as completed for a specific date. Idempotent — calling
+  /// twice on the same day overwrites the existing log instead of erroring.
+  ///
+  /// [value] is the per-day numeric record for Quantity / Duration /
+  /// TargetByDate routine types (faz 1.2.3). Pass null for Checkbox
+  /// routines where only completion matters.
+  /// [note] is an optional free-text annotation ("yoğun gün, yarım yaptım").
+  Future<void> markCompleted(
+    String routineId,
+    DateTime date, {
+    double? value,
+    String? note,
+  }) async {
+    final now = DateTime.now().toUtc();
+    final dateStr =
+        '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+    await _db.into(_db.routineLogs).insert(
+          RoutineLogsCompanion.insert(
+            id: _uuid.v4(),
+            routineId: routineId,
+            date: dateStr,
+            completed: true,
+            value: Value(value),
+            note: Value(note),
+            createdAt: now,
+            updatedAt: now,
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+  }
+
+  /// Fetch a single routine by id (or null if soft-deleted / missing).
+  Future<Routine?> byId(String id) async {
+    final row = await (_db.select(_db.routines)
+          ..where((r) => r.id.equals(id) & r.deletedAt.isNull())
+          ..limit(1))
+        .getSingleOrNull();
+    if (row == null) return null;
+    return RoutineMapper.fromData(row);
+  }
+
+  /// Completion logs for a single routine, optionally limited to the last
+  /// [days] days (default 365 for the yearly heatmap). Ordered by date ASC
+  /// so heatmap rendering can walk forward in time.
+  Future<List<RoutineLog>> logsForRoutine(
+    String routineId, {
+    int days = 365,
+  }) async {
+    final since = DateTime.now().subtract(Duration(days: days));
+    final sinceStr =
+        '${since.year}-${since.month.toString().padLeft(2, '0')}-${since.day.toString().padLeft(2, '0')}';
+    final query = _db.select(_db.routineLogs)
+      ..where((l) =>
+          l.routineId.equals(routineId) &
+          l.deletedAt.isNull() &
+          l.date.isBiggerOrEqualValue(sinceStr))
+      ..orderBy([(l) => OrderingTerm.asc(l.date)]);
+    final rows = await query.get();
+    return rows.map(RoutineLogMapper.fromData).toList();
+  }
+
+  /// Update an existing routine's mutable fields. Only the provided
+  /// non-null parameters are written; the rest stay untouched. `updatedAt`
+  /// is bumped to now in every call.
+  ///
+  /// [metadata] performs a FULL REPLACE of the JSON payload — pass the
+  /// already-merged map; partial updates should read-modify-write via
+  /// [byIdRaw] + [update] in the caller.
+  Future<void> update(
+    String routineId, {
+    String? name,
+    String? moduleType,
+    String? frequency,
+    String? frequencyType,
+    List<int>? specificDays,
+    bool? critical,
+    String? streakType,
+    Map<String, dynamic>? metadata,
+  }) async {
+    final now = DateTime.now().toUtc();
+    await (_db.update(_db.routines)..where((r) => r.id.equals(routineId)))
+        .write(RoutinesCompanion(
+      name: name == null ? const Value.absent() : Value(name),
+      moduleType:
+          moduleType == null ? const Value.absent() : Value(moduleType),
+      frequency:
+          frequency == null ? const Value.absent() : Value(frequency),
+      frequencyType: frequencyType == null
+          ? const Value.absent()
+          : Value(frequencyType),
+      specificDays: specificDays == null
+          ? const Value.absent()
+          : Value(jsonEncode(specificDays)),
+      critical:
+          critical == null ? const Value.absent() : Value(critical),
+      streakType:
+          streakType == null ? const Value.absent() : Value(streakType),
+      metadataJson: metadata == null
+          ? const Value.absent()
+          : Value(jsonEncode(metadata)),
+      updatedAt: Value(now),
+    ));
+  }
+
+  /// Read the raw `metadataJson` for a routine, decoded into a map.
+  /// Returns an empty map if missing/malformed so callers can index safely.
+  Future<Map<String, dynamic>> metadataFor(String routineId) async {
+    final row = await (_db.select(_db.routines)
+          ..where((r) => r.id.equals(routineId))
+          ..limit(1))
+        .getSingleOrNull();
+    if (row == null) return {};
+    try {
+      final decoded = jsonDecode(row.metadataJson);
+      if (decoded is Map<String, dynamic>) return decoded;
+    } catch (_) {}
+    return {};
+  }
+
+  /// Soft-delete a routine. The row stays in the DB for sync/audit; queries
+  /// hide it via the `deletedAt IS NULL` filter.
+  Future<void> softDelete(String routineId) async {
+    final now = DateTime.now().toUtc();
+    await (_db.update(_db.routines)..where((r) => r.id.equals(routineId)))
+        .write(RoutinesCompanion(
+      deletedAt: Value(now),
+      updatedAt: Value(now),
+    ));
+  }
+
+  /// Map a preset template's [TemplateDomain] to the canonical module
+  /// type string used across the app (health / life / education / finance).
+  ///
+  /// Centralised here so the mapping has a single source of truth — every
+  /// new TemplateDomain value must extend this switch to remain exhaustive.
+  static String _moduleTypeForDomain(TemplateDomain d) {
+    switch (d) {
+      case TemplateDomain.workout:
+      case TemplateDomain.cardio:
+      case TemplateDomain.nutrition:
+      case TemplateDomain.supplement:
+      case TemplateDomain.breathing:
+        return 'health';
+      case TemplateDomain.habit:
+      case TemplateDomain.meditation:
+      case TemplateDomain.gratitude:
+        return 'life';
+      case TemplateDomain.study:
+      case TemplateDomain.pomodoro:
+      case TemplateDomain.goal:
+        return 'education';
+      case TemplateDomain.budget:
+      case TemplateDomain.investment:
+      case TemplateDomain.debt:
+        return 'finance';
+      case TemplateDomain.vehicle:
+        return 'life';
+    }
+  }
+}
+
+final routineRepositoryProvider = Provider<RoutineRepository>((ref) {
+  final db = ref.watch(appDatabaseProvider);
+  return RoutineRepository(db);
+});

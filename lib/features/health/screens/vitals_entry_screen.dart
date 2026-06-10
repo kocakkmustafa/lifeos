@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -60,17 +61,17 @@ class VitalsEntryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Sağlık · Vitals',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.healthVitalsTopBarLabel,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('SON GÜNCELLEME · 04:18 · APPLE WATCH',
+          Text(AppLocalizations.of(context)!.healthVitalsLastUpdatedMeta,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
-          Text('Yaşamsal sinyaller.',
+          Text(AppLocalizations.of(context)!.healthVitalSignalsTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 12),
           Container(

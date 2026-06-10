@@ -1,10 +1,14 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/models/identity_models.dart';
 import 'package:lifeos/core/providers/identity_provider.dart';
+import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/domain/identity_brain_seeder.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/onboarding/widgets/claude_design.dart';
 import 'package:lifeos/features/onboarding/widgets/dosed_tag_input.dart';
 import 'package:lifeos/features/onboarding/widgets/numeric_field.dart';
@@ -91,14 +95,32 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       return;
     }
     // Onay akışı: Privacy/Terms/AI onayı son adımda.
-    final consent = await _showConsentDialog(context);
+    // Skip consent dialog in debug/screenshot mode.
+    final consent = kDebugMode ? true : await _showConsentDialog(context);
     if (consent != true) return;
     await ref.read(identityProvider.notifier).saveIdentity();
+    // Beyin köprüsü (herkese ulaşır): kimlik profilini — yaş/cinsiyet/biyometri/
+    // uyku/aktivite/hastalık/ilaç — beyne tohumla. Kararlı `idn:` id'leri →
+    // idempotent (brain-setup'ta yeniden tohumlansa da çakışmaz). ASLA patlamaz.
+    try {
+      final brain = ref.read(brainServiceProvider);
+      final cells =
+          seedCellsFromIdentity(ref.read(identityProvider), now: DateTime.now());
+      for (final cell in cells) {
+        await brain.repo.upsertCell(cell);
+        await brain.indexAndLink(cell); // model yoksa güvenli no-op
+      }
+    } catch (_) {
+      // beyin tohumlama onboarding'i ASLA bloklamaz
+    }
     if (!mounted) return;
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go('/today');
+      // First-run completion → tailored starter set (Day-1 empty-app gap).
+      // /recommend seeds the focus from these onboarding answers and offers a
+      // one-tap add; it always has a "Şimdilik geç" exit to /today.
+      context.go('/recommend');
     }
   }
 
@@ -119,44 +141,46 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          title: Text('Son onaylar', style: ClaudeDesign.h2(ctx)),
+          title: Text(AppLocalizations.of(context)!.onboardingConsentDialogTitle,
+              style: ClaudeDesign.h2(ctx)),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'LifeOS\'u kullanmaya başlamadan önce şu onayları alıyoruz:',
+                  AppLocalizations.of(context)!.onboardingConsentIntro,
                   style: ClaudeDesign.body(ctx).copyWith(fontSize: 14),
                 ),
                 const SizedBox(height: 14),
                 _ConsentCheck(
                   value: privacy,
                   onChanged: (v) => setState(() => privacy = v ?? false),
-                  title: 'Gizlilik politikasını okudum ve kabul ediyorum',
-                  link: 'Gizlilik politikasını oku',
+                  title: AppLocalizations.of(context)!
+                      .onboardingConsentPrivacyTitle,
+                  link:
+                      AppLocalizations.of(context)!.onboardingConsentPrivacyLink,
                   onLink: () => context.push('/legal/privacy'),
                 ),
                 _ConsentCheck(
                   value: terms,
                   onChanged: (v) => setState(() => terms = v ?? false),
-                  title: 'Kullanım koşullarını kabul ediyorum',
-                  link: 'Koşulları oku',
+                  title:
+                      AppLocalizations.of(context)!.onboardingConsentTermsTitle,
+                  link: AppLocalizations.of(context)!.onboardingConsentTermsLink,
                   onLink: () => context.push('/legal/terms'),
                 ),
                 _ConsentCheck(
                   value: ai,
                   onChanged: (v) => setState(() => ai = v ?? false),
-                  title:
-                      'AI özelliklerini etkinleştir (Google Gemini\'ya soru gönderilir)',
-                  hint: 'Geçmiş verin AI eğitiminde KULLANILMAZ. '
-                      'Sonra Ben → Gizlilik\'ten kapatabilirsin.',
+                  title: AppLocalizations.of(context)!.onboardingConsentAiTitle,
+                  hint: AppLocalizations.of(context)!.onboardingConsentAiHint,
                 ),
                 _ConsentCheck(
                   value: sync,
                   onChanged: (v) => setState(() => sync = v ?? false),
-                  title: 'Bulut senkronizasyonu (opsiyonel)',
-                  hint: 'Cihazlar arası senkron için. İstemezsen kapalı bırak.',
+                  title: AppLocalizations.of(context)!.onboardingConsentSyncTitle,
+                  hint: AppLocalizations.of(context)!.onboardingConsentSyncHint,
                   optional: true,
                 ),
               ],
@@ -165,7 +189,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('İptal'),
+              child: Text(AppLocalizations.of(context)!.onboardingConsentCancelButton),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -179,7 +203,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               onPressed: (privacy && terms)
                   ? () => Navigator.pop(ctx, true)
                   : null,
-              child: const Text('Onayla & Başla'),
+              child: Text(AppLocalizations.of(context)!.onboardingConsentConfirmButton),
             ),
           ],
         ),

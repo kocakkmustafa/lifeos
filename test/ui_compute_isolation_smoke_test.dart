@@ -1,8 +1,9 @@
 import 'dart:io';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/today/today_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/domain/services/today_compute_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/services/auth_service.dart';
@@ -49,6 +50,9 @@ void main() {
           )),
         ],
         child: const MaterialApp(
+          locale: Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: TodayScreen(),
         ),
       ));

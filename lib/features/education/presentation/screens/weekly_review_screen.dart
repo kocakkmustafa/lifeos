@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class WeeklyReviewScreen extends ConsumerWidget {
   const WeeklyReviewScreen({super.key});
@@ -13,12 +14,12 @@ class WeeklyReviewScreen extends ConsumerWidget {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: 'Eğitim · Haftalık Değerlendirme',
+        leftLabel: AppLocalizations.of(context)!.educationWeeklyReviewAppBar,
         trailing: [
           InkWell(
             onTap: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Rapor dışa aktarılıyor...')));
+                  SnackBar(content: Text(AppLocalizations.of(context)!.educationWeeklyReviewExporting)));
             },
             child: const Padding(
               padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
@@ -32,7 +33,7 @@ class WeeklyReviewScreen extends ConsumerWidget {
         loading: () => const Center(
             child: CircularProgressIndicator(color: LifeTokens.accent)),
         error: (e, s) => Center(
-          child: Text('Hata: $e',
+          child: Text(AppLocalizations.of(context)!.educationWeeklyReviewError(e),
               style: LifeType.body(context)
                   .copyWith(color: LifeTokens.danger)),
         ),
@@ -59,9 +60,9 @@ class WeeklyReviewScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('BU HAFTA', style: LifeType.sectionLabel(context)),
+                Text(AppLocalizations.of(context)!.educationWeeklyReviewThisWeek, style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 6),
-                Text('Haftalık performansın.',
+                Text(AppLocalizations.of(context)!.educationWeeklyReviewSubtitle,
                     style: LifeType.h1(context).copyWith(fontSize: 24)),
                 const SizedBox(height: 16),
                 // Grade Card
@@ -75,7 +76,7 @@ class WeeklyReviewScreen extends ConsumerWidget {
                   ),
                   child: Column(
                     children: [
-                      Text('HAFTALIK PERFORMANS',
+                      Text(AppLocalizations.of(context)!.educationWeeklyReviewWeeklyPerformance,
                           style: LifeType.sectionLabel(context)),
                       const SizedBox(height: 16),
                       Container(
@@ -91,20 +92,20 @@ class WeeklyReviewScreen extends ConsumerWidget {
                                 fontSize: 48, color: gradeColor)),
                       ),
                       const SizedBox(height: 16),
-                      Text('${metrics.totalHoursFormatted} çalışma',
+                      Text(AppLocalizations.of(context)!.educationWeeklyReviewStudyTotal(metrics.totalHoursFormatted),
                           style: LifeType.body(context).copyWith(
                               fontWeight: FontWeight.w600,
                               fontSize: 17)),
                       const SizedBox(height: 4),
                       Text(
-                          'Bu hafta hedeflerinin %$score\'ini tamamladın.',
+                          AppLocalizations.of(context)!.educationWeeklyReviewGoalsCompleted(score),
                           textAlign: TextAlign.center,
                           style: LifeType.caption(context)),
                     ],
                   ),
                 ),
                 const SizedBox(height: LifeTokens.space5),
-                Text('KONU BAZINDA',
+                Text(AppLocalizations.of(context)!.educationWeeklyReviewBySubject,
                     style: LifeType.sectionLabel(context)),
                 const SizedBox(height: 10),
                 ...metrics.trackersWithStats.map((t) {
@@ -159,14 +160,14 @@ class WeeklyReviewScreen extends ConsumerWidget {
                 }),
                 const SizedBox(height: LifeTokens.space5),
                 // AI Coach
-                const AiCard(
-                  roleTag: 'AI KOÇ · GELECEK HAFTA',
+                AiCard(
+                  roleTag: AppLocalizations.of(context)!.educationWeeklyReviewAiCoachTag,
                   body:
                       '"Performansına göre, notunu iyileştirmek için \'Matematik\' ve \'Fizik\'e öncelik ver. \'Tarih\' konusunda tutarlılığın mükemmel!"',
                 ),
                 const SizedBox(height: 16),
                 LifeButton.accent(
-                  label: 'Hedefleri Otomatik Ayarla',
+                  label: AppLocalizations.of(context)!.educationWeeklyReviewAutoAdjustGoals,
                   onPressed: () {},
                 ),
               ],

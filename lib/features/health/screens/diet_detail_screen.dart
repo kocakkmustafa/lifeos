@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/models/health_models.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -19,23 +20,23 @@ class DietDetailScreen extends ConsumerWidget {
     final nutritionAsync = ref.watch(nutritionProgressProvider(date));
 
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Sağlık · Beslenme',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.healthNutritionTopBarLabel,
         sync: SyncStatus.synced,
       ),
       child: nutritionAsync.when(
         data: (data) => ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
           children: [
-            Text('GÜNLÜK BESLENME',
+            Text(AppLocalizations.of(context)!.healthDailyNutritionHeader,
                 style: LifeType.sectionLabel(context)),
             const SizedBox(height: 6),
-            Text('Bugünün dengesi.',
+            Text(AppLocalizations.of(context)!.healthTodaysBalanceTitle,
                 style: LifeType.h1(context).copyWith(fontSize: 24)),
             const SizedBox(height: 16),
             _macroSummary(context, data),
             const SizedBox(height: LifeTokens.space5),
-            Text('ÖĞÜN TİMELINE',
+            Text(AppLocalizations.of(context)!.healthMealTimelineHeader,
                 style: LifeType.sectionLabel(context)),
             const SizedBox(height: 10),
             const TimelineRow(
@@ -73,7 +74,7 @@ class DietDetailScreen extends ConsumerWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Düşük protein alımı — bir protein shake düşünebilirsin.',
+                      AppLocalizations.of(context)!.healthLowProteinWarning,
                       style: LifeType.body(context),
                     ),
                   ),
@@ -108,7 +109,8 @@ class DietDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Kalori', style: LifeType.body(context)),
+              Text(AppLocalizations.of(context)!.healthMacroCalories,
+                  style: LifeType.body(context)),
               Text('${data.caloriesConsumed} / ${data.calorieTarget}',
                   style: LifeType.numCaption(context)
                       .copyWith(fontWeight: FontWeight.w600)),
@@ -128,11 +130,11 @@ class DietDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _macroItem(context, 'Protein',
+              _macroItem(context, AppLocalizations.of(context)!.healthMacroProtein,
                   data.proteinConsumed, data.proteinTarget),
-              _macroItem(context, 'Karb',
+              _macroItem(context, AppLocalizations.of(context)!.healthMacroCarbs,
                   data.carbsConsumed, data.carbsTarget),
-              _macroItem(context, 'Yağ',
+              _macroItem(context, AppLocalizations.of(context)!.healthMacroFat,
                   data.fatConsumed, data.fatTarget),
             ],
           ),

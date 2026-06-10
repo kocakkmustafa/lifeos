@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/health/domain/services/longevity_service.dart';
 import 'package:lifeos/features/health/domain/services/cardiometabolic_risk_service.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
@@ -16,8 +15,11 @@ class LongevityWidget extends ConsumerWidget {
     final longevityAsync = ref.watch(longevityResultProvider);
     final cardioRiskAsync = ref.watch(cardiometabolicRiskProvider);
 
+    // NOTE: This card is intentionally non-navigating. A dedicated
+    // `/health/longevity` detail screen does not exist yet, so the previous
+    // onTap pushed a dead route (404). Re-add navigation here once that
+    // screen and route are implemented.
     return GlassHealthCard(
-      onTap: () => context.push('/health/longevity'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

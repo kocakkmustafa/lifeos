@@ -16,7 +16,42 @@ import 'package:lifeos/core/error/error_handler.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/health_integration_providers.dart';
 
+import 'package:flutter_gemma/flutter_gemma.dart' show FlutterGemma;
+import 'package:lifeos/features/brain/brain_persistence.dart';
+import 'package:lifeos/features/brain/data/brain_database.dart';
+import 'package:lifeos/features/brain/data/brain_database_factory.dart';
+import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_service.dart';
+import 'package:lifeos/features/brain/integrations/capture_services.dart';
+import 'package:lifeos/features/brain/integrations/record_audio_capture_service.dart';
+import 'package:lifeos/features/brain/integrations/image_picker_photo_capture_service.dart';
+import 'package:lifeos/features/brain/integrations/public_data_gateway.dart';
+import 'package:lifeos/features/brain/integrations/http_public_data_gateway.dart';
+
 final kAppLaunchTime = DateTime.now();
+
+/// HuggingFace erişim token'ı (gated Gemma + EmbeddingGemma indirme için).
+/// `--dart-define=HUGGINGFACE_TOKEN=hf_...` ile geçilir; boşsa cihaz-içi AI
+/// model indirmesi başarısız olur ve [LocalAiService] güvenli boş yola düşer.
+/// FlutterGemma.initialize boot'ta token boş olsa bile güvenle çağrılır.
+const String _kHuggingFaceToken =
+    String.fromEnvironment('HUGGINGFACE_TOKEN', defaultValue: '');
+
+/// Cihaz-içi AI model profili — `--dart-define=GEMMA_PROFILE=basic|standard|full`.
+/// Boş → varsayılan **standard** (Gemma 4 E2B). Flagship'te tam çok-modlu (E4B +
+/// native ses) testi için `full`; ≤4GB cihaz için `basic` (1B). (İleride cihaz-RAM
+/// otomatik tiering'i bunun yerini alabilir.)
+const String _kGemmaProfile =
+    String.fromEnvironment('GEMMA_PROFILE', defaultValue: '');
+
+/// Dış public-veri anahtarları: CoinGecko (kripto) + Finnhub (ABD hisse YEDEĞİ +
+/// 2. haber kaynağı). Hisse/haber Yahoo'dan KEYSİZ de gelir; hava (Open-Meteo) +
+/// kur (Frankfurter) zaten keysiz. Hepsi opsiyonel — anahtarsız da çalışır. PII
+/// taşımaz (yalnız public fiyat/haber); externalData yeteneği (Tam katman) altında.
+const String _kCoinGeckoKey =
+    String.fromEnvironment('COINGECKO_API_KEY', defaultValue: '');
+const String _kFinnhubKey =
+    String.fromEnvironment('FINNHUB_API_KEY', defaultValue: '');
 
 /// Sentry DSN injected at build time via `--dart-define=SENTRY_DSN=<dsn>`.
 /// Empty string disables Sentry — used in CI / local dev so we don't pollute
@@ -90,9 +125,87 @@ Future<void> main() async {
       }
     }));
 
+    // ── LifeOS v2 "beyin" entegrasyonu (additif + güvenli) ──
+    // Şifreli kalıcı beyin DB'si + cihaz-içi AI (flutter_gemma) override'ları.
+    // HER adım graceful: brain açılmazsa/AI init patlasa bile uygulama AÇILIR.
+    final brainOverrides = <Override>[];
+    try {
+      // 1) Şifreli BrainDatabase (sqlite3mc + AppDatabase ile aynı anahtar).
+      //    Açılış başarısızsa factory kendi içinde in-memory'ye düşer.
+      final BrainDatabase brainDb = await openEncryptedBrainDatabase();
+      brainOverrides.addAll(persistentBrainOverrides(brainDb));
+
+      // 2) Cihaz-içi AI motorunu (flutter_gemma) DI'a tak. Stub-güvenli:
+      //    model/token yokken tüm çağrılar güvenli boş döner → override her
+      //    zaman güvenli (model indirmesi ileride lazy ensureReady ile olur).
+      brainOverrides.add(
+        localAiServiceProvider.overrideWith(
+          (ref) => FlutterGemmaLocalAiService(
+            profile: gemmaProfileFromName(_kGemmaProfile),
+          ),
+        ),
+      );
+
+      // 2b) Gerçek cihaz YAKALAMA impl'lerini DI'a tak: sesli Z-rapor (kayıt +
+      //     STT) + yemek fotoğrafı. Stub-güvenli: izin reddi/iptal → null döner,
+      //     üst katman güvenle ele alır (uygulama ASLA patlamaz). Native izin
+      //     metinleri Info.plist'te hazır (mikrofon/foto/kamera). Konum/geofence
+      //     servisi UI'sı gelince ayrıca aktive edilecek.
+      brainOverrides.add(
+        audioCaptureServiceProvider.overrideWith(
+          (ref) => RecordAudioCaptureService(),
+        ),
+      );
+      brainOverrides.add(
+        photoCaptureServiceProvider.overrideWith(
+          (ref) => ImagePickerPhotoCaptureService(),
+        ),
+      );
+
+      // 2c) Dış public-veri ağ geçidini GERÇEK HTTP impl'iyle tak (stub yerine).
+      //     Anahtarlar dart-define'dan; anahtarsız sağlayıcı zarifçe null döner
+      //     (keysiz Open-Meteo/Frankfurter yine çalışır). PII'siz public veri
+      //     (fiyat/haber/hava/kur); externalData yeteneği (Tam katman) altında.
+      brainOverrides.add(
+        publicDataGatewayProvider.overrideWith(
+          (ref) => HttpPublicDataGateway.network(
+            config: PublicDataConfig(
+              coinGeckoKey: _kCoinGeckoKey.isEmpty ? null : _kCoinGeckoKey,
+              finnhubKey: _kFinnhubKey.isEmpty ? null : _kFinnhubKey,
+            ),
+          ),
+        ),
+      );
+    } catch (e, s) {
+      // Beyin yığını kurulamazsa override'sız devam et (in-memory varsayılanlar
+      // brain_providers.dart'tan gelir) — uygulama yine açılır.
+      ErrorHandler.handle(e, s);
+      if (kDebugMode) {
+        debugPrint('[Brain] Boot wiring skipped (graceful). Error: $e');
+      }
+    }
+
+    // 3) flutter_gemma çalışma zamanını boot'ta BİR KEZ başlat. Token boş olsa
+    //    da güvenli (init yalnız servis kaydı yapar; model indirmez). try/catch
+    //    ile sarılı — başarısızlık uygulamayı engellemez.
+    try {
+      await FlutterGemma.initialize(
+        huggingFaceToken:
+            _kHuggingFaceToken.isEmpty ? null : _kHuggingFaceToken,
+      );
+    } catch (e, s) {
+      ErrorHandler.handle(e, s);
+      if (kDebugMode) {
+        debugPrint('[Brain] FlutterGemma.initialize failed (graceful): $e');
+      }
+    }
+
     // ── Build provider tree and run app ──
     final container = ProviderContainer(
-      overrides: healthIntegrationOverrides,
+      overrides: [
+        ...healthIntegrationOverrides,
+        ...brainOverrides,
+      ],
     );
     StartupTracker.mark('T2: Composition root ready');
 

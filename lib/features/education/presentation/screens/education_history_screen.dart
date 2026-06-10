@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class EducationHistoryScreen extends ConsumerWidget {
   const EducationHistoryScreen({super.key});
@@ -10,28 +11,28 @@ class EducationHistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return LifePageScaffold(
-      topBar: const LifeTopBar(
-        leftLabel: 'Eğitim · Geçmiş',
+      topBar: LifeTopBar(
+        leftLabel: AppLocalizations.of(context)!.educationHistoryAppBar,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('ÇALIŞMA GEÇMİŞİ',
+          Text(AppLocalizations.of(context)!.educationHistoryStudyHistory,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 6),
-          Text('Tutarlılık ve son haftalar.',
+          Text(AppLocalizations.of(context)!.educationHistorySubtitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 16),
           _buildHeatmapSection(context),
           const SizedBox(height: LifeTokens.space5),
-          Text('SON HAFTALAR',
+          Text(AppLocalizations.of(context)!.educationHistoryRecentWeeks,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
-          _buildWeeklySummaryItem(context, 'Bu Hafta', '12s 30dk', true),
-          _buildWeeklySummaryItem(context, 'Geçen Hafta', '15s 10dk', true),
-          _buildWeeklySummaryItem(context, '2 Hafta Önce', '8s 45dk', false),
-          _buildWeeklySummaryItem(context, '3 Hafta Önce', '20s 00dk', true),
+          _buildWeeklySummaryItem(context, AppLocalizations.of(context)!.educationHistoryThisWeek, '12s 30dk', true),
+          _buildWeeklySummaryItem(context, AppLocalizations.of(context)!.educationHistoryLastWeek, '15s 10dk', true),
+          _buildWeeklySummaryItem(context, AppLocalizations.of(context)!.educationHistoryTwoWeeksAgo, '8s 45dk', false),
+          _buildWeeklySummaryItem(context, AppLocalizations.of(context)!.educationHistoryThreeWeeksAgo, '20s 00dk', true),
         ],
       ),
     );
@@ -51,10 +52,10 @@ class EducationHistoryScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Tutarlılık Isı Haritası',
+              Text(AppLocalizations.of(context)!.educationHistoryConsistencyHeatmap,
                   style: LifeType.body(context)
                       .copyWith(fontWeight: FontWeight.w600)),
-              Text('Son 90 gün', style: LifeType.numCaption(context)),
+              Text(AppLocalizations.of(context)!.educationHistoryLast90Days, style: LifeType.numCaption(context)),
             ],
           ),
           const SizedBox(height: 16),
