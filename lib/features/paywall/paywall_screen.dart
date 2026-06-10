@@ -357,26 +357,38 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     }
 
     setState(() => _isPurchasing = true);
-    final result =
-        await ref.read(subscriptionServiceProvider).purchase(product);
-    if (!mounted) return;
-    setState(() => _isPurchasing = false);
+    try {
+      final result =
+          await ref.read(subscriptionServiceProvider).purchase(product);
+      if (!mounted) return;
 
-    final l10n = AppLocalizations.of(context)!;
-    switch (result) {
-      case PurchaseSuccess():
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.subscriptionActivated)),
-        );
-        Navigator.of(context).maybePop();
-      case PurchaseCancelled():
-        break;
-      case PurchasePending():
-        setState(() {
-          _errorMessage = l10n.miscPaywallPurchasePending;
-        });
-      case PurchaseError():
-        setState(() => _errorMessage = result.message);
+      final l10n = AppLocalizations.of(context)!;
+      switch (result) {
+        case PurchaseSuccess():
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.subscriptionActivated)),
+          );
+          Navigator.of(context).maybePop();
+        case PurchaseCancelled():
+          break;
+        case PurchasePending():
+          setState(() {
+            _errorMessage = l10n.miscPaywallPurchasePending;
+          });
+        case PurchaseError():
+          setState(() => _errorMessage = result.message);
+      }
+    } catch (e) {
+      // purchase() içindeki beklenmedik istisnalar (ürün sorgusu boş dönerse
+      // StateError, StoreKit/Billing platform hatası) butonu sonsuz
+      // spinner'da BIRAKMAMALI — kullanıcıya mesaj göster.
+      if (!mounted) return;
+      setState(() {
+        _errorMessage =
+            AppLocalizations.of(context)!.miscPaywallPurchaseFailed(e);
+      });
+    } finally {
+      if (mounted) setState(() => _isPurchasing = false);
     }
   }
 

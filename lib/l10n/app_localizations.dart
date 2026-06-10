@@ -8090,6 +8090,12 @@ abstract class AppLocalizations {
   /// **'Geri yükleme başarısız: {error}'**
   String miscPaywallRestoreFailed(Object error);
 
+  /// No description provided for @miscPaywallPurchaseFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın alma başarısız: {error}'**
+  String miscPaywallPurchaseFailed(Object error);
+
   /// No description provided for @miscPaywallLockedTitle.
   ///
   /// In tr, this message translates to:
@@ -10771,6 +10777,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bulut senkronizasyonu için'**
   String get settingsRowSignInSub;
+
+  /// No description provided for @settingsRowSignOutTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturumu kapat'**
+  String get settingsRowSignOutTitle;
+
+  /// No description provided for @settingsRowSignOutSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bulut senkronizasyonu bu cihazda durur'**
+  String get settingsRowSignOutSub;
+
+  /// No description provided for @settingsSignOutDialogTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum kapatılsın mı?'**
+  String get settingsSignOutDialogTitle;
+
+  /// No description provided for @settingsSignOutDialogBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yerel verilerin bu cihazda kalır. Tekrar giriş yapana kadar bulut senkronizasyonu durur.'**
+  String get settingsSignOutDialogBody;
+
+  /// No description provided for @settingsSignedOutSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum kapatıldı.'**
+  String get settingsSignedOutSnack;
+
+  /// No description provided for @settingsSignOutFailedSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum kapatılamadı: {error}'**
+  String settingsSignOutFailedSnack(Object error);
 
   /// No description provided for @settingsRowPlansTitle.
   ///

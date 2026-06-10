@@ -4372,6 +4372,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String miscPaywallPurchaseFailed(Object error) {
+    return 'Satın alma başarısız: $error';
+  }
+
+  @override
   String miscPaywallLockedTitle(Object domain) {
     return '$domain Premium bir özellik';
   }
@@ -5781,6 +5786,27 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsRowSignInSub => 'Bulut senkronizasyonu için';
+
+  @override
+  String get settingsRowSignOutTitle => 'Oturumu kapat';
+
+  @override
+  String get settingsRowSignOutSub => 'Bulut senkronizasyonu bu cihazda durur';
+
+  @override
+  String get settingsSignOutDialogTitle => 'Oturum kapatılsın mı?';
+
+  @override
+  String get settingsSignOutDialogBody =>
+      'Yerel verilerin bu cihazda kalır. Tekrar giriş yapana kadar bulut senkronizasyonu durur.';
+
+  @override
+  String get settingsSignedOutSnack => 'Oturum kapatıldı.';
+
+  @override
+  String settingsSignOutFailedSnack(Object error) {
+    return 'Oturum kapatılamadı: $error';
+  }
 
   @override
   String get settingsRowPlansTitle => 'Planlar / Yükselt';

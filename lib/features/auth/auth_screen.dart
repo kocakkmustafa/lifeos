@@ -1,5 +1,7 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -30,10 +32,28 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   final TextEditingController _passwordController = TextEditingController();
   bool _loading = false;
   String? _error;
+
+  /// Hata olmayan kalıcı bilgi notu (ör. "e-postanı onayla"). Yeni bir
+  /// gönderim veya sekme değişimine kadar ekranda kalır.
+  String? _notice;
   AuthMode _mode = AuthMode.signIn;
 
   List<PasswordRule> _passwordFailures = [];
   PasswordStrength _passwordStrength = PasswordStrength.none;
+
+  // Apple 3.1.2 / 5.1.1: legal linkler İŞLEVSEL olmalı — underline'lı ölü
+  // metin store reddi sebebi. paywall_screen.dart ile aynı pattern.
+  late final TapGestureRecognizer _termsTap = TapGestureRecognizer()
+    ..onTap = () => _openLegal('https://lifeos-legal.vercel.app/terms');
+  late final TapGestureRecognizer _privacyTap = TapGestureRecognizer()
+    ..onTap = () => _openLegal('https://lifeos-legal.vercel.app/privacy');
+
+  Future<void> _openLegal(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+    }
+  }
 
   @override
   void initState() {
@@ -46,6 +66,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     _passwordController.removeListener(_onPasswordChanged);
     _emailController.dispose();
     _passwordController.dispose();
+    _termsTap.dispose();
+    _privacyTap.dispose();
     super.dispose();
   }
 
@@ -70,17 +92,28 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       return;
     }
 
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _notice = null;
+    });
     try {
       final authService = ref.read(authServiceProvider);
       if (_mode == AuthMode.signUp) {
-        final response = await authService.signUp(
+        await authService.signUp(
           email: email,
           password: password,
         );
-        if (response == null) {
-          if (!mounted) return;
-          _showError(AppLocalizations.of(context)!.authConfirmEmailNotice);
+        if (!mounted) return;
+        // Supabase e-posta onayı AÇIK: signUp user döndürür ama session
+        // null kalır → kullanıcı maili onaylayana dek oturum açılmaz. Bu
+        // durumda KALICI "e-postanı onayla" notu göster ve burada dur —
+        // aşağıdaki temizleme/pop akışına düşersen not anında silinir.
+        if (authService.currentUser == null) {
+          setState(() {
+            _error = null;
+            _notice = AppLocalizations.of(context)!.authConfirmEmailNotice;
+          });
+          return;
         }
       } else {
         await authService.signInWithPassword(
@@ -268,6 +301,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     onChanged: (m) => setState(() {
                       _mode = m;
                       _error = null;
+                      _notice = null;
                     }),
                   ),
                   const SizedBox(height: 28),
@@ -351,6 +385,40 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         ),
                       );
                     }),
+                  ],
+
+                  if (_notice != null) ...[
+                    const SizedBox(height: 14),
+                    Container(
+                      padding:
+                          const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                      decoration: const BoxDecoration(
+                        border: Border(
+                          left: BorderSide(
+                              color: LifeTokens.accent, width: 2),
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 2),
+                            child: Icon(Icons.mark_email_unread_outlined,
+                                size: 16, color: LifeTokens.accent),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _notice!,
+                              style: LifeType.aiVoice(context).copyWith(
+                                fontSize: 14,
+                                color: LifeTokens.inkSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
 
                   if (_error != null) ...[
@@ -439,6 +507,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             TextSpan(
                               text:
                                   AppLocalizations.of(context)!.authTermsOfUse,
+                              recognizer: _termsTap,
                               style: const TextStyle(
                                 color: LifeTokens.inkSecondary,
                                 decoration: TextDecoration.underline,
@@ -450,6 +519,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             TextSpan(
                               text: AppLocalizations.of(context)!
                                   .authPrivacyPolicy,
+                              recognizer: _privacyTap,
                               style: const TextStyle(
                                 color: LifeTokens.inkSecondary,
                                 decoration: TextDecoration.underline,

@@ -4422,6 +4422,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String miscPaywallPurchaseFailed(Object error) {
+    return 'Échec de l\'achat : $error';
+  }
+
+  @override
   String miscPaywallLockedTitle(Object domain) {
     return '$domain est une fonctionnalité Premium';
   }
@@ -5850,6 +5855,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsRowSignInSub => 'Pour la synchronisation cloud';
+
+  @override
+  String get settingsRowSignOutTitle => 'Se déconnecter';
+
+  @override
+  String get settingsRowSignOutSub =>
+      'La synchronisation cloud s\'arrête sur cet appareil';
+
+  @override
+  String get settingsSignOutDialogTitle => 'Se déconnecter ?';
+
+  @override
+  String get settingsSignOutDialogBody =>
+      'Vos données locales restent sur cet appareil. La synchronisation cloud est suspendue jusqu\'à votre prochaine connexion.';
+
+  @override
+  String get settingsSignedOutSnack => 'Déconnecté.';
+
+  @override
+  String settingsSignOutFailedSnack(Object error) {
+    return 'Échec de la déconnexion : $error';
+  }
 
   @override
   String get settingsRowPlansTitle => 'Forfaits / Mettre à niveau';

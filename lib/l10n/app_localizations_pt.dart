@@ -4405,6 +4405,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String miscPaywallPurchaseFailed(Object error) {
+    return 'Falha na compra: $error';
+  }
+
+  @override
   String miscPaywallLockedTitle(Object domain) {
     return '$domain é uma funcionalidade Premium';
   }
@@ -5822,6 +5827,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsRowSignInSub => 'Para sincronização na nuvem';
+
+  @override
+  String get settingsRowSignOutTitle => 'Sair';
+
+  @override
+  String get settingsRowSignOutSub =>
+      'A sincronização na nuvem para neste dispositivo';
+
+  @override
+  String get settingsSignOutDialogTitle => 'Sair da conta?';
+
+  @override
+  String get settingsSignOutDialogBody =>
+      'Seus dados locais permanecem neste dispositivo. A sincronização na nuvem fica pausada até você entrar novamente.';
+
+  @override
+  String get settingsSignedOutSnack => 'Você saiu da conta.';
+
+  @override
+  String settingsSignOutFailedSnack(Object error) {
+    return 'Falha ao sair: $error';
+  }
 
   @override
   String get settingsRowPlansTitle => 'Planos / Atualizar';

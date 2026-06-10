@@ -4299,6 +4299,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String miscPaywallPurchaseFailed(Object error) {
+    return '구매 실패: $error';
+  }
+
+  @override
   String miscPaywallLockedTitle(Object domain) {
     return '$domain은(는) Premium 기능입니다';
   }
@@ -5667,6 +5672,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsRowSignInSub => '클라우드 동기화를 위해';
+
+  @override
+  String get settingsRowSignOutTitle => '로그아웃';
+
+  @override
+  String get settingsRowSignOutSub => '이 기기에서 클라우드 동기화가 중지됩니다';
+
+  @override
+  String get settingsSignOutDialogTitle => '로그아웃할까요?';
+
+  @override
+  String get settingsSignOutDialogBody =>
+      '로컬 데이터는 이 기기에 남아 있습니다. 다시 로그인할 때까지 클라우드 동기화가 일시 중지됩니다.';
+
+  @override
+  String get settingsSignedOutSnack => '로그아웃되었습니다.';
+
+  @override
+  String settingsSignOutFailedSnack(Object error) {
+    return '로그아웃 실패: $error';
+  }
 
   @override
   String get settingsRowPlansTitle => '요금제 / 업그레이드';
