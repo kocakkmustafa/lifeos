@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -44,6 +45,17 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
         ref.read(appRefreshProvider.notifier).bump();
       });
     });
+    // IAP akışını boot'ta başlat: purchase-stream listener'ı paywall hiç
+    // açılmadan da dinlesin — askıda kalan / out-of-band transaction'lar
+    // (restore, Ask-to-Buy onayı, kesintiye uğrayan satın alma) kaçmasın.
+    // Fire-and-forget: mağaza yoksa sessiz no-op, boot'u asla bloklamaz.
+    unawaited(() async {
+      try {
+        await ref.read(subscriptionServiceProvider).initialize();
+      } catch (_) {
+        // IAP başlatılamazsa boot devam eder — paywall açılınca tekrar dener.
+      }
+    }());
   }
 
   @override

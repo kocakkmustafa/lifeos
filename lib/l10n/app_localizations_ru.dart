@@ -4402,6 +4402,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String miscPaywallPurchaseFailed(Object error) {
+    return 'Не удалось совершить покупку: $error';
+  }
+
+  @override
   String miscPaywallLockedTitle(Object domain) {
     return '$domain — функция Premium';
   }
@@ -5816,6 +5821,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsRowSignInSub => 'Для облачной синхронизации';
+
+  @override
+  String get settingsRowSignOutTitle => 'Выйти';
+
+  @override
+  String get settingsRowSignOutSub =>
+      'Облачная синхронизация на этом устройстве остановится';
+
+  @override
+  String get settingsSignOutDialogTitle => 'Выйти из аккаунта?';
+
+  @override
+  String get settingsSignOutDialogBody =>
+      'Локальные данные останутся на этом устройстве. Облачная синхронизация приостановится до следующего входа.';
+
+  @override
+  String get settingsSignedOutSnack => 'Вы вышли из аккаунта.';
+
+  @override
+  String settingsSignOutFailedSnack(Object error) {
+    return 'Не удалось выйти: $error';
+  }
 
   @override
   String get settingsRowPlansTitle => 'Тарифы / Улучшить';

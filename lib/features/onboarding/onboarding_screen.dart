@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -102,14 +104,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     // Beyin köprüsü (herkese ulaşır): kimlik profilini — yaş/cinsiyet/biyometri/
     // uyku/aktivite/hastalık/ilaç — beyne tohumla. Kararlı `idn:` id'leri →
     // idempotent (brain-setup'ta yeniden tohumlansa da çakışmaz). ASLA patlamaz.
+    // ARKA PLANDA koşar — navigasyonu BEKLETMEZ: iOS sim'de tohumlama sırasında
+    // tetiklenen Gemma indirme kickoff'u onboarding'i kilitliyordu (sim-doğrulandı).
+    // Hücreler idempotent olduğundan yarıda kalsa bile tekrar tohumlama güvenli.
     try {
       final brain = ref.read(brainServiceProvider);
       final cells =
           seedCellsFromIdentity(ref.read(identityProvider), now: DateTime.now());
-      for (final cell in cells) {
-        await brain.repo.upsertCell(cell);
-        await brain.indexAndLink(cell); // model yoksa güvenli no-op
-      }
+      unawaited(() async {
+        try {
+          for (final cell in cells) {
+            await brain.repo.upsertCell(cell);
+            await brain.indexAndLink(cell); // model yoksa güvenli no-op
+          }
+        } catch (_) {
+          // beyin tohumlama onboarding'i ASLA bloklamaz
+        }
+      }());
     } catch (_) {
       // beyin tohumlama onboarding'i ASLA bloklamaz
     }

@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/theme_mode_provider.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -22,6 +24,14 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final l10n = AppLocalizations.of(context)!;
+    // Oturum durumuna duyarlı hesap satırı: girişliyse "Oturumu kapat",
+    // değilse "Giriş yap". authUserProvider stream'i auth değişiminde satırı
+    // canlı günceller; stream henüz değer yaymadıysa currentUser'a düşülür.
+    final authUserAsync = ref.watch(authUserProvider);
+    final currentUser =
+        authUserAsync.valueOrNull ?? ref.watch(authServiceProvider).currentUser;
+    final signedIn = currentUser != null;
+    final userEmail = currentUser?.email;
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: l10n.settingsTopBarTitle,
@@ -127,12 +137,22 @@ class SettingsScreen extends ConsumerWidget {
           Text(l10n.settingsSectionAccount,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
-          _Row(
-            title: l10n.settingsRowSignInTitle,
-            sub: l10n.settingsRowSignInSub,
-            onTap: () => context.push('/auth'),
-            isLast: false,
-          ),
+          if (signedIn)
+            _Row(
+              title: l10n.settingsRowSignOutTitle,
+              sub: (userEmail != null && userEmail.isNotEmpty)
+                  ? userEmail
+                  : l10n.settingsRowSignOutSub,
+              onTap: () => _confirmSignOut(context, ref),
+              isLast: false,
+            )
+          else
+            _Row(
+              title: l10n.settingsRowSignInTitle,
+              sub: l10n.settingsRowSignInSub,
+              onTap: () => context.push('/auth'),
+              isLast: false,
+            ),
           _Row(
             title: l10n.settingsRowPlansTitle,
             sub: l10n.settingsRowPlansSub,
@@ -242,6 +262,58 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  /// Oturum kapatma onayı + signOut. Yerel veri cihazda KALIR (offline-first);
+  /// yalnız bulut senkronizasyonu durur.
+  Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: LifeTokens.bgPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        title: Text(l10n.settingsSignOutDialogTitle, style: LifeType.h2(ctx)),
+        content: Text(
+          l10n.settingsSignOutDialogBody,
+          style: LifeType.body(ctx).copyWith(fontSize: 14),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.settingsCancelButton,
+                style: LifeType.body(ctx)
+                    .copyWith(color: LifeTokens.inkTertiary)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: LifeTokens.danger,
+              foregroundColor: LifeTokens.bgPrimary,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.settingsRowSignOutTitle),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await ref.read(authServiceProvider).signOut();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.settingsSignedOutSnack)),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.settingsSignOutFailedSnack(e))),
+      );
+    }
+  }
+
   Future<void> _showDeleteAccountDialog(
       BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context)!;
@@ -338,8 +410,22 @@ class SettingsScreen extends ConsumerWidget {
     );
 
     if (confirmed != true) return;
+    final userId = ref.read(authServiceProvider).currentUser?.id;
     try {
       await ref.read(authServiceProvider).deleteAccount();
+      // Yerel izleri de sil — hesap silme cihazda kişisel veri BIRAKMAMALI
+      // (Apple 5.1.1(v) hesap silme beklentisi). deleteAccount() sonunda
+      // signOut tetiklediği için scope 'guest'e dönmüş olabilir; sahibin
+      // scope'unu geri sabitleyip onun verisini, ardından guest scope'taki
+      // (giriş öncesi) veriyi temizliyoruz. Onboarding bayrağı da sıfırlanır
+      // → uygulama ilk-kurulum durumuna döner.
+      if (userId != null) {
+        ScopeService.setCurrentUserId(userId);
+        await HiveService.clearAllUserData();
+      }
+      ScopeService.setCurrentUserId(null);
+      await HiveService.clearAllUserData();
+      await HiveService.writeOnboardingCompleted(false);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

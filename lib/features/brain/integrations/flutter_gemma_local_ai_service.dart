@@ -25,7 +25,6 @@
 // (opsiyonel) `ensureReady()` ile modeli arka planda indir/yükle. (Bu dosya o
 // override gelene kadar derlenen ölü kod olarak kalır — kimseyi bozmaz.)
 
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show File;
 import 'dart:typed_data' show Uint8List;
@@ -437,16 +436,16 @@ class FlutterGemmaLocalAiService implements LocalAiService {
 
   @override
   Future<List<double>> embed(String text) async {
-    // Caller'ı (potansiyel GB'lerce) model indirmesinde ASLA bloklama: embedder
-    // henüz yüklü değilse lazy init'i ARKA PLANDA tetikle ve şimdilik boş dön.
-    // Aksi halde ilk-açılış UI'si (onboarding) indirme bitene kadar donardı
-    // (App Store reddi: "app launch'ta donuyor"). ensureReady() bitince sonraki
-    // embed() çağrıları gerçek vektör döndürür; idempotent (_initFuture ??=).
+    // Pasif embed() model indirme/yükleme ASLA tetiklemez: embedder hazır
+    // değilse sadece boş dön. (Eski arka-plan unawaited(ensureReady()) kickoff'u
+    // iOS sim'de multi-GB Gemma indirmesini başlatıp ilk-açılışı kilitliyordu —
+    // sim-doğrulandı.) İndirme YALNIZCA açık kullanıcı aksiyonuyla başlar
+    // (brain settings UI → isAvailable()/ensureReady()); model yüklendikten
+    // sonra embed() gerçek vektör döndürür.
     final embedder = _embeddingModel;
     if (!embeddingEnabled || embedder == null) {
       // Embedder ana inference model'den AYRI; yokken RAG semantik arama devre
       // dışı. (HF token/indirme yoksa _installAndLoadEmbedder sessizce atlar.)
-      unawaited(ensureReady());
       return const [];
     }
     try {

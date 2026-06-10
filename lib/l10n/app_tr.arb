@@ -1951,6 +1951,12 @@
       "error": {}
     }
   },
+  "miscPaywallPurchaseFailed": "Satın alma başarısız: {error}",
+  "@miscPaywallPurchaseFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "miscPaywallLockedTitle": "{domain} Premium bir özellik",
   "@miscPaywallLockedTitle": {
     "placeholders": {
@@ -2423,6 +2429,17 @@
   "settingsSectionAccount": "HESAP",
   "settingsRowSignInTitle": "Giriş yap / Kayıt ol",
   "settingsRowSignInSub": "Bulut senkronizasyonu için",
+  "settingsRowSignOutTitle": "Oturumu kapat",
+  "settingsRowSignOutSub": "Bulut senkronizasyonu bu cihazda durur",
+  "settingsSignOutDialogTitle": "Oturum kapatılsın mı?",
+  "settingsSignOutDialogBody": "Yerel verilerin bu cihazda kalır. Tekrar giriş yapana kadar bulut senkronizasyonu durur.",
+  "settingsSignedOutSnack": "Oturum kapatıldı.",
+  "settingsSignOutFailedSnack": "Oturum kapatılamadı: {error}",
+  "@settingsSignOutFailedSnack": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "settingsRowPlansTitle": "Planlar / Yükselt",
   "settingsRowPlansSub": "Free / Orta / Tam — 1 ay ücretsiz deneme",
   "settingsSectionData": "VERİ",

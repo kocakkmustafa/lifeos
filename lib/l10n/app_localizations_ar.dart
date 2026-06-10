@@ -4367,6 +4367,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String miscPaywallPurchaseFailed(Object error) {
+    return 'فشل الشراء: $error';
+  }
+
+  @override
   String miscPaywallLockedTitle(Object domain) {
     return '$domain ميزة Premium';
   }
@@ -5770,6 +5775,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsRowSignInSub => 'للمزامنة السحابية';
+
+  @override
+  String get settingsRowSignOutTitle => 'تسجيل الخروج';
+
+  @override
+  String get settingsRowSignOutSub => 'تتوقف المزامنة السحابية على هذا الجهاز';
+
+  @override
+  String get settingsSignOutDialogTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get settingsSignOutDialogBody =>
+      'تبقى بياناتك المحلية على هذا الجهاز. تتوقف المزامنة السحابية مؤقتًا حتى تسجّل الدخول مرة أخرى.';
+
+  @override
+  String get settingsSignedOutSnack => 'تم تسجيل الخروج.';
+
+  @override
+  String settingsSignOutFailedSnack(Object error) {
+    return 'فشل تسجيل الخروج: $error';
+  }
 
   @override
   String get settingsRowPlansTitle => 'الخطط / الترقية';

@@ -4292,6 +4292,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String miscPaywallPurchaseFailed(Object error) {
+    return '購入に失敗しました: $error';
+  }
+
+  @override
   String miscPaywallLockedTitle(Object domain) {
     return '$domain は Premium 機能です';
   }
@@ -5659,6 +5664,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsRowSignInSub => 'クラウド同期のために';
+
+  @override
+  String get settingsRowSignOutTitle => 'サインアウト';
+
+  @override
+  String get settingsRowSignOutSub => 'このデバイスでのクラウド同期が停止します';
+
+  @override
+  String get settingsSignOutDialogTitle => 'サインアウトしますか？';
+
+  @override
+  String get settingsSignOutDialogBody =>
+      'ローカルデータはこのデバイスに残ります。再度サインインするまでクラウド同期は一時停止します。';
+
+  @override
+  String get settingsSignedOutSnack => 'サインアウトしました。';
+
+  @override
+  String settingsSignOutFailedSnack(Object error) {
+    return 'サインアウトに失敗しました: $error';
+  }
 
   @override
   String get settingsRowPlansTitle => 'プラン／アップグレード';

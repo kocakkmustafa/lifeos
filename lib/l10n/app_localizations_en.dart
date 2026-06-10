@@ -4378,6 +4378,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String miscPaywallPurchaseFailed(Object error) {
+    return 'Purchase failed: $error';
+  }
+
+  @override
   String miscPaywallLockedTitle(Object domain) {
     return '$domain is a Premium feature';
   }
@@ -5785,6 +5790,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsRowSignInSub => 'For cloud sync';
+
+  @override
+  String get settingsRowSignOutTitle => 'Sign out';
+
+  @override
+  String get settingsRowSignOutSub => 'Cloud sync stops on this device';
+
+  @override
+  String get settingsSignOutDialogTitle => 'Sign out?';
+
+  @override
+  String get settingsSignOutDialogBody =>
+      'Your local data stays on this device. Cloud sync pauses until you sign in again.';
+
+  @override
+  String get settingsSignedOutSnack => 'Signed out.';
+
+  @override
+  String settingsSignOutFailedSnack(Object error) {
+    return 'Sign out failed: $error';
+  }
 
   @override
   String get settingsRowPlansTitle => 'Plans / Upgrade';
