@@ -5,6 +5,7 @@ import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 import 'package:lifeos/features/auth/auth_screen.dart';
+import 'package:lifeos/features/auth/reset_password_screen.dart';
 import 'package:lifeos/features/today/today_screen.dart';
 import 'package:lifeos/features/weekly/weekly_screen.dart';
 import 'package:lifeos/features/monthly/monthly_screen.dart';
@@ -71,6 +72,9 @@ final router = GoRouter(
     // 1. ALLOW-LIST: never redirect these paths
     if (path == '/auth') return null;
     if (path == '/medical-disclaimer') return null;
+    // Password-recovery deep link must always reach its screen — even on a
+    // fresh install where disclaimer/onboarding gates would otherwise fire.
+    if (path == '/reset-password') return null;
 
     // 2. Medical disclaimer must be accepted before any other navigation
     //    (App Store / Play Store health-app compliance).
@@ -111,6 +115,10 @@ final router = GoRouter(
     GoRoute(
       path: '/auth',
       builder: (_, __) => const AuthScreen(),
+    ),
+    GoRoute(
+      path: '/reset-password',
+      builder: (_, __) => const ResetPasswordScreen(),
     ),
     GoRoute(
       path: '/medical-disclaimer',

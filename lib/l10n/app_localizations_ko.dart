@@ -7617,4 +7617,249 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get categoriesDeletePlanBody => '이 계획은 영구적으로 삭제됩니다.';
+
+  @override
+  String onboardingStepOf(Object step, Object total) {
+    return '단계 $step / $total';
+  }
+
+  @override
+  String get onboardingBack => '뒤로';
+
+  @override
+  String get onboardingContinue => '계속';
+
+  @override
+  String get onboardingInitialize => 'LifeOS 시작';
+
+  @override
+  String get onboardingOptionalSuffix => '(선택)';
+
+  @override
+  String get onboardingStepActorTitle => '액터';
+
+  @override
+  String get onboardingStepActorSubtitle =>
+      '신체 데이터는 LifeOS가 계산하는 모든 지표의 기준이 됩니다.';
+
+  @override
+  String get onboardingGenderLabel => '성별';
+
+  @override
+  String get onboardingGenderMale => '남성';
+
+  @override
+  String get onboardingGenderFemale => '여성';
+
+  @override
+  String get onboardingAgeLabel => '나이';
+
+  @override
+  String get onboardingUnitYears => '세';
+
+  @override
+  String get onboardingHeightLabel => '키';
+
+  @override
+  String get onboardingUnitCm => 'cm';
+
+  @override
+  String get onboardingUnitFt => 'ft';
+
+  @override
+  String get onboardingWeightLabel => '체중';
+
+  @override
+  String get onboardingUnitKg => 'kg';
+
+  @override
+  String get onboardingUnitLb => 'lb';
+
+  @override
+  String get onboardingStepEngineTitle => '엔진';
+
+  @override
+  String get onboardingStepEngineSubtitle =>
+      '현재 질환, 복용 중인 약, 보충제 — AI 조언을 안전하고 맞춤형으로 유지하는 데 사용됩니다.';
+
+  @override
+  String get onboardingConditionsLabel => '질환';
+
+  @override
+  String get onboardingConditionsHint => '예: 천식, 고혈압';
+
+  @override
+  String get onboardingMedicationsLabel => '복용 중인 약';
+
+  @override
+  String get onboardingMedicationNamePlaceholder => '약 이름';
+
+  @override
+  String get onboardingMedicationDosePlaceholder => '용량 (예: 10 mg)';
+
+  @override
+  String get onboardingMedicationFreqPlaceholder => '복용 빈도 (예: 하루 1회)';
+
+  @override
+  String get onboardingSupplementsLabel => '보충제';
+
+  @override
+  String get onboardingSupplementNamePlaceholder => '보충제 이름';
+
+  @override
+  String get onboardingSupplementDosePlaceholder => '용량 (예: 1000 IU)';
+
+  @override
+  String get onboardingSupplementFreqPlaceholder => '빈도 (예: 매일)';
+
+  @override
+  String get onboardingAllergiesLabel => '알레르기';
+
+  @override
+  String get onboardingAllergiesHint => '예: 땅콩, 페니실린';
+
+  @override
+  String get onboardingStepMotionTitle => '모션';
+
+  @override
+  String get onboardingStepMotionSubtitle => '활동 기준과 꾸준히 운동하는 요일을 설정하세요.';
+
+  @override
+  String get onboardingActivityLevelLabel => '활동 수준';
+
+  @override
+  String get onboardingActivitySedentary => '좌식 생활';
+
+  @override
+  String get onboardingActivitySedentaryDesc => '사무직, 대부분 앉아서 생활.';
+
+  @override
+  String get onboardingActivityLight => '가볍게 활동';
+
+  @override
+  String get onboardingActivityLightDesc => '주 1–3회 가벼운 운동.';
+
+  @override
+  String get onboardingActivityModerate => '보통 활동';
+
+  @override
+  String get onboardingActivityModerateDesc => '주 3–5회 중간 강도 운동.';
+
+  @override
+  String get onboardingActivityVery => '매우 활동적';
+
+  @override
+  String get onboardingActivityVeryDesc => '주 6회 이상 고강도 운동.';
+
+  @override
+  String get onboardingActivitySuper => '최고 활동';
+
+  @override
+  String get onboardingActivitySuperDesc => '운동선수 / 육체노동.';
+
+  @override
+  String get onboardingWorkoutDaysLabel => '운동 요일';
+
+  @override
+  String get onboardingDayMon => '월';
+
+  @override
+  String get onboardingDayTue => '화';
+
+  @override
+  String get onboardingDayWed => '수';
+
+  @override
+  String get onboardingDayThu => '목';
+
+  @override
+  String get onboardingDayFri => '금';
+
+  @override
+  String get onboardingDaySat => '토';
+
+  @override
+  String get onboardingDaySun => '일';
+
+  @override
+  String get onboardingStepRechargeTitle => '재충전';
+
+  @override
+  String get onboardingStepRechargeSubtitle => '양질의 수면은 다른 모든 지표의 기초입니다.';
+
+  @override
+  String get onboardingSleepTargetLabel => '목표 수면 시간';
+
+  @override
+  String get onboardingUnitHours => '시간';
+
+  @override
+  String get onboardingScheduleLabel => '수면 일정';
+
+  @override
+  String get onboardingBedtimeLabel => '취침';
+
+  @override
+  String get onboardingWakeUpLabel => '기상';
+
+  @override
+  String get onboardingStepNorthStarTitle => '북극성';
+
+  @override
+  String get onboardingStepNorthStarSubtitle => '방향을 선택하세요. 나머지는 저희가 계산합니다.';
+
+  @override
+  String get onboardingGoalLose => '감량';
+
+  @override
+  String get onboardingGoalLoseDesc => '제지방량을 유지하며 지속적인 칼로리 적자.';
+
+  @override
+  String get onboardingGoalMaintain => '유지';
+
+  @override
+  String get onboardingGoalMaintainDesc => '체중 유지, 퍼포먼스와 회복에 집중.';
+
+  @override
+  String get onboardingGoalGain => '증량';
+
+  @override
+  String get onboardingGoalGainDesc => '근비대를 위한 칼로리 잉여.';
+
+  @override
+  String get onboardingDailyFuelLabel => '하루 연료';
+
+  @override
+  String onboardingDailyCalories(Object calories) {
+    return '$calories kcal';
+  }
+
+  @override
+  String get onboardingBmrLabel => 'BMR';
+
+  @override
+  String get onboardingTdeeLabel => 'TDEE';
+
+  @override
+  String get onboardingProteinLabel => '단백질';
+
+  @override
+  String onboardingProteinGrams(Object grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get resetPasswordTitle => '새 비밀번호 설정';
+
+  @override
+  String get resetPasswordBody => '계정의 새 비밀번호를 입력하세요.';
+
+  @override
+  String get resetPasswordSubmit => '비밀번호 업데이트';
+
+  @override
+  String get resetPasswordSuccess => '비밀번호가 업데이트되었습니다.';
+
+  @override
+  String get resetPasswordFailed => '비밀번호를 업데이트하지 못했습니다. 다시 시도해 주세요.';
 }

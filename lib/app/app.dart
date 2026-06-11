@@ -26,6 +26,7 @@ class LifeOSApp extends ConsumerStatefulWidget {
 class _LifeOSAppState extends ConsumerState<LifeOSApp>
     with WidgetsBindingObserver {
   StreamSubscription<AuthUser?>? _authSub;
+  StreamSubscription<void>? _recoverySub;
 
   @override
   void initState() {
@@ -45,6 +46,13 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
         ref.read(appRefreshProvider.notifier).bump();
       });
     });
+    // Şifre sıfırlama deep link'i (io.supabase.lifeos://reset-password):
+    // Supabase PASSWORD_RECOVERY event'i geldiğinde kullanıcıyı yeni şifre
+    // ekranına götür. Recovery linki geçici bir oturum açar; ekran
+    // auth.updateUser ile şifreyi günceller.
+    _recoverySub = authService.onPasswordRecovery.listen((_) {
+      router.go('/reset-password');
+    });
     // IAP akışını boot'ta başlat: purchase-stream listener'ı paywall hiç
     // açılmadan da dinlesin — askıda kalan / out-of-band transaction'lar
     // (restore, Ask-to-Buy onayı, kesintiye uğrayan satın alma) kaçmasın.
@@ -61,6 +69,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   @override
   void dispose() {
     _authSub?.cancel();
+    _recoverySub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

@@ -7808,4 +7808,261 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get categoriesDeletePlanBody => 'Этот план будет удалён безвозвратно.';
+
+  @override
+  String onboardingStepOf(Object step, Object total) {
+    return 'ШАГ $step ИЗ $total';
+  }
+
+  @override
+  String get onboardingBack => 'Назад';
+
+  @override
+  String get onboardingContinue => 'Далее';
+
+  @override
+  String get onboardingInitialize => 'Запустить LifeOS';
+
+  @override
+  String get onboardingOptionalSuffix => '(необязательно)';
+
+  @override
+  String get onboardingStepActorTitle => 'Актёр';
+
+  @override
+  String get onboardingStepActorSubtitle =>
+      'Ваши биометрические данные — основа всех метрик, которые рассчитывает LifeOS.';
+
+  @override
+  String get onboardingGenderLabel => 'ПОЛ';
+
+  @override
+  String get onboardingGenderMale => 'Мужской';
+
+  @override
+  String get onboardingGenderFemale => 'Женский';
+
+  @override
+  String get onboardingAgeLabel => 'Возраст';
+
+  @override
+  String get onboardingUnitYears => 'лет';
+
+  @override
+  String get onboardingHeightLabel => 'Рост';
+
+  @override
+  String get onboardingUnitCm => 'см';
+
+  @override
+  String get onboardingUnitFt => 'фут';
+
+  @override
+  String get onboardingWeightLabel => 'Вес';
+
+  @override
+  String get onboardingUnitKg => 'кг';
+
+  @override
+  String get onboardingUnitLb => 'фунт';
+
+  @override
+  String get onboardingStepEngineTitle => 'Двигатель';
+
+  @override
+  String get onboardingStepEngineSubtitle =>
+      'Текущие заболевания, лекарства и добавки — чтобы советы ИИ были безопасными и персональными.';
+
+  @override
+  String get onboardingConditionsLabel => 'Заболевания';
+
+  @override
+  String get onboardingConditionsHint => 'напр., астма, гипертония';
+
+  @override
+  String get onboardingMedicationsLabel => 'Принимаемые лекарства';
+
+  @override
+  String get onboardingMedicationNamePlaceholder => 'Название лекарства';
+
+  @override
+  String get onboardingMedicationDosePlaceholder => 'Доза (напр., 10 мг)';
+
+  @override
+  String get onboardingMedicationFreqPlaceholder =>
+      'Частота (напр., 1 раз в день)';
+
+  @override
+  String get onboardingSupplementsLabel => 'Добавки';
+
+  @override
+  String get onboardingSupplementNamePlaceholder => 'Название добавки';
+
+  @override
+  String get onboardingSupplementDosePlaceholder => 'Доза (напр., 1000 МЕ)';
+
+  @override
+  String get onboardingSupplementFreqPlaceholder =>
+      'Частота (напр., ежедневно)';
+
+  @override
+  String get onboardingAllergiesLabel => 'Аллергии';
+
+  @override
+  String get onboardingAllergiesHint => 'напр., арахис, пенициллин';
+
+  @override
+  String get onboardingStepMotionTitle => 'Движение';
+
+  @override
+  String get onboardingStepMotionSubtitle =>
+      'Укажите свой уровень активности и дни регулярных тренировок.';
+
+  @override
+  String get onboardingActivityLevelLabel => 'УРОВЕНЬ АКТИВНОСТИ';
+
+  @override
+  String get onboardingActivitySedentary => 'Малоподвижный';
+
+  @override
+  String get onboardingActivitySedentaryDesc =>
+      'Офисная работа, преимущественно сидя.';
+
+  @override
+  String get onboardingActivityLight => 'Слегка активный';
+
+  @override
+  String get onboardingActivityLightDesc => '1–3 лёгкие тренировки в неделю.';
+
+  @override
+  String get onboardingActivityModerate => 'Умеренно активный';
+
+  @override
+  String get onboardingActivityModerateDesc =>
+      '3–5 умеренных тренировок в неделю.';
+
+  @override
+  String get onboardingActivityVery => 'Очень активный';
+
+  @override
+  String get onboardingActivityVeryDesc =>
+      '6+ интенсивных тренировок в неделю.';
+
+  @override
+  String get onboardingActivitySuper => 'Сверхактивный';
+
+  @override
+  String get onboardingActivitySuperDesc => 'Спортсмен / физическая работа.';
+
+  @override
+  String get onboardingWorkoutDaysLabel => 'ДНИ ТРЕНИРОВОК';
+
+  @override
+  String get onboardingDayMon => 'Пн';
+
+  @override
+  String get onboardingDayTue => 'Вт';
+
+  @override
+  String get onboardingDayWed => 'Ср';
+
+  @override
+  String get onboardingDayThu => 'Чт';
+
+  @override
+  String get onboardingDayFri => 'Пт';
+
+  @override
+  String get onboardingDaySat => 'Сб';
+
+  @override
+  String get onboardingDaySun => 'Вс';
+
+  @override
+  String get onboardingStepRechargeTitle => 'Перезарядка';
+
+  @override
+  String get onboardingStepRechargeSubtitle =>
+      'Качественный сон — основа всех остальных метрик.';
+
+  @override
+  String get onboardingSleepTargetLabel => 'Целевая длительность сна';
+
+  @override
+  String get onboardingUnitHours => 'ч';
+
+  @override
+  String get onboardingScheduleLabel => 'РЕЖИМ';
+
+  @override
+  String get onboardingBedtimeLabel => 'Отбой';
+
+  @override
+  String get onboardingWakeUpLabel => 'Подъём';
+
+  @override
+  String get onboardingStepNorthStarTitle => 'Полярная звезда';
+
+  @override
+  String get onboardingStepNorthStarSubtitle =>
+      'Выберите направление. Остальное мы рассчитаем.';
+
+  @override
+  String get onboardingGoalLose => 'Снижение';
+
+  @override
+  String get onboardingGoalLoseDesc =>
+      'Устойчивый дефицит калорий с сохранением мышечной массы.';
+
+  @override
+  String get onboardingGoalMaintain => 'Поддержание';
+
+  @override
+  String get onboardingGoalMaintainDesc =>
+      'Стабильный вес, упор на результаты и восстановление.';
+
+  @override
+  String get onboardingGoalGain => 'Набор';
+
+  @override
+  String get onboardingGoalGainDesc => 'Профицит калорий для роста мышц.';
+
+  @override
+  String get onboardingDailyFuelLabel => 'ВАШЕ ДНЕВНОЕ ТОПЛИВО';
+
+  @override
+  String onboardingDailyCalories(Object calories) {
+    return '$calories ккал';
+  }
+
+  @override
+  String get onboardingBmrLabel => 'BMR';
+
+  @override
+  String get onboardingTdeeLabel => 'TDEE';
+
+  @override
+  String get onboardingProteinLabel => 'БЕЛОК';
+
+  @override
+  String onboardingProteinGrams(Object grams) {
+    return '$grams г';
+  }
+
+  @override
+  String get resetPasswordTitle => 'Задайте новый пароль';
+
+  @override
+  String get resetPasswordBody =>
+      'Введите новый пароль для вашей учётной записи.';
+
+  @override
+  String get resetPasswordSubmit => 'Обновить пароль';
+
+  @override
+  String get resetPasswordSuccess => 'Пароль обновлён.';
+
+  @override
+  String get resetPasswordFailed =>
+      'Не удалось обновить пароль. Попробуйте ещё раз.';
 }

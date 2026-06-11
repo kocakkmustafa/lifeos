@@ -7854,4 +7854,261 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get categoriesDeletePlanBody =>
       'Ce plan sera définitivement supprimé.';
+
+  @override
+  String onboardingStepOf(Object step, Object total) {
+    return 'ÉTAPE $step SUR $total';
+  }
+
+  @override
+  String get onboardingBack => 'Retour';
+
+  @override
+  String get onboardingContinue => 'Continuer';
+
+  @override
+  String get onboardingInitialize => 'Initialiser LifeOS';
+
+  @override
+  String get onboardingOptionalSuffix => '(facultatif)';
+
+  @override
+  String get onboardingStepActorTitle => 'L\'Acteur';
+
+  @override
+  String get onboardingStepActorSubtitle =>
+      'Vos données biométriques servent de base à chaque métrique calculée par LifeOS.';
+
+  @override
+  String get onboardingGenderLabel => 'SEXE';
+
+  @override
+  String get onboardingGenderMale => 'Homme';
+
+  @override
+  String get onboardingGenderFemale => 'Femme';
+
+  @override
+  String get onboardingAgeLabel => 'Âge';
+
+  @override
+  String get onboardingUnitYears => 'ans';
+
+  @override
+  String get onboardingHeightLabel => 'Taille';
+
+  @override
+  String get onboardingUnitCm => 'cm';
+
+  @override
+  String get onboardingUnitFt => 'ft';
+
+  @override
+  String get onboardingWeightLabel => 'Poids';
+
+  @override
+  String get onboardingUnitKg => 'kg';
+
+  @override
+  String get onboardingUnitLb => 'lb';
+
+  @override
+  String get onboardingStepEngineTitle => 'Le Moteur';
+
+  @override
+  String get onboardingStepEngineSubtitle =>
+      'Affections actives, médicaments et compléments — utilisés pour des conseils IA sûrs et personnalisés.';
+
+  @override
+  String get onboardingConditionsLabel => 'Affections médicales';
+
+  @override
+  String get onboardingConditionsHint => 'p. ex. asthme, hypertension';
+
+  @override
+  String get onboardingMedicationsLabel => 'Médicaments en cours';
+
+  @override
+  String get onboardingMedicationNamePlaceholder => 'Nom du médicament';
+
+  @override
+  String get onboardingMedicationDosePlaceholder => 'Dose (p. ex. 10 mg)';
+
+  @override
+  String get onboardingMedicationFreqPlaceholder =>
+      'Fréquence (p. ex. 1×/jour)';
+
+  @override
+  String get onboardingSupplementsLabel => 'Compléments';
+
+  @override
+  String get onboardingSupplementNamePlaceholder => 'Nom du complément';
+
+  @override
+  String get onboardingSupplementDosePlaceholder => 'Dose (p. ex. 1000 UI)';
+
+  @override
+  String get onboardingSupplementFreqPlaceholder =>
+      'Fréquence (p. ex. quotidien)';
+
+  @override
+  String get onboardingAllergiesLabel => 'Allergies';
+
+  @override
+  String get onboardingAllergiesHint => 'p. ex. arachides, pénicilline';
+
+  @override
+  String get onboardingStepMotionTitle => 'Le Mouvement';
+
+  @override
+  String get onboardingStepMotionSubtitle =>
+      'Définissez votre niveau d\'activité et vos jours d\'entraînement réguliers.';
+
+  @override
+  String get onboardingActivityLevelLabel => 'NIVEAU D\'ACTIVITÉ';
+
+  @override
+  String get onboardingActivitySedentary => 'Sédentaire';
+
+  @override
+  String get onboardingActivitySedentaryDesc =>
+      'Travail de bureau, surtout assis.';
+
+  @override
+  String get onboardingActivityLight => 'Légèrement actif';
+
+  @override
+  String get onboardingActivityLightDesc => '1–3 séances légères/semaine.';
+
+  @override
+  String get onboardingActivityModerate => 'Modérément actif';
+
+  @override
+  String get onboardingActivityModerateDesc => '3–5 séances modérées/semaine.';
+
+  @override
+  String get onboardingActivityVery => 'Très actif';
+
+  @override
+  String get onboardingActivityVeryDesc =>
+      '6 séances intenses ou plus/semaine.';
+
+  @override
+  String get onboardingActivitySuper => 'Extrêmement actif';
+
+  @override
+  String get onboardingActivitySuperDesc => 'Athlète / travail physique.';
+
+  @override
+  String get onboardingWorkoutDaysLabel => 'JOURS D\'ENTRAÎNEMENT';
+
+  @override
+  String get onboardingDayMon => 'L';
+
+  @override
+  String get onboardingDayTue => 'M';
+
+  @override
+  String get onboardingDayWed => 'M';
+
+  @override
+  String get onboardingDayThu => 'J';
+
+  @override
+  String get onboardingDayFri => 'V';
+
+  @override
+  String get onboardingDaySat => 'S';
+
+  @override
+  String get onboardingDaySun => 'D';
+
+  @override
+  String get onboardingStepRechargeTitle => 'La Recharge';
+
+  @override
+  String get onboardingStepRechargeSubtitle =>
+      'Un sommeil de qualité est la base de toutes les autres métriques.';
+
+  @override
+  String get onboardingSleepTargetLabel => 'Durée de sommeil cible';
+
+  @override
+  String get onboardingUnitHours => 'h';
+
+  @override
+  String get onboardingScheduleLabel => 'HORAIRES';
+
+  @override
+  String get onboardingBedtimeLabel => 'Coucher';
+
+  @override
+  String get onboardingWakeUpLabel => 'Réveil';
+
+  @override
+  String get onboardingStepNorthStarTitle => 'L\'Étoile Polaire';
+
+  @override
+  String get onboardingStepNorthStarSubtitle =>
+      'Choisissez votre direction. Nous calculons le reste.';
+
+  @override
+  String get onboardingGoalLose => 'Perdre';
+
+  @override
+  String get onboardingGoalLoseDesc =>
+      'Déficit calorique soutenu en préservant la masse maigre.';
+
+  @override
+  String get onboardingGoalMaintain => 'Maintenir';
+
+  @override
+  String get onboardingGoalMaintainDesc =>
+      'Poids stable, accent sur la performance et la récupération.';
+
+  @override
+  String get onboardingGoalGain => 'Prendre';
+
+  @override
+  String get onboardingGoalGainDesc =>
+      'Surplus visant l\'hypertrophie musculaire.';
+
+  @override
+  String get onboardingDailyFuelLabel => 'VOTRE CARBURANT QUOTIDIEN';
+
+  @override
+  String onboardingDailyCalories(Object calories) {
+    return '$calories kcal';
+  }
+
+  @override
+  String get onboardingBmrLabel => 'BMR';
+
+  @override
+  String get onboardingTdeeLabel => 'TDEE';
+
+  @override
+  String get onboardingProteinLabel => 'PROTÉINES';
+
+  @override
+  String onboardingProteinGrams(Object grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get resetPasswordTitle => 'Définir un nouveau mot de passe';
+
+  @override
+  String get resetPasswordBody =>
+      'Saisissez un nouveau mot de passe pour votre compte.';
+
+  @override
+  String get resetPasswordSubmit => 'Mettre à jour le mot de passe';
+
+  @override
+  String get resetPasswordSuccess => 'Votre mot de passe a été mis à jour.';
+
+  @override
+  String get resetPasswordFailed =>
+      'Impossible de mettre à jour le mot de passe. Veuillez réessayer.';
 }
