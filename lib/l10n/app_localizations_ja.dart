@@ -293,6 +293,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainInsightsEmptyCta => 'テンプレートで始める';
 
   @override
+  String get brainInsightActionCta => 'これをルーティンにする';
+
+  @override
   String brainInsightsSummary(Object total, Object strong) {
     return '$total 件の関係を捉えました — うち $strong 件が強いシグナルです。どれを見てみますか？';
   }
@@ -5735,6 +5738,36 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsRowExportSub => 'JSON / CSV をダウンロード';
+
+  @override
+  String get settingsRowDoctorReportTitle => '医師用レポート（PDF）';
+
+  @override
+  String get settingsRowDoctorReportSub => '健康データの要約を共有';
+
+  @override
+  String get doctorReportPeriodTitle => 'レポート期間';
+
+  @override
+  String get doctorReportPeriod7 => '過去7日間';
+
+  @override
+  String get doctorReportPeriod30 => '過去30日間';
+
+  @override
+  String get doctorReportPeriod90 => '過去90日間';
+
+  @override
+  String get doctorReportNote =>
+      'PDFは医療者と共有しやすいよう英語で作成されます。共有しない限り、データが端末の外に出ることはありません。';
+
+  @override
+  String get doctorReportGenerate => '作成して共有';
+
+  @override
+  String doctorReportFailed(Object error) {
+    return 'レポートを作成できませんでした：$error';
+  }
 
   @override
   String get settingsRowBackupTitle => 'バックアップ';

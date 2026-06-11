@@ -93,6 +93,11 @@ dependencies:
   # Positive-moment store review prompts (SKStoreReviewController / Play
   # In-App Review). Policy-safe usage lives in ReviewPromptService.
   in_app_review: ^2.0.10
+  # Doctor/therapist PDF report (Faz 2.2): `pdf` builds the document,
+  # `printing` opens the native share sheet — nothing leaves the device
+  # unless the user explicitly shares.
+  pdf: ^3.11.1
+  printing: ^5.13.4
   # Crash reporting & error monitoring (initialized in main.dart with DSN
   # injected via --dart-define=SENTRY_DSN=...). Strict opt-out by default
   # via privacy settings.

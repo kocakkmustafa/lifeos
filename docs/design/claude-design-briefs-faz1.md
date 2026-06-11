@@ -64,3 +64,32 @@ Bu dosyadaki her brief, Claude Design'a TEK SEFERDE yapıştırılmak üzere ken
 - Restore + Terms + Privacy linkleri ve otomatik yenileme açıklaması korunur. "Free ile devam et" eşit görünürlükte çıkış. Ürün yüklenemezse fiyat alanı "—" + Retry (mevcut davranış).
 
 **İstenen çıktı:** Paywall tek ekran (kompakt + scroll durumu), tablo komponenti, trial-timeline komponenti, durum varyantları (trial'lı ürün / trial'sız / ürün yüklenemedi), TR/EN copy.
+
+---
+
+## BRIEF D — Twin Görselleştirme (Faz 3 moat arkı — büyük)
+
+**Problem/Fırsat:** Finch'in kurucu içgörüsü: "İnsanlar kendine bakmaz ama başka bir şeye bakar." LifeOS'un cihaz-içi "beyni" şu an görünmez bir veritabanı; veri girişi "form doldurma" gibi hissettiriyor. Hedef: beyne duygusal-görsel bir vekil vermek — ama PET DEĞİL (çocuksu olmayan, yetişkin-ciddiyetinde): **senin ikizin** — besledikçe netleşen/canlanan, ihmal edilince ASLA suçlamayan, soyut-organik bir varlık.
+
+**Kavramsal yön (öneri; alternatif öner):** Mürekkep-lekesi / nefes alan organik form metaforu — Claude Design V2'nin "akıllı defter" diline uyar. Veri geldikçe: form belirginleşir, domain renklerinden iplikler dokunur (sage/amber/slate/plum/ocean), yeni korelasyon bulununca iki iplik birbirine sarılır. Veri yokken: form yumuşakça soluklaşır (üzülmez, cezalandırmaz — Habitica anti-pattern'i).
+
+**Yüzeyler:** (1) Today hero'da mini-twin (durumu tek bakışta), (2) Brain ekranında tam-twin + dokununca "bugün ne öğrendim" balonları, (3) home-screen widget'ta statik twin anlık görüntüsü, (4) onboarding 4. ekranda doğum anı.
+
+**Sert kısıtlar:** Lottie/rive eklenebilir ama hafif kalmalı; bilimsellik korunur (twin konuşursa korelasyon ≠ nedensellik dili); 10 dil; göz/yüz antropomorfizmi YOK (uncanny + çocuksu riski).
+
+**İstenen çıktı:** 3-5 görsel konsept yönü → seçilen yönün durum makinesi (boş/az veri/zengin veri/yeni-içgörü anı/uzun ihmal), 4 yüzey için kompozisyonlar, animasyon spec'i (Flutter'da CustomPainter/rive ile uygulanabilir düzeyde), TR/EN mikrocopy seti.
+
+---
+
+## BRIEF E — Home-Screen Widget'ları (iOS WidgetKit + Android Glance)
+
+**Hedef:** Kategori standardı eksik parçamız. İlke (rakip dersi): widget LİSTE değil DUYGU gösterir — Finch widget'ı kuşu gösteriyor, biz twin'i göstereceğiz.
+
+**Widget seti:**
+1. **Small (iOS) / 2×2 (Android):** mini-twin durumu + bugünkü tamamlanma oranı (ör. 2/3 nokta) — tap → Today.
+2. **Medium / 4×2:** twin + sıradaki rutin adı + tek-tap tamamlama butonu (iOS interactive widget / Android action) + streak rozeti.
+3. **Lock screen (iOS) / pill:** sadece bugün kalan rutin sayısı.
+
+**Sert kısıtlar:** Veri widget'a App Group/SharedPreferences köprüsüyle gider — SADECE gösterilen alanlar (rutin adı, sayaç, twin durumu); sağlık değerleri widget'a YAZILMAZ (kilitli ekranda görünür olur — gizlilik). Light tema; sistem widget arkaplan kurallarına uyum.
+
+**İstenen çıktı:** 3 widget'ın boş/dolu/tamamlanmış-gün durum tasarımları, redaksiyon kuralları (uzun rutin adı), iOS+Android boyut varyantları, TR/EN copy. (Native implementasyon ayrı iş — Xcode target gerektirir; tasarım onayından sonra kodlanacak.)

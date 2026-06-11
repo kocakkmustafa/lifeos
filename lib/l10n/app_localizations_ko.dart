@@ -293,6 +293,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainInsightsEmptyCta => '템플릿으로 시작하기';
 
   @override
+  String get brainInsightActionCta => '이것을 루틴으로 만들기';
+
+  @override
   String brainInsightsSummary(Object total, Object strong) {
     return '$total개의 관계를 포착했어요 — 그중 $strong개가 강한 신호입니다. 어떤 걸 살펴볼까요?';
   }
@@ -5742,6 +5745,36 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsRowExportSub => 'JSON / CSV 다운로드';
+
+  @override
+  String get settingsRowDoctorReportTitle => '의사용 리포트 (PDF)';
+
+  @override
+  String get settingsRowDoctorReportSub => '건강 데이터 요약을 공유하세요';
+
+  @override
+  String get doctorReportPeriodTitle => '리포트 기간';
+
+  @override
+  String get doctorReportPeriod7 => '최근 7일';
+
+  @override
+  String get doctorReportPeriod30 => '최근 30일';
+
+  @override
+  String get doctorReportPeriod90 => '최근 90일';
+
+  @override
+  String get doctorReportNote =>
+      'PDF는 의료진과 공유하기 쉽도록 영어로 생성됩니다. 직접 공유하지 않는 한 어떤 것도 기기 밖으로 나가지 않습니다.';
+
+  @override
+  String get doctorReportGenerate => '생성 및 공유';
+
+  @override
+  String doctorReportFailed(Object error) {
+    return '리포트를 생성하지 못했습니다: $error';
+  }
 
   @override
   String get settingsRowBackupTitle => '백업';
