@@ -13,6 +13,7 @@ import 'package:lifeos/features/today/domain/providers/health_entry_providers.da
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/today/widgets/now_card.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
+import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -68,7 +69,31 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         children: [
-          _greeting(context, streakDays: streak.currentStreak),
+          Row(
+            children: [
+              // Brief D yüzey 1: mini-twin — tek bakışta durum, tap → Brain.
+              GestureDetector(
+                onTap: () => context.push('/brain/insights'),
+                child: Twin(
+                  state: ref.watch(twinStateProvider),
+                  size: 46,
+                  threads: [
+                    health.dietKcal > 0,
+                    finance.dailyNet != 0,
+                    education.totalTasks > 0,
+                    alignment.score > 0,
+                    vehicles.isNotEmpty,
+                  ].where((x) => x).length,
+                  semanticLabel: l10n.twinLabel,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child:
+                    _greeting(context, streakDays: streak.currentStreak),
+              ),
+            ],
+          ),
           const SizedBox(height: LifeTokens.space4),
           // 1 · Tek "şimdi kartı" — eski AiCard + ayrı mood kartı + ayrı
           //     Z-Raporu CTA'sının yerini saat-bağlamlı tek kart aldı.

@@ -8457,4 +8457,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pw2FreePrice => '₺0';
+
+  @override
+  String get twinStateEmpty =>
+      'We\'re just meeting. I\'ll sharpen as you feed me.';
+
+  @override
+  String get twinStateSparse => 'I\'m taking shape — a few more days.';
+
+  @override
+  String get twinStateRich => 'I know you well now. Anything you want to ask?';
+
+  @override
+  String get twinStateInsight => 'Two of your threads just touched.';
+
+  @override
+  String get twinStateDormant =>
+      'I\'m here, I\'ll wait. Come back when you\'re ready.';
+
+  @override
+  String get twinStateReturn => 'Welcome back. Right where we left off.';
+
+  @override
+  String get twinLabel => 'YOUR TWIN';
 }

@@ -2567,5 +2567,12 @@
   "pw2StoreFailMsg": "Store nicht erreichbar. Preise wurden nicht geladen — prüfe deine Verbindung.",
   "pw2CtaWaitsPrice": "wird aktiv, sobald der Preis lädt",
   "pw2FreeWorks": "Free funktioniert immer vollständig — auch wenn Preise nicht laden.",
-  "pw2FreePrice": "₺0"
+  "pw2FreePrice": "₺0",
+  "twinStateEmpty": "Wir lernen uns gerade kennen. Ich werde schärfer, je mehr du mich fütterst.",
+  "twinStateSparse": "Ich nehme Form an — noch ein paar Tage.",
+  "twinStateRich": "Ich kenne dich jetzt gut. Möchtest du etwas fragen?",
+  "twinStateInsight": "Zwei deiner Fäden haben sich gerade berührt.",
+  "twinStateDormant": "Ich bin hier und warte. Komm zurück, wann du bereit bist.",
+  "twinStateReturn": "Willkommen zurück. Genau da, wo wir aufgehört haben.",
+  "twinLabel": "DEIN TWIN"
 }

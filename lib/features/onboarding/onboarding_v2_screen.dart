@@ -8,6 +8,7 @@ import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/onboarding/domain/onboarding_v2_seeder.dart';
+import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -29,8 +30,7 @@ class OnboardingV2Screen extends ConsumerStatefulWidget {
   ConsumerState<OnboardingV2Screen> createState() => _OnboardingV2State();
 }
 
-class _OnboardingV2State extends ConsumerState<OnboardingV2Screen>
-    with SingleTickerProviderStateMixin {
+class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   final _page = PageController();
   int _step = 0;
 
@@ -48,18 +48,11 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen>
   // Ekran 5
   int _cups = 0;
   bool _waterLogged = false;
-  // Twin orb nefesi (spec: scale 1↔1.03, 4 sn döngü)
-  late final AnimationController _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 4),
-  )..repeat(reverse: true);
-
   static const _steps = 7;
 
   @override
   void dispose() {
     _page.dispose();
-    _breath.dispose();
     super.dispose();
   }
 
@@ -305,8 +298,8 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen>
       stepLabel: null,
       children: [
         const SizedBox(height: 18),
-        Center(
-          child: _TwinOrb(breath: _breath, size: 64),
+        const Center(
+          child: Twin(state: TwinState.empty, size: 64),
         ),
         const SizedBox(height: 18),
         Center(
@@ -469,7 +462,15 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen>
     return _frame(
       stepLabel: '4 / 7',
       children: [
-        Center(child: _TwinOrb(breath: _breath, size: 96)),
+        // Doğum anı (Brief D): seed gerçekleşince sparse + ilk iplik.
+        Center(
+          child: Twin(
+            state:
+                _routineId != null ? TwinState.sparse : TwinState.empty,
+            size: 96,
+            threads: _routineId != null ? 1 : 0,
+          ),
+        ),
         const SizedBox(height: 20),
         Text(l10n.onb2TwinForming,
             textAlign: TextAlign.center,
@@ -885,51 +886,6 @@ class _SeedRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Twin orb — Brief D'nin onboarding "doğum anı" yüzeyi (basit V1:
-/// mürekkep-leke hissi veren yumuşak halkalar + 4 sn nefes).
-class _TwinOrb extends StatelessWidget {
-  const _TwinOrb({required this.breath, required this.size});
-  final Animation<double> breath;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: breath,
-      builder: (_, __) {
-        final t = Curves.easeInOut.transform(breath.value);
-        final scale = 1 + 0.03 * t;
-        return Transform.scale(
-          scale: scale,
-          child: CustomPaint(
-            size: Size.square(size),
-            painter: _TwinOrbPainter(),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _TwinOrbPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.width / 2;
-    final layers = [
-      (LifeTokens.accentSoft, 1.0),
-      (LifeTokens.accent.withValues(alpha: 0.35), 0.72),
-      (LifeTokens.accent, 0.42),
-    ];
-    for (final (color, f) in layers) {
-      canvas.drawCircle(c, r * f, Paint()..color = color);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _MiniPlanCard extends StatelessWidget {

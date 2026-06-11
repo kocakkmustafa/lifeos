@@ -2567,5 +2567,12 @@
   "pw2StoreFailMsg": "Couldn't reach the store. Prices didn't load — check your connection.",
   "pw2CtaWaitsPrice": "activates once the price loads",
   "pw2FreeWorks": "Free always works in full, forever — even if prices fail to load.",
-  "pw2FreePrice": "₺0"
+  "pw2FreePrice": "₺0",
+  "twinStateEmpty": "We're just meeting. I'll sharpen as you feed me.",
+  "twinStateSparse": "I'm taking shape — a few more days.",
+  "twinStateRich": "I know you well now. Anything you want to ask?",
+  "twinStateInsight": "Two of your threads just touched.",
+  "twinStateDormant": "I'm here, I'll wait. Come back when you're ready.",
+  "twinStateReturn": "Welcome back. Right where we left off.",
+  "twinLabel": "YOUR TWIN"
 }

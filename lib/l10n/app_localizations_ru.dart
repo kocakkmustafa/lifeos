@@ -8502,4 +8502,27 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pw2FreePrice => '₺0';
+
+  @override
+  String get twinStateEmpty =>
+      'Мы только знакомимся. Я буду чётче, чем больше ты меня наполняешь.';
+
+  @override
+  String get twinStateSparse => 'Я обретаю форму — ещё несколько дней.';
+
+  @override
+  String get twinStateRich => 'Я уже хорошо тебя знаю. Хочешь что-то спросить?';
+
+  @override
+  String get twinStateInsight => 'Две твои нити только что соприкоснулись.';
+
+  @override
+  String get twinStateDormant =>
+      'Я здесь, я подожду. Возвращайся, когда будешь готов.';
+
+  @override
+  String get twinStateReturn => 'С возвращением. Продолжим с того же места.';
+
+  @override
+  String get twinLabel => 'ТВОЙ TWIN';
 }

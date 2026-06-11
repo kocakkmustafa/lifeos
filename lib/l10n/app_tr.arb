@@ -3726,5 +3726,12 @@
   "pw2StoreFailMsg": "Mağazaya ulaşılamadı. Fiyatlar yüklenemedi — bağlantını kontrol et.",
   "pw2CtaWaitsPrice": "fiyat yüklenince aktif olur",
   "pw2FreeWorks": "Free her zaman tam ve süresiz çalışır — fiyat yüklenemese bile.",
-  "pw2FreePrice": "₺0"
+  "pw2FreePrice": "₺0",
+  "twinStateEmpty": "Henüz tanışıyoruz. Besledikçe netleşeceğim.",
+  "twinStateSparse": "Şekil almaya başladım — birkaç gün daha.",
+  "twinStateRich": "Seni iyi tanıyorum. Sormak istediğin bir şey var mı?",
+  "twinStateInsight": "İki şeyin birbirine değdi.",
+  "twinStateDormant": "Buradayım, beklerim. Hazır olduğunda dönersin.",
+  "twinStateReturn": "Tekrar hoş geldin. Kaldığımız yerden.",
+  "twinLabel": "TWIN'İN"
 }
