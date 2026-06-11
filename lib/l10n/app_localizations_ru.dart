@@ -8352,4 +8352,46 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onb2TryPro => 'Попробовать Pro';
+
+  @override
+  String get todayNowKickerRoutine => 'СЕЙЧАС · РУТИНА';
+
+  @override
+  String get todayNowKickerBreak => 'СЕЙЧАС · ПЕРЕДЫШКА';
+
+  @override
+  String get todayNowKickerEvening => 'СЕЙЧАС · ИТОГ ДНЯ';
+
+  @override
+  String get todayNowMoodSub => 'дневной чек-ин · 10 секунд';
+
+  @override
+  String get todayNowEveningTitle => 'Расскажи о дне за 5 минут.';
+
+  @override
+  String get todayNowEveningSub => 'Z-отчёт · голосом или текстом';
+
+  @override
+  String get todayNowStartZ => 'Начать Z-отчёт';
+
+  @override
+  String get todayNowTomorrow => 'Завтра';
+
+  @override
+  String get todayNowComplete => 'Выполнить';
+
+  @override
+  String get todayNowSnooze => 'Позже';
+
+  @override
+  String get todayNowAllDone => 'На сегодня всё — просто следи за пульсом.';
+
+  @override
+  String get todayNowTodayTag => 'сегодня';
+
+  @override
+  String get todaySectionPulse => 'Пульс сфер';
+
+  @override
+  String get todayArchiveRow => 'Архив — прошлые дни';
 }

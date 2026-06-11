@@ -2521,5 +2521,19 @@
   "onb2FreeFeatures": "5 áreas · adición rápida · resumen semanal · 5 rutinas activas",
   "onb2ProFeatures": "Rutinas ilimitadas · IA en el dispositivo · correlaciones entre áreas · HealthKit · resumen mensual · sincronización cifrada",
   "onb2ContinueFree": "Continuar con Free",
-  "onb2TryPro": "Probar Pro"
+  "onb2TryPro": "Probar Pro",
+  "todayNowKickerRoutine": "AHORA · RUTINA",
+  "todayNowKickerBreak": "AHORA · UNA PAUSA",
+  "todayNowKickerEvening": "AHORA · FIN DEL DÍA",
+  "todayNowMoodSub": "check-in de mediodía · 10 segundos",
+  "todayNowEveningTitle": "Cuenta tu día en 5 minutos.",
+  "todayNowEveningSub": "Z-Report · voz o texto",
+  "todayNowStartZ": "Empezar Z-Report",
+  "todayNowTomorrow": "Mañana",
+  "todayNowComplete": "Completar",
+  "todayNowSnooze": "Más tarde",
+  "todayNowAllDone": "Todo listo por hoy — solo mira el pulso.",
+  "todayNowTodayTag": "hoy",
+  "todaySectionPulse": "Pulso de áreas",
+  "todayArchiveRow": "Archivo — días pasados"
 }

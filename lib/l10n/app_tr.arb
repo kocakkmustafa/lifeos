@@ -3680,5 +3680,19 @@
   "onb2FreeFeatures": "5 alan takip · hızlı ekleme · haftalık özet · 5 aktif rutin",
   "onb2ProFeatures": "Sınırsız rutin · günlük cihaz-içi AI · alanlar-arası korelasyon · HealthKit · aylık özet · şifreli sync",
   "onb2ContinueFree": "Free ile devam et",
-  "onb2TryPro": "Pro'yu dene"
+  "onb2TryPro": "Pro'yu dene",
+  "todayNowKickerRoutine": "ŞİMDİ · RUTİN",
+  "todayNowKickerBreak": "ŞİMDİ · ARA VER",
+  "todayNowKickerEvening": "ŞİMDİ · GÜN SONU",
+  "todayNowMoodSub": "öğle check-in · 10 saniye",
+  "todayNowEveningTitle": "Bugünü 5 dakika anlat.",
+  "todayNowEveningSub": "Z-Raporu · sesli ya da yazılı",
+  "todayNowStartZ": "Z-Raporu'na başla",
+  "todayNowTomorrow": "Yarın",
+  "todayNowComplete": "Tamamla",
+  "todayNowSnooze": "Ertele",
+  "todayNowAllDone": "Bugün tamam — sadece nabzı izle.",
+  "todayNowTodayTag": "bugün",
+  "todaySectionPulse": "Alan nabzı",
+  "todayArchiveRow": "Arşiv — geçmiş günler"
 }

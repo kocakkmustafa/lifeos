@@ -2521,5 +2521,19 @@
   "onb2FreeFeatures": "5 Bereiche · Schnelleingabe · Wochenüberblick · 5 aktive Routinen",
   "onb2ProFeatures": "Unbegrenzte Routinen · On-Device-KI · bereichsübergreifende Korrelationen · HealthKit · Monatsüberblick · verschlüsselte Sync",
   "onb2ContinueFree": "Mit Free fortfahren",
-  "onb2TryPro": "Pro testen"
+  "onb2TryPro": "Pro testen",
+  "todayNowKickerRoutine": "JETZT · ROUTINE",
+  "todayNowKickerBreak": "JETZT · KURZE PAUSE",
+  "todayNowKickerEvening": "JETZT · TAGESABSCHLUSS",
+  "todayNowMoodSub": "Mittags-Check-in · 10 Sekunden",
+  "todayNowEveningTitle": "Erzähl deinen Tag in 5 Minuten.",
+  "todayNowEveningSub": "Z-Report · Sprache oder Text",
+  "todayNowStartZ": "Z-Report starten",
+  "todayNowTomorrow": "Morgen",
+  "todayNowComplete": "Erledigen",
+  "todayNowSnooze": "Später",
+  "todayNowAllDone": "Heute alles erledigt — beobachte nur den Puls.",
+  "todayNowTodayTag": "heute",
+  "todaySectionPulse": "Bereichspuls",
+  "todayArchiveRow": "Archiv — vergangene Tage"
 }

@@ -15259,6 +15259,90 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Pro\'yu dene'**
   String get onb2TryPro;
+
+  /// No description provided for @todayNowKickerRoutine.
+  ///
+  /// In tr, this message translates to:
+  /// **'ŞİMDİ · RUTİN'**
+  String get todayNowKickerRoutine;
+
+  /// No description provided for @todayNowKickerBreak.
+  ///
+  /// In tr, this message translates to:
+  /// **'ŞİMDİ · ARA VER'**
+  String get todayNowKickerBreak;
+
+  /// No description provided for @todayNowKickerEvening.
+  ///
+  /// In tr, this message translates to:
+  /// **'ŞİMDİ · GÜN SONU'**
+  String get todayNowKickerEvening;
+
+  /// No description provided for @todayNowMoodSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'öğle check-in · 10 saniye'**
+  String get todayNowMoodSub;
+
+  /// No description provided for @todayNowEveningTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünü 5 dakika anlat.'**
+  String get todayNowEveningTitle;
+
+  /// No description provided for @todayNowEveningSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Z-Raporu · sesli ya da yazılı'**
+  String get todayNowEveningSub;
+
+  /// No description provided for @todayNowStartZ.
+  ///
+  /// In tr, this message translates to:
+  /// **'Z-Raporu\'na başla'**
+  String get todayNowStartZ;
+
+  /// No description provided for @todayNowTomorrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yarın'**
+  String get todayNowTomorrow;
+
+  /// No description provided for @todayNowComplete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamla'**
+  String get todayNowComplete;
+
+  /// No description provided for @todayNowSnooze.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ertele'**
+  String get todayNowSnooze;
+
+  /// No description provided for @todayNowAllDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün tamam — sadece nabzı izle.'**
+  String get todayNowAllDone;
+
+  /// No description provided for @todayNowTodayTag.
+  ///
+  /// In tr, this message translates to:
+  /// **'bugün'**
+  String get todayNowTodayTag;
+
+  /// No description provided for @todaySectionPulse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alan nabzı'**
+  String get todaySectionPulse;
+
+  /// No description provided for @todayArchiveRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşiv — geçmiş günler'**
+  String get todayArchiveRow;
 }
 
 class _AppLocalizationsDelegate

@@ -8365,4 +8365,47 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onb2TryPro => 'Pro testen';
+
+  @override
+  String get todayNowKickerRoutine => 'JETZT · ROUTINE';
+
+  @override
+  String get todayNowKickerBreak => 'JETZT · KURZE PAUSE';
+
+  @override
+  String get todayNowKickerEvening => 'JETZT · TAGESABSCHLUSS';
+
+  @override
+  String get todayNowMoodSub => 'Mittags-Check-in · 10 Sekunden';
+
+  @override
+  String get todayNowEveningTitle => 'Erzähl deinen Tag in 5 Minuten.';
+
+  @override
+  String get todayNowEveningSub => 'Z-Report · Sprache oder Text';
+
+  @override
+  String get todayNowStartZ => 'Z-Report starten';
+
+  @override
+  String get todayNowTomorrow => 'Morgen';
+
+  @override
+  String get todayNowComplete => 'Erledigen';
+
+  @override
+  String get todayNowSnooze => 'Später';
+
+  @override
+  String get todayNowAllDone =>
+      'Heute alles erledigt — beobachte nur den Puls.';
+
+  @override
+  String get todayNowTodayTag => 'heute';
+
+  @override
+  String get todaySectionPulse => 'Bereichspuls';
+
+  @override
+  String get todayArchiveRow => 'Archiv — vergangene Tage';
 }

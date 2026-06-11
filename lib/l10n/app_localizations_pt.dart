@@ -8363,4 +8363,46 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onb2TryPro => 'Experimentar o Pro';
+
+  @override
+  String get todayNowKickerRoutine => 'AGORA · ROTINA';
+
+  @override
+  String get todayNowKickerBreak => 'AGORA · UMA PAUSA';
+
+  @override
+  String get todayNowKickerEvening => 'AGORA · FIM DO DIA';
+
+  @override
+  String get todayNowMoodSub => 'check-in do meio-dia · 10 segundos';
+
+  @override
+  String get todayNowEveningTitle => 'Conte seu dia em 5 minutos.';
+
+  @override
+  String get todayNowEveningSub => 'Z-Report · voz ou texto';
+
+  @override
+  String get todayNowStartZ => 'Iniciar Z-Report';
+
+  @override
+  String get todayNowTomorrow => 'Amanhã';
+
+  @override
+  String get todayNowComplete => 'Concluir';
+
+  @override
+  String get todayNowSnooze => 'Mais tarde';
+
+  @override
+  String get todayNowAllDone => 'Tudo feito por hoje — só observe o pulso.';
+
+  @override
+  String get todayNowTodayTag => 'hoje';
+
+  @override
+  String get todaySectionPulse => 'Pulso das áreas';
+
+  @override
+  String get todayArchiveRow => 'Arquivo — dias passados';
 }

@@ -2521,5 +2521,19 @@
   "onb2FreeFeatures": "5개 영역 · 빠른 추가 · 주간 요약 · 활성 루틴 5개",
   "onb2ProFeatures": "무제한 루틴 · 온디바이스 AI · 영역 간 상관관계 · HealthKit · 월간 요약 · 암호화 동기화",
   "onb2ContinueFree": "Free로 계속",
-  "onb2TryPro": "Pro 사용해 보기"
+  "onb2TryPro": "Pro 사용해 보기",
+  "todayNowKickerRoutine": "지금 · 루틴",
+  "todayNowKickerBreak": "지금 · 잠깐 쉬기",
+  "todayNowKickerEvening": "지금 · 하루 마무리",
+  "todayNowMoodSub": "점심 체크인 · 10초",
+  "todayNowEveningTitle": "오늘을 5분으로 들려주세요.",
+  "todayNowEveningSub": "Z-리포트 · 음성 또는 텍스트",
+  "todayNowStartZ": "Z-리포트 시작",
+  "todayNowTomorrow": "내일",
+  "todayNowComplete": "완료",
+  "todayNowSnooze": "나중에",
+  "todayNowAllDone": "오늘은 끝 — 펄스만 지켜보세요.",
+  "todayNowTodayTag": "오늘",
+  "todaySectionPulse": "영역 펄스",
+  "todayArchiveRow": "아카이브 — 지난 날들"
 }
