@@ -299,6 +299,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get brainInsightsEmptyCta => 'Начать с шаблона';
 
   @override
+  String get brainInsightActionCta => 'Превратить в рутину';
+
+  @override
   String brainInsightsSummary(Object total, Object strong) {
     return 'Я обнаружил $total связей — из них $strong сильных сигналов. На какую хотите взглянуть?';
   }
@@ -5894,6 +5897,37 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsRowExportSub => 'Скачать JSON / CSV';
+
+  @override
+  String get settingsRowDoctorReportTitle => 'Отчёт для врача (PDF)';
+
+  @override
+  String get settingsRowDoctorReportSub =>
+      'Поделитесь сводкой данных о здоровье';
+
+  @override
+  String get doctorReportPeriodTitle => 'Период отчёта';
+
+  @override
+  String get doctorReportPeriod7 => 'Последние 7 дней';
+
+  @override
+  String get doctorReportPeriod30 => 'Последние 30 дней';
+
+  @override
+  String get doctorReportPeriod90 => 'Последние 90 дней';
+
+  @override
+  String get doctorReportNote =>
+      'PDF создаётся на английском для удобной передачи врачу. Ничего не покидает устройство, пока вы сами не поделитесь.';
+
+  @override
+  String get doctorReportGenerate => 'Создать и поделиться';
+
+  @override
+  String doctorReportFailed(Object error) {
+    return 'Не удалось создать отчёт: $error';
+  }
 
   @override
   String get settingsRowBackupTitle => 'Резервная копия';

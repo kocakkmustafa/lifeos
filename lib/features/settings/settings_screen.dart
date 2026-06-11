@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:printing/printing.dart';
+
+import 'package:lifeos/core/export/doctor_report_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/theme_mode_provider.dart';
@@ -191,6 +196,12 @@ class SettingsScreen extends ConsumerWidget {
             title: l10n.settingsRowExportTitle,
             sub: l10n.settingsRowExportSub,
             onTap: () => context.push('/settings/export'),
+          ),
+          // Faz 2.2: doktor/terapist PDF raporu (Pro — PremiumFeature.exportPdf).
+          _Row(
+            title: l10n.settingsRowDoctorReportTitle,
+            sub: l10n.settingsRowDoctorReportSub,
+            onTap: () => _showDoctorReportSheet(context, ref),
           ),
           _Row(
             title: l10n.settingsRowBackupTitle,
@@ -551,4 +562,106 @@ class _Row extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Faz 2.2 — doktor/terapist PDF raporu akışı.
+///
+/// Pro gate: [PremiumFeature.exportPdf]; free kullanıcıyı paywall'a taşır.
+/// PDF üretimi tamamen cihazda; sistem paylaşım sayfası kullanıcı onayıdır.
+Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context)!;
+
+  final premium = ref.read(premiumServiceProvider);
+  if (!premium.hasAccess(PremiumFeature.exportPdf)) {
+    await showPaywall(context,
+        contextLabel: l10n.settingsRowDoctorReportTitle);
+    return;
+  }
+  if (!context.mounted) return;
+
+  var days = 30;
+  var generating = false;
+  await showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: LifeTokens.bgPrimary,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    ),
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setSheet) => Padding(
+        padding: EdgeInsets.fromLTRB(
+            20, 20, 20, 20 + MediaQuery.of(ctx).viewPadding.bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.doctorReportPeriodTitle,
+                style: LifeType.sectionLabel(ctx)),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final (d, label) in [
+                  (7, l10n.doctorReportPeriod7),
+                  (30, l10n.doctorReportPeriod30),
+                  (90, l10n.doctorReportPeriod90),
+                ])
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: days == d,
+                    selectedColor: LifeTokens.accentSoft,
+                    onSelected: (_) => setSheet(() => days = d),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              l10n.doctorReportNote,
+              style: LifeType.caption(ctx)
+                  .copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 44,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: LifeTokens.accent,
+                  foregroundColor: LifeTokens.bgPrimary,
+                  shape: const StadiumBorder(),
+                ),
+                onPressed: generating
+                    ? null
+                    : () async {
+                        setSheet(() => generating = true);
+                        try {
+                          final bytes = await const DoctorReportService()
+                              .buildHealthReport(days: days);
+                          await Printing.sharePdf(
+                            bytes: bytes,
+                            filename: 'lifeos-health-report.pdf',
+                          );
+                          if (ctx.mounted) Navigator.of(ctx).pop();
+                        } catch (e) {
+                          if (!ctx.mounted) return;
+                          setSheet(() => generating = false);
+                          ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
+                            content: Text(l10n.doctorReportFailed('$e')),
+                          ));
+                        }
+                      },
+                child: generating
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l10n.doctorReportGenerate),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

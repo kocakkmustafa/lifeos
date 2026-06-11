@@ -672,6 +672,12 @@ abstract class AppLocalizations {
   /// **'Şablonla başla'**
   String get brainInsightsEmptyCta;
 
+  /// No description provided for @brainInsightActionCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bunu rutine çevir'**
+  String get brainInsightActionCta;
+
   /// No description provided for @brainInsightsSummary.
   ///
   /// In tr, this message translates to:
@@ -10909,6 +10915,60 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'JSON / CSV indirme'**
   String get settingsRowExportSub;
+
+  /// No description provided for @settingsRowDoctorReportTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doktor raporu (PDF)'**
+  String get settingsRowDoctorReportTitle;
+
+  /// No description provided for @settingsRowDoctorReportSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık verinin temiz bir özetini paylaş'**
+  String get settingsRowDoctorReportSub;
+
+  /// No description provided for @doctorReportPeriodTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor aralığı'**
+  String get doctorReportPeriodTitle;
+
+  /// No description provided for @doctorReportPeriod7.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son 7 gün'**
+  String get doctorReportPeriod7;
+
+  /// No description provided for @doctorReportPeriod30.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son 30 gün'**
+  String get doctorReportPeriod30;
+
+  /// No description provided for @doctorReportPeriod90.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son 90 gün'**
+  String get doctorReportPeriod90;
+
+  /// No description provided for @doctorReportNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'PDF, klinisyenlerle kolay paylaşım için İngilizce oluşturulur. Sen paylaşmadıkça hiçbir şey cihazından çıkmaz.'**
+  String get doctorReportNote;
+
+  /// No description provided for @doctorReportGenerate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oluştur ve paylaş'**
+  String get doctorReportGenerate;
+
+  /// No description provided for @doctorReportFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor oluşturulamadı: {error}'**
+  String doctorReportFailed(Object error);
 
   /// No description provided for @settingsRowBackupTitle.
   ///

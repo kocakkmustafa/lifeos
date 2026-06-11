@@ -300,6 +300,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get brainInsightsEmptyCta => 'Mit einer Vorlage starten';
 
   @override
+  String get brainInsightActionCta => 'Daraus eine Routine machen';
+
+  @override
   String brainInsightsSummary(Object total, Object strong) {
     return 'Ich habe $total Zusammenhänge erfasst – $strong starke Signale. Welchen möchtest du dir ansehen?';
   }
@@ -5908,6 +5911,37 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsRowExportSub => 'JSON / CSV herunterladen';
+
+  @override
+  String get settingsRowDoctorReportTitle => 'Arztbericht (PDF)';
+
+  @override
+  String get settingsRowDoctorReportSub =>
+      'Teile eine klare Zusammenfassung deiner Gesundheitsdaten';
+
+  @override
+  String get doctorReportPeriodTitle => 'Berichtszeitraum';
+
+  @override
+  String get doctorReportPeriod7 => 'Letzte 7 Tage';
+
+  @override
+  String get doctorReportPeriod30 => 'Letzte 30 Tage';
+
+  @override
+  String get doctorReportPeriod90 => 'Letzte 90 Tage';
+
+  @override
+  String get doctorReportNote =>
+      'Das PDF wird zur einfachen Weitergabe an Fachpersonal auf Englisch erstellt. Nichts verlässt dein Gerät, es sei denn, du teilst es.';
+
+  @override
+  String get doctorReportGenerate => 'Erstellen & teilen';
+
+  @override
+  String doctorReportFailed(Object error) {
+    return 'Bericht konnte nicht erstellt werden: $error';
+  }
 
   @override
   String get settingsRowBackupTitle => 'Sicherung';

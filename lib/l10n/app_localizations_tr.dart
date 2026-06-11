@@ -296,6 +296,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainInsightsEmptyCta => 'Şablonla başla';
 
   @override
+  String get brainInsightActionCta => 'Bunu rutine çevir';
+
+  @override
   String brainInsightsSummary(Object total, Object strong) {
     return '$total ilişki yakaladım — $strong güçlü işaret. Hangisine bakmak istersin?';
   }
@@ -5858,6 +5861,37 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsRowExportSub => 'JSON / CSV indirme';
+
+  @override
+  String get settingsRowDoctorReportTitle => 'Doktor raporu (PDF)';
+
+  @override
+  String get settingsRowDoctorReportSub =>
+      'Sağlık verinin temiz bir özetini paylaş';
+
+  @override
+  String get doctorReportPeriodTitle => 'Rapor aralığı';
+
+  @override
+  String get doctorReportPeriod7 => 'Son 7 gün';
+
+  @override
+  String get doctorReportPeriod30 => 'Son 30 gün';
+
+  @override
+  String get doctorReportPeriod90 => 'Son 90 gün';
+
+  @override
+  String get doctorReportNote =>
+      'PDF, klinisyenlerle kolay paylaşım için İngilizce oluşturulur. Sen paylaşmadıkça hiçbir şey cihazından çıkmaz.';
+
+  @override
+  String get doctorReportGenerate => 'Oluştur ve paylaş';
+
+  @override
+  String doctorReportFailed(Object error) {
+    return 'Rapor oluşturulamadı: $error';
+  }
 
   @override
   String get settingsRowBackupTitle => 'Yedek';

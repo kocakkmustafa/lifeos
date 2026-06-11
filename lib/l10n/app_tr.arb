@@ -98,6 +98,7 @@
   "brainDisclaimerShort": "Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
   "brainInsightsEmpty": "Henüz örüntü yok — beynin en az 5 günlük kesişen veriye ihtiyacı var.\nAynı iki şeyi (örn. mood + uyku) 5 gün boyunca logla; ilk alanlar-arası bağlantın burada belirecek.",
   "brainInsightsEmptyCta": "Şablonla başla",
+  "brainInsightActionCta": "Bunu rutine çevir",
   "brainInsightsSummary": "{total} ilişki yakaladım — {strong} güçlü işaret. Hangisine bakmak istersin?",
   "@brainInsightsSummary": {
     "placeholders": {
@@ -2456,6 +2457,15 @@
   "settingsSyncStartedSnack": "Senkronizasyon başlatıldı.",
   "settingsRowExportTitle": "Dışa aktar",
   "settingsRowExportSub": "JSON / CSV indirme",
+  "settingsRowDoctorReportTitle": "Doktor raporu (PDF)",
+  "settingsRowDoctorReportSub": "Sağlık verinin temiz bir özetini paylaş",
+  "doctorReportPeriodTitle": "Rapor aralığı",
+  "doctorReportPeriod7": "Son 7 gün",
+  "doctorReportPeriod30": "Son 30 gün",
+  "doctorReportPeriod90": "Son 90 gün",
+  "doctorReportNote": "PDF, klinisyenlerle kolay paylaşım için İngilizce oluşturulur. Sen paylaşmadıkça hiçbir şey cihazından çıkmaz.",
+  "doctorReportGenerate": "Oluştur ve paylaş",
+  "doctorReportFailed": "Rapor oluşturulamadı: {error}",
   "settingsRowBackupTitle": "Yedek",
   "settingsRowBackupSub": "iCloud / Google Drive",
   "settingsRowArchiveTitle": "Arşiv",

@@ -300,6 +300,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brainInsightsEmptyCta => 'Start with a template';
 
   @override
+  String get brainInsightActionCta => 'Turn this into a routine';
+
+  @override
   String brainInsightsSummary(Object total, Object strong) {
     return 'I caught $total relationships — $strong strong signals. Which one do you want to look at?';
   }
@@ -5862,6 +5865,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsRowExportSub => 'Download JSON / CSV';
+
+  @override
+  String get settingsRowDoctorReportTitle => 'Doctor report (PDF)';
+
+  @override
+  String get settingsRowDoctorReportSub =>
+      'Share a clean summary of your health data';
+
+  @override
+  String get doctorReportPeriodTitle => 'Report period';
+
+  @override
+  String get doctorReportPeriod7 => 'Last 7 days';
+
+  @override
+  String get doctorReportPeriod30 => 'Last 30 days';
+
+  @override
+  String get doctorReportPeriod90 => 'Last 90 days';
+
+  @override
+  String get doctorReportNote =>
+      'The PDF is generated in English for easy sharing with clinicians. Nothing leaves your device unless you choose to share it.';
+
+  @override
+  String get doctorReportGenerate => 'Generate & share';
+
+  @override
+  String doctorReportFailed(Object error) {
+    return 'Couldn\'t generate the report: $error';
+  }
 
   @override
   String get settingsRowBackupTitle => 'Backup';
