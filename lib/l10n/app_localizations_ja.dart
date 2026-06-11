@@ -8169,4 +8169,108 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get todayArchiveRow => 'アーカイブ — 過去の日々';
+
+  @override
+  String get pw2Hero => 'ツインをもっと深く。';
+
+  @override
+  String get pw2HeroSub => 'Freeで自由に始められます。Proは領域横断の相関と毎日のオンデバイス分析を解放します。';
+
+  @override
+  String get pw2TableTitle => '正直な比較';
+
+  @override
+  String get pw2RowDomains => '5領域の基本トラッキング';
+
+  @override
+  String get pw2RowQuickAdd => 'クイック追加';
+
+  @override
+  String get pw2RowWeekly => '週間ダイジェスト';
+
+  @override
+  String get pw2RowRoutines => 'アクティブなルーティン';
+
+  @override
+  String get pw2RowAiJournal => 'オンデバイスAIジャーナル分析';
+
+  @override
+  String get pw2RowCross => '領域横断の相関';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => '月間ダイジェスト';
+
+  @override
+  String get pw2RowVoiceZ => '音声Zレポート';
+
+  @override
+  String get pw2RowAnalytics => '高度な分析';
+
+  @override
+  String get pw2RowSync => '暗号化クラウド同期＋バックアップ';
+
+  @override
+  String get pw2RowExport => 'データエクスポート';
+
+  @override
+  String get pw2TrialTitle => '14日間トライアル · いつ何が起きる';
+
+  @override
+  String get pw2TrialNoSurprise => 'サプライズなし。日付は明確。';
+
+  @override
+  String get pw2TrialN1T => '今日 · フルアクセス';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · Proの全機能';
+  }
+
+  @override
+  String get pw2TrialN2T => '12日目 · リマインド';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date ·「2日後に課金」通知';
+  }
+
+  @override
+  String get pw2TrialN3T => '14日目 · 課金開始';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · 解約しない限りストアが請求';
+  }
+
+  @override
+  String get pw2TrialCta => '14日間無料で試す';
+
+  @override
+  String get pw2GoPro => 'Proにする';
+
+  @override
+  String get pw2GoPlus => 'Plusにする';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/月 · 自動更新 · いつでも解約可';
+  }
+
+  @override
+  String get pw2NoTrialNote => 'この製品にトライアルはありません — でもFreeは常にフルで無期限。まず試してみて。';
+
+  @override
+  String get pw2StoreFailMsg => 'ストアに接続できません。価格を読み込めませんでした — 接続を確認してください。';
+
+  @override
+  String get pw2CtaWaitsPrice => '価格の読み込み後に有効化';
+
+  @override
+  String get pw2FreeWorks => 'Freeは常にフルで使えます — 価格が読み込めなくても。';
+
+  @override
+  String get pw2FreePrice => '₺0';
 }

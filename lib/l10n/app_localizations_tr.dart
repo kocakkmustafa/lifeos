@@ -8340,4 +8340,112 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayArchiveRow => 'Arşiv — geçmiş günler';
+
+  @override
+  String get pw2Hero => 'Twin\'in derinleşsin.';
+
+  @override
+  String get pw2HeroSub =>
+      'Free ile sınırsız başlarsın. Pro, alanlar-arası korelasyonu ve günlük cihaz-içi analizi açar.';
+
+  @override
+  String get pw2TableTitle => 'Dürüst karşılaştırma';
+
+  @override
+  String get pw2RowDomains => '5 alan temel takip';
+
+  @override
+  String get pw2RowQuickAdd => 'Hızlı ekleme';
+
+  @override
+  String get pw2RowWeekly => 'Haftalık özet';
+
+  @override
+  String get pw2RowRoutines => 'Aktif rutin';
+
+  @override
+  String get pw2RowAiJournal => 'Cihaz-içi AI günlük analiz';
+
+  @override
+  String get pw2RowCross => 'Alanlar-arası korelasyon';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => 'Aylık özet';
+
+  @override
+  String get pw2RowVoiceZ => 'Sesli Z-Raporu';
+
+  @override
+  String get pw2RowAnalytics => 'Gelişmiş analitik';
+
+  @override
+  String get pw2RowSync => 'Şifreli bulut sync + yedek';
+
+  @override
+  String get pw2RowExport => 'Veri dışa aktarımı';
+
+  @override
+  String get pw2TrialTitle => '14 günlük deneme · ne zaman ne olur';
+
+  @override
+  String get pw2TrialNoSurprise => 'Sürpriz yok. Tarihler net.';
+
+  @override
+  String get pw2TrialN1T => 'Bugün · tam erişim açıldı';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · Pro tüm özellikler';
+  }
+
+  @override
+  String get pw2TrialN2T => '12. gün · hatırlatma';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date · \"2 gün sonra ücretlendirme\" bildirimi';
+  }
+
+  @override
+  String get pw2TrialN3T => '14. gün · ücretlendirme başlar';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · iptal etmezsen mağaza tahsil eder';
+  }
+
+  @override
+  String get pw2TrialCta => '14 gün ücretsiz dene';
+
+  @override
+  String get pw2GoPro => 'Pro\'ya geç';
+
+  @override
+  String get pw2GoPlus => 'Plus\'a geç';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/ay · otomatik yenilenir · istediğin an iptal';
+  }
+
+  @override
+  String get pw2NoTrialNote =>
+      'Deneme bu üründe yok — ama Free her zaman tam ve süresiz. İstersen önce onu yaşa.';
+
+  @override
+  String get pw2StoreFailMsg =>
+      'Mağazaya ulaşılamadı. Fiyatlar yüklenemedi — bağlantını kontrol et.';
+
+  @override
+  String get pw2CtaWaitsPrice => 'fiyat yüklenince aktif olur';
+
+  @override
+  String get pw2FreeWorks =>
+      'Free her zaman tam ve süresiz çalışır — fiyat yüklenemese bile.';
+
+  @override
+  String get pw2FreePrice => '₺0';
 }

@@ -8178,4 +8178,110 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get todayArchiveRow => '아카이브 — 지난 날들';
+
+  @override
+  String get pw2Hero => '트윈을 더 깊게.';
+
+  @override
+  String get pw2HeroSub =>
+      'Free로 자유롭게 시작하세요. Pro는 영역 간 상관관계와 일일 온디바이스 분석을 엽니다.';
+
+  @override
+  String get pw2TableTitle => '정직한 비교';
+
+  @override
+  String get pw2RowDomains => '5개 영역 기본 트래킹';
+
+  @override
+  String get pw2RowQuickAdd => '빠른 추가';
+
+  @override
+  String get pw2RowWeekly => '주간 요약';
+
+  @override
+  String get pw2RowRoutines => '활성 루틴';
+
+  @override
+  String get pw2RowAiJournal => '온디바이스 AI 저널 분석';
+
+  @override
+  String get pw2RowCross => '영역 간 상관관계';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => '월간 요약';
+
+  @override
+  String get pw2RowVoiceZ => '음성 Z-리포트';
+
+  @override
+  String get pw2RowAnalytics => '고급 분석';
+
+  @override
+  String get pw2RowSync => '암호화 클라우드 동기화+백업';
+
+  @override
+  String get pw2RowExport => '데이터 내보내기';
+
+  @override
+  String get pw2TrialTitle => '14일 체험 · 언제 무엇이';
+
+  @override
+  String get pw2TrialNoSurprise => '서프라이즈 없음. 날짜는 명확.';
+
+  @override
+  String get pw2TrialN1T => '오늘 · 전체 이용';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · 모든 Pro 기능';
+  }
+
+  @override
+  String get pw2TrialN2T => '12일째 · 알림';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date · \'2일 후 결제\' 알림';
+  }
+
+  @override
+  String get pw2TrialN3T => '14일째 · 결제 시작';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · 취소하지 않으면 스토어가 청구';
+  }
+
+  @override
+  String get pw2TrialCta => '14일 무료 체험';
+
+  @override
+  String get pw2GoPro => 'Pro로 전환';
+
+  @override
+  String get pw2GoPlus => 'Plus로 전환';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/월 · 자동 갱신 · 언제든 취소';
+  }
+
+  @override
+  String get pw2NoTrialNote =>
+      '이 제품엔 체험판이 없어요 — 하지만 Free는 언제나 완전하고 무제한입니다. 먼저 써보세요.';
+
+  @override
+  String get pw2StoreFailMsg => '스토어에 연결할 수 없어요. 가격을 불러오지 못했습니다 — 연결을 확인하세요.';
+
+  @override
+  String get pw2CtaWaitsPrice => '가격이 로드되면 활성화';
+
+  @override
+  String get pw2FreeWorks => 'Free는 언제나 완전하게 작동합니다 — 가격이 안 떠도요.';
+
+  @override
+  String get pw2FreePrice => '₺0';
 }

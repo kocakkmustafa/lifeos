@@ -8349,4 +8349,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayArchiveRow => 'Archive — past days';
+
+  @override
+  String get pw2Hero => 'Let your twin go deeper.';
+
+  @override
+  String get pw2HeroSub =>
+      'Start unlimited with Free. Pro unlocks cross-domain correlations and daily on-device analysis.';
+
+  @override
+  String get pw2TableTitle => 'Honest comparison';
+
+  @override
+  String get pw2RowDomains => '5-domain basic tracking';
+
+  @override
+  String get pw2RowQuickAdd => 'Quick add';
+
+  @override
+  String get pw2RowWeekly => 'Weekly digest';
+
+  @override
+  String get pw2RowRoutines => 'Active routines';
+
+  @override
+  String get pw2RowAiJournal => 'On-device AI journal analysis';
+
+  @override
+  String get pw2RowCross => 'Cross-domain correlations';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => 'Monthly digest';
+
+  @override
+  String get pw2RowVoiceZ => 'Voice Z-Report';
+
+  @override
+  String get pw2RowAnalytics => 'Advanced analytics';
+
+  @override
+  String get pw2RowSync => 'Encrypted cloud sync + backup';
+
+  @override
+  String get pw2RowExport => 'Data export';
+
+  @override
+  String get pw2TrialTitle => '14-day trial · what happens when';
+
+  @override
+  String get pw2TrialNoSurprise => 'No surprises. Dates are clear.';
+
+  @override
+  String get pw2TrialN1T => 'Today · full access';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · all Pro features';
+  }
+
+  @override
+  String get pw2TrialN2T => 'Day 12 · reminder';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date · \'billing in 2 days\' notice';
+  }
+
+  @override
+  String get pw2TrialN3T => 'Day 14 · billing starts';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · the store charges unless you cancel';
+  }
+
+  @override
+  String get pw2TrialCta => 'Try 14 days free';
+
+  @override
+  String get pw2GoPro => 'Go Pro';
+
+  @override
+  String get pw2GoPlus => 'Go Plus';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/mo · renews automatically · cancel anytime';
+  }
+
+  @override
+  String get pw2NoTrialNote =>
+      'No trial on this product — but Free is always full and unlimited. Try it first if you like.';
+
+  @override
+  String get pw2StoreFailMsg =>
+      'Couldn\'t reach the store. Prices didn\'t load — check your connection.';
+
+  @override
+  String get pw2CtaWaitsPrice => 'activates once the price loads';
+
+  @override
+  String get pw2FreeWorks =>
+      'Free always works in full, forever — even if prices fail to load.';
+
+  @override
+  String get pw2FreePrice => '₺0';
 }
