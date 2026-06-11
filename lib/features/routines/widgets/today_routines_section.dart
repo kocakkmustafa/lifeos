@@ -1,8 +1,11 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/services/review_prompt_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
@@ -75,6 +78,11 @@ class TodayRoutinesSection extends ConsumerWidget {
                           .routinesTodayCompletedSnack(r.name)),
                       duration: const Duration(milliseconds: 1400),
                     ));
+                    // Faz 1.7: pozitif an — review istemi guard'ları
+                    // serviste (≥7 aktif gün, 90g cooldown, ömür boyu ≤3).
+                    unawaited(ref
+                        .read(reviewPromptServiceProvider)
+                        .recordPositiveMoment());
                   },
                 )),
           ],
