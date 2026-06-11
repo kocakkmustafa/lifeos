@@ -15,7 +15,7 @@ import 'package:lifeos/features/categories/categories_screen.dart';
 import 'package:lifeos/features/categories/category_detail_screen.dart';
 import 'package:lifeos/features/quick_add/quick_add_screen.dart';
 import 'package:lifeos/features/search/search_screen.dart';
-import 'package:lifeos/features/onboarding/onboarding_screen.dart';
+import 'package:lifeos/features/onboarding/onboarding_v2_screen.dart';
 import 'package:lifeos/features/onboarding/recommendation_screen.dart';
 import 'package:lifeos/features/routines/routine_insights_screen.dart';
 import 'package:lifeos/features/templates/screens/template_player_screen.dart';
@@ -76,15 +76,15 @@ final router = GoRouter(
     // fresh install where disclaimer/onboarding gates would otherwise fire.
     if (path == '/reset-password') return null;
 
-    // 2. Medical disclaimer must be accepted before any other navigation
-    //    (App Store / Play Store health-app compliance).
+    // 2. Onboarding V2 (Brief A): medical disclaimer ayrı kapı DEĞİL —
+    //    V2 ekran 1'e yedirildi; compliance kaydı yine
+    //    medicalDisclaimerAccepted flag'iyle tutulur. Kabul edilmediyse
+    //    tek akışa yönlendir.
     final disclaimerAccepted = HiveService.readMedicalDisclaimerAccepted();
-    if (!disclaimerAccepted) return '/medical-disclaimer';
-
-    // 3. Read fast cache (synchronous — Hive)
     final completed = HiveService.readOnboardingCompleted();
     final isOnboarding =
         path == '/onboarding' || path.startsWith('/onboarding/');
+    if (!disclaimerAccepted && !isOnboarding) return '/onboarding';
 
     // 4. If completed → block auto-open of /onboarding root
     //    BUT allow /onboarding/* sub-routes for "Update Setup" (edit mode)
@@ -126,7 +126,7 @@ final router = GoRouter(
     ),
     GoRoute(
       path: '/onboarding',
-      builder: (_, __) => const OnboardingScreen(),
+      builder: (_, __) => const OnboardingV2Screen(),
     ),
     GoRoute(
       path: '/onboarding/education',

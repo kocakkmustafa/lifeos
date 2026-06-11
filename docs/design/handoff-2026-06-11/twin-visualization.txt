@@ -1,0 +1,666 @@
+LifeOS — Twin Visualization
+
+  
+
+    
+LifeOS
+
+    
+Brief D · Twin
+
+    
+Bölümler
+
+    
+Konsept yönleri
+
+    
+Durum makinesi
+
+    
+4 yüzey
+
+    
+Animasyon + mikrocopy
+
+    
+İlke
+
+    
+
+      Pet değil — senin ikizin. Yüz/göz yok (uncanny + çocuksu riski). İhmal edilince ASLA suçlamaz. Bilimsellik korunur.
+    
+
+  
+
+  
+    
+
+      
+      
+
+        
+Twin görselleştirme.
+
+        
+"İnsanlar kendine bakmaz ama başka bir şeye bakar." Beyne duygusal-görsel bir vekil — ama pet değil: senin ikizin.
+
+        
+
+          Hedef · görünmez DB → canlı vekil
+          Kısıt · yüz/göz yok
+          Ton · yetişkin, ciddi, suçlamayan
+        
+
+        
+D.14 görsel yön
+
+        
+Dört aday yön. Hepsi Claude Design V2'nin "akıllı defter" diline uyar; hiçbiri antropomorfik değil. Yön 1 (Mürekkep-formu) seçildi — defter metaforuyla en tutarlı, en az uncanny.
+
+        
+
+          
+          
+
+            
+
+              
+                
+                  
+                    
+                    
+                    
+                  
+                
+                
+                
+              
+            
+
+            
+
+              
+Mürekkep-formu
+
+              
+organik · nefes alan
+
+              
+Defterin sayfasına damlamış canlı mürekkep. Veri geldikçe netleşir, domain iplikleri dokunur.
+
+              
+✓ Seçildi
+
+            
+
+          
+
+          
+          
+
+            
+
+              
+                
+                
+                
+                
+                
+                
+                
+                  
+                  
+                  
+                
+              
+            
+
+            
+
+              
+Takımyıldız
+
+              
+düğüm · bağlantı
+
+              
+5 domain birer yıldız; korelasyon yeni çizgi çeker. Güçlü ama "veri" hissi fazla, duygu az.
+
+            
+
+          
+
+          
+          
+
+            
+
+              
+                
+                  
+                  
+                  
+                
+              
+            
+
+            
+
+              
+Dokuma iplik
+
+              
+örgü · katman
+
+              
+İplikler birbirine dolanır. Güzel ama soyut — "bu benim" hissi kurması zor.
+
+            
+
+          
+
+          
+          
+
+            
+
+              
+                
+                  
+                    
+                    
+                    
+                  
+                
+                
+                
+                
+              
+            
+
+            
+
+              
+Sıvı havuz
+
+              
+derinlik · dalga
+
+              
+Su yüzeyi gibi halkalanır. Sakin ama domain renklerini taşıması güç.
+
+            
+
+          
+
+        
+
+        
+
+          Neden Mürekkep-formu? Defter metaforuyla doğrudan akraba; tek bir organik kütle olduğu için "tek bir sen" hissi verir (takımyıldızın dağınıklığı yok); domain renklerini iplik olarak üstüne dokuyabiliyoruz; nefes animasyonu canlılık verirken yüz/göz gerektirmiyor. Rive/Lottie ile değil, CustomPainter ile uygulanabilir — hafif kalır.
+        
+
+      
+
+      
+      
+
+        
+Durum makinesi.
+
+        
+"Mürekkep-formu" 5 durumdan geçer. Hiçbiri cezalandırmaz — ihmal yalnızca yumuşak soluklaşmadır, üzülme değil.
+
+        
+
+          5 durum · boş → zengin → ihmal
+          Geçiş · yumuşak, ani değil
+          Anti-pattern · Habitica suçlaması yok
+        
+
+        
+D.2Boş · az · zengin · içgörü · ihmal
+
+        
+
+          
+          
+
+            
+
+              
+                
+              
+            
+
+            
+durum 1
+
+            
+Boş
+
+            
+"Henüz tanışıyoruz."
+
+          
+
+          
+          
+
+            
+
+              
+                
+                
+                
+              
+            
+
+            
+durum 2
+
+            
+Az veri
+
+            
+"Şekil almaya başladım."
+
+          
+
+          
+          
+
+            
+
+              
+                
+                
+                
+                  
+                  
+                  
+                  
+                
+              
+            
+
+            
+durum 3
+
+            
+Zengin veri
+
+            
+"Seni iyi tanıyorum."
+
+          
+
+          
+          
+
+            
+
+              
+                
+                
+                
+                
+                
+                
+                
+              
+            
+
+            
+durum 4
+
+            
+Yeni içgörü
+
+            
+"İki şeyin birbirine değdi."
+
+          
+
+          
+          
+
+            
+
+              
+                
+                
+                
+                  
+                
+              
+            
+
+            
+durum 5
+
+            
+Uzun ihmal
+
+            
+"Buradayım, beklerim."
+
+          
+
+        
+
+        
+D.3Geçiş kuralları
+
+        
+
+          
+ | Durum | Tetikleyici | Görsel | Asla
+
+          
+            
+ | Boş | İlk açılış · 0 log | Soluk hayalet form, yavaş nefes | —
+
+            
+ | Az veri | 1–4 günlük veri | Renk doyar, 1 iplik belirir | Boşluğu "eksik" diye göstermez
+
+            
+ | Zengin veri | 5+ gün, çok domain | Tam doygunluk, 4–5 iplik dokunmuş | —
+
+            
+ | Yeni içgörü | Korelasyon bulundu | 2 iplik sarılır + tek nabız halkası (1 kez) | Konfeti / spring / ses yok
+
+            
+ | Uzun ihmal | 7+ gün log yok | Yumuşakça soluklaşır, iplikler inceleşir | Üzülmez · suçlamaz · küçülmez
+
+          
+        
+
+        
+
+          İhmal kritik. Habitica'nın "avatarın öldü" anti-pattern'i yasak. Uzun ihmalde twin yalnızca soluklaşır — geri döndüğünde ilk logla anında yeniden doyar. Mikrocopy: "Buradayım, beklerim." — sitem değil, sadakat.
+        
+
+      
+
+      
+      
+
+        
+4 yüzey.
+
+        
+Aynı twin, dört bağlamda — Today hero'da bir bakış, Brain'de tam, widget'ta anlık görüntü, onboarding'de doğum.
+
+        
+
+          1 varlık · 4 ölçek
+          Tutarlı · durum makinesi paylaşılır
+        
+
+        
+D.4Yüzey kompozisyonları
+
+        
+
+          
+          
+
+            
+Today hero · mini-twin56px
+
+            
+
+              
+
+                
+
+                  
+                    
+                    
+                    
+                  
+                
+
+                
+
+                  
+TWIN'İN
+
+                  
+Bugün dengelisin.
+
+                  
+"5 günlük veri topladım — ilk örüntün hazır."
+
+                
+
+              
+
+            
+
+          
+
+          
+          
+
+            
+Brain · tam-twintap → balon
+
+            
+
+              
+
+                
+
+                  
+                    
+                    
+                    
+                      
+                      
+                      
+                    
+                  
+                
+
+                
+"Uyku ve odağın bu hafta el ele gitti."
+
+              
+
+            
+
+          
+
+          
+          
+
+            
+Home-screen widgetstatik snapshot
+
+            
+
+              
+
+                
+
+                  
+                    
+                    
+                    
+                  
+                  
+
+                
+
+                
+
+                  
+2/3 rutin
+
+                  
+bugün
+
+                
+
+              
+
+            
+
+          
+
+          
+          
+
+            
+Onboarding · doğum anıekran 4
+
+            
+
+              
+
+                
+
+                  
+                    
+                    
+                    
+                  
+                
+
+                
+Twin'in doğdu.
+
+                
+"Seçimlerinden şekillendim. Besledikçe netleşeceğim."
+
+              
+
+            
+
+          
+
+        
+
+        
+
+          Gizlilik kuralı (yüzeyler arası). Widget'a yalnız twin durumu + rutin sayacı gider — sağlık değerleri App Group köprüsüne YAZILMAZ (kilit ekranında görünür olurdu). Twin formu hassas veriyi kodlamaz; sadece "doygunluk" gibi soyut bir sinyal taşır.
+        
+
+      
+
+      
+      
+
+        
+Animasyon + mikrocopy.
+
+        
+Flutter'da CustomPainter ile uygulanabilir düzeyde. Hafif, sakin, mürekkep dozunda — spring/konfeti/ses yok.
+
+        
+
+          Engine · CustomPainter (rive opsiyonel)
+          Bütçe · <%2 frame · 60fps
+        
+
+        
+D.5Animasyon spec
+
+        
+
+          
+ | Hareket | Parametre | Süre / eğri | Not
+
+          
+            
+ | Nefes | scale 1.00 ↔ 1.04 | 4s · easeInOut · sonsuz | Temel canlılık · her durumda
+
+            
+ | İhmal nefesi | scale 0.98 ↔ 1.01 · opacity 0.7↔0.85 | 6s · daha yavaş | Soluk + yavaş = dinleniyor
+
+            
+ | Doyma | opacity + renk doygunluğu 0→1 | 1.2s · easeOut | Yeni veri girince · tek seferlik
+
+            
+ | İplik dokuma | path draw 0→100% | 800ms · easeOut | Yeni domain verisi · stroke-dashoffset
+
+            
+ | İçgörü nabzı | halka scale 0→1 · opacity 0.4→0 | 1.4s · 1 KEZ | Korelasyon anı · spring DEĞİL
+
+            
+ | Yüzey geçişi | opacity + 6px translate | 200ms · easeOut | Today↔Brain · ortak
+
+          
+        
+
+        
+
+          Reduced-motion. Sistem "hareketi azalt" açıksa: nefes durur (statik form), iplik dokuma anında görünür, içgörü nabzı yerine tek opacity flash. Form her zaman okunabilir son-durumda kalır.
+        
+
+        
+D.6Mikrocopy seti · TR / EN
+
+        
+
+          
+
+Boş · ilk açılış
+
+"Henüz tanışıyoruz. Besledikçe netleşeceğim."
+
+"We're just meeting. I'll sharpen as you feed me."
+
+          
+
+Az veri · 1-4 gün
+
+"Şekil almaya başladım — birkaç gün daha."
+
+"I'm taking shape — a few more days."
+
+          
+
+Zengin · 5+ gün
+
+"Seni iyi tanıyorum. Sormak istediğin bir şey var mı?"
+
+"I know you well now. Anything you want to ask?"
+
+          
+
+Yeni içgörü
+
+"İki şeyin birbirine değdi — uyku ve odağın."
+
+"Two of your threads just touched — sleep and focus."
+
+          
+
+Uzun ihmal · 7+ gün
+
+"Buradayım, beklerim. Hazır olduğunda dönersin."
+
+"I'm here, I'll wait. Come back when you're ready."
+
+          
+
+İhmalden dönüş
+
+"Tekrar hoş geldin. Kaldığımız yerden."
+
+"Welcome back. Right where we left off."
+
+        
+
+        
+
+          Bilimsellik korunur. Twin konuştuğunda korelasyon ≠ nedensellik dili: "birbirine değdi" / "el ele gitti" der — "X, Y'ye sebep oldu" demez. 10 dile çevrilebilir: kısa, kültür-nötr, deyim yok.
+        
+
+        
+
+          Uygulama notu: TwinPainter extends CustomPainter — form Path'i Bézier ile, iplikler ayrı Path + stroke-dashoffset animasyonu, durum bir TwinState enum'undan gelir. Rive yalnızca doğum anı (onboarding ekran 4) için opsiyonel; gerisi CustomPainter. Sıradaki ve son: Brief E — home-screen widget'ları.

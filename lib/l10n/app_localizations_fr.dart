@@ -8182,4 +8182,227 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get resetPasswordFailed =>
       'Impossible de mettre à jour le mot de passe. Veuillez réessayer.';
+
+  @override
+  String get onb2HeroTitle => 'La seule IA qui voit toute votre vie.';
+
+  @override
+  String get onb2HeroQuote => 'Rien ne quitte votre appareil.';
+
+  @override
+  String get onb2Proof1T => 'Chiffré';
+
+  @override
+  String get onb2Proof1D =>
+      'Verrouillé sur l\'appareil avec SQLCipher. Le cloud est optionnel.';
+
+  @override
+  String get onb2Proof2T => 'Sans compte';
+
+  @override
+  String get onb2Proof2D =>
+      'Pas d\'e-mail. Usage complet dès la première seconde.';
+
+  @override
+  String get onb2Proof3T => 'IA sur l\'appareil';
+
+  @override
+  String get onb2Proof3D =>
+      'Gemma tourne sur votre téléphone — pas de serveur.';
+
+  @override
+  String get onb2Disclaimer =>
+      'LifeOS n\'est pas une app médicale ; elle ne diagnostique ni ne traite. Les motifs affichés sont des corrélations, pas de la causalité.';
+
+  @override
+  String get onb2DisclaimerAck => 'Compris';
+
+  @override
+  String get onb2Start => 'Commencer';
+
+  @override
+  String get onb2IntentTitle =>
+      'Qu\'aimeriez-vous le plus améliorer maintenant ?';
+
+  @override
+  String get onb2IntentSub =>
+      'Choisissez-en un — votre twin commence ici. Vous pourrez toujours changer.';
+
+  @override
+  String get onb2IntentSleep => 'Mieux dormir';
+
+  @override
+  String get onb2IntentSleepD => 'Rythme + repos';
+
+  @override
+  String get onb2IntentEnergy => 'Plus d\'énergie';
+
+  @override
+  String get onb2IntentEnergyD => 'Mouvement + nutrition';
+
+  @override
+  String get onb2IntentMoney => 'Maîtrise de l\'argent';
+
+  @override
+  String get onb2IntentMoneyD => 'Budget + épargne';
+
+  @override
+  String get onb2IntentFocus => 'Concentration & apprentissage';
+
+  @override
+  String get onb2IntentFocusD => 'Travail en profondeur';
+
+  @override
+  String get onb2IntentHabit => 'Habitudes régulières';
+
+  @override
+  String get onb2IntentHabitD => 'Routine + série';
+
+  @override
+  String get onb2IntentBalance => 'Équilibre global';
+
+  @override
+  String get onb2IntentBalanceD => 'Un peu de tout';
+
+  @override
+  String get onb2SkipForNow => 'Passer pour l\'instant';
+
+  @override
+  String get onb2Continue => 'Continuer';
+
+  @override
+  String get onb2ContextTitle => 'Quelques questions légères.';
+
+  @override
+  String get onb2ContextSub =>
+      'Le plus lourd (médicaments, biométrie) viendra plus tard — à la première utilisation.';
+
+  @override
+  String get onb2BedtimeQ => 'À quelle heure vous couchez-vous d\'habitude ?';
+
+  @override
+  String get onb2BedBefore22 => 'Avant 22h';
+
+  @override
+  String get onb2BedAfter01 => 'Après 1h';
+
+  @override
+  String get onb2WakeQ => 'Objectif de réveil ?';
+
+  @override
+  String get onb2WakeVariable => 'variable';
+
+  @override
+  String get onb2SleepTargetLabel => 'Sommeil cible';
+
+  @override
+  String get onb2SkipStep => 'Passer';
+
+  @override
+  String get onb2TwinForming => 'Votre twin prend forme.';
+
+  @override
+  String get onb2TwinFormingSub =>
+      'Un vrai départ tissé à partir de vos choix.';
+
+  @override
+  String get onb2SeedRoutineSub => '3 étapes · quotidien';
+
+  @override
+  String get onb2SeedTrackingT => 'Suivi prêt';
+
+  @override
+  String get onb2SeedTrackingD => 'Ajout rapide + manuel ou HealthKit';
+
+  @override
+  String get onb2SeedInsightT => 'Premier objectif d\'insight';
+
+  @override
+  String get onb2SeedInsightD => 'Votre premier motif avec 5 jours de données';
+
+  @override
+  String get onb2Ready => 'Prêt';
+
+  @override
+  String get onb2RoutineSleep => 'Routine du soir';
+
+  @override
+  String get onb2RoutineEnergy => 'Routine d\'énergie du matin';
+
+  @override
+  String get onb2RoutineMoney => 'Journal de dépenses du soir';
+
+  @override
+  String get onb2RoutineFocus => 'Bloc de concentration';
+
+  @override
+  String get onb2RoutineHabit => 'Routine d\'ancrage quotidienne';
+
+  @override
+  String get onb2RoutineBalance => 'Routine d\'équilibre du soir';
+
+  @override
+  String get onb2FirstTouchTitle => 'Un seul geste pour aujourd\'hui.';
+
+  @override
+  String get onb2FirstTouchSub =>
+      'Notez votre eau — c\'est ici que votre twin commence à apprendre.';
+
+  @override
+  String get onb2WaterCup => 'Un verre d\'eau';
+
+  @override
+  String get onb2WaterHint => 'Remplissez en buvant · objectif 2,5 L';
+
+  @override
+  String get onb2FirstLogCelebrate =>
+      'Votre premier enregistrement est arrivé. Votre twin apprend — il montrera votre premier motif avec 5 jours de données.';
+
+  @override
+  String get onb2DoLater => 'Je le ferai plus tard';
+
+  @override
+  String get onb2NotifTitle => 'Un rappel pour votre routine du soir ?';
+
+  @override
+  String get onb2NotifSub =>
+      'Avec la voix de votre mentor, 1 par jour maximum. Désactivable à tout moment.';
+
+  @override
+  String get onb2NotifPreviewApp => 'LifeOS · Mentor';
+
+  @override
+  String get onb2NotifPreviewBody =>
+      '\"La routine du soir approche. Prêt à clore la journée ?\"';
+
+  @override
+  String get onb2NotifFootnote =>
+      'Pas de spam. Un seul rappel doux, à l\'heure de votre routine.';
+
+  @override
+  String get onb2NotifDecline => 'Pas maintenant';
+
+  @override
+  String get onb2NotifAccept => 'Me le rappeler';
+
+  @override
+  String get onb2PaywallTitle => 'Votre twin doit-il aller plus loin ?';
+
+  @override
+  String get onb2PaywallSub =>
+      'Commencez librement avec Free. Pro débloque des analyses plus poussées.';
+
+  @override
+  String get onb2FreeFeatures =>
+      '5 domaines · ajout rapide · résumé hebdo · 5 routines actives';
+
+  @override
+  String get onb2ProFeatures =>
+      'Routines illimitées · IA sur l\'appareil · corrélations entre domaines · HealthKit · résumé mensuel · sync chiffrée';
+
+  @override
+  String get onb2ContinueFree => 'Continuer avec Free';
+
+  @override
+  String get onb2TryPro => 'Essayer Pro';
 }
