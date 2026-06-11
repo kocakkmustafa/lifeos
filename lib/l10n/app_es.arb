@@ -2567,5 +2567,12 @@
   "pw2StoreFailMsg": "No se pudo conectar con la tienda. Los precios no cargaron — revisa tu conexión.",
   "pw2CtaWaitsPrice": "se activa al cargar el precio",
   "pw2FreeWorks": "Free siempre funciona completo — aunque los precios no carguen.",
-  "pw2FreePrice": "₺0"
+  "pw2FreePrice": "₺0",
+  "twinStateEmpty": "Apenas nos conocemos. Me afinaré a medida que me alimentes.",
+  "twinStateSparse": "Estoy tomando forma — unos días más.",
+  "twinStateRich": "Ya te conozco bien. ¿Quieres preguntarme algo?",
+  "twinStateInsight": "Dos de tus hilos acaban de tocarse.",
+  "twinStateDormant": "Aquí estoy, esperaré. Vuelve cuando estés listo.",
+  "twinStateReturn": "Bienvenido de nuevo. Justo donde lo dejamos.",
+  "twinLabel": "TU TWIN"
 }

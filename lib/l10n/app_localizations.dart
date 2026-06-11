@@ -15535,6 +15535,48 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'₺0'**
   String get pw2FreePrice;
+
+  /// No description provided for @twinStateEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz tanışıyoruz. Besledikçe netleşeceğim.'**
+  String get twinStateEmpty;
+
+  /// No description provided for @twinStateSparse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şekil almaya başladım — birkaç gün daha.'**
+  String get twinStateSparse;
+
+  /// No description provided for @twinStateRich.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seni iyi tanıyorum. Sormak istediğin bir şey var mı?'**
+  String get twinStateRich;
+
+  /// No description provided for @twinStateInsight.
+  ///
+  /// In tr, this message translates to:
+  /// **'İki şeyin birbirine değdi.'**
+  String get twinStateInsight;
+
+  /// No description provided for @twinStateDormant.
+  ///
+  /// In tr, this message translates to:
+  /// **'Buradayım, beklerim. Hazır olduğunda dönersin.'**
+  String get twinStateDormant;
+
+  /// No description provided for @twinStateReturn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar hoş geldin. Kaldığımız yerden.'**
+  String get twinStateReturn;
+
+  /// No description provided for @twinLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'TWIN\'İN'**
+  String get twinLabel;
 }
 
 class _AppLocalizationsDelegate

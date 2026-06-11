@@ -8284,4 +8284,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pw2FreePrice => '₺0';
+
+  @override
+  String get twinStateEmpty => '이제 막 만났어요. 채울수록 또렷해질 거예요.';
+
+  @override
+  String get twinStateSparse => '모양을 갖추는 중이에요 — 며칠만 더요.';
+
+  @override
+  String get twinStateRich => '이제 당신을 잘 알아요. 궁금한 게 있나요?';
+
+  @override
+  String get twinStateInsight => '당신의 두 가닥이 방금 맞닿았어요.';
+
+  @override
+  String get twinStateDormant => '여기서 기다릴게요. 준비되면 돌아오세요.';
+
+  @override
+  String get twinStateReturn => '다시 잘 왔어요. 멈춘 곳에서부터요.';
+
+  @override
+  String get twinLabel => '나의 트윈';
 }

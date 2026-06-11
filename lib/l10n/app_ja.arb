@@ -2567,5 +2567,12 @@
   "pw2StoreFailMsg": "ストアに接続できません。価格を読み込めませんでした — 接続を確認してください。",
   "pw2CtaWaitsPrice": "価格の読み込み後に有効化",
   "pw2FreeWorks": "Freeは常にフルで使えます — 価格が読み込めなくても。",
-  "pw2FreePrice": "₺0"
+  "pw2FreePrice": "₺0",
+  "twinStateEmpty": "まだ出会ったばかり。育てるほど、はっきりしていきます。",
+  "twinStateSparse": "形になってきました — あと数日。",
+  "twinStateRich": "あなたをよく知っています。聞きたいことはありますか？",
+  "twinStateInsight": "あなたの2本の糸が、いま触れ合いました。",
+  "twinStateDormant": "ここにいます、待っています。準備ができたら戻ってきて。",
+  "twinStateReturn": "おかえりなさい。続きから始めましょう。",
+  "twinLabel": "あなたのツイン"
 }

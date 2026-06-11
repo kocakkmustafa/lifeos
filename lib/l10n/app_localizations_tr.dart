@@ -8448,4 +8448,27 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pw2FreePrice => '₺0';
+
+  @override
+  String get twinStateEmpty => 'Henüz tanışıyoruz. Besledikçe netleşeceğim.';
+
+  @override
+  String get twinStateSparse => 'Şekil almaya başladım — birkaç gün daha.';
+
+  @override
+  String get twinStateRich =>
+      'Seni iyi tanıyorum. Sormak istediğin bir şey var mı?';
+
+  @override
+  String get twinStateInsight => 'İki şeyin birbirine değdi.';
+
+  @override
+  String get twinStateDormant =>
+      'Buradayım, beklerim. Hazır olduğunda dönersin.';
+
+  @override
+  String get twinStateReturn => 'Tekrar hoş geldin. Kaldığımız yerden.';
+
+  @override
+  String get twinLabel => 'TWIN\'İN';
 }
