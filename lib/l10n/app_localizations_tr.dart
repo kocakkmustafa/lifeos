@@ -290,7 +290,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Yeterli veri toplandıkça örüntüler burada belirir.\nRutin, mood ve uyku işaretledikçe beyin, alanlar arası bağları yüzeye çıkarmaya başlar.';
+      'Henüz örüntü yok — beynin en az 5 günlük kesişen veriye ihtiyacı var.\nAynı iki şeyi (örn. mood + uyku) 5 gün boyunca logla; ilk alanlar-arası bağlantın burada belirecek.';
+
+  @override
+  String get brainInsightsEmptyCta => 'Şablonla başla';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {

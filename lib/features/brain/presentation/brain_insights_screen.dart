@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -303,9 +304,14 @@ class _InsightsSection extends StatelessWidget {
     final all = view.insights.where((i) => !hidden.contains(_key(i))).toList();
 
     if (all.isEmpty) {
+      // Bearable pattern: eşiği görünür yap ("ne loglarsam ne görürüm") +
+      // boş ekrandan tek dokunuşla aksiyona (şablon kütüphanesi) çıkış ver.
+      // Eşik gerçek: InsightService pearson minN=5 ortak gün ister.
       return EmptyState(
         icon: Icons.insights_outlined,
         message: AppLocalizations.of(context)!.brainInsightsEmpty,
+        cta: AppLocalizations.of(context)!.brainInsightsEmptyCta,
+        onCta: () => context.push('/templates/library'),
       );
     }
 

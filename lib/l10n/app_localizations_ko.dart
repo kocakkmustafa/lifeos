@@ -287,7 +287,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      '충분한 데이터가 쌓이면 여기에 패턴이 나타납니다.\n루틴, 기분, 수면을 기록할수록 브레인이 영역 간 연결을 드러내기 시작합니다.';
+      '아직 패턴이 없어요 — 브레인에는 최소 5일의 겹치는 데이터가 필요합니다.\n같은 두 가지(예: 기분 + 수면)를 5일간 기록하면 첫 번째 영역 간 연결이 여기에 나타납니다.';
+
+  @override
+  String get brainInsightsEmptyCta => '템플릿으로 시작하기';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {

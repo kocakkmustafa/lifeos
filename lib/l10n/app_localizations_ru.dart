@@ -293,7 +293,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Закономерности появятся здесь по мере накопления достаточных данных.\nКогда вы отмечаете привычки, настроение и сон, мозг начинает выявлять связи между сферами.';
+      'Паттернов пока нет — мозгу нужно минимум 5 дней пересекающихся данных.\nОтмечайте одни и те же два показателя (например, настроение + сон) 5 дней подряд — и здесь появится ваша первая связь между сферами.';
+
+  @override
+  String get brainInsightsEmptyCta => 'Начать с шаблона';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {

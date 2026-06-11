@@ -294,7 +294,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Patterns appear here as enough data accumulates.\nAs you log routines, mood and sleep, the brain starts surfacing cross-domain links.';
+      'No patterns yet — the brain needs at least 5 days of overlapping data.\nLog the same two things (e.g. mood + sleep) for 5 days, and your first cross-domain link will appear here.';
+
+  @override
+  String get brainInsightsEmptyCta => 'Start with a template';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {

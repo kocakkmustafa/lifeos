@@ -287,7 +287,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      '十分なデータが集まると、ここにパターンが現れます。\nルーティン・気分・睡眠を記録するほど、ブレインは領域をまたいだつながりを浮かび上がらせ始めます。';
+      'まだパターンはありません — ブレインには最低5日分の重なり合うデータが必要です。\n同じ2つの項目（例：気分＋睡眠）を5日間記録すると、最初の領域横断のつながりがここに表示されます。';
+
+  @override
+  String get brainInsightsEmptyCta => 'テンプレートで始める';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {

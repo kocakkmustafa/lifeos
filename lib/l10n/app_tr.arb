@@ -96,7 +96,8 @@
   "brainAskThinking": "Beyin düşünüyor…",
   "brainAskButton": "Beyne sor",
   "brainDisclaimerShort": "Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
-  "brainInsightsEmpty": "Yeterli veri toplandıkça örüntüler burada belirir.\nRutin, mood ve uyku işaretledikçe beyin, alanlar arası bağları yüzeye çıkarmaya başlar.",
+  "brainInsightsEmpty": "Henüz örüntü yok — beynin en az 5 günlük kesişen veriye ihtiyacı var.\nAynı iki şeyi (örn. mood + uyku) 5 gün boyunca logla; ilk alanlar-arası bağlantın burada belirecek.",
+  "brainInsightsEmptyCta": "Şablonla başla",
   "brainInsightsSummary": "{total} ilişki yakaladım — {strong} güçlü işaret. Hangisine bakmak istersin?",
   "@brainInsightsSummary": {
     "placeholders": {

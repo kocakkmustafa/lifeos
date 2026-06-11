@@ -293,7 +293,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Os padrões aparecem aqui à medida que dados suficientes se acumulam.\nÀ medida que você registra rotinas, humor e sono, o cérebro começa a revelar conexões entre áreas.';
+      'Ainda não há padrões — o cérebro precisa de pelo menos 5 dias de dados sobrepostos.\nRegistre as mesmas duas coisas (ex.: humor + sono) por 5 dias e sua primeira conexão entre áreas aparecerá aqui.';
+
+  @override
+  String get brainInsightsEmptyCta => 'Começar com um modelo';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {

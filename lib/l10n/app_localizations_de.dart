@@ -294,7 +294,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Muster erscheinen hier, sobald genügend Daten zusammenkommen.\nWenn du Routinen, Stimmung und Schlaf erfasst, beginnt das Gehirn, bereichsübergreifende Zusammenhänge sichtbar zu machen.';
+      'Noch keine Muster — das Gehirn braucht mindestens 5 Tage überlappende Daten.\nErfasse dieselben zwei Dinge (z. B. Stimmung + Schlaf) 5 Tage lang, und deine erste bereichsübergreifende Verbindung erscheint hier.';
+
+  @override
+  String get brainInsightsEmptyCta => 'Mit einer Vorlage starten';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {

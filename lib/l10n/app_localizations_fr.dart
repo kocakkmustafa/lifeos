@@ -294,7 +294,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Les schémas apparaissent ici à mesure que suffisamment de données s\'accumulent.\nÀ mesure que tu enregistres routines, humeur et sommeil, le cerveau commence à faire émerger des liens entre domaines.';
+      'Pas encore de motifs — le cerveau a besoin d\'au moins 5 jours de données qui se recoupent.\nNotez les deux mêmes éléments (ex. humeur + sommeil) pendant 5 jours, et votre premier lien inter-domaines apparaîtra ici.';
+
+  @override
+  String get brainInsightsEmptyCta => 'Commencer avec un modèle';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {

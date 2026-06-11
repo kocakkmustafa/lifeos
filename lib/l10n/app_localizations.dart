@@ -663,8 +663,14 @@ abstract class AppLocalizations {
   /// No description provided for @brainInsightsEmpty.
   ///
   /// In tr, this message translates to:
-  /// **'Yeterli veri toplandıkça örüntüler burada belirir.\nRutin, mood ve uyku işaretledikçe beyin, alanlar arası bağları yüzeye çıkarmaya başlar.'**
+  /// **'Henüz örüntü yok — beynin en az 5 günlük kesişen veriye ihtiyacı var.\nAynı iki şeyi (örn. mood + uyku) 5 gün boyunca logla; ilk alanlar-arası bağlantın burada belirecek.'**
   String get brainInsightsEmpty;
+
+  /// No description provided for @brainInsightsEmptyCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şablonla başla'**
+  String get brainInsightsEmptyCta;
 
   /// No description provided for @brainInsightsSummary.
   ///
