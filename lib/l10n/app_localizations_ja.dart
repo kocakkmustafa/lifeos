@@ -6992,6 +6992,24 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get routineReminderChannelName => 'ルーティンのリマインダー';
+
+  @override
+  String get routineReminderChannelDesc => '毎日のルーティンのためのリマインダー';
+
+  @override
+  String get routineReminderBodyCalm => 'そっとひと押し：ルーティンが待っています — 準備ができたらどうぞ。';
+
+  @override
+  String get routineReminderBodyTough => '言い訳はなし。今日のルーティンを片付けよう — 今すぐ。';
+
+  @override
+  String get routineReminderBodyStoic => 'あなたの力の及ぶもの：このルーティン。心を込めて取り組もう。';
+
+  @override
+  String get routineReminderActionDone => '完了';
+
+  @override
   String get educationInsightsHeaderLabel => 'インサイト';
 
   @override

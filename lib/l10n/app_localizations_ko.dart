@@ -6999,6 +6999,24 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get routineReminderChannelName => '루틴 리마인더';
+
+  @override
+  String get routineReminderChannelDesc => '루틴을 위한 일일 알림';
+
+  @override
+  String get routineReminderBodyCalm => '부드러운 한마디: 루틴이 기다리고 있어요 — 준비되면 언제든지요.';
+
+  @override
+  String get routineReminderBodyTough => '변명은 없어요. 오늘의 루틴을 끝내세요 — 지금요.';
+
+  @override
+  String get routineReminderBodyStoic => '당신이 통제할 수 있는 것: 이 루틴. 정성껏 돌보세요.';
+
+  @override
+  String get routineReminderActionDone => '완료';
+
+  @override
   String get educationInsightsHeaderLabel => '인사이트';
 
   @override

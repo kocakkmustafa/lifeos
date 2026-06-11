@@ -3242,6 +3242,12 @@
     }
   },
   "routinesTodayCompletedSnack": "✓ \"{name}\" tamamlandı",
+  "routineReminderChannelName": "Rutin hatırlatmaları",
+  "routineReminderChannelDesc": "Günlük rutinlerin için hatırlatma bildirimleri",
+  "routineReminderBodyCalm": "Nazik bir hatırlatma: rutinin seni bekliyor — hazır olduğunda.",
+  "routineReminderBodyTough": "Bahane yok. Bugünkü rutini hallet — şimdi.",
+  "routineReminderBodyStoic": "Kontrolünde olan şu: bu rutin. Onunla ilgilen.",
+  "routineReminderActionDone": "Tamamladım",
   "@routinesTodayCompletedSnack": {
     "placeholders": {
       "name": {}

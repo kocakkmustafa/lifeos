@@ -7121,6 +7121,25 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get routineReminderChannelName => 'تذكيرات الروتين';
+
+  @override
+  String get routineReminderChannelDesc => 'تذكيرات يومية لروتيناتك';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'تذكير لطيف: روتينك بانتظارك — متى كنت مستعدًا.';
+
+  @override
+  String get routineReminderBodyTough => 'بلا أعذار. أنجز روتين اليوم — الآن.';
+
+  @override
+  String get routineReminderBodyStoic => 'ما بِيدك: هذا الروتين. اعتنِ به.';
+
+  @override
+  String get routineReminderActionDone => 'تم';
+
+  @override
   String get educationInsightsHeaderLabel => 'رؤى';
 
   @override

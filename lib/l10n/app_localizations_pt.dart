@@ -7178,6 +7178,28 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get routineReminderChannelName => 'Lembretes de rotina';
+
+  @override
+  String get routineReminderChannelDesc =>
+      'Lembretes diários para suas rotinas';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'Um lembrete gentil: sua rotina está esperando — quando você estiver pronto.';
+
+  @override
+  String get routineReminderBodyTough =>
+      'Sem desculpas. Conclua a rotina de hoje — agora.';
+
+  @override
+  String get routineReminderBodyStoic =>
+      'O que está sob seu controle: esta rotina. Cuide dela.';
+
+  @override
+  String get routineReminderActionDone => 'Concluído';
+
+  @override
   String get educationInsightsHeaderLabel => 'INSIGHTS';
 
   @override

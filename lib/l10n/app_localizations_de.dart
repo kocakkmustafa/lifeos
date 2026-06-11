@@ -7183,6 +7183,28 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get routineReminderChannelName => 'Routine-Erinnerungen';
+
+  @override
+  String get routineReminderChannelDesc =>
+      'Tägliche Erinnerungen für deine Routinen';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'Ein sanfter Anstoß: deine Routine wartet — wann immer du bereit bist.';
+
+  @override
+  String get routineReminderBodyTough =>
+      'Keine Ausreden. Zieh die heutige Routine durch — jetzt.';
+
+  @override
+  String get routineReminderBodyStoic =>
+      'Was in deiner Macht liegt: diese Routine. Kümmere dich darum.';
+
+  @override
+  String get routineReminderActionDone => 'Erledigt';
+
+  @override
   String get educationInsightsHeaderLabel => 'EINBLICKE';
 
   @override

@@ -7169,6 +7169,28 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get routineReminderChannelName => 'Напоминания о рутинах';
+
+  @override
+  String get routineReminderChannelDesc =>
+      'Ежедневные напоминания о ваших рутинах';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'Мягкое напоминание: рутина ждёт — когда будете готовы.';
+
+  @override
+  String get routineReminderBodyTough =>
+      'Без отговорок. Закрой сегодняшнюю рутину — сейчас.';
+
+  @override
+  String get routineReminderBodyStoic =>
+      'Что в твоей власти: эта рутина. Позаботься о ней.';
+
+  @override
+  String get routineReminderActionDone => 'Готово';
+
+  @override
   String get educationInsightsHeaderLabel => 'АНАЛИТИКА';
 
   @override

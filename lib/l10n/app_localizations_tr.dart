@@ -7128,6 +7128,28 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get routineReminderChannelName => 'Rutin hatırlatmaları';
+
+  @override
+  String get routineReminderChannelDesc =>
+      'Günlük rutinlerin için hatırlatma bildirimleri';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'Nazik bir hatırlatma: rutinin seni bekliyor — hazır olduğunda.';
+
+  @override
+  String get routineReminderBodyTough =>
+      'Bahane yok. Bugünkü rutini hallet — şimdi.';
+
+  @override
+  String get routineReminderBodyStoic =>
+      'Kontrolünde olan şu: bu rutin. Onunla ilgilen.';
+
+  @override
+  String get routineReminderActionDone => 'Tamamladım';
+
+  @override
   String get educationInsightsHeaderLabel => 'İÇGÖRÜLER';
 
   @override
