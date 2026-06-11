@@ -55,7 +55,7 @@ dependencies:
   permission_handler: ^12.0.1
   awesome_notifications: ^0.10.1
   path_provider: ^2.1.5
-  image_picker: ^1.2.1
+  image_picker: ^1.2.2
   # Brain v2 capture I/O (real impls behind capture_services.dart abstractions):
   # audio (Z-report voice) = record, location/geofence = geolocator.
   # image_picker (above) already covers food-photo capture. Each real impl is a
