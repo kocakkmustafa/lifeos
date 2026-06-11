@@ -8298,4 +8298,46 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2TryPro => 'Pro\'yu dene';
+
+  @override
+  String get todayNowKickerRoutine => 'ŞİMDİ · RUTİN';
+
+  @override
+  String get todayNowKickerBreak => 'ŞİMDİ · ARA VER';
+
+  @override
+  String get todayNowKickerEvening => 'ŞİMDİ · GÜN SONU';
+
+  @override
+  String get todayNowMoodSub => 'öğle check-in · 10 saniye';
+
+  @override
+  String get todayNowEveningTitle => 'Bugünü 5 dakika anlat.';
+
+  @override
+  String get todayNowEveningSub => 'Z-Raporu · sesli ya da yazılı';
+
+  @override
+  String get todayNowStartZ => 'Z-Raporu\'na başla';
+
+  @override
+  String get todayNowTomorrow => 'Yarın';
+
+  @override
+  String get todayNowComplete => 'Tamamla';
+
+  @override
+  String get todayNowSnooze => 'Ertele';
+
+  @override
+  String get todayNowAllDone => 'Bugün tamam — sadece nabzı izle.';
+
+  @override
+  String get todayNowTodayTag => 'bugün';
+
+  @override
+  String get todaySectionPulse => 'Alan nabzı';
+
+  @override
+  String get todayArchiveRow => 'Arşiv — geçmiş günler';
 }

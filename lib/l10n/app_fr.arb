@@ -2521,5 +2521,19 @@
   "onb2FreeFeatures": "5 domaines · ajout rapide · résumé hebdo · 5 routines actives",
   "onb2ProFeatures": "Routines illimitées · IA sur l'appareil · corrélations entre domaines · HealthKit · résumé mensuel · sync chiffrée",
   "onb2ContinueFree": "Continuer avec Free",
-  "onb2TryPro": "Essayer Pro"
+  "onb2TryPro": "Essayer Pro",
+  "todayNowKickerRoutine": "MAINTENANT · ROUTINE",
+  "todayNowKickerBreak": "MAINTENANT · PAUSE",
+  "todayNowKickerEvening": "MAINTENANT · FIN DE JOURNÉE",
+  "todayNowMoodSub": "check-in de midi · 10 secondes",
+  "todayNowEveningTitle": "Racontez votre journée en 5 minutes.",
+  "todayNowEveningSub": "Z-Report · voix ou texte",
+  "todayNowStartZ": "Démarrer le Z-Report",
+  "todayNowTomorrow": "Demain",
+  "todayNowComplete": "Terminer",
+  "todayNowSnooze": "Plus tard",
+  "todayNowAllDone": "Tout est fait pour aujourd'hui — surveillez juste le pouls.",
+  "todayNowTodayTag": "aujourd'hui",
+  "todaySectionPulse": "Pouls des domaines",
+  "todayArchiveRow": "Archives — jours passés"
 }

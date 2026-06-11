@@ -8136,4 +8136,46 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onb2TryPro => 'Pro 사용해 보기';
+
+  @override
+  String get todayNowKickerRoutine => '지금 · 루틴';
+
+  @override
+  String get todayNowKickerBreak => '지금 · 잠깐 쉬기';
+
+  @override
+  String get todayNowKickerEvening => '지금 · 하루 마무리';
+
+  @override
+  String get todayNowMoodSub => '점심 체크인 · 10초';
+
+  @override
+  String get todayNowEveningTitle => '오늘을 5분으로 들려주세요.';
+
+  @override
+  String get todayNowEveningSub => 'Z-리포트 · 음성 또는 텍스트';
+
+  @override
+  String get todayNowStartZ => 'Z-리포트 시작';
+
+  @override
+  String get todayNowTomorrow => '내일';
+
+  @override
+  String get todayNowComplete => '완료';
+
+  @override
+  String get todayNowSnooze => '나중에';
+
+  @override
+  String get todayNowAllDone => '오늘은 끝 — 펄스만 지켜보세요.';
+
+  @override
+  String get todayNowTodayTag => '오늘';
+
+  @override
+  String get todaySectionPulse => '영역 펄스';
+
+  @override
+  String get todayArchiveRow => '아카이브 — 지난 날들';
 }

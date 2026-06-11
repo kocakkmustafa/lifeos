@@ -8282,4 +8282,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onb2TryPro => 'جرّب Pro';
+
+  @override
+  String get todayNowKickerRoutine => 'الآن · روتين';
+
+  @override
+  String get todayNowKickerBreak => 'الآن · استراحة';
+
+  @override
+  String get todayNowKickerEvening => 'الآن · نهاية اليوم';
+
+  @override
+  String get todayNowMoodSub => 'تسجيل منتصف اليوم · 10 ثوانٍ';
+
+  @override
+  String get todayNowEveningTitle => 'احكِ يومك في 5 دقائق.';
+
+  @override
+  String get todayNowEveningSub => 'تقرير Z · صوتًا أو كتابة';
+
+  @override
+  String get todayNowStartZ => 'ابدأ تقرير Z';
+
+  @override
+  String get todayNowTomorrow => 'غدًا';
+
+  @override
+  String get todayNowComplete => 'أكمِل';
+
+  @override
+  String get todayNowSnooze => 'لاحقًا';
+
+  @override
+  String get todayNowAllDone => 'انتهى كل شيء اليوم — راقب النبض فقط.';
+
+  @override
+  String get todayNowTodayTag => 'اليوم';
+
+  @override
+  String get todaySectionPulse => 'نبض المجالات';
+
+  @override
+  String get todayArchiveRow => 'الأرشيف — الأيام الماضية';
 }

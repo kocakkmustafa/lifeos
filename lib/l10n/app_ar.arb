@@ -2521,5 +2521,19 @@
   "onb2FreeFeatures": "5 مجالات · إضافة سريعة · ملخّص أسبوعي · 5 روتينات نشطة",
   "onb2ProFeatures": "روتينات غير محدودة · ذكاء اصطناعي على الجهاز · ارتباطات بين المجالات · HealthKit · ملخّص شهري · مزامنة مشفّرة",
   "onb2ContinueFree": "تابع مع Free",
-  "onb2TryPro": "جرّب Pro"
+  "onb2TryPro": "جرّب Pro",
+  "todayNowKickerRoutine": "الآن · روتين",
+  "todayNowKickerBreak": "الآن · استراحة",
+  "todayNowKickerEvening": "الآن · نهاية اليوم",
+  "todayNowMoodSub": "تسجيل منتصف اليوم · 10 ثوانٍ",
+  "todayNowEveningTitle": "احكِ يومك في 5 دقائق.",
+  "todayNowEveningSub": "تقرير Z · صوتًا أو كتابة",
+  "todayNowStartZ": "ابدأ تقرير Z",
+  "todayNowTomorrow": "غدًا",
+  "todayNowComplete": "أكمِل",
+  "todayNowSnooze": "لاحقًا",
+  "todayNowAllDone": "انتهى كل شيء اليوم — راقب النبض فقط.",
+  "todayNowTodayTag": "اليوم",
+  "todaySectionPulse": "نبض المجالات",
+  "todayArchiveRow": "الأرشيف — الأيام الماضية"
 }

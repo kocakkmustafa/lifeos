@@ -2521,5 +2521,19 @@
   "onb2FreeFeatures": "5 domains · quick add · weekly digest · 5 active routines",
   "onb2ProFeatures": "Unlimited routines · on-device AI · cross-domain correlations · HealthKit · monthly digest · encrypted sync",
   "onb2ContinueFree": "Continue with Free",
-  "onb2TryPro": "Try Pro"
+  "onb2TryPro": "Try Pro",
+  "todayNowKickerRoutine": "NOW · ROUTINE",
+  "todayNowKickerBreak": "NOW · TAKE A BREATH",
+  "todayNowKickerEvening": "NOW · END OF DAY",
+  "todayNowMoodSub": "midday check-in · 10 seconds",
+  "todayNowEveningTitle": "Tell your day in 5 minutes.",
+  "todayNowEveningSub": "Z-Report · voice or text",
+  "todayNowStartZ": "Start Z-Report",
+  "todayNowTomorrow": "Tomorrow",
+  "todayNowComplete": "Complete",
+  "todayNowSnooze": "Later",
+  "todayNowAllDone": "All done for today — just watch the pulse.",
+  "todayNowTodayTag": "today",
+  "todaySectionPulse": "Domain pulse",
+  "todayArchiveRow": "Archive — past days"
 }

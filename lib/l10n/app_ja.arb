@@ -2521,5 +2521,19 @@
   "onb2FreeFeatures": "5領域 · クイック追加 · 週間ダイジェスト · ルーティン5件",
   "onb2ProFeatures": "無制限ルーティン · オンデバイスAI · 領域横断相関 · HealthKit · 月間ダイジェスト · 暗号化同期",
   "onb2ContinueFree": "Freeでつづける",
-  "onb2TryPro": "Proを試す"
+  "onb2TryPro": "Proを試す",
+  "todayNowKickerRoutine": "いま · ルーティン",
+  "todayNowKickerBreak": "いま · ひと息",
+  "todayNowKickerEvening": "いま · 一日の締め",
+  "todayNowMoodSub": "昼のチェックイン · 10秒",
+  "todayNowEveningTitle": "今日を5分で語ろう。",
+  "todayNowEveningSub": "Zレポート · 音声または文字",
+  "todayNowStartZ": "Zレポートを開始",
+  "todayNowTomorrow": "また明日",
+  "todayNowComplete": "完了する",
+  "todayNowSnooze": "あとで",
+  "todayNowAllDone": "今日は完了 — あとはパルスを眺めるだけ。",
+  "todayNowTodayTag": "今日",
+  "todaySectionPulse": "領域パルス",
+  "todayArchiveRow": "アーカイブ — 過去の日々"
 }

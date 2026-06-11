@@ -8127,4 +8127,46 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onb2TryPro => 'Proを試す';
+
+  @override
+  String get todayNowKickerRoutine => 'いま · ルーティン';
+
+  @override
+  String get todayNowKickerBreak => 'いま · ひと息';
+
+  @override
+  String get todayNowKickerEvening => 'いま · 一日の締め';
+
+  @override
+  String get todayNowMoodSub => '昼のチェックイン · 10秒';
+
+  @override
+  String get todayNowEveningTitle => '今日を5分で語ろう。';
+
+  @override
+  String get todayNowEveningSub => 'Zレポート · 音声または文字';
+
+  @override
+  String get todayNowStartZ => 'Zレポートを開始';
+
+  @override
+  String get todayNowTomorrow => 'また明日';
+
+  @override
+  String get todayNowComplete => '完了する';
+
+  @override
+  String get todayNowSnooze => 'あとで';
+
+  @override
+  String get todayNowAllDone => '今日は完了 — あとはパルスを眺めるだけ。';
+
+  @override
+  String get todayNowTodayTag => '今日';
+
+  @override
+  String get todaySectionPulse => '領域パルス';
+
+  @override
+  String get todayArchiveRow => 'アーカイブ — 過去の日々';
 }

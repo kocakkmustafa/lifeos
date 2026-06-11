@@ -2521,5 +2521,19 @@
   "onb2FreeFeatures": "5 сфер · быстрый ввод · недельный дайджест · 5 рутин",
   "onb2ProFeatures": "Безлимит рутин · ИИ на устройстве · корреляции сфер · HealthKit · месячный дайджест · шифрованная синхронизация",
   "onb2ContinueFree": "Продолжить с Free",
-  "onb2TryPro": "Попробовать Pro"
+  "onb2TryPro": "Попробовать Pro",
+  "todayNowKickerRoutine": "СЕЙЧАС · РУТИНА",
+  "todayNowKickerBreak": "СЕЙЧАС · ПЕРЕДЫШКА",
+  "todayNowKickerEvening": "СЕЙЧАС · ИТОГ ДНЯ",
+  "todayNowMoodSub": "дневной чек-ин · 10 секунд",
+  "todayNowEveningTitle": "Расскажи о дне за 5 минут.",
+  "todayNowEveningSub": "Z-отчёт · голосом или текстом",
+  "todayNowStartZ": "Начать Z-отчёт",
+  "todayNowTomorrow": "Завтра",
+  "todayNowComplete": "Выполнить",
+  "todayNowSnooze": "Позже",
+  "todayNowAllDone": "На сегодня всё — просто следи за пульсом.",
+  "todayNowTodayTag": "сегодня",
+  "todaySectionPulse": "Пульс сфер",
+  "todayArchiveRow": "Архив — прошлые дни"
 }
