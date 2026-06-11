@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<style data-omelette-injected>html,body{background:transparent}</style><script data-omelette-injected>(()=>{var j=["https://claude.ai","https://preview.claude.ai"];var x=true;var S=30000;var f=3000;document.addEventListener("DOMContentLoaded",()=>{const H=window.Babel;const G="om-src-id";if(H&&H.registerPlugin&&!(H.availablePlugins&&H.availablePlugins[G])){H.registerPlugin(G,({types:Y})=>({visitor:{JSXOpeningElement(U,Q){const J=U.node;if(J.name&&J.name.type==="JSXMemberExpression")return;for(let V=0;V<J.attributes.length;V++){const L=J.attributes[V];if(L.type==="JSXAttribute"&&L.name&&L.name.name==="data-om-id")return}const W=Q.file&&Q.file.opts&&Q.file.opts.filename||"?";const Z=J.loc&&J.loc.start;const z=`jsx:${W}:${J.start??0}:${Z?Z.line:0}:${Z?Z.column+1:0}`;J.attributes.push(Y.jsxAttribute(Y.jsxIdentifier("data-om-id"),Y.stringLiteral(z)))}}}))}const k="om-text-extract";let A=false;if(x&&H&&H.registerPlugin&&!(H.availablePlugins&&H.availablePlugins[k])){const Y=window.React;if(Y&&Y.useSyncExternalStore&&Y.createElement){A=true;const U={};const Q=new Set;let J=0;window.__omTextO=U;window.__omTextSet=(z)=>{for(const V in z){const L=z[V];if(L==null)delete U[V];else U[V]=L}J++;Q.forEach((V)=>V())};const W=(z)=>{Q.add(z);return()=>Q.delete(z)};const Z=()=>J;window.__OmT=function z(V){Y.useSyncExternalStore(W,Z,Z);return Y.createElement("span",{"data-om-text":V.i,className:"__om-t"},V.i in U?U[V.i]:V.children)};H.registerPlugin(k,({types:z})=>{const V={style:1,script:1,noscript:1,textarea:1,title:1,option:1,text:1,tspan:1,textPath:1};const L={placeholder:1,alt:1,title:1,label:1,"aria-label":1,"aria-description":1,"aria-placeholder":1};const _=($,C)=>z.logicalExpression("??",z.memberExpression(z.logicalExpression("||",z.memberExpression(z.identifier("window"),z.identifier("__omTextO")),z.objectExpression([])),z.stringLiteral($),true),C);const E=($)=>$.file&&$.file.opts&&$.file.opts.filename||"?";const B=($)=>$.file&&$.file.code||"";const b=($,C)=>{const X=(F)=>F&&F.start!=null&&F.end!=null&&(F.type==="StringLiteral"||F.type==="TemplateLiteral"&&F.expressions.length===0)?[F.start,F.end]:null;const N=X(C);if(N)return N;if(C&&C.type==="Identifier"){const F=$.scope.getBinding(C.name);if(F&&F.constant&&F.path.node.type==="VariableDeclarator"){return X(F.path.node.init)}}return null};const M=($,C,X)=>{const N=$.node;let F=false;const w=(K,q)=>{F=true;return z.jsxElement(z.jsxOpeningElement(z.jsxIdentifier("__OmT"),[z.jsxAttribute(z.jsxIdentifier("i"),z.stringLiteral(K))],false),z.jsxClosingElement(z.jsxIdentifier("__OmT")),[q],false)};const D=N.children.map((K)=>{if(K.type==="JSXText"){if(K.start==null||K.end==null)return K;const q=X.slice(K.start,K.end);const R=q.length-q.trimStart().length;const m=q.length-q.trimEnd().length;if(R+m>=q.length)return K;return w(`txt:${C}:${K.start+R}:${K.end-m}`,K)}if(K.type==="JSXExpressionContainer"){const q=b($,K.expression);if(q)return w(`str:${C}:${q[0]}:${q[1]}`,K)}return K});if(F)N.children=D};return{visitor:{JSXOpeningElement($,C){const X=$.node;const N=E(C);const F={};for(let w=0;w<X.attributes.length;w++){const D=X.attributes[w];if(D.type!=="JSXAttribute"||!D.name)continue;const K=D.name.name;if(!L[K])continue;if(!D.value||D.value.type!=="StringLiteral")continue;if(D.value.start==null||D.value.end==null)continue;const q=`txt:${N}:${D.value.start}:${D.value.end}`;F[K]=q;D.value=z.jsxExpressionContainer(_(q,z.stringLiteral(D.value.value)))}if(Object.keys(F).length){X.attributes.push(z.jsxAttribute(z.jsxIdentifier("data-om-text-attrs"),z.stringLiteral(JSON.stringify(F))))}},JSXElement($,C){const X=$.node.openingElement;const N=X&&X.name&&X.name.name;if(N==="__OmT")return;if(typeof N==="string"&&V[N])return;M($,E(C),B(C))},JSXFragment($,C){M($,E(C),B(C))}}}})}}const u=A?["transform-react-jsx-source",G,k]:["transform-react-jsx-source",G];document.querySelectorAll('script[type="text/babel"],script[type="text/jsx"]').forEach((Y,U)=>{const Q=Y.getAttribute("data-plugins")||"";const J=u.filter((W)=>Q.indexOf(W)<0);if(J.length){Y.setAttribute("data-plugins",Q?`${Q},${J.join(",")}`:J.join(","))}if(!Y.hasAttribute("data-filename")){Y.setAttribute("data-filename",Y.getAttribute("src")||`inline-${U}`)}})});var y=window.parent;if(y&&y!==window){const H=(Q,J)=>{try{y.postMessage({__omelette_log:true,type:Q,data:J},"*")}catch{}};["log","warn","error"].forEach((Q)=>{const J=console[Q];console[Q]=(...W)=>{const Z=W.map((z)=>{try{return typeof z==="object"?JSON.stringify(z):String(z)}catch{try{return String(z)}catch{return"[unstringifiable]"}}}).join(" ");H(Q,Z);J.apply(console,W)}});window.addEventListener("error",(Q)=>{const J=Q.target;if(J&&J!==window&&J.tagName){const W=J.src||J.href||"";H("resource_error",`${J.tagName} failed to load: ${W}`)}else{H("error",`${Q.message||"Unknown error"} at ${Q.filename||"?"}:${Q.lineno||0}:${Q.colno||0}`)}},true);window.addEventListener("unhandledrejection",(Q)=>{const J=Q.reason;const W=J instanceof Error?`${J.message} ${J.stack}`:String(J);H("error",`Unhandled rejection: ${W}`)});const G=()=>{try{y.postMessage({type:"omelette:height",height:document.documentElement.scrollHeight},"*")}catch{}};if(document.readyState==="complete")G();else window.addEventListener("load",G);if(window.ResizeObserver)new ResizeObserver(G).observe(document.documentElement);const k={};let A=0;window.claude={complete(Q){return new Promise((J,W)=>{if(!j.length){W(new Error("claude.complete: no parent origin"));return}const Z=`c${++A}`;const z=()=>setTimeout(()=>{delete k[Z];W(new Error(`claude.complete: no data for ${S/1000}s`))},S);const V=z();k[Z]={resolve:J,reject:W,text:"",t:V,arm:z};try{for(const L of j){y.postMessage({__om_api:true,id:Z,body:Q},L)}}catch(L){clearTimeout(V);delete k[Z];W(L)}})}};const u={};let Y=0;window.omelette={writeFile:(Q,J)=>new Promise((W,Z)=>{if(!j.length){W();return}const z=`f${++Y}`;const V=setTimeout(()=>{delete u[z];W()},f);u[z]={resolve:W,reject:Z,t:V};try{for(const L of j){y.postMessage({__om_file:true,id:z,op:"write",path:Q,content:J},L)}}catch{clearTimeout(V);delete u[z];W()}})};const U=(Q)=>{try{return JSON.stringify(Q)}catch{return JSON.stringify(String(Q))}};window.addEventListener("message",(Q)=>{if(j.indexOf(Q.origin)<0)return;if(Q.source!==y)return;const J=Q.data;if(!J)return;if(J.type==="omelette-preview-refresh"){if(typeof J.token!=="string"||!/^[0-9a-f.-]+(\.(rc|pr-[0-9]+))?(\.[0-9]+\.[0-9a-f]{16})?$/.test(J.token))return;const z=Math.max(1,Math.floor((J.expiresAt||0)-Date.now()/1000));document.cookie="__Host-omelette-preview="+J.token+"; Path=/; Secure; SameSite=None; Partitioned; Max-Age="+z;return}if(J.__om_file_r){const z=u[J.id];if(!z)return;clearTimeout(z.t);delete u[J.id];if(J.ok)z.resolve();else z.reject(new Error(J.error||"write failed"));return}if(J.__om_api_r){const z=k[J.id];if(!z)return;if(J.error!=null){clearTimeout(z.t);delete k[J.id];z.reject(new Error(J.error));return}if(J.chunk!=null){clearTimeout(z.t);z.t=z.arm();z.text+=J.chunk;return}if(J.done){clearTimeout(z.t);delete k[J.id];z.resolve(J.text!=null?J.text:z.text);return}return}if(!J.__om_eval)return;const W=J;const Z=(z)=>{Q.source.postMessage({...z,__om_eval_r:1,id:W.id},Q.origin)};try{const z=(0,eval)(W.code);if(z&&typeof z.then==="function"){z.then((V)=>Z({ok:1,v:U(V)}),(V)=>Z({ok:0,e:String(V)}))}else{Z({ok:1,v:U(z)})}}catch(z){Z({ok:0,e:String(z)})}})}})();
+</script>
+
+<meta charset="utf-8" />
+<title>LifeOS — Onboarding Redesign</title>
+<meta name="viewport" content="width=1360" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-primary: #FAF9F6;
+    --bg-elevated: #F3F1EC;
+    --bg-inset: #ECE9E2;
+    --ink-primary: #1F1E1B;
+    --ink-secondary: #5C5A53;
+    --ink-tertiary: #8A887F;
+    --line: #E2DFD7;
+    --accent: #C86B3C;
+    --accent-soft: #EADFCF;
+    --success: #6B8E5A;
+    --warning: #B88A3E;
+    --danger: #A84A3A;
+    --health: #6B8E5A;
+    --finance: #B88A3E;
+    --education: #4A6FA5;
+    --life: #8E6BA0;
+    --vehicle: #5C7A8E;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #EFECE4; color: var(--ink-primary);
+    font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;}
+  .serif { font-family: 'Fraunces', Georgia, serif; font-optical-sizing: auto;}
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums;}
+
+  .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh;}
+  .nav { background: #EFECE4; border-right: 1px solid var(--line); padding: 32px 20px; position: sticky; top: 0; height: 100vh; overflow-y: auto;}
+  .nav .brand { font-family: 'Fraunces', serif; font-size: 18px; letter-spacing: -0.01em; margin-bottom: 4px;}
+  .nav .brand-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-tertiary); margin-bottom: 24px;}
+  .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-tertiary); margin: 20px 0 8px;}
+  .nav-link { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; font-size: 13px; color: var(--ink-secondary); cursor: pointer; user-select: none;}
+  .nav-link:hover { background: var(--bg-inset); color: var(--ink-primary);}
+  .nav-link.active { background: var(--ink-primary); color: var(--bg-primary);}
+  .nav-link .step { width: 18px; height: 18px; border-radius: 999px; background: var(--bg-inset); display:inline-flex; align-items: center; justify-content: center; font-family:'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-secondary); flex-shrink: 0;}
+  .nav-link.active .step { background: var(--bg-primary); color: var(--ink-primary);}
+
+  .stage { padding: 32px 0; display: flex; flex-direction: column; align-items: center;}
+
+  /* Phone */
+  .device { width: 390px; background: var(--bg-primary); border: 1px solid var(--line); border-radius: 30px; overflow: hidden;}
+  .device-status { display: flex; justify-content: space-between; align-items: center; padding: 13px 24px 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-tertiary);}
+  .device-status .right { display:flex; gap:6px; align-items:center;}
+
+  .ob { display: flex; flex-direction: column; height: 800px;}
+  .ob-progress { display: flex; gap: 5px; padding: 18px 26px 4px;}
+  .ob-progress .seg { flex: 1; height: 3px; background: var(--bg-inset); border-radius: 2px; overflow: hidden;}
+  .ob-progress .seg .fill { height: 100%; background: var(--ink-primary);}
+  .ob-body { flex: 1; padding: 14px 26px 0; overflow-y: auto; scrollbar-width: thin;}
+  .ob-body::-webkit-scrollbar { width: 4px;}
+  .ob-body::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px;}
+  .ob-footer { padding: 14px 26px 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--bg-primary);}
+  .ob-skip { font-size: 13px; color: var(--ink-tertiary); cursor: pointer; background: transparent; border: 0; font-family: inherit;}
+  .cta { padding: 13px 26px; border-radius: 999px; background: var(--accent); color: #FAF9F6; font-size: 14px; font-weight: 500; border: 0; font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px;}
+  .cta.full { width: 100%; justify-content: center;}
+  .cta.ghost { background: transparent; color: var(--ink-primary); border: 1px solid var(--line);}
+  .cta svg { display: block;}
+
+  .step-num { font-family:'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--ink-tertiary); text-transform: uppercase;}
+  .ob-h1 { font-family: 'Fraunces', serif; font-size: 30px; line-height: 1.12; letter-spacing: -0.02em; font-weight: 500; margin: 10px 0 12px;}
+  .ob-sub { font-size: 14px; color: var(--ink-secondary); line-height: 1.5; margin-bottom: 22px;}
+  .ai-line { font-family: 'Fraunces', serif; font-style: italic; font-size: 15px; line-height: 1.5; color: var(--ink-primary); border-left: 2px solid var(--accent); padding-left: 13px;}
+
+  /* Proof rows (screen 1) */
+  .proof { margin-top: 8px;}
+  .proof-row { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line);}
+  .proof-row:first-child { border-top: 0;}
+  .proof-row .k { font-family:'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-tertiary); width: 88px; flex-shrink: 0;}
+  .proof-row .v { font-size: 13.5px; color: var(--ink-secondary); line-height: 1.45;}
+  .proof-row .v strong { color: var(--ink-primary); font-weight: 500;}
+  .disclaimer-inline { margin-top: 22px; padding: 12px 14px; background: var(--bg-inset); border-radius: 10px; font-size: 11.5px; color: var(--ink-tertiary); line-height: 1.5;}
+  .disclaimer-inline a { color: var(--ink-secondary); cursor: pointer;}
+
+  /* Intent cards (screen 2) */
+  .intent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px;}
+  .intent { padding: 16px 14px; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; background: var(--bg-primary); transition: all 0.15s;}
+  .intent.on { border-color: var(--accent); background: var(--accent-soft); border-width: 1.5px; padding: 15.5px 13.5px;}
+  .intent .dot { width: 8px; height: 8px; border-radius: 999px; margin-bottom: 12px;}
+  .intent .t { font-family: 'Fraunces', serif; font-size: 16px; line-height: 1.15; letter-spacing: -0.01em;}
+  .intent .d { font-size: 11.5px; color: var(--ink-tertiary); margin-top: 4px; line-height: 1.4;}
+
+  /* Micro-context (screen 3) */
+  .ctx-q { margin-bottom: 22px;}
+  .ctx-q .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-tertiary); margin-bottom: 10px;}
+  .pick-row { display: flex; gap: 8px; flex-wrap: wrap;}
+  .pick { padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--ink-secondary); cursor: pointer; background: var(--bg-primary);}
+  .pick.on { background: var(--ink-primary); color: var(--bg-primary); border-color: var(--ink-primary);}
+  .slider-wrap { padding: 4px 0;}
+  .slider-val { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px;}
+  .slider-val .l { font-size: 13px; color: var(--ink-secondary);}
+  .slider-val .v { font-family:'JetBrains Mono', monospace; font-size: 18px;}
+  .strack { height: 3px; background: var(--bg-inset); border-radius: 2px; position: relative;}
+  .strack .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink-primary); border-radius: 2px;}
+  .strack .thumb { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 16px; height: 16px; border-radius: 999px; background: var(--bg-primary); border: 2px solid var(--ink-primary);}
+  .smarks { display: flex; justify-content: space-between; margin-top: 8px; font-family:'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-tertiary);}
+
+  /* Twin building (screen 4) */
+  .seed-list { margin-top: 8px;}
+  .seed { display: flex; align-items: flex-start; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line);}
+  .seed:first-child { border-top: 0;}
+  .seed .check { width: 20px; height: 20px; border-radius: 999px; background: var(--success); flex-shrink: 0; position: relative;}
+  .seed .check:after { content: ''; position: absolute; left: 6px; top: 5px; width: 6px; height: 9px; border: solid var(--bg-primary); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);}
+  .seed .check.pending { background: var(--bg-inset);}
+  .seed .check.pending:after { display: none;}
+  .seed .body .t { font-family: 'Fraunces', serif; font-size: 15px; line-height: 1.2;}
+  .seed .body .d { font-size: 12px; color: var(--ink-tertiary); margin-top: 3px;}
+  .twin-orb { width: 120px; height: 120px; margin: 4px auto 20px; position: relative;}
+  .twin-orb .core { position: absolute; inset: 28px; border-radius: 999px; background: radial-gradient(circle at 40% 35%, #C86B3C, #8B5A2E); opacity: 0.9;}
+  .twin-orb .thread { position: absolute; inset: 0; border-radius: 999px; border: 1px solid; opacity: 0.5;}
+
+  /* First log (screen 5) */
+  .log-card { padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-elevated); text-align: center; margin: 8px 0;}
+  .log-card .icon { width: 56px; height: 56px; border-radius: 999px; background: var(--accent-soft); margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;}
+  .log-card .icon svg { color: var(--accent);}
+  .log-card .t { font-family: 'Fraunces', serif; font-size: 18px; margin-bottom: 6px;}
+  .log-card .d { font-size: 13px; color: var(--ink-secondary); line-height: 1.5;}
+  .water-row { display: flex; gap: 8px; justify-content: center; margin: 18px 0 4px;}
+  .water-row .cup { width: 30px; height: 38px; border: 1.5px solid var(--line); border-radius: 4px 4px 8px 8px; cursor: pointer;}
+  .water-row .cup.on { background: var(--accent-soft); border-color: var(--accent);}
+  .celebrate { margin-top: 18px; padding: 14px 16px; background: var(--accent-soft); border-radius: 12px; font-family: 'Fraunces', serif; font-style: italic; font-size: 14px; color: var(--ink-primary); line-height: 1.5; text-align: center;}
+
+  /* Notif (screen 6) */
+  .notif-preview { padding: 14px 16px; background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 14px; margin: 16px 0; display: flex; gap: 12px; align-items: flex-start;}
+  .notif-preview .app-ic { width: 36px; height: 36px; border-radius: 9px; background: var(--ink-primary); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; color: var(--bg-primary); font-size: 16px;}
+  .notif-preview .nb .ttl { font-size: 13px; font-weight: 600;}
+  .notif-preview .nb .msg { font-size: 12.5px; color: var(--ink-secondary); margin-top: 2px; line-height: 1.4;}
+  .notif-preview .nb .when { font-size: 10.5px; color: var(--ink-tertiary); margin-top: 4px; font-family: 'JetBrains Mono', monospace;}
+
+  /* Paywall mini (screen 7) */
+  .pw-tiers { display: flex; flex-direction: column; gap: 10px; margin-top: 4px;}
+  .pw-tier { padding: 16px; border: 1px solid var(--line); border-radius: 14px;}
+  .pw-tier.rec { border-color: var(--accent); border-width: 1.5px; padding: 15.5px;}
+  .pw-tier .h { display: flex; justify-content: space-between; align-items: baseline;}
+  .pw-tier .name { font-family: 'Fraunces', serif; font-size: 17px;}
+  .pw-tier .price { font-family:'JetBrains Mono', monospace; font-size: 18px;}
+  .pw-tier .price .ph { color: var(--ink-tertiary);}
+  .pw-tier .feat { font-size: 12.5px; color: var(--ink-secondary); margin-top: 8px; line-height: 1.5;}
+
+  .edge-note { margin-top: 14px; padding: 12px 14px; border-left: 2px solid var(--ink-tertiary); font-size: 12px; color: var(--ink-tertiary); line-height: 1.55;}
+  .edge-note strong { color: var(--ink-secondary); font-weight: 500;}
+
+  .screen { display: none;}
+  .screen.active { display: block;}
+
+  /* Meta footer */
+  .meta-footer { max-width: 1000px; margin: 24px auto 60px; padding: 24px 28px; background: var(--bg-primary); border: 1px solid var(--line); border-radius: 12px; font-size: 13px; color: var(--ink-secondary); line-height: 1.7;}
+  .meta-footer h3 { font-family:'Fraunces', serif; font-weight: 500; font-size: 16px; margin: 0 0 8px;}
+  .meta-footer .row { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px;}
+  .meta-footer ul { margin: 4px 0 0 16px; padding: 0;}
+  .meta-footer li { margin-bottom: 3px;}
+  .meta-footer code { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-primary);}
+  .en { color: var(--ink-tertiary); font-style: italic;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="nav">
+    <div class="brand serif">LifeOS</div>
+    <div class="brand-sub">Brief A · Onboarding</div>
+
+    <div class="nav-group">≤90 sn · 7 ekran</div>
+    <div class="nav-link active" data-screen="promise"><span class="step">1</span>Açılış / Vaat</div>
+    <div class="nav-link" data-screen="intent"><span class="step">2</span>Niyet seçimi</div>
+    <div class="nav-link" data-screen="context"><span class="step">3</span>Mikro-bağlam</div>
+    <div class="nav-link" data-screen="building"><span class="step">4</span>Twin kuruluyor</div>
+    <div class="nav-link" data-screen="firstlog"><span class="step">5</span>İlk log = aha</div>
+    <div class="nav-link" data-screen="notif"><span class="step">6</span>Bildirim izni</div>
+    <div class="nav-link" data-screen="paywall"><span class="step">7</span>Soft paywall</div>
+
+    <div class="nav-group">İlke</div>
+    <div style="font-size:12px; color:var(--ink-tertiary); padding: 0 10px; line-height: 1.55;">
+      Değer önce, veri sonra. Serbest yazı yok — hazır kartlar. Sahici kurulum (sahte progress yok). İlk 90 sn = aha.
+    </div>
+  </aside>
+
+  <main>
+    <div class="stage">
+
+      <!-- ============ 1 · PROMISE ============ -->
+      <div class="screen active" data-screen-label="1 Vaat" id="screen-promise">
+        <div class="device">
+          <div class="device-status"><span>9:41</span><div class="right"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 9 L13 9 M3 7 L11 7 M5 5 L9 5 M6 3 L8 3"/></svg><svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0.5" y="0.5" width="18" height="9" rx="2" stroke="currentColor"/><rect x="2" y="2" width="14" height="6" rx="1" fill="currentColor"/><rect x="19" y="3.5" width="2" height="3" rx="1" fill="currentColor"/></svg></div></div>
+          <div class="ob">
+            <div class="ob-progress"><div class="seg"><div class="fill" style="width:50%"></div></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div></div>
+            <div class="ob-body">
+              <div style="margin-top: 30px;"></div>
+              <div class="step-num">LifeOS</div>
+              <div class="ob-h1">Hayatının tamamını gören tek AI.</div>
+              <div class="ai-line">"Hiçbir şey cihazından çıkmaz."</div>
+
+              <div class="proof" style="margin-top: 32px;">
+                <div class="proof-row"><span class="k">Şifreli</span><span class="v"><strong>SQLCipher</strong> ile cihazda kilitli. Bulut opsiyonel.</span></div>
+                <div class="proof-row"><span class="k">Hesapsız</span><span class="v">E-posta yok. <strong>İlk saniyeden</strong> tam kullanım.</span></div>
+                <div class="proof-row"><span class="k">Cihaz-içi AI</span><span class="v"><strong>Gemma</strong> senin telefonunda çalışır — sunucu yok.</span></div>
+              </div>
+
+              <div class="disclaimer-inline">
+                LifeOS bir sağlık uygulaması değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil. <a>Anladım</a>
+              </div>
+            </div>
+            <div class="ob-footer">
+              <span></span>
+              <button class="cta" data-next="intent">Başla<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7 L12 7 M8 3 L12 7 L8 11"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div style="width:390px; margin-top: 12px; font-size: 11.5px; color: var(--ink-tertiary); line-height: 1.5;"><span class="en">EN — H1: "The only AI that sees your whole life." · sub: "Nothing leaves your device." · proofs: Encrypted / No account / On-device AI · CTA: "Get started"</span></div>
+      </div>
+
+      <!-- ============ 2 · INTENT ============ -->
+      <div class="screen" data-screen-label="2 Niyet" id="screen-intent">
+        <div class="device">
+          <div class="device-status"><span>9:41</span><div class="right"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 9 L13 9 M3 7 L11 7 M5 5 L9 5 M6 3 L8 3"/></svg><svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0.5" y="0.5" width="18" height="9" rx="2" stroke="currentColor"/><rect x="2" y="2" width="14" height="6" rx="1" fill="currentColor"/><rect x="19" y="3.5" width="2" height="3" rx="1" fill="currentColor"/></svg></div></div>
+          <div class="ob">
+            <div class="ob-progress"><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:50%"></div></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div></div>
+            <div class="ob-body">
+              <div class="step-num">2 / 7 · NİYET</div>
+              <div class="ob-h1">Şu an en çok neyi düzeltmek istiyorsun?</div>
+              <div class="ob-sub">Birini seç — twin'in buradan başlar. Sonra her zaman değiştirebilirsin.</div>
+
+              <div class="intent-grid">
+                <div class="intent on"><div class="dot" style="background:var(--health)"></div><div class="t">Daha iyi uyku</div><div class="d">Düzen + dinlenme</div></div>
+                <div class="intent"><div class="dot" style="background:var(--health)"></div><div class="t">Daha çok enerji</div><div class="d">Hareket + beslenme</div></div>
+                <div class="intent"><div class="dot" style="background:var(--finance)"></div><div class="t">Para kontrolü</div><div class="d">Bütçe + tasarruf</div></div>
+                <div class="intent"><div class="dot" style="background:var(--education)"></div><div class="t">Odak / öğrenme</div><div class="d">Derin çalışma</div></div>
+                <div class="intent"><div class="dot" style="background:var(--life)"></div><div class="t">Alışkanlık tutarlılığı</div><div class="d">Rutin + seri</div></div>
+                <div class="intent"><div class="dot" style="background:var(--life)"></div><div class="t">Genel denge</div><div class="d">Hepsi biraz</div></div>
+              </div>
+            </div>
+            <div class="ob-footer">
+              <button class="ob-skip" data-next="context">Şimdilik geç</button>
+              <button class="cta" data-next="context">Devam<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7 L12 7 M8 3 L12 7 L8 11"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div style="width:390px; margin-top: 12px; font-size: 11.5px; color: var(--ink-tertiary); line-height: 1.5;"><span class="en">EN — H1: "What do you most want to improve right now?" · cards: Better sleep / More energy / Money control / Focus &amp; learning / Habit consistency / Overall balance</span></div>
+      </div>
+
+      <!-- ============ 3 · CONTEXT ============ -->
+      <div class="screen" data-screen-label="3 Bağlam" id="screen-context">
+        <div class="device">
+          <div class="device-status"><span>9:41</span><div class="right"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 9 L13 9 M3 7 L11 7 M5 5 L9 5 M6 3 L8 3"/></svg><svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0.5" y="0.5" width="18" height="9" rx="2" stroke="currentColor"/><rect x="2" y="2" width="14" height="6" rx="1" fill="currentColor"/><rect x="19" y="3.5" width="2" height="3" rx="1" fill="currentColor"/></svg></div></div>
+          <div class="ob">
+            <div class="ob-progress"><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:50%"></div></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div></div>
+            <div class="ob-body">
+              <div class="step-num">3 / 7 · UYKU İÇİN</div>
+              <div class="ob-h1">Birkaç hafif soru.</div>
+              <div class="ob-sub">Ağır şeyler (ilaç, biometri) sonra — ilgili özelliği ilk kullandığında.</div>
+
+              <div class="ctx-q">
+                <div class="label">Genelde kaçta yatıyorsun?</div>
+                <div class="pick-row">
+                  <div class="pick">22:00 önce</div>
+                  <div class="pick on">23:00</div>
+                  <div class="pick">00:00</div>
+                  <div class="pick">01:00 sonra</div>
+                </div>
+              </div>
+
+              <div class="ctx-q">
+                <div class="label">Kalkış hedefin?</div>
+                <div class="pick-row">
+                  <div class="pick">06:00</div>
+                  <div class="pick on">07:00</div>
+                  <div class="pick">08:00</div>
+                  <div class="pick">değişken</div>
+                </div>
+              </div>
+
+              <div class="ctx-q">
+                <div class="slider-val"><span class="l">Hedef uyku süresi</span><span class="v">7.5 sa</span></div>
+                <div class="slider-wrap">
+                  <div class="strack"><div class="fill" style="width:62%"></div><div class="thumb" style="left:62%"></div></div>
+                  <div class="smarks"><span>6 sa</span><span>7 sa</span><span>8 sa</span><span>9 sa</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="ob-footer">
+              <button class="ob-skip" data-next="building">Atla</button>
+              <button class="cta" data-next="building">Devam<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7 L12 7 M8 3 L12 7 L8 11"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div style="width:390px; margin-top: 12px; font-size: 11.5px; color: var(--ink-tertiary); line-height: 1.5;"><span class="en">EN — "A few light questions." Bedtime / Wake goal / Target sleep duration. Heavy items (meds, biometrics) come later.</span></div>
+      </div>
+
+      <!-- ============ 4 · BUILDING ============ -->
+      <div class="screen" data-screen-label="4 Twin" id="screen-building">
+        <div class="device">
+          <div class="device-status"><span>9:41</span><div class="right"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 9 L13 9 M3 7 L11 7 M5 5 L9 5 M6 3 L8 3"/></svg><svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0.5" y="0.5" width="18" height="9" rx="2" stroke="currentColor"/><rect x="2" y="2" width="14" height="6" rx="1" fill="currentColor"/><rect x="19" y="3.5" width="2" height="3" rx="1" fill="currentColor"/></svg></div></div>
+          <div class="ob">
+            <div class="ob-progress"><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:50%"></div></div><div class="seg"></div><div class="seg"></div><div class="seg"></div></div>
+            <div class="ob-body">
+              <div class="step-num">4 / 7 · KURULUYOR</div>
+
+              <div class="twin-orb">
+                <div class="thread" style="border-color: var(--health); transform: rotate(0deg) scale(1);"></div>
+                <div class="thread" style="border-color: var(--life); transform: rotate(45deg) scale(0.92);"></div>
+                <div class="core"></div>
+              </div>
+
+              <div class="ob-h1" style="text-align: center; font-size: 24px;">Twin'in kuruluyor.</div>
+              <div class="ob-sub" style="text-align: center;">Seçimlerinden gerçek bir başlangıç dokuyorum.</div>
+
+              <div class="seed-list">
+                <div class="seed"><span class="check"></span><div class="body"><div class="t">Akşam sarma rutini</div><div class="d">23:00 hedefiyle · 3 adım</div></div></div>
+                <div class="seed"><span class="check"></span><div class="body"><div class="t">Uyku takibi açıldı</div><div class="d">Süre + verim · manuel ya da HealthKit</div></div></div>
+                <div class="seed"><span class="check"></span><div class="body"><div class="t">Su tracker'ı</div><div class="d">Günlük 2.5 L hedefi</div></div></div>
+                <div class="seed"><span class="check pending"></span><div class="body"><div class="t">İlk içgörü hedefi</div><div class="d">5 günlük veriyle ilk örüntün</div></div></div>
+              </div>
+            </div>
+            <div class="ob-footer">
+              <span></span>
+              <button class="cta" data-next="firstlog">Hazır<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7 L12 7 M8 3 L12 7 L8 11"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div style="width:390px; margin-top: 12px; font-size: 11.5px; color: var(--ink-tertiary); line-height: 1.5;"><span class="en">EN — "Your twin is forming." Real seed (not fake bar): ✓ Evening wind-down · ✓ Sleep tracking · ✓ Water tracker · ○ First insight goal: 5 days of data</span></div>
+      </div>
+
+      <!-- ============ 5 · FIRST LOG ============ -->
+      <div class="screen" data-screen-label="5 İlk log" id="screen-firstlog">
+        <div class="device">
+          <div class="device-status"><span>9:41</span><div class="right"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 9 L13 9 M3 7 L11 7 M5 5 L9 5 M6 3 L8 3"/></svg><svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0.5" y="0.5" width="18" height="9" rx="2" stroke="currentColor"/><rect x="2" y="2" width="14" height="6" rx="1" fill="currentColor"/><rect x="19" y="3.5" width="2" height="3" rx="1" fill="currentColor"/></svg></div></div>
+          <div class="ob">
+            <div class="ob-progress"><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:50%"></div></div><div class="seg"></div><div class="seg"></div></div>
+            <div class="ob-body">
+              <div class="step-num">5 / 7 · İLK DOKUNUŞ</div>
+              <div class="ob-h1">Bugün için tek dokunuş.</div>
+              <div class="ob-sub">Suyunu logla — twin'in öğrenmeye buradan başlar.</div>
+
+              <div class="log-card">
+                <div class="icon">
+                  <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 3 C 8 9 6 13 6 16 A 7 7 0 0 0 20 16 C 20 13 18 9 13 3 Z"/></svg>
+                </div>
+                <div class="t">Bir bardak su</div>
+                <div class="d">İçtikçe doldur · hedef 2.5 L</div>
+                <div class="water-row">
+                  <div class="cup on"></div>
+                  <div class="cup"></div>
+                  <div class="cup"></div>
+                  <div class="cup"></div>
+                  <div class="cup"></div>
+                </div>
+              </div>
+
+              <div class="celebrate">
+                "İlk logun düştü. Twin'in öğrenmeye başladı — 5 günlük veriyle ilk örüntünü gösterecek."
+              </div>
+            </div>
+            <div class="ob-footer">
+              <button class="ob-skip" data-next="notif">Sonra yaparım</button>
+              <button class="cta" data-next="notif">Devam<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7 L12 7 M8 3 L12 7 L8 11"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div style="width:390px; margin-top: 12px; font-size: 11.5px; color: var(--ink-tertiary); line-height: 1.5;"><span class="en">EN — "One tap for today: log your water." Celebrate: "Your first log landed. Your twin started learning — it'll show your first pattern with 5 days of data."</span></div>
+      </div>
+
+      <!-- ============ 6 · NOTIF ============ -->
+      <div class="screen" data-screen-label="6 Bildirim" id="screen-notif">
+        <div class="device">
+          <div class="device-status"><span>9:41</span><div class="right"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 9 L13 9 M3 7 L11 7 M5 5 L9 5 M6 3 L8 3"/></svg><svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0.5" y="0.5" width="18" height="9" rx="2" stroke="currentColor"/><rect x="2" y="2" width="14" height="6" rx="1" fill="currentColor"/><rect x="19" y="3.5" width="2" height="3" rx="1" fill="currentColor"/></svg></div></div>
+          <div class="ob">
+            <div class="ob-progress"><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:50%"></div></div><div class="seg"></div></div>
+            <div class="ob-body">
+              <div style="margin-top: 20px;"></div>
+              <div class="step-num">6 / 7 · HATIRLATMA</div>
+              <div class="ob-h1">Akşam rutinini hatırlatalım mı?</div>
+              <div class="ob-sub">Mentor'unun sesinden, günde en fazla 1 bildirim. İstediğin an kapatırsın.</div>
+
+              <div class="notif-preview">
+                <div class="app-ic serif">L</div>
+                <div class="nb">
+                  <div class="ttl">LifeOS · Mentor</div>
+                  <div class="msg">"Akşam sarma vakti yaklaşıyor. Bugünü kapatmaya hazır mısın?"</div>
+                  <div class="when">bugün · 22:30</div>
+                </div>
+              </div>
+
+              <div style="font-size: 12px; color: var(--ink-tertiary); line-height: 1.55; margin-top: 4px;">
+                Spam yok. Sadece seçtiğin rutinin saatinde, tek nazik dokunuş.
+              </div>
+            </div>
+            <div class="ob-footer">
+              <button class="ob-skip" data-next="paywall">Şimdilik kapalı</button>
+              <button class="cta" data-next="paywall">Hatırlat<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7 L6 10 L11 4"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div style="width:390px; margin-top: 12px; font-size: 11.5px; color: var(--ink-tertiary); line-height: 1.5;"><span class="en">EN — "Want a reminder for your evening routine? In your mentor's voice, at most 1 a day." Pre-prompt before the system permission. Decline = "Not now".</span></div>
+      </div>
+
+      <!-- ============ 7 · PAYWALL ============ -->
+      <div class="screen" data-screen-label="7 Paywall" id="screen-paywall">
+        <div class="device">
+          <div class="device-status"><span>9:41</span><div class="right"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 9 L13 9 M3 7 L11 7 M5 5 L9 5 M6 3 L8 3"/></svg><svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0.5" y="0.5" width="18" height="9" rx="2" stroke="currentColor"/><rect x="2" y="2" width="14" height="6" rx="1" fill="currentColor"/><rect x="19" y="3.5" width="2" height="3" rx="1" fill="currentColor"/></svg></div></div>
+          <div class="ob">
+            <div class="ob-progress"><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div><div class="seg"><div class="fill" style="width:100%"></div></div></div>
+            <div class="ob-body">
+              <div class="step-num">7 / 7 · PREMIUM</div>
+              <div class="ob-h1">Twin'in derinleşsin mi?</div>
+              <div class="ob-sub">Free ile sınırsız başlayabilirsin. Pro daha derin analiz açar.</div>
+
+              <div class="pw-tiers">
+                <div class="pw-tier">
+                  <div class="h"><span class="name">Free</span><span class="price ph">₺0</span></div>
+                  <div class="feat">5 alan takip · hızlı ekleme · haftalık özet · 5 aktif rutin</div>
+                </div>
+                <div class="pw-tier rec">
+                  <div class="h"><span class="name">Pro</span><span class="price">—<span class="ph"> /ay</span></span></div>
+                  <div class="feat">Sınırsız rutin · günlük cihaz-içi AI · alanlar-arası korelasyon · HealthKit · aylık özet · şifreli sync</div>
+                </div>
+              </div>
+
+              <div class="edge-note">
+                <strong>Fiyat mağazadan gelir.</strong> Tasarımda sabit fiyat yazılmaz — "—" + Retry, ürün yüklenemezse. 14 günlük deneme varsa zaman çizelgesi gösterilir (Brief C).
+              </div>
+            </div>
+            <div class="ob-footer">
+              <button class="ob-skip">Free ile devam et</button>
+              <button class="cta">Pro'yu dene</button>
+            </div>
+          </div>
+        </div>
+        <div style="width:390px; margin-top: 12px; font-size: 11.5px; color: var(--ink-tertiary); line-height: 1.5;"><span class="en">EN — "Want your twin to go deeper?" "Continue with Free" stays equally visible. No fixed price in design — store-provided, "—" + Retry on load failure. Full table &amp; trial timeline in Brief C.</span></div>
+      </div>
+
+    </div>
+
+    <div class="meta-footer">
+      <h3>Brief A — Onboarding Redesign · spec notları</h3>
+      <div class="row">
+        <div>
+          <strong>"Şimdi kartı" / akış kuralları</strong>
+          <ul>
+            <li>≤90 sn · 7 ekran · serbest yazı yok</li>
+            <li>Ekran 1: medical disclaimer ayrı kapı değil — altına yedirildi</li>
+            <li>Ekran 3: bağlam seçilen niyete göre dallanır (uyku örneği gösterildi)</li>
+            <li>Ekran 4: SAHİCİ seed — ne kurulduğu madde madde, sahte progress yok</li>
+            <li>Ekran 5: ilk log = aha · hafif kutlama (konfeti yok, mürekkep dozunda)</li>
+          </ul>
+        </div>
+        <div>
+          <strong>Edge-case'ler</strong>
+          <ul>
+            <li><strong>İzin reddi:</strong> "Şimdilik kapalı" → akış kesilmez, Ayarlar'dan açılır</li>
+            <li><strong>Geri navigasyon:</strong> her ekran geri → seçim korunur</li>
+            <li><strong>Finish later:</strong> ekran 2+ "Şimdilik geç" → Today'e default twin ile düşer</li>
+            <li><strong>Niyet seçilmezse:</strong> "Genel denge" default seed</li>
+            <li>Dark pattern yok: sahte sayaç / suçlayıcı vazgeçme metni yasak</li>
+          </ul>
+        </div>
+        <div>
+          <strong>Komponent envanteri</strong>
+          <ul>
+            <li><code>OnbProgressBar</code> · 7 segment</li>
+            <li><code>ProofRow</code> · k/v gizlilik kanıtı</li>
+            <li><code>IntentCard</code> · dot + başlık + alt-metin (tek seçim)</li>
+            <li><code>PickRow</code> · pill çoklu/tek seçim · <code>ContextSlider</code></li>
+            <li><code>SeedRow</code> · check/pending · <code>TwinOrb</code> (CustomPainter)</li>
+            <li><code>WaterCups</code> · ilk log · <code>NotifPreview</code> kartı</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-tertiary);">
+        Geçiş/animasyon: ekranlar arası 200ms ease-out opacity + 6px translate. Twin orb: nefes alma (scale 1↔1.03, 4s döngü). Su bardağı dolumu + ilk log kutlaması: tek mürekkep-leke pop (spring yok). Sıradaki: <strong>Brief B — Today hiyerarşi sadeleştirme.</strong>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  document.querySelectorAll('.nav-link[data-screen]').forEach(link => {
+    link.addEventListener('click', () => go(link.dataset.screen));
+  });
+  document.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => go(b.dataset.next)));
+  function go(s) {
+    document.querySelectorAll('.nav-link[data-screen]').forEach(l => l.classList.toggle('active', l.dataset.screen === s));
+    document.querySelectorAll('.screen').forEach(x => x.classList.toggle('active', x.id === 'screen-' + s));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('.intent').forEach(c => c.addEventListener('click', () => {
+    c.parentElement.querySelectorAll('.intent').forEach(o => o.classList.remove('on'));
+    c.classList.add('on');
+  }));
+  document.querySelectorAll('.pick-row').forEach(row => row.querySelectorAll('.pick').forEach(p => p.addEventListener('click', () => {
+    row.querySelectorAll('.pick').forEach(o => o.classList.remove('on'));
+    p.classList.add('on');
+  })));
+  document.querySelectorAll('.water-row .cup').forEach((cup, i, all) => cup.addEventListener('click', () => {
+    all.forEach((c, j) => c.classList.toggle('on', j <= i));
+  }));
+</script>
+</body>
+</html>

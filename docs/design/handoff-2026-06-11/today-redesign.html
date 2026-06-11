@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<style data-omelette-injected>html,body{background:transparent}</style><script data-omelette-injected>(()=>{var j=["https://claude.ai","https://preview.claude.ai"];var x=true;var S=30000;var f=3000;document.addEventListener("DOMContentLoaded",()=>{const H=window.Babel;const G="om-src-id";if(H&&H.registerPlugin&&!(H.availablePlugins&&H.availablePlugins[G])){H.registerPlugin(G,({types:Y})=>({visitor:{JSXOpeningElement(U,Q){const J=U.node;if(J.name&&J.name.type==="JSXMemberExpression")return;for(let V=0;V<J.attributes.length;V++){const L=J.attributes[V];if(L.type==="JSXAttribute"&&L.name&&L.name.name==="data-om-id")return}const W=Q.file&&Q.file.opts&&Q.file.opts.filename||"?";const Z=J.loc&&J.loc.start;const z=`jsx:${W}:${J.start??0}:${Z?Z.line:0}:${Z?Z.column+1:0}`;J.attributes.push(Y.jsxAttribute(Y.jsxIdentifier("data-om-id"),Y.stringLiteral(z)))}}}))}const k="om-text-extract";let A=false;if(x&&H&&H.registerPlugin&&!(H.availablePlugins&&H.availablePlugins[k])){const Y=window.React;if(Y&&Y.useSyncExternalStore&&Y.createElement){A=true;const U={};const Q=new Set;let J=0;window.__omTextO=U;window.__omTextSet=(z)=>{for(const V in z){const L=z[V];if(L==null)delete U[V];else U[V]=L}J++;Q.forEach((V)=>V())};const W=(z)=>{Q.add(z);return()=>Q.delete(z)};const Z=()=>J;window.__OmT=function z(V){Y.useSyncExternalStore(W,Z,Z);return Y.createElement("span",{"data-om-text":V.i,className:"__om-t"},V.i in U?U[V.i]:V.children)};H.registerPlugin(k,({types:z})=>{const V={style:1,script:1,noscript:1,textarea:1,title:1,option:1,text:1,tspan:1,textPath:1};const L={placeholder:1,alt:1,title:1,label:1,"aria-label":1,"aria-description":1,"aria-placeholder":1};const _=($,C)=>z.logicalExpression("??",z.memberExpression(z.logicalExpression("||",z.memberExpression(z.identifier("window"),z.identifier("__omTextO")),z.objectExpression([])),z.stringLiteral($),true),C);const E=($)=>$.file&&$.file.opts&&$.file.opts.filename||"?";const B=($)=>$.file&&$.file.code||"";const b=($,C)=>{const X=(F)=>F&&F.start!=null&&F.end!=null&&(F.type==="StringLiteral"||F.type==="TemplateLiteral"&&F.expressions.length===0)?[F.start,F.end]:null;const N=X(C);if(N)return N;if(C&&C.type==="Identifier"){const F=$.scope.getBinding(C.name);if(F&&F.constant&&F.path.node.type==="VariableDeclarator"){return X(F.path.node.init)}}return null};const M=($,C,X)=>{const N=$.node;let F=false;const w=(K,q)=>{F=true;return z.jsxElement(z.jsxOpeningElement(z.jsxIdentifier("__OmT"),[z.jsxAttribute(z.jsxIdentifier("i"),z.stringLiteral(K))],false),z.jsxClosingElement(z.jsxIdentifier("__OmT")),[q],false)};const D=N.children.map((K)=>{if(K.type==="JSXText"){if(K.start==null||K.end==null)return K;const q=X.slice(K.start,K.end);const R=q.length-q.trimStart().length;const m=q.length-q.trimEnd().length;if(R+m>=q.length)return K;return w(`txt:${C}:${K.start+R}:${K.end-m}`,K)}if(K.type==="JSXExpressionContainer"){const q=b($,K.expression);if(q)return w(`str:${C}:${q[0]}:${q[1]}`,K)}return K});if(F)N.children=D};return{visitor:{JSXOpeningElement($,C){const X=$.node;const N=E(C);const F={};for(let w=0;w<X.attributes.length;w++){const D=X.attributes[w];if(D.type!=="JSXAttribute"||!D.name)continue;const K=D.name.name;if(!L[K])continue;if(!D.value||D.value.type!=="StringLiteral")continue;if(D.value.start==null||D.value.end==null)continue;const q=`txt:${N}:${D.value.start}:${D.value.end}`;F[K]=q;D.value=z.jsxExpressionContainer(_(q,z.stringLiteral(D.value.value)))}if(Object.keys(F).length){X.attributes.push(z.jsxAttribute(z.jsxIdentifier("data-om-text-attrs"),z.stringLiteral(JSON.stringify(F))))}},JSXElement($,C){const X=$.node.openingElement;const N=X&&X.name&&X.name.name;if(N==="__OmT")return;if(typeof N==="string"&&V[N])return;M($,E(C),B(C))},JSXFragment($,C){M($,E(C),B(C))}}}})}}const u=A?["transform-react-jsx-source",G,k]:["transform-react-jsx-source",G];document.querySelectorAll('script[type="text/babel"],script[type="text/jsx"]').forEach((Y,U)=>{const Q=Y.getAttribute("data-plugins")||"";const J=u.filter((W)=>Q.indexOf(W)<0);if(J.length){Y.setAttribute("data-plugins",Q?`${Q},${J.join(",")}`:J.join(","))}if(!Y.hasAttribute("data-filename")){Y.setAttribute("data-filename",Y.getAttribute("src")||`inline-${U}`)}})});var y=window.parent;if(y&&y!==window){const H=(Q,J)=>{try{y.postMessage({__omelette_log:true,type:Q,data:J},"*")}catch{}};["log","warn","error"].forEach((Q)=>{const J=console[Q];console[Q]=(...W)=>{const Z=W.map((z)=>{try{return typeof z==="object"?JSON.stringify(z):String(z)}catch{try{return String(z)}catch{return"[unstringifiable]"}}}).join(" ");H(Q,Z);J.apply(console,W)}});window.addEventListener("error",(Q)=>{const J=Q.target;if(J&&J!==window&&J.tagName){const W=J.src||J.href||"";H("resource_error",`${J.tagName} failed to load: ${W}`)}else{H("error",`${Q.message||"Unknown error"} at ${Q.filename||"?"}:${Q.lineno||0}:${Q.colno||0}`)}},true);window.addEventListener("unhandledrejection",(Q)=>{const J=Q.reason;const W=J instanceof Error?`${J.message} ${J.stack}`:String(J);H("error",`Unhandled rejection: ${W}`)});const G=()=>{try{y.postMessage({type:"omelette:height",height:document.documentElement.scrollHeight},"*")}catch{}};if(document.readyState==="complete")G();else window.addEventListener("load",G);if(window.ResizeObserver)new ResizeObserver(G).observe(document.documentElement);const k={};let A=0;window.claude={complete(Q){return new Promise((J,W)=>{if(!j.length){W(new Error("claude.complete: no parent origin"));return}const Z=`c${++A}`;const z=()=>setTimeout(()=>{delete k[Z];W(new Error(`claude.complete: no data for ${S/1000}s`))},S);const V=z();k[Z]={resolve:J,reject:W,text:"",t:V,arm:z};try{for(const L of j){y.postMessage({__om_api:true,id:Z,body:Q},L)}}catch(L){clearTimeout(V);delete k[Z];W(L)}})}};const u={};let Y=0;window.omelette={writeFile:(Q,J)=>new Promise((W,Z)=>{if(!j.length){W();return}const z=`f${++Y}`;const V=setTimeout(()=>{delete u[z];W()},f);u[z]={resolve:W,reject:Z,t:V};try{for(const L of j){y.postMessage({__om_file:true,id:z,op:"write",path:Q,content:J},L)}}catch{clearTimeout(V);delete u[z];W()}})};const U=(Q)=>{try{return JSON.stringify(Q)}catch{return JSON.stringify(String(Q))}};window.addEventListener("message",(Q)=>{if(j.indexOf(Q.origin)<0)return;if(Q.source!==y)return;const J=Q.data;if(!J)return;if(J.type==="omelette-preview-refresh"){if(typeof J.token!=="string"||!/^[0-9a-f.-]+(\.(rc|pr-[0-9]+))?(\.[0-9]+\.[0-9a-f]{16})?$/.test(J.token))return;const z=Math.max(1,Math.floor((J.expiresAt||0)-Date.now()/1000));document.cookie="__Host-omelette-preview="+J.token+"; Path=/; Secure; SameSite=None; Partitioned; Max-Age="+z;return}if(J.__om_file_r){const z=u[J.id];if(!z)return;clearTimeout(z.t);delete u[J.id];if(J.ok)z.resolve();else z.reject(new Error(J.error||"write failed"));return}if(J.__om_api_r){const z=k[J.id];if(!z)return;if(J.error!=null){clearTimeout(z.t);delete k[J.id];z.reject(new Error(J.error));return}if(J.chunk!=null){clearTimeout(z.t);z.t=z.arm();z.text+=J.chunk;return}if(J.done){clearTimeout(z.t);delete k[J.id];z.resolve(J.text!=null?J.text:z.text);return}return}if(!J.__om_eval)return;const W=J;const Z=(z)=>{Q.source.postMessage({...z,__om_eval_r:1,id:W.id},Q.origin)};try{const z=(0,eval)(W.code);if(z&&typeof z.then==="function"){z.then((V)=>Z({ok:1,v:U(V)}),(V)=>Z({ok:0,e:String(V)}))}else{Z({ok:1,v:U(z)})}}catch(z){Z({ok:0,e:String(z)})}})}})();
+</script>
+
+<meta charset="utf-8" />
+<title>LifeOS — Today Redesign</title>
+<meta name="viewport" content="width=1360" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-primary: #FAF9F6;
+    --bg-elevated: #F3F1EC;
+    --bg-inset: #ECE9E2;
+    --ink-primary: #1F1E1B;
+    --ink-secondary: #5C5A53;
+    --ink-tertiary: #8A887F;
+    --line: #E2DFD7;
+    --accent: #C86B3C;
+    --accent-soft: #EADFCF;
+    --success: #6B8E5A;
+    --warning: #B88A3E;
+    --danger: #A84A3A;
+    --health: #6B8E5A;
+    --finance: #B88A3E;
+    --education: #4A6FA5;
+    --life: #8E6BA0;
+    --vehicle: #5C7A8E;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #EFECE4; color: var(--ink-primary);
+    font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;}
+  .serif { font-family: 'Fraunces', Georgia, serif; font-optical-sizing: auto;}
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums;}
+
+  .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh;}
+  .nav { background: #EFECE4; border-right: 1px solid var(--line); padding: 32px 20px; position: sticky; top: 0; height: 100vh; overflow-y: auto;}
+  .nav .brand { font-family: 'Fraunces', serif; font-size: 18px; letter-spacing: -0.01em; margin-bottom: 4px;}
+  .nav .brand-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-tertiary); margin-bottom: 24px;}
+  .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-tertiary); margin: 20px 0 8px;}
+  .nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 6px; font-size: 13.5px; color: var(--ink-secondary); cursor: pointer; user-select: none;}
+  .nav-link:hover { background: var(--bg-inset); color: var(--ink-primary);}
+  .nav-link.active { background: var(--ink-primary); color: var(--bg-primary);}
+  .nav-link .t { width: 24px; height: 24px; border-radius: 999px; background: var(--bg-inset); display:inline-flex; align-items:center; justify-content:center; flex-shrink: 0;}
+  .nav-link.active .t { background: rgba(250,249,246,0.18);}
+  .nav-link .t svg { color: var(--ink-secondary);}
+  .nav-link.active .t svg { color: var(--bg-primary);}
+
+  .stage { padding: 32px 0; display: flex; flex-direction: column; align-items: center;}
+  .device { width: 390px; background: var(--bg-primary); border: 1px solid var(--line); border-radius: 30px; overflow: hidden;}
+  .device-status { display: flex; justify-content: space-between; align-items: center; padding: 13px 24px 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-tertiary);}
+  .device-status .right { display:flex; gap:6px; align-items:center;}
+
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 22px 6px;}
+  .topbar .greet { }
+  .topbar .greet .date { font-family:'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-tertiary); letter-spacing: 0.04em;}
+  .topbar .greet .hi { font-family: 'Fraunces', serif; font-size: 19px; letter-spacing: -0.01em; margin-top: 1px;}
+  .topbar .actions { display: flex; gap: 12px; align-items: center;}
+  .topbar .actions svg { color: var(--ink-secondary);}
+  .sync { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink-tertiary);}
+  .sync .pulse { width: 6px; height: 6px; border-radius: 999px; background: var(--success);}
+
+  .scroll { height: 760px; overflow-y: auto; padding: 8px 22px 18px; scrollbar-width: thin;}
+  .scroll::-webkit-scrollbar { width: 4px;}
+  .scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px;}
+
+  /* HERO — "şimdi kartı" */
+  .now-card { padding: 20px; border-radius: 18px; border: 1px solid var(--line); margin-top: 8px; position: relative; overflow: hidden;}
+  .now-card.morning { background: var(--accent-soft); border-color: var(--accent);}
+  .now-card.mid { background: var(--bg-elevated);}
+  .now-card.evening { background: #2A2722; border-color: #2A2722; color: #EDEAD9;}
+  .now-card .kicker { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-tertiary); display: flex; align-items: center; gap: 6px;}
+  .now-card.evening .kicker { color: rgba(237,234,217,0.55);}
+  .now-card .kicker .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent);}
+  .now-card .now-title { font-family: 'Fraunces', serif; font-size: 23px; line-height: 1.18; letter-spacing: -0.01em; margin: 10px 0 4px;}
+  .now-card .now-meta { font-family:'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-secondary);}
+  .now-card.evening .now-meta { color: rgba(237,234,217,0.6);}
+  .now-card .ai { font-family: 'Fraunces', serif; font-style: italic; font-size: 14px; line-height: 1.45; color: var(--ink-primary); margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(31,30,27,0.12);}
+  .now-card.evening .ai { color: #EDEAD9; border-top-color: rgba(237,234,217,0.16);}
+  .now-card .now-cta { display: flex; gap: 8px; margin-top: 16px;}
+  .now-card .now-cta button { flex: 1; padding: 12px; border-radius: 999px; border: 0; font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer;}
+  .now-card .now-cta .primary { background: var(--ink-primary); color: var(--bg-primary);}
+  .now-card.evening .now-cta .primary { background: var(--accent); color: #fff;}
+  .now-card .now-cta .ghost { background: transparent; border: 1px solid rgba(31,30,27,0.18); color: inherit; flex: 0 0 auto; padding: 12px 16px;}
+  .now-card.evening .now-cta .ghost { border-color: rgba(237,234,217,0.25);}
+
+  /* mood inline (mid-day variant when no routine) */
+  .mood-inline { display: flex; gap: 8px; margin-top: 14px;}
+  .mood-inline .face { flex: 1; aspect-ratio: 1; border-radius: 12px; background: var(--bg-primary); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer;}
+  .mood-inline .face.on { background: var(--life); transform: scale(1.06);}
+
+  .slabel { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-tertiary); margin: 24px 0 10px; display: flex; justify-content: space-between; align-items: baseline;}
+  .slabel a { font-size: 11px; text-transform: none; letter-spacing: 0; color: var(--accent); cursor: pointer;}
+
+  /* routines (max 3) */
+  .rrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line);}
+  .rrow:first-of-type { border-top: 0;}
+  .rrow .check { width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--ink-tertiary); flex-shrink: 0; position: relative; cursor: pointer;}
+  .rrow .check.on { background: var(--ink-primary); border-color: var(--ink-primary);}
+  .rrow .check.on:after { content: ''; position: absolute; left: 7px; top: 3px; width: 6px; height: 11px; border: solid var(--bg-primary); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);}
+  .rrow .body { flex: 1;}
+  .rrow .body .t { font-family: 'Fraunces', serif; font-size: 15px;}
+  .rrow .body .t.done { color: var(--ink-tertiary); text-decoration: line-through;}
+  .rrow .body .when { font-family:'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-tertiary); margin-top: 2px;}
+
+  /* domain pulse strip — single compact */
+  .pulse-strip { display: flex; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;}
+  .pulse-strip .d { flex: 1; padding: 12px 6px; text-align: center; border-right: 1px solid var(--line); cursor: pointer;}
+  .pulse-strip .d:last-child { border-right: 0;}
+  .pulse-strip .d .dot { width: 7px; height: 7px; border-radius: 999px; margin: 0 auto 8px;}
+  .pulse-strip .d .v { font-family:'JetBrains Mono', monospace; font-size: 12px; line-height: 1.1;}
+  .pulse-strip .d .l { font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-tertiary); margin-top: 4px;}
+  .pulse-strip .d .pend { width: 5px; height: 5px; border-radius: 999px; background: var(--accent); display: inline-block; vertical-align: 1px; margin-left: 3px;}
+
+  /* quick add — single horizontal row */
+  .qadd { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;}
+  .qadd::-webkit-scrollbar { display: none;}
+  .qadd .chip { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 12.5px; color: var(--ink-secondary); background: var(--bg-primary); white-space: nowrap; cursor: pointer; flex-shrink: 0;}
+
+  /* bottom entries */
+  .bentry { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-top: 1px solid var(--line); cursor: pointer;}
+  .bentry:last-child { border-bottom: 1px solid var(--line);}
+  .bentry .l { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-primary);}
+  .bentry .l svg { color: var(--ink-tertiary);}
+  .bentry .r { font-size: 12px; color: var(--ink-tertiary); display: flex; align-items: center; gap: 6px;}
+
+  /* cycle compact (opt-in only) */
+  .cycle-compact { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--bg-inset); border-radius: 10px; margin-top: 10px;}
+  .cycle-compact .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--warning);}
+  .cycle-compact .t { font-size: 13px; color: var(--ink-secondary); flex: 1;}
+  .cycle-compact .t strong { color: var(--ink-primary); font-weight: 500; font-family: 'Fraunces', serif;}
+
+  /* tab bar */
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); padding: 10px 12px 18px; background: var(--bg-primary);}
+  .tabitem { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-tertiary);}
+  .tabitem.active { color: var(--ink-primary);}
+
+  .screen { display: none;}
+  .screen.active { display: block;}
+
+  .meta-footer { max-width: 1000px; margin: 24px auto 60px; padding: 24px 28px; background: var(--bg-primary); border: 1px solid var(--line); border-radius: 12px; font-size: 13px; color: var(--ink-secondary); line-height: 1.7;}
+  .meta-footer h3 { font-family:'Fraunces', serif; font-weight: 500; font-size: 16px; margin: 0 0 8px;}
+  .meta-footer .row { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px;}
+  .meta-footer ul { margin: 4px 0 0 16px; padding: 0;}
+  .meta-footer li { margin-bottom: 3px;}
+  .meta-footer code { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-primary);}
+  .en { color: var(--ink-tertiary); font-style: italic;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="nav">
+    <div class="brand serif">LifeOS</div>
+    <div class="brand-sub">Brief B · Today</div>
+
+    <div class="nav-group">3 zaman varyantı</div>
+    <div class="nav-link active" data-screen="morning"><span class="t"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6.5" cy="6.5" r="3"/><path d="M6.5 1 V2.5 M6.5 10.5 V12 M1 6.5 H2.5 M10.5 6.5 H12"/></svg></span>Sabah</div>
+    <div class="nav-link" data-screen="mid"><span class="t"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6.5" cy="6.5" r="3.5"/></svg></span>Öğle</div>
+    <div class="nav-link" data-screen="evening"><span class="t"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10.5 7.5 A4.5 4.5 0 1 1 5.5 2.5 A3.5 3.5 0 0 0 10.5 7.5 Z"/></svg></span>Akşam</div>
+
+    <div class="nav-group">İlke</div>
+    <div style="font-size:12px; color:var(--ink-tertiary); padding: 0 10px; line-height: 1.55;">
+      "Şu an ne yapmalıyım?" 3 saniyede okunsun. Tek "şimdi kartı" saat bağlamına göre. AI cümle ayrı kart değil — kartın alt satırı.
+    </div>
+  </aside>
+
+  <main>
+    <div class="stage">
+
+      <!-- ============ MORNING ============ -->
+      <div class="screen active" data-screen-label="1 Sabah" id="screen-morning">
+        <div class="device">
+          <div class="device-status"><span>7:24</span><div class="right"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 9 L13 9 M3 7 L11 7 M5 5 L9 5 M6 3 L8 3"/></svg><svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0.5" y="0.5" width="18" height="9" rx="2" stroke="currentColor"/><rect x="2" y="2" width="14" height="6" rx="1" fill="currentColor"/><rect x="19" y="3.5" width="2" height="3" rx="1" fill="currentColor"/></svg></div></div>
+          <div class="topbar">
+            <div class="greet">
+              <div class="date">SAL · 11 HAZ</div>
+              <div class="hi">Günaydın, Kaan.</div>
+            </div>
+            <div class="actions">
+              <span class="sync"><span class="pulse"></span></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </div>
+          </div>
+          <div class="scroll">
+            <!-- now card: next routine -->
+            <div class="now-card morning">
+              <div class="kicker"><span class="dot"></span>ŞİMDİ · SABAH RİTÜELİ</div>
+              <div class="now-title">Akşam sarmaya iyi başladın — şimdi suyunla aç.</div>
+              <div class="now-meta">07:30 · 3 adımlık rutin</div>
+              <div class="ai">"Dün 7s 40dk uyudun, verim %88. Bugün enerjin yüksek olmalı — sabah suyu + 10 dk hareket yeter."</div>
+              <div class="now-cta">
+                <button class="primary">Rutini başlat</button>
+                <button class="ghost">Ertele</button>
+              </div>
+            </div>
+
+            <div class="slabel">Bugünkü rutin <a>tümünü gör (5)</a></div>
+            <div class="rrow"><span class="check on"></span><div class="body"><div class="t done">Sabah suyu</div><div class="when">07:24 · tamam</div></div></div>
+            <div class="rrow"><span class="check"></span><div class="body"><div class="t">10 dk hareket</div><div class="when">07:30</div></div></div>
+            <div class="rrow"><span class="check"></span><div class="body"><div class="t">Supplement</div><div class="when">08:00</div></div></div>
+
+            <div class="slabel">Alan nabzı</div>
+            <div class="pulse-strip">
+              <div class="d"><div class="dot" style="background:var(--health)"></div><div class="v">88</div><div class="l">Sağlık</div></div>
+              <div class="d"><div class="dot" style="background:var(--finance)"></div><div class="v">%68</div><div class="l">Finans</div></div>
+              <div class="d"><div class="dot" style="background:var(--education)"></div><div class="v">0/3</div><div class="l">Eğitim</div></div>
+              <div class="d"><div class="dot" style="background:var(--life)"></div><div class="v">8.2</div><div class="l">Yaşam</div></div>
+              <div class="d"><div class="dot" style="background:var(--vehicle)"></div><div class="v">92K<span class="pend"></span></div><div class="l">Araç</div></div>
+            </div>
+
+            <div class="slabel">Hızlı giriş</div>
+            <div class="qadd">
+              <div class="chip">+ kilo</div><div class="chip">+ öğün</div><div class="chip">+ işlem</div><div class="chip">+ pomodoro</div><div class="chip">+ mood</div><div class="chip">+ km</div>
+            </div>
+
+            <div style="margin-top: 22px;"></div>
+            <div class="bentry"><span class="l"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 14 L4 3 L12 3 L12 14 Z M4 6 L12 6"/></svg>Günlük</span><span class="r">3 satır yaz →</span></div>
+            <div class="bentry"><span class="l"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M2.5 6 H13.5 M6 1.5 V4 M10 1.5 V4"/></svg>Arşiv</span><span class="r">geçmiş günler →</span></div>
+          </div>
+          <div class="tabbar">
+            <div class="tabitem active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Bugün</div>
+            <div class="tabitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg>Alanlar</div>
+            <div class="tabitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17l5-5 4 4 8-9"/></svg>İçgörü</div>
+            <div class="tabitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Ben</div>
+          </div>
+        </div>
+        <div style="width:390px; margin-top: 12px; font-size: 11.5px; color: var(--ink-tertiary); line-height: 1.5;"><span class="en">EN — Morning "now card" = next routine. Kicker "NOW · MORNING RITUAL". AI line is the card's bottom row, not a separate card.</span></div>
+      </div>
+
+      <!-- ============ MID-DAY ============ -->
+      <div class="screen" data-screen-label="2 Öğle" id="screen-mid">
+        <div class="device">
+          <div class="device-status"><span>13:08</span><div class="right"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 9 L13 9 M3 7 L11 7 M5 5 L9 5 M6 3 L8 3"/></svg><svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0.5" y="0.5" width="18" height="9" rx="2" stroke="currentColor"/><rect x="2" y="2" width="14" height="6" rx="1" fill="currentColor"/><rect x="19" y="3.5" width="2" height="3" rx="1" fill="currentColor"/></svg></div></div>
+          <div class="topbar">
+            <div class="greet">
+              <div class="date">SAL · 11 HAZ</div>
+              <div class="hi">İyi öğlenler.</div>
+            </div>
+            <div class="actions">
+              <span class="sync"><span class="pulse"></span></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </div>
+          </div>
+          <div class="scroll">
+            <!-- now card: mood check-in (no routine due) -->
+            <div class="now-card mid">
+              <div class="kicker"><span class="dot"></span>ŞİMDİ · ARA VER</div>
+              <div class="now-title">Bugün nasıl hissediyorsun?</div>
+              <div class="now-meta">öğle check-in · 10 saniye</div>
+              <div class="mood-inline">
+                <div class="face">😞</div>
+                <div class="face">😕</div>
+                <div class="face on" style="background:var(--life); color:#fff;">🙂</div>
+                <div class="face">😌</div>
+                <div class="face">😄</div>
+              </div>
+              <div class="ai">"Sabah 2 rutini bitirdin, su hedefinin yarısındasın. Öğleden sonra odak penceren 14–16 — ağır işi oraya koy."</div>
+            </div>
+
+            <div class="slabel">Bugünkü rutin <a>tümünü gör (5)</a></div>
+            <div class="rrow"><span class="check on"></span><div class="body"><div class="t done">Sabah suyu</div><div class="when">tamam</div></div></div>
+            <div class="rrow"><span class="check on"></span><div class="body"><div class="t done">10 dk hareket</div><div class="when">tamam</div></div></div>
+            <div class="rrow"><span class="check"></span><div class="body"><div class="t">2L su</div><div class="when">1.2 / 2.5 L</div></div></div>
+
+            <div class="slabel">Alan nabzı</div>
+            <div class="pulse-strip">
+              <div class="d"><div class="dot" style="background:var(--health)"></div><div class="v">88</div><div class="l">Sağlık</div></div>
+              <div class="d"><div class="dot" style="background:var(--finance)"></div><div class="v">%68</div><div class="l">Finans</div></div>
+              <div class="d"><div class="dot" style="background:var(--education)"></div><div class="v">1/3</div><div class="l">Eğitim</div></div>
+              <div class="d"><div class="dot" style="background:var(--life)"></div><div class="v">8.2</div><div class="l">Yaşam</div></div>
+              <div class="d"><div class="dot" style="background:var(--vehicle)"></div><div class="v">92K<span class="pend"></span></div><div class="l">Araç</div></div>
+            </div>
+
+            <div class="slabel">Hızlı giriş</div>
+            <div class="qadd">
+              <div class="chip">+ öğün</div><div class="chip">+ su</div><div class="chip">+ işlem</div><div class="chip">+ pomodoro</div><div class="chip">+ kilo</div><div class="chip">+ km</div>
+            </div>
+
+            <div style="margin-top: 22px;"></div>
+            <div class="bentry"><span class="l"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 14 L4 3 L12 3 L12 14 Z M4 6 L12 6"/></svg>Günlük</span><span class="r">3 satır yaz →</span></div>
+            <div class="bentry"><span class="l"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M2.5 6 H13.5 M6 1.5 V4 M10 1.5 V4"/></svg>Arşiv</span><span class="r">geçmiş günler →</span></div>
+          </div>
+          <div class="tabbar">
+            <div class="tabitem active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Bugün</div>
+            <div class="tabitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg>Alanlar</div>
+            <div class="tabitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17l5-5 4 4 8-9"/></svg>İçgörü</div>
+            <div class="tabitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Ben</div>
+          </div>
+        </div>
+        <div style="width:390px; margin-top: 12px; font-size: 11.5px; color: var(--ink-tertiary); line-height: 1.5;"><span class="en">EN — Mid-day: no routine due → "now card" becomes mood check-in (inline 5-face). Cycle card only if opt-in (not shown here).</span></div>
+      </div>
+
+      <!-- ============ EVENING ============ -->
+      <div class="screen" data-screen-label="3 Akşam" id="screen-evening">
+        <div class="device">
+          <div class="device-status"><span>22:14</span><div class="right"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 9 L13 9 M3 7 L11 7 M5 5 L9 5 M6 3 L8 3"/></svg><svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0.5" y="0.5" width="18" height="9" rx="2" stroke="currentColor"/><rect x="2" y="2" width="14" height="6" rx="1" fill="currentColor"/><rect x="19" y="3.5" width="2" height="3" rx="1" fill="currentColor"/></svg></div></div>
+          <div class="topbar">
+            <div class="greet">
+              <div class="date">SAL · 11 HAZ</div>
+              <div class="hi">İyi akşamlar.</div>
+            </div>
+            <div class="actions">
+              <span class="sync"><span class="pulse"></span></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </div>
+          </div>
+          <div class="scroll">
+            <!-- now card: Z-report -->
+            <div class="now-card evening">
+              <div class="kicker"><span class="dot"></span>ŞİMDİ · GÜN SONU</div>
+              <div class="now-title">Bugünü 5 dakika anlat.</div>
+              <div class="now-meta">Z-Raporu · sesli ya da yazılı</div>
+              <div class="ai">"4/5 rutin tamam, mood 'iyi', odak 2sa 18dk. Güzel bir gündü — gününü kapatmadan önce tek cümle bırak."</div>
+              <div class="now-cta">
+                <button class="primary">Z-Raporu'na başla</button>
+                <button class="ghost">Yarın</button>
+              </div>
+            </div>
+
+            <div class="slabel">Bugünkü rutin <a>tümünü gör (5)</a></div>
+            <div class="rrow"><span class="check on"></span><div class="body"><div class="t done">Sabah suyu</div><div class="when">tamam</div></div></div>
+            <div class="rrow"><span class="check on"></span><div class="body"><div class="t done">10 dk hareket</div><div class="when">tamam</div></div></div>
+            <div class="rrow"><span class="check"></span><div class="body"><div class="t">Akşam ilaç</div><div class="when">22:30 · son rutin</div></div></div>
+
+            <!-- cycle opt-in compact (shown here as example) -->
+            <div class="cycle-compact">
+              <span class="dot"></span>
+              <span class="t">Döngü · <strong>Luteal faz</strong> · 3 gün kaldı</span>
+              <span style="color: var(--ink-tertiary); font-size: 12px;">→</span>
+            </div>
+
+            <div class="slabel">Alan nabzı</div>
+            <div class="pulse-strip">
+              <div class="d"><div class="dot" style="background:var(--health)"></div><div class="v">88</div><div class="l">Sağlık</div></div>
+              <div class="d"><div class="dot" style="background:var(--finance)"></div><div class="v">%72</div><div class="l">Finans</div></div>
+              <div class="d"><div class="dot" style="background:var(--education)"></div><div class="v">3/3</div><div class="l">Eğitim</div></div>
+              <div class="d"><div class="dot" style="background:var(--life)"></div><div class="v">8.4</div><div class="l">Yaşam</div></div>
+              <div class="d"><div class="dot" style="background:var(--vehicle)"></div><div class="v">92K</div><div class="l">Araç</div></div>
+            </div>
+
+            <div style="margin-top: 22px;"></div>
+            <div class="bentry"><span class="l"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 14 L4 3 L12 3 L12 14 Z M4 6 L12 6"/></svg>Günlük</span><span class="r">bugün 1 giriş →</span></div>
+            <div class="bentry"><span class="l"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M2.5 6 H13.5 M6 1.5 V4 M10 1.5 V4"/></svg>Arşiv</span><span class="r">geçmiş günler →</span></div>
+          </div>
+          <div class="tabbar">
+            <div class="tabitem active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Bugün</div>
+            <div class="tabitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg>Alanlar</div>
+            <div class="tabitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17l5-5 4 4 8-9"/></svg>İçgörü</div>
+            <div class="tabitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Ben</div>
+          </div>
+        </div>
+        <div style="width:390px; margin-top: 12px; font-size: 11.5px; color: var(--ink-tertiary); line-height: 1.5;"><span class="en">EN — Evening (after ~21:00): "now card" = Z-Report. Dark card variant. Cycle compact card visible only because opt-in. AI line summarizes the day.</span></div>
+      </div>
+
+    </div>
+
+    <div class="meta-footer">
+      <h3>Brief B — Today hiyerarşi · spec notları</h3>
+      <div class="row">
+        <div>
+          <strong>"Şimdi kartı" kural seti</strong>
+          <ul>
+            <li>Sıradaki rutin varsa (≤2sa içinde) → <strong>rutin kartı</strong></li>
+            <li>Rutin yok + öğle/öğleden sonra → <strong>mood check-in</strong> (inline 5 yüz)</li>
+            <li>Saat ≥ 21:00 → <strong>Z-Raporu kartı</strong> (koyu varyant)</li>
+            <li>Hepsi bitti + akşam değil → "Bugün tamam · sadece nabzı izle"</li>
+            <li>AI koç cümlesi her zaman kartın <strong>alt satırı</strong> — ayrı kart değil</li>
+          </ul>
+        </div>
+        <div>
+          <strong>Sadeleştirme (8+ blok → 5)</strong>
+          <ul>
+            <li>1 · Hero: greeting minimal + tek şimdi kartı</li>
+            <li>2 · Rutin: maks 3 + "tümünü gör"; tek dokunuş + pop</li>
+            <li>3 · Domain nabzı: 5 domain TEK kompakt şerit</li>
+            <li>4 · Hızlı giriş: tek satır yatay scroll çip</li>
+            <li>5 · Günlük + arşiv en altta; cycle yalnız opt-in + kompakt</li>
+          </ul>
+        </div>
+        <div>
+          <strong>Komponent envanteri</strong>
+          <ul>
+            <li><code>NowCard</code> · morning/mid/evening varyant + AI alt satır</li>
+            <li><code>RoutineRow</code> · check + pop animasyon</li>
+            <li><code>DomainPulseStrip</code> · 5 segment tek şerit</li>
+            <li><code>QuickAddRow</code> · yatay scroll çip</li>
+            <li><code>BottomEntry</code> · günlük / arşiv</li>
+            <li><code>CycleCompact</code> · yalnız opt-in</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-tertiary);">
+        Hedef: "Şu an ne yapmalıyım?" 3 saniyede okunur. Structured / Things sadeliği; mevcut renk-tip dili korunur. Rutin tamamlama: tek dokunuş + mürekkep-pop (spring yok). Sıradaki: <strong>Brief C — Paywall (karşılaştırma tablosu + trial timeline).</strong>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  document.querySelectorAll('.nav-link[data-screen]').forEach(link => {
+    link.addEventListener('click', () => {
+      document.querySelectorAll('.nav-link[data-screen]').forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      const t = link.dataset.screen;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + t)?.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll('.rrow .check').forEach(c => c.addEventListener('click', () => {
+    c.classList.toggle('on');
+    const t = c.parentElement.querySelector('.t');
+    if (t) t.classList.toggle('done', c.classList.contains('on'));
+  }));
+  document.querySelectorAll('.mood-inline').forEach(row => row.querySelectorAll('.face').forEach(f => f.addEventListener('click', () => {
+    row.querySelectorAll('.face').forEach(o => { o.classList.remove('on'); o.style.background=''; o.style.color='';});
+    f.classList.add('on'); f.style.background='var(--life)'; f.style.color='#fff';
+  })));
+</script>
+</body>
+</html>

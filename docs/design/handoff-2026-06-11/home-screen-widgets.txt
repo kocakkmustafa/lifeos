@@ -1,0 +1,609 @@
+LifeOS — Home-Screen Widgets
+
+  
+
+    
+LifeOS
+
+    
+Brief E · Widgets
+
+    
+Bölümler
+
+    
+Small / 2×2
+
+    
+Medium / 4×2
+
+    
+Lock screen
+
+    
+Kurallar + copy
+
+    
+İlke
+
+    
+
+      Widget LİSTE değil DUYGU gösterir — twin'i gösterir. Sağlık değeri widget'a yazılmaz (kilit ekranı gizliliği).
+    
+
+  
+
+  
+    
+
+      
+      
+
+        
+Home-screen widget'ları.
+
+        
+Kategori standardı eksik parçamız. Rakip dersi: widget liste değil duygu gösterir — Finch kuşu gösterir, biz twin'i.
+
+        
+
+          iOS · WidgetKit
+          Android · Glance
+          Light tema · sistem arkaplan kuralı
+        
+
+        
+E.1Small (iOS) / 2×2 (Android)
+
+        
+Mini-twin durumu + bugünkü tamamlanma oranı (nokta göstergesi). Tap → Today. Üç durum: boş gün / ilerleme / tamamlanmış.
+
+        
+
+          
+
+            
+boş gün
+
+            
+
+              
+
+                
+
+                  
+                    
+                    
+                  
+                  
+
+                
+
+                
+
+                  
+Güne başla
+
+                  
+0/3 rutin
+
+                
+
+              
+
+            
+
+            
+Boş. Twin soluk, noktalar boş.
+
+          
+
+          
+
+            
+ilerleme
+
+            
+
+              
+
+                
+
+                  
+                    
+                    
+                    
+                  
+                  
+
+                
+
+                
+
+                  
+2/3 rutin
+
+                  
+bugün
+
+                
+
+              
+
+            
+
+            
+İlerleme. Twin doygun, 2 nokta dolu.
+
+          
+
+          
+
+            
+tamamlanmış gün
+
+            
+
+              
+
+                
+
+                  
+                    
+                    
+                    
+                      
+                      
+                    
+                  
+                  
+
+                
+
+                
+
+                  
+Gün tamam
+
+                  
+3/3 · seri 12
+
+                
+
+              
+
+            
+
+            
+Tamam. Twin en doygun, 3 nokta + seri.
+
+          
+
+        
+
+        
+
+          Twin doygunluğu = günün ilerlemesi. Aynı durum makinesi (Brief D) burada da geçerli; widget yalnız anlık snapshot alır — animasyon yok (WidgetKit statiktir), ama timeline refresh'te form günün durumuna göre yeniden çizilir.
+        
+
+      
+
+      
+      
+
+        
+Medium / 4×2.
+
+        
+Twin + sıradaki rutin + tek-tap tamamlama + streak rozeti. iOS interactive widget / Android action.
+
+        
+
+          Interactive · iOS 17+ · App Intent
+          Android · Glance actionRunCallback
+        
+
+        
+E.2Üç durum
+
+        
+
+          
+
+            
+sıradaki rutin var
+
+            
+
+              
+
+                
+
+                  
+                    
+                    
+                    
+                  
+                  
+● 12 seri
+
+                
+
+                
+
+                  
+
+                    
+SIRADAKİ RUTİN
+
+                    
+Akşam sarma
+
+                    
+22:30 · 3 adım
+
+                  
+
+                  
+
+                    
+                    Tamamla
+                  
+
+                
+
+              
+
+            
+
+            
+Aktif. Tek-tap "Tamamla" → uygulamayı açmadan işaretler.
+
+          
+
+          
+
+            
+tamamlanmış (tap sonrası)
+
+            
+
+              
+
+                
+
+                  
+                    
+                    
+                    
+                  
+                  
+● 13 seri
+
+                
+
+                
+
+                  
+
+                    
+BUGÜN
+
+                    
+Gün tamam.
+
+                    
+3/3 rutin · iyi geçti
+
+                  
+
+                  
+
+                    
+                    Tamamlandı
+                  
+
+                
+
+              
+
+            
+
+            
+Tamam. Buton sage'e döner, seri +1, twin doygunlaşır.
+
+          
+
+          
+
+            
+boş gün
+
+            
+
+              
+
+                
+
+                  
+                    
+                    
+                  
+                  
+● 0 seri
+
+                
+
+                
+
+                  
+
+                    
+GÜNE BAŞLA
+
+                    
+İlk rutin seni bekliyor.
+
+                    
+07:30 · sabah suyu
+
+                  
+
+                  
+
+                    
+                    Başla
+                  
+
+                
+
+              
+
+            
+
+            
+Boş. Suçlama yok — nazik davet.
+
+          
+
+        
+
+        
+
+          Redaksiyon kuralı. Uzun rutin adı (ör. "Akşam telefon-uzaklaştırma ritüeli") → tek satıra ellipsis ile kırpılır, max ~18 karakter görünür; tam ad uygulamada. Twin + buton hiçbir zaman taşmaz.
+        
+
+      
+
+      
+      
+
+        
+Lock screen / pill.
+
+        
+Sadece bugün kalan rutin sayısı — hiçbir hassas değer kilit ekranında görünmez.
+
+        
+
+          iOS · Lock Screen widget (inline · circular · rectangular)
+          Android · pill / AOD
+        
+
+        
+E.3Kilit ekranı varyantları
+
+        
+
+          
+
+            
+inline / pill
+
+            
+
+              
+
+                
+                  
+                  
+                
+                Bugün 1 rutin kaldı
+              
+
+            
+
+            
+Pill. Twin + sayaç. Sağlık değeri yok.
+
+          
+
+          
+
+            
+circular
+
+            
+
+              
+
+                
+1
+
+                
+kaldı
+
+              
+
+            
+
+            
+Circular. Tek rakam — saat yanında.
+
+          
+
+          
+
+            
+tamamlanmış
+
+            
+
+              
+
+                
+                  
+                  
+                  
+                
+                Gün tamam · seri 13
+              
+
+            
+
+            
+Tamam. Twin doygun + seri sayısı.
+
+          
+
+        
+
+        
+
+          Gizlilik — en sert kısıt. Kilit ekranı widget'ı telefon kilitliyken görünür. Bu yüzden App Group / SharedPreferences köprüsüne yalnızca: rutin sayacı, twin durumu (soyut), seri sayısı yazılır. Kilo, kalori, kan değeri, mood, finans — HİÇBİRİ widget'a gitmez. Köprü tek yönlü ve allow-list'li.
+        
+
+      
+
+      
+      
+
+        
+Kurallar + copy.
+
+        
+Boyut varyantları, redaksiyon, gizlilik allow-list ve TR/EN mikrocopy seti — native ekibe hazır.
+
+        
+
+          Native iş · Xcode target gerekir
+          Bu doküman · tasarım onayı için
+        
+
+        
+E.4Boyut matrisi
+
+        
+
+          
+ | Widget | iOS | Android | İçerik | Etkileşim
+
+          
+            
+ | Small | systemSmall | 2×2 | twin + tamamlanma noktaları | tap → Today
+
+            
+ | Medium | systemMedium | 4×2 | twin + sıradaki rutin + buton + seri | tek-tap tamamla (interactive)
+
+            
+ | Lock inline | accessoryInline | pill | "Bugün N rutin kaldı" | tap → Today
+
+            
+ | Lock circular | accessoryCircular | — | kalan sayı | tap → Today
+
+          
+        
+
+        
+E.5Gizlilik allow-list (App Group köprüsü)
+
+        
+
+          
+ | Alan | Köprüye yazılır? | Sebep
+
+          
+            
+ | routineCountRemaining | ✓ evet | Sayaç · hassas değil
+
+            
+ | routineNextName | ✓ evet | Kullanıcının kendi etiketi · kırpılır
+
+            
+ | twinState (enum) | ✓ evet | Soyut doygunluk · değer kodlamaz
+
+            
+ | streakCount | ✓ evet | Motivasyon · hassas değil
+
+            
+ | kilo / kalori / kan | ✗ asla | Sağlık değeri · kilit ekranı sızıntısı
+
+            
+ | mood / finans / journal | ✗ asla | Özel içerik
+
+          
+        
+
+        
+E.6Mikrocopy · TR / EN
+
+        
+
+          
+
+Small · boş
+
+"Güne başla · 0/3 rutin"
+
+"Start your day · 0/3 routines"
+
+          
+
+Small · tamam
+
+"Gün tamam · 3/3 · seri 12"
+
+"Day complete · 3/3 · streak 12"
+
+          
+
+Medium · aktif
+
+"Sıradaki: Akşam sarma · 22:30"
+
+"Next: Evening wind-down · 22:30"
+
+          
+
+Medium · boş
+
+"İlk rutin seni bekliyor."
+
+"Your first routine is waiting."
+
+          
+
+Lock · kalan
+
+"Bugün 1 rutin kaldı"
+
+"1 routine left today"
+
+          
+
+Lock · tamam
+
+"Gün tamam · seri 13"
+
+"Day complete · streak 13"
+
+        
+
+        
+
+          Ton kuralı. Boş durum asla suçlamaz ("3 rutini kaçırdın" YASAK) — nazik davet ("güne başla", "seni bekliyor"). 10 dile çevrilebilir: kısa, sayı + tek kelime, deyim yok. Light tema + sistem widget arkaplan kuralına uyum (iOS vibrant, Android dynamic color opsiyonel ama twin rengi sabit).
+        
+
+        
+
+          Faz tamamlandı. Brief A (Onboarding) · B (Today) · C (Paywall) · D (Twin) · E (Widget) — beşi de mevcut görsel dilde, tek tutarlı sistem. Native widget implementasyonu ayrı iş (Xcode + Glance target); bu doküman tasarım onayı içindir.

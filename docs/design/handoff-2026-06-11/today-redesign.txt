@@ -1,0 +1,617 @@
+LifeOS — Today Redesign
+
+  
+
+    
+LifeOS
+
+    
+Brief B · Today
+
+    
+3 zaman varyantı
+
+    
+Sabah
+
+    
+Öğle
+
+    
+Akşam
+
+    
+İlke
+
+    
+
+      "Şu an ne yapmalıyım?" 3 saniyede okunsun. Tek "şimdi kartı" saat bağlamına göre. AI cümle ayrı kart değil — kartın alt satırı.
+    
+
+  
+
+  
+    
+
+      
+      
+
+        
+
+          
+7:24
+
+          
+
+            
+
+              
+SAL · 11 HAZ
+
+              
+Günaydın, Kaan.
+
+            
+
+            
+
+              
+              
+            
+
+          
+
+          
+
+            
+            
+
+              
+ŞİMDİ · SABAH RİTÜELİ
+
+              
+Akşam sarmaya iyi başladın — şimdi suyunla aç.
+
+              
+07:30 · 3 adımlık rutin
+
+              
+"Dün 7s 40dk uyudun, verim %88. Bugün enerjin yüksek olmalı — sabah suyu + 10 dk hareket yeter."
+
+              
+
+                Rutini başlat
+                Ertele
+              
+
+            
+
+            
+Bugünkü rutin tümünü gör (5)
+
+            
+
+Sabah suyu
+
+07:24 · tamam
+
+            
+
+10 dk hareket
+
+07:30
+
+            
+
+Supplement
+
+08:00
+
+            
+Alan nabzı
+
+            
+
+              
+
+88
+
+Sağlık
+
+              
+
+%68
+
+Finans
+
+              
+
+0/3
+
+Eğitim
+
+              
+
+8.2
+
+Yaşam
+
+              
+
+92K
+
+Araç
+
+            
+
+            
+Hızlı giriş
+
+            
+
+              
++ kilo
+
++ öğün
+
++ işlem
+
++ pomodoro
+
++ mood
+
++ km
+
+            
+
+            
+
+            
+Günlük3 satır yaz →
+
+            
+Arşivgeçmiş günler →
+
+          
+
+          
+
+            
+Bugün
+
+            
+Alanlar
+
+            
+İçgörü
+
+            
+Ben
+
+          
+
+        
+
+        
+EN — Morning "now card" = next routine. Kicker "NOW · MORNING RITUAL". AI line is the card's bottom row, not a separate card.
+
+      
+
+      
+      
+
+        
+
+          
+13:08
+
+          
+
+            
+
+              
+SAL · 11 HAZ
+
+              
+İyi öğlenler.
+
+            
+
+            
+
+              
+              
+            
+
+          
+
+          
+
+            
+            
+
+              
+ŞİMDİ · ARA VER
+
+              
+Bugün nasıl hissediyorsun?
+
+              
+öğle check-in · 10 saniye
+
+              
+
+                
+😞
+
+                
+😕
+
+                
+🙂
+
+                
+😌
+
+                
+😄
+
+              
+
+              
+"Sabah 2 rutini bitirdin, su hedefinin yarısındasın. Öğleden sonra odak penceren 14–16 — ağır işi oraya koy."
+
+            
+
+            
+Bugünkü rutin tümünü gör (5)
+
+            
+
+Sabah suyu
+
+tamam
+
+            
+
+10 dk hareket
+
+tamam
+
+            
+
+2L su
+
+1.2 / 2.5 L
+
+            
+Alan nabzı
+
+            
+
+              
+
+88
+
+Sağlık
+
+              
+
+%68
+
+Finans
+
+              
+
+1/3
+
+Eğitim
+
+              
+
+8.2
+
+Yaşam
+
+              
+
+92K
+
+Araç
+
+            
+
+            
+Hızlı giriş
+
+            
+
+              
++ öğün
+
++ su
+
++ işlem
+
++ pomodoro
+
++ kilo
+
++ km
+
+            
+
+            
+
+            
+Günlük3 satır yaz →
+
+            
+Arşivgeçmiş günler →
+
+          
+
+          
+
+            
+Bugün
+
+            
+Alanlar
+
+            
+İçgörü
+
+            
+Ben
+
+          
+
+        
+
+        
+EN — Mid-day: no routine due → "now card" becomes mood check-in (inline 5-face). Cycle card only if opt-in (not shown here).
+
+      
+
+      
+      
+
+        
+
+          
+22:14
+
+          
+
+            
+
+              
+SAL · 11 HAZ
+
+              
+İyi akşamlar.
+
+            
+
+            
+
+              
+              
+            
+
+          
+
+          
+
+            
+            
+
+              
+ŞİMDİ · GÜN SONU
+
+              
+Bugünü 5 dakika anlat.
+
+              
+Z-Raporu · sesli ya da yazılı
+
+              
+"4/5 rutin tamam, mood 'iyi', odak 2sa 18dk. Güzel bir gündü — gününü kapatmadan önce tek cümle bırak."
+
+              
+
+                Z-Raporu'na başla
+                Yarın
+              
+
+            
+
+            
+Bugünkü rutin tümünü gör (5)
+
+            
+
+Sabah suyu
+
+tamam
+
+            
+
+10 dk hareket
+
+tamam
+
+            
+
+Akşam ilaç
+
+22:30 · son rutin
+
+            
+            
+
+              
+              Döngü · Luteal faz · 3 gün kaldı
+              →
+            
+
+            
+Alan nabzı
+
+            
+
+              
+
+88
+
+Sağlık
+
+              
+
+%72
+
+Finans
+
+              
+
+3/3
+
+Eğitim
+
+              
+
+8.4
+
+Yaşam
+
+              
+
+92K
+
+Araç
+
+            
+
+            
+
+            
+Günlükbugün 1 giriş →
+
+            
+Arşivgeçmiş günler →
+
+          
+
+          
+
+            
+Bugün
+
+            
+Alanlar
+
+            
+İçgörü
+
+            
+Ben
+
+          
+
+        
+
+        
+EN — Evening (after ~21:00): "now card" = Z-Report. Dark card variant. Cycle compact card visible only because opt-in. AI line summarizes the day.
+
+      
+
+    
+
+    
+
+      
+Brief B — Today hiyerarşi · spec notları
+
+      
+
+        
+
+          "Şimdi kartı" kural seti
+          
+
+            
+Sıradaki rutin varsa (≤2sa içinde) → rutin kartı
+
+            
+Rutin yok + öğle/öğleden sonra → mood check-in (inline 5 yüz)
+
+            
+Saat ≥ 21:00 → Z-Raporu kartı (koyu varyant)
+
+            
+Hepsi bitti + akşam değil → "Bugün tamam · sadece nabzı izle"
+
+            
+AI koç cümlesi her zaman kartın alt satırı — ayrı kart değil
+
+          
+
+        
+
+        
+
+          Sadeleştirme (8+ blok → 5)
+          
+
+            
+1 · Hero: greeting minimal + tek şimdi kartı
+
+            
+2 · Rutin: maks 3 + "tümünü gör"; tek dokunuş + pop
+
+            
+3 · Domain nabzı: 5 domain TEK kompakt şerit
+
+            
+4 · Hızlı giriş: tek satır yatay scroll çip
+
+            
+5 · Günlük + arşiv en altta; cycle yalnız opt-in + kompakt
+
+          
+
+        
+
+        
+
+          Komponent envanteri
+          
+
+            
+NowCard · morning/mid/evening varyant + AI alt satır
+
+            
+RoutineRow · check + pop animasyon
+
+            
+DomainPulseStrip · 5 segment tek şerit
+
+            
+QuickAddRow · yatay scroll çip
+
+            
+BottomEntry · günlük / arşiv
+
+            
+CycleCompact · yalnız opt-in
+
+          
+
+        
+
+      
+
+      
+
+        Hedef: "Şu an ne yapmalıyım?" 3 saniyede okunur. Structured / Things sadeliği; mevcut renk-tip dili korunur. Rutin tamamlama: tek dokunuş + mürekkep-pop (spring yok). Sıradaki: Brief C — Paywall (karşılaştırma tablosu + trial timeline).
