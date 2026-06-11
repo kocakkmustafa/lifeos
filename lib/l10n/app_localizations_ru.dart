@@ -293,7 +293,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Закономерности появятся здесь по мере накопления достаточных данных.\nКогда вы отмечаете привычки, настроение и сон, мозг начинает выявлять связи между сферами.';
+      'Паттернов пока нет — мозгу нужно минимум 5 дней пересекающихся данных.\nОтмечайте одни и те же два показателя (например, настроение + сон) 5 дней подряд — и здесь появится ваша первая связь между сферами.';
+
+  @override
+  String get brainInsightsEmptyCta => 'Начать с шаблона';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {
@@ -7164,6 +7167,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String routinesTodayCompletedSnack(Object name) {
     return '✓ \"$name\" выполнено';
   }
+
+  @override
+  String get routineReminderChannelName => 'Напоминания о рутинах';
+
+  @override
+  String get routineReminderChannelDesc =>
+      'Ежедневные напоминания о ваших рутинах';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'Мягкое напоминание: рутина ждёт — когда будете готовы.';
+
+  @override
+  String get routineReminderBodyTough =>
+      'Без отговорок. Закрой сегодняшнюю рутину — сейчас.';
+
+  @override
+  String get routineReminderBodyStoic =>
+      'Что в твоей власти: эта рутина. Позаботься о ней.';
+
+  @override
+  String get routineReminderActionDone => 'Готово';
 
   @override
   String get educationInsightsHeaderLabel => 'АНАЛИТИКА';

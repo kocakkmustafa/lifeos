@@ -290,7 +290,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'تظهر الأنماط هنا كلما تجمّعت بيانات كافية.\nكلما سجّلت روتينك ومزاجك ونومك، يبدأ الدماغ بإبراز الروابط بين المجالات.';
+      'لا توجد أنماط بعد — يحتاج الدماغ إلى 5 أيام على الأقل من البيانات المتداخلة.\nسجّل الشيئين نفسيهما (مثل المزاج + النوم) لمدة 5 أيام، وسيظهر هنا أول رابط بين المجالات.';
+
+  @override
+  String get brainInsightsEmptyCta => 'ابدأ بقالب';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {
@@ -7116,6 +7119,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String routinesTodayCompletedSnack(Object name) {
     return '✓ تم إكمال \"$name\"';
   }
+
+  @override
+  String get routineReminderChannelName => 'تذكيرات الروتين';
+
+  @override
+  String get routineReminderChannelDesc => 'تذكيرات يومية لروتيناتك';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'تذكير لطيف: روتينك بانتظارك — متى كنت مستعدًا.';
+
+  @override
+  String get routineReminderBodyTough => 'بلا أعذار. أنجز روتين اليوم — الآن.';
+
+  @override
+  String get routineReminderBodyStoic => 'ما بِيدك: هذا الروتين. اعتنِ به.';
+
+  @override
+  String get routineReminderActionDone => 'تم';
 
   @override
   String get educationInsightsHeaderLabel => 'رؤى';

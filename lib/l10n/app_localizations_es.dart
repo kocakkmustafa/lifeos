@@ -293,7 +293,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Los patrones aparecen aquí a medida que se acumulan suficientes datos.\nA medida que registras rutinas, estado de ánimo y sueño, el cerebro empieza a revelar conexiones entre áreas.';
+      'Aún no hay patrones — el cerebro necesita al menos 5 días de datos superpuestos.\nRegistra las mismas dos cosas (p. ej., ánimo + sueño) durante 5 días y tu primera conexión entre áreas aparecerá aquí.';
+
+  @override
+  String get brainInsightsEmptyCta => 'Empezar con una plantilla';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {
@@ -7191,6 +7194,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String routinesTodayCompletedSnack(Object name) {
     return '✓ \"$name\" completada';
   }
+
+  @override
+  String get routineReminderChannelName => 'Recordatorios de rutinas';
+
+  @override
+  String get routineReminderChannelDesc =>
+      'Recordatorios diarios para tus rutinas';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'Un empujoncito suave: tu rutina te espera — cuando estés listo.';
+
+  @override
+  String get routineReminderBodyTough =>
+      'Sin excusas. Completa la rutina de hoy — ahora.';
+
+  @override
+  String get routineReminderBodyStoic =>
+      'Lo que está bajo tu control: esta rutina. Ocúpate de ella.';
+
+  @override
+  String get routineReminderActionDone => 'Hecho';
 
   @override
   String get educationInsightsHeaderLabel => 'ANÁLISIS';

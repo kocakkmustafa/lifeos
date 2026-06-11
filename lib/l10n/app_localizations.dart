@@ -663,8 +663,14 @@ abstract class AppLocalizations {
   /// No description provided for @brainInsightsEmpty.
   ///
   /// In tr, this message translates to:
-  /// **'Yeterli veri toplandıkça örüntüler burada belirir.\nRutin, mood ve uyku işaretledikçe beyin, alanlar arası bağları yüzeye çıkarmaya başlar.'**
+  /// **'Henüz örüntü yok — beynin en az 5 günlük kesişen veriye ihtiyacı var.\nAynı iki şeyi (örn. mood + uyku) 5 gün boyunca logla; ilk alanlar-arası bağlantın burada belirecek.'**
   String get brainInsightsEmpty;
+
+  /// No description provided for @brainInsightsEmptyCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şablonla başla'**
+  String get brainInsightsEmptyCta;
 
   /// No description provided for @brainInsightsSummary.
   ///
@@ -13057,6 +13063,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'✓ \"{name}\" tamamlandı'**
   String routinesTodayCompletedSnack(Object name);
+
+  /// No description provided for @routineReminderChannelName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rutin hatırlatmaları'**
+  String get routineReminderChannelName;
+
+  /// No description provided for @routineReminderChannelDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük rutinlerin için hatırlatma bildirimleri'**
+  String get routineReminderChannelDesc;
+
+  /// No description provided for @routineReminderBodyCalm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nazik bir hatırlatma: rutinin seni bekliyor — hazır olduğunda.'**
+  String get routineReminderBodyCalm;
+
+  /// No description provided for @routineReminderBodyTough.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bahane yok. Bugünkü rutini hallet — şimdi.'**
+  String get routineReminderBodyTough;
+
+  /// No description provided for @routineReminderBodyStoic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kontrolünde olan şu: bu rutin. Onunla ilgilen.'**
+  String get routineReminderBodyStoic;
+
+  /// No description provided for @routineReminderActionDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamladım'**
+  String get routineReminderActionDone;
 
   /// No description provided for @educationInsightsHeaderLabel.
   ///

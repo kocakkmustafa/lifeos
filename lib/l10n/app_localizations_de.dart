@@ -294,7 +294,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Muster erscheinen hier, sobald genügend Daten zusammenkommen.\nWenn du Routinen, Stimmung und Schlaf erfasst, beginnt das Gehirn, bereichsübergreifende Zusammenhänge sichtbar zu machen.';
+      'Noch keine Muster — das Gehirn braucht mindestens 5 Tage überlappende Daten.\nErfasse dieselben zwei Dinge (z. B. Stimmung + Schlaf) 5 Tage lang, und deine erste bereichsübergreifende Verbindung erscheint hier.';
+
+  @override
+  String get brainInsightsEmptyCta => 'Mit einer Vorlage starten';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {
@@ -7178,6 +7181,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String routinesTodayCompletedSnack(Object name) {
     return '✓ \"$name\" erledigt';
   }
+
+  @override
+  String get routineReminderChannelName => 'Routine-Erinnerungen';
+
+  @override
+  String get routineReminderChannelDesc =>
+      'Tägliche Erinnerungen für deine Routinen';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'Ein sanfter Anstoß: deine Routine wartet — wann immer du bereit bist.';
+
+  @override
+  String get routineReminderBodyTough =>
+      'Keine Ausreden. Zieh die heutige Routine durch — jetzt.';
+
+  @override
+  String get routineReminderBodyStoic =>
+      'Was in deiner Macht liegt: diese Routine. Kümmere dich darum.';
+
+  @override
+  String get routineReminderActionDone => 'Erledigt';
 
   @override
   String get educationInsightsHeaderLabel => 'EINBLICKE';

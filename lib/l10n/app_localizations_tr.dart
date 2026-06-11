@@ -290,7 +290,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Yeterli veri toplandıkça örüntüler burada belirir.\nRutin, mood ve uyku işaretledikçe beyin, alanlar arası bağları yüzeye çıkarmaya başlar.';
+      'Henüz örüntü yok — beynin en az 5 günlük kesişen veriye ihtiyacı var.\nAynı iki şeyi (örn. mood + uyku) 5 gün boyunca logla; ilk alanlar-arası bağlantın burada belirecek.';
+
+  @override
+  String get brainInsightsEmptyCta => 'Şablonla başla';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {
@@ -7123,6 +7126,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String routinesTodayCompletedSnack(Object name) {
     return '✓ \"$name\" tamamlandı';
   }
+
+  @override
+  String get routineReminderChannelName => 'Rutin hatırlatmaları';
+
+  @override
+  String get routineReminderChannelDesc =>
+      'Günlük rutinlerin için hatırlatma bildirimleri';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'Nazik bir hatırlatma: rutinin seni bekliyor — hazır olduğunda.';
+
+  @override
+  String get routineReminderBodyTough =>
+      'Bahane yok. Bugünkü rutini hallet — şimdi.';
+
+  @override
+  String get routineReminderBodyStoic =>
+      'Kontrolünde olan şu: bu rutin. Onunla ilgilen.';
+
+  @override
+  String get routineReminderActionDone => 'Tamamladım';
 
   @override
   String get educationInsightsHeaderLabel => 'İÇGÖRÜLER';

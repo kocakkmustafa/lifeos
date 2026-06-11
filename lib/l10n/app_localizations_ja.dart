@@ -287,7 +287,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      '十分なデータが集まると、ここにパターンが現れます。\nルーティン・気分・睡眠を記録するほど、ブレインは領域をまたいだつながりを浮かび上がらせ始めます。';
+      'まだパターンはありません — ブレインには最低5日分の重なり合うデータが必要です。\n同じ2つの項目（例：気分＋睡眠）を5日間記録すると、最初の領域横断のつながりがここに表示されます。';
+
+  @override
+  String get brainInsightsEmptyCta => 'テンプレートで始める';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {
@@ -6987,6 +6990,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String routinesTodayCompletedSnack(Object name) {
     return '✓ 「$name」を完了しました';
   }
+
+  @override
+  String get routineReminderChannelName => 'ルーティンのリマインダー';
+
+  @override
+  String get routineReminderChannelDesc => '毎日のルーティンのためのリマインダー';
+
+  @override
+  String get routineReminderBodyCalm => 'そっとひと押し：ルーティンが待っています — 準備ができたらどうぞ。';
+
+  @override
+  String get routineReminderBodyTough => '言い訳はなし。今日のルーティンを片付けよう — 今すぐ。';
+
+  @override
+  String get routineReminderBodyStoic => 'あなたの力の及ぶもの：このルーティン。心を込めて取り組もう。';
+
+  @override
+  String get routineReminderActionDone => '完了';
 
   @override
   String get educationInsightsHeaderLabel => 'インサイト';
