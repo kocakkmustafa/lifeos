@@ -14845,6 +14845,420 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Şifre güncellenemedi. Lütfen tekrar dene.'**
   String get resetPasswordFailed;
+
+  /// No description provided for @onb2HeroTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hayatının tamamını gören tek AI.'**
+  String get onb2HeroTitle;
+
+  /// No description provided for @onb2HeroQuote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hiçbir şey cihazından çıkmaz.'**
+  String get onb2HeroQuote;
+
+  /// No description provided for @onb2Proof1T.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreli'**
+  String get onb2Proof1T;
+
+  /// No description provided for @onb2Proof1D.
+  ///
+  /// In tr, this message translates to:
+  /// **'SQLCipher ile cihazda kilitli. Bulut opsiyonel.'**
+  String get onb2Proof1D;
+
+  /// No description provided for @onb2Proof2T.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesapsız'**
+  String get onb2Proof2T;
+
+  /// No description provided for @onb2Proof2D.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta yok. İlk saniyeden tam kullanım.'**
+  String get onb2Proof2D;
+
+  /// No description provided for @onb2Proof3T.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz-içi AI'**
+  String get onb2Proof3T;
+
+  /// No description provided for @onb2Proof3D.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gemma senin telefonunda çalışır — sunucu yok.'**
+  String get onb2Proof3D;
+
+  /// No description provided for @onb2Disclaimer.
+  ///
+  /// In tr, this message translates to:
+  /// **'LifeOS bir sağlık uygulaması değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.'**
+  String get onb2Disclaimer;
+
+  /// No description provided for @onb2DisclaimerAck.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anladım'**
+  String get onb2DisclaimerAck;
+
+  /// No description provided for @onb2Start.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başla'**
+  String get onb2Start;
+
+  /// No description provided for @onb2IntentTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an en çok neyi düzeltmek istiyorsun?'**
+  String get onb2IntentTitle;
+
+  /// No description provided for @onb2IntentSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birini seç — twin\'in buradan başlar. Sonra her zaman değiştirebilirsin.'**
+  String get onb2IntentSub;
+
+  /// No description provided for @onb2IntentSleep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha iyi uyku'**
+  String get onb2IntentSleep;
+
+  /// No description provided for @onb2IntentSleepD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzen + dinlenme'**
+  String get onb2IntentSleepD;
+
+  /// No description provided for @onb2IntentEnergy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha çok enerji'**
+  String get onb2IntentEnergy;
+
+  /// No description provided for @onb2IntentEnergyD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hareket + beslenme'**
+  String get onb2IntentEnergyD;
+
+  /// No description provided for @onb2IntentMoney.
+  ///
+  /// In tr, this message translates to:
+  /// **'Para kontrolü'**
+  String get onb2IntentMoney;
+
+  /// No description provided for @onb2IntentMoneyD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütçe + tasarruf'**
+  String get onb2IntentMoneyD;
+
+  /// No description provided for @onb2IntentFocus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odak / öğrenme'**
+  String get onb2IntentFocus;
+
+  /// No description provided for @onb2IntentFocusD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derin çalışma'**
+  String get onb2IntentFocusD;
+
+  /// No description provided for @onb2IntentHabit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alışkanlık tutarlılığı'**
+  String get onb2IntentHabit;
+
+  /// No description provided for @onb2IntentHabitD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rutin + seri'**
+  String get onb2IntentHabitD;
+
+  /// No description provided for @onb2IntentBalance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel denge'**
+  String get onb2IntentBalance;
+
+  /// No description provided for @onb2IntentBalanceD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hepsi biraz'**
+  String get onb2IntentBalanceD;
+
+  /// No description provided for @onb2SkipForNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdilik geç'**
+  String get onb2SkipForNow;
+
+  /// No description provided for @onb2Continue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam'**
+  String get onb2Continue;
+
+  /// No description provided for @onb2ContextTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birkaç hafif soru.'**
+  String get onb2ContextTitle;
+
+  /// No description provided for @onb2ContextSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağır şeyler (ilaç, biometri) sonra — ilgili özelliği ilk kullandığında.'**
+  String get onb2ContextSub;
+
+  /// No description provided for @onb2BedtimeQ.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genelde kaçta yatıyorsun?'**
+  String get onb2BedtimeQ;
+
+  /// No description provided for @onb2BedBefore22.
+  ///
+  /// In tr, this message translates to:
+  /// **'22:00 önce'**
+  String get onb2BedBefore22;
+
+  /// No description provided for @onb2BedAfter01.
+  ///
+  /// In tr, this message translates to:
+  /// **'01:00 sonra'**
+  String get onb2BedAfter01;
+
+  /// No description provided for @onb2WakeQ.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalkış hedefin?'**
+  String get onb2WakeQ;
+
+  /// No description provided for @onb2WakeVariable.
+  ///
+  /// In tr, this message translates to:
+  /// **'değişken'**
+  String get onb2WakeVariable;
+
+  /// No description provided for @onb2SleepTargetLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef uyku süresi'**
+  String get onb2SleepTargetLabel;
+
+  /// No description provided for @onb2SkipStep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atla'**
+  String get onb2SkipStep;
+
+  /// No description provided for @onb2TwinForming.
+  ///
+  /// In tr, this message translates to:
+  /// **'Twin\'in kuruluyor.'**
+  String get onb2TwinForming;
+
+  /// No description provided for @onb2TwinFormingSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçimlerinden gerçek bir başlangıç dokuyorum.'**
+  String get onb2TwinFormingSub;
+
+  /// No description provided for @onb2SeedRoutineSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'3 adım · günlük'**
+  String get onb2SeedRoutineSub;
+
+  /// No description provided for @onb2SeedTrackingT.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takip hazır'**
+  String get onb2SeedTrackingT;
+
+  /// No description provided for @onb2SeedTrackingD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı ekleme + manuel ya da HealthKit'**
+  String get onb2SeedTrackingD;
+
+  /// No description provided for @onb2SeedInsightT.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk içgörü hedefi'**
+  String get onb2SeedInsightT;
+
+  /// No description provided for @onb2SeedInsightD.
+  ///
+  /// In tr, this message translates to:
+  /// **'5 günlük veriyle ilk örüntün'**
+  String get onb2SeedInsightD;
+
+  /// No description provided for @onb2Ready.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır'**
+  String get onb2Ready;
+
+  /// No description provided for @onb2RoutineSleep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akşam sarma rutini'**
+  String get onb2RoutineSleep;
+
+  /// No description provided for @onb2RoutineEnergy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabah enerji rutini'**
+  String get onb2RoutineEnergy;
+
+  /// No description provided for @onb2RoutineMoney.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akşam harcama kaydı'**
+  String get onb2RoutineMoney;
+
+  /// No description provided for @onb2RoutineFocus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derin odak bloğu'**
+  String get onb2RoutineFocus;
+
+  /// No description provided for @onb2RoutineHabit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük çapa rutini'**
+  String get onb2RoutineHabit;
+
+  /// No description provided for @onb2RoutineBalance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akşam denge rutini'**
+  String get onb2RoutineBalance;
+
+  /// No description provided for @onb2FirstTouchTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün için tek dokunuş.'**
+  String get onb2FirstTouchTitle;
+
+  /// No description provided for @onb2FirstTouchSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Suyunu logla — twin\'in öğrenmeye buradan başlar.'**
+  String get onb2FirstTouchSub;
+
+  /// No description provided for @onb2WaterCup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir bardak su'**
+  String get onb2WaterCup;
+
+  /// No description provided for @onb2WaterHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'İçtikçe doldur · hedef 2.5 L'**
+  String get onb2WaterHint;
+
+  /// No description provided for @onb2FirstLogCelebrate.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk logun düştü. Twin\'in öğrenmeye başladı — 5 günlük veriyle ilk örüntünü gösterecek.'**
+  String get onb2FirstLogCelebrate;
+
+  /// No description provided for @onb2DoLater.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonra yaparım'**
+  String get onb2DoLater;
+
+  /// No description provided for @onb2NotifTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akşam rutinini hatırlatalım mı?'**
+  String get onb2NotifTitle;
+
+  /// No description provided for @onb2NotifSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mentor\'unun sesinden, günde en fazla 1 bildirim. İstediğin an kapatırsın.'**
+  String get onb2NotifSub;
+
+  /// No description provided for @onb2NotifPreviewApp.
+  ///
+  /// In tr, this message translates to:
+  /// **'LifeOS · Mentor'**
+  String get onb2NotifPreviewApp;
+
+  /// No description provided for @onb2NotifPreviewBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"Akşam sarma vakti yaklaşıyor. Bugünü kapatmaya hazır mısın?\"'**
+  String get onb2NotifPreviewBody;
+
+  /// No description provided for @onb2NotifFootnote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Spam yok. Sadece seçtiğin rutinin saatinde, tek nazik dokunuş.'**
+  String get onb2NotifFootnote;
+
+  /// No description provided for @onb2NotifDecline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdilik kapalı'**
+  String get onb2NotifDecline;
+
+  /// No description provided for @onb2NotifAccept.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hatırlat'**
+  String get onb2NotifAccept;
+
+  /// No description provided for @onb2PaywallTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Twin\'in derinleşsin mi?'**
+  String get onb2PaywallTitle;
+
+  /// No description provided for @onb2PaywallSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Free ile sınırsız başlayabilirsin. Pro daha derin analiz açar.'**
+  String get onb2PaywallSub;
+
+  /// No description provided for @onb2FreeFeatures.
+  ///
+  /// In tr, this message translates to:
+  /// **'5 alan takip · hızlı ekleme · haftalık özet · 5 aktif rutin'**
+  String get onb2FreeFeatures;
+
+  /// No description provided for @onb2ProFeatures.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınırsız rutin · günlük cihaz-içi AI · alanlar-arası korelasyon · HealthKit · aylık özet · şifreli sync'**
+  String get onb2ProFeatures;
+
+  /// No description provided for @onb2ContinueFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Free ile devam et'**
+  String get onb2ContinueFree;
+
+  /// No description provided for @onb2TryPro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pro\'yu dene'**
+  String get onb2TryPro;
 }
 
 class _AppLocalizationsDelegate

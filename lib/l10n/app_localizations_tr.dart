@@ -8079,4 +8079,223 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get resetPasswordFailed => 'Şifre güncellenemedi. Lütfen tekrar dene.';
+
+  @override
+  String get onb2HeroTitle => 'Hayatının tamamını gören tek AI.';
+
+  @override
+  String get onb2HeroQuote => 'Hiçbir şey cihazından çıkmaz.';
+
+  @override
+  String get onb2Proof1T => 'Şifreli';
+
+  @override
+  String get onb2Proof1D => 'SQLCipher ile cihazda kilitli. Bulut opsiyonel.';
+
+  @override
+  String get onb2Proof2T => 'Hesapsız';
+
+  @override
+  String get onb2Proof2D => 'E-posta yok. İlk saniyeden tam kullanım.';
+
+  @override
+  String get onb2Proof3T => 'Cihaz-içi AI';
+
+  @override
+  String get onb2Proof3D => 'Gemma senin telefonunda çalışır — sunucu yok.';
+
+  @override
+  String get onb2Disclaimer =>
+      'LifeOS bir sağlık uygulaması değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.';
+
+  @override
+  String get onb2DisclaimerAck => 'Anladım';
+
+  @override
+  String get onb2Start => 'Başla';
+
+  @override
+  String get onb2IntentTitle => 'Şu an en çok neyi düzeltmek istiyorsun?';
+
+  @override
+  String get onb2IntentSub =>
+      'Birini seç — twin\'in buradan başlar. Sonra her zaman değiştirebilirsin.';
+
+  @override
+  String get onb2IntentSleep => 'Daha iyi uyku';
+
+  @override
+  String get onb2IntentSleepD => 'Düzen + dinlenme';
+
+  @override
+  String get onb2IntentEnergy => 'Daha çok enerji';
+
+  @override
+  String get onb2IntentEnergyD => 'Hareket + beslenme';
+
+  @override
+  String get onb2IntentMoney => 'Para kontrolü';
+
+  @override
+  String get onb2IntentMoneyD => 'Bütçe + tasarruf';
+
+  @override
+  String get onb2IntentFocus => 'Odak / öğrenme';
+
+  @override
+  String get onb2IntentFocusD => 'Derin çalışma';
+
+  @override
+  String get onb2IntentHabit => 'Alışkanlık tutarlılığı';
+
+  @override
+  String get onb2IntentHabitD => 'Rutin + seri';
+
+  @override
+  String get onb2IntentBalance => 'Genel denge';
+
+  @override
+  String get onb2IntentBalanceD => 'Hepsi biraz';
+
+  @override
+  String get onb2SkipForNow => 'Şimdilik geç';
+
+  @override
+  String get onb2Continue => 'Devam';
+
+  @override
+  String get onb2ContextTitle => 'Birkaç hafif soru.';
+
+  @override
+  String get onb2ContextSub =>
+      'Ağır şeyler (ilaç, biometri) sonra — ilgili özelliği ilk kullandığında.';
+
+  @override
+  String get onb2BedtimeQ => 'Genelde kaçta yatıyorsun?';
+
+  @override
+  String get onb2BedBefore22 => '22:00 önce';
+
+  @override
+  String get onb2BedAfter01 => '01:00 sonra';
+
+  @override
+  String get onb2WakeQ => 'Kalkış hedefin?';
+
+  @override
+  String get onb2WakeVariable => 'değişken';
+
+  @override
+  String get onb2SleepTargetLabel => 'Hedef uyku süresi';
+
+  @override
+  String get onb2SkipStep => 'Atla';
+
+  @override
+  String get onb2TwinForming => 'Twin\'in kuruluyor.';
+
+  @override
+  String get onb2TwinFormingSub =>
+      'Seçimlerinden gerçek bir başlangıç dokuyorum.';
+
+  @override
+  String get onb2SeedRoutineSub => '3 adım · günlük';
+
+  @override
+  String get onb2SeedTrackingT => 'Takip hazır';
+
+  @override
+  String get onb2SeedTrackingD => 'Hızlı ekleme + manuel ya da HealthKit';
+
+  @override
+  String get onb2SeedInsightT => 'İlk içgörü hedefi';
+
+  @override
+  String get onb2SeedInsightD => '5 günlük veriyle ilk örüntün';
+
+  @override
+  String get onb2Ready => 'Hazır';
+
+  @override
+  String get onb2RoutineSleep => 'Akşam sarma rutini';
+
+  @override
+  String get onb2RoutineEnergy => 'Sabah enerji rutini';
+
+  @override
+  String get onb2RoutineMoney => 'Akşam harcama kaydı';
+
+  @override
+  String get onb2RoutineFocus => 'Derin odak bloğu';
+
+  @override
+  String get onb2RoutineHabit => 'Günlük çapa rutini';
+
+  @override
+  String get onb2RoutineBalance => 'Akşam denge rutini';
+
+  @override
+  String get onb2FirstTouchTitle => 'Bugün için tek dokunuş.';
+
+  @override
+  String get onb2FirstTouchSub =>
+      'Suyunu logla — twin\'in öğrenmeye buradan başlar.';
+
+  @override
+  String get onb2WaterCup => 'Bir bardak su';
+
+  @override
+  String get onb2WaterHint => 'İçtikçe doldur · hedef 2.5 L';
+
+  @override
+  String get onb2FirstLogCelebrate =>
+      'İlk logun düştü. Twin\'in öğrenmeye başladı — 5 günlük veriyle ilk örüntünü gösterecek.';
+
+  @override
+  String get onb2DoLater => 'Sonra yaparım';
+
+  @override
+  String get onb2NotifTitle => 'Akşam rutinini hatırlatalım mı?';
+
+  @override
+  String get onb2NotifSub =>
+      'Mentor\'unun sesinden, günde en fazla 1 bildirim. İstediğin an kapatırsın.';
+
+  @override
+  String get onb2NotifPreviewApp => 'LifeOS · Mentor';
+
+  @override
+  String get onb2NotifPreviewBody =>
+      '\"Akşam sarma vakti yaklaşıyor. Bugünü kapatmaya hazır mısın?\"';
+
+  @override
+  String get onb2NotifFootnote =>
+      'Spam yok. Sadece seçtiğin rutinin saatinde, tek nazik dokunuş.';
+
+  @override
+  String get onb2NotifDecline => 'Şimdilik kapalı';
+
+  @override
+  String get onb2NotifAccept => 'Hatırlat';
+
+  @override
+  String get onb2PaywallTitle => 'Twin\'in derinleşsin mi?';
+
+  @override
+  String get onb2PaywallSub =>
+      'Free ile sınırsız başlayabilirsin. Pro daha derin analiz açar.';
+
+  @override
+  String get onb2FreeFeatures =>
+      '5 alan takip · hızlı ekleme · haftalık özet · 5 aktif rutin';
+
+  @override
+  String get onb2ProFeatures =>
+      'Sınırsız rutin · günlük cihaz-içi AI · alanlar-arası korelasyon · HealthKit · aylık özet · şifreli sync';
+
+  @override
+  String get onb2ContinueFree => 'Free ile devam et';
+
+  @override
+  String get onb2TryPro => 'Pro\'yu dene';
 }

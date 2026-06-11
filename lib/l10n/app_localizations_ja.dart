@@ -7917,4 +7917,214 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get resetPasswordFailed => 'パスワードを更新できませんでした。もう一度お試しください。';
+
+  @override
+  String get onb2HeroTitle => 'あなたの人生のすべてを見る、唯一のAI。';
+
+  @override
+  String get onb2HeroQuote => '何もあなたの端末から出ません。';
+
+  @override
+  String get onb2Proof1T => '暗号化';
+
+  @override
+  String get onb2Proof1D => 'SQLCipherで端末内に保護。クラウドは任意。';
+
+  @override
+  String get onb2Proof2T => 'アカウント不要';
+
+  @override
+  String get onb2Proof2D => 'メール不要。最初の1秒からフル機能。';
+
+  @override
+  String get onb2Proof3T => 'オンデバイスAI';
+
+  @override
+  String get onb2Proof3D => 'Gemmaはあなたのスマホで動く — サーバーなし。';
+
+  @override
+  String get onb2Disclaimer =>
+      'LifeOSは医療アプリではなく、診断や治療を行いません。表示されるパターンは相関であり、因果ではありません。';
+
+  @override
+  String get onb2DisclaimerAck => '了解';
+
+  @override
+  String get onb2Start => 'はじめる';
+
+  @override
+  String get onb2IntentTitle => '今いちばん良くしたいことは？';
+
+  @override
+  String get onb2IntentSub => 'ひとつ選んで — あなたのツインはここから始まります。あとでいつでも変更できます。';
+
+  @override
+  String get onb2IntentSleep => 'より良い睡眠';
+
+  @override
+  String get onb2IntentSleepD => 'リズム＋休息';
+
+  @override
+  String get onb2IntentEnergy => 'もっと元気に';
+
+  @override
+  String get onb2IntentEnergyD => '運動＋栄養';
+
+  @override
+  String get onb2IntentMoney => 'お金の管理';
+
+  @override
+  String get onb2IntentMoneyD => '予算＋貯蓄';
+
+  @override
+  String get onb2IntentFocus => '集中と学び';
+
+  @override
+  String get onb2IntentFocusD => 'ディープワーク';
+
+  @override
+  String get onb2IntentHabit => '習慣の継続';
+
+  @override
+  String get onb2IntentHabitD => 'ルーティン＋連続記録';
+
+  @override
+  String get onb2IntentBalance => '全体のバランス';
+
+  @override
+  String get onb2IntentBalanceD => '少しずつ全部';
+
+  @override
+  String get onb2SkipForNow => '今はスキップ';
+
+  @override
+  String get onb2Continue => 'つづける';
+
+  @override
+  String get onb2ContextTitle => 'かんたんな質問をいくつか。';
+
+  @override
+  String get onb2ContextSub => '重いもの（薬・体組成）は後で — その機能を初めて使うときに。';
+
+  @override
+  String get onb2BedtimeQ => 'ふだん何時に寝ますか？';
+
+  @override
+  String get onb2BedBefore22 => '22:00より前';
+
+  @override
+  String get onb2BedAfter01 => '01:00より後';
+
+  @override
+  String get onb2WakeQ => '起床の目標は？';
+
+  @override
+  String get onb2WakeVariable => 'まちまち';
+
+  @override
+  String get onb2SleepTargetLabel => '目標睡眠時間';
+
+  @override
+  String get onb2SkipStep => 'スキップ';
+
+  @override
+  String get onb2TwinForming => 'あなたのツインが生まれつつあります。';
+
+  @override
+  String get onb2TwinFormingSub => 'あなたの選択から、本物のスタートを編んでいます。';
+
+  @override
+  String get onb2SeedRoutineSub => '3ステップ · 毎日';
+
+  @override
+  String get onb2SeedTrackingT => 'トラッキング準備完了';
+
+  @override
+  String get onb2SeedTrackingD => 'クイック追加＋手動またはHealthKit';
+
+  @override
+  String get onb2SeedInsightT => '最初のインサイト目標';
+
+  @override
+  String get onb2SeedInsightD => '5日分のデータで最初のパターン';
+
+  @override
+  String get onb2Ready => '準備OK';
+
+  @override
+  String get onb2RoutineSleep => '夜のクールダウン';
+
+  @override
+  String get onb2RoutineEnergy => '朝のエナジールーティン';
+
+  @override
+  String get onb2RoutineMoney => '夜の支出記録';
+
+  @override
+  String get onb2RoutineFocus => 'ディープフォーカス枠';
+
+  @override
+  String get onb2RoutineHabit => '毎日のアンカールーティン';
+
+  @override
+  String get onb2RoutineBalance => '夜のバランスルーティン';
+
+  @override
+  String get onb2FirstTouchTitle => '今日のワンタップ。';
+
+  @override
+  String get onb2FirstTouchSub => '水を記録 — ここからツインが学び始めます。';
+
+  @override
+  String get onb2WaterCup => 'コップ一杯の水';
+
+  @override
+  String get onb2WaterHint => '飲んだら満たす · 目標2.5L';
+
+  @override
+  String get onb2FirstLogCelebrate =>
+      '最初のログが入りました。ツインが学び始めました — 5日分のデータで最初のパターンを示します。';
+
+  @override
+  String get onb2DoLater => 'あとでやる';
+
+  @override
+  String get onb2NotifTitle => '夜のルーティンをお知らせしましょうか？';
+
+  @override
+  String get onb2NotifSub => 'メンターの声で、1日最大1回。いつでもオフにできます。';
+
+  @override
+  String get onb2NotifPreviewApp => 'LifeOS · メンター';
+
+  @override
+  String get onb2NotifPreviewBody => '「夜のクールダウンの時間が近づいています。今日を締めくくる準備はいい？」';
+
+  @override
+  String get onb2NotifFootnote => 'スパムなし。ルーティンの時間にだけ、やさしくひと押し。';
+
+  @override
+  String get onb2NotifDecline => '今はオフ';
+
+  @override
+  String get onb2NotifAccept => 'リマインドする';
+
+  @override
+  String get onb2PaywallTitle => 'ツインをもっと深く？';
+
+  @override
+  String get onb2PaywallSub => 'Freeで自由に始められます。Proはより深い分析を解放します。';
+
+  @override
+  String get onb2FreeFeatures => '5領域 · クイック追加 · 週間ダイジェスト · ルーティン5件';
+
+  @override
+  String get onb2ProFeatures =>
+      '無制限ルーティン · オンデバイスAI · 領域横断相関 · HealthKit · 月間ダイジェスト · 暗号化同期';
+
+  @override
+  String get onb2ContinueFree => 'Freeでつづける';
+
+  @override
+  String get onb2TryPro => 'Proを試す';
 }

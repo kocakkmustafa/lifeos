@@ -7926,4 +7926,214 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get resetPasswordFailed => '비밀번호를 업데이트하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get onb2HeroTitle => '당신의 삶 전체를 보는 단 하나의 AI.';
+
+  @override
+  String get onb2HeroQuote => '어떤 것도 기기 밖으로 나가지 않습니다.';
+
+  @override
+  String get onb2Proof1T => '암호화';
+
+  @override
+  String get onb2Proof1D => 'SQLCipher로 기기에 잠금. 클라우드는 선택.';
+
+  @override
+  String get onb2Proof2T => '계정 불필요';
+
+  @override
+  String get onb2Proof2D => '이메일 없이 첫 순간부터 모든 기능.';
+
+  @override
+  String get onb2Proof3T => '온디바이스 AI';
+
+  @override
+  String get onb2Proof3D => 'Gemma는 당신의 폰에서 실행됩니다 — 서버 없음.';
+
+  @override
+  String get onb2Disclaimer =>
+      'LifeOS는 의료 앱이 아니며 진단이나 치료를 하지 않습니다. 표시되는 패턴은 상관관계이며 인과관계가 아닙니다.';
+
+  @override
+  String get onb2DisclaimerAck => '확인했어요';
+
+  @override
+  String get onb2Start => '시작하기';
+
+  @override
+  String get onb2IntentTitle => '지금 가장 개선하고 싶은 것은 무엇인가요?';
+
+  @override
+  String get onb2IntentSub => '하나를 선택하세요 — 트윈이 여기서 시작됩니다. 나중에 언제든 바꿀 수 있어요.';
+
+  @override
+  String get onb2IntentSleep => '더 나은 수면';
+
+  @override
+  String get onb2IntentSleepD => '리듬 + 휴식';
+
+  @override
+  String get onb2IntentEnergy => '더 많은 에너지';
+
+  @override
+  String get onb2IntentEnergyD => '움직임 + 영양';
+
+  @override
+  String get onb2IntentMoney => '돈 관리';
+
+  @override
+  String get onb2IntentMoneyD => '예산 + 저축';
+
+  @override
+  String get onb2IntentFocus => '집중과 학습';
+
+  @override
+  String get onb2IntentFocusD => '딥 워크';
+
+  @override
+  String get onb2IntentHabit => 'habit 꾸준함';
+
+  @override
+  String get onb2IntentHabitD => '루틴 + 연속 기록';
+
+  @override
+  String get onb2IntentBalance => '전반적 균형';
+
+  @override
+  String get onb2IntentBalanceD => '조금씩 모두';
+
+  @override
+  String get onb2SkipForNow => '지금은 건너뛰기';
+
+  @override
+  String get onb2Continue => '계속';
+
+  @override
+  String get onb2ContextTitle => '가벼운 질문 몇 가지.';
+
+  @override
+  String get onb2ContextSub => '무거운 항목(약, 신체 정보)은 나중에 — 해당 기능을 처음 쓸 때요.';
+
+  @override
+  String get onb2BedtimeQ => '보통 몇 시에 주무세요?';
+
+  @override
+  String get onb2BedBefore22 => '22:00 이전';
+
+  @override
+  String get onb2BedAfter01 => '01:00 이후';
+
+  @override
+  String get onb2WakeQ => '기상 목표는?';
+
+  @override
+  String get onb2WakeVariable => '유동적';
+
+  @override
+  String get onb2SleepTargetLabel => '목표 수면';
+
+  @override
+  String get onb2SkipStep => '건너뛰기';
+
+  @override
+  String get onb2TwinForming => '트윈이 만들어지고 있어요.';
+
+  @override
+  String get onb2TwinFormingSub => '선택을 바탕으로 진짜 시작을 엮고 있어요.';
+
+  @override
+  String get onb2SeedRoutineSub => '3단계 · 매일';
+
+  @override
+  String get onb2SeedTrackingT => '트래킹 준비 완료';
+
+  @override
+  String get onb2SeedTrackingD => '빠른 추가 + 수동 또는 HealthKit';
+
+  @override
+  String get onb2SeedInsightT => '첫 인사이트 목표';
+
+  @override
+  String get onb2SeedInsightD => '5일 데이터로 첫 패턴';
+
+  @override
+  String get onb2Ready => '준비 완료';
+
+  @override
+  String get onb2RoutineSleep => '저녁 마무리 루틴';
+
+  @override
+  String get onb2RoutineEnergy => '아침 에너지 루틴';
+
+  @override
+  String get onb2RoutineMoney => '저녁 지출 기록';
+
+  @override
+  String get onb2RoutineFocus => '딥 포커스 블록';
+
+  @override
+  String get onb2RoutineHabit => '데일리 앵커 루틴';
+
+  @override
+  String get onb2RoutineBalance => '저녁 균형 루틴';
+
+  @override
+  String get onb2FirstTouchTitle => '오늘은 한 번의 탭.';
+
+  @override
+  String get onb2FirstTouchSub => '물을 기록하세요 — 트윈은 여기서 배우기 시작해요.';
+
+  @override
+  String get onb2WaterCup => '물 한 잔';
+
+  @override
+  String get onb2WaterHint => '마실 때마다 채우기 · 목표 2.5L';
+
+  @override
+  String get onb2FirstLogCelebrate =>
+      '첫 기록이 들어왔어요. 트윈이 배우기 시작했어요 — 5일 데이터로 첫 패턴을 보여줄 거예요.';
+
+  @override
+  String get onb2DoLater => '나중에 할게요';
+
+  @override
+  String get onb2NotifTitle => '저녁 루틴을 알려드릴까요?';
+
+  @override
+  String get onb2NotifSub => '멘토의 목소리로, 하루 최대 1회. 언제든 끌 수 있어요.';
+
+  @override
+  String get onb2NotifPreviewApp => 'LifeOS · 멘토';
+
+  @override
+  String get onb2NotifPreviewBody => '\"저녁 마무리 시간이 다가와요. 오늘을 정리할 준비 됐나요?\"';
+
+  @override
+  String get onb2NotifFootnote => '스팸 없음. 루틴 시간에만, 부드러운 한 번의 알림.';
+
+  @override
+  String get onb2NotifDecline => '지금은 끔';
+
+  @override
+  String get onb2NotifAccept => '알림 받기';
+
+  @override
+  String get onb2PaywallTitle => '트윈을 더 깊게 만들까요?';
+
+  @override
+  String get onb2PaywallSub => 'Free로 자유롭게 시작하세요. Pro는 더 깊은 분석을 엽니다.';
+
+  @override
+  String get onb2FreeFeatures => '5개 영역 · 빠른 추가 · 주간 요약 · 활성 루틴 5개';
+
+  @override
+  String get onb2ProFeatures =>
+      '무제한 루틴 · 온디바이스 AI · 영역 간 상관관계 · HealthKit · 월간 요약 · 암호화 동기화';
+
+  @override
+  String get onb2ContinueFree => 'Free로 계속';
+
+  @override
+  String get onb2TryPro => 'Pro 사용해 보기';
 }

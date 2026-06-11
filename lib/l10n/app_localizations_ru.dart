@@ -8133,4 +8133,223 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get resetPasswordFailed =>
       'Не удалось обновить пароль. Попробуйте ещё раз.';
+
+  @override
+  String get onb2HeroTitle => 'Единственный ИИ, который видит всю твою жизнь.';
+
+  @override
+  String get onb2HeroQuote => 'Ничего не покидает твоё устройство.';
+
+  @override
+  String get onb2Proof1T => 'Зашифровано';
+
+  @override
+  String get onb2Proof1D =>
+      'Заперто на устройстве с SQLCipher. Облако опционально.';
+
+  @override
+  String get onb2Proof2T => 'Без аккаунта';
+
+  @override
+  String get onb2Proof2D => 'Без почты. Полный доступ с первой секунды.';
+
+  @override
+  String get onb2Proof3T => 'ИИ на устройстве';
+
+  @override
+  String get onb2Proof3D => 'Gemma работает на твоём телефоне — без сервера.';
+
+  @override
+  String get onb2Disclaimer =>
+      'LifeOS — не медицинское приложение; оно не диагностирует и не лечит. Показанные паттерны — корреляции, а не причинность.';
+
+  @override
+  String get onb2DisclaimerAck => 'Понятно';
+
+  @override
+  String get onb2Start => 'Начать';
+
+  @override
+  String get onb2IntentTitle => 'Что ты больше всего хочешь улучшить сейчас?';
+
+  @override
+  String get onb2IntentSub =>
+      'Выбери одно — твой twin начнётся здесь. Потом можно изменить.';
+
+  @override
+  String get onb2IntentSleep => 'Лучший сон';
+
+  @override
+  String get onb2IntentSleepD => 'Режим + отдых';
+
+  @override
+  String get onb2IntentEnergy => 'Больше энергии';
+
+  @override
+  String get onb2IntentEnergyD => 'Движение + питание';
+
+  @override
+  String get onb2IntentMoney => 'Контроль денег';
+
+  @override
+  String get onb2IntentMoneyD => 'Бюджет + накопления';
+
+  @override
+  String get onb2IntentFocus => 'Фокус и учёба';
+
+  @override
+  String get onb2IntentFocusD => 'Глубокая работа';
+
+  @override
+  String get onb2IntentHabit => 'Стабильность привычек';
+
+  @override
+  String get onb2IntentHabitD => 'Рутина + серия';
+
+  @override
+  String get onb2IntentBalance => 'Общий баланс';
+
+  @override
+  String get onb2IntentBalanceD => 'Всего понемногу';
+
+  @override
+  String get onb2SkipForNow => 'Пока пропустить';
+
+  @override
+  String get onb2Continue => 'Далее';
+
+  @override
+  String get onb2ContextTitle => 'Несколько лёгких вопросов.';
+
+  @override
+  String get onb2ContextSub =>
+      'Тяжёлое (лекарства, биометрия) — позже, при первом использовании функции.';
+
+  @override
+  String get onb2BedtimeQ => 'Во сколько ты обычно ложишься?';
+
+  @override
+  String get onb2BedBefore22 => 'До 22:00';
+
+  @override
+  String get onb2BedAfter01 => 'После 01:00';
+
+  @override
+  String get onb2WakeQ => 'Цель подъёма?';
+
+  @override
+  String get onb2WakeVariable => 'по-разному';
+
+  @override
+  String get onb2SleepTargetLabel => 'Цель сна';
+
+  @override
+  String get onb2SkipStep => 'Пропустить';
+
+  @override
+  String get onb2TwinForming => 'Твой twin формируется.';
+
+  @override
+  String get onb2TwinFormingSub =>
+      'Из твоих ответов складывается настоящий старт.';
+
+  @override
+  String get onb2SeedRoutineSub => '3 шага · ежедневно';
+
+  @override
+  String get onb2SeedTrackingT => 'Трекинг готов';
+
+  @override
+  String get onb2SeedTrackingD => 'Быстрое добавление + вручную или HealthKit';
+
+  @override
+  String get onb2SeedInsightT => 'Первая цель инсайта';
+
+  @override
+  String get onb2SeedInsightD => 'Первый паттерн после 5 дней данных';
+
+  @override
+  String get onb2Ready => 'Готово';
+
+  @override
+  String get onb2RoutineSleep => 'Вечернее замедление';
+
+  @override
+  String get onb2RoutineEnergy => 'Утренняя энергия';
+
+  @override
+  String get onb2RoutineMoney => 'Вечерний учёт трат';
+
+  @override
+  String get onb2RoutineFocus => 'Блок глубокого фокуса';
+
+  @override
+  String get onb2RoutineHabit => 'Ежедневный якорь';
+
+  @override
+  String get onb2RoutineBalance => 'Вечерний баланс';
+
+  @override
+  String get onb2FirstTouchTitle => 'Одно касание на сегодня.';
+
+  @override
+  String get onb2FirstTouchSub => 'Отметь воду — отсюда twin начинает учиться.';
+
+  @override
+  String get onb2WaterCup => 'Стакан воды';
+
+  @override
+  String get onb2WaterHint => 'Заполняй по мере питья · цель 2,5 л';
+
+  @override
+  String get onb2FirstLogCelebrate =>
+      'Первая запись готова. Twin начал учиться — первый паттерн появится после 5 дней данных.';
+
+  @override
+  String get onb2DoLater => 'Сделаю позже';
+
+  @override
+  String get onb2NotifTitle => 'Напоминать о вечерней рутине?';
+
+  @override
+  String get onb2NotifSub =>
+      'Голосом твоего ментора, максимум 1 в день. Отключается в любой момент.';
+
+  @override
+  String get onb2NotifPreviewApp => 'LifeOS · Ментор';
+
+  @override
+  String get onb2NotifPreviewBody =>
+      '«Вечернее замедление скоро. Готов закрыть день?»';
+
+  @override
+  String get onb2NotifFootnote =>
+      'Без спама. Одно мягкое напоминание — только в час рутины.';
+
+  @override
+  String get onb2NotifDecline => 'Не сейчас';
+
+  @override
+  String get onb2NotifAccept => 'Напоминать';
+
+  @override
+  String get onb2PaywallTitle => 'Хочешь, чтобы twin стал глубже?';
+
+  @override
+  String get onb2PaywallSub =>
+      'Начни свободно с Free. Pro открывает более глубокий анализ.';
+
+  @override
+  String get onb2FreeFeatures =>
+      '5 сфер · быстрый ввод · недельный дайджест · 5 рутин';
+
+  @override
+  String get onb2ProFeatures =>
+      'Безлимит рутин · ИИ на устройстве · корреляции сфер · HealthKit · месячный дайджест · шифрованная синхронизация';
+
+  @override
+  String get onb2ContinueFree => 'Продолжить с Free';
+
+  @override
+  String get onb2TryPro => 'Попробовать Pro';
 }
