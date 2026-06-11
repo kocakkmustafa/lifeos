@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
+import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_service.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -65,8 +66,18 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
   // loaded/none olarak güncellenir.)
   Future<void> _downloadModel() async {
     if (_preparing) return;
-    final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
+
+    // Apple 4.2.3(ii): multi-GB indirme öncesi boyut + hücresel-veri uyarılı
+    // açık onay. Onay kalıcı — daha önce verildiyse dialog atlanır.
+    if (!FlutterGemmaLocalAiService.hasDownloadConsent()) {
+      final ok = await _confirmModelDownload();
+      if (ok != true || !mounted) return;
+      await FlutterGemmaLocalAiService.grantDownloadConsent();
+      if (!mounted) return;
+    }
+
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _preparing = true);
     messenger.showSnackBar(
       SnackBar(
@@ -94,6 +105,58 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
               ? l10n.brainSettingsDownloadSuccess
               : l10n.brainSettingsDownloadFailed,
         ),
+      ),
+    );
+  }
+
+  /// 4.2.3(ii) — büyük indirme onayı: boyut (~2.4 GB) + Wi-Fi önerisi.
+  Future<bool?> _confirmModelDownload() {
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: LifeTokens.bgPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        ),
+        title: Row(
+          children: [
+            const Icon(Icons.cloud_download_outlined,
+                color: LifeTokens.accent, size: 22),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                  AppLocalizations.of(ctx)!.brainModelDownloadConfirmTitle,
+                  style: LifeType.h2(ctx)),
+            ),
+          ],
+        ),
+        content: Text(
+          AppLocalizations.of(ctx)!.brainModelDownloadConfirmBody,
+          style: LifeType.body(ctx).copyWith(fontSize: 14, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              AppLocalizations.of(ctx)!.brainSettingsCancel,
+              style:
+                  LifeType.body(ctx).copyWith(color: LifeTokens.inkTertiary),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: LifeTokens.accent,
+              foregroundColor: LifeTokens.bgPrimary,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+              ),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child:
+                Text(AppLocalizations.of(ctx)!.brainModelDownloadConfirmCta),
+          ),
+        ],
       ),
     );
   }

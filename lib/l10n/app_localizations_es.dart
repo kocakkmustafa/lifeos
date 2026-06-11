@@ -384,6 +384,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get brainSettingsDownloadAi => 'Descargar IA del cerebro';
 
   @override
+  String get brainModelDownloadConfirmTitle => '¿Descargar el modelo de IA?';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'El modelo de IA en el dispositivo es una descarga grande (~2,4 GB). Se recomienda Wi-Fi — con datos móviles puede haber cargos. Es opcional: todo lo demás en LifeOS funciona sin él y tus datos nunca salen del dispositivo.';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'Descargar';
+
+  @override
   String get brainSettingsCycleSection =>
       '🩸 SEGUIMIENTO DE MENSTRUACIÓN / CICLO';
 

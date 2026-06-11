@@ -381,6 +381,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainSettingsDownloadAi => 'تنزيل ذكاء الدماغ';
 
   @override
+  String get brainModelDownloadConfirmTitle =>
+      'هل تريد تنزيل نموذج الذكاء الاصطناعي؟';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'نموذج الذكاء الاصطناعي على الجهاز تنزيل كبير (~2.4 غيغابايت). يُنصح باستخدام Wi-Fi — قد تُفرض رسوم على بيانات الجوال. وهو اختياري: كل ميزات LifeOS الأخرى تعمل بدونه، وبياناتك لا تغادر جهازك أبدًا.';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'تنزيل';
+
+  @override
   String get brainSettingsCycleSection => '🩸 تتبّع الدورة الشهرية';
 
   @override

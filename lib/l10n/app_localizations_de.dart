@@ -385,6 +385,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get brainSettingsDownloadAi => 'Gehirn-KI herunterladen';
 
   @override
+  String get brainModelDownloadConfirmTitle => 'KI-Modell herunterladen?';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'Das On-Device-KI-Modell ist ein großer Download (~2,4 GB). WLAN wird empfohlen — im Mobilfunknetz können Kosten entstehen. Es ist optional: Alles andere in LifeOS funktioniert auch ohne, und deine Daten verlassen das Gerät nicht.';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'Herunterladen';
+
+  @override
   String get brainSettingsCycleSection => '🩸 PERIODEN-/ZYKLUSTRACKING';
 
   @override

@@ -385,6 +385,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get brainSettingsDownloadAi => 'Загрузить ИИ мозга';
 
   @override
+  String get brainModelDownloadConfirmTitle => 'Скачать ИИ-модель?';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'ИИ-модель на устройстве — это большая загрузка (~2,4 ГБ). Рекомендуется Wi-Fi — в мобильной сети возможны расходы. Это необязательно: всё остальное в LifeOS работает без неё, и ваши данные не покидают устройство.';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'Скачать';
+
+  @override
   String get brainSettingsCycleSection => '🩸 ОТСЛЕЖИВАНИЕ МЕНСТРУАЦИИ / ЦИКЛА';
 
   @override

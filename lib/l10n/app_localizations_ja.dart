@@ -377,6 +377,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainSettingsDownloadAi => 'ブレインAIをダウンロード';
 
   @override
+  String get brainModelDownloadConfirmTitle => 'AIモデルをダウンロードしますか？';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'オンデバイスAIモデルは大容量のダウンロードです（約2.4 GB）。Wi-Fi推奨 — モバイルデータでは通信料が発生する場合があります。任意です：LifeOSの他の機能はモデルなしで動作し、データが端末の外に出ることはありません。';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'ダウンロード';
+
+  @override
   String get brainSettingsCycleSection => '🩸 生理・周期トラッキング';
 
   @override

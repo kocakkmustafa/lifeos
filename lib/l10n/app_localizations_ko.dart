@@ -377,6 +377,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSettingsDownloadAi => '브레인 AI 다운로드';
 
   @override
+  String get brainModelDownloadConfirmTitle => 'AI 모델을 다운로드할까요?';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      '온디바이스 AI 모델은 대용량 다운로드입니다(약 2.4 GB). Wi-Fi 권장 — 모바일 데이터 사용 시 요금이 발생할 수 있습니다. 선택 사항입니다: LifeOS의 다른 모든 기능은 모델 없이도 작동하며, 데이터는 기기 밖으로 나가지 않습니다.';
+
+  @override
+  String get brainModelDownloadConfirmCta => '다운로드';
+
+  @override
   String get brainSettingsCycleSection => '🩸 생리 / 주기 추적';
 
   @override

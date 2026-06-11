@@ -804,6 +804,24 @@ abstract class AppLocalizations {
   /// **'Beyin AI\'sını indir'**
   String get brainSettingsDownloadAi;
 
+  /// No description provided for @brainModelDownloadConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI modeli indirilsin mi?'**
+  String get brainModelDownloadConfirmTitle;
+
+  /// No description provided for @brainModelDownloadConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz-içi AI modeli büyük bir indirmedir (~2,4 GB). Wi-Fi önerilir — hücresel veride ek ücret oluşabilir. Tamamen opsiyoneldir: LifeOS\'un diğer tüm özellikleri modelsiz çalışır ve verin cihazdan çıkmaz.'**
+  String get brainModelDownloadConfirmBody;
+
+  /// No description provided for @brainModelDownloadConfirmCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndir'**
+  String get brainModelDownloadConfirmCta;
+
   /// No description provided for @brainSettingsCycleSection.
   ///
   /// In tr, this message translates to:

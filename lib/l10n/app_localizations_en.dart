@@ -385,6 +385,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brainSettingsDownloadAi => 'Download Brain AI';
 
   @override
+  String get brainModelDownloadConfirmTitle => 'Download the AI model?';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'The on-device AI model is a large download (~2.4 GB). Wi-Fi is recommended — cellular data may incur charges. It\'s optional: everything else in LifeOS works without it, and your data never leaves the device.';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'Download';
+
+  @override
   String get brainSettingsCycleSection => '🩸 PERIOD / CYCLE TRACKING';
 
   @override

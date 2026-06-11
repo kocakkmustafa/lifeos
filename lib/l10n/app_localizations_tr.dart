@@ -381,6 +381,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSettingsDownloadAi => 'Beyin AI\'sını indir';
 
   @override
+  String get brainModelDownloadConfirmTitle => 'AI modeli indirilsin mi?';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'Cihaz-içi AI modeli büyük bir indirmedir (~2,4 GB). Wi-Fi önerilir — hücresel veride ek ücret oluşabilir. Tamamen opsiyoneldir: LifeOS\'un diğer tüm özellikleri modelsiz çalışır ve verin cihazdan çıkmaz.';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'İndir';
+
+  @override
   String get brainSettingsCycleSection => '🩸 REGL / DÖNGÜ TAKİBİ';
 
   @override
