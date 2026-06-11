@@ -8324,4 +8324,112 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get todayArchiveRow => 'الأرشيف — الأيام الماضية';
+
+  @override
+  String get pw2Hero => 'دع توأمك يتعمّق.';
+
+  @override
+  String get pw2HeroSub =>
+      'ابدأ بحرية مع Free. يفتح Pro الارتباطات بين المجالات والتحليل اليومي على الجهاز.';
+
+  @override
+  String get pw2TableTitle => 'مقارنة صادقة';
+
+  @override
+  String get pw2RowDomains => 'تتبّع أساسي لخمسة مجالات';
+
+  @override
+  String get pw2RowQuickAdd => 'إضافة سريعة';
+
+  @override
+  String get pw2RowWeekly => 'ملخّص أسبوعي';
+
+  @override
+  String get pw2RowRoutines => 'روتينات نشطة';
+
+  @override
+  String get pw2RowAiJournal => 'تحليل اليوميات بالذكاء الاصطناعي على الجهاز';
+
+  @override
+  String get pw2RowCross => 'ارتباطات بين المجالات';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => 'ملخّص شهري';
+
+  @override
+  String get pw2RowVoiceZ => 'تقرير Z الصوتي';
+
+  @override
+  String get pw2RowAnalytics => 'تحليلات متقدمة';
+
+  @override
+  String get pw2RowSync => 'مزامنة ونسخ احتياطي مشفّران';
+
+  @override
+  String get pw2RowExport => 'تصدير البيانات';
+
+  @override
+  String get pw2TrialTitle => 'تجربة 14 يومًا · ماذا ومتى';
+
+  @override
+  String get pw2TrialNoSurprise => 'لا مفاجآت. التواريخ واضحة.';
+
+  @override
+  String get pw2TrialN1T => 'اليوم · وصول كامل';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · كل ميزات Pro';
+  }
+
+  @override
+  String get pw2TrialN2T => 'اليوم 12 · تذكير';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date · إشعار \"الخصم بعد يومين\"';
+  }
+
+  @override
+  String get pw2TrialN3T => 'اليوم 14 · يبدأ الخصم';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · يخصم المتجر ما لم تُلغِ';
+  }
+
+  @override
+  String get pw2TrialCta => 'جرّب 14 يومًا مجانًا';
+
+  @override
+  String get pw2GoPro => 'انتقل إلى Pro';
+
+  @override
+  String get pw2GoPlus => 'انتقل إلى Plus';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/شهر · تجديد تلقائي · إلغاء في أي وقت';
+  }
+
+  @override
+  String get pw2NoTrialNote =>
+      'لا تجربة لهذا المنتج — لكن Free كامل ودائم مجانًا. جرّبه أولًا إن شئت.';
+
+  @override
+  String get pw2StoreFailMsg =>
+      'تعذّر الوصول إلى المتجر. لم تُحمَّل الأسعار — تحقق من اتصالك.';
+
+  @override
+  String get pw2CtaWaitsPrice => 'تُفعَّل عند تحميل السعر';
+
+  @override
+  String get pw2FreeWorks =>
+      'يعمل Free دائمًا بالكامل — حتى لو لم تُحمَّل الأسعار.';
+
+  @override
+  String get pw2FreePrice => '₺0';
 }

@@ -15343,6 +15343,198 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Arşiv — geçmiş günler'**
   String get todayArchiveRow;
+
+  /// No description provided for @pw2Hero.
+  ///
+  /// In tr, this message translates to:
+  /// **'Twin\'in derinleşsin.'**
+  String get pw2Hero;
+
+  /// No description provided for @pw2HeroSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Free ile sınırsız başlarsın. Pro, alanlar-arası korelasyonu ve günlük cihaz-içi analizi açar.'**
+  String get pw2HeroSub;
+
+  /// No description provided for @pw2TableTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dürüst karşılaştırma'**
+  String get pw2TableTitle;
+
+  /// No description provided for @pw2RowDomains.
+  ///
+  /// In tr, this message translates to:
+  /// **'5 alan temel takip'**
+  String get pw2RowDomains;
+
+  /// No description provided for @pw2RowQuickAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı ekleme'**
+  String get pw2RowQuickAdd;
+
+  /// No description provided for @pw2RowWeekly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık özet'**
+  String get pw2RowWeekly;
+
+  /// No description provided for @pw2RowRoutines.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif rutin'**
+  String get pw2RowRoutines;
+
+  /// No description provided for @pw2RowAiJournal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz-içi AI günlük analiz'**
+  String get pw2RowAiJournal;
+
+  /// No description provided for @pw2RowCross.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alanlar-arası korelasyon'**
+  String get pw2RowCross;
+
+  /// No description provided for @pw2RowHealth.
+  ///
+  /// In tr, this message translates to:
+  /// **'HealthKit / Health Connect'**
+  String get pw2RowHealth;
+
+  /// No description provided for @pw2RowMonthly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık özet'**
+  String get pw2RowMonthly;
+
+  /// No description provided for @pw2RowVoiceZ.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesli Z-Raporu'**
+  String get pw2RowVoiceZ;
+
+  /// No description provided for @pw2RowAnalytics.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelişmiş analitik'**
+  String get pw2RowAnalytics;
+
+  /// No description provided for @pw2RowSync.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreli bulut sync + yedek'**
+  String get pw2RowSync;
+
+  /// No description provided for @pw2RowExport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veri dışa aktarımı'**
+  String get pw2RowExport;
+
+  /// No description provided for @pw2TrialTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'14 günlük deneme · ne zaman ne olur'**
+  String get pw2TrialTitle;
+
+  /// No description provided for @pw2TrialNoSurprise.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürpriz yok. Tarihler net.'**
+  String get pw2TrialNoSurprise;
+
+  /// No description provided for @pw2TrialN1T.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün · tam erişim açıldı'**
+  String get pw2TrialN1T;
+
+  /// No description provided for @pw2TrialN1D.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} · Pro tüm özellikler'**
+  String pw2TrialN1D(Object date);
+
+  /// No description provided for @pw2TrialN2T.
+  ///
+  /// In tr, this message translates to:
+  /// **'12. gün · hatırlatma'**
+  String get pw2TrialN2T;
+
+  /// No description provided for @pw2TrialN2D.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} · \"2 gün sonra ücretlendirme\" bildirimi'**
+  String pw2TrialN2D(Object date);
+
+  /// No description provided for @pw2TrialN3T.
+  ///
+  /// In tr, this message translates to:
+  /// **'14. gün · ücretlendirme başlar'**
+  String get pw2TrialN3T;
+
+  /// No description provided for @pw2TrialN3D.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} · iptal etmezsen mağaza tahsil eder'**
+  String pw2TrialN3D(Object date);
+
+  /// No description provided for @pw2TrialCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'14 gün ücretsiz dene'**
+  String get pw2TrialCta;
+
+  /// No description provided for @pw2GoPro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pro\'ya geç'**
+  String get pw2GoPro;
+
+  /// No description provided for @pw2GoPlus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Plus\'a geç'**
+  String get pw2GoPlus;
+
+  /// No description provided for @pw2PriceCaption.
+  ///
+  /// In tr, this message translates to:
+  /// **'{price}/ay · otomatik yenilenir · istediğin an iptal'**
+  String pw2PriceCaption(Object price);
+
+  /// No description provided for @pw2NoTrialNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Deneme bu üründe yok — ama Free her zaman tam ve süresiz. İstersen önce onu yaşa.'**
+  String get pw2NoTrialNote;
+
+  /// No description provided for @pw2StoreFailMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mağazaya ulaşılamadı. Fiyatlar yüklenemedi — bağlantını kontrol et.'**
+  String get pw2StoreFailMsg;
+
+  /// No description provided for @pw2CtaWaitsPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'fiyat yüklenince aktif olur'**
+  String get pw2CtaWaitsPrice;
+
+  /// No description provided for @pw2FreeWorks.
+  ///
+  /// In tr, this message translates to:
+  /// **'Free her zaman tam ve süresiz çalışır — fiyat yüklenemese bile.'**
+  String get pw2FreeWorks;
+
+  /// No description provided for @pw2FreePrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'₺0'**
+  String get pw2FreePrice;
 }
 
 class _AppLocalizationsDelegate

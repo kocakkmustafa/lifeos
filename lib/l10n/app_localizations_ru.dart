@@ -8394,4 +8394,112 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get todayArchiveRow => 'Архив — прошлые дни';
+
+  @override
+  String get pw2Hero => 'Пусть твой twin станет глубже.';
+
+  @override
+  String get pw2HeroSub =>
+      'Начни свободно с Free. Pro открывает корреляции сфер и ежедневный анализ на устройстве.';
+
+  @override
+  String get pw2TableTitle => 'Честное сравнение';
+
+  @override
+  String get pw2RowDomains => 'Базовый трекинг 5 сфер';
+
+  @override
+  String get pw2RowQuickAdd => 'Быстрое добавление';
+
+  @override
+  String get pw2RowWeekly => 'Недельный дайджест';
+
+  @override
+  String get pw2RowRoutines => 'Активные рутины';
+
+  @override
+  String get pw2RowAiJournal => 'ИИ-анализ дневника на устройстве';
+
+  @override
+  String get pw2RowCross => 'Корреляции между сферами';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => 'Месячный дайджест';
+
+  @override
+  String get pw2RowVoiceZ => 'Голосовой Z-отчёт';
+
+  @override
+  String get pw2RowAnalytics => 'Расширенная аналитика';
+
+  @override
+  String get pw2RowSync => 'Шифрованная синхронизация + бэкап';
+
+  @override
+  String get pw2RowExport => 'Экспорт данных';
+
+  @override
+  String get pw2TrialTitle => '14 дней пробного · что и когда';
+
+  @override
+  String get pw2TrialNoSurprise => 'Без сюрпризов. Даты ясны.';
+
+  @override
+  String get pw2TrialN1T => 'Сегодня · полный доступ';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · все функции Pro';
+  }
+
+  @override
+  String get pw2TrialN2T => 'День 12 · напоминание';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date · уведомление «списание через 2 дня»';
+  }
+
+  @override
+  String get pw2TrialN3T => 'День 14 · начало списаний';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · магазин спишет, если не отменишь';
+  }
+
+  @override
+  String get pw2TrialCta => '14 дней бесплатно';
+
+  @override
+  String get pw2GoPro => 'Перейти на Pro';
+
+  @override
+  String get pw2GoPlus => 'Перейти на Plus';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/мес · автопродление · отмена в любой момент';
+  }
+
+  @override
+  String get pw2NoTrialNote =>
+      'У этого продукта нет пробного — но Free всегда полный и бессрочный. Попробуй сначала его.';
+
+  @override
+  String get pw2StoreFailMsg =>
+      'Магазин недоступен. Цены не загрузились — проверь соединение.';
+
+  @override
+  String get pw2CtaWaitsPrice => 'станет активной после загрузки цены';
+
+  @override
+  String get pw2FreeWorks =>
+      'Free всегда работает полностью — даже если цены не загрузились.';
+
+  @override
+  String get pw2FreePrice => '₺0';
 }

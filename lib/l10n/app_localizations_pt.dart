@@ -8405,4 +8405,112 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get todayArchiveRow => 'Arquivo — dias passados';
+
+  @override
+  String get pw2Hero => 'Deixe seu twin ir mais fundo.';
+
+  @override
+  String get pw2HeroSub =>
+      'Comece sem limites com o Free. O Pro libera correlações entre áreas e análise diária no dispositivo.';
+
+  @override
+  String get pw2TableTitle => 'Comparação honesta';
+
+  @override
+  String get pw2RowDomains => 'Acompanhamento básico de 5 áreas';
+
+  @override
+  String get pw2RowQuickAdd => 'Adição rápida';
+
+  @override
+  String get pw2RowWeekly => 'Resumo semanal';
+
+  @override
+  String get pw2RowRoutines => 'Rotinas ativas';
+
+  @override
+  String get pw2RowAiJournal => 'Análise de diário com IA no dispositivo';
+
+  @override
+  String get pw2RowCross => 'Correlações entre áreas';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => 'Resumo mensal';
+
+  @override
+  String get pw2RowVoiceZ => 'Z-Report por voz';
+
+  @override
+  String get pw2RowAnalytics => 'Análises avançadas';
+
+  @override
+  String get pw2RowSync => 'Sync e backup criptografados';
+
+  @override
+  String get pw2RowExport => 'Exportação de dados';
+
+  @override
+  String get pw2TrialTitle => 'Teste de 14 dias · o que acontece quando';
+
+  @override
+  String get pw2TrialNoSurprise => 'Sem surpresas. Datas claras.';
+
+  @override
+  String get pw2TrialN1T => 'Hoje · acesso total';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · todos os recursos Pro';
+  }
+
+  @override
+  String get pw2TrialN2T => 'Dia 12 · lembrete';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date · aviso \'cobrança em 2 dias\'';
+  }
+
+  @override
+  String get pw2TrialN3T => 'Dia 14 · cobrança começa';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · a loja cobra salvo cancelamento';
+  }
+
+  @override
+  String get pw2TrialCta => 'Teste 14 dias grátis';
+
+  @override
+  String get pw2GoPro => 'Mudar para Pro';
+
+  @override
+  String get pw2GoPlus => 'Mudar para Plus';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/mês · renova automaticamente · cancele quando quiser';
+  }
+
+  @override
+  String get pw2NoTrialNote =>
+      'Este produto não tem teste — mas o Free é sempre completo e ilimitado. Experimente primeiro.';
+
+  @override
+  String get pw2StoreFailMsg =>
+      'Não foi possível acessar a loja. Os preços não carregaram — verifique a conexão.';
+
+  @override
+  String get pw2CtaWaitsPrice => 'ativa quando o preço carregar';
+
+  @override
+  String get pw2FreeWorks =>
+      'O Free sempre funciona por completo — mesmo se os preços falharem.';
+
+  @override
+  String get pw2FreePrice => '₺0';
 }
