@@ -4305,7 +4305,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get miscPaywallTagline =>
-      '\"Coaching multiagente · alertas proactivas · trackers ilimitados.\"';
+      '\"Información de IA en el dispositivo · correlaciones entre áreas · seguimiento ilimitado.\"';
 
   @override
   String miscPaywallProductsLoadError(Object error) {
@@ -4332,16 +4332,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get miscPaywallTierFreeTagline => '\"Conoce el diario.\"';
 
   @override
-  String get miscPaywallFreeFeature1 => '5 áreas, seguimiento básico';
+  String get miscPaywallFreeFeature1 =>
+      'Las 5 áreas de vida — seguimiento básico';
 
   @override
-  String get miscPaywallFreeFeature2 => '3 trackers · registro diario';
+  String get miscPaywallFreeFeature2 => 'Registro rápido + entrada manual';
 
   @override
-  String get miscPaywallFreeFeature3 => 'Una frase de IA semanal';
+  String get miscPaywallFreeFeature3 => 'Resumen semanal';
 
   @override
-  String get miscPaywallFreeFeature4 => 'Historial de 7 días';
+  String get miscPaywallFreeFeature4 => 'Hasta 5 rutinas activas';
 
   @override
   String get miscPaywallFreeCta => 'Tu plan actual';
@@ -4350,19 +4351,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get miscPaywallTierPlusTagline => '\"Alimenta el diario.\"';
 
   @override
-  String get miscPaywallPlusFeature1 => 'Trackers ilimitados · 5 áreas';
+  String get miscPaywallPlusFeature1 => 'Trackers y rutinas ilimitados';
 
   @override
-  String get miscPaywallPlusFeature2 => 'Perspectiva de IA diaria · 4 agentes';
+  String get miscPaywallPlusFeature2 =>
+      'Análisis de diario con IA en el dispositivo';
 
   @override
-  String get miscPaywallPlusFeature3 => 'Historial ilimitado + búsqueda';
+  String get miscPaywallPlusFeature3 => 'Correlaciones entre áreas de vida';
 
   @override
-  String get miscPaywallPlusFeature4 => 'Copia de seguridad en iCloud / Drive';
+  String get miscPaywallPlusFeature4 =>
+      'Sincronización con HealthKit / Health Connect';
 
   @override
-  String get miscPaywallPlusFeature5 => 'Sincronización bancaria · 2 cuentas';
+  String get miscPaywallPlusFeature5 => 'Resumen mensual';
 
   @override
   String get miscPaywallPlusCta => 'Cambiar a Plus';
@@ -4374,18 +4377,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get miscPaywallProFeature1 => 'Todo lo de Plus';
 
   @override
-  String get miscPaywallProFeature2 => 'Coaching multiagente · chat ilimitado';
+  String get miscPaywallProFeature2 =>
+      'Z-Report por voz — repaso nocturno con IA';
 
   @override
-  String get miscPaywallProFeature3 =>
-      'Alertas proactivas · motor de correlación';
+  String get miscPaywallProFeature3 => 'Analítica avanzada y tendencias';
 
   @override
-  String get miscPaywallProFeature4 => 'Banco ilimitado + OBD-II + wearable';
+  String get miscPaywallProFeature4 =>
+      'Sincronización y copia cifradas en la nube';
 
   @override
-  String get miscPaywallProFeature5 =>
-      'Compartir en familia · hasta 5 miembros';
+  String get miscPaywallProFeature5 => 'Exportación de datos (CSV/JSON)';
 
   @override
   String miscPaywallProCta(Object price) {

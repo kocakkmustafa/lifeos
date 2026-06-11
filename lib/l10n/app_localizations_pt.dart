@@ -4296,7 +4296,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get miscPaywallTagline =>
-      '\"Coaching multiagente · alertas proativos · trackers ilimitados.\"';
+      '\"Insights de IA no dispositivo · correlações entre áreas · monitoramento ilimitado.\"';
 
   @override
   String miscPaywallProductsLoadError(Object error) {
@@ -4323,16 +4323,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get miscPaywallTierFreeTagline => '\"Conhece o diário.\"';
 
   @override
-  String get miscPaywallFreeFeature1 => '5 áreas, registo básico';
+  String get miscPaywallFreeFeature1 =>
+      'As 5 áreas da vida — acompanhamento básico';
 
   @override
-  String get miscPaywallFreeFeature2 => '3 trackers · registo diário';
+  String get miscPaywallFreeFeature2 => 'Adição rápida + registro manual';
 
   @override
-  String get miscPaywallFreeFeature3 => 'Uma frase de IA por semana';
+  String get miscPaywallFreeFeature3 => 'Resumo semanal';
 
   @override
-  String get miscPaywallFreeFeature4 => 'Histórico de 7 dias';
+  String get miscPaywallFreeFeature4 => 'Até 5 rotinas ativas';
 
   @override
   String get miscPaywallFreeCta => 'O teu plano atual';
@@ -4341,19 +4342,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get miscPaywallTierPlusTagline => '\"Alimenta o diário.\"';
 
   @override
-  String get miscPaywallPlusFeature1 => 'Trackers ilimitados · 5 áreas';
+  String get miscPaywallPlusFeature1 => 'Trackers e rotinas ilimitados';
 
   @override
-  String get miscPaywallPlusFeature2 => 'Insight de IA diário · 4 agentes';
+  String get miscPaywallPlusFeature2 =>
+      'Análise de diário com IA no dispositivo';
 
   @override
-  String get miscPaywallPlusFeature3 => 'Histórico ilimitado + pesquisa';
+  String get miscPaywallPlusFeature3 => 'Correlações entre áreas da vida';
 
   @override
-  String get miscPaywallPlusFeature4 => 'Cópia de segurança iCloud / Drive';
+  String get miscPaywallPlusFeature4 =>
+      'Sincronização HealthKit / Health Connect';
 
   @override
-  String get miscPaywallPlusFeature5 => 'Sincronização bancária · 2 contas';
+  String get miscPaywallPlusFeature5 => 'Resumo mensal';
 
   @override
   String get miscPaywallPlusCta => 'Mudar para Plus';
@@ -4362,20 +4365,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get miscPaywallTierProTagline => '\"Deixa o diário falar.\"';
 
   @override
-  String get miscPaywallProFeature1 => 'Tudo o que tem no Plus';
+  String get miscPaywallProFeature1 => 'Tudo do Plus';
 
   @override
-  String get miscPaywallProFeature2 => 'Coaching multiagente · chat ilimitado';
+  String get miscPaywallProFeature2 =>
+      'Z-Report por voz — balanço noturno com IA';
 
   @override
-  String get miscPaywallProFeature3 =>
-      'Alertas proativos · motor de correlação';
+  String get miscPaywallProFeature3 => 'Análises avançadas e tendências';
 
   @override
-  String get miscPaywallProFeature4 => 'Banco ilimitado + OBD-II + wearable';
+  String get miscPaywallProFeature4 => 'Sincronização e backup criptografados';
 
   @override
-  String get miscPaywallProFeature5 => 'Partilha familiar · até 5 membros';
+  String get miscPaywallProFeature5 => 'Exportação de dados (CSV/JSON)';
 
   @override
   String miscPaywallProCta(Object price) {

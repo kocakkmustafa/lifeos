@@ -4185,7 +4185,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscPaywallHero => 'Premium で\nもっと深く。';
 
   @override
-  String get miscPaywallTagline => '「マルチエージェントコーチング · 先回りの通知 · 無制限トラッカー。」';
+  String get miscPaywallTagline => '\"オンデバイスAIの洞察 · 領域横断の相関 · 無制限トラッキング。\"';
 
   @override
   String miscPaywallProductsLoadError(Object error) {
@@ -4212,16 +4212,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscPaywallTierFreeTagline => '「ジャーナルを知る。」';
 
   @override
-  String get miscPaywallFreeFeature1 => '5分野、基本トラッキング';
+  String get miscPaywallFreeFeature1 => '5つのライフ領域 — 基本トラッキング';
 
   @override
-  String get miscPaywallFreeFeature2 => '3トラッカー · 毎日のログ';
+  String get miscPaywallFreeFeature2 => 'クイック追加 + 手動記録';
 
   @override
-  String get miscPaywallFreeFeature3 => '週1回のAIコメント';
+  String get miscPaywallFreeFeature3 => '週間ダイジェスト';
 
   @override
-  String get miscPaywallFreeFeature4 => '7日間の履歴';
+  String get miscPaywallFreeFeature4 => 'アクティブなルーティンは最大5件';
 
   @override
   String get miscPaywallFreeCta => '現在のプラン';
@@ -4230,19 +4230,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscPaywallTierPlusTagline => '「ジャーナルを育てる。」';
 
   @override
-  String get miscPaywallPlusFeature1 => '無制限トラッカー · 5分野';
+  String get miscPaywallPlusFeature1 => 'トラッカーとルーティンが無制限';
 
   @override
-  String get miscPaywallPlusFeature2 => '毎日のAIインサイト · 4エージェント';
+  String get miscPaywallPlusFeature2 => 'オンデバイスAIジャーナル分析';
 
   @override
-  String get miscPaywallPlusFeature3 => '無制限の履歴 + 検索';
+  String get miscPaywallPlusFeature3 => '領域横断の相関インサイト';
 
   @override
-  String get miscPaywallPlusFeature4 => 'iCloud / Drive バックアップ';
+  String get miscPaywallPlusFeature4 => 'HealthKit / Health Connect 連携';
 
   @override
-  String get miscPaywallPlusFeature5 => '銀行連携 · 2口座';
+  String get miscPaywallPlusFeature5 => '月間ダイジェスト';
 
   @override
   String get miscPaywallPlusCta => 'Plus にする';
@@ -4251,19 +4251,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscPaywallTierProTagline => '「ジャーナルに語らせる。」';
 
   @override
-  String get miscPaywallProFeature1 => 'Plus のすべて';
+  String get miscPaywallProFeature1 => 'Plusのすべて';
 
   @override
-  String get miscPaywallProFeature2 => 'マルチエージェントコーチング · 無制限チャット';
+  String get miscPaywallProFeature2 => '音声Zレポート — AIによる夜の振り返り';
 
   @override
-  String get miscPaywallProFeature3 => '先回りの通知 · 相関エンジン';
+  String get miscPaywallProFeature3 => '高度な分析とトレンド';
 
   @override
-  String get miscPaywallProFeature4 => '無制限の銀行 + OBD-II + ウェアラブル';
+  String get miscPaywallProFeature4 => '暗号化クラウド同期とバックアップ';
 
   @override
-  String get miscPaywallProFeature5 => 'ファミリー共有 · 最大5人';
+  String get miscPaywallProFeature5 => 'データエクスポート（CSV/JSON）';
 
   @override
   String miscPaywallProCta(Object price) {

@@ -7895,7 +7895,7 @@ abstract class AppLocalizations {
   /// No description provided for @miscPaywallTagline.
   ///
   /// In tr, this message translates to:
-  /// **'\"Çoklu-ajan koçluk · proaktif uyarılar · sınırsız tracker.\"'**
+  /// **'\"Cihaz-içi AI içgörüleri · alanlar-arası korelasyon · sınırsız takip.\"'**
   String get miscPaywallTagline;
 
   /// No description provided for @miscPaywallProductsLoadError.
@@ -7943,25 +7943,25 @@ abstract class AppLocalizations {
   /// No description provided for @miscPaywallFreeFeature1.
   ///
   /// In tr, this message translates to:
-  /// **'5 alan, temel takip'**
+  /// **'5 yaşam alanı — temel takip'**
   String get miscPaywallFreeFeature1;
 
   /// No description provided for @miscPaywallFreeFeature2.
   ///
   /// In tr, this message translates to:
-  /// **'3 tracker · günlük log'**
+  /// **'Hızlı ekleme + manuel kayıt'**
   String get miscPaywallFreeFeature2;
 
   /// No description provided for @miscPaywallFreeFeature3.
   ///
   /// In tr, this message translates to:
-  /// **'Haftalık tek AI cümle'**
+  /// **'Haftalık özet'**
   String get miscPaywallFreeFeature3;
 
   /// No description provided for @miscPaywallFreeFeature4.
   ///
   /// In tr, this message translates to:
-  /// **'7 günlük geçmiş'**
+  /// **'En fazla 5 aktif rutin'**
   String get miscPaywallFreeFeature4;
 
   /// No description provided for @miscPaywallFreeCta.
@@ -7979,31 +7979,31 @@ abstract class AppLocalizations {
   /// No description provided for @miscPaywallPlusFeature1.
   ///
   /// In tr, this message translates to:
-  /// **'Sınırsız tracker · 5 alan'**
+  /// **'Sınırsız tracker ve rutin'**
   String get miscPaywallPlusFeature1;
 
   /// No description provided for @miscPaywallPlusFeature2.
   ///
   /// In tr, this message translates to:
-  /// **'Günlük AI içgörü · 4 ajan'**
+  /// **'Cihaz-içi AI günlük analizi'**
   String get miscPaywallPlusFeature2;
 
   /// No description provided for @miscPaywallPlusFeature3.
   ///
   /// In tr, this message translates to:
-  /// **'Sınırsız geçmiş + arama'**
+  /// **'Alanlar-arası korelasyon içgörüleri'**
   String get miscPaywallPlusFeature3;
 
   /// No description provided for @miscPaywallPlusFeature4.
   ///
   /// In tr, this message translates to:
-  /// **'iCloud / Drive yedek'**
+  /// **'HealthKit / Health Connect senkronu'**
   String get miscPaywallPlusFeature4;
 
   /// No description provided for @miscPaywallPlusFeature5.
   ///
   /// In tr, this message translates to:
-  /// **'Banka senkronizasyonu · 2 hesap'**
+  /// **'Aylık özet'**
   String get miscPaywallPlusFeature5;
 
   /// No description provided for @miscPaywallPlusCta.
@@ -8027,25 +8027,25 @@ abstract class AppLocalizations {
   /// No description provided for @miscPaywallProFeature2.
   ///
   /// In tr, this message translates to:
-  /// **'Çoklu-ajan koçluk · sınırsız sohbet'**
+  /// **'Sesli Z-Raporu — AI akşam değerlendirmesi'**
   String get miscPaywallProFeature2;
 
   /// No description provided for @miscPaywallProFeature3.
   ///
   /// In tr, this message translates to:
-  /// **'Proaktif uyarılar · korelasyon motoru'**
+  /// **'Gelişmiş analitik ve trendler'**
   String get miscPaywallProFeature3;
 
   /// No description provided for @miscPaywallProFeature4.
   ///
   /// In tr, this message translates to:
-  /// **'Sınırsız banka + OBD-II + wearable'**
+  /// **'Şifreli bulut senkron + yedekleme'**
   String get miscPaywallProFeature4;
 
   /// No description provided for @miscPaywallProFeature5.
   ///
   /// In tr, this message translates to:
-  /// **'Aile paylaşımı · 5 üyeye kadar'**
+  /// **'Veri dışa aktarımı (CSV/JSON)'**
   String get miscPaywallProFeature5;
 
   /// No description provided for @miscPaywallProCta.

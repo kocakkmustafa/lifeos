@@ -4313,7 +4313,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get miscPaywallTagline =>
-      '\"Coaching multi-agents · alertes proactives · trackers illimités.\"';
+      '\"Analyses IA sur l\'appareil · corrélations entre domaines · suivi illimité.\"';
 
   @override
   String miscPaywallProductsLoadError(Object error) {
@@ -4340,16 +4340,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get miscPaywallTierFreeTagline => '\"Découvrez le journal.\"';
 
   @override
-  String get miscPaywallFreeFeature1 => '5 domaines, suivi de base';
+  String get miscPaywallFreeFeature1 => 'Les 5 domaines de vie — suivi de base';
 
   @override
-  String get miscPaywallFreeFeature2 => '3 trackers · journal quotidien';
+  String get miscPaywallFreeFeature2 => 'Ajout rapide + saisie manuelle';
 
   @override
-  String get miscPaywallFreeFeature3 => 'Une phrase IA par semaine';
+  String get miscPaywallFreeFeature3 => 'Résumé hebdomadaire';
 
   @override
-  String get miscPaywallFreeFeature4 => 'Historique de 7 jours';
+  String get miscPaywallFreeFeature4 => 'Jusqu\'à 5 routines actives';
 
   @override
   String get miscPaywallFreeCta => 'Votre forfait actuel';
@@ -4358,19 +4358,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get miscPaywallTierPlusTagline => '\"Nourrissez le journal.\"';
 
   @override
-  String get miscPaywallPlusFeature1 => 'Trackers illimités · 5 domaines';
+  String get miscPaywallPlusFeature1 => 'Trackers et routines illimités';
 
   @override
-  String get miscPaywallPlusFeature2 => 'Analyse IA quotidienne · 4 agents';
+  String get miscPaywallPlusFeature2 =>
+      'Analyse de journal par IA sur l\'appareil';
 
   @override
-  String get miscPaywallPlusFeature3 => 'Historique illimité + recherche';
+  String get miscPaywallPlusFeature3 => 'Corrélations entre domaines';
 
   @override
-  String get miscPaywallPlusFeature4 => 'Sauvegarde iCloud / Drive';
+  String get miscPaywallPlusFeature4 =>
+      'Synchronisation HealthKit / Health Connect';
 
   @override
-  String get miscPaywallPlusFeature5 => 'Synchronisation bancaire · 2 comptes';
+  String get miscPaywallPlusFeature5 => 'Résumé mensuel';
 
   @override
   String get miscPaywallPlusCta => 'Passer à Plus';
@@ -4379,20 +4381,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get miscPaywallTierProTagline => '\"Laissez le journal parler.\"';
 
   @override
-  String get miscPaywallProFeature1 => 'Tout ce que contient Plus';
+  String get miscPaywallProFeature1 => 'Tout Plus inclus';
 
   @override
-  String get miscPaywallProFeature2 => 'Coaching multi-agents · chat illimité';
+  String get miscPaywallProFeature2 => 'Z-Report vocal — bilan du soir par IA';
 
   @override
-  String get miscPaywallProFeature3 =>
-      'Alertes proactives · moteur de corrélation';
+  String get miscPaywallProFeature3 => 'Analyses avancées et tendances';
 
   @override
-  String get miscPaywallProFeature4 => 'Banque illimitée + OBD-II + wearable';
+  String get miscPaywallProFeature4 =>
+      'Synchronisation et sauvegarde chiffrées';
 
   @override
-  String get miscPaywallProFeature5 => 'Partage familial · jusqu\'à 5 membres';
+  String get miscPaywallProFeature5 => 'Export de données (CSV/JSON)';
 
   @override
   String miscPaywallProCta(Object price) {

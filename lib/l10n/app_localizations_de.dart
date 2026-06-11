@@ -4302,7 +4302,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get miscPaywallTagline =>
-      '\"Multi-Agenten-Coaching · proaktive Hinweise · unbegrenzte Tracker.\"';
+      '\"On-Device-KI-Einblicke · bereichsübergreifende Korrelationen · unbegrenztes Tracking.\"';
 
   @override
   String miscPaywallProductsLoadError(Object error) {
@@ -4329,16 +4329,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get miscPaywallTierFreeTagline => '\"Lerne das Journal kennen.\"';
 
   @override
-  String get miscPaywallFreeFeature1 => '5 Bereiche, einfaches Tracking';
+  String get miscPaywallFreeFeature1 =>
+      'Alle 5 Lebensbereiche — Basis-Tracking';
 
   @override
-  String get miscPaywallFreeFeature2 => '3 Tracker · tägliches Log';
+  String get miscPaywallFreeFeature2 => 'Schnelleingabe + manuelle Einträge';
 
   @override
-  String get miscPaywallFreeFeature3 => 'Ein wöchentlicher KI-Satz';
+  String get miscPaywallFreeFeature3 => 'Wöchentliche Zusammenfassung';
 
   @override
-  String get miscPaywallFreeFeature4 => '7-Tage-Verlauf';
+  String get miscPaywallFreeFeature4 => 'Bis zu 5 aktive Routinen';
 
   @override
   String get miscPaywallFreeCta => 'Dein aktueller Plan';
@@ -4347,19 +4348,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get miscPaywallTierPlusTagline => '\"Füttere das Journal.\"';
 
   @override
-  String get miscPaywallPlusFeature1 => 'Unbegrenzte Tracker · 5 Bereiche';
+  String get miscPaywallPlusFeature1 => 'Unbegrenzte Tracker & Routinen';
 
   @override
-  String get miscPaywallPlusFeature2 => 'Tägliche KI-Einblicke · 4 Agenten';
+  String get miscPaywallPlusFeature2 => 'On-Device-KI-Journalanalyse';
 
   @override
-  String get miscPaywallPlusFeature3 => 'Unbegrenzter Verlauf + Suche';
+  String get miscPaywallPlusFeature3 =>
+      'Bereichsübergreifende Korrelations-Einblicke';
 
   @override
-  String get miscPaywallPlusFeature4 => 'iCloud / Drive-Backup';
+  String get miscPaywallPlusFeature4 => 'HealthKit-/Health-Connect-Sync';
 
   @override
-  String get miscPaywallPlusFeature5 => 'Bank-Synchronisierung · 2 Konten';
+  String get miscPaywallPlusFeature5 => 'Monatliche Zusammenfassung';
 
   @override
   String get miscPaywallPlusCta => 'Auf Plus wechseln';
@@ -4371,18 +4373,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get miscPaywallProFeature1 => 'Alles aus Plus';
 
   @override
-  String get miscPaywallProFeature2 =>
-      'Multi-Agenten-Coaching · unbegrenzter Chat';
+  String get miscPaywallProFeature2 => 'Sprach-Z-Report — KI-Abendbilanz';
 
   @override
-  String get miscPaywallProFeature3 =>
-      'Proaktive Hinweise · Korrelations-Engine';
+  String get miscPaywallProFeature3 => 'Erweiterte Analysen & Trends';
 
   @override
-  String get miscPaywallProFeature4 => 'Unbegrenzt Bank + OBD-II + Wearable';
+  String get miscPaywallProFeature4 => 'Verschlüsselte Cloud-Sync & Backup';
 
   @override
-  String get miscPaywallProFeature5 => 'Familienfreigabe · bis zu 5 Mitglieder';
+  String get miscPaywallProFeature5 => 'Datenexport (CSV/JSON)';
 
   @override
   String miscPaywallProCta(Object price) {

@@ -4264,7 +4264,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get miscPaywallTagline =>
-      '\"Çoklu-ajan koçluk · proaktif uyarılar · sınırsız tracker.\"';
+      '\"Cihaz-içi AI içgörüleri · alanlar-arası korelasyon · sınırsız takip.\"';
 
   @override
   String miscPaywallProductsLoadError(Object error) {
@@ -4291,16 +4291,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get miscPaywallTierFreeTagline => '\"Defteri tanı.\"';
 
   @override
-  String get miscPaywallFreeFeature1 => '5 alan, temel takip';
+  String get miscPaywallFreeFeature1 => '5 yaşam alanı — temel takip';
 
   @override
-  String get miscPaywallFreeFeature2 => '3 tracker · günlük log';
+  String get miscPaywallFreeFeature2 => 'Hızlı ekleme + manuel kayıt';
 
   @override
-  String get miscPaywallFreeFeature3 => 'Haftalık tek AI cümle';
+  String get miscPaywallFreeFeature3 => 'Haftalık özet';
 
   @override
-  String get miscPaywallFreeFeature4 => '7 günlük geçmiş';
+  String get miscPaywallFreeFeature4 => 'En fazla 5 aktif rutin';
 
   @override
   String get miscPaywallFreeCta => 'Mevcut planın';
@@ -4309,19 +4309,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get miscPaywallTierPlusTagline => '\"Defteri besle.\"';
 
   @override
-  String get miscPaywallPlusFeature1 => 'Sınırsız tracker · 5 alan';
+  String get miscPaywallPlusFeature1 => 'Sınırsız tracker ve rutin';
 
   @override
-  String get miscPaywallPlusFeature2 => 'Günlük AI içgörü · 4 ajan';
+  String get miscPaywallPlusFeature2 => 'Cihaz-içi AI günlük analizi';
 
   @override
-  String get miscPaywallPlusFeature3 => 'Sınırsız geçmiş + arama';
+  String get miscPaywallPlusFeature3 => 'Alanlar-arası korelasyon içgörüleri';
 
   @override
-  String get miscPaywallPlusFeature4 => 'iCloud / Drive yedek';
+  String get miscPaywallPlusFeature4 => 'HealthKit / Health Connect senkronu';
 
   @override
-  String get miscPaywallPlusFeature5 => 'Banka senkronizasyonu · 2 hesap';
+  String get miscPaywallPlusFeature5 => 'Aylık özet';
 
   @override
   String get miscPaywallPlusCta => 'Plus\'a geç';
@@ -4333,16 +4333,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get miscPaywallProFeature1 => 'Plus\'taki her şey';
 
   @override
-  String get miscPaywallProFeature2 => 'Çoklu-ajan koçluk · sınırsız sohbet';
+  String get miscPaywallProFeature2 =>
+      'Sesli Z-Raporu — AI akşam değerlendirmesi';
 
   @override
-  String get miscPaywallProFeature3 => 'Proaktif uyarılar · korelasyon motoru';
+  String get miscPaywallProFeature3 => 'Gelişmiş analitik ve trendler';
 
   @override
-  String get miscPaywallProFeature4 => 'Sınırsız banka + OBD-II + wearable';
+  String get miscPaywallProFeature4 => 'Şifreli bulut senkron + yedekleme';
 
   @override
-  String get miscPaywallProFeature5 => 'Aile paylaşımı · 5 üyeye kadar';
+  String get miscPaywallProFeature5 => 'Veri dışa aktarımı (CSV/JSON)';
 
   @override
   String miscPaywallProCta(Object price) {

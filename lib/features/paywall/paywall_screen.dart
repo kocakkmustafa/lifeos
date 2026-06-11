@@ -26,10 +26,11 @@ Future<void> showPaywall(
 
 /// `/paywall` — Claude Design V2.
 ///
-/// 3-tier aylık abonelik:
-///   • Free — "Defteri tanı."
-///   • Plus — $8.90/ay — "Defteri besle."
-///   • Pro  — $17.90/ay — "Defter konuşsun." (ÖNERİLEN)
+/// 3-tier aylık abonelik: Free / Plus / Pro (ÖNERİLEN).
+///
+/// Fiyatlar HER ZAMAN mağaza ürün metadatasından gelir (Apple 3.1.2) —
+/// ürün yüklenemeyen katmanda fiyat "—" + Retry CTA çizilir; sabit
+/// fallback fiyat YOK (gerçek mağaza fiyatından sapan fiyat = red riski).
 ///
 /// Period toggle (Monthly/Yearly/Lifetime) v1.5.0 ile kaldırıldı; sabit
 /// aylık fiyatla net konumlandırma sağlanıyor.
@@ -264,7 +265,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         _TierCard(
           title: 'Plus',
           tagline: l10n.miscPaywallTierPlusTagline,
-          priceParts: _priceParts(plus?.price, SubscriptionTier.plus),
+          priceParts: _priceParts(plus?.price),
           features: [
             (l10n.miscPaywallPlusFeature1, false, false),
             (l10n.miscPaywallPlusFeature2, false, false),
@@ -272,18 +273,20 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             (l10n.miscPaywallPlusFeature4, false, false),
             (l10n.miscPaywallPlusFeature5, false, false),
           ],
-          ctaLabel: l10n.miscPaywallPlusCta,
+          ctaLabel: plus == null ? l10n.retry : l10n.miscPaywallPlusCta,
           ctaMuted: false,
           recommended: false,
           onTap: () =>
               setState(() => _selectedTier = SubscriptionTier.plus),
-          onCta: _isPurchasing ? null : _onContinuePlus,
+          onCta: _isPurchasing
+              ? null
+              : (plus == null ? _retryProducts : _onContinuePlus),
         ),
         const SizedBox(height: 14),
         _TierCard(
           title: 'Pro',
           tagline: l10n.miscPaywallTierProTagline,
-          priceParts: _priceParts(pro?.price, SubscriptionTier.pro),
+          priceParts: _priceParts(pro?.price),
           features: [
             (l10n.miscPaywallProFeature1, false, true),
             (l10n.miscPaywallProFeature2, false, false),
@@ -291,23 +294,33 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             (l10n.miscPaywallProFeature4, false, false),
             (l10n.miscPaywallProFeature5, false, false),
           ],
-          ctaLabel: l10n.miscPaywallProCta(
-              pro?.price ?? _fallbackPrice(SubscriptionTier.pro)),
+          ctaLabel:
+              pro == null ? l10n.retry : l10n.miscPaywallProCta(pro.price),
           ctaMuted: false,
           recommended: true,
           onTap: () =>
               setState(() => _selectedTier = SubscriptionTier.pro),
-          onCta: _isPurchasing ? null : _onContinuePro,
+          onCta: _isPurchasing
+              ? null
+              : (pro == null ? _retryProducts : _onContinuePro),
         ),
       ],
     );
   }
 
-  _PriceParts _priceParts(String? raw, SubscriptionTier tier) {
-    final p = raw ?? _fallbackPrice(tier);
+  // Apple 3.1.2: fiyat YALNIZCA mağaza ürününden gösterilir. Metadata yoksa
+  // (sandbox gecikmesi, Billing kapalı, IAP henüz onaysız) fiyat alanı "—"
+  // kalır ve CTA, ürün listesini yenileyen Retry'a döner.
+  _PriceParts _priceParts(String? raw) {
+    if (raw == null) return const _PriceParts();
     return _PriceParts(
-        amount: p,
+        amount: raw,
         periodLabel: AppLocalizations.of(context)!.miscPaywallPeriodMonthly);
+  }
+
+  void _retryProducts() {
+    setState(() => _errorMessage = null);
+    ref.invalidate(subscriptionProductsProvider);
   }
 
   SubscriptionProduct? _findProduct(
@@ -316,14 +329,6 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           (p) => p?.tier == tier,
           orElse: () => null,
         );
-  }
-
-  /// Mağazadan ürün metadatasi gelmediği durumlar için (build, debug,
-  /// no-network) gösterilen sabit fiyatlar. Production'da App Store /
-  /// Play Console döner — buradaki değerler sadece fallback.
-  String _fallbackPrice(SubscriptionTier tier) {
-    if (tier == SubscriptionTier.pro) return '\$17.90';
-    return '\$8.90';
   }
 
   Future<void> _onContinuePlus() async {
@@ -601,6 +606,13 @@ class _PriceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final amount = parts.amount ?? '';
+    if (amount.isEmpty) {
+      // Mağaza fiyatı henüz yok — uydurma fiyat yerine placeholder
+      // (CTA bu durumda Retry gösterir).
+      return Text('—',
+          style: LifeType.numLarge(context)
+              .copyWith(fontSize: 32, color: LifeTokens.inkTertiary));
+    }
     // Para birimi sembolünü öndeki ilk non-digit char olarak yakala
     // (ör. "$8.90" → "$" + "8.90"; "₺99,99" → "₺" + "99,99").
     String currency = '';
