@@ -385,6 +385,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brainSettingsDownloadAi => 'Download Brain AI';
 
   @override
+  String get brainModelDownloadConfirmTitle => 'Download the AI model?';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'The on-device AI model is a large download (~2.4 GB). Wi-Fi is recommended — cellular data may incur charges. It\'s optional: everything else in LifeOS works without it, and your data never leaves the device.';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'Download';
+
+  @override
   String get brainSettingsCycleSection => '🩸 PERIOD / CYCLE TRACKING';
 
   @override
@@ -4270,7 +4280,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get miscPaywallTagline =>
-      '\"Multi-agent coaching · proactive alerts · unlimited trackers.\"';
+      '\"On-device AI insights · cross-domain correlations · unlimited tracking.\"';
 
   @override
   String miscPaywallProductsLoadError(Object error) {
@@ -4297,16 +4307,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get miscPaywallTierFreeTagline => '\"Get to know the journal.\"';
 
   @override
-  String get miscPaywallFreeFeature1 => '5 domains, basic tracking';
+  String get miscPaywallFreeFeature1 => 'All 5 life domains — basic tracking';
 
   @override
-  String get miscPaywallFreeFeature2 => '3 trackers · daily log';
+  String get miscPaywallFreeFeature2 => 'Quick add + manual logging';
 
   @override
-  String get miscPaywallFreeFeature3 => 'One weekly AI sentence';
+  String get miscPaywallFreeFeature3 => 'Weekly digest';
 
   @override
-  String get miscPaywallFreeFeature4 => '7-day history';
+  String get miscPaywallFreeFeature4 => 'Up to 5 active routines';
 
   @override
   String get miscPaywallFreeCta => 'Your current plan';
@@ -4315,19 +4325,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get miscPaywallTierPlusTagline => '\"Feed the journal.\"';
 
   @override
-  String get miscPaywallPlusFeature1 => 'Unlimited trackers · 5 domains';
+  String get miscPaywallPlusFeature1 => 'Unlimited trackers & routines';
 
   @override
-  String get miscPaywallPlusFeature2 => 'Daily AI insight · 4 agents';
+  String get miscPaywallPlusFeature2 => 'On-device AI journal analysis';
 
   @override
-  String get miscPaywallPlusFeature3 => 'Unlimited history + search';
+  String get miscPaywallPlusFeature3 => 'Cross-domain correlation insights';
 
   @override
-  String get miscPaywallPlusFeature4 => 'iCloud / Drive backup';
+  String get miscPaywallPlusFeature4 => 'HealthKit / Health Connect sync';
 
   @override
-  String get miscPaywallPlusFeature5 => 'Bank sync · 2 accounts';
+  String get miscPaywallPlusFeature5 => 'Monthly digest';
 
   @override
   String get miscPaywallPlusCta => 'Go Plus';
@@ -4339,16 +4349,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get miscPaywallProFeature1 => 'Everything in Plus';
 
   @override
-  String get miscPaywallProFeature2 => 'Multi-agent coaching · unlimited chat';
+  String get miscPaywallProFeature2 => 'Voice Z-Report — AI evening debrief';
 
   @override
-  String get miscPaywallProFeature3 => 'Proactive alerts · correlation engine';
+  String get miscPaywallProFeature3 => 'Advanced analytics & trends';
 
   @override
-  String get miscPaywallProFeature4 => 'Unlimited bank + OBD-II + wearable';
+  String get miscPaywallProFeature4 => 'Encrypted cloud sync & backup';
 
   @override
-  String get miscPaywallProFeature5 => 'Family sharing · up to 5 members';
+  String get miscPaywallProFeature5 => 'Data export (CSV/JSON)';
 
   @override
   String miscPaywallProCta(Object price) {

@@ -385,6 +385,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get brainSettingsDownloadAi => 'Загрузить ИИ мозга';
 
   @override
+  String get brainModelDownloadConfirmTitle => 'Скачать ИИ-модель?';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'ИИ-модель на устройстве — это большая загрузка (~2,4 ГБ). Рекомендуется Wi-Fi — в мобильной сети возможны расходы. Это необязательно: всё остальное в LifeOS работает без неё, и ваши данные не покидают устройство.';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'Скачать';
+
+  @override
   String get brainSettingsCycleSection => '🩸 ОТСЛЕЖИВАНИЕ МЕНСТРУАЦИИ / ЦИКЛА';
 
   @override
@@ -4291,7 +4301,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get miscPaywallTagline =>
-      '«Мультиагентный коучинг · проактивные оповещения · безлимитные трекеры.»';
+      '\"ИИ-инсайты на устройстве · корреляции между сферами · безлимитный трекинг.\"';
 
   @override
   String miscPaywallProductsLoadError(Object error) {
@@ -4318,16 +4328,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get miscPaywallTierFreeTagline => '«Знакомство с дневником.»';
 
   @override
-  String get miscPaywallFreeFeature1 => '5 разделов, базовый трекинг';
+  String get miscPaywallFreeFeature1 => 'Все 5 сфер жизни — базовый трекинг';
 
   @override
-  String get miscPaywallFreeFeature2 => '3 трекера · ежедневный лог';
+  String get miscPaywallFreeFeature2 => 'Быстрое добавление + ручной ввод';
 
   @override
-  String get miscPaywallFreeFeature3 => 'Одна AI-фраза в неделю';
+  String get miscPaywallFreeFeature3 => 'Еженедельный дайджест';
 
   @override
-  String get miscPaywallFreeFeature4 => 'История за 7 дней';
+  String get miscPaywallFreeFeature4 => 'До 5 активных рутин';
 
   @override
   String get miscPaywallFreeCta => 'Ваш текущий план';
@@ -4336,19 +4346,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get miscPaywallTierPlusTagline => '«Питай дневник.»';
 
   @override
-  String get miscPaywallPlusFeature1 => 'Безлимитные трекеры · 5 разделов';
+  String get miscPaywallPlusFeature1 => 'Безлимитные трекеры и рутины';
 
   @override
-  String get miscPaywallPlusFeature2 => 'Ежедневная AI-аналитика · 4 агента';
+  String get miscPaywallPlusFeature2 => 'ИИ-анализ дневника на устройстве';
 
   @override
-  String get miscPaywallPlusFeature3 => 'Безлимитная история + поиск';
+  String get miscPaywallPlusFeature3 => 'Корреляции между сферами жизни';
 
   @override
-  String get miscPaywallPlusFeature4 => 'Резервная копия в iCloud / Drive';
+  String get miscPaywallPlusFeature4 =>
+      'Синхронизация HealthKit / Health Connect';
 
   @override
-  String get miscPaywallPlusFeature5 => 'Синхронизация с банком · 2 счёта';
+  String get miscPaywallPlusFeature5 => 'Ежемесячный дайджест';
 
   @override
   String get miscPaywallPlusCta => 'Перейти на Plus';
@@ -4360,19 +4371,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get miscPaywallProFeature1 => 'Всё из Plus';
 
   @override
-  String get miscPaywallProFeature2 =>
-      'Мультиагентный коучинг · безлимитный чат';
+  String get miscPaywallProFeature2 => 'Голосовой Z-отчёт — вечерний ИИ-разбор';
 
   @override
-  String get miscPaywallProFeature3 =>
-      'Проактивные оповещения · движок корреляций';
+  String get miscPaywallProFeature3 => 'Расширенная аналитика и тренды';
 
   @override
   String get miscPaywallProFeature4 =>
-      'Безлимитные банки + OBD-II + носимые устройства';
+      'Шифрованная облачная синхронизация и бэкап';
 
   @override
-  String get miscPaywallProFeature5 => 'Семейный доступ · до 5 участников';
+  String get miscPaywallProFeature5 => 'Экспорт данных (CSV/JSON)';
 
   @override
   String miscPaywallProCta(Object price) {

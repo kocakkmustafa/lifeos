@@ -377,6 +377,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSettingsDownloadAi => '브레인 AI 다운로드';
 
   @override
+  String get brainModelDownloadConfirmTitle => 'AI 모델을 다운로드할까요?';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      '온디바이스 AI 모델은 대용량 다운로드입니다(약 2.4 GB). Wi-Fi 권장 — 모바일 데이터 사용 시 요금이 발생할 수 있습니다. 선택 사항입니다: LifeOS의 다른 모든 기능은 모델 없이도 작동하며, 데이터는 기기 밖으로 나가지 않습니다.';
+
+  @override
+  String get brainModelDownloadConfirmCta => '다운로드';
+
+  @override
   String get brainSettingsCycleSection => '🩸 생리 / 주기 추적';
 
   @override
@@ -4192,7 +4202,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscPaywallHero => 'Premium으로\n더 깊이.';
 
   @override
-  String get miscPaywallTagline => '\"멀티 에이전트 코칭 · 선제적 알림 · 무제한 트래커.\"';
+  String get miscPaywallTagline => '\"온디바이스 AI 인사이트 · 영역 간 상관관계 · 무제한 트래킹.\"';
 
   @override
   String miscPaywallProductsLoadError(Object error) {
@@ -4219,16 +4229,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscPaywallTierFreeTagline => '\"저널을 알아가기.\"';
 
   @override
-  String get miscPaywallFreeFeature1 => '5개 영역, 기본 추적';
+  String get miscPaywallFreeFeature1 => '5개 라이프 영역 — 기본 트래킹';
 
   @override
-  String get miscPaywallFreeFeature2 => '트래커 3개 · 일일 기록';
+  String get miscPaywallFreeFeature2 => '빠른 추가 + 수동 기록';
 
   @override
-  String get miscPaywallFreeFeature3 => '주간 AI 한 문장';
+  String get miscPaywallFreeFeature3 => '주간 다이제스트';
 
   @override
-  String get miscPaywallFreeFeature4 => '7일 기록';
+  String get miscPaywallFreeFeature4 => '활성 루틴 최대 5개';
 
   @override
   String get miscPaywallFreeCta => '현재 플랜';
@@ -4237,19 +4247,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscPaywallTierPlusTagline => '\"저널을 채우기.\"';
 
   @override
-  String get miscPaywallPlusFeature1 => '무제한 트래커 · 5개 영역';
+  String get miscPaywallPlusFeature1 => '무제한 트래커와 루틴';
 
   @override
-  String get miscPaywallPlusFeature2 => '일일 AI 인사이트 · 에이전트 4개';
+  String get miscPaywallPlusFeature2 => '온디바이스 AI 저널 분석';
 
   @override
-  String get miscPaywallPlusFeature3 => '무제한 기록 + 검색';
+  String get miscPaywallPlusFeature3 => '영역 간 상관관계 인사이트';
 
   @override
-  String get miscPaywallPlusFeature4 => 'iCloud / Drive 백업';
+  String get miscPaywallPlusFeature4 => 'HealthKit / Health Connect 동기화';
 
   @override
-  String get miscPaywallPlusFeature5 => '은행 동기화 · 계좌 2개';
+  String get miscPaywallPlusFeature5 => '월간 다이제스트';
 
   @override
   String get miscPaywallPlusCta => 'Plus로 전환';
@@ -4258,19 +4268,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscPaywallTierProTagline => '\"저널이 말하게 하기.\"';
 
   @override
-  String get miscPaywallProFeature1 => 'Plus의 모든 것';
+  String get miscPaywallProFeature1 => 'Plus의 모든 기능';
 
   @override
-  String get miscPaywallProFeature2 => '멀티 에이전트 코칭 · 무제한 채팅';
+  String get miscPaywallProFeature2 => '음성 Z-리포트 — AI 저녁 리뷰';
 
   @override
-  String get miscPaywallProFeature3 => '선제적 알림 · 상관관계 엔진';
+  String get miscPaywallProFeature3 => '고급 분석과 트렌드';
 
   @override
-  String get miscPaywallProFeature4 => '무제한 은행 + OBD-II + 웨어러블';
+  String get miscPaywallProFeature4 => '암호화된 클라우드 동기화·백업';
 
   @override
-  String get miscPaywallProFeature5 => '가족 공유 · 최대 5명';
+  String get miscPaywallProFeature5 => '데이터 내보내기 (CSV/JSON)';
 
   @override
   String miscPaywallProCta(Object price) {

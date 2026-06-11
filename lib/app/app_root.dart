@@ -42,11 +42,10 @@ class _AppRootState extends ConsumerState<AppRoot> {
         }
       });
     }
-    // Initialize the routine notification service + rehydrate any
-    // existing reminders. The default no-op impl just logs; the real
-    // awesome_notifications impl will land in faz 1.1.2 and will
-    // re-register OS-level schedules on every app boot. Fire-and-forget
-    // so we don't block first-frame.
+    // Initialize the routine notification service (production impl:
+    // AwesomeRoutineNotificationService) + rehydrate reminders so OS-level
+    // schedules match DB state on every boot. Fire-and-forget so we don't
+    // block first-frame.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         final svc = ref.read(routineNotificationServiceProvider);

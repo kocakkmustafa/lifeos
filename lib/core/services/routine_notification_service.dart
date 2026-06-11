@@ -12,11 +12,10 @@ import 'package:lifeos/domain/models/cross_module/routine.dart';
 
 /// Boundary around the platform notification scheduler.
 ///
-/// Faz 1.1.1 ships the interface + a `NoOpRoutineNotificationService`
-/// so every call site (Builder save, soft-delete, app boot) is wired.
-/// Faz 1.1.2 will drop in an `AwesomeNotificationsRoutineNotificationService`
-/// behind the same interface without touching callers — pod install +
-/// iOS Info.plist + Android channel config land in that PR.
+/// Production binds [AwesomeRoutineNotificationService] (provider at the
+/// bottom of this file) — reminders DO fire at OS level.
+/// [NoOpRoutineNotificationService] remains as the test/E2E double so suites
+/// run without platform channels.
 abstract class RoutineNotificationService {
   /// One-time init at app boot (request permissions, configure channels).
   /// Idempotent — safe to call multiple times.
@@ -36,12 +35,8 @@ abstract class RoutineNotificationService {
   Future<void> rehydrateAll();
 }
 
-/// Default impl — logs the intent but does nothing platform-side.
-///
-/// Kept in core so the rest of the app can be wired today without any
-/// platform-specific risk. When `awesome_notifications` is added in
-/// Faz 1.1.2, the provider override flips to the real impl and every
-/// existing call site picks up the change.
+/// Test/E2E double — logs the intent but does nothing platform-side.
+/// Production uses [AwesomeRoutineNotificationService] below.
 class NoOpRoutineNotificationService implements RoutineNotificationService {
   NoOpRoutineNotificationService(this._db);
 

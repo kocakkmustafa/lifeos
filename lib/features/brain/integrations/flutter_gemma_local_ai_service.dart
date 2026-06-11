@@ -31,6 +31,7 @@ import 'dart:typed_data' show Uint8List;
 
 import 'package:flutter_gemma/flutter_gemma.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 
 /// HuggingFace erişim token'ı (gated Gemma + EmbeddingGemma indirme için).
@@ -268,10 +269,41 @@ class FlutterGemmaLocalAiService implements LocalAiService {
   // Yaşam döngüsü
   // ─────────────────────────────────────────────────────────────────────────
 
+  /// Apple 4.2.3(ii): büyük model indirmesi yalnızca kullanıcının boyut +
+  /// hücresel-veri uyarısıyla verdiği açık onaydan sonra başlayabilir. Onay
+  /// bir kez verilir ve kalıcıdır (app_meta) — sonraki boot'larda
+  /// [ensureReady] kaldığı yerden devam eder.
+  static const String _kDownloadConsentMetaKey = 'gemmaDownloadConsentV1';
+
+  static bool hasDownloadConsent() {
+    try {
+      return (HiveService.readAppMeta()?[_kDownloadConsentMetaKey] as bool?) ??
+          false;
+    } catch (_) {
+      return false; // Hive hazır değilse güvenli taraf: indirme yok.
+    }
+  }
+
+  static Future<void> grantDownloadConsent() async {
+    try {
+      final meta = HiveService.readAppMeta() ?? {};
+      await HiveService.writeAppMeta({...meta, _kDownloadConsentMetaKey: true});
+    } catch (_) {
+      // Kalıcılaşamazsa bir dahaki sefere yeniden sorulur.
+    }
+  }
+
   /// Lazy init: model indir (gerekirse) + yükle. İdempotent ve tek-uçuş —
   /// eşzamanlı çağrılar aynı Future'ı paylaşır. ASLA patlamaz; başarısızlıkta
   /// `_loaded=false` kalır ve sonraki çağrılar güvenli boş döner.
-  Future<void> ensureReady() => _initFuture ??= _init();
+  ///
+  /// Onay kapısı: kullanıcı indirmeyi onaylamadan HİÇBİR
+  /// isAvailable()/activeModel() çağrısı indirme tetikleyemez — Brain
+  /// Settings ekranının açılışındaki status okuması dahil (4.2.3(ii)).
+  Future<void> ensureReady() {
+    if (!hasDownloadConsent()) return Future.value();
+    return _initFuture ??= _init();
+  }
 
   /// [ensureReady] için açık alias (üst-katman okunabilirliği).
   Future<void> init() => ensureReady();

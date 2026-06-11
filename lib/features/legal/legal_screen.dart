@@ -99,7 +99,8 @@ const privacyPolicyDoc = LegalDoc(
         '• Finans: işlem, bütçe, hedef, abonelik kayıtları',
         '• Yaşam: alışkanlık, journal, şükran, vizyon',
         '• Kullanım: oturum süreleri, crash raporları (Sentry, opt-out mümkün)',
-        '• AI: Gemini\'ye gönderilen sorular (sadece açık onayınla)',
+        '• AI: tüm AI analizi cihaz üzerinde çalışır — bulut AI bu sürümde '
+            'kapalıdır, soruların ve günlüklerin cihazdan çıkmaz',
       ],
     ),
     LegalSection(
@@ -116,7 +117,8 @@ const privacyPolicyDoc = LegalDoc(
       heading: '3. Üçüncü taraf servisler',
       paragraphs: [
         '• Supabase (auth + sync): EU/Almanya bölgesi, GDPR uyumlu.',
-        '• Google Gemini AI: AI asistan ve mentor için, sadece açık onayınla.',
+        '• Bulut AI: bu sürümde derleme düzeyinde devre dışı — AI asistan ve '
+            'mentor cihaz-içi modelle (Gemma) çalışır.',
         '• Sentry: crash takibi (kişisel veri içermez, opt-out edilebilir).',
         '• Apple App Store / Google Play Billing: abonelik yönetimi.',
         '• Apple Health / Google Fit: sadece sen izin verirsen okunur.',
@@ -125,9 +127,11 @@ const privacyPolicyDoc = LegalDoc(
     LegalSection(
       heading: '4. AI veri kullanımı',
       paragraphs: [
-        'Gemini AI\'a yalnızca senin gönderdiğin sorular ve seçtiğin bağlam '
-            'iletilir. Geçmiş verilerin AI eğitiminde KULLANILMAZ. AI özelliğini '
-            'tamamen kapatmak için: Ben → Gizlilik → AI\'yi devre dışı bırak.',
+        'AI analizi cihaz-içi modelle (Gemma) yapılır; günlüklerin ve soruların '
+            'cihazdan çıkmaz. Bulut AI bu sürümde kapalıdır — ileride açılırsa, '
+            'veri gönderilmeden önce ayrı ve açık onayın istenir. Verilerin AI '
+            'eğitiminde KULLANILMAZ. AI özelliğini tamamen kapatmak için: '
+            'Ben → Gizlilik → AI\'yi devre dışı bırak.',
       ],
     ),
     LegalSection(

@@ -381,6 +381,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainSettingsDownloadAi => 'تنزيل ذكاء الدماغ';
 
   @override
+  String get brainModelDownloadConfirmTitle =>
+      'هل تريد تنزيل نموذج الذكاء الاصطناعي؟';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'نموذج الذكاء الاصطناعي على الجهاز تنزيل كبير (~2.4 غيغابايت). يُنصح باستخدام Wi-Fi — قد تُفرض رسوم على بيانات الجوال. وهو اختياري: كل ميزات LifeOS الأخرى تعمل بدونه، وبياناتك لا تغادر جهازك أبدًا.';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'تنزيل';
+
+  @override
   String get brainSettingsCycleSection => '🩸 تتبّع الدورة الشهرية';
 
   @override
@@ -4256,7 +4267,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get miscPaywallTagline =>
-      '\"تدريب متعدد الوكلاء · تنبيهات استباقية · أدوات تتبع غير محدودة.\"';
+      '\"رؤى ذكاء اصطناعي على الجهاز · ارتباطات بين المجالات · تتبّع غير محدود.\"';
 
   @override
   String miscPaywallProductsLoadError(Object error) {
@@ -4283,17 +4294,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get miscPaywallTierFreeTagline => '\"تعرّف على الدفتر.\"';
 
   @override
-  String get miscPaywallFreeFeature1 => '5 مجالات، تتبع أساسي';
+  String get miscPaywallFreeFeature1 => 'مجالات الحياة الخمسة — تتبّع أساسي';
 
   @override
-  String get miscPaywallFreeFeature2 => '3 أدوات تتبع · سجل يومي';
+  String get miscPaywallFreeFeature2 => 'إضافة سريعة + تسجيل يدوي';
 
   @override
-  String get miscPaywallFreeFeature3 =>
-      'جملة واحدة أسبوعيًا من الذكاء الاصطناعي';
+  String get miscPaywallFreeFeature3 => 'ملخّص أسبوعي';
 
   @override
-  String get miscPaywallFreeFeature4 => 'سجل 7 أيام';
+  String get miscPaywallFreeFeature4 => 'حتى 5 روتينات نشطة';
 
   @override
   String get miscPaywallFreeCta => 'خطتك الحالية';
@@ -4302,19 +4312,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get miscPaywallTierPlusTagline => '\"غذِّ الدفتر.\"';
 
   @override
-  String get miscPaywallPlusFeature1 => 'أدوات تتبع غير محدودة · 5 مجالات';
+  String get miscPaywallPlusFeature1 => 'متتبّعات وروتينات غير محدودة';
 
   @override
-  String get miscPaywallPlusFeature2 => 'رؤى يومية بالذكاء الاصطناعي · 4 وكلاء';
+  String get miscPaywallPlusFeature2 =>
+      'تحليل اليوميات بالذكاء الاصطناعي على الجهاز';
 
   @override
-  String get miscPaywallPlusFeature3 => 'سجل غير محدود + بحث';
+  String get miscPaywallPlusFeature3 => 'رؤى الارتباط بين المجالات';
 
   @override
-  String get miscPaywallPlusFeature4 => 'نسخ احتياطي على iCloud / Drive';
+  String get miscPaywallPlusFeature4 => 'مزامنة HealthKit / Health Connect';
 
   @override
-  String get miscPaywallPlusFeature5 => 'مزامنة بنكية · حسابان';
+  String get miscPaywallPlusFeature5 => 'ملخّص شهري';
 
   @override
   String get miscPaywallPlusCta => 'الانتقال إلى Plus';
@@ -4327,17 +4338,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get miscPaywallProFeature2 =>
-      'تدريب متعدد الوكلاء · محادثة غير محدودة';
+      'تقرير Z الصوتي — مراجعة مسائية بالذكاء الاصطناعي';
 
   @override
-  String get miscPaywallProFeature3 => 'تنبيهات استباقية · محرك الارتباط';
+  String get miscPaywallProFeature3 => 'تحليلات متقدمة واتجاهات';
 
   @override
-  String get miscPaywallProFeature4 =>
-      'بنوك غير محدودة + OBD-II + الأجهزة القابلة للارتداء';
+  String get miscPaywallProFeature4 => 'مزامنة ونسخ احتياطي مشفّران';
 
   @override
-  String get miscPaywallProFeature5 => 'مشاركة عائلية · حتى 5 أعضاء';
+  String get miscPaywallProFeature5 => 'تصدير البيانات (CSV/JSON)';
 
   @override
   String miscPaywallProCta(Object price) {

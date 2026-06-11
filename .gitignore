@@ -6,6 +6,9 @@
 .flutter-plugins-dependencies
 .packages
 build/
+# build, iCloud-codesign sorunu nedeniyle ~/lifeos_buildout'a SYMLINK'tir;
+# `build/` dizin pattern'i symlink dosyasını yakalamaz — ikisini de ignore et.
+/build
 
 # IDE / OS
 *.iml

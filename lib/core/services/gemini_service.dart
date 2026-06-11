@@ -133,6 +133,9 @@ Rules:
 
   static Future<String> generateDailyInsight(
       List<Map<String, dynamic>> dailyLogs, Map<String, dynamic> trends) async {
+    // Cloud AI kapalıyken (AiConfig.cloudAiEnabled=false) HİÇBİR istek
+    // çıkmaz — prompt kişisel log/trend verisi içerir (Apple 5.1.2(i)).
+    if (!AiConfig.isConfigured) return "Keep going! You're doing great.";
     // Prepare context
     final logSummary = dailyLogs
         .map((l) => "${l['label']}: ${l['value']} ${l['unit']}")
@@ -195,6 +198,9 @@ Example: "Great job on the reading habit, it's up 50% this week! Remember to sta
   }
 
   static Future<Map<String, dynamic>?> analyzeHealthInput(String text) async {
+    // Cloud AI kapalı → istek atmadan sessizce vazgeç (caller'lar null'ı
+    // "AI yok" olarak ele alır).
+    if (!AiConfig.isConfigured) return null;
     const prompt = '''
 Analyze the input for Health/Performance data and return a JSON object.
 - If it's a Strength Workout: {"type": "strength", "programName": "...", "exercises": {"Bench Press": [{"weight": 80, "reps": 8, "rpe": 9, "restTimeSeconds": 60}]}}
@@ -250,6 +256,13 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
   }
 
   static Future<String> analyzeAndProcess(String userText) async {
+    // KRİTİK: bu guard network çağrısından ÖNCE durur — prompt kimlik
+    // bağlamı (yaş, rahatsızlıklar, ilaçlar) + hafıza özetleri içerir ve
+    // key geçersiz olsa bile gövde Google'a iletilmiş olurdu (5.1.2(i)).
+    if (!AiConfig.isConfigured) {
+      throw const AiServiceException(
+          'Bulut AI bu sürümde kapalı — analiz cihaz-içi AI ile yapılır.');
+    }
     // Load User Identity, Smart Memory and long-term memory cards.
     final identityContext = await _loadIdentityContext();
     final memoryContext = await _loadSmartMemoryContext();
@@ -327,6 +340,11 @@ Return ONLY the JSON. Do not include markdown formatting or extra text.
   }
 
   static Future<String> analyzeImage(File imageFile, String userPrompt) async {
+    // Görsel + kimlik bağlamı cihazdan çıkmadan kes (bkz. analyzeAndProcess).
+    if (!AiConfig.isConfigured) {
+      throw const AiServiceException(
+          'Bulut AI bu sürümde kapalı — analiz cihaz-içi AI ile yapılır.');
+    }
     final identityContext = await _loadIdentityContext();
     final memoryContext = await _loadSmartMemoryContext();
 
