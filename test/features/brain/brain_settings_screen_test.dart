@@ -181,7 +181,7 @@ void main() {
   });
 
   testWidgets(
-      '"Beyin AI\'sını indir" → GERÇEK indirme/yükleme tetikler (stub değil)',
+      '"Beyin AI\'sını indir" → 4.2.3(ii) onay dialogu → onayla → GERÇEK indirme tetiklenir',
       (tester) async {
     _useTallView(tester);
     final repo = await _populatedRepo(count: 1);
@@ -190,15 +190,44 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     await tester.tap(find.widgetWithText(LifeButton, 'Beyin AI\'sını indir'));
-    await tester.pump(); // "indiriliyor/yükleniyor…" snackbar #1 belirir
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
 
-    // Buton artık STUB DEĞİL: ensureReady (indir+yükle) yolunu tetikler →
-    // kullanıcıya "indiriliyor" bilgisi verilir. (Stub AI olduğundan akış
-    // sonunda güvenli başarısızlık döner, ama tetiklenen yol GERÇEK.)
+    // Apple 4.2.3(ii): indirme başlamadan ÖNCE boyut + Wi-Fi uyarılı onay.
+    expect(find.text('AI modeli indirilsin mi?'), findsOneWidget);
+    expect(find.textContaining('2,4 GB'), findsOneWidget);
+
+    // Onayla → gerçek indirme/yükleme yolu tetiklenir → "indiriliyor"
+    // snackbar'ı. (Stub AI olduğundan akış sonunda güvenli başarısızlık
+    // döner, ama tetiklenen yol GERÇEK.)
+    await tester.tap(find.widgetWithText(ElevatedButton, 'İndir'));
+    await tester.pump(); // dialog kapanır
+    await tester.pump(); // snackbar belirir
+
     expect(find.textContaining('indiriliyor'), findsOneWidget);
 
     // Async akış otursun (stub isAvailable=false çözülür) → patlama yok.
     await tester.pump(const Duration(milliseconds: 50));
+  });
+
+  testWidgets('"Beyin AI\'sını indir" → İptal → indirme tetiklenmez',
+      (tester) async {
+    _useTallView(tester);
+    final repo = await _populatedRepo(count: 1);
+    await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.tap(find.widgetWithText(LifeButton, 'Beyin AI\'sını indir'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.tap(find.widgetWithText(TextButton, 'İptal'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // Onay verilmedi → indirme yolu hiç tetiklenmedi (snackbar yok).
+    expect(find.textContaining('indiriliyor'), findsNothing);
   });
 
   testWidgets(
