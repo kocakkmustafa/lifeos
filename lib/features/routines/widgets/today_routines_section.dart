@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -135,7 +136,7 @@ class TodayRoutinesSection extends ConsumerWidget {
   }
 }
 
-class _RoutineRow extends StatelessWidget {
+class _RoutineRow extends StatefulWidget {
   final String name;
   final String meta;
   final bool isKind;
@@ -149,6 +150,25 @@ class _RoutineRow extends StatelessWidget {
   });
 
   @override
+  State<_RoutineRow> createState() => _RoutineRowState();
+}
+
+class _RoutineRowState extends State<_RoutineRow> {
+  /// Kutlama standardı (Faz 1.3): tamamlama anında haptic + ≤300ms ikon
+  /// "pop"u. Animasyon repo yazımından ÖNCE oynar ki satır aktif listeden
+  /// düşmeden görünür olsun; akışı bloklamaz, atlanabilir dozda kısa.
+  bool _celebrating = false;
+
+  Future<void> _handleComplete() async {
+    if (_celebrating) return;
+    HapticFeedback.mediumImpact();
+    setState(() => _celebrating = true);
+    await Future<void>.delayed(const Duration(milliseconds: 280));
+    await widget.onComplete();
+    if (mounted) setState(() => _celebrating = false);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -160,13 +180,13 @@ class _RoutineRow extends StatelessWidget {
               Row(children: [
                 Expanded(
                   child: Text(
-                    name,
+                    widget.name,
                     style: LifeType.body(context).copyWith(fontSize: 15),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (isKind)
+                if (widget.isKind)
                   Padding(
                     padding: const EdgeInsets.only(left: 4),
                     child: Tooltip(
@@ -179,16 +199,30 @@ class _RoutineRow extends StatelessWidget {
                   ),
               ]),
               const SizedBox(height: 1),
-              Text(meta,
+              Text(widget.meta,
                   style: LifeType.caption(context).copyWith(
                       color: LifeTokens.inkSecondary, fontSize: 11)),
             ],
           ),
         ),
         IconButton(
-          onPressed: onComplete,
-          icon: const Icon(Icons.check_circle_outline,
-              color: LifeTokens.accent, size: 22),
+          onPressed: _handleComplete,
+          icon: AnimatedScale(
+            scale: _celebrating ? 1.35 : 1.0,
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutBack,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 160),
+              child: Icon(
+                _celebrating
+                    ? Icons.check_circle
+                    : Icons.check_circle_outline,
+                key: ValueKey(_celebrating),
+                color: _celebrating ? LifeTokens.success : LifeTokens.accent,
+                size: 22,
+              ),
+            ),
+          ),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
           tooltip: AppLocalizations.of(context)!.routinesTodayCompleteTooltip,
