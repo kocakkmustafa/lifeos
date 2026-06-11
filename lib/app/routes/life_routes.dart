@@ -1,6 +1,5 @@
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/life/life_dashboard_screen.dart';
-import 'package:lifeos/features/insights/insights_page.dart';
 import 'package:lifeos/features/paywall/paywall_sheet.dart';
 import 'package:lifeos/features/brain/presentation/domain_content_screen.dart';
 import 'package:lifeos/features/life/screens/goal_setting_screen.dart';
@@ -47,9 +46,6 @@ final List<RouteBase> lifeRoutes = [
             items: [],
             emptyMessage: 'Bugünün özeti birikince burada belirir.')),
   ),
-  GoRoute(
-      path: '/life/insights', builder: (_, __) => const InsightsPage()),
-
   // ── Vehicle ──────────────────────────────────────────
   GoRoute(
       path: '/vehicle',

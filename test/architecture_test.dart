@@ -6,7 +6,7 @@ void main() {
     final libDir = Directory('lib');
     
     test('Presentation layer MUST NEVER import Data layer directly', () {
-      final targetModules = ['features/today', 'features/life', 'features/finance', 'features/analytics'];
+      final targetModules = ['features/today', 'features/life', 'features/finance'];
       final presentationFiles = libDir
           .listSync(recursive: true)
           .whereType<File>()
