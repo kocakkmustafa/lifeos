@@ -64,13 +64,11 @@ Uygulamayı kullanırken aşağıdaki veriler cihazınızda oluşturulur ve sakl
 
 ### 3.3 Üçüncü Taraf Entegrasyonları Aracılığıyla Toplanan Veriler
 
-#### Google Gemini AI Entegrasyonu (İsteğe Bağlı)
-Günlük analizi için Google Gemini AI kullanılması durumunda:
-- **Veri Akışı:** Yalnızca seçilen günlük yazıları kullanıcının API anahtarı aracılığıyla Google sunucularına gönderilir
-- **Veriler:** Seçilen günlük yazıları ve metin analizi için gerekli bağlam
-- **Saklama:** Google'ın kendi politikalarına göre saklanır (bkz. Google Gizlilik Politikası)
-- **Kontrol:** Tamamen isteğe bağlı olup, devre dışı bırakılabilir
-- **İsteğe Bağlı Kullanıcı API Anahtarı:** Kullanıcı kendi Google API anahtarını sağlıyorsa, Google ile doğrudan iletişim kurulur
+#### Yapay Zeka (Cihaz-İçi)
+AI analizi cihaz-içi modelle (Gemma) yapılır; günlükleriniz ve sorularınız
+cihazdan çıkmaz. **Bulut AI bu sürümde derleme düzeyinde kapalıdır** — ileride
+etkinleştirilirse, veri gönderilmeden önce ayrı ve açık onayınız istenir ve bu
+politika güncellenir.
 
 #### Apple HealthKit (iOS)
 - Verileri paylaşmak için açık onay gerektirir
@@ -122,7 +120,7 @@ Maksimum güvenlik için:
 
 ### 4.4 İletişim Güvenliği
 
-Google Gemini API ile iletişim:
+Dış servislerle iletişim (Supabase senkronu, fiyat/haber/hava API'leri):
 - TLS/SSL şifreleme kullanılır
 - HTTPS protokolü ile iletişim kurulur
 - İstek imzalanır ve doğrulanır
@@ -142,11 +140,10 @@ Cloud sinkronizasyonu etkinleştirilirse:
 - Devre dışı bırakıldığında, yeni veriler sunucuda saklanmaz
 - Önceden senkronize edilen veriler silinmesi için talep edilebilir
 
-### 5.3 Google Gemini AI Saklama
+### 5.3 Bulut AI Saklama
 
-- Analiz sonrası, kendi politikalarına göre saklanır
-- Google'ın kendi Gizlilik Politikası'na bakınız: https://policies.google.com/privacy
-- Kullanıcı, özel bir talep ile silmesini isteyebilir
+- Geçerli değil: bulut AI bu sürümde kapalıdır; AI analizi cihazda yapılır ve
+  hiçbir AI girdisi üçüncü taraf sunucularına gönderilmez
 
 ## 6. Üçüncü Taraf Hizmetleri ve Veri Paylaşımı
 
@@ -161,13 +158,10 @@ LifeOS **hiçbir** aşağıdaki hizmetle veri paylaşmaz:
 
 ### 6.2 Veri Paylaşılan Hizmetler
 
-#### Google Gemini AI
-- **Ne:** Günlük yazıları analiz etmek için seçilen metinler
-- **Nasıl:** Kullanıcının API anahtarı aracılığıyla
-- **Ne Zaman:** Kullanıcı "Analiz" seçeneğini tıklattığında
-- **Neden:** Gelişmiş metin analizi ve içgörü sağlamak
-- **Kontrol:** Tamamen isteğe bağlı, devre dışı bırakılabilir
-- **Gizlilik:** Google'ın Gizlilik Politikası'na tabiidir
+#### Bulut AI
+- Bu sürümde **veri paylaşımı yoktur**: AI analizi cihaz-içi modelle yapılır
+  ve hiçbir AI girdisi (günlük, soru, fotoğraf) üçüncü taraf AI servislerine
+  gönderilmez
 
 #### Apple HealthKit
 - **Ne:** Seçilen sağlık verileri (kalp atışı, adım sayısı, uyku, vb.)

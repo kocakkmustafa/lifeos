@@ -40,7 +40,7 @@ LifeOS, kişisel yaşam yönetimi, günlük yazma, sağlık takibi ve hedef taki
 
 Aşağıdaki özellikler isteğe bağlıdır ve kapatılabilir:
 
-- **Google Gemini AI:** Günlük analizi için (kullanıcı API anahtarı gerektirir)
+- **Cihaz-İçi AI (Gemma):** Günlük/Z-rapor analizi cihaz üzerinde yapılır; bulut AI bu sürümde kapalıdır
 - **Sağlık Entegrasyonu:** Apple HealthKit (iOS) ve Google Health Connect (Android)
 - **Cloud Sync:** Supabase aracılığıyla veri senkronizasyonu (v1.0'da devre dışı)
 
@@ -123,7 +123,7 @@ Uygulama, **"olduğu gibi" sunulur**. Sağlayıcı:
 
 - Uygulamanın hatasız veya kesintisiz çalışacağını **garantilemez**
 - Uygulamanın belirli bir amaca uyacağını **garantilemez**
-- Üçüncü taraf hizmetlerinin (Google Gemini AI, HealthKit) işlevselliğinden **sorumlu değildir**
+- Üçüncü taraf hizmetlerinin (HealthKit, Health Connect, mağaza faturalandırması) işlevselliğinden **sorumlu değildir**
 
 ### 5.2 Tıbbi ve Mali Tavsiye Uyarısı
 
@@ -144,7 +144,7 @@ Uygulamaya dayalı karar almak sizin sorumluluğunuzdur.
 
 ### 5.4 Üçüncü Taraf Hizmetleri
 
-Uygulamada kullanılan üçüncü taraf hizmetleri (Google Gemini AI, vb.):
+Uygulamada kullanılan üçüncü taraf hizmetleri (Supabase, Sentry, Apple/Google faturalandırma vb.):
 
 - Sağlayıcı tarafından yönetilmez
 - Kendi şartlarına ve gizlilik politikalarına tabiidir
