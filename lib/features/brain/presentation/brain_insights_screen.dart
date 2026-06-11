@@ -500,6 +500,24 @@ class _InsightRowState extends State<_InsightRow> {
               ),
             ),
             if (_expanded) _detail(context, ins),
+            if (_expanded)
+              // Faz 2.5 (Exist dersi): korelasyon ham madde, ürün eylemdir —
+              // içgörüden tek dokunuşla rutin kurulumuna geçilir.
+              Padding(
+                padding: const EdgeInsets.only(left: 24, top: 4),
+                child: TextButton.icon(
+                  onPressed: () => context.push('/routines/new'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: LifeTokens.accent,
+                    padding: EdgeInsets.zero,
+                    textStyle: LifeType.body(context).copyWith(
+                        fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                  icon: const Icon(Icons.add_task, size: 16),
+                  label: Text(
+                      AppLocalizations.of(context)!.brainInsightActionCta),
+                ),
+              ),
           ],
         ),
       ),
