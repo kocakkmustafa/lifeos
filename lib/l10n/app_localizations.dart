@@ -14251,6 +14251,480 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu plan kalıcı olarak silinecek.'**
   String get categoriesDeletePlanBody;
+
+  /// No description provided for @onboardingStepOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'ADIM {step} / {total}'**
+  String onboardingStepOf(Object step, Object total);
+
+  /// No description provided for @onboardingBack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri'**
+  String get onboardingBack;
+
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam'**
+  String get onboardingContinue;
+
+  /// No description provided for @onboardingInitialize.
+  ///
+  /// In tr, this message translates to:
+  /// **'LifeOS\'u Başlat'**
+  String get onboardingInitialize;
+
+  /// No description provided for @onboardingOptionalSuffix.
+  ///
+  /// In tr, this message translates to:
+  /// **'(opsiyonel)'**
+  String get onboardingOptionalSuffix;
+
+  /// No description provided for @onboardingStepActorTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktör'**
+  String get onboardingStepActorTitle;
+
+  /// No description provided for @onboardingStepActorSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biyometrik verilerin, LifeOS\'un hesapladığı her metriğin temelidir.'**
+  String get onboardingStepActorSubtitle;
+
+  /// No description provided for @onboardingGenderLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'CİNSİYET'**
+  String get onboardingGenderLabel;
+
+  /// No description provided for @onboardingGenderMale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Erkek'**
+  String get onboardingGenderMale;
+
+  /// No description provided for @onboardingGenderFemale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kadın'**
+  String get onboardingGenderFemale;
+
+  /// No description provided for @onboardingAgeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaş'**
+  String get onboardingAgeLabel;
+
+  /// No description provided for @onboardingUnitYears.
+  ///
+  /// In tr, this message translates to:
+  /// **'yıl'**
+  String get onboardingUnitYears;
+
+  /// No description provided for @onboardingHeightLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boy'**
+  String get onboardingHeightLabel;
+
+  /// No description provided for @onboardingUnitCm.
+  ///
+  /// In tr, this message translates to:
+  /// **'cm'**
+  String get onboardingUnitCm;
+
+  /// No description provided for @onboardingUnitFt.
+  ///
+  /// In tr, this message translates to:
+  /// **'ft'**
+  String get onboardingUnitFt;
+
+  /// No description provided for @onboardingWeightLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağırlık'**
+  String get onboardingWeightLabel;
+
+  /// No description provided for @onboardingUnitKg.
+  ///
+  /// In tr, this message translates to:
+  /// **'kg'**
+  String get onboardingUnitKg;
+
+  /// No description provided for @onboardingUnitLb.
+  ///
+  /// In tr, this message translates to:
+  /// **'lb'**
+  String get onboardingUnitLb;
+
+  /// No description provided for @onboardingStepEngineTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Motor'**
+  String get onboardingStepEngineTitle;
+
+  /// No description provided for @onboardingStepEngineSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut hastalıklar, ilaçlar ve takviyeler — AI önerilerini güvenli ve sana özel tutmak için kullanılır.'**
+  String get onboardingStepEngineSubtitle;
+
+  /// No description provided for @onboardingConditionsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık durumları'**
+  String get onboardingConditionsLabel;
+
+  /// No description provided for @onboardingConditionsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'örn. astım, hipertansiyon'**
+  String get onboardingConditionsHint;
+
+  /// No description provided for @onboardingMedicationsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanılan ilaçlar'**
+  String get onboardingMedicationsLabel;
+
+  /// No description provided for @onboardingMedicationNamePlaceholder.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlaç adı'**
+  String get onboardingMedicationNamePlaceholder;
+
+  /// No description provided for @onboardingMedicationDosePlaceholder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doz (örn. 10 mg)'**
+  String get onboardingMedicationDosePlaceholder;
+
+  /// No description provided for @onboardingMedicationFreqPlaceholder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıklık (örn. günde 1)'**
+  String get onboardingMedicationFreqPlaceholder;
+
+  /// No description provided for @onboardingSupplementsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takviyeler'**
+  String get onboardingSupplementsLabel;
+
+  /// No description provided for @onboardingSupplementNamePlaceholder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takviye adı'**
+  String get onboardingSupplementNamePlaceholder;
+
+  /// No description provided for @onboardingSupplementDosePlaceholder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doz (örn. 1000 IU)'**
+  String get onboardingSupplementDosePlaceholder;
+
+  /// No description provided for @onboardingSupplementFreqPlaceholder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıklık (örn. her gün)'**
+  String get onboardingSupplementFreqPlaceholder;
+
+  /// No description provided for @onboardingAllergiesLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alerjiler'**
+  String get onboardingAllergiesLabel;
+
+  /// No description provided for @onboardingAllergiesHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'örn. fıstık, penisilin'**
+  String get onboardingAllergiesHint;
+
+  /// No description provided for @onboardingStepMotionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hareket'**
+  String get onboardingStepMotionTitle;
+
+  /// No description provided for @onboardingStepMotionSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktivite seviyeni ve düzenli antrenman yaptığın günleri belirle.'**
+  String get onboardingStepMotionSubtitle;
+
+  /// No description provided for @onboardingActivityLevelLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'AKTİVİTE SEVİYESİ'**
+  String get onboardingActivityLevelLabel;
+
+  /// No description provided for @onboardingActivitySedentary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hareketsiz'**
+  String get onboardingActivitySedentary;
+
+  /// No description provided for @onboardingActivitySedentaryDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Masa başı iş, çoğunlukla oturarak.'**
+  String get onboardingActivitySedentaryDesc;
+
+  /// No description provided for @onboardingActivityLight.
+  ///
+  /// In tr, this message translates to:
+  /// **'Az aktif'**
+  String get onboardingActivityLight;
+
+  /// No description provided for @onboardingActivityLightDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftada 1–3 hafif antrenman.'**
+  String get onboardingActivityLightDesc;
+
+  /// No description provided for @onboardingActivityModerate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta düzeyde aktif'**
+  String get onboardingActivityModerate;
+
+  /// No description provided for @onboardingActivityModerateDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftada 3–5 orta yoğunlukta antrenman.'**
+  String get onboardingActivityModerateDesc;
+
+  /// No description provided for @onboardingActivityVery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok aktif'**
+  String get onboardingActivityVery;
+
+  /// No description provided for @onboardingActivityVeryDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftada 6+ yoğun antrenman.'**
+  String get onboardingActivityVeryDesc;
+
+  /// No description provided for @onboardingActivitySuper.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süper aktif'**
+  String get onboardingActivitySuper;
+
+  /// No description provided for @onboardingActivitySuperDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sporcu / fiziksel iş.'**
+  String get onboardingActivitySuperDesc;
+
+  /// No description provided for @onboardingWorkoutDaysLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'ANTRENMAN GÜNLERİ'**
+  String get onboardingWorkoutDaysLabel;
+
+  /// No description provided for @onboardingDayMon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pt'**
+  String get onboardingDayMon;
+
+  /// No description provided for @onboardingDayTue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sa'**
+  String get onboardingDayTue;
+
+  /// No description provided for @onboardingDayWed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ça'**
+  String get onboardingDayWed;
+
+  /// No description provided for @onboardingDayThu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pe'**
+  String get onboardingDayThu;
+
+  /// No description provided for @onboardingDayFri.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cu'**
+  String get onboardingDayFri;
+
+  /// No description provided for @onboardingDaySat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ct'**
+  String get onboardingDaySat;
+
+  /// No description provided for @onboardingDaySun.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pa'**
+  String get onboardingDaySun;
+
+  /// No description provided for @onboardingStepRechargeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenilenme'**
+  String get onboardingStepRechargeTitle;
+
+  /// No description provided for @onboardingStepRechargeSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaliteli uyku, diğer tüm metriklerin temelidir.'**
+  String get onboardingStepRechargeSubtitle;
+
+  /// No description provided for @onboardingSleepTargetLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku hedefi'**
+  String get onboardingSleepTargetLabel;
+
+  /// No description provided for @onboardingUnitHours.
+  ///
+  /// In tr, this message translates to:
+  /// **'sa'**
+  String get onboardingUnitHours;
+
+  /// No description provided for @onboardingScheduleLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'UYKU DÜZENİ'**
+  String get onboardingScheduleLabel;
+
+  /// No description provided for @onboardingBedtimeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yatma zamanı'**
+  String get onboardingBedtimeLabel;
+
+  /// No description provided for @onboardingWakeUpLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyanma'**
+  String get onboardingWakeUpLabel;
+
+  /// No description provided for @onboardingStepNorthStarTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kutup Yıldızı'**
+  String get onboardingStepNorthStarTitle;
+
+  /// No description provided for @onboardingStepNorthStarSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönünü seç. Gerisini biz hesaplarız.'**
+  String get onboardingStepNorthStarSubtitle;
+
+  /// No description provided for @onboardingGoalLose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilo Ver'**
+  String get onboardingGoalLose;
+
+  /// No description provided for @onboardingGoalLoseDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yağsız kütleyi koruyarak sürdürülebilir kalori açığı.'**
+  String get onboardingGoalLoseDesc;
+
+  /// No description provided for @onboardingGoalMaintain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koru'**
+  String get onboardingGoalMaintain;
+
+  /// No description provided for @onboardingGoalMaintainDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabit kilo; performans ve toparlanmaya odaklan.'**
+  String get onboardingGoalMaintainDesc;
+
+  /// No description provided for @onboardingGoalGain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilo Al'**
+  String get onboardingGoalGain;
+
+  /// No description provided for @onboardingGoalGainDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kas gelişimine yönelik kalori fazlası.'**
+  String get onboardingGoalGainDesc;
+
+  /// No description provided for @onboardingDailyFuelLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'GÜNLÜK YAKITIN'**
+  String get onboardingDailyFuelLabel;
+
+  /// No description provided for @onboardingDailyCalories.
+  ///
+  /// In tr, this message translates to:
+  /// **'{calories} kcal'**
+  String onboardingDailyCalories(Object calories);
+
+  /// No description provided for @onboardingBmrLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'BMR'**
+  String get onboardingBmrLabel;
+
+  /// No description provided for @onboardingTdeeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'TDEE'**
+  String get onboardingTdeeLabel;
+
+  /// No description provided for @onboardingProteinLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'PROTEİN'**
+  String get onboardingProteinLabel;
+
+  /// No description provided for @onboardingProteinGrams.
+  ///
+  /// In tr, this message translates to:
+  /// **'{grams} g'**
+  String onboardingProteinGrams(Object grams);
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni şifre belirle'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın için yeni bir şifre gir.'**
+  String get resetPasswordBody;
+
+  /// No description provided for @resetPasswordSubmit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreyi güncelle'**
+  String get resetPasswordSubmit;
+
+  /// No description provided for @resetPasswordSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifren güncellendi.'**
+  String get resetPasswordSuccess;
+
+  /// No description provided for @resetPasswordFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre güncellenemedi. Lütfen tekrar dene.'**
+  String get resetPasswordFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -11,6 +11,21 @@
 	     (standard AES-256, mass-market exempt under category 5D992). -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- Supabase auth deep links (password recovery e-postası buraya döner):
+	     io.supabase.lifeos://reset-password -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>io.supabase.lifeos</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>io.supabase.lifeos</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

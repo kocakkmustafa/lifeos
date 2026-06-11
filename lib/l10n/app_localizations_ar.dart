@@ -7751,4 +7751,254 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categoriesDeletePlanBody => 'سيتم حذف هذه الخطة نهائيًا.';
+
+  @override
+  String onboardingStepOf(Object step, Object total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get onboardingBack => 'رجوع';
+
+  @override
+  String get onboardingContinue => 'متابعة';
+
+  @override
+  String get onboardingInitialize => 'بدء LifeOS';
+
+  @override
+  String get onboardingOptionalSuffix => '(اختياري)';
+
+  @override
+  String get onboardingStepActorTitle => 'الفاعل';
+
+  @override
+  String get onboardingStepActorSubtitle =>
+      'بياناتك الحيوية هي الأساس لكل مقياس يحسبه LifeOS.';
+
+  @override
+  String get onboardingGenderLabel => 'الجنس';
+
+  @override
+  String get onboardingGenderMale => 'ذكر';
+
+  @override
+  String get onboardingGenderFemale => 'أنثى';
+
+  @override
+  String get onboardingAgeLabel => 'العمر';
+
+  @override
+  String get onboardingUnitYears => 'سنة';
+
+  @override
+  String get onboardingHeightLabel => 'الطول';
+
+  @override
+  String get onboardingUnitCm => 'سم';
+
+  @override
+  String get onboardingUnitFt => 'قدم';
+
+  @override
+  String get onboardingWeightLabel => 'الوزن';
+
+  @override
+  String get onboardingUnitKg => 'كجم';
+
+  @override
+  String get onboardingUnitLb => 'رطل';
+
+  @override
+  String get onboardingStepEngineTitle => 'المحرك';
+
+  @override
+  String get onboardingStepEngineSubtitle =>
+      'الحالات الصحية والأدوية والمكملات الحالية — تُستخدم لإبقاء نصائح الذكاء الاصطناعي آمنة ومخصصة.';
+
+  @override
+  String get onboardingConditionsLabel => 'الحالات الصحية';
+
+  @override
+  String get onboardingConditionsHint => 'مثل: الربو، ارتفاع ضغط الدم';
+
+  @override
+  String get onboardingMedicationsLabel => 'الأدوية الحالية';
+
+  @override
+  String get onboardingMedicationNamePlaceholder => 'اسم الدواء';
+
+  @override
+  String get onboardingMedicationDosePlaceholder => 'الجرعة (مثل 10 ملغ)';
+
+  @override
+  String get onboardingMedicationFreqPlaceholder => 'التكرار (مثل مرة/يوم)';
+
+  @override
+  String get onboardingSupplementsLabel => 'المكملات';
+
+  @override
+  String get onboardingSupplementNamePlaceholder => 'اسم المكمل';
+
+  @override
+  String get onboardingSupplementDosePlaceholder =>
+      'الجرعة (مثل 1000 وحدة دولية)';
+
+  @override
+  String get onboardingSupplementFreqPlaceholder => 'التكرار (مثل يوميًا)';
+
+  @override
+  String get onboardingAllergiesLabel => 'الحساسية';
+
+  @override
+  String get onboardingAllergiesHint => 'مثل: الفول السوداني، البنسلين';
+
+  @override
+  String get onboardingStepMotionTitle => 'الحركة';
+
+  @override
+  String get onboardingStepMotionSubtitle =>
+      'حدد مستوى نشاطك الأساسي والأيام التي تتدرب فيها بانتظام.';
+
+  @override
+  String get onboardingActivityLevelLabel => 'مستوى النشاط';
+
+  @override
+  String get onboardingActivitySedentary => 'خامل';
+
+  @override
+  String get onboardingActivitySedentaryDesc => 'عمل مكتبي، جالس معظم الوقت.';
+
+  @override
+  String get onboardingActivityLight => 'نشاط خفيف';
+
+  @override
+  String get onboardingActivityLightDesc => '1–3 جلسات خفيفة أسبوعيًا.';
+
+  @override
+  String get onboardingActivityModerate => 'نشاط متوسط';
+
+  @override
+  String get onboardingActivityModerateDesc => '3–5 جلسات متوسطة أسبوعيًا.';
+
+  @override
+  String get onboardingActivityVery => 'نشاط عالٍ';
+
+  @override
+  String get onboardingActivityVeryDesc => 'أكثر من 6 جلسات مكثفة أسبوعيًا.';
+
+  @override
+  String get onboardingActivitySuper => 'نشاط فائق';
+
+  @override
+  String get onboardingActivitySuperDesc => 'رياضي / عمل بدني.';
+
+  @override
+  String get onboardingWorkoutDaysLabel => 'أيام التمرين';
+
+  @override
+  String get onboardingDayMon => 'إث';
+
+  @override
+  String get onboardingDayTue => 'ثل';
+
+  @override
+  String get onboardingDayWed => 'أر';
+
+  @override
+  String get onboardingDayThu => 'خم';
+
+  @override
+  String get onboardingDayFri => 'جم';
+
+  @override
+  String get onboardingDaySat => 'سب';
+
+  @override
+  String get onboardingDaySun => 'أح';
+
+  @override
+  String get onboardingStepRechargeTitle => 'إعادة الشحن';
+
+  @override
+  String get onboardingStepRechargeSubtitle =>
+      'النوم الجيد هو أساس كل المقاييس الأخرى.';
+
+  @override
+  String get onboardingSleepTargetLabel => 'مدة النوم المستهدفة';
+
+  @override
+  String get onboardingUnitHours => 'ساعة';
+
+  @override
+  String get onboardingScheduleLabel => 'الجدول';
+
+  @override
+  String get onboardingBedtimeLabel => 'وقت النوم';
+
+  @override
+  String get onboardingWakeUpLabel => 'الاستيقاظ';
+
+  @override
+  String get onboardingStepNorthStarTitle => 'النجم القطبي';
+
+  @override
+  String get onboardingStepNorthStarSubtitle => 'اختر اتجاهك، وسنحسب الباقي.';
+
+  @override
+  String get onboardingGoalLose => 'إنقاص';
+
+  @override
+  String get onboardingGoalLoseDesc =>
+      'عجز حراري مستمر مع الحفاظ على الكتلة العضلية.';
+
+  @override
+  String get onboardingGoalMaintain => 'محافظة';
+
+  @override
+  String get onboardingGoalMaintainDesc =>
+      'وزن ثابت مع التركيز على الأداء والتعافي.';
+
+  @override
+  String get onboardingGoalGain => 'زيادة';
+
+  @override
+  String get onboardingGoalGainDesc => 'فائض حراري يستهدف تضخيم العضلات.';
+
+  @override
+  String get onboardingDailyFuelLabel => 'وقودك اليومي';
+
+  @override
+  String onboardingDailyCalories(Object calories) {
+    return '$calories سعرة';
+  }
+
+  @override
+  String get onboardingBmrLabel => 'BMR';
+
+  @override
+  String get onboardingTdeeLabel => 'TDEE';
+
+  @override
+  String get onboardingProteinLabel => 'بروتين';
+
+  @override
+  String onboardingProteinGrams(Object grams) {
+    return '$grams غ';
+  }
+
+  @override
+  String get resetPasswordTitle => 'تعيين كلمة مرور جديدة';
+
+  @override
+  String get resetPasswordBody => 'أدخل كلمة مرور جديدة لحسابك.';
+
+  @override
+  String get resetPasswordSubmit => 'تحديث كلمة المرور';
+
+  @override
+  String get resetPasswordSuccess => 'تم تحديث كلمة المرور.';
+
+  @override
+  String get resetPasswordFailed => 'تعذر تحديث كلمة المرور. حاول مرة أخرى.';
 }

@@ -261,7 +261,9 @@ class _ConsentCheck extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Text(
-                    optional ? '$title (opsiyonel)' : title,
+                    optional
+                        ? '$title ${AppLocalizations.of(context)!.onboardingOptionalSuffix}'
+                        : title,
                     style: ClaudeDesign.body(context).copyWith(fontSize: 13),
                   ),
                 ),
@@ -326,7 +328,7 @@ class _ProgressHeader extends StatelessWidget {
           Align(
             alignment: Alignment.center,
             child: Text(
-              'STEP ${step + 1} OF $total',
+              AppLocalizations.of(context)!.onboardingStepOf(step + 1, total),
               style: ClaudeDesign.sectionLabel(context),
             ),
           ),
@@ -380,6 +382,7 @@ class _Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final isLast = currentStep == totalSteps - 1;
     return Container(
       decoration: const BoxDecoration(
@@ -396,7 +399,7 @@ class _Footer extends StatelessWidget {
               foregroundColor: ClaudeDesign.inkSecondary,
               minimumSize: const Size(72, 48),
             ),
-            child: Text(onBack == null ? '' : 'Back'),
+            child: Text(onBack == null ? '' : loc.onboardingBack),
           ),
           FilledButton(
             onPressed: onNext,
@@ -410,7 +413,8 @@ class _Footer extends StatelessWidget {
               textStyle: const TextStyle(
                   fontSize: 15, fontWeight: FontWeight.w600),
             ),
-            child: Text(isLast ? 'Initialize LifeOS' : 'Continue'),
+            child: Text(
+                isLast ? loc.onboardingInitialize : loc.onboardingContinue),
           ),
         ],
       ),
@@ -427,23 +431,26 @@ class _BiometricsStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final bio = identity.biometrics;
     return _StepShell(
-      title: 'The Actor',
-      subtitle:
-          'Your biometrics are the baseline for every metric LifeOS computes.',
+      title: loc.onboardingStepActorTitle,
+      subtitle: loc.onboardingStepActorSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('GENDER', style: ClaudeDesign.sectionLabel(context)),
+          Text(loc.onboardingGenderLabel,
+              style: ClaudeDesign.sectionLabel(context)),
           const SizedBox(height: 10),
           CupertinoSlidingSegmentedControl<String>(
             groupValue: bio.gender,
             backgroundColor: ClaudeDesign.bgInset,
             thumbColor: ClaudeDesign.bgPrimary,
+            // Keys stay 'Male'/'Female' — stored values the BMR formula
+            // depends on; only the visible labels are localized.
             children: {
-              'Male': _segLabel(context, 'Male'),
-              'Female': _segLabel(context, 'Female'),
+              'Male': _segLabel(context, loc.onboardingGenderMale),
+              'Female': _segLabel(context, loc.onboardingGenderFemale),
             },
             onValueChanged: (v) {
               if (v != null) {
@@ -453,11 +460,11 @@ class _BiometricsStep extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           NumericField(
-            label: 'Age',
+            label: loc.onboardingAgeLabel,
             value: bio.age.toDouble(),
             units: [
               NumericUnit.identity(
-                label: 'years',
+                label: loc.onboardingUnitYears,
                 min: 13,
                 max: 100,
                 step: 1,
@@ -469,18 +476,18 @@ class _BiometricsStep extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           NumericField(
-            label: 'Height',
+            label: loc.onboardingHeightLabel,
             value: bio.height,
             units: [
               NumericUnit.identity(
-                label: 'cm',
+                label: loc.onboardingUnitCm,
                 min: 120,
                 max: 230,
                 step: 1,
                 decimals: 0,
               ),
               NumericUnit(
-                label: 'ft',
+                label: loc.onboardingUnitFt,
                 fromCanonical: (cm) => cm / 30.48,
                 toCanonical: (ft) => ft * 30.48,
                 min: 3.9,
@@ -494,18 +501,18 @@ class _BiometricsStep extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           NumericField(
-            label: 'Weight',
+            label: loc.onboardingWeightLabel,
             value: bio.weight,
             units: [
               NumericUnit.identity(
-                label: 'kg',
+                label: loc.onboardingUnitKg,
                 min: 30,
                 max: 200,
                 step: 0.1,
                 decimals: 1,
               ),
               NumericUnit(
-                label: 'lb',
+                label: loc.onboardingUnitLb,
                 fromCanonical: (kg) => kg * 2.20462,
                 toCanonical: (lb) => lb / 2.20462,
                 min: 66,
@@ -537,45 +544,44 @@ class _HealthStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final health = identity.health;
     final notifier = ref.read(identityProvider.notifier);
     return _StepShell(
-      title: 'The Engine',
-      subtitle:
-          'Active conditions, medications, and supplements — used to keep AI '
-          'advice safe and tailored.',
+      title: loc.onboardingStepEngineTitle,
+      subtitle: loc.onboardingStepEngineSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TagInput(
-            label: 'Medical conditions',
+            label: loc.onboardingConditionsLabel,
             tags: health.conditions,
-            hint: 'e.g. asthma, hypertension',
+            hint: loc.onboardingConditionsHint,
             onChanged: (t) => notifier.updateHealth(conds: t),
           ),
           const SizedBox(height: 24),
           DosedTagInput(
-            label: 'Active medications',
+            label: loc.onboardingMedicationsLabel,
             tags: health.medications,
-            namePlaceholder: 'Medication name',
-            dosePlaceholder: 'Dose (e.g. 10 mg)',
-            frequencyPlaceholder: 'Frequency (e.g. 1×/day)',
+            namePlaceholder: loc.onboardingMedicationNamePlaceholder,
+            dosePlaceholder: loc.onboardingMedicationDosePlaceholder,
+            frequencyPlaceholder: loc.onboardingMedicationFreqPlaceholder,
             onChanged: (t) => notifier.updateHealth(meds: t),
           ),
           const SizedBox(height: 24),
           DosedTagInput(
-            label: 'Supplements',
+            label: loc.onboardingSupplementsLabel,
             tags: health.supplements,
-            namePlaceholder: 'Supplement name',
-            dosePlaceholder: 'Dose (e.g. 1000 IU)',
-            frequencyPlaceholder: 'Frequency (e.g. daily)',
+            namePlaceholder: loc.onboardingSupplementNamePlaceholder,
+            dosePlaceholder: loc.onboardingSupplementDosePlaceholder,
+            frequencyPlaceholder: loc.onboardingSupplementFreqPlaceholder,
             onChanged: (t) => notifier.updateHealth(supps: t),
           ),
           const SizedBox(height: 24),
           TagInput(
-            label: 'Allergies',
+            label: loc.onboardingAllergiesLabel,
             tags: health.allergies,
-            hint: 'e.g. peanuts, penicillin',
+            hint: loc.onboardingAllergiesHint,
             onChanged: (t) => notifier.updateHealth(alls: t),
           ),
         ],
@@ -593,32 +599,57 @@ class _MotionStep extends ConsumerWidget {
   final WidgetRef ref;
   const _MotionStep({required this.identity, required this.ref});
 
-  static const _activityLabels = {
-    ActivityLevel.sedentary: ('Sedentary', 'Desk work, mostly seated.'),
-    ActivityLevel.lightlyActive: ('Lightly active', '1–3 light sessions/week.'),
-    ActivityLevel.moderatelyActive:
-        ('Moderately active', '3–5 moderate sessions/week.'),
-    ActivityLevel.veryActive: ('Very active', '6+ intense sessions/week.'),
-    ActivityLevel.superActive:
-        ('Super active', 'Athlete / physical job.'),
-  };
+  static Map<ActivityLevel, (String, String)> _activityLabels(
+          AppLocalizations loc) =>
+      {
+        ActivityLevel.sedentary: (
+          loc.onboardingActivitySedentary,
+          loc.onboardingActivitySedentaryDesc
+        ),
+        ActivityLevel.lightlyActive: (
+          loc.onboardingActivityLight,
+          loc.onboardingActivityLightDesc
+        ),
+        ActivityLevel.moderatelyActive: (
+          loc.onboardingActivityModerate,
+          loc.onboardingActivityModerateDesc
+        ),
+        ActivityLevel.veryActive: (
+          loc.onboardingActivityVery,
+          loc.onboardingActivityVeryDesc
+        ),
+        ActivityLevel.superActive: (
+          loc.onboardingActivitySuper,
+          loc.onboardingActivitySuperDesc
+        ),
+      };
 
-  static const _dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  /// Monday-first (ISO day 1..7), matching `fitness.workoutDays`.
+  static List<String> _dayLabels(AppLocalizations loc) => [
+        loc.onboardingDayMon,
+        loc.onboardingDayTue,
+        loc.onboardingDayWed,
+        loc.onboardingDayThu,
+        loc.onboardingDayFri,
+        loc.onboardingDaySat,
+        loc.onboardingDaySun,
+      ];
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
+    final loc = AppLocalizations.of(context)!;
     final fitness = identity.fitness;
     final notifier = widgetRef.read(identityProvider.notifier);
     return _StepShell(
-      title: 'The Motion',
-      subtitle:
-          'Set your activity baseline and the days you reliably train.',
+      title: loc.onboardingStepMotionTitle,
+      subtitle: loc.onboardingStepMotionSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('ACTIVITY LEVEL', style: ClaudeDesign.sectionLabel(context)),
+          Text(loc.onboardingActivityLevelLabel,
+              style: ClaudeDesign.sectionLabel(context)),
           const SizedBox(height: 10),
-          ..._activityLabels.entries.map((entry) {
+          ..._activityLabels(loc).entries.map((entry) {
             final selected = fitness.activityLevel == entry.key;
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -631,7 +662,8 @@ class _MotionStep extends ConsumerWidget {
             );
           }),
           const SizedBox(height: 24),
-          Text('WORKOUT DAYS', style: ClaudeDesign.sectionLabel(context)),
+          Text(loc.onboardingWorkoutDaysLabel,
+              style: ClaudeDesign.sectionLabel(context)),
           const SizedBox(height: 10),
           Row(
             children: List<Widget>.generate(7, (i) {
@@ -667,7 +699,7 @@ class _MotionStep extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        _dayLabels[i],
+                        _dayLabels(loc)[i],
                         style: ClaudeDesign.body(context).copyWith(
                           fontWeight: isSelected
                               ? FontWeight.w700
@@ -698,20 +730,21 @@ class _RechargeStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final sleep = identity.sleep;
     final notifier = ref.read(identityProvider.notifier);
     return _StepShell(
-      title: 'The Recharge',
-      subtitle: 'Quality sleep is the foundation of every other metric.',
+      title: loc.onboardingStepRechargeTitle,
+      subtitle: loc.onboardingStepRechargeSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           NumericField(
-            label: 'Target sleep duration',
+            label: loc.onboardingSleepTargetLabel,
             value: sleep.targetSleepHours,
             units: [
               NumericUnit.identity(
-                label: 'hrs',
+                label: loc.onboardingUnitHours,
                 min: 4,
                 max: 12,
                 step: 0.25,
@@ -721,14 +754,15 @@ class _RechargeStep extends StatelessWidget {
             onChanged: (v) => notifier.setSleep(target: v),
           ),
           const SizedBox(height: 28),
-          Text('SCHEDULE', style: ClaudeDesign.sectionLabel(context)),
+          Text(loc.onboardingScheduleLabel,
+              style: ClaudeDesign.sectionLabel(context)),
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _TimeColumn(
-                  label: 'Bedtime',
+                  label: loc.onboardingBedtimeLabel,
                   time: sleep.typicalBedtime,
                   onChanged: (t) => notifier.setSleep(bed: t),
                 ),
@@ -736,7 +770,7 @@ class _RechargeStep extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _TimeColumn(
-                  label: 'Wake up',
+                  label: loc.onboardingWakeUpLabel,
                   time: sleep.typicalWakeTime,
                   onChanged: (t) => notifier.setSleep(wake: t),
                 ),
@@ -808,34 +842,35 @@ class _NorthStarStep extends StatelessWidget {
   final WidgetRef ref;
   const _NorthStarStep({required this.identity, required this.ref});
 
-  static const _goalCopy = {
-    GoalType.lose: (
-      'Lose',
-      'Sustained caloric deficit while preserving lean mass.'
-    ),
-    GoalType.maintain: (
-      'Maintain',
-      'Steady weight, focus on performance and recovery.'
-    ),
-    GoalType.gain: (
-      'Gain',
-      'Surplus aimed at muscle hypertrophy.'
-    ),
-  };
+  static Map<GoalType, (String, String)> _goalCopy(AppLocalizations loc) => {
+        GoalType.lose: (
+          loc.onboardingGoalLose,
+          loc.onboardingGoalLoseDesc,
+        ),
+        GoalType.maintain: (
+          loc.onboardingGoalMaintain,
+          loc.onboardingGoalMaintainDesc,
+        ),
+        GoalType.gain: (
+          loc.onboardingGoalGain,
+          loc.onboardingGoalGainDesc,
+        ),
+      };
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final bmr = identity.biometrics.calculateBMR();
     final tdee = bmr * identity.fitness.activityFactor;
     final notifier = ref.read(identityProvider.notifier);
 
     return _StepShell(
-      title: 'The North Star',
-      subtitle: 'Pick your direction. We will compute the rest.',
+      title: loc.onboardingStepNorthStarTitle,
+      subtitle: loc.onboardingStepNorthStarSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ..._goalCopy.entries.map((entry) {
+          ..._goalCopy(loc).entries.map((entry) {
             final selected = identity.fitness.goalType == entry.key;
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -858,13 +893,14 @@ class _NorthStarStep extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'YOUR DAILY FUEL',
+                  loc.onboardingDailyFuelLabel,
                   style: ClaudeDesign.sectionLabel(context)
                       .copyWith(color: const Color(0xFF5C5A53)),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${identity.calculatedTargets.dailyCalories} kcal',
+                  loc.onboardingDailyCalories(
+                      identity.calculatedTargets.dailyCalories),
                   style: ClaudeDesign.numericLarge(context)
                       .copyWith(color: Colors.white, fontSize: 38),
                 ),
@@ -872,10 +908,15 @@ class _NorthStarStep extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _kpi(context, 'BMR', bmr.round().toString()),
-                    _kpi(context, 'TDEE', tdee.round().toString()),
-                    _kpi(context, 'PROTEIN',
-                        '${identity.calculatedTargets.proteinGrams} g'),
+                    _kpi(context, loc.onboardingBmrLabel,
+                        bmr.round().toString()),
+                    _kpi(context, loc.onboardingTdeeLabel,
+                        tdee.round().toString()),
+                    _kpi(
+                        context,
+                        loc.onboardingProteinLabel,
+                        loc.onboardingProteinGrams(
+                            identity.calculatedTargets.proteinGrams)),
                   ],
                 )
               ],

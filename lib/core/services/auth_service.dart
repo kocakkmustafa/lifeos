@@ -18,6 +18,11 @@ abstract class AuthService {
   AuthUser? get currentUser;
   Stream<AuthUser?> get onAuthStateChange;
 
+  /// Emits when the backend reports a PASSWORD_RECOVERY auth event
+  /// (user opened the reset e-mail's `io.supabase.lifeos://reset-password`
+  /// deep link). UI should navigate to the set-new-password screen.
+  Stream<void> get onPasswordRecovery;
+
   Future<AuthUser?> signInWithPassword({
     required String email,
     required String password,
@@ -32,6 +37,10 @@ abstract class AuthService {
 
   /// Send password reset email. Throws on failure.
   Future<void> sendPasswordReset({required String email});
+
+  /// Set a new password for the currently signed-in user (used by the
+  /// password-recovery deep-link flow). Throws on failure.
+  Future<void> updatePassword({required String newPassword});
 
   /// Delete the current user's account permanently.
   /// Calls the `delete-account` Edge Function (server-side, uses service_role).
@@ -109,10 +118,25 @@ class SupabaseAuthService implements AuthService {
   }
 
   @override
+  Stream<void> get onPasswordRecovery {
+    if (!_isReady) return const Stream.empty();
+    return Supabase.instance.client.auth.onAuthStateChange
+        .where((event) => event.event == AuthChangeEvent.passwordRecovery)
+        .map((_) {});
+  }
+
+  @override
   Future<void> sendPasswordReset({required String email}) async {
     await Supabase.instance.client.auth.resetPasswordForEmail(
       email,
       redirectTo: 'io.supabase.lifeos://reset-password',
+    );
+  }
+
+  @override
+  Future<void> updatePassword({required String newPassword}) async {
+    await Supabase.instance.client.auth.updateUser(
+      UserAttributes(password: newPassword),
     );
   }
 
@@ -176,7 +200,15 @@ class FakeAuthService implements AuthService {
   }
 
   @override
+  Stream<void> get onPasswordRecovery => const Stream.empty();
+
+  @override
   Future<void> sendPasswordReset({required String email}) async {
+    // Fake mode — no-op, sadece UI flow için.
+  }
+
+  @override
+  Future<void> updatePassword({required String newPassword}) async {
     // Fake mode — no-op, sadece UI flow için.
   }
 

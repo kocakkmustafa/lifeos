@@ -7757,4 +7757,256 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get categoriesDeletePlanBody => 'Bu plan kalıcı olarak silinecek.';
+
+  @override
+  String onboardingStepOf(Object step, Object total) {
+    return 'ADIM $step / $total';
+  }
+
+  @override
+  String get onboardingBack => 'Geri';
+
+  @override
+  String get onboardingContinue => 'Devam';
+
+  @override
+  String get onboardingInitialize => 'LifeOS\'u Başlat';
+
+  @override
+  String get onboardingOptionalSuffix => '(opsiyonel)';
+
+  @override
+  String get onboardingStepActorTitle => 'Aktör';
+
+  @override
+  String get onboardingStepActorSubtitle =>
+      'Biyometrik verilerin, LifeOS\'un hesapladığı her metriğin temelidir.';
+
+  @override
+  String get onboardingGenderLabel => 'CİNSİYET';
+
+  @override
+  String get onboardingGenderMale => 'Erkek';
+
+  @override
+  String get onboardingGenderFemale => 'Kadın';
+
+  @override
+  String get onboardingAgeLabel => 'Yaş';
+
+  @override
+  String get onboardingUnitYears => 'yıl';
+
+  @override
+  String get onboardingHeightLabel => 'Boy';
+
+  @override
+  String get onboardingUnitCm => 'cm';
+
+  @override
+  String get onboardingUnitFt => 'ft';
+
+  @override
+  String get onboardingWeightLabel => 'Ağırlık';
+
+  @override
+  String get onboardingUnitKg => 'kg';
+
+  @override
+  String get onboardingUnitLb => 'lb';
+
+  @override
+  String get onboardingStepEngineTitle => 'Motor';
+
+  @override
+  String get onboardingStepEngineSubtitle =>
+      'Mevcut hastalıklar, ilaçlar ve takviyeler — AI önerilerini güvenli ve sana özel tutmak için kullanılır.';
+
+  @override
+  String get onboardingConditionsLabel => 'Sağlık durumları';
+
+  @override
+  String get onboardingConditionsHint => 'örn. astım, hipertansiyon';
+
+  @override
+  String get onboardingMedicationsLabel => 'Kullanılan ilaçlar';
+
+  @override
+  String get onboardingMedicationNamePlaceholder => 'İlaç adı';
+
+  @override
+  String get onboardingMedicationDosePlaceholder => 'Doz (örn. 10 mg)';
+
+  @override
+  String get onboardingMedicationFreqPlaceholder => 'Sıklık (örn. günde 1)';
+
+  @override
+  String get onboardingSupplementsLabel => 'Takviyeler';
+
+  @override
+  String get onboardingSupplementNamePlaceholder => 'Takviye adı';
+
+  @override
+  String get onboardingSupplementDosePlaceholder => 'Doz (örn. 1000 IU)';
+
+  @override
+  String get onboardingSupplementFreqPlaceholder => 'Sıklık (örn. her gün)';
+
+  @override
+  String get onboardingAllergiesLabel => 'Alerjiler';
+
+  @override
+  String get onboardingAllergiesHint => 'örn. fıstık, penisilin';
+
+  @override
+  String get onboardingStepMotionTitle => 'Hareket';
+
+  @override
+  String get onboardingStepMotionSubtitle =>
+      'Aktivite seviyeni ve düzenli antrenman yaptığın günleri belirle.';
+
+  @override
+  String get onboardingActivityLevelLabel => 'AKTİVİTE SEVİYESİ';
+
+  @override
+  String get onboardingActivitySedentary => 'Hareketsiz';
+
+  @override
+  String get onboardingActivitySedentaryDesc =>
+      'Masa başı iş, çoğunlukla oturarak.';
+
+  @override
+  String get onboardingActivityLight => 'Az aktif';
+
+  @override
+  String get onboardingActivityLightDesc => 'Haftada 1–3 hafif antrenman.';
+
+  @override
+  String get onboardingActivityModerate => 'Orta düzeyde aktif';
+
+  @override
+  String get onboardingActivityModerateDesc =>
+      'Haftada 3–5 orta yoğunlukta antrenman.';
+
+  @override
+  String get onboardingActivityVery => 'Çok aktif';
+
+  @override
+  String get onboardingActivityVeryDesc => 'Haftada 6+ yoğun antrenman.';
+
+  @override
+  String get onboardingActivitySuper => 'Süper aktif';
+
+  @override
+  String get onboardingActivitySuperDesc => 'Sporcu / fiziksel iş.';
+
+  @override
+  String get onboardingWorkoutDaysLabel => 'ANTRENMAN GÜNLERİ';
+
+  @override
+  String get onboardingDayMon => 'Pt';
+
+  @override
+  String get onboardingDayTue => 'Sa';
+
+  @override
+  String get onboardingDayWed => 'Ça';
+
+  @override
+  String get onboardingDayThu => 'Pe';
+
+  @override
+  String get onboardingDayFri => 'Cu';
+
+  @override
+  String get onboardingDaySat => 'Ct';
+
+  @override
+  String get onboardingDaySun => 'Pa';
+
+  @override
+  String get onboardingStepRechargeTitle => 'Yenilenme';
+
+  @override
+  String get onboardingStepRechargeSubtitle =>
+      'Kaliteli uyku, diğer tüm metriklerin temelidir.';
+
+  @override
+  String get onboardingSleepTargetLabel => 'Uyku hedefi';
+
+  @override
+  String get onboardingUnitHours => 'sa';
+
+  @override
+  String get onboardingScheduleLabel => 'UYKU DÜZENİ';
+
+  @override
+  String get onboardingBedtimeLabel => 'Yatma zamanı';
+
+  @override
+  String get onboardingWakeUpLabel => 'Uyanma';
+
+  @override
+  String get onboardingStepNorthStarTitle => 'Kutup Yıldızı';
+
+  @override
+  String get onboardingStepNorthStarSubtitle =>
+      'Yönünü seç. Gerisini biz hesaplarız.';
+
+  @override
+  String get onboardingGoalLose => 'Kilo Ver';
+
+  @override
+  String get onboardingGoalLoseDesc =>
+      'Yağsız kütleyi koruyarak sürdürülebilir kalori açığı.';
+
+  @override
+  String get onboardingGoalMaintain => 'Koru';
+
+  @override
+  String get onboardingGoalMaintainDesc =>
+      'Sabit kilo; performans ve toparlanmaya odaklan.';
+
+  @override
+  String get onboardingGoalGain => 'Kilo Al';
+
+  @override
+  String get onboardingGoalGainDesc => 'Kas gelişimine yönelik kalori fazlası.';
+
+  @override
+  String get onboardingDailyFuelLabel => 'GÜNLÜK YAKITIN';
+
+  @override
+  String onboardingDailyCalories(Object calories) {
+    return '$calories kcal';
+  }
+
+  @override
+  String get onboardingBmrLabel => 'BMR';
+
+  @override
+  String get onboardingTdeeLabel => 'TDEE';
+
+  @override
+  String get onboardingProteinLabel => 'PROTEİN';
+
+  @override
+  String onboardingProteinGrams(Object grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get resetPasswordTitle => 'Yeni şifre belirle';
+
+  @override
+  String get resetPasswordBody => 'Hesabın için yeni bir şifre gir.';
+
+  @override
+  String get resetPasswordSubmit => 'Şifreyi güncelle';
+
+  @override
+  String get resetPasswordSuccess => 'Şifren güncellendi.';
+
+  @override
+  String get resetPasswordFailed => 'Şifre güncellenemedi. Lütfen tekrar dene.';
 }
