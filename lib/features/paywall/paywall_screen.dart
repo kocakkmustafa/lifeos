@@ -48,9 +48,12 @@ class PaywallScreen extends ConsumerStatefulWidget {
   final SubscriptionTier highlightTier;
   final String? contextLabel;
 
-  /// Mağazada intro-trial tanımlı değilken 0 (çizelge gizli).
+  /// 14 gün FREE_TRIAL her iki mağazada da TANIMLI (2026-06-12, API ile:
+  /// ASC subscriptionIntroductoryOffers 175 bölge ×2 sub; Play trial14
+  /// offer'ları monthly base plan'larda ACTIVE) → çizelge varsayılan açık.
+  /// Mağaza tarafı değişirse --dart-define=PAYWALL_TRIAL_DAYS=0 ile kapat.
   static const int kTrialDays =
-      int.fromEnvironment('PAYWALL_TRIAL_DAYS', defaultValue: 0);
+      int.fromEnvironment('PAYWALL_TRIAL_DAYS', defaultValue: 14);
 
   @override
   ConsumerState<PaywallScreen> createState() => _PaywallScreenState();
