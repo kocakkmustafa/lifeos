@@ -663,8 +663,20 @@ abstract class AppLocalizations {
   /// No description provided for @brainInsightsEmpty.
   ///
   /// In tr, this message translates to:
-  /// **'Yeterli veri toplandıkça örüntüler burada belirir.\nRutin, mood ve uyku işaretledikçe beyin, alanlar arası bağları yüzeye çıkarmaya başlar.'**
+  /// **'Henüz örüntü yok — beynin en az 5 günlük kesişen veriye ihtiyacı var.\nAynı iki şeyi (örn. mood + uyku) 5 gün boyunca logla; ilk alanlar-arası bağlantın burada belirecek.'**
   String get brainInsightsEmpty;
+
+  /// No description provided for @brainInsightsEmptyCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şablonla başla'**
+  String get brainInsightsEmptyCta;
+
+  /// No description provided for @brainInsightActionCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bunu rutine çevir'**
+  String get brainInsightActionCta;
 
   /// No description provided for @brainInsightsSummary.
   ///
@@ -803,6 +815,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Beyin AI\'sını indir'**
   String get brainSettingsDownloadAi;
+
+  /// No description provided for @brainModelDownloadConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI modeli indirilsin mi?'**
+  String get brainModelDownloadConfirmTitle;
+
+  /// No description provided for @brainModelDownloadConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz-içi AI modeli büyük bir indirmedir (~2,4 GB). Wi-Fi önerilir — hücresel veride ek ücret oluşabilir. Tamamen opsiyoneldir: LifeOS\'un diğer tüm özellikleri modelsiz çalışır ve verin cihazdan çıkmaz.'**
+  String get brainModelDownloadConfirmBody;
+
+  /// No description provided for @brainModelDownloadConfirmCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndir'**
+  String get brainModelDownloadConfirmCta;
 
   /// No description provided for @brainSettingsCycleSection.
   ///
@@ -7895,7 +7925,7 @@ abstract class AppLocalizations {
   /// No description provided for @miscPaywallTagline.
   ///
   /// In tr, this message translates to:
-  /// **'\"Çoklu-ajan koçluk · proaktif uyarılar · sınırsız tracker.\"'**
+  /// **'\"Cihaz-içi AI içgörüleri · alanlar-arası korelasyon · sınırsız takip.\"'**
   String get miscPaywallTagline;
 
   /// No description provided for @miscPaywallProductsLoadError.
@@ -7943,25 +7973,25 @@ abstract class AppLocalizations {
   /// No description provided for @miscPaywallFreeFeature1.
   ///
   /// In tr, this message translates to:
-  /// **'5 alan, temel takip'**
+  /// **'5 yaşam alanı — temel takip'**
   String get miscPaywallFreeFeature1;
 
   /// No description provided for @miscPaywallFreeFeature2.
   ///
   /// In tr, this message translates to:
-  /// **'3 tracker · günlük log'**
+  /// **'Hızlı ekleme + manuel kayıt'**
   String get miscPaywallFreeFeature2;
 
   /// No description provided for @miscPaywallFreeFeature3.
   ///
   /// In tr, this message translates to:
-  /// **'Haftalık tek AI cümle'**
+  /// **'Haftalık özet'**
   String get miscPaywallFreeFeature3;
 
   /// No description provided for @miscPaywallFreeFeature4.
   ///
   /// In tr, this message translates to:
-  /// **'7 günlük geçmiş'**
+  /// **'En fazla 5 aktif rutin'**
   String get miscPaywallFreeFeature4;
 
   /// No description provided for @miscPaywallFreeCta.
@@ -7979,31 +8009,31 @@ abstract class AppLocalizations {
   /// No description provided for @miscPaywallPlusFeature1.
   ///
   /// In tr, this message translates to:
-  /// **'Sınırsız tracker · 5 alan'**
+  /// **'Sınırsız tracker ve rutin'**
   String get miscPaywallPlusFeature1;
 
   /// No description provided for @miscPaywallPlusFeature2.
   ///
   /// In tr, this message translates to:
-  /// **'Günlük AI içgörü · 4 ajan'**
+  /// **'Cihaz-içi AI günlük analizi'**
   String get miscPaywallPlusFeature2;
 
   /// No description provided for @miscPaywallPlusFeature3.
   ///
   /// In tr, this message translates to:
-  /// **'Sınırsız geçmiş + arama'**
+  /// **'Alanlar-arası korelasyon içgörüleri'**
   String get miscPaywallPlusFeature3;
 
   /// No description provided for @miscPaywallPlusFeature4.
   ///
   /// In tr, this message translates to:
-  /// **'iCloud / Drive yedek'**
+  /// **'HealthKit / Health Connect senkronu'**
   String get miscPaywallPlusFeature4;
 
   /// No description provided for @miscPaywallPlusFeature5.
   ///
   /// In tr, this message translates to:
-  /// **'Banka senkronizasyonu · 2 hesap'**
+  /// **'Aylık özet'**
   String get miscPaywallPlusFeature5;
 
   /// No description provided for @miscPaywallPlusCta.
@@ -8027,25 +8057,25 @@ abstract class AppLocalizations {
   /// No description provided for @miscPaywallProFeature2.
   ///
   /// In tr, this message translates to:
-  /// **'Çoklu-ajan koçluk · sınırsız sohbet'**
+  /// **'Sesli Z-Raporu — AI akşam değerlendirmesi'**
   String get miscPaywallProFeature2;
 
   /// No description provided for @miscPaywallProFeature3.
   ///
   /// In tr, this message translates to:
-  /// **'Proaktif uyarılar · korelasyon motoru'**
+  /// **'Gelişmiş analitik ve trendler'**
   String get miscPaywallProFeature3;
 
   /// No description provided for @miscPaywallProFeature4.
   ///
   /// In tr, this message translates to:
-  /// **'Sınırsız banka + OBD-II + wearable'**
+  /// **'Şifreli bulut senkron + yedekleme'**
   String get miscPaywallProFeature4;
 
   /// No description provided for @miscPaywallProFeature5.
   ///
   /// In tr, this message translates to:
-  /// **'Aile paylaşımı · 5 üyeye kadar'**
+  /// **'Veri dışa aktarımı (CSV/JSON)'**
   String get miscPaywallProFeature5;
 
   /// No description provided for @miscPaywallProCta.
@@ -10886,6 +10916,60 @@ abstract class AppLocalizations {
   /// **'JSON / CSV indirme'**
   String get settingsRowExportSub;
 
+  /// No description provided for @settingsRowDoctorReportTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doktor raporu (PDF)'**
+  String get settingsRowDoctorReportTitle;
+
+  /// No description provided for @settingsRowDoctorReportSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık verinin temiz bir özetini paylaş'**
+  String get settingsRowDoctorReportSub;
+
+  /// No description provided for @doctorReportPeriodTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor aralığı'**
+  String get doctorReportPeriodTitle;
+
+  /// No description provided for @doctorReportPeriod7.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son 7 gün'**
+  String get doctorReportPeriod7;
+
+  /// No description provided for @doctorReportPeriod30.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son 30 gün'**
+  String get doctorReportPeriod30;
+
+  /// No description provided for @doctorReportPeriod90.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son 90 gün'**
+  String get doctorReportPeriod90;
+
+  /// No description provided for @doctorReportNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'PDF, klinisyenlerle kolay paylaşım için İngilizce oluşturulur. Sen paylaşmadıkça hiçbir şey cihazından çıkmaz.'**
+  String get doctorReportNote;
+
+  /// No description provided for @doctorReportGenerate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oluştur ve paylaş'**
+  String get doctorReportGenerate;
+
+  /// No description provided for @doctorReportFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor oluşturulamadı: {error}'**
+  String doctorReportFailed(Object error);
+
   /// No description provided for @settingsRowBackupTitle.
   ///
   /// In tr, this message translates to:
@@ -13040,6 +13124,42 @@ abstract class AppLocalizations {
   /// **'✓ \"{name}\" tamamlandı'**
   String routinesTodayCompletedSnack(Object name);
 
+  /// No description provided for @routineReminderChannelName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rutin hatırlatmaları'**
+  String get routineReminderChannelName;
+
+  /// No description provided for @routineReminderChannelDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük rutinlerin için hatırlatma bildirimleri'**
+  String get routineReminderChannelDesc;
+
+  /// No description provided for @routineReminderBodyCalm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nazik bir hatırlatma: rutinin seni bekliyor — hazır olduğunda.'**
+  String get routineReminderBodyCalm;
+
+  /// No description provided for @routineReminderBodyTough.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bahane yok. Bugünkü rutini hallet — şimdi.'**
+  String get routineReminderBodyTough;
+
+  /// No description provided for @routineReminderBodyStoic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kontrolünde olan şu: bu rutin. Onunla ilgilen.'**
+  String get routineReminderBodyStoic;
+
+  /// No description provided for @routineReminderActionDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamladım'**
+  String get routineReminderActionDone;
+
   /// No description provided for @educationInsightsHeaderLabel.
   ///
   /// In tr, this message translates to:
@@ -14725,6 +14845,738 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Şifre güncellenemedi. Lütfen tekrar dene.'**
   String get resetPasswordFailed;
+
+  /// No description provided for @onb2HeroTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hayatının tamamını gören tek AI.'**
+  String get onb2HeroTitle;
+
+  /// No description provided for @onb2HeroQuote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hiçbir şey cihazından çıkmaz.'**
+  String get onb2HeroQuote;
+
+  /// No description provided for @onb2Proof1T.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreli'**
+  String get onb2Proof1T;
+
+  /// No description provided for @onb2Proof1D.
+  ///
+  /// In tr, this message translates to:
+  /// **'SQLCipher ile cihazda kilitli. Bulut opsiyonel.'**
+  String get onb2Proof1D;
+
+  /// No description provided for @onb2Proof2T.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesapsız'**
+  String get onb2Proof2T;
+
+  /// No description provided for @onb2Proof2D.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta yok. İlk saniyeden tam kullanım.'**
+  String get onb2Proof2D;
+
+  /// No description provided for @onb2Proof3T.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz-içi AI'**
+  String get onb2Proof3T;
+
+  /// No description provided for @onb2Proof3D.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gemma senin telefonunda çalışır — sunucu yok.'**
+  String get onb2Proof3D;
+
+  /// No description provided for @onb2Disclaimer.
+  ///
+  /// In tr, this message translates to:
+  /// **'LifeOS bir sağlık uygulaması değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.'**
+  String get onb2Disclaimer;
+
+  /// No description provided for @onb2DisclaimerAck.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anladım'**
+  String get onb2DisclaimerAck;
+
+  /// No description provided for @onb2Start.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başla'**
+  String get onb2Start;
+
+  /// No description provided for @onb2IntentTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an en çok neyi düzeltmek istiyorsun?'**
+  String get onb2IntentTitle;
+
+  /// No description provided for @onb2IntentSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birini seç — twin\'in buradan başlar. Sonra her zaman değiştirebilirsin.'**
+  String get onb2IntentSub;
+
+  /// No description provided for @onb2IntentSleep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha iyi uyku'**
+  String get onb2IntentSleep;
+
+  /// No description provided for @onb2IntentSleepD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzen + dinlenme'**
+  String get onb2IntentSleepD;
+
+  /// No description provided for @onb2IntentEnergy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha çok enerji'**
+  String get onb2IntentEnergy;
+
+  /// No description provided for @onb2IntentEnergyD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hareket + beslenme'**
+  String get onb2IntentEnergyD;
+
+  /// No description provided for @onb2IntentMoney.
+  ///
+  /// In tr, this message translates to:
+  /// **'Para kontrolü'**
+  String get onb2IntentMoney;
+
+  /// No description provided for @onb2IntentMoneyD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütçe + tasarruf'**
+  String get onb2IntentMoneyD;
+
+  /// No description provided for @onb2IntentFocus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odak / öğrenme'**
+  String get onb2IntentFocus;
+
+  /// No description provided for @onb2IntentFocusD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derin çalışma'**
+  String get onb2IntentFocusD;
+
+  /// No description provided for @onb2IntentHabit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alışkanlık tutarlılığı'**
+  String get onb2IntentHabit;
+
+  /// No description provided for @onb2IntentHabitD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rutin + seri'**
+  String get onb2IntentHabitD;
+
+  /// No description provided for @onb2IntentBalance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel denge'**
+  String get onb2IntentBalance;
+
+  /// No description provided for @onb2IntentBalanceD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hepsi biraz'**
+  String get onb2IntentBalanceD;
+
+  /// No description provided for @onb2SkipForNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdilik geç'**
+  String get onb2SkipForNow;
+
+  /// No description provided for @onb2Continue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam'**
+  String get onb2Continue;
+
+  /// No description provided for @onb2ContextTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birkaç hafif soru.'**
+  String get onb2ContextTitle;
+
+  /// No description provided for @onb2ContextSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağır şeyler (ilaç, biometri) sonra — ilgili özelliği ilk kullandığında.'**
+  String get onb2ContextSub;
+
+  /// No description provided for @onb2BedtimeQ.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genelde kaçta yatıyorsun?'**
+  String get onb2BedtimeQ;
+
+  /// No description provided for @onb2BedBefore22.
+  ///
+  /// In tr, this message translates to:
+  /// **'22:00 önce'**
+  String get onb2BedBefore22;
+
+  /// No description provided for @onb2BedAfter01.
+  ///
+  /// In tr, this message translates to:
+  /// **'01:00 sonra'**
+  String get onb2BedAfter01;
+
+  /// No description provided for @onb2WakeQ.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalkış hedefin?'**
+  String get onb2WakeQ;
+
+  /// No description provided for @onb2WakeVariable.
+  ///
+  /// In tr, this message translates to:
+  /// **'değişken'**
+  String get onb2WakeVariable;
+
+  /// No description provided for @onb2SleepTargetLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef uyku süresi'**
+  String get onb2SleepTargetLabel;
+
+  /// No description provided for @onb2SkipStep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atla'**
+  String get onb2SkipStep;
+
+  /// No description provided for @onb2TwinForming.
+  ///
+  /// In tr, this message translates to:
+  /// **'Twin\'in kuruluyor.'**
+  String get onb2TwinForming;
+
+  /// No description provided for @onb2TwinFormingSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçimlerinden gerçek bir başlangıç dokuyorum.'**
+  String get onb2TwinFormingSub;
+
+  /// No description provided for @onb2SeedRoutineSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'3 adım · günlük'**
+  String get onb2SeedRoutineSub;
+
+  /// No description provided for @onb2SeedTrackingT.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takip hazır'**
+  String get onb2SeedTrackingT;
+
+  /// No description provided for @onb2SeedTrackingD.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı ekleme + manuel ya da HealthKit'**
+  String get onb2SeedTrackingD;
+
+  /// No description provided for @onb2SeedInsightT.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk içgörü hedefi'**
+  String get onb2SeedInsightT;
+
+  /// No description provided for @onb2SeedInsightD.
+  ///
+  /// In tr, this message translates to:
+  /// **'5 günlük veriyle ilk örüntün'**
+  String get onb2SeedInsightD;
+
+  /// No description provided for @onb2Ready.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır'**
+  String get onb2Ready;
+
+  /// No description provided for @onb2RoutineSleep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akşam sarma rutini'**
+  String get onb2RoutineSleep;
+
+  /// No description provided for @onb2RoutineEnergy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabah enerji rutini'**
+  String get onb2RoutineEnergy;
+
+  /// No description provided for @onb2RoutineMoney.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akşam harcama kaydı'**
+  String get onb2RoutineMoney;
+
+  /// No description provided for @onb2RoutineFocus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derin odak bloğu'**
+  String get onb2RoutineFocus;
+
+  /// No description provided for @onb2RoutineHabit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük çapa rutini'**
+  String get onb2RoutineHabit;
+
+  /// No description provided for @onb2RoutineBalance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akşam denge rutini'**
+  String get onb2RoutineBalance;
+
+  /// No description provided for @onb2FirstTouchTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün için tek dokunuş.'**
+  String get onb2FirstTouchTitle;
+
+  /// No description provided for @onb2FirstTouchSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Suyunu logla — twin\'in öğrenmeye buradan başlar.'**
+  String get onb2FirstTouchSub;
+
+  /// No description provided for @onb2WaterCup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir bardak su'**
+  String get onb2WaterCup;
+
+  /// No description provided for @onb2WaterHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'İçtikçe doldur · hedef 2.5 L'**
+  String get onb2WaterHint;
+
+  /// No description provided for @onb2FirstLogCelebrate.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk logun düştü. Twin\'in öğrenmeye başladı — 5 günlük veriyle ilk örüntünü gösterecek.'**
+  String get onb2FirstLogCelebrate;
+
+  /// No description provided for @onb2DoLater.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonra yaparım'**
+  String get onb2DoLater;
+
+  /// No description provided for @onb2NotifTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akşam rutinini hatırlatalım mı?'**
+  String get onb2NotifTitle;
+
+  /// No description provided for @onb2NotifSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mentor\'unun sesinden, günde en fazla 1 bildirim. İstediğin an kapatırsın.'**
+  String get onb2NotifSub;
+
+  /// No description provided for @onb2NotifPreviewApp.
+  ///
+  /// In tr, this message translates to:
+  /// **'LifeOS · Mentor'**
+  String get onb2NotifPreviewApp;
+
+  /// No description provided for @onb2NotifPreviewBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"Akşam sarma vakti yaklaşıyor. Bugünü kapatmaya hazır mısın?\"'**
+  String get onb2NotifPreviewBody;
+
+  /// No description provided for @onb2NotifFootnote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Spam yok. Sadece seçtiğin rutinin saatinde, tek nazik dokunuş.'**
+  String get onb2NotifFootnote;
+
+  /// No description provided for @onb2NotifDecline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdilik kapalı'**
+  String get onb2NotifDecline;
+
+  /// No description provided for @onb2NotifAccept.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hatırlat'**
+  String get onb2NotifAccept;
+
+  /// No description provided for @onb2PaywallTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Twin\'in derinleşsin mi?'**
+  String get onb2PaywallTitle;
+
+  /// No description provided for @onb2PaywallSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Free ile sınırsız başlayabilirsin. Pro daha derin analiz açar.'**
+  String get onb2PaywallSub;
+
+  /// No description provided for @onb2FreeFeatures.
+  ///
+  /// In tr, this message translates to:
+  /// **'5 alan takip · hızlı ekleme · haftalık özet · 5 aktif rutin'**
+  String get onb2FreeFeatures;
+
+  /// No description provided for @onb2ProFeatures.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınırsız rutin · günlük cihaz-içi AI · alanlar-arası korelasyon · HealthKit · aylık özet · şifreli sync'**
+  String get onb2ProFeatures;
+
+  /// No description provided for @onb2ContinueFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Free ile devam et'**
+  String get onb2ContinueFree;
+
+  /// No description provided for @onb2TryPro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pro\'yu dene'**
+  String get onb2TryPro;
+
+  /// No description provided for @todayNowKickerRoutine.
+  ///
+  /// In tr, this message translates to:
+  /// **'ŞİMDİ · RUTİN'**
+  String get todayNowKickerRoutine;
+
+  /// No description provided for @todayNowKickerBreak.
+  ///
+  /// In tr, this message translates to:
+  /// **'ŞİMDİ · ARA VER'**
+  String get todayNowKickerBreak;
+
+  /// No description provided for @todayNowKickerEvening.
+  ///
+  /// In tr, this message translates to:
+  /// **'ŞİMDİ · GÜN SONU'**
+  String get todayNowKickerEvening;
+
+  /// No description provided for @todayNowMoodSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'öğle check-in · 10 saniye'**
+  String get todayNowMoodSub;
+
+  /// No description provided for @todayNowEveningTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünü 5 dakika anlat.'**
+  String get todayNowEveningTitle;
+
+  /// No description provided for @todayNowEveningSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Z-Raporu · sesli ya da yazılı'**
+  String get todayNowEveningSub;
+
+  /// No description provided for @todayNowStartZ.
+  ///
+  /// In tr, this message translates to:
+  /// **'Z-Raporu\'na başla'**
+  String get todayNowStartZ;
+
+  /// No description provided for @todayNowTomorrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yarın'**
+  String get todayNowTomorrow;
+
+  /// No description provided for @todayNowComplete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamla'**
+  String get todayNowComplete;
+
+  /// No description provided for @todayNowSnooze.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ertele'**
+  String get todayNowSnooze;
+
+  /// No description provided for @todayNowAllDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün tamam — sadece nabzı izle.'**
+  String get todayNowAllDone;
+
+  /// No description provided for @todayNowTodayTag.
+  ///
+  /// In tr, this message translates to:
+  /// **'bugün'**
+  String get todayNowTodayTag;
+
+  /// No description provided for @todaySectionPulse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alan nabzı'**
+  String get todaySectionPulse;
+
+  /// No description provided for @todayArchiveRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşiv — geçmiş günler'**
+  String get todayArchiveRow;
+
+  /// No description provided for @pw2Hero.
+  ///
+  /// In tr, this message translates to:
+  /// **'Twin\'in derinleşsin.'**
+  String get pw2Hero;
+
+  /// No description provided for @pw2HeroSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Free ile sınırsız başlarsın. Pro, alanlar-arası korelasyonu ve günlük cihaz-içi analizi açar.'**
+  String get pw2HeroSub;
+
+  /// No description provided for @pw2TableTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dürüst karşılaştırma'**
+  String get pw2TableTitle;
+
+  /// No description provided for @pw2RowDomains.
+  ///
+  /// In tr, this message translates to:
+  /// **'5 alan temel takip'**
+  String get pw2RowDomains;
+
+  /// No description provided for @pw2RowQuickAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı ekleme'**
+  String get pw2RowQuickAdd;
+
+  /// No description provided for @pw2RowWeekly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık özet'**
+  String get pw2RowWeekly;
+
+  /// No description provided for @pw2RowRoutines.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif rutin'**
+  String get pw2RowRoutines;
+
+  /// No description provided for @pw2RowAiJournal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz-içi AI günlük analiz'**
+  String get pw2RowAiJournal;
+
+  /// No description provided for @pw2RowCross.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alanlar-arası korelasyon'**
+  String get pw2RowCross;
+
+  /// No description provided for @pw2RowHealth.
+  ///
+  /// In tr, this message translates to:
+  /// **'HealthKit / Health Connect'**
+  String get pw2RowHealth;
+
+  /// No description provided for @pw2RowMonthly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık özet'**
+  String get pw2RowMonthly;
+
+  /// No description provided for @pw2RowVoiceZ.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesli Z-Raporu'**
+  String get pw2RowVoiceZ;
+
+  /// No description provided for @pw2RowAnalytics.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelişmiş analitik'**
+  String get pw2RowAnalytics;
+
+  /// No description provided for @pw2RowSync.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreli bulut sync + yedek'**
+  String get pw2RowSync;
+
+  /// No description provided for @pw2RowExport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veri dışa aktarımı'**
+  String get pw2RowExport;
+
+  /// No description provided for @pw2TrialTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'14 günlük deneme · ne zaman ne olur'**
+  String get pw2TrialTitle;
+
+  /// No description provided for @pw2TrialNoSurprise.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürpriz yok. Tarihler net.'**
+  String get pw2TrialNoSurprise;
+
+  /// No description provided for @pw2TrialN1T.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün · tam erişim açıldı'**
+  String get pw2TrialN1T;
+
+  /// No description provided for @pw2TrialN1D.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} · Pro tüm özellikler'**
+  String pw2TrialN1D(Object date);
+
+  /// No description provided for @pw2TrialN2T.
+  ///
+  /// In tr, this message translates to:
+  /// **'12. gün · hatırlatma'**
+  String get pw2TrialN2T;
+
+  /// No description provided for @pw2TrialN2D.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} · \"2 gün sonra ücretlendirme\" bildirimi'**
+  String pw2TrialN2D(Object date);
+
+  /// No description provided for @pw2TrialN3T.
+  ///
+  /// In tr, this message translates to:
+  /// **'14. gün · ücretlendirme başlar'**
+  String get pw2TrialN3T;
+
+  /// No description provided for @pw2TrialN3D.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} · iptal etmezsen mağaza tahsil eder'**
+  String pw2TrialN3D(Object date);
+
+  /// No description provided for @pw2TrialCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'14 gün ücretsiz dene'**
+  String get pw2TrialCta;
+
+  /// No description provided for @pw2GoPro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pro\'ya geç'**
+  String get pw2GoPro;
+
+  /// No description provided for @pw2GoPlus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Plus\'a geç'**
+  String get pw2GoPlus;
+
+  /// No description provided for @pw2PriceCaption.
+  ///
+  /// In tr, this message translates to:
+  /// **'{price}/ay · otomatik yenilenir · istediğin an iptal'**
+  String pw2PriceCaption(Object price);
+
+  /// No description provided for @pw2NoTrialNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Deneme bu üründe yok — ama Free her zaman tam ve süresiz. İstersen önce onu yaşa.'**
+  String get pw2NoTrialNote;
+
+  /// No description provided for @pw2StoreFailMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mağazaya ulaşılamadı. Fiyatlar yüklenemedi — bağlantını kontrol et.'**
+  String get pw2StoreFailMsg;
+
+  /// No description provided for @pw2CtaWaitsPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'fiyat yüklenince aktif olur'**
+  String get pw2CtaWaitsPrice;
+
+  /// No description provided for @pw2FreeWorks.
+  ///
+  /// In tr, this message translates to:
+  /// **'Free her zaman tam ve süresiz çalışır — fiyat yüklenemese bile.'**
+  String get pw2FreeWorks;
+
+  /// No description provided for @pw2FreePrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'₺0'**
+  String get pw2FreePrice;
+
+  /// No description provided for @twinStateEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz tanışıyoruz. Besledikçe netleşeceğim.'**
+  String get twinStateEmpty;
+
+  /// No description provided for @twinStateSparse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şekil almaya başladım — birkaç gün daha.'**
+  String get twinStateSparse;
+
+  /// No description provided for @twinStateRich.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seni iyi tanıyorum. Sormak istediğin bir şey var mı?'**
+  String get twinStateRich;
+
+  /// No description provided for @twinStateInsight.
+  ///
+  /// In tr, this message translates to:
+  /// **'İki şeyin birbirine değdi.'**
+  String get twinStateInsight;
+
+  /// No description provided for @twinStateDormant.
+  ///
+  /// In tr, this message translates to:
+  /// **'Buradayım, beklerim. Hazır olduğunda dönersin.'**
+  String get twinStateDormant;
+
+  /// No description provided for @twinStateReturn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar hoş geldin. Kaldığımız yerden.'**
+  String get twinStateReturn;
+
+  /// No description provided for @twinLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'TWIN\'İN'**
+  String get twinLabel;
 }
 
 class _AppLocalizationsDelegate

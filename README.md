@@ -26,7 +26,9 @@ data never leaves the device.
   dedicated dashboards, trackers, and analytics.
 - **Offline-first**: SQLCipher-encrypted Drift database + AES-256 encrypted
   Hive boxes. Cloud sync is opt-in, conflict-resolved via Last-Write-Wins.
-- **Privacy-first AI**: Gemini integration is gated and PII-scrubbed; crash
+- **Privacy-first AI**: all AI inference runs on device (Gemma); cloud AI is
+  disabled at compile time (`ENABLE_CLOUD_AI=false` by default) and would
+  require an explicit user-consent flow before ever being enabled. Crash
   reports run through Sentry with `sendDefaultPii: false` and an explicit
   PII-stripping `beforeSend` hook.
 - **Scientific scoring**: HRV, VO2max, PSQI, SWLS, PERMA, OKR, FSRS, ACWR,

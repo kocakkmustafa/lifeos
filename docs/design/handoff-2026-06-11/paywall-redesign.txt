@@ -1,0 +1,703 @@
+LifeOS — Paywall Redesign
+
+  
+
+    
+LifeOS
+
+    
+Brief C · Paywall
+
+    
+Durum varyantları
+
+    
+Trial'lı ürün
+
+    
+Trial'sız
+
+    
+Ürün yüklenemedi
+
+    
+İlke
+
+    
+
+      Fiyat HER ZAMAN mağazadan. Free dürüst (küçümseme yok). Trial timeline tarihli. "Free ile devam et" eşit görünür. Dark pattern yok.
+    
+
+  
+
+  
+    
+
+      
+      
+
+        
+
+          
+9:41
+
+          
+
+            ✕
+            Geri yükle
+          
+
+          
+
+            
+
+              
+Twin'in derinleşsin.
+
+              
+"Free ile sınırsız başlarsın. Pro, alanlar-arası korelasyonu ve günlük cihaz-içi analizi açar."
+
+            
+
+            
+Dürüst karşılaştırma
+
+            
+
+              
+
+                
+
+Özellik
+
+                
+
+Free
+
+₺0
+
+                
+
+Plus
+
+—/ay
+
+                
+
+Pro
+
+—/ay
+
+              
+
+              
+
+5 alan temel takip
+
+✓
+
+✓
+
+✓
+
+              
+
+Hızlı ekleme
+
+✓
+
+✓
+
+✓
+
+              
+
+Haftalık özet
+
+✓
+
+✓
+
+✓
+
+              
+
+Aktif rutin
+
+5
+
+∞
+
+∞
+
+              
+
+Cihaz-içi AI günlük analiz
+
+–
+
+✓
+
+✓
+
+              
+
+Alanlar-arası korelasyon
+
+–
+
+✓
+
+✓
+
+              
+
+HealthKit / Health Connect
+
+–
+
+✓
+
+✓
+
+              
+
+Aylık özet
+
+–
+
+✓
+
+✓
+
+              
+
+Sesli Z-Raporu
+
+–
+
+–
+
+✓
+
+              
+
+Gelişmiş analitik
+
+–
+
+–
+
+✓
+
+              
+
+Şifreli bulut sync + yedek
+
+–
+
+–
+
+✓
+
+              
+
+Veri dışa aktarımı
+
+–
+
+–
+
+✓
+
+            
+
+            
+14 günlük deneme · ne zaman ne olur
+
+            
+
+              
+Sürpriz yok. Tarihler net.
+
+              
+
+                
+
+                
+
+                  
+
+                  
+
+Bugün · tam erişim açıldı
+
+11 Haz · Pro tüm özellikler
+
+                
+
+                
+
+                  
+
+                  
+
+12. gün · hatırlatma
+
+22 Haz · "2 gün sonra ücretlendirme" bildirimi
+
+                
+
+                
+
+                  
+
+                  
+
+14. gün · ücretlendirme başlar
+
+24 Haz · iptal etmezsen mağaza tahsil eder
+
+                
+
+              
+
+            
+
+            
+
+              14 gün ücretsiz dene
+              
+sonra —/ay · istediğin an iptal
+
+              Free ile devam et
+            
+
+            
+
+              Abonelik dönem sonunda otomatik yenilenir; App Store / Google Play üzerinden istediğin an iptal edebilirsin. Kullanım koşulları · Gizlilik
+            
+
+          
+
+        
+
+        
+EN — Trial timeline (Finch pattern): Today (full access) → Day 12 reminder → Day 14 billing starts. Dated, honest. "Continue with Free" equally visible.
+
+      
+
+      
+      
+
+        
+
+          
+9:41
+
+          
+
+            ✕
+            Geri yükle
+          
+
+          
+
+            
+
+              
+Twin'in derinleşsin.
+
+              
+"Free ile sınırsız başlarsın. Pro, alanlar-arası korelasyonu ve günlük cihaz-içi analizi açar."
+
+            
+
+            
+Dürüst karşılaştırma
+
+            
+
+              
+
+                
+
+Özellik
+
+                
+
+Free
+
+₺0
+
+                
+
+Plus
+
+—/ay
+
+                
+
+Pro
+
+—/ay
+
+              
+
+              
+
+5 alan temel takip
+
+✓
+
+✓
+
+✓
+
+              
+
+Aktif rutin
+
+5
+
+∞
+
+∞
+
+              
+
+Cihaz-içi AI günlük analiz
+
+–
+
+✓
+
+✓
+
+              
+
+Alanlar-arası korelasyon
+
+–
+
+✓
+
+✓
+
+              
+
+HealthKit / Health Connect
+
+–
+
+✓
+
+✓
+
+              
+
+Sesli Z-Raporu
+
+–
+
+–
+
+✓
+
+              
+
+Şifreli bulut sync + yedek
+
+–
+
+–
+
+✓
+
+              
+
+Veri dışa aktarımı
+
+–
+
+–
+
+✓
+
+            
+
+            
+            
+
+              
+
+                "Deneme bu üründe yok — ama Free her zaman tam ve süresiz. İstersen önce onu yaşa."
+              
+
+            
+
+            
+
+              Pro'ya geç
+              
+—/ay · otomatik yenilenir · istediğin an iptal
+
+              Free ile devam et
+            
+
+            
+
+              Abonelik dönem sonunda otomatik yenilenir; mağaza üzerinden iptal edilebilir. Kullanım koşulları · Gizlilik
+            
+
+          
+
+        
+
+        
+EN — No trial defined in store → no timeline shown; direct purchase. Honest line: "No trial on this product — but Free is always full and unlimited."
+
+      
+
+      
+      
+
+        
+
+          
+9:41
+
+          
+
+            ✕
+            Geri yükle
+          
+
+          
+
+            
+
+              
+Twin'in derinleşsin.
+
+              
+"Free ile sınırsız başlarsın. Pro, alanlar-arası korelasyonu ve günlük cihaz-içi analizi açar."
+
+            
+
+            
+Dürüst karşılaştırma
+
+            
+
+              
+
+                
+
+Özellik
+
+                
+
+Free
+
+₺0
+
+                
+
+Plus
+
+—
+
+                
+
+Pro
+
+—
+
+              
+
+              
+
+5 alan temel takip
+
+✓
+
+✓
+
+✓
+
+              
+
+Aktif rutin
+
+5
+
+∞
+
+∞
+
+              
+
+Cihaz-içi AI günlük analiz
+
+–
+
+✓
+
+✓
+
+              
+
+Alanlar-arası korelasyon
+
+–
+
+✓
+
+✓
+
+              
+
+Sesli Z-Raporu
+
+–
+
+–
+
+✓
+
+              
+
+Şifreli bulut sync + yedek
+
+–
+
+–
+
+✓
+
+            
+
+            
+            
+
+              
+FİYAT
+
+              
+
+                —
+              
+
+              
+Mağazaya ulaşılamadı. Fiyatlar yüklenemedi — bağlantını kontrol et.
+
+              ↻ Tekrar dene
+            
+
+            
+
+              Pro'ya geç
+              
+fiyat yüklenince aktif olur
+
+              Free ile devam et
+            
+
+            
+
+              Free her zaman tam ve süresiz çalışır — fiyat yüklenemese bile uygulamayı kullanmaya devam edebilirsin. Kullanım koşulları · Gizlilik
+            
+
+          
+
+        
+
+        
+EN — Store unreachable → price "—" + Retry; purchase CTA disabled until prices load. "Free always works" reassurance. Matches existing behavior.
+
+      
+
+    
+
+    
+
+      
+Brief C — Paywall · spec notları
+
+      
+
+        
+
+          Tablo · entitlement satırları
+          
+
+            
+Free dürüst — küçümseme dili YOK ("5 rutin" net, eksiklik değil)
+
+            
+3 kolon: Free / Plus / Pro · Pro accent vurgulu
+
+            
+✓ sage · – ink-tertiary (gri, kırmızı değil) · limit amber
+
+            
+Satırlar gerçek entitlement'lar — pazarlama değil
+
+            
+Fiyat HER ZAMAN mağazadan · tasarım sabit fiyat yazmaz
+
+          
+
+        
+
+        
+
+          Durum varyantları
+          
+
+            
+Trial'lı: 3-node timeline (bugün → 12. gün hatırlatma → 14. gün ücret)
+
+            
+Trial'sız: timeline yok · dürüst "deneme yok ama Free tam" cümlesi
+
+            
+Yüklenemedi: "—" + Retry · satın al CTA disabled · Free çalışır
+
+            
+Restore + Terms + Privacy + otomatik yenileme her varyantta
+
+          
+
+        
+
+        
+
+          Komponent envanteri
+          
+
+            
+ComparisonTable · 3 kolon · sticky thead
+
+            
+TrialTimeline · 3 node · tarihli
+
+            
+PriceBlock · store fiyat / "—" + Retry
+
+            
+PaywallCta · primary + "Free ile devam et" (eşit)
+
+            
+LegalFooter · restore/terms/privacy
+
+          
+
+        
+
+      
+
+      
+
+        Dark pattern yok: sahte sayaç yok, suçlayıcı vazgeçme metni yok, "Free ile devam et" gizlenmiyor — primary CTA ile eşit erişilebilir. Faz 1 (A·B·C) tamamlandı. Sıradakiler: Brief D (Twin görselleştirme) · Brief E (home-screen widget'ları) — Faz 3 moat işleri.

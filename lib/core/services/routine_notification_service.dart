@@ -1,9 +1,12 @@
 import 'dart:convert';
-import 'dart:ui' show Color;
+import 'dart:ui' show Color, Locale, PlatformDispatcher;
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
+
+import 'package:lifeos/core/services/mentor_persona_service.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -12,11 +15,10 @@ import 'package:lifeos/domain/models/cross_module/routine.dart';
 
 /// Boundary around the platform notification scheduler.
 ///
-/// Faz 1.1.1 ships the interface + a `NoOpRoutineNotificationService`
-/// so every call site (Builder save, soft-delete, app boot) is wired.
-/// Faz 1.1.2 will drop in an `AwesomeNotificationsRoutineNotificationService`
-/// behind the same interface without touching callers — pod install +
-/// iOS Info.plist + Android channel config land in that PR.
+/// Production binds [AwesomeRoutineNotificationService] (provider at the
+/// bottom of this file) — reminders DO fire at OS level.
+/// [NoOpRoutineNotificationService] remains as the test/E2E double so suites
+/// run without platform channels.
 abstract class RoutineNotificationService {
   /// One-time init at app boot (request permissions, configure channels).
   /// Idempotent — safe to call multiple times.
@@ -36,12 +38,8 @@ abstract class RoutineNotificationService {
   Future<void> rehydrateAll();
 }
 
-/// Default impl — logs the intent but does nothing platform-side.
-///
-/// Kept in core so the rest of the app can be wired today without any
-/// platform-specific risk. When `awesome_notifications` is added in
-/// Faz 1.1.2, the provider override flips to the real impl and every
-/// existing call site picks up the change.
+/// Test/E2E double — logs the intent but does nothing platform-side.
+/// Production uses [AwesomeRoutineNotificationService] below.
 class NoOpRoutineNotificationService implements RoutineNotificationService {
   NoOpRoutineNotificationService(this._db);
 
@@ -111,9 +109,33 @@ class AwesomeRoutineNotificationService
   final _log = Logger('AwesomeRoutineNotificationService');
   static const _channelKey = 'lifeos_routines';
 
+  /// Bildirim copy'si için l10n. Uygulama sistem dilini takip eder ve bu
+  /// serviste BuildContext yok → sistem locale'ini desteklenen 10 dile
+  /// çözüp `lookupAppLocalizations` kullanırız (eşleşme yoksa İngilizce).
+  /// Eski hâli hardcoded Türkçeydi — diğer 9 locale için i18n hatasıydı.
+  static AppLocalizations _l10n() {
+    final sys = PlatformDispatcher.instance.locale;
+    final match = AppLocalizations.supportedLocales.firstWhere(
+      (l) => l.languageCode == sys.languageCode,
+      orElse: () => const Locale('en'),
+    );
+    return lookupAppLocalizations(match);
+  }
+
+  /// Faz 1.8: hatırlatma gövdesi mentor personasının sesinden gelir —
+  /// bildirim "sistemden" değil karakterden gelince ton suçlamasız
+  /// kalır (Finch pattern'i).
+  static String _personaBody(AppLocalizations l10n) =>
+      switch (MentorPersonaService.currentSync()) {
+        MentorPersona.calm => l10n.routineReminderBodyCalm,
+        MentorPersona.tough => l10n.routineReminderBodyTough,
+        MentorPersona.stoic => l10n.routineReminderBodyStoic,
+      };
+
   @override
   Future<void> init() async {
     try {
+      final l10n = _l10n();
       await AwesomeNotifications().initialize(
         // Use the default app icon (null = resource://drawable/app_icon
         // on Android, or the bundled iOS icon).
@@ -121,9 +143,8 @@ class AwesomeRoutineNotificationService
         [
           NotificationChannel(
             channelKey: _channelKey,
-            channelName: 'Rutin Hatırlatmaları',
-            channelDescription:
-                'Günlük rutinler için hatırlatma bildirimleri',
+            channelName: l10n.routineReminderChannelName,
+            channelDescription: l10n.routineReminderChannelDesc,
             defaultColor: const Color(0xFFC86B3C),
             importance: NotificationImportance.High,
             channelShowBadge: true,
@@ -161,13 +182,14 @@ class AwesomeRoutineNotificationService
 
     final id = _idFromRoutineId(routine.id);
     try {
+      final l10n = _l10n();
       await AwesomeNotifications().cancel(id);
       await AwesomeNotifications().createNotification(
         content: NotificationContent(
           id: id,
           channelKey: _channelKey,
           title: routine.name,
-          body: 'Bugünkü rutini tamamlamayı unutma',
+          body: _personaBody(l10n),
           payload: {'routineId': routine.id},
           notificationLayout: NotificationLayout.Default,
         ),
@@ -182,7 +204,7 @@ class AwesomeRoutineNotificationService
         actionButtons: [
           NotificationActionButton(
             key: 'ROUTINE_COMPLETE',
-            label: 'Tamamladım',
+            label: l10n.routineReminderActionDone,
             actionType: ActionType.SilentBackgroundAction,
           ),
         ],

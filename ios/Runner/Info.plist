@@ -6,11 +6,29 @@
 	<true/>
 	<!-- flutter_gemma: cihaz-içi MediaPipe/LiteRT-LM çıkarımı için yerel ağ erişimi. -->
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>LifeOS, cihaz-içi yapay zeka (Gemma) çıkarım servisleri için yerel ağ erişimi kullanır. Veriniz cihazdan çıkmaz.</string>
-	<!-- Export compliance: app uses only Apple-provided crypto + sqlcipher
-	     (standard AES-256, mass-market exempt under category 5D992). -->
+	<string>LifeOS uses local network access for its on-device AI (Gemma) inference services. Your data never leaves your device.</string>
+	<!-- Export compliance: the app bundles third-party standard-algorithm
+	     encryption (SQLCipher / AES-256 for the local database + Hive AES).
+	     That is NON-exempt encryption → this key must be true. App Store
+	     Connect will ask the one-time "standard algorithms" questions; for
+	     France either upload the ANSSI declaration via ASC or exclude France
+	     from the initial territory list. See docs/store/submission-checklist. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
+	<true/>
+	<!-- Store-visible language list — keep in sync with lib/l10n/app_*.arb. -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ar</string>
+		<string>de</string>
+		<string>en</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>pt</string>
+		<string>ru</string>
+		<string>tr</string>
+	</array>
 	<!-- Supabase auth deep links (password recovery e-postası buraya döner):
 	     io.supabase.lifeos://reset-password -->
 	<key>CFBundleURLTypes</key>
@@ -49,19 +67,19 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>LifeOS, yemek fotoğrafı analizi ve günlük girdilerine görsel eklemek için kameraya erişir. İzin opsiyoneldir.</string>
+	<string>LifeOS uses the camera to analyze meal photos and attach images to your journal entries. This permission is optional.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>LifeOS, sesli günlük ve Z-Raporu için mikrofona erişir. Ses tamamen cihazda işlenir ve cihazdan dışarı çıkmaz.</string>
+	<string>LifeOS uses the microphone for voice journaling and the evening Z-Report. Audio is processed entirely on your device and never leaves it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>LifeOS, günlük girdilerinize ve sağlık takibi için yemek fotoğrafları seçmenize izin verir. İzin opsiyoneldir.</string>
+	<string>LifeOS lets you pick meal photos for your journal entries and health tracking. This permission is optional.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>LifeOS, sesli günlük ve Z-Raporu kayıtlarınızı metne dönüştürmek için konuşma tanımayı kullanır. İzin opsiyoneldir.</string>
+	<string>LifeOS uses speech recognition to transcribe your voice journal and Z-Report recordings on device. This permission is optional.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>LifeOS; adım, kalp atışı, uyku ve egzersiz verilerini sağlık özetlerini oluşturmak için okur. Verilerin cihazda şifreli kalır.</string>
+	<string>LifeOS reads steps, heart rate, sleep, and workout data to build your health summaries. Your data stays encrypted on your device.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>LifeOS; kilo, ölçüm ve antrenman kayıtlarını Apple Health'e yazabilir. Bu izin opsiyoneldir.</string>
+	<string>LifeOS can write weight, body measurements, and workout records to Apple Health. This permission is optional.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>LifeOS'u açarken kimliğini doğrulamak için Face ID kullanılır.</string>
+	<string>Face ID is used to verify your identity when unlocking LifeOS.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

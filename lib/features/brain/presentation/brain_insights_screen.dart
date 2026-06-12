@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
+import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 // tokens.dart kendi LifeDomain enum'unu tanımlar; biz beynin LifeDomain'ini
 // (cell.dart) kullanıyoruz → çakışmayı önlemek için tokens'ınkini gizle.
@@ -204,6 +206,33 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [
+          // ── Tam-twin (Brief D yüzey 2): durum + mikrocopy ─────────
+          Center(
+            child: Column(
+              children: [
+                Twin(
+                  state: ref.watch(twinStateProvider),
+                  size: 104,
+                  threads: switch (ref.watch(twinStateProvider)) {
+                    TwinState.empty => 0,
+                    TwinState.sparse => 2,
+                    TwinState.dormant => 1,
+                    TwinState.rich => 4,
+                  },
+                  semanticLabel:
+                      AppLocalizations.of(context)!.twinLabel,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '"${twinMicrocopy(AppLocalizations.of(context)!, ref.watch(twinStateProvider))}"',
+                  textAlign: TextAlign.center,
+                  style: LifeType.aiVoice(context)
+                      .copyWith(fontSize: 13, color: LifeTokens.inkSecondary),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: LifeTokens.space5),
           // ── Hero ──────────────────────────────────────────────────
           Text(AppLocalizations.of(context)!.brainCrossPatternsHero,
               style: LifeType.h1(context).copyWith(fontSize: 28)),
@@ -303,9 +332,14 @@ class _InsightsSection extends StatelessWidget {
     final all = view.insights.where((i) => !hidden.contains(_key(i))).toList();
 
     if (all.isEmpty) {
+      // Bearable pattern: eşiği görünür yap ("ne loglarsam ne görürüm") +
+      // boş ekrandan tek dokunuşla aksiyona (şablon kütüphanesi) çıkış ver.
+      // Eşik gerçek: InsightService pearson minN=5 ortak gün ister.
       return EmptyState(
         icon: Icons.insights_outlined,
         message: AppLocalizations.of(context)!.brainInsightsEmpty,
+        cta: AppLocalizations.of(context)!.brainInsightsEmptyCta,
+        onCta: () => context.push('/templates/library'),
       );
     }
 
@@ -494,6 +528,24 @@ class _InsightRowState extends State<_InsightRow> {
               ),
             ),
             if (_expanded) _detail(context, ins),
+            if (_expanded)
+              // Faz 2.5 (Exist dersi): korelasyon ham madde, ürün eylemdir —
+              // içgörüden tek dokunuşla rutin kurulumuna geçilir.
+              Padding(
+                padding: const EdgeInsets.only(left: 24, top: 4),
+                child: TextButton.icon(
+                  onPressed: () => context.push('/routines/new'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: LifeTokens.accent,
+                    padding: EdgeInsets.zero,
+                    textStyle: LifeType.body(context).copyWith(
+                        fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                  icon: const Icon(Icons.add_task, size: 16),
+                  label: Text(
+                      AppLocalizations.of(context)!.brainInsightActionCta),
+                ),
+              ),
           ],
         ),
       ),

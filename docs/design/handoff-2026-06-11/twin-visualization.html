@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<style data-omelette-injected>html,body{background:transparent}</style><script data-omelette-injected>(()=>{var j=["https://claude.ai","https://preview.claude.ai"];var x=true;var S=30000;var f=3000;document.addEventListener("DOMContentLoaded",()=>{const H=window.Babel;const G="om-src-id";if(H&&H.registerPlugin&&!(H.availablePlugins&&H.availablePlugins[G])){H.registerPlugin(G,({types:Y})=>({visitor:{JSXOpeningElement(U,Q){const J=U.node;if(J.name&&J.name.type==="JSXMemberExpression")return;for(let V=0;V<J.attributes.length;V++){const L=J.attributes[V];if(L.type==="JSXAttribute"&&L.name&&L.name.name==="data-om-id")return}const W=Q.file&&Q.file.opts&&Q.file.opts.filename||"?";const Z=J.loc&&J.loc.start;const z=`jsx:${W}:${J.start??0}:${Z?Z.line:0}:${Z?Z.column+1:0}`;J.attributes.push(Y.jsxAttribute(Y.jsxIdentifier("data-om-id"),Y.stringLiteral(z)))}}}))}const k="om-text-extract";let A=false;if(x&&H&&H.registerPlugin&&!(H.availablePlugins&&H.availablePlugins[k])){const Y=window.React;if(Y&&Y.useSyncExternalStore&&Y.createElement){A=true;const U={};const Q=new Set;let J=0;window.__omTextO=U;window.__omTextSet=(z)=>{for(const V in z){const L=z[V];if(L==null)delete U[V];else U[V]=L}J++;Q.forEach((V)=>V())};const W=(z)=>{Q.add(z);return()=>Q.delete(z)};const Z=()=>J;window.__OmT=function z(V){Y.useSyncExternalStore(W,Z,Z);return Y.createElement("span",{"data-om-text":V.i,className:"__om-t"},V.i in U?U[V.i]:V.children)};H.registerPlugin(k,({types:z})=>{const V={style:1,script:1,noscript:1,textarea:1,title:1,option:1,text:1,tspan:1,textPath:1};const L={placeholder:1,alt:1,title:1,label:1,"aria-label":1,"aria-description":1,"aria-placeholder":1};const _=($,C)=>z.logicalExpression("??",z.memberExpression(z.logicalExpression("||",z.memberExpression(z.identifier("window"),z.identifier("__omTextO")),z.objectExpression([])),z.stringLiteral($),true),C);const E=($)=>$.file&&$.file.opts&&$.file.opts.filename||"?";const B=($)=>$.file&&$.file.code||"";const b=($,C)=>{const X=(F)=>F&&F.start!=null&&F.end!=null&&(F.type==="StringLiteral"||F.type==="TemplateLiteral"&&F.expressions.length===0)?[F.start,F.end]:null;const N=X(C);if(N)return N;if(C&&C.type==="Identifier"){const F=$.scope.getBinding(C.name);if(F&&F.constant&&F.path.node.type==="VariableDeclarator"){return X(F.path.node.init)}}return null};const M=($,C,X)=>{const N=$.node;let F=false;const w=(K,q)=>{F=true;return z.jsxElement(z.jsxOpeningElement(z.jsxIdentifier("__OmT"),[z.jsxAttribute(z.jsxIdentifier("i"),z.stringLiteral(K))],false),z.jsxClosingElement(z.jsxIdentifier("__OmT")),[q],false)};const D=N.children.map((K)=>{if(K.type==="JSXText"){if(K.start==null||K.end==null)return K;const q=X.slice(K.start,K.end);const R=q.length-q.trimStart().length;const m=q.length-q.trimEnd().length;if(R+m>=q.length)return K;return w(`txt:${C}:${K.start+R}:${K.end-m}`,K)}if(K.type==="JSXExpressionContainer"){const q=b($,K.expression);if(q)return w(`str:${C}:${q[0]}:${q[1]}`,K)}return K});if(F)N.children=D};return{visitor:{JSXOpeningElement($,C){const X=$.node;const N=E(C);const F={};for(let w=0;w<X.attributes.length;w++){const D=X.attributes[w];if(D.type!=="JSXAttribute"||!D.name)continue;const K=D.name.name;if(!L[K])continue;if(!D.value||D.value.type!=="StringLiteral")continue;if(D.value.start==null||D.value.end==null)continue;const q=`txt:${N}:${D.value.start}:${D.value.end}`;F[K]=q;D.value=z.jsxExpressionContainer(_(q,z.stringLiteral(D.value.value)))}if(Object.keys(F).length){X.attributes.push(z.jsxAttribute(z.jsxIdentifier("data-om-text-attrs"),z.stringLiteral(JSON.stringify(F))))}},JSXElement($,C){const X=$.node.openingElement;const N=X&&X.name&&X.name.name;if(N==="__OmT")return;if(typeof N==="string"&&V[N])return;M($,E(C),B(C))},JSXFragment($,C){M($,E(C),B(C))}}}})}}const u=A?["transform-react-jsx-source",G,k]:["transform-react-jsx-source",G];document.querySelectorAll('script[type="text/babel"],script[type="text/jsx"]').forEach((Y,U)=>{const Q=Y.getAttribute("data-plugins")||"";const J=u.filter((W)=>Q.indexOf(W)<0);if(J.length){Y.setAttribute("data-plugins",Q?`${Q},${J.join(",")}`:J.join(","))}if(!Y.hasAttribute("data-filename")){Y.setAttribute("data-filename",Y.getAttribute("src")||`inline-${U}`)}})});var y=window.parent;if(y&&y!==window){const H=(Q,J)=>{try{y.postMessage({__omelette_log:true,type:Q,data:J},"*")}catch{}};["log","warn","error"].forEach((Q)=>{const J=console[Q];console[Q]=(...W)=>{const Z=W.map((z)=>{try{return typeof z==="object"?JSON.stringify(z):String(z)}catch{try{return String(z)}catch{return"[unstringifiable]"}}}).join(" ");H(Q,Z);J.apply(console,W)}});window.addEventListener("error",(Q)=>{const J=Q.target;if(J&&J!==window&&J.tagName){const W=J.src||J.href||"";H("resource_error",`${J.tagName} failed to load: ${W}`)}else{H("error",`${Q.message||"Unknown error"} at ${Q.filename||"?"}:${Q.lineno||0}:${Q.colno||0}`)}},true);window.addEventListener("unhandledrejection",(Q)=>{const J=Q.reason;const W=J instanceof Error?`${J.message} ${J.stack}`:String(J);H("error",`Unhandled rejection: ${W}`)});const G=()=>{try{y.postMessage({type:"omelette:height",height:document.documentElement.scrollHeight},"*")}catch{}};if(document.readyState==="complete")G();else window.addEventListener("load",G);if(window.ResizeObserver)new ResizeObserver(G).observe(document.documentElement);const k={};let A=0;window.claude={complete(Q){return new Promise((J,W)=>{if(!j.length){W(new Error("claude.complete: no parent origin"));return}const Z=`c${++A}`;const z=()=>setTimeout(()=>{delete k[Z];W(new Error(`claude.complete: no data for ${S/1000}s`))},S);const V=z();k[Z]={resolve:J,reject:W,text:"",t:V,arm:z};try{for(const L of j){y.postMessage({__om_api:true,id:Z,body:Q},L)}}catch(L){clearTimeout(V);delete k[Z];W(L)}})}};const u={};let Y=0;window.omelette={writeFile:(Q,J)=>new Promise((W,Z)=>{if(!j.length){W();return}const z=`f${++Y}`;const V=setTimeout(()=>{delete u[z];W()},f);u[z]={resolve:W,reject:Z,t:V};try{for(const L of j){y.postMessage({__om_file:true,id:z,op:"write",path:Q,content:J},L)}}catch{clearTimeout(V);delete u[z];W()}})};const U=(Q)=>{try{return JSON.stringify(Q)}catch{return JSON.stringify(String(Q))}};window.addEventListener("message",(Q)=>{if(j.indexOf(Q.origin)<0)return;if(Q.source!==y)return;const J=Q.data;if(!J)return;if(J.type==="omelette-preview-refresh"){if(typeof J.token!=="string"||!/^[0-9a-f.-]+(\.(rc|pr-[0-9]+))?(\.[0-9]+\.[0-9a-f]{16})?$/.test(J.token))return;const z=Math.max(1,Math.floor((J.expiresAt||0)-Date.now()/1000));document.cookie="__Host-omelette-preview="+J.token+"; Path=/; Secure; SameSite=None; Partitioned; Max-Age="+z;return}if(J.__om_file_r){const z=u[J.id];if(!z)return;clearTimeout(z.t);delete u[J.id];if(J.ok)z.resolve();else z.reject(new Error(J.error||"write failed"));return}if(J.__om_api_r){const z=k[J.id];if(!z)return;if(J.error!=null){clearTimeout(z.t);delete k[J.id];z.reject(new Error(J.error));return}if(J.chunk!=null){clearTimeout(z.t);z.t=z.arm();z.text+=J.chunk;return}if(J.done){clearTimeout(z.t);delete k[J.id];z.resolve(J.text!=null?J.text:z.text);return}return}if(!J.__om_eval)return;const W=J;const Z=(z)=>{Q.source.postMessage({...z,__om_eval_r:1,id:W.id},Q.origin)};try{const z=(0,eval)(W.code);if(z&&typeof z.then==="function"){z.then((V)=>Z({ok:1,v:U(V)}),(V)=>Z({ok:0,e:String(V)}))}else{Z({ok:1,v:U(z)})}}catch(z){Z({ok:0,e:String(z)})}})}})();
+</script>
+
+<meta charset="utf-8" />
+<title>LifeOS — Twin Visualization</title>
+<meta name="viewport" content="width=1400" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-primary: #FAF9F6;
+    --bg-elevated: #F3F1EC;
+    --bg-inset: #ECE9E2;
+    --ink-primary: #1F1E1B;
+    --ink-secondary: #5C5A53;
+    --ink-tertiary: #8A887F;
+    --line: #E2DFD7;
+    --accent: #C86B3C;
+    --accent-soft: #EADFCF;
+    --health: #6B8E5A;
+    --finance: #B88A3E;
+    --education: #4A6FA5;
+    --life: #8E6BA0;
+    --vehicle: #5C7A8E;
+    --night: #211E18;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #EFECE4; color: var(--ink-primary);
+    font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;}
+  .serif { font-family: 'Fraunces', Georgia, serif; font-optical-sizing: auto;}
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums;}
+
+  .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh;}
+  .nav { background: #EFECE4; border-right: 1px solid var(--line); padding: 32px 20px; position: sticky; top: 0; height: 100vh; overflow-y: auto;}
+  .nav .brand { font-family: 'Fraunces', serif; font-size: 18px; letter-spacing: -0.01em; margin-bottom: 4px;}
+  .nav .brand-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-tertiary); margin-bottom: 24px;}
+  .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-tertiary); margin: 20px 0 8px;}
+  .nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 6px; font-size: 13px; color: var(--ink-secondary); cursor: pointer; user-select: none;}
+  .nav-link:hover { background: var(--bg-inset); color: var(--ink-primary);}
+  .nav-link.active { background: var(--ink-primary); color: var(--bg-primary);}
+  .nav-link .ddot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent);}
+
+  .stage { padding: 44px 56px 80px; max-width: 1080px;}
+  .screen { display: none;}
+  .screen.active { display: block;}
+
+  .doc-h { font-family: 'Fraunces', serif; font-size: 34px; letter-spacing: -0.02em; font-weight: 500; line-height: 1.1; margin: 0 0 8px;}
+  .doc-lede { font-family: 'Fraunces', serif; font-style: italic; font-size: 17px; color: var(--ink-secondary); margin: 0 0 8px; line-height: 1.45; max-width: 60ch;}
+  .doc-meta { display: flex; gap: 16px; margin: 16px 0 40px; padding-top: 16px; border-top: 1px solid var(--line); font-family:'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-tertiary);}
+  .doc-meta strong { color: var(--ink-primary);}
+
+  h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 22px; letter-spacing: -0.01em; margin: 44px 0 6px; padding-top: 28px; border-top: 1px solid var(--line);}
+  h2 .n { font-family:'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-tertiary); display: block; letter-spacing: 0.08em; margin-bottom: 4px;}
+  h3 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 16px; margin: 24px 0 8px;}
+  p { max-width: 68ch; color: var(--ink-secondary);}
+  p strong { color: var(--ink-primary);}
+  .en { color: var(--ink-tertiary); font-style: italic; font-size: 12.5px;}
+  code { font-family:'JetBrains Mono', monospace; font-size: 12.5px; background: var(--bg-inset); padding: 1px 6px; border-radius: 4px; color: var(--ink-primary);}
+
+  /* concept directions */
+  .concepts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 24px;}
+  .concept { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--bg-primary);}
+  .concept.chosen { border-color: var(--accent); border-width: 1.5px;}
+  .concept .canvas { height: 180px; background: var(--night); display: flex; align-items: center; justify-content: center; position: relative;}
+  .concept .meta { padding: 16px;}
+  .concept .meta .name { font-family: 'Fraunces', serif; font-size: 16px;}
+  .concept .meta .tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-tertiary); margin-top: 2px;}
+  .concept .meta .desc { font-size: 12.5px; color: var(--ink-secondary); margin-top: 8px; line-height: 1.45;}
+  .concept .chosen-badge { display: inline-block; margin-top: 10px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 500;}
+
+  /* state machine */
+  .states { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 24px;}
+  .state { text-align: center;}
+  .state .canvas { height: 150px; background: var(--night); border-radius: 14px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;}
+  .state .label { font-family:'JetBrains Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-tertiary); margin-top: 10px;}
+  .state .name { font-family: 'Fraunces', serif; font-size: 14px; margin-top: 2px;}
+  .state .copy { font-size: 11px; color: var(--ink-tertiary); margin-top: 6px; line-height: 1.4; font-style: italic; font-family: 'Fraunces', serif;}
+
+  /* twin SVG base */
+  .twin { display: block;}
+  @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  @keyframes breathe-slow { 0%,100% { transform: scale(0.98); opacity: 0.7; } 50% { transform: scale(1.01); opacity: 0.85; } }
+  @keyframes drift { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(8deg); } }
+  .breathe { animation: breathe 4s ease-in-out infinite; transform-origin: center;}
+  .breathe-slow { animation: breathe-slow 6s ease-in-out infinite; transform-origin: center;}
+  .drift { animation: drift 12s ease-in-out infinite; transform-origin: center;}
+
+  /* surfaces grid */
+  .surfaces { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px;}
+  .surface { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--bg-primary);}
+  .surface .head { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline;}
+  .surface .head .t { font-family: 'Fraunces', serif; font-size: 15px;}
+  .surface .head .tag { font-family:'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-tertiary); text-transform: uppercase;}
+  .surface .demo { padding: 20px; display: flex; align-items: center; justify-content: center; background: var(--bg-elevated);}
+
+  /* mini twin in today hero */
+  .today-hero { width: 300px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 16px; padding: 16px; display: flex; gap: 14px; align-items: center;}
+  .today-hero .mini { width: 56px; height: 56px; background: var(--night); border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;}
+  .today-hero .body .k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-tertiary);}
+  .today-hero .body .t { font-family: 'Fraunces', serif; font-size: 15px; line-height: 1.2; margin-top: 4px;}
+  .today-hero .body .ai { font-family: 'Fraunces', serif; font-style: italic; font-size: 12px; color: var(--ink-secondary); margin-top: 6px; line-height: 1.4;}
+
+  /* brain full twin */
+  .brain { width: 300px; background: var(--night); border-radius: 16px; padding: 20px; text-align: center;}
+  .brain .twin-wrap { height: 180px; display: flex; align-items: center; justify-content: center; position: relative;}
+  .brain .bubble { display: inline-block; background: rgba(237,234,217,0.08); border: 1px solid rgba(237,234,217,0.15); border-radius: 12px; padding: 8px 12px; font-family: 'Fraunces', serif; font-style: italic; font-size: 12px; color: #EDEAD9; margin-top: 12px; line-height: 1.4;}
+
+  /* widget */
+  .widget-snap { width: 158px; height: 158px; background: var(--night); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;}
+  .widget-snap .top { display: flex; justify-content: space-between; align-items: flex-start;}
+  .widget-snap .top .twin-mini { width: 44px; height: 44px;}
+  .widget-snap .dots { display: flex; gap: 5px;}
+  .widget-snap .dots .d { width: 8px; height: 8px; border-radius: 999px; border: 1.5px solid rgba(237,234,217,0.3);}
+  .widget-snap .dots .d.on { background: var(--accent); border-color: var(--accent);}
+  .widget-snap .label { color: rgba(237,234,217,0.6); font-size: 11px; font-family:'JetBrains Mono', monospace;}
+  .widget-snap .count { font-family: 'Fraunces', serif; font-size: 15px; color: #EDEAD9;}
+
+  /* onboarding birth */
+  .birth { width: 300px; background: var(--night); border-radius: 16px; padding: 24px; text-align: center;}
+  .birth .twin-wrap { height: 140px; display: flex; align-items: center; justify-content: center;}
+  .birth .t { font-family: 'Fraunces', serif; font-size: 16px; color: #EDEAD9; margin-top: 8px;}
+  .birth .d { font-size: 12px; color: rgba(237,234,217,0.55); margin-top: 6px; line-height: 1.45;}
+
+  /* spec tables */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px;}
+  table th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--ink-primary); font-family:'JetBrains Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-tertiary); font-weight: 500;}
+  table td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-secondary);}
+  table td:first-child { color: var(--ink-primary); font-family:'JetBrains Mono', monospace; font-size: 12px; white-space: nowrap;}
+
+  .micro { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;}
+  .micro .m { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-primary);}
+  .micro .m .when { font-family:'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-tertiary);}
+  .micro .m .tr { font-family: 'Fraunces', serif; font-style: italic; font-size: 14px; color: var(--ink-primary); margin-top: 6px; line-height: 1.45;}
+  .micro .m .en2 { font-size: 11.5px; color: var(--ink-tertiary); font-style: italic; margin-top: 4px;}
+
+  .callout { padding: 16px 18px; border-left: 2px solid var(--accent); background: var(--bg-inset); border-radius: 0 10px 10px 0; margin: 18px 0; font-size: 13.5px; color: var(--ink-secondary); line-height: 1.6;}
+  .callout strong { color: var(--ink-primary);}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="nav">
+    <div class="brand serif">LifeOS</div>
+    <div class="brand-sub">Brief D · Twin</div>
+
+    <div class="nav-group">Bölümler</div>
+    <div class="nav-link active" data-screen="concepts"><span class="ddot"></span>Konsept yönleri</div>
+    <div class="nav-link" data-screen="states"><span class="ddot"></span>Durum makinesi</div>
+    <div class="nav-link" data-screen="surfaces"><span class="ddot"></span>4 yüzey</div>
+    <div class="nav-link" data-screen="spec"><span class="ddot"></span>Animasyon + mikrocopy</div>
+
+    <div class="nav-group">İlke</div>
+    <div style="font-size:12px; color:var(--ink-tertiary); padding: 0 10px; line-height: 1.55;">
+      Pet değil — senin ikizin. Yüz/göz yok (uncanny + çocuksu riski). İhmal edilince ASLA suçlamaz. Bilimsellik korunur.
+    </div>
+  </aside>
+
+  <main>
+    <div class="stage">
+
+      <!-- ============ CONCEPTS ============ -->
+      <div class="screen active" data-screen-label="1 Konsept">
+        <div class="doc-h">Twin görselleştirme.</div>
+        <div class="doc-lede">"İnsanlar kendine bakmaz ama başka bir şeye bakar." Beyne duygusal-görsel bir vekil — ama pet değil: senin ikizin.</div>
+        <div class="doc-meta">
+          <span><strong>Hedef</strong> · görünmez DB → canlı vekil</span>
+          <span><strong>Kısıt</strong> · yüz/göz yok</span>
+          <span><strong>Ton</strong> · yetişkin, ciddi, suçlamayan</span>
+        </div>
+
+        <h2><span class="n">D.1</span>4 görsel yön</h2>
+        <p>Dört aday yön. Hepsi Claude Design V2'nin "akıllı defter" diline uyar; hiçbiri antropomorfik değil. <strong>Yön 1 (Mürekkep-formu)</strong> seçildi — defter metaforuyla en tutarlı, en az uncanny.</p>
+
+        <div class="concepts">
+          <!-- 1 ink form (chosen) -->
+          <div class="concept chosen">
+            <div class="canvas">
+              <svg width="120" height="120" viewBox="0 0 120 120" class="twin breathe">
+                <defs>
+                  <radialGradient id="ink1" cx="42%" cy="38%">
+                    <stop offset="0%" stop-color="#C86B3C"/>
+                    <stop offset="60%" stop-color="#8B5A2E"/>
+                    <stop offset="100%" stop-color="#3A2A1C"/>
+                  </radialGradient>
+                </defs>
+                <path d="M60 18 C 82 20 98 38 96 60 C 94 82 78 100 58 100 C 38 100 20 84 22 60 C 24 40 38 16 60 18 Z" fill="url(#ink1)" opacity="0.92"/>
+                <path d="M60 18 C 82 20 98 38 96 60 C 94 82 78 100 58 100 C 38 100 20 84 22 60 C 24 40 38 16 60 18 Z" fill="none" stroke="#C86B3C" stroke-width="0.5" opacity="0.4"/>
+              </svg>
+            </div>
+            <div class="meta">
+              <div class="name">Mürekkep-formu</div>
+              <div class="tag">organik · nefes alan</div>
+              <div class="desc">Defterin sayfasına damlamış canlı mürekkep. Veri geldikçe netleşir, domain iplikleri dokunur.</div>
+              <div class="chosen-badge">✓ Seçildi</div>
+            </div>
+          </div>
+
+          <!-- 2 constellation -->
+          <div class="concept">
+            <div class="canvas">
+              <svg width="120" height="120" viewBox="0 0 120 120" class="twin breathe-slow">
+                <circle cx="60" cy="58" r="5" fill="#C86B3C"/>
+                <circle cx="38" cy="40" r="3" fill="#6B8E5A"/>
+                <circle cx="84" cy="44" r="3" fill="#B88A3E"/>
+                <circle cx="32" cy="78" r="3" fill="#4A6FA5"/>
+                <circle cx="86" cy="80" r="3" fill="#8E6BA0"/>
+                <circle cx="60" cy="92" r="2.5" fill="#5C7A8E"/>
+                <g stroke="#EDEAD9" stroke-width="0.4" opacity="0.4">
+                  <line x1="60" y1="58" x2="38" y2="40"/><line x1="60" y1="58" x2="84" y2="44"/>
+                  <line x1="60" y1="58" x2="32" y2="78"/><line x1="60" y1="58" x2="86" y2="80"/>
+                  <line x1="60" y1="58" x2="60" y2="92"/>
+                </g>
+              </svg>
+            </div>
+            <div class="meta">
+              <div class="name">Takımyıldız</div>
+              <div class="tag">düğüm · bağlantı</div>
+              <div class="desc">5 domain birer yıldız; korelasyon yeni çizgi çeker. Güçlü ama "veri" hissi fazla, duygu az.</div>
+            </div>
+          </div>
+
+          <!-- 3 woven thread -->
+          <div class="concept">
+            <div class="canvas">
+              <svg width="120" height="120" viewBox="0 0 120 120" class="twin drift">
+                <g fill="none" stroke-width="2.5" opacity="0.85">
+                  <path d="M30 60 Q 60 30 90 60 Q 60 90 30 60 Z" stroke="#6B8E5A"/>
+                  <path d="M40 40 Q 80 50 80 80 Q 50 75 40 40 Z" stroke="#8E6BA0" opacity="0.7"/>
+                  <path d="M45 80 Q 70 60 85 45" stroke="#B88A3E" opacity="0.6"/>
+                </g>
+              </svg>
+            </div>
+            <div class="meta">
+              <div class="name">Dokuma iplik</div>
+              <div class="tag">örgü · katman</div>
+              <div class="desc">İplikler birbirine dolanır. Güzel ama soyut — "bu benim" hissi kurması zor.</div>
+            </div>
+          </div>
+
+          <!-- 4 liquid pool -->
+          <div class="concept">
+            <div class="canvas">
+              <svg width="120" height="120" viewBox="0 0 120 120" class="twin breathe">
+                <defs>
+                  <radialGradient id="pool" cx="50%" cy="50%">
+                    <stop offset="0%" stop-color="#EADFCF" stop-opacity="0.3"/>
+                    <stop offset="70%" stop-color="#C86B3C" stop-opacity="0.5"/>
+                    <stop offset="100%" stop-color="#3A2A1C" stop-opacity="0.8"/>
+                  </radialGradient>
+                </defs>
+                <ellipse cx="60" cy="62" rx="42" ry="34" fill="url(#pool)"/>
+                <ellipse cx="60" cy="62" rx="28" ry="22" fill="none" stroke="#EADFCF" stroke-width="0.4" opacity="0.3"/>
+                <ellipse cx="60" cy="62" rx="14" ry="11" fill="none" stroke="#EADFCF" stroke-width="0.4" opacity="0.25"/>
+              </svg>
+            </div>
+            <div class="meta">
+              <div class="name">Sıvı havuz</div>
+              <div class="tag">derinlik · dalga</div>
+              <div class="desc">Su yüzeyi gibi halkalanır. Sakin ama domain renklerini taşıması güç.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Neden Mürekkep-formu?</strong> Defter metaforuyla doğrudan akraba; tek bir organik kütle olduğu için "tek bir sen" hissi verir (takımyıldızın dağınıklığı yok); domain renklerini iplik olarak <em>üstüne</em> dokuyabiliyoruz; nefes animasyonu canlılık verirken yüz/göz gerektirmiyor. Rive/Lottie ile değil, <strong>CustomPainter</strong> ile uygulanabilir — hafif kalır.
+        </div>
+      </div>
+
+      <!-- ============ STATES ============ -->
+      <div class="screen" data-screen-label="2 Durum">
+        <div class="doc-h">Durum makinesi.</div>
+        <div class="doc-lede">"Mürekkep-formu" 5 durumdan geçer. Hiçbiri cezalandırmaz — ihmal yalnızca yumuşak soluklaşmadır, üzülme değil.</div>
+        <div class="doc-meta">
+          <span><strong>5 durum</strong> · boş → zengin → ihmal</span>
+          <span><strong>Geçiş</strong> · yumuşak, ani değil</span>
+          <span><strong>Anti-pattern</strong> · Habitica suçlaması yok</span>
+        </div>
+
+        <h2><span class="n">D.2</span>Boş · az · zengin · içgörü · ihmal</h2>
+
+        <div class="states">
+          <!-- empty -->
+          <div class="state">
+            <div class="canvas">
+              <svg width="90" height="90" viewBox="0 0 120 120" class="twin breathe-slow">
+                <path d="M60 30 C 76 32 86 44 84 60 C 82 76 72 86 58 86 C 44 86 32 76 34 60 C 36 46 44 28 60 30 Z" fill="#EDEAD9" opacity="0.12" stroke="#EDEAD9" stroke-width="0.5" stroke-opacity="0.2"/>
+              </svg>
+            </div>
+            <div class="label">durum 1</div>
+            <div class="name">Boş</div>
+            <div class="copy">"Henüz tanışıyoruz."</div>
+          </div>
+
+          <!-- low data -->
+          <div class="state">
+            <div class="canvas">
+              <svg width="90" height="90" viewBox="0 0 120 120" class="twin breathe">
+                <defs><radialGradient id="s2" cx="44%" cy="40%"><stop offset="0%" stop-color="#C86B3C" stop-opacity="0.6"/><stop offset="100%" stop-color="#3A2A1C" stop-opacity="0.5"/></radialGradient></defs>
+                <path d="M60 26 C 78 28 90 42 88 60 C 86 78 74 90 58 90 C 42 90 30 78 32 60 C 34 44 42 24 60 26 Z" fill="url(#s2)" opacity="0.7"/>
+                <path d="M40 55 Q 55 50 70 58" fill="none" stroke="#6B8E5A" stroke-width="1.5" opacity="0.6"/>
+              </svg>
+            </div>
+            <div class="label">durum 2</div>
+            <div class="name">Az veri</div>
+            <div class="copy">"Şekil almaya başladım."</div>
+          </div>
+
+          <!-- rich -->
+          <div class="state">
+            <div class="canvas">
+              <svg width="90" height="90" viewBox="0 0 120 120" class="twin breathe">
+                <defs><radialGradient id="s3" cx="42%" cy="38%"><stop offset="0%" stop-color="#C86B3C"/><stop offset="60%" stop-color="#8B5A2E"/><stop offset="100%" stop-color="#3A2A1C"/></radialGradient></defs>
+                <path d="M60 20 C 82 22 96 38 94 60 C 92 82 78 98 58 98 C 38 98 22 82 24 60 C 26 40 38 18 60 20 Z" fill="url(#s3)"/>
+                <g fill="none" stroke-width="1.6" opacity="0.75">
+                  <path d="M34 52 Q 55 46 76 54" stroke="#6B8E5A"/>
+                  <path d="M40 68 Q 60 64 80 70" stroke="#B88A3E"/>
+                  <path d="M38 60 Q 58 72 78 60" stroke="#4A6FA5" opacity="0.6"/>
+                  <path d="M46 44 Q 60 56 72 44" stroke="#8E6BA0" opacity="0.6"/>
+                </g>
+              </svg>
+            </div>
+            <div class="label">durum 3</div>
+            <div class="name">Zengin veri</div>
+            <div class="copy">"Seni iyi tanıyorum."</div>
+          </div>
+
+          <!-- new insight -->
+          <div class="state">
+            <div class="canvas">
+              <svg width="90" height="90" viewBox="0 0 120 120" class="twin breathe">
+                <defs><radialGradient id="s4" cx="42%" cy="38%"><stop offset="0%" stop-color="#C86B3C"/><stop offset="60%" stop-color="#8B5A2E"/><stop offset="100%" stop-color="#3A2A1C"/></radialGradient></defs>
+                <path d="M60 20 C 82 22 96 38 94 60 C 92 82 78 98 58 98 C 38 98 22 82 24 60 C 26 40 38 18 60 20 Z" fill="url(#s4)"/>
+                <!-- two threads intertwining (the new correlation) -->
+                <path d="M36 50 Q 60 38 84 52" fill="none" stroke="#6B8E5A" stroke-width="2.2"/>
+                <path d="M36 54 Q 60 70 84 50" fill="none" stroke="#B88A3E" stroke-width="2.2"/>
+                <circle cx="60" cy="52" r="3" fill="#EADFCF"/>
+                <circle cx="60" cy="52" r="9" fill="none" stroke="#EADFCF" stroke-width="0.6" opacity="0.4" class="breathe"/>
+              </svg>
+            </div>
+            <div class="label">durum 4</div>
+            <div class="name">Yeni içgörü</div>
+            <div class="copy">"İki şeyin birbirine değdi."</div>
+          </div>
+
+          <!-- long neglect -->
+          <div class="state">
+            <div class="canvas">
+              <svg width="90" height="90" viewBox="0 0 120 120" class="twin breathe-slow">
+                <defs><radialGradient id="s5" cx="44%" cy="40%"><stop offset="0%" stop-color="#C86B3C" stop-opacity="0.35"/><stop offset="100%" stop-color="#3A2A1C" stop-opacity="0.3"/></radialGradient></defs>
+                <path d="M60 26 C 78 28 90 42 88 60 C 86 78 74 90 58 90 C 42 90 30 78 32 60 C 34 44 42 24 60 26 Z" fill="url(#s5)" opacity="0.5"/>
+                <g fill="none" stroke-width="1.2" opacity="0.25">
+                  <path d="M40 56 Q 58 52 76 58" stroke="#6B8E5A"/>
+                </g>
+              </svg>
+            </div>
+            <div class="label">durum 5</div>
+            <div class="name">Uzun ihmal</div>
+            <div class="copy">"Buradayım, beklerim."</div>
+          </div>
+        </div>
+
+        <h2><span class="n">D.3</span>Geçiş kuralları</h2>
+        <table>
+          <thead><tr><th>Durum</th><th>Tetikleyici</th><th>Görsel</th><th>Asla</th></tr></thead>
+          <tbody>
+            <tr><td>Boş</td><td>İlk açılış · 0 log</td><td>Soluk hayalet form, yavaş nefes</td><td>—</td></tr>
+            <tr><td>Az veri</td><td>1–4 günlük veri</td><td>Renk doyar, 1 iplik belirir</td><td>Boşluğu "eksik" diye göstermez</td></tr>
+            <tr><td>Zengin veri</td><td>5+ gün, çok domain</td><td>Tam doygunluk, 4–5 iplik dokunmuş</td><td>—</td></tr>
+            <tr><td>Yeni içgörü</td><td>Korelasyon bulundu</td><td>2 iplik sarılır + tek nabız halkası (1 kez)</td><td>Konfeti / spring / ses yok</td></tr>
+            <tr><td>Uzun ihmal</td><td>7+ gün log yok</td><td>Yumuşakça soluklaşır, iplikler inceleşir</td><td>Üzülmez · suçlamaz · küçülmez</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <strong>İhmal kritik.</strong> Habitica'nın "avatarın öldü" anti-pattern'i yasak. Uzun ihmalde twin yalnızca <em>soluklaşır</em> — geri döndüğünde ilk logla anında yeniden doyar. Mikrocopy: <em>"Buradayım, beklerim."</em> — sitem değil, sadakat.
+        </div>
+      </div>
+
+      <!-- ============ SURFACES ============ -->
+      <div class="screen" data-screen-label="3 Yüzey">
+        <div class="doc-h">4 yüzey.</div>
+        <div class="doc-lede">Aynı twin, dört bağlamda — Today hero'da bir bakış, Brain'de tam, widget'ta anlık görüntü, onboarding'de doğum.</div>
+        <div class="doc-meta">
+          <span><strong>1 varlık</strong> · 4 ölçek</span>
+          <span><strong>Tutarlı</strong> · durum makinesi paylaşılır</span>
+        </div>
+
+        <h2><span class="n">D.4</span>Yüzey kompozisyonları</h2>
+
+        <div class="surfaces">
+          <!-- Today hero mini -->
+          <div class="surface">
+            <div class="head"><span class="t">Today hero · mini-twin</span><span class="tag">56px</span></div>
+            <div class="demo">
+              <div class="today-hero">
+                <div class="mini">
+                  <svg width="44" height="44" viewBox="0 0 120 120" class="twin breathe">
+                    <defs><radialGradient id="t1" cx="42%" cy="38%"><stop offset="0%" stop-color="#C86B3C"/><stop offset="100%" stop-color="#3A2A1C"/></radialGradient></defs>
+                    <path d="M60 24 C 80 26 92 42 90 60 C 88 80 76 94 58 94 C 40 94 26 80 28 60 C 30 42 40 22 60 24 Z" fill="url(#t1)"/>
+                    <path d="M38 58 Q 58 52 80 60" fill="none" stroke="#6B8E5A" stroke-width="1.5" opacity="0.7"/>
+                  </svg>
+                </div>
+                <div class="body">
+                  <div class="k">TWIN'İN</div>
+                  <div class="t">Bugün dengelisin.</div>
+                  <div class="ai">"5 günlük veri topladım — ilk örüntün hazır."</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Brain full -->
+          <div class="surface">
+            <div class="head"><span class="t">Brain · tam-twin</span><span class="tag">tap → balon</span></div>
+            <div class="demo">
+              <div class="brain">
+                <div class="twin-wrap">
+                  <svg width="150" height="150" viewBox="0 0 120 120" class="twin breathe">
+                    <defs><radialGradient id="b1" cx="42%" cy="38%"><stop offset="0%" stop-color="#C86B3C"/><stop offset="60%" stop-color="#8B5A2E"/><stop offset="100%" stop-color="#3A2A1C"/></radialGradient></defs>
+                    <path d="M60 20 C 82 22 96 38 94 60 C 92 82 78 98 58 98 C 38 98 22 82 24 60 C 26 40 38 18 60 20 Z" fill="url(#b1)"/>
+                    <g fill="none" stroke-width="1.6" opacity="0.75">
+                      <path d="M34 52 Q 55 46 76 54" stroke="#6B8E5A"/>
+                      <path d="M40 68 Q 60 64 80 70" stroke="#B88A3E"/>
+                      <path d="M38 60 Q 58 72 78 60" stroke="#4A6FA5" opacity="0.6"/>
+                    </g>
+                  </svg>
+                </div>
+                <div class="bubble">"Uyku ve odağın bu hafta el ele gitti."</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- widget -->
+          <div class="surface">
+            <div class="head"><span class="t">Home-screen widget</span><span class="tag">statik snapshot</span></div>
+            <div class="demo">
+              <div class="widget-snap">
+                <div class="top">
+                  <svg class="twin-mini" width="44" height="44" viewBox="0 0 120 120">
+                    <defs><radialGradient id="w1" cx="42%" cy="38%"><stop offset="0%" stop-color="#C86B3C"/><stop offset="100%" stop-color="#3A2A1C"/></radialGradient></defs>
+                    <path d="M60 24 C 80 26 92 42 90 60 C 88 80 76 94 58 94 C 40 94 26 80 28 60 C 30 42 40 22 60 24 Z" fill="url(#w1)"/>
+                    <path d="M38 58 Q 58 52 80 60" fill="none" stroke="#6B8E5A" stroke-width="2" opacity="0.7"/>
+                  </svg>
+                  <div class="dots"><span class="d on"></span><span class="d on"></span><span class="d"></span></div>
+                </div>
+                <div>
+                  <div class="count serif">2/3 rutin</div>
+                  <div class="label">bugün</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- onboarding birth -->
+          <div class="surface">
+            <div class="head"><span class="t">Onboarding · doğum anı</span><span class="tag">ekran 4</span></div>
+            <div class="demo">
+              <div class="birth">
+                <div class="twin-wrap">
+                  <svg width="120" height="120" viewBox="0 0 120 120" class="twin breathe-slow">
+                    <defs><radialGradient id="o1" cx="44%" cy="40%"><stop offset="0%" stop-color="#C86B3C" stop-opacity="0.7"/><stop offset="100%" stop-color="#3A2A1C" stop-opacity="0.6"/></radialGradient></defs>
+                    <path d="M60 26 C 78 28 90 42 88 60 C 86 78 74 90 58 90 C 42 90 30 78 32 60 C 34 44 42 24 60 26 Z" fill="url(#o1)" opacity="0.85"/>
+                    <path d="M40 56 Q 58 50 78 58" fill="none" stroke="#6B8E5A" stroke-width="1.5" opacity="0.6"/>
+                  </svg>
+                </div>
+                <div class="t serif">Twin'in doğdu.</div>
+                <div class="d">"Seçimlerinden şekillendim. Besledikçe netleşeceğim."</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Gizlilik kuralı (yüzeyler arası).</strong> Widget'a yalnız <em>twin durumu + rutin sayacı</em> gider — sağlık değerleri App Group köprüsüne YAZILMAZ (kilit ekranında görünür olurdu). Twin formu hassas veriyi <em>kodlamaz</em>; sadece "doygunluk" gibi soyut bir sinyal taşır.
+        </div>
+      </div>
+
+      <!-- ============ SPEC ============ -->
+      <div class="screen" data-screen-label="4 Spec">
+        <div class="doc-h">Animasyon + mikrocopy.</div>
+        <div class="doc-lede">Flutter'da CustomPainter ile uygulanabilir düzeyde. Hafif, sakin, mürekkep dozunda — spring/konfeti/ses yok.</div>
+        <div class="doc-meta">
+          <span><strong>Engine</strong> · CustomPainter (rive opsiyonel)</span>
+          <span><strong>Bütçe</strong> · &lt;%2 frame · 60fps</span>
+        </div>
+
+        <h2><span class="n">D.5</span>Animasyon spec</h2>
+        <table>
+          <thead><tr><th>Hareket</th><th>Parametre</th><th>Süre / eğri</th><th>Not</th></tr></thead>
+          <tbody>
+            <tr><td>Nefes</td><td>scale 1.00 ↔ 1.04</td><td>4s · easeInOut · sonsuz</td><td>Temel canlılık · her durumda</td></tr>
+            <tr><td>İhmal nefesi</td><td>scale 0.98 ↔ 1.01 · opacity 0.7↔0.85</td><td>6s · daha yavaş</td><td>Soluk + yavaş = dinleniyor</td></tr>
+            <tr><td>Doyma</td><td>opacity + renk doygunluğu 0→1</td><td>1.2s · easeOut</td><td>Yeni veri girince · tek seferlik</td></tr>
+            <tr><td>İplik dokuma</td><td>path draw 0→100%</td><td>800ms · easeOut</td><td>Yeni domain verisi · stroke-dashoffset</td></tr>
+            <tr><td>İçgörü nabzı</td><td>halka scale 0→1 · opacity 0.4→0</td><td>1.4s · 1 KEZ</td><td>Korelasyon anı · spring DEĞİL</td></tr>
+            <tr><td>Yüzey geçişi</td><td>opacity + 6px translate</td><td>200ms · easeOut</td><td>Today↔Brain · ortak</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <strong>Reduced-motion.</strong> Sistem "hareketi azalt" açıksa: nefes durur (statik form), iplik dokuma anında görünür, içgörü nabzı yerine tek opacity flash. Form her zaman <em>okunabilir son-durumda</em> kalır.
+        </div>
+
+        <h2><span class="n">D.6</span>Mikrocopy seti · TR / EN</h2>
+        <div class="micro">
+          <div class="m"><div class="when">Boş · ilk açılış</div><div class="tr">"Henüz tanışıyoruz. Besledikçe netleşeceğim."</div><div class="en2">"We're just meeting. I'll sharpen as you feed me."</div></div>
+          <div class="m"><div class="when">Az veri · 1-4 gün</div><div class="tr">"Şekil almaya başladım — birkaç gün daha."</div><div class="en2">"I'm taking shape — a few more days."</div></div>
+          <div class="m"><div class="when">Zengin · 5+ gün</div><div class="tr">"Seni iyi tanıyorum. Sormak istediğin bir şey var mı?"</div><div class="en2">"I know you well now. Anything you want to ask?"</div></div>
+          <div class="m"><div class="when">Yeni içgörü</div><div class="tr">"İki şeyin birbirine değdi — uyku ve odağın."</div><div class="en2">"Two of your threads just touched — sleep and focus."</div></div>
+          <div class="m"><div class="when">Uzun ihmal · 7+ gün</div><div class="tr">"Buradayım, beklerim. Hazır olduğunda dönersin."</div><div class="en2">"I'm here, I'll wait. Come back when you're ready."</div></div>
+          <div class="m"><div class="when">İhmalden dönüş</div><div class="tr">"Tekrar hoş geldin. Kaldığımız yerden."</div><div class="en2">"Welcome back. Right where we left off."</div></div>
+        </div>
+
+        <div class="callout">
+          <strong>Bilimsellik korunur.</strong> Twin konuştuğunda korelasyon ≠ nedensellik dili: "birbirine değdi" / "el ele gitti" der — "X, Y'ye sebep oldu" demez. 10 dile çevrilebilir: kısa, kültür-nötr, deyim yok.
+        </div>
+
+        <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-tertiary); line-height: 1.6;">
+          <strong style="color: var(--ink-secondary);">Uygulama notu:</strong> <code>TwinPainter extends CustomPainter</code> — form Path'i Bézier ile, iplikler ayrı Path + stroke-dashoffset animasyonu, durum bir <code>TwinState</code> enum'undan gelir. Rive yalnızca doğum anı (onboarding ekran 4) için opsiyonel; gerisi CustomPainter. Sıradaki ve son: <strong>Brief E — home-screen widget'ları.</strong>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  const ORDER = ['concepts','states','surfaces','spec'];
+  document.querySelectorAll('.nav-link[data-screen]').forEach(link => {
+    link.addEventListener('click', () => {
+      document.querySelectorAll('.nav-link[data-screen]').forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      const idx = ORDER.indexOf(link.dataset.screen);
+      const screens = document.querySelectorAll('.screen');
+      screens.forEach(s => s.classList.remove('active'));
+      if (screens[idx]) screens[idx].classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>

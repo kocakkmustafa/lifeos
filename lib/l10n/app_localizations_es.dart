@@ -293,7 +293,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Los patrones aparecen aquí a medida que se acumulan suficientes datos.\nA medida que registras rutinas, estado de ánimo y sueño, el cerebro empieza a revelar conexiones entre áreas.';
+      'Aún no hay patrones — el cerebro necesita al menos 5 días de datos superpuestos.\nRegistra las mismas dos cosas (p. ej., ánimo + sueño) durante 5 días y tu primera conexión entre áreas aparecerá aquí.';
+
+  @override
+  String get brainInsightsEmptyCta => 'Empezar con una plantilla';
+
+  @override
+  String get brainInsightActionCta => 'Convertir en una rutina';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {
@@ -382,6 +388,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainSettingsDownloadAi => 'Descargar IA del cerebro';
+
+  @override
+  String get brainModelDownloadConfirmTitle => '¿Descargar el modelo de IA?';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'El modelo de IA en el dispositivo es una descarga grande (~2,4 GB). Se recomienda Wi-Fi — con datos móviles puede haber cargos. Es opcional: todo lo demás en LifeOS funciona sin él y tus datos nunca salen del dispositivo.';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'Descargar';
 
   @override
   String get brainSettingsCycleSection =>
@@ -4305,7 +4321,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get miscPaywallTagline =>
-      '\"Coaching multiagente · alertas proactivas · trackers ilimitados.\"';
+      '\"Información de IA en el dispositivo · correlaciones entre áreas · seguimiento ilimitado.\"';
 
   @override
   String miscPaywallProductsLoadError(Object error) {
@@ -4332,16 +4348,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get miscPaywallTierFreeTagline => '\"Conoce el diario.\"';
 
   @override
-  String get miscPaywallFreeFeature1 => '5 áreas, seguimiento básico';
+  String get miscPaywallFreeFeature1 =>
+      'Las 5 áreas de vida — seguimiento básico';
 
   @override
-  String get miscPaywallFreeFeature2 => '3 trackers · registro diario';
+  String get miscPaywallFreeFeature2 => 'Registro rápido + entrada manual';
 
   @override
-  String get miscPaywallFreeFeature3 => 'Una frase de IA semanal';
+  String get miscPaywallFreeFeature3 => 'Resumen semanal';
 
   @override
-  String get miscPaywallFreeFeature4 => 'Historial de 7 días';
+  String get miscPaywallFreeFeature4 => 'Hasta 5 rutinas activas';
 
   @override
   String get miscPaywallFreeCta => 'Tu plan actual';
@@ -4350,19 +4367,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get miscPaywallTierPlusTagline => '\"Alimenta el diario.\"';
 
   @override
-  String get miscPaywallPlusFeature1 => 'Trackers ilimitados · 5 áreas';
+  String get miscPaywallPlusFeature1 => 'Trackers y rutinas ilimitados';
 
   @override
-  String get miscPaywallPlusFeature2 => 'Perspectiva de IA diaria · 4 agentes';
+  String get miscPaywallPlusFeature2 =>
+      'Análisis de diario con IA en el dispositivo';
 
   @override
-  String get miscPaywallPlusFeature3 => 'Historial ilimitado + búsqueda';
+  String get miscPaywallPlusFeature3 => 'Correlaciones entre áreas de vida';
 
   @override
-  String get miscPaywallPlusFeature4 => 'Copia de seguridad en iCloud / Drive';
+  String get miscPaywallPlusFeature4 =>
+      'Sincronización con HealthKit / Health Connect';
 
   @override
-  String get miscPaywallPlusFeature5 => 'Sincronización bancaria · 2 cuentas';
+  String get miscPaywallPlusFeature5 => 'Resumen mensual';
 
   @override
   String get miscPaywallPlusCta => 'Cambiar a Plus';
@@ -4374,18 +4393,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get miscPaywallProFeature1 => 'Todo lo de Plus';
 
   @override
-  String get miscPaywallProFeature2 => 'Coaching multiagente · chat ilimitado';
+  String get miscPaywallProFeature2 =>
+      'Z-Report por voz — repaso nocturno con IA';
 
   @override
-  String get miscPaywallProFeature3 =>
-      'Alertas proactivas · motor de correlación';
+  String get miscPaywallProFeature3 => 'Analítica avanzada y tendencias';
 
   @override
-  String get miscPaywallProFeature4 => 'Banco ilimitado + OBD-II + wearable';
+  String get miscPaywallProFeature4 =>
+      'Sincronización y copia cifradas en la nube';
 
   @override
-  String get miscPaywallProFeature5 =>
-      'Compartir en familia · hasta 5 miembros';
+  String get miscPaywallProFeature5 => 'Exportación de datos (CSV/JSON)';
 
   @override
   String miscPaywallProCta(Object price) {
@@ -5904,6 +5923,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsRowExportSub => 'Descargar JSON / CSV';
 
   @override
+  String get settingsRowDoctorReportTitle => 'Informe médico (PDF)';
+
+  @override
+  String get settingsRowDoctorReportSub =>
+      'Comparte un resumen claro de tus datos de salud';
+
+  @override
+  String get doctorReportPeriodTitle => 'Período del informe';
+
+  @override
+  String get doctorReportPeriod7 => 'Últimos 7 días';
+
+  @override
+  String get doctorReportPeriod30 => 'Últimos 30 días';
+
+  @override
+  String get doctorReportPeriod90 => 'Últimos 90 días';
+
+  @override
+  String get doctorReportNote =>
+      'El PDF se genera en inglés para compartirlo fácilmente con profesionales. Nada sale de tu dispositivo a menos que lo compartas.';
+
+  @override
+  String get doctorReportGenerate => 'Generar y compartir';
+
+  @override
+  String doctorReportFailed(Object error) {
+    return 'No se pudo generar el informe: $error';
+  }
+
+  @override
   String get settingsRowBackupTitle => 'Copia de seguridad';
 
   @override
@@ -7180,6 +7230,28 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get routineReminderChannelName => 'Recordatorios de rutinas';
+
+  @override
+  String get routineReminderChannelDesc =>
+      'Recordatorios diarios para tus rutinas';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'Un empujoncito suave: tu rutina te espera — cuando estés listo.';
+
+  @override
+  String get routineReminderBodyTough =>
+      'Sin excusas. Completa la rutina de hoy — ahora.';
+
+  @override
+  String get routineReminderBodyStoic =>
+      'Lo que está bajo tu control: esta rutina. Ocúpate de ella.';
+
+  @override
+  String get routineReminderActionDone => 'Hecho';
+
+  @override
   String get educationInsightsHeaderLabel => 'ANÁLISIS';
 
   @override
@@ -8092,4 +8164,397 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get resetPasswordFailed =>
       'No se pudo actualizar la contraseña. Inténtalo de nuevo.';
+
+  @override
+  String get onb2HeroTitle => 'La única IA que ve toda tu vida.';
+
+  @override
+  String get onb2HeroQuote => 'Nada sale de tu dispositivo.';
+
+  @override
+  String get onb2Proof1T => 'Cifrado';
+
+  @override
+  String get onb2Proof1D =>
+      'Bloqueado en el dispositivo con SQLCipher. La nube es opcional.';
+
+  @override
+  String get onb2Proof2T => 'Sin cuenta';
+
+  @override
+  String get onb2Proof2D => 'Sin correo. Uso completo desde el primer segundo.';
+
+  @override
+  String get onb2Proof3T => 'IA en el dispositivo';
+
+  @override
+  String get onb2Proof3D => 'Gemma se ejecuta en tu teléfono — sin servidor.';
+
+  @override
+  String get onb2Disclaimer =>
+      'LifeOS no es una app médica; no diagnostica ni trata. Los patrones mostrados son correlaciones, no causalidad.';
+
+  @override
+  String get onb2DisclaimerAck => 'Entendido';
+
+  @override
+  String get onb2Start => 'Empezar';
+
+  @override
+  String get onb2IntentTitle => '¿Qué es lo que más quieres mejorar ahora?';
+
+  @override
+  String get onb2IntentSub =>
+      'Elige uno — tu twin empieza aquí. Puedes cambiarlo cuando quieras.';
+
+  @override
+  String get onb2IntentSleep => 'Dormir mejor';
+
+  @override
+  String get onb2IntentSleepD => 'Ritmo + descanso';
+
+  @override
+  String get onb2IntentEnergy => 'Más energía';
+
+  @override
+  String get onb2IntentEnergyD => 'Movimiento + nutrición';
+
+  @override
+  String get onb2IntentMoney => 'Control del dinero';
+
+  @override
+  String get onb2IntentMoneyD => 'Presupuesto + ahorro';
+
+  @override
+  String get onb2IntentFocus => 'Enfoque y aprendizaje';
+
+  @override
+  String get onb2IntentFocusD => 'Trabajo profundo';
+
+  @override
+  String get onb2IntentHabit => 'Constancia de hábitos';
+
+  @override
+  String get onb2IntentHabitD => 'Rutina + racha';
+
+  @override
+  String get onb2IntentBalance => 'Equilibrio general';
+
+  @override
+  String get onb2IntentBalanceD => 'Un poco de todo';
+
+  @override
+  String get onb2SkipForNow => 'Omitir por ahora';
+
+  @override
+  String get onb2Continue => 'Continuar';
+
+  @override
+  String get onb2ContextTitle => 'Unas preguntas ligeras.';
+
+  @override
+  String get onb2ContextSub =>
+      'Lo pesado (medicación, biometría) viene después — al usar esa función por primera vez.';
+
+  @override
+  String get onb2BedtimeQ => '¿A qué hora sueles acostarte?';
+
+  @override
+  String get onb2BedBefore22 => 'Antes de las 22:00';
+
+  @override
+  String get onb2BedAfter01 => 'Después de la 01:00';
+
+  @override
+  String get onb2WakeQ => '¿Meta para despertar?';
+
+  @override
+  String get onb2WakeVariable => 'variable';
+
+  @override
+  String get onb2SleepTargetLabel => 'Sueño objetivo';
+
+  @override
+  String get onb2SkipStep => 'Omitir';
+
+  @override
+  String get onb2TwinForming => 'Tu twin está tomando forma.';
+
+  @override
+  String get onb2TwinFormingSub =>
+      'Tejiendo un comienzo real con tus elecciones.';
+
+  @override
+  String get onb2SeedRoutineSub => '3 pasos · diario';
+
+  @override
+  String get onb2SeedTrackingT => 'Seguimiento listo';
+
+  @override
+  String get onb2SeedTrackingD => 'Adición rápida + manual o HealthKit';
+
+  @override
+  String get onb2SeedInsightT => 'Primera meta de insight';
+
+  @override
+  String get onb2SeedInsightD => 'Tu primer patrón con 5 días de datos';
+
+  @override
+  String get onb2Ready => 'Listo';
+
+  @override
+  String get onb2RoutineSleep => 'Rutina nocturna de cierre';
+
+  @override
+  String get onb2RoutineEnergy => 'Rutina de energía matinal';
+
+  @override
+  String get onb2RoutineMoney => 'Registro nocturno de gastos';
+
+  @override
+  String get onb2RoutineFocus => 'Bloque de enfoque profundo';
+
+  @override
+  String get onb2RoutineHabit => 'Rutina ancla diaria';
+
+  @override
+  String get onb2RoutineBalance => 'Rutina de equilibrio nocturna';
+
+  @override
+  String get onb2FirstTouchTitle => 'Un toque por hoy.';
+
+  @override
+  String get onb2FirstTouchSub =>
+      'Registra tu agua — aquí empieza a aprender tu twin.';
+
+  @override
+  String get onb2WaterCup => 'Un vaso de agua';
+
+  @override
+  String get onb2WaterHint => 'Llena al beber · meta 2,5 L';
+
+  @override
+  String get onb2FirstLogCelebrate =>
+      'Tu primer registro llegó. Tu twin empezó a aprender — con 5 días de datos mostrará tu primer patrón.';
+
+  @override
+  String get onb2DoLater => 'Lo haré después';
+
+  @override
+  String get onb2NotifTitle => '¿Te recordamos tu rutina nocturna?';
+
+  @override
+  String get onb2NotifSub =>
+      'Con la voz de tu mentor, máximo 1 al día. Desactívalo cuando quieras.';
+
+  @override
+  String get onb2NotifPreviewApp => 'LifeOS · Mentor';
+
+  @override
+  String get onb2NotifPreviewBody =>
+      '\"Se acerca tu rutina de cierre. ¿Listo para cerrar el día?\"';
+
+  @override
+  String get onb2NotifFootnote =>
+      'Sin spam. Un toque suave, solo a la hora de tu rutina.';
+
+  @override
+  String get onb2NotifDecline => 'Ahora no';
+
+  @override
+  String get onb2NotifAccept => 'Recuérdame';
+
+  @override
+  String get onb2PaywallTitle => '¿Quieres que tu twin profundice?';
+
+  @override
+  String get onb2PaywallSub =>
+      'Empieza sin límites con Free. Pro desbloquea análisis más profundos.';
+
+  @override
+  String get onb2FreeFeatures =>
+      '5 áreas · adición rápida · resumen semanal · 5 rutinas activas';
+
+  @override
+  String get onb2ProFeatures =>
+      'Rutinas ilimitadas · IA en el dispositivo · correlaciones entre áreas · HealthKit · resumen mensual · sincronización cifrada';
+
+  @override
+  String get onb2ContinueFree => 'Continuar con Free';
+
+  @override
+  String get onb2TryPro => 'Probar Pro';
+
+  @override
+  String get todayNowKickerRoutine => 'AHORA · RUTINA';
+
+  @override
+  String get todayNowKickerBreak => 'AHORA · UNA PAUSA';
+
+  @override
+  String get todayNowKickerEvening => 'AHORA · FIN DEL DÍA';
+
+  @override
+  String get todayNowMoodSub => 'check-in de mediodía · 10 segundos';
+
+  @override
+  String get todayNowEveningTitle => 'Cuenta tu día en 5 minutos.';
+
+  @override
+  String get todayNowEveningSub => 'Z-Report · voz o texto';
+
+  @override
+  String get todayNowStartZ => 'Empezar Z-Report';
+
+  @override
+  String get todayNowTomorrow => 'Mañana';
+
+  @override
+  String get todayNowComplete => 'Completar';
+
+  @override
+  String get todayNowSnooze => 'Más tarde';
+
+  @override
+  String get todayNowAllDone => 'Todo listo por hoy — solo mira el pulso.';
+
+  @override
+  String get todayNowTodayTag => 'hoy';
+
+  @override
+  String get todaySectionPulse => 'Pulso de áreas';
+
+  @override
+  String get todayArchiveRow => 'Archivo — días pasados';
+
+  @override
+  String get pw2Hero => 'Deja que tu twin profundice.';
+
+  @override
+  String get pw2HeroSub =>
+      'Empiezas sin límites con Free. Pro desbloquea correlaciones entre áreas y análisis diario en el dispositivo.';
+
+  @override
+  String get pw2TableTitle => 'Comparación honesta';
+
+  @override
+  String get pw2RowDomains => 'Seguimiento básico de 5 áreas';
+
+  @override
+  String get pw2RowQuickAdd => 'Adición rápida';
+
+  @override
+  String get pw2RowWeekly => 'Resumen semanal';
+
+  @override
+  String get pw2RowRoutines => 'Rutinas activas';
+
+  @override
+  String get pw2RowAiJournal => 'Análisis de diario con IA en el dispositivo';
+
+  @override
+  String get pw2RowCross => 'Correlaciones entre áreas';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => 'Resumen mensual';
+
+  @override
+  String get pw2RowVoiceZ => 'Z-Report por voz';
+
+  @override
+  String get pw2RowAnalytics => 'Analítica avanzada';
+
+  @override
+  String get pw2RowSync => 'Sincronización y copia cifradas';
+
+  @override
+  String get pw2RowExport => 'Exportación de datos';
+
+  @override
+  String get pw2TrialTitle => 'Prueba de 14 días · qué pasa y cuándo';
+
+  @override
+  String get pw2TrialNoSurprise => 'Sin sorpresas. Fechas claras.';
+
+  @override
+  String get pw2TrialN1T => 'Hoy · acceso completo';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · todas las funciones Pro';
+  }
+
+  @override
+  String get pw2TrialN2T => 'Día 12 · recordatorio';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date · aviso \'cobro en 2 días\'';
+  }
+
+  @override
+  String get pw2TrialN3T => 'Día 14 · empieza el cobro';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · la tienda cobra salvo que canceles';
+  }
+
+  @override
+  String get pw2TrialCta => 'Prueba 14 días gratis';
+
+  @override
+  String get pw2GoPro => 'Pasar a Pro';
+
+  @override
+  String get pw2GoPlus => 'Pasar a Plus';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/mes · se renueva automáticamente · cancela cuando quieras';
+  }
+
+  @override
+  String get pw2NoTrialNote =>
+      'Este producto no tiene prueba — pero Free siempre es completo e ilimitado. Pruébalo primero.';
+
+  @override
+  String get pw2StoreFailMsg =>
+      'No se pudo conectar con la tienda. Los precios no cargaron — revisa tu conexión.';
+
+  @override
+  String get pw2CtaWaitsPrice => 'se activa al cargar el precio';
+
+  @override
+  String get pw2FreeWorks =>
+      'Free siempre funciona completo — aunque los precios no carguen.';
+
+  @override
+  String get pw2FreePrice => '₺0';
+
+  @override
+  String get twinStateEmpty =>
+      'Apenas nos conocemos. Me afinaré a medida que me alimentes.';
+
+  @override
+  String get twinStateSparse => 'Estoy tomando forma — unos días más.';
+
+  @override
+  String get twinStateRich => 'Ya te conozco bien. ¿Quieres preguntarme algo?';
+
+  @override
+  String get twinStateInsight => 'Dos de tus hilos acaban de tocarse.';
+
+  @override
+  String get twinStateDormant =>
+      'Aquí estoy, esperaré. Vuelve cuando estés listo.';
+
+  @override
+  String get twinStateReturn => 'Bienvenido de nuevo. Justo donde lo dejamos.';
+
+  @override
+  String get twinLabel => 'TU TWIN';
 }

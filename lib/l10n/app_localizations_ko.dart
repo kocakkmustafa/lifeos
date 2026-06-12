@@ -287,7 +287,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      '충분한 데이터가 쌓이면 여기에 패턴이 나타납니다.\n루틴, 기분, 수면을 기록할수록 브레인이 영역 간 연결을 드러내기 시작합니다.';
+      '아직 패턴이 없어요 — 브레인에는 최소 5일의 겹치는 데이터가 필요합니다.\n같은 두 가지(예: 기분 + 수면)를 5일간 기록하면 첫 번째 영역 간 연결이 여기에 나타납니다.';
+
+  @override
+  String get brainInsightsEmptyCta => '템플릿으로 시작하기';
+
+  @override
+  String get brainInsightActionCta => '이것을 루틴으로 만들기';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {
@@ -375,6 +381,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainSettingsDownloadAi => '브레인 AI 다운로드';
+
+  @override
+  String get brainModelDownloadConfirmTitle => 'AI 모델을 다운로드할까요?';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      '온디바이스 AI 모델은 대용량 다운로드입니다(약 2.4 GB). Wi-Fi 권장 — 모바일 데이터 사용 시 요금이 발생할 수 있습니다. 선택 사항입니다: LifeOS의 다른 모든 기능은 모델 없이도 작동하며, 데이터는 기기 밖으로 나가지 않습니다.';
+
+  @override
+  String get brainModelDownloadConfirmCta => '다운로드';
 
   @override
   String get brainSettingsCycleSection => '🩸 생리 / 주기 추적';
@@ -4192,7 +4208,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscPaywallHero => 'Premium으로\n더 깊이.';
 
   @override
-  String get miscPaywallTagline => '\"멀티 에이전트 코칭 · 선제적 알림 · 무제한 트래커.\"';
+  String get miscPaywallTagline => '\"온디바이스 AI 인사이트 · 영역 간 상관관계 · 무제한 트래킹.\"';
 
   @override
   String miscPaywallProductsLoadError(Object error) {
@@ -4219,16 +4235,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscPaywallTierFreeTagline => '\"저널을 알아가기.\"';
 
   @override
-  String get miscPaywallFreeFeature1 => '5개 영역, 기본 추적';
+  String get miscPaywallFreeFeature1 => '5개 라이프 영역 — 기본 트래킹';
 
   @override
-  String get miscPaywallFreeFeature2 => '트래커 3개 · 일일 기록';
+  String get miscPaywallFreeFeature2 => '빠른 추가 + 수동 기록';
 
   @override
-  String get miscPaywallFreeFeature3 => '주간 AI 한 문장';
+  String get miscPaywallFreeFeature3 => '주간 다이제스트';
 
   @override
-  String get miscPaywallFreeFeature4 => '7일 기록';
+  String get miscPaywallFreeFeature4 => '활성 루틴 최대 5개';
 
   @override
   String get miscPaywallFreeCta => '현재 플랜';
@@ -4237,19 +4253,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscPaywallTierPlusTagline => '\"저널을 채우기.\"';
 
   @override
-  String get miscPaywallPlusFeature1 => '무제한 트래커 · 5개 영역';
+  String get miscPaywallPlusFeature1 => '무제한 트래커와 루틴';
 
   @override
-  String get miscPaywallPlusFeature2 => '일일 AI 인사이트 · 에이전트 4개';
+  String get miscPaywallPlusFeature2 => '온디바이스 AI 저널 분석';
 
   @override
-  String get miscPaywallPlusFeature3 => '무제한 기록 + 검색';
+  String get miscPaywallPlusFeature3 => '영역 간 상관관계 인사이트';
 
   @override
-  String get miscPaywallPlusFeature4 => 'iCloud / Drive 백업';
+  String get miscPaywallPlusFeature4 => 'HealthKit / Health Connect 동기화';
 
   @override
-  String get miscPaywallPlusFeature5 => '은행 동기화 · 계좌 2개';
+  String get miscPaywallPlusFeature5 => '월간 다이제스트';
 
   @override
   String get miscPaywallPlusCta => 'Plus로 전환';
@@ -4258,19 +4274,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscPaywallTierProTagline => '\"저널이 말하게 하기.\"';
 
   @override
-  String get miscPaywallProFeature1 => 'Plus의 모든 것';
+  String get miscPaywallProFeature1 => 'Plus의 모든 기능';
 
   @override
-  String get miscPaywallProFeature2 => '멀티 에이전트 코칭 · 무제한 채팅';
+  String get miscPaywallProFeature2 => '음성 Z-리포트 — AI 저녁 리뷰';
 
   @override
-  String get miscPaywallProFeature3 => '선제적 알림 · 상관관계 엔진';
+  String get miscPaywallProFeature3 => '고급 분석과 트렌드';
 
   @override
-  String get miscPaywallProFeature4 => '무제한 은행 + OBD-II + 웨어러블';
+  String get miscPaywallProFeature4 => '암호화된 클라우드 동기화·백업';
 
   @override
-  String get miscPaywallProFeature5 => '가족 공유 · 최대 5명';
+  String get miscPaywallProFeature5 => '데이터 내보내기 (CSV/JSON)';
 
   @override
   String miscPaywallProCta(Object price) {
@@ -5731,6 +5747,36 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowExportSub => 'JSON / CSV 다운로드';
 
   @override
+  String get settingsRowDoctorReportTitle => '의사용 리포트 (PDF)';
+
+  @override
+  String get settingsRowDoctorReportSub => '건강 데이터 요약을 공유하세요';
+
+  @override
+  String get doctorReportPeriodTitle => '리포트 기간';
+
+  @override
+  String get doctorReportPeriod7 => '최근 7일';
+
+  @override
+  String get doctorReportPeriod30 => '최근 30일';
+
+  @override
+  String get doctorReportPeriod90 => '최근 90일';
+
+  @override
+  String get doctorReportNote =>
+      'PDF는 의료진과 공유하기 쉽도록 영어로 생성됩니다. 직접 공유하지 않는 한 어떤 것도 기기 밖으로 나가지 않습니다.';
+
+  @override
+  String get doctorReportGenerate => '생성 및 공유';
+
+  @override
+  String doctorReportFailed(Object error) {
+    return '리포트를 생성하지 못했습니다: $error';
+  }
+
+  @override
   String get settingsRowBackupTitle => '백업';
 
   @override
@@ -6986,6 +7032,24 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get routineReminderChannelName => '루틴 리마인더';
+
+  @override
+  String get routineReminderChannelDesc => '루틴을 위한 일일 알림';
+
+  @override
+  String get routineReminderBodyCalm => '부드러운 한마디: 루틴이 기다리고 있어요 — 준비되면 언제든지요.';
+
+  @override
+  String get routineReminderBodyTough => '변명은 없어요. 오늘의 루틴을 끝내세요 — 지금요.';
+
+  @override
+  String get routineReminderBodyStoic => '당신이 통제할 수 있는 것: 이 루틴. 정성껏 돌보세요.';
+
+  @override
+  String get routineReminderActionDone => '완료';
+
+  @override
   String get educationInsightsHeaderLabel => '인사이트';
 
   @override
@@ -7862,4 +7926,383 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get resetPasswordFailed => '비밀번호를 업데이트하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get onb2HeroTitle => '당신의 삶 전체를 보는 단 하나의 AI.';
+
+  @override
+  String get onb2HeroQuote => '어떤 것도 기기 밖으로 나가지 않습니다.';
+
+  @override
+  String get onb2Proof1T => '암호화';
+
+  @override
+  String get onb2Proof1D => 'SQLCipher로 기기에 잠금. 클라우드는 선택.';
+
+  @override
+  String get onb2Proof2T => '계정 불필요';
+
+  @override
+  String get onb2Proof2D => '이메일 없이 첫 순간부터 모든 기능.';
+
+  @override
+  String get onb2Proof3T => '온디바이스 AI';
+
+  @override
+  String get onb2Proof3D => 'Gemma는 당신의 폰에서 실행됩니다 — 서버 없음.';
+
+  @override
+  String get onb2Disclaimer =>
+      'LifeOS는 의료 앱이 아니며 진단이나 치료를 하지 않습니다. 표시되는 패턴은 상관관계이며 인과관계가 아닙니다.';
+
+  @override
+  String get onb2DisclaimerAck => '확인했어요';
+
+  @override
+  String get onb2Start => '시작하기';
+
+  @override
+  String get onb2IntentTitle => '지금 가장 개선하고 싶은 것은 무엇인가요?';
+
+  @override
+  String get onb2IntentSub => '하나를 선택하세요 — 트윈이 여기서 시작됩니다. 나중에 언제든 바꿀 수 있어요.';
+
+  @override
+  String get onb2IntentSleep => '더 나은 수면';
+
+  @override
+  String get onb2IntentSleepD => '리듬 + 휴식';
+
+  @override
+  String get onb2IntentEnergy => '더 많은 에너지';
+
+  @override
+  String get onb2IntentEnergyD => '움직임 + 영양';
+
+  @override
+  String get onb2IntentMoney => '돈 관리';
+
+  @override
+  String get onb2IntentMoneyD => '예산 + 저축';
+
+  @override
+  String get onb2IntentFocus => '집중과 학습';
+
+  @override
+  String get onb2IntentFocusD => '딥 워크';
+
+  @override
+  String get onb2IntentHabit => 'habit 꾸준함';
+
+  @override
+  String get onb2IntentHabitD => '루틴 + 연속 기록';
+
+  @override
+  String get onb2IntentBalance => '전반적 균형';
+
+  @override
+  String get onb2IntentBalanceD => '조금씩 모두';
+
+  @override
+  String get onb2SkipForNow => '지금은 건너뛰기';
+
+  @override
+  String get onb2Continue => '계속';
+
+  @override
+  String get onb2ContextTitle => '가벼운 질문 몇 가지.';
+
+  @override
+  String get onb2ContextSub => '무거운 항목(약, 신체 정보)은 나중에 — 해당 기능을 처음 쓸 때요.';
+
+  @override
+  String get onb2BedtimeQ => '보통 몇 시에 주무세요?';
+
+  @override
+  String get onb2BedBefore22 => '22:00 이전';
+
+  @override
+  String get onb2BedAfter01 => '01:00 이후';
+
+  @override
+  String get onb2WakeQ => '기상 목표는?';
+
+  @override
+  String get onb2WakeVariable => '유동적';
+
+  @override
+  String get onb2SleepTargetLabel => '목표 수면';
+
+  @override
+  String get onb2SkipStep => '건너뛰기';
+
+  @override
+  String get onb2TwinForming => '트윈이 만들어지고 있어요.';
+
+  @override
+  String get onb2TwinFormingSub => '선택을 바탕으로 진짜 시작을 엮고 있어요.';
+
+  @override
+  String get onb2SeedRoutineSub => '3단계 · 매일';
+
+  @override
+  String get onb2SeedTrackingT => '트래킹 준비 완료';
+
+  @override
+  String get onb2SeedTrackingD => '빠른 추가 + 수동 또는 HealthKit';
+
+  @override
+  String get onb2SeedInsightT => '첫 인사이트 목표';
+
+  @override
+  String get onb2SeedInsightD => '5일 데이터로 첫 패턴';
+
+  @override
+  String get onb2Ready => '준비 완료';
+
+  @override
+  String get onb2RoutineSleep => '저녁 마무리 루틴';
+
+  @override
+  String get onb2RoutineEnergy => '아침 에너지 루틴';
+
+  @override
+  String get onb2RoutineMoney => '저녁 지출 기록';
+
+  @override
+  String get onb2RoutineFocus => '딥 포커스 블록';
+
+  @override
+  String get onb2RoutineHabit => '데일리 앵커 루틴';
+
+  @override
+  String get onb2RoutineBalance => '저녁 균형 루틴';
+
+  @override
+  String get onb2FirstTouchTitle => '오늘은 한 번의 탭.';
+
+  @override
+  String get onb2FirstTouchSub => '물을 기록하세요 — 트윈은 여기서 배우기 시작해요.';
+
+  @override
+  String get onb2WaterCup => '물 한 잔';
+
+  @override
+  String get onb2WaterHint => '마실 때마다 채우기 · 목표 2.5L';
+
+  @override
+  String get onb2FirstLogCelebrate =>
+      '첫 기록이 들어왔어요. 트윈이 배우기 시작했어요 — 5일 데이터로 첫 패턴을 보여줄 거예요.';
+
+  @override
+  String get onb2DoLater => '나중에 할게요';
+
+  @override
+  String get onb2NotifTitle => '저녁 루틴을 알려드릴까요?';
+
+  @override
+  String get onb2NotifSub => '멘토의 목소리로, 하루 최대 1회. 언제든 끌 수 있어요.';
+
+  @override
+  String get onb2NotifPreviewApp => 'LifeOS · 멘토';
+
+  @override
+  String get onb2NotifPreviewBody => '\"저녁 마무리 시간이 다가와요. 오늘을 정리할 준비 됐나요?\"';
+
+  @override
+  String get onb2NotifFootnote => '스팸 없음. 루틴 시간에만, 부드러운 한 번의 알림.';
+
+  @override
+  String get onb2NotifDecline => '지금은 끔';
+
+  @override
+  String get onb2NotifAccept => '알림 받기';
+
+  @override
+  String get onb2PaywallTitle => '트윈을 더 깊게 만들까요?';
+
+  @override
+  String get onb2PaywallSub => 'Free로 자유롭게 시작하세요. Pro는 더 깊은 분석을 엽니다.';
+
+  @override
+  String get onb2FreeFeatures => '5개 영역 · 빠른 추가 · 주간 요약 · 활성 루틴 5개';
+
+  @override
+  String get onb2ProFeatures =>
+      '무제한 루틴 · 온디바이스 AI · 영역 간 상관관계 · HealthKit · 월간 요약 · 암호화 동기화';
+
+  @override
+  String get onb2ContinueFree => 'Free로 계속';
+
+  @override
+  String get onb2TryPro => 'Pro 사용해 보기';
+
+  @override
+  String get todayNowKickerRoutine => '지금 · 루틴';
+
+  @override
+  String get todayNowKickerBreak => '지금 · 잠깐 쉬기';
+
+  @override
+  String get todayNowKickerEvening => '지금 · 하루 마무리';
+
+  @override
+  String get todayNowMoodSub => '점심 체크인 · 10초';
+
+  @override
+  String get todayNowEveningTitle => '오늘을 5분으로 들려주세요.';
+
+  @override
+  String get todayNowEveningSub => 'Z-리포트 · 음성 또는 텍스트';
+
+  @override
+  String get todayNowStartZ => 'Z-리포트 시작';
+
+  @override
+  String get todayNowTomorrow => '내일';
+
+  @override
+  String get todayNowComplete => '완료';
+
+  @override
+  String get todayNowSnooze => '나중에';
+
+  @override
+  String get todayNowAllDone => '오늘은 끝 — 펄스만 지켜보세요.';
+
+  @override
+  String get todayNowTodayTag => '오늘';
+
+  @override
+  String get todaySectionPulse => '영역 펄스';
+
+  @override
+  String get todayArchiveRow => '아카이브 — 지난 날들';
+
+  @override
+  String get pw2Hero => '트윈을 더 깊게.';
+
+  @override
+  String get pw2HeroSub =>
+      'Free로 자유롭게 시작하세요. Pro는 영역 간 상관관계와 일일 온디바이스 분석을 엽니다.';
+
+  @override
+  String get pw2TableTitle => '정직한 비교';
+
+  @override
+  String get pw2RowDomains => '5개 영역 기본 트래킹';
+
+  @override
+  String get pw2RowQuickAdd => '빠른 추가';
+
+  @override
+  String get pw2RowWeekly => '주간 요약';
+
+  @override
+  String get pw2RowRoutines => '활성 루틴';
+
+  @override
+  String get pw2RowAiJournal => '온디바이스 AI 저널 분석';
+
+  @override
+  String get pw2RowCross => '영역 간 상관관계';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => '월간 요약';
+
+  @override
+  String get pw2RowVoiceZ => '음성 Z-리포트';
+
+  @override
+  String get pw2RowAnalytics => '고급 분석';
+
+  @override
+  String get pw2RowSync => '암호화 클라우드 동기화+백업';
+
+  @override
+  String get pw2RowExport => '데이터 내보내기';
+
+  @override
+  String get pw2TrialTitle => '14일 체험 · 언제 무엇이';
+
+  @override
+  String get pw2TrialNoSurprise => '서프라이즈 없음. 날짜는 명확.';
+
+  @override
+  String get pw2TrialN1T => '오늘 · 전체 이용';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · 모든 Pro 기능';
+  }
+
+  @override
+  String get pw2TrialN2T => '12일째 · 알림';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date · \'2일 후 결제\' 알림';
+  }
+
+  @override
+  String get pw2TrialN3T => '14일째 · 결제 시작';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · 취소하지 않으면 스토어가 청구';
+  }
+
+  @override
+  String get pw2TrialCta => '14일 무료 체험';
+
+  @override
+  String get pw2GoPro => 'Pro로 전환';
+
+  @override
+  String get pw2GoPlus => 'Plus로 전환';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/월 · 자동 갱신 · 언제든 취소';
+  }
+
+  @override
+  String get pw2NoTrialNote =>
+      '이 제품엔 체험판이 없어요 — 하지만 Free는 언제나 완전하고 무제한입니다. 먼저 써보세요.';
+
+  @override
+  String get pw2StoreFailMsg => '스토어에 연결할 수 없어요. 가격을 불러오지 못했습니다 — 연결을 확인하세요.';
+
+  @override
+  String get pw2CtaWaitsPrice => '가격이 로드되면 활성화';
+
+  @override
+  String get pw2FreeWorks => 'Free는 언제나 완전하게 작동합니다 — 가격이 안 떠도요.';
+
+  @override
+  String get pw2FreePrice => '₺0';
+
+  @override
+  String get twinStateEmpty => '이제 막 만났어요. 채울수록 또렷해질 거예요.';
+
+  @override
+  String get twinStateSparse => '모양을 갖추는 중이에요 — 며칠만 더요.';
+
+  @override
+  String get twinStateRich => '이제 당신을 잘 알아요. 궁금한 게 있나요?';
+
+  @override
+  String get twinStateInsight => '당신의 두 가닥이 방금 맞닿았어요.';
+
+  @override
+  String get twinStateDormant => '여기서 기다릴게요. 준비되면 돌아오세요.';
+
+  @override
+  String get twinStateReturn => '다시 잘 왔어요. 멈춘 곳에서부터요.';
+
+  @override
+  String get twinLabel => '나의 트윈';
 }

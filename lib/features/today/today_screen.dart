@@ -11,9 +11,9 @@ import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers
 import 'package:lifeos/features/routines/widgets/today_routines_section.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/features/today/widgets/now_card.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
-import 'package:lifeos/features/brain/presentation/mood_checkin.dart';
-import 'package:lifeos/features/vehicle/models/vehicle_model.dart';
+import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -21,10 +21,15 @@ import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/today` — the heart screen of LifeOS.
 ///
-/// Layout (Claude Design V2): greeting · AI coach line · mood check-in ·
-/// cycle section · today's routines · 5 domain rows · quick-add chips ·
-/// journal · Z-Raporu CTA. Every value is sourced from a real provider;
-/// elements without a real data source are intentionally omitted.
+/// Layout (Brief B, handoff 2026-06-11 — 8+ blok → 5):
+///  1 Hero: minimal greeting + tek "şimdi kartı" (AI koç cümlesi kartın
+///    alt satırı — ayrı kart değil)
+///  2 Rutinler: maks 3 + "tümünü gör"
+///  3 Alan nabzı: 5 domain TEK kompakt şerit (detay domain sayfasında)
+///  4 Hızlı giriş: tek satır yatay çip
+///  5 Günlük + arşiv en altta; cycle yalnız opt-in
+/// Every value is sourced from a real provider; elements without a real
+/// data source are intentionally omitted.
 class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
@@ -64,74 +69,92 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         children: [
-          _greeting(context, streakDays: streak.currentStreak),
-          const SizedBox(height: LifeTokens.space5),
-          if (coachLine.isNotEmpty) ...[
-            AiCard(roleTag: 'KOÇ', body: coachLine),
-            const SizedBox(height: LifeTokens.space6),
-          ],
-          const MoodCheckInCard(),
+          Row(
+            children: [
+              // Brief D yüzey 1: mini-twin — tek bakışta durum, tap → Brain.
+              GestureDetector(
+                onTap: () => context.push('/brain/insights'),
+                child: Twin(
+                  state: ref.watch(twinStateProvider),
+                  size: 46,
+                  threads: [
+                    health.dietKcal > 0,
+                    finance.dailyNet != 0,
+                    education.totalTasks > 0,
+                    alignment.score > 0,
+                    vehicles.isNotEmpty,
+                  ].where((x) => x).length,
+                  semanticLabel: l10n.twinLabel,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child:
+                    _greeting(context, streakDays: streak.currentStreak),
+              ),
+            ],
+          ),
+          const SizedBox(height: LifeTokens.space4),
+          // 1 · Tek "şimdi kartı" — eski AiCard + ayrı mood kartı + ayrı
+          //     Z-Raporu CTA'sının yerini saat-bağlamlı tek kart aldı.
+          NowCard(coachLine: coachLine),
           const SizedBox(height: LifeTokens.space6),
-          // Opt-in olmadıkça kendini gizler (SizedBox.shrink); profil varsa faz
-          // kartını, kapı Ayarlar'dan açıldıysa opt-in/formu gösterir.
+          // Opt-in olmadıkça kendini gizler (SizedBox.shrink).
           const CycleSection(),
-          const TodayRoutinesSection(),
+          // 2 · Rutinler: maks 3 (spec) + "tümünü gör".
+          const TodayRoutinesSection(maxItems: 3),
           const SizedBox(height: LifeTokens.space6),
-          Text(l10n.todaySectionDomains, style: LifeType.sectionLabel(context)),
+          // 3 · Alan nabzı — 5 domain tek kompakt şerit.
+          Text(l10n.todaySectionPulse, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
-          _domainRow(
-            context,
-            domain: LifeDomain.health,
-            label: l10n.todayDomainHealth,
-            metrics: _healthMetrics(context, health),
-            onTap: () => context.push('/health'),
-          ),
-          _domainRow(
-            context,
-            domain: LifeDomain.finance,
-            label: l10n.todayDomainFinance,
-            metrics: [l10n.todayFinanceDailyNet(_signedTry(finance.dailyNet))],
-            metricColors: [
-              finance.dailyNet > 0 ? LifeTokens.success : null,
+          _DomainPulseStrip(
+            segments: [
+              (
+                LifeDomain.health,
+                '${health.dietKcal}',
+                'kcal',
+                () => context.push('/health'),
+              ),
+              (
+                LifeDomain.finance,
+                _signedTry(finance.dailyNet),
+                l10n.todayDomainFinance,
+                () => context.push('/finance'),
+              ),
+              (
+                LifeDomain.education,
+                '${education.completedTasks}/${education.totalTasks}',
+                l10n.todayDomainEducation,
+                () => context.push('/education'),
+              ),
+              (
+                LifeDomain.life,
+                (alignment.score / 10).toStringAsFixed(1),
+                l10n.todayDomainLife,
+                () => context.push('/life-dashboard'),
+              ),
+              (
+                LifeDomain.vehicle,
+                vehicles.isEmpty
+                    ? '—'
+                    : '${(vehicles.first.mileage / 1000).round()}K',
+                l10n.todayDomainVehicle,
+                () => context.push('/vehicle'),
+              ),
             ],
-            onTap: () => context.push('/finance'),
-          ),
-          _domainRow(
-            context,
-            domain: LifeDomain.education,
-            label: l10n.todayDomainEducation,
-            metrics: [
-              l10n.todayEducationTasksPending(
-                  education.totalTasks - education.completedTasks),
-            ],
-            metricColors: const [LifeTokens.inkTertiary],
-            onTap: () => context.push('/education'),
-          ),
-          _domainRow(
-            context,
-            domain: LifeDomain.life,
-            label: l10n.todayDomainLife,
-            metrics: [l10n.todayLifeAlignment((alignment.score / 10).round())],
-            onTap: () => context.push('/life-dashboard'),
-          ),
-          _domainRow(
-            context,
-            domain: LifeDomain.vehicle,
-            label: l10n.todayDomainVehicle,
-            metrics: _vehicleMetrics(context, vehicles),
-            isLast: true,
-            onTap: () => context.push('/vehicle'),
           ),
           const SizedBox(height: LifeTokens.space6),
+          // 4 · Hızlı giriş.
           Text(l10n.todaySectionQuickAdd, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _quickChips(context),
           const SizedBox(height: LifeTokens.space6),
+          // 5 · Günlük + arşiv.
           Text(l10n.todaySectionJournal, style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space2),
           _journal(context),
-          const SizedBox(height: LifeTokens.space6),
-          _zReportCta(context),
+          const SizedBox(height: LifeTokens.space2),
+          _archiveRow(context),
         ],
       ),
     );
@@ -166,30 +189,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final month = months[date.month - 1];
     final weekday = weekdays[date.weekday - 1];
     return '${date.day} $month · $weekday';
-  }
-
-  // ── Domain metric builders ────────────────────────────────────────
-  List<String> _healthMetrics(BuildContext context, HealthAggregates health) {
-    final metrics = <String>['${health.dietKcal} kcal'];
-    final totalMin = health.sleepTstMinutes.round();
-    if (totalMin > 0) {
-      final h = totalMin ~/ 60;
-      final m = totalMin % 60;
-      metrics.add(AppLocalizations.of(context)!.todayHealthSleepMetric(h, m));
-    }
-    return metrics;
-  }
-
-  List<String> _vehicleMetrics(BuildContext context, List<Vehicle> vehicles) {
-    final l10n = AppLocalizations.of(context)!;
-    if (vehicles.isEmpty) return [l10n.todayVehicleNoneAdded];
-    final v = vehicles.first;
-    final metrics = <String>['${v.mileage.round()} km'];
-    final service = v.nextServiceDate;
-    if (service != null) {
-      metrics.add(l10n.todayVehicleService(_turkishDate(context, service)));
-    }
-    return metrics;
   }
 
   String _signedTry(double value) {
@@ -249,93 +248,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         ],
       ),
     );
-  }
-
-  // ── Domain row ────────────────────────────────────────────────────
-  Widget _domainRow(
-    BuildContext context, {
-    required LifeDomain domain,
-    required String label,
-    required List<String> metrics,
-    List<Color?>? metricColors,
-    bool pending = false,
-    bool isLast = false,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 22),
-        decoration: BoxDecoration(
-          border: Border(
-            top: const BorderSide(color: LifeTokens.line),
-            bottom: isLast
-                ? const BorderSide(color: LifeTokens.line)
-                : BorderSide.none,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                DomainDot(domain: domain, size: 7),
-                const SizedBox(width: 8),
-                Text(
-                  label.toUpperCase(),
-                  style: LifeType.sectionLabel(context),
-                ),
-                const Spacer(),
-                if (pending)
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: LifeTokens.accent,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            _metricsLine(context, metrics, metricColors),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _metricsLine(
-    BuildContext context,
-    List<String> metrics,
-    List<Color?>? colors,
-  ) {
-    final parts = <InlineSpan>[];
-    for (var i = 0; i < metrics.length; i++) {
-      parts.add(
-        TextSpan(
-          text: metrics[i],
-          style: LifeType.numInline(context).copyWith(
-            fontSize: 13,
-            color: colors != null && i < colors.length && colors[i] != null
-                ? colors[i]
-                : LifeTokens.inkPrimary,
-          ),
-        ),
-      );
-      if (i < metrics.length - 1) {
-        parts.add(
-          TextSpan(
-            text: '  ·  ',
-            style: LifeType.caption(context).copyWith(
-              color: LifeTokens.inkTertiary,
-              fontSize: 13,
-            ),
-          ),
-        );
-      }
-    }
-    return Text.rich(TextSpan(children: parts));
   }
 
   // ── Quick chips ───────────────────────────────────────────────────
@@ -447,41 +359,89 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     );
   }
 
-  // ── Z-Raporu CTA ──────────────────────────────────────────────────
-  Widget _zReportCta(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: LifeTokens.bgElevated,
-        border: Border.all(color: LifeTokens.line),
-        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+  // ── Arşiv satırı (Brief B blok 5) ─────────────────────────────────
+  Widget _archiveRow(BuildContext context) {
+    return InkWell(
+      onTap: () => context.push('/settings/archive-center'),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: LifeTokens.line)),
+        ),
+        child: Row(
+          children: [
+            Text(
+              AppLocalizations.of(context)!.todayArchiveRow,
+              style: LifeType.body(context)
+                  .copyWith(fontSize: 13, color: LifeTokens.inkSecondary),
+            ),
+            const Spacer(),
+            const Icon(Icons.chevron_right,
+                size: 16, color: LifeTokens.inkTertiary),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// Brief B blok 3 — 5 domain TEK kompakt şerit: renkli üst çizgi + değer +
+/// etiket; detay domain sayfasında. Eski 5 uzun satırın yerini alır.
+class _DomainPulseStrip extends StatelessWidget {
+  const _DomainPulseStrip({required this.segments});
+
+  /// (domain, value, label, onTap)
+  final List<(LifeDomain, String, String, VoidCallback)> segments;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: LifeTokens.line),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: Row(
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.todayZReportTitle,
-                  style: LifeType.h2(context).copyWith(fontSize: 16),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  AppLocalizations.of(context)!.todayZReportSubtitle,
-                  style: LifeType.caption(context).copyWith(
-                    fontSize: 12,
-                    color: LifeTokens.inkTertiary,
+          for (var i = 0; i < segments.length; i++) ...[
+            Expanded(
+              child: InkWell(
+                onTap: segments[i].$4,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: LifeTokens.domain(segments[i].$1),
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        segments[i].$2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: LifeType.numCaption(context)
+                            .copyWith(fontSize: 14),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        segments[i].$3,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: LifeType.caption(context).copyWith(
+                            fontSize: 9.5, color: LifeTokens.inkTertiary),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(width: LifeTokens.space3),
-          LifeButton.accent(
-            label: AppLocalizations.of(context)!.todayZReportStart,
-            onPressed: () => context.push('/z-raporu'),
-          ),
+            if (i < segments.length - 1)
+              Container(width: 1, height: 44, color: LifeTokens.line),
+          ],
         ],
       ),
     );

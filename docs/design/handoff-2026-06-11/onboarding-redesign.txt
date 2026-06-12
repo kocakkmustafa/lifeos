@@ -1,0 +1,666 @@
+LifeOS — Onboarding Redesign
+
+  
+
+    
+LifeOS
+
+    
+Brief A · Onboarding
+
+    
+≤90 sn · 7 ekran
+
+    
+1Açılış / Vaat
+
+    
+2Niyet seçimi
+
+    
+3Mikro-bağlam
+
+    
+4Twin kuruluyor
+
+    
+5İlk log = aha
+
+    
+6Bildirim izni
+
+    
+7Soft paywall
+
+    
+İlke
+
+    
+
+      Değer önce, veri sonra. Serbest yazı yok — hazır kartlar. Sahici kurulum (sahte progress yok). İlk 90 sn = aha.
+    
+
+  
+
+  
+    
+
+      
+      
+
+        
+
+          
+9:41
+
+          
+
+            
+
+            
+
+              
+
+              
+LifeOS
+
+              
+Hayatının tamamını gören tek AI.
+
+              
+"Hiçbir şey cihazından çıkmaz."
+
+              
+
+                
+ŞifreliSQLCipher ile cihazda kilitli. Bulut opsiyonel.
+
+                
+HesapsızE-posta yok. İlk saniyeden tam kullanım.
+
+                
+Cihaz-içi AIGemma senin telefonunda çalışır — sunucu yok.
+
+              
+
+              
+
+                LifeOS bir sağlık uygulaması değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil. Anladım
+              
+
+            
+
+            
+
+              
+              Başla
+            
+
+          
+
+        
+
+        
+EN — H1: "The only AI that sees your whole life." · sub: "Nothing leaves your device." · proofs: Encrypted / No account / On-device AI · CTA: "Get started"
+
+      
+
+      
+      
+
+        
+
+          
+9:41
+
+          
+
+            
+
+            
+
+              
+2 / 7 · NİYET
+
+              
+Şu an en çok neyi düzeltmek istiyorsun?
+
+              
+Birini seç — twin'in buradan başlar. Sonra her zaman değiştirebilirsin.
+
+              
+
+                
+
+Daha iyi uyku
+
+Düzen + dinlenme
+
+                
+
+Daha çok enerji
+
+Hareket + beslenme
+
+                
+
+Para kontrolü
+
+Bütçe + tasarruf
+
+                
+
+Odak / öğrenme
+
+Derin çalışma
+
+                
+
+Alışkanlık tutarlılığı
+
+Rutin + seri
+
+                
+
+Genel denge
+
+Hepsi biraz
+
+              
+
+            
+
+            
+
+              Şimdilik geç
+              Devam
+            
+
+          
+
+        
+
+        
+EN — H1: "What do you most want to improve right now?" · cards: Better sleep / More energy / Money control / Focus & learning / Habit consistency / Overall balance
+
+      
+
+      
+      
+
+        
+
+          
+9:41
+
+          
+
+            
+
+            
+
+              
+3 / 7 · UYKU İÇİN
+
+              
+Birkaç hafif soru.
+
+              
+Ağır şeyler (ilaç, biometri) sonra — ilgili özelliği ilk kullandığında.
+
+              
+
+                
+Genelde kaçta yatıyorsun?
+
+                
+
+                  
+22:00 önce
+
+                  
+23:00
+
+                  
+00:00
+
+                  
+01:00 sonra
+
+                
+
+              
+
+              
+
+                
+Kalkış hedefin?
+
+                
+
+                  
+06:00
+
+                  
+07:00
+
+                  
+08:00
+
+                  
+değişken
+
+                
+
+              
+
+              
+
+                
+Hedef uyku süresi7.5 sa
+
+                
+
+                  
+
+                  
+6 sa7 sa8 sa9 sa
+
+                
+
+              
+
+            
+
+            
+
+              Atla
+              Devam
+            
+
+          
+
+        
+
+        
+EN — "A few light questions." Bedtime / Wake goal / Target sleep duration. Heavy items (meds, biometrics) come later.
+
+      
+
+      
+      
+
+        
+
+          
+9:41
+
+          
+
+            
+
+            
+
+              
+4 / 7 · KURULUYOR
+
+              
+
+                
+
+                
+
+                
+
+              
+
+              
+Twin'in kuruluyor.
+
+              
+Seçimlerinden gerçek bir başlangıç dokuyorum.
+
+              
+
+                
+
+Akşam sarma rutini
+
+23:00 hedefiyle · 3 adım
+
+                
+
+Uyku takibi açıldı
+
+Süre + verim · manuel ya da HealthKit
+
+                
+
+Su tracker'ı
+
+Günlük 2.5 L hedefi
+
+                
+
+İlk içgörü hedefi
+
+5 günlük veriyle ilk örüntün
+
+              
+
+            
+
+            
+
+              
+              Hazır
+            
+
+          
+
+        
+
+        
+EN — "Your twin is forming." Real seed (not fake bar): ✓ Evening wind-down · ✓ Sleep tracking · ✓ Water tracker · ○ First insight goal: 5 days of data
+
+      
+
+      
+      
+
+        
+
+          
+9:41
+
+          
+
+            
+
+            
+
+              
+5 / 7 · İLK DOKUNUŞ
+
+              
+Bugün için tek dokunuş.
+
+              
+Suyunu logla — twin'in öğrenmeye buradan başlar.
+
+              
+
+                
+
+                  
+                
+
+                
+Bir bardak su
+
+                
+İçtikçe doldur · hedef 2.5 L
+
+                
+
+                  
+
+                  
+
+                  
+
+                  
+
+                  
+
+                
+
+              
+
+              
+
+                "İlk logun düştü. Twin'in öğrenmeye başladı — 5 günlük veriyle ilk örüntünü gösterecek."
+              
+
+            
+
+            
+
+              Sonra yaparım
+              Devam
+            
+
+          
+
+        
+
+        
+EN — "One tap for today: log your water." Celebrate: "Your first log landed. Your twin started learning — it'll show your first pattern with 5 days of data."
+
+      
+
+      
+      
+
+        
+
+          
+9:41
+
+          
+
+            
+
+            
+
+              
+
+              
+6 / 7 · HATIRLATMA
+
+              
+Akşam rutinini hatırlatalım mı?
+
+              
+Mentor'unun sesinden, günde en fazla 1 bildirim. İstediğin an kapatırsın.
+
+              
+
+                
+L
+
+                
+
+                  
+LifeOS · Mentor
+
+                  
+"Akşam sarma vakti yaklaşıyor. Bugünü kapatmaya hazır mısın?"
+
+                  
+bugün · 22:30
+
+                
+
+              
+
+              
+
+                Spam yok. Sadece seçtiğin rutinin saatinde, tek nazik dokunuş.
+              
+
+            
+
+            
+
+              Şimdilik kapalı
+              Hatırlat
+            
+
+          
+
+        
+
+        
+EN — "Want a reminder for your evening routine? In your mentor's voice, at most 1 a day." Pre-prompt before the system permission. Decline = "Not now".
+
+      
+
+      
+      
+
+        
+
+          
+9:41
+
+          
+
+            
+
+            
+
+              
+7 / 7 · PREMIUM
+
+              
+Twin'in derinleşsin mi?
+
+              
+Free ile sınırsız başlayabilirsin. Pro daha derin analiz açar.
+
+              
+
+                
+
+                  
+Free₺0
+
+                  
+5 alan takip · hızlı ekleme · haftalık özet · 5 aktif rutin
+
+                
+
+                
+
+                  
+Pro— /ay
+
+                  
+Sınırsız rutin · günlük cihaz-içi AI · alanlar-arası korelasyon · HealthKit · aylık özet · şifreli sync
+
+                
+
+              
+
+              
+
+                Fiyat mağazadan gelir. Tasarımda sabit fiyat yazılmaz — "—" + Retry, ürün yüklenemezse. 14 günlük deneme varsa zaman çizelgesi gösterilir (Brief C).
+              
+
+            
+
+            
+
+              Free ile devam et
+              Pro'yu dene
+            
+
+          
+
+        
+
+        
+EN — "Want your twin to go deeper?" "Continue with Free" stays equally visible. No fixed price in design — store-provided, "—" + Retry on load failure. Full table & trial timeline in Brief C.
+
+      
+
+    
+
+    
+
+      
+Brief A — Onboarding Redesign · spec notları
+
+      
+
+        
+
+          "Şimdi kartı" / akış kuralları
+          
+
+            
+≤90 sn · 7 ekran · serbest yazı yok
+
+            
+Ekran 1: medical disclaimer ayrı kapı değil — altına yedirildi
+
+            
+Ekran 3: bağlam seçilen niyete göre dallanır (uyku örneği gösterildi)
+
+            
+Ekran 4: SAHİCİ seed — ne kurulduğu madde madde, sahte progress yok
+
+            
+Ekran 5: ilk log = aha · hafif kutlama (konfeti yok, mürekkep dozunda)
+
+          
+
+        
+
+        
+
+          Edge-case'ler
+          
+
+            
+İzin reddi: "Şimdilik kapalı" → akış kesilmez, Ayarlar'dan açılır
+
+            
+Geri navigasyon: her ekran geri → seçim korunur
+
+            
+Finish later: ekran 2+ "Şimdilik geç" → Today'e default twin ile düşer
+
+            
+Niyet seçilmezse: "Genel denge" default seed
+
+            
+Dark pattern yok: sahte sayaç / suçlayıcı vazgeçme metni yasak
+
+          
+
+        
+
+        
+
+          Komponent envanteri
+          
+
+            
+OnbProgressBar · 7 segment
+
+            
+ProofRow · k/v gizlilik kanıtı
+
+            
+IntentCard · dot + başlık + alt-metin (tek seçim)
+
+            
+PickRow · pill çoklu/tek seçim · ContextSlider
+
+            
+SeedRow · check/pending · TwinOrb (CustomPainter)
+
+            
+WaterCups · ilk log · NotifPreview kartı
+
+          
+
+        
+
+      
+
+      
+
+        Geçiş/animasyon: ekranlar arası 200ms ease-out opacity + 6px translate. Twin orb: nefes alma (scale 1↔1.03, 4s döngü). Su bardağı dolumu + ilk log kutlaması: tek mürekkep-leke pop (spring yok). Sıradaki: Brief B — Today hiyerarşi sadeleştirme.

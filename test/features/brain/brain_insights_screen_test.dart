@@ -169,10 +169,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
+    // Faz 1.4: boş durum eşiği görünür kılar (engine gerçeği: minN=5
+    // ortak gün) ve şablon kütüphanesine CTA verir.
     expect(
-      find.textContaining('Yeterli veri toplandıkça'),
+      find.textContaining('en az 5 günlük kesişen veriye'),
       findsOneWidget,
     );
+    expect(find.text('Şablonla başla'), findsOneWidget);
     // İçgörü kartı YOK.
     expect(find.text('sleep ↔ mood'), findsNothing);
   });
