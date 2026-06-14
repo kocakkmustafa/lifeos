@@ -197,6 +197,10 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
   @override
   Widget build(BuildContext context) {
     final insightsAsync = ref.watch(brainCrossMetricInsightsProvider);
+    // Güçlü korelasyon (|r|≥0.7) varsa twin "yeni içgörü" nabzı atar (D.3).
+    final hasStrongInsight = insightsAsync.valueOrNull?.insights
+            .any((i) => i.r.abs() >= 0.7) ??
+        false;
 
     return LifePageScaffold(
       topBar:
@@ -219,6 +223,7 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
                     TwinState.dormant => 1,
                     TwinState.rich => 4,
                   },
+                  insightPulse: hasStrongInsight,
                   semanticLabel:
                       AppLocalizations.of(context)!.twinLabel,
                 ),

@@ -8571,4 +8571,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthSourceAndroid => 'Health Connect';
+
+  @override
+  String get routinesTodayHealthTrackedTooltip =>
+      'Concluído automaticamente pelos seus dados de saúde';
 }

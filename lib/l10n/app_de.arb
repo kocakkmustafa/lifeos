@@ -2598,5 +2598,6 @@
   },
   "healthConnectDenied": "Berechtigung nötig — Gesundheitszugriff in den Einstellungen aktivieren.",
   "healthSourceApple": "Apple Health",
-  "healthSourceAndroid": "Health Connect"
+  "healthSourceAndroid": "Health Connect",
+  "routinesTodayHealthTrackedTooltip": "Automatisch aus deinen Gesundheitsdaten erledigt"
 }

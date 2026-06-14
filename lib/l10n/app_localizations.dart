@@ -15637,6 +15637,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Health Connect'**
   String get healthSourceAndroid;
+
+  /// No description provided for @routinesTodayHealthTrackedTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık verinden otomatik tamamlanır'**
+  String get routinesTodayHealthTrackedTooltip;
 }
 
 class _AppLocalizationsDelegate

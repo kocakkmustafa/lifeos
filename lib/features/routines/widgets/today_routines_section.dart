@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/review_prompt_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -62,6 +63,10 @@ class TodayRoutinesSection extends ConsumerWidget {
                   name: r.name,
                   meta: '${_moduleLabel(r.moduleType)} · ${r.frequency}',
                   isKind: r.streakType == 'flexible',
+                  // 2.6: HealthKit/Health Connect ile otomatik tamamlanan
+                  // rutinler (metadata'da healthSource) görünür rozet alır.
+                  isHealthTracked:
+                      healthHintForMetadata(r.id, r.metadataJson) != null,
                   onComplete: () async {
                     final completedAt = DateTime.now();
                     await ref
@@ -148,12 +153,14 @@ class _RoutineRow extends StatefulWidget {
   final String name;
   final String meta;
   final bool isKind;
+  final bool isHealthTracked;
   final Future<void> Function() onComplete;
 
   const _RoutineRow({
     required this.name,
     required this.meta,
     required this.isKind,
+    this.isHealthTracked = false,
     required this.onComplete,
   });
 
@@ -194,6 +201,16 @@ class _RoutineRowState extends State<_RoutineRow> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                if (widget.isHealthTracked)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Tooltip(
+                      message: AppLocalizations.of(context)!
+                          .routinesTodayHealthTrackedTooltip,
+                      child: const Icon(Icons.favorite,
+                          size: 11, color: LifeTokens.domainHealth),
+                    ),
+                  ),
                 if (widget.isKind)
                   Padding(
                     padding: const EdgeInsets.only(left: 4),

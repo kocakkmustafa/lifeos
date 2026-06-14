@@ -2598,5 +2598,6 @@
   },
   "healthConnectDenied": "권한 필요 — 설정에서 건강 접근을 켜세요.",
   "healthSourceApple": "Apple Health",
-  "healthSourceAndroid": "Health Connect"
+  "healthSourceAndroid": "Health Connect",
+  "routinesTodayHealthTrackedTooltip": "건강 데이터에서 자동 완료"
 }

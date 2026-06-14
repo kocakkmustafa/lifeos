@@ -3757,5 +3757,6 @@
   },
   "healthConnectDenied": "İzin gerekli — Ayarlar'dan sağlık erişimini aç.",
   "healthSourceApple": "Apple Health",
-  "healthSourceAndroid": "Health Connect"
+  "healthSourceAndroid": "Health Connect",
+  "routinesTodayHealthTrackedTooltip": "Sağlık verinden otomatik tamamlanır"
 }

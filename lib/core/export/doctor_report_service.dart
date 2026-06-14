@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -13,11 +14,14 @@ import 'package:lifeos/core/storage/hive_service.dart';
 /// tercih edilen format ezici farkla PDF (bkz. competitive-analysis raporu).
 ///
 /// Bilinçli kararlar:
-///  - İçerik İNGİLİZCE: tıbbi paylaşımda ortak dil + pdf paketinin gömülü
-///    Helvetica'sında TR/JA/KO/AR glifleri yok — lokalize PDF (gömülü Noto)
-///    yol haritasında follow-up.
+///  - Başlıklar/etiketler İNGİLİZCE: tıbbi paylaşımda klinik ortak dil
+///    (çoğu hekim için tercih edilebilir).
+///  - AMA gömülü Noto Sans (Latin-extended + Kiril) → kullanıcı-girdisi
+///    Unicode metinler (Türkçe/Almanca/Rusça İLAÇ ADLARI) artık bozulmaz.
+///    (Eski Helvetica fallback'i bu glifleri kutu olarak basıyordu.) Font
+///    asset yoksa (örn. test) güvenli şekilde Helvetica'ya düşer.
 ///  - Yalnız MEVCUT veriden rapor üretir (uydurma/tahmin yok); boş alanlar
-///    "—" olarak görünür.
+///    "n/a" olarak görünür.
 ///  - Veri cihazdan YALNIZCA kullanıcı sistem paylaşım sayfasını onaylarsa
 ///    çıkar; servis kendisi hiçbir yere göndermez.
 class DoctorReportService {
@@ -28,8 +32,23 @@ class DoctorReportService {
   static const _inkSoft = PdfColor.fromInt(0xFF5C5A53);
   static const _line = PdfColor.fromInt(0xFFE2DFD7);
 
+  /// Gömülü Unicode fontu yükler; asset yoksa (test/ileri-hata) null döner →
+  /// pdf paketi gömülü Helvetica'ya düşer (yalnız ASCII, ama çökmez).
+  static Future<pw.ThemeData?> _unicodeTheme() async {
+    try {
+      final reg = pw.Font.ttf(
+          await rootBundle.load('assets/fonts/NotoSans-Regular.ttf'));
+      final med = pw.Font.ttf(
+          await rootBundle.load('assets/fonts/NotoSans-Medium.ttf'));
+      return pw.ThemeData.withFont(base: reg, bold: med);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Son [days] günün sağlık özetini A4 PDF olarak üretir.
   Future<Uint8List> buildHealthReport({required int days}) async {
+    final theme = await _unicodeTheme();
     final entries = HiveService.readRecentHealthEntries(days)
       ..sort((a, b) => (a['dateKey'] as String? ?? '')
           .compareTo(b['dateKey'] as String? ?? ''));
@@ -73,7 +92,7 @@ class DoctorReportService {
     String fmt0(double sum, int n) =>
         n == 0 ? 'n/a' : (sum / n).round().toString();
 
-    final doc = pw.Document();
+    final doc = theme != null ? pw.Document(theme: theme) : pw.Document();
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
