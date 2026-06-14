@@ -27,12 +27,26 @@ and recommending Wi-Fi is shown first (Guideline 4.2.3(ii)).
 Every other feature of the app is fully functional WITHOUT this download —
 you do not need to download the model to review the app.
 
-HEALTH
-The app READS steps/heart rate/sleep/workouts from HealthKit with user
-permission to display summaries; it is a wellness tracker, NOT a medical
-device (no diagnosis/treatment claims; disclaimers shown in-app). Health
-data stays encrypted on device; it is never used for ads or shared with
-third parties (5.1.3 compliant).
+HEALTH — HealthKit is a primary feature (addresses 2.5.1)
+HealthKit sync is now front-and-center, reachable in two taps from launch:
+  1. Finish the short onboarding → you land on the Today tab.
+  2. Today shows a "Connect your health data" card (Apple Health) near
+     the top — tap "Connect" → grant Health access → steps/sleep/heart
+     rate/workouts are pulled and shown.
+  3. The same card is pinned to the TOP of the Health tab (bottom nav →
+     Health), where synced steps and the live data appear after granting.
+The app READS steps/heart rate/sleep/workouts from HealthKit to build the
+user's daily health summaries and to auto-complete health routines — this
+is core functionality, not an isolated reference. It is a wellness
+tracker, NOT a medical device (no diagnosis/treatment claims; disclaimers
+in-app). Health data stays encrypted on device, never used for ads or
+shared with third parties (5.1.3 compliant).
+
+ONBOARDING (addresses 2.1(a) — "could not complete onboarding")
+The onboarding flow was rebuilt for this version: a single linear 7-screen
+flow (no per-domain sub-flows, where the previous "option error" occurred).
+Tested on iPhone 17 Pro Max / iOS 26. Tap the privacy-consent row on the
+first screen to enable "Get started", then proceed through the cards.
 
 PRIVACY
 Local database is SQLCipher-encrypted (hence encryption = standard

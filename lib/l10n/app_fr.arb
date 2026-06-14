@@ -2574,5 +2574,29 @@
   "twinStateInsight": "Deux de tes fils viennent de se toucher.",
   "twinStateDormant": "Je suis là, j'attendrai. Reviens quand tu seras prêt.",
   "twinStateReturn": "Bon retour. Là où nous en étions.",
-  "twinLabel": "TON TWIN"
+  "twinLabel": "TON TWIN",
+  "healthConnectTitle": "Connectez vos données de santé",
+  "healthConnectBody": "Importez pas, sommeil, fréquence cardiaque et entraînements depuis {source} automatiquement. Vos données restent chiffrées sur l'appareil.",
+  "@healthConnectBody": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectCta": "Connecter",
+  "healthConnectConnected": "Connecté",
+  "healthConnectSyncNow": "Synchroniser",
+  "healthConnectSyncing": "Synchronisation…",
+  "healthConnectStepsToday": "{steps} pas aujourd'hui",
+  "@healthConnectStepsToday": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectDenied": "Autorisation requise — activez l'accès santé dans les Réglages.",
+  "healthSourceApple": "Apple Health",
+  "healthSourceAndroid": "Health Connect"
 }

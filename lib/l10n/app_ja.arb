@@ -2574,5 +2574,29 @@
   "twinStateInsight": "あなたの2本の糸が、いま触れ合いました。",
   "twinStateDormant": "ここにいます、待っています。準備ができたら戻ってきて。",
   "twinStateReturn": "おかえりなさい。続きから始めましょう。",
-  "twinLabel": "あなたのツイン"
+  "twinLabel": "あなたのツイン",
+  "healthConnectTitle": "ヘルスデータを接続",
+  "healthConnectBody": "歩数・睡眠・心拍数・ワークアウトを{source}から自動取得。データは端末内で暗号化されたまま。",
+  "@healthConnectBody": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectCta": "接続",
+  "healthConnectConnected": "接続済み",
+  "healthConnectSyncNow": "今すぐ同期",
+  "healthConnectSyncing": "同期中…",
+  "healthConnectStepsToday": "今日 {steps} 歩",
+  "@healthConnectStepsToday": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectDenied": "権限が必要 — 設定でヘルスアクセスを有効に。",
+  "healthSourceApple": "Apple Health",
+  "healthSourceAndroid": "Health Connect"
 }

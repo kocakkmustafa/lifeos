@@ -15577,6 +15577,66 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'TWIN\'İN'**
   String get twinLabel;
+
+  /// No description provided for @healthConnectTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık verilerini bağla'**
+  String get healthConnectTitle;
+
+  /// No description provided for @healthConnectBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adım, uyku, kalp atışı ve antrenmanlarını {source}\'tan otomatik getir. Verilerin cihazında şifreli kalır.'**
+  String healthConnectBody(String source);
+
+  /// No description provided for @healthConnectCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlan'**
+  String get healthConnectCta;
+
+  /// No description provided for @healthConnectConnected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlı'**
+  String get healthConnectConnected;
+
+  /// No description provided for @healthConnectSyncNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi senkronla'**
+  String get healthConnectSyncNow;
+
+  /// No description provided for @healthConnectSyncing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Senkronlanıyor…'**
+  String get healthConnectSyncing;
+
+  /// No description provided for @healthConnectStepsToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'bugün {steps} adım'**
+  String healthConnectStepsToday(String steps);
+
+  /// No description provided for @healthConnectDenied.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin gerekli — Ayarlar\'dan sağlık erişimini aç.'**
+  String get healthConnectDenied;
+
+  /// No description provided for @healthSourceApple.
+  ///
+  /// In tr, this message translates to:
+  /// **'Apple Health'**
+  String get healthSourceApple;
+
+  /// No description provided for @healthSourceAndroid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Health Connect'**
+  String get healthSourceAndroid;
 }
 
 class _AppLocalizationsDelegate

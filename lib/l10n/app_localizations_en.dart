@@ -8480,4 +8480,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get twinLabel => 'YOUR TWIN';
+
+  @override
+  String get healthConnectTitle => 'Connect your health data';
+
+  @override
+  String healthConnectBody(String source) {
+    return 'Pull steps, sleep, heart rate and workouts from $source automatically. Your data stays encrypted on your device.';
+  }
+
+  @override
+  String get healthConnectCta => 'Connect';
+
+  @override
+  String get healthConnectConnected => 'Connected';
+
+  @override
+  String get healthConnectSyncNow => 'Sync now';
+
+  @override
+  String get healthConnectSyncing => 'Syncing…';
+
+  @override
+  String healthConnectStepsToday(String steps) {
+    return '$steps steps today';
+  }
+
+  @override
+  String get healthConnectDenied =>
+      'Permission needed — enable health access in Settings.';
+
+  @override
+  String get healthSourceApple => 'Apple Health';
+
+  @override
+  String get healthSourceAndroid => 'Health Connect';
 }

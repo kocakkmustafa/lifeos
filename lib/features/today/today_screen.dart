@@ -14,6 +14,8 @@ import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/today/widgets/now_card.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
+import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
+import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -99,6 +101,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           //     Z-Raporu CTA'sının yerini saat-bağlamlı tek kart aldı.
           NowCard(coachLine: coachLine),
           const SizedBox(height: LifeTokens.space6),
+          // Apple Health / Health Connect nudge — yalnız BAĞLI DEĞİLKEN
+          // görünür (primary feature görünürlüğü, 2.5.1). Bağlanınca gizlenir,
+          // Today sadeliği korunur; tam kart Health panosunda.
+          if (!ref.watch(healthSyncProvider).connected) ...[
+            const HealthConnectCard(compact: true),
+            const SizedBox(height: LifeTokens.space6),
+          ],
           // Opt-in olmadıkça kendini gizler (SizedBox.shrink).
           const CycleSection(),
           // 2 · Rutinler: maks 3 (spec) + "tümünü gör".
