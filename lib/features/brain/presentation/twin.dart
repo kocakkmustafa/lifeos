@@ -57,6 +57,7 @@ class Twin extends StatefulWidget {
     required this.state,
     this.size = 96,
     this.threads = 0,
+    this.insightPulse = false,
     this.semanticLabel,
   });
 
@@ -65,6 +66,11 @@ class Twin extends StatefulWidget {
 
   /// Dokunan domain iplikleri (0–5) — veri gelen domain sayısı.
   final int threads;
+
+  /// Yeni güçlü korelasyon anı (D.3 "Yeni içgörü"): mount'ta TEK seferlik
+  /// genişleyen+sönen nabız halkası (1.4s, spring DEĞİL). Reduced-motion'da
+  /// tek opacity flash.
+  final bool insightPulse;
 
   final String? semanticLabel;
 
@@ -75,6 +81,9 @@ class Twin extends StatefulWidget {
 class _TwinState extends State<Twin> with SingleTickerProviderStateMixin {
   late final AnimationController _breath;
 
+  /// İçgörü nabzı — tek seferlik (forward), spring değil (D.5).
+  late final AnimationController _pulse;
+
   @override
   void initState() {
     super.initState();
@@ -83,6 +92,11 @@ class _TwinState extends State<Twin> with SingleTickerProviderStateMixin {
       vsync: this,
       duration: Duration(seconds: widget.state == TwinState.dormant ? 6 : 4),
     )..repeat(reverse: true);
+    _pulse = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    );
+    if (widget.insightPulse) _pulse.forward(from: 0);
   }
 
   @override
@@ -93,11 +107,14 @@ class _TwinState extends State<Twin> with SingleTickerProviderStateMixin {
           Duration(seconds: widget.state == TwinState.dormant ? 6 : 4);
       _breath.repeat(reverse: true);
     }
+    // Yeni içgörü tetiği (false→true) → halkayı bir kez oynat.
+    if (widget.insightPulse && !old.insightPulse) _pulse.forward(from: 0);
   }
 
   @override
   void dispose() {
     _breath.dispose();
+    _pulse.dispose();
     super.dispose();
   }
 
@@ -112,10 +129,12 @@ class _TwinState extends State<Twin> with SingleTickerProviderStateMixin {
               state: widget.state,
               threads: widget.threads,
               breath: 0.5,
+              // Reduced-motion: nabız yerine kısa opacity flash.
+              pulse: widget.insightPulse ? 0.5 : 0,
             ),
           )
         : AnimatedBuilder(
-            animation: _breath,
+            animation: Listenable.merge([_breath, _pulse]),
             builder: (_, __) {
               final t = Curves.easeInOut.transform(_breath.value);
               final dormant = widget.state == TwinState.dormant;
@@ -132,6 +151,7 @@ class _TwinState extends State<Twin> with SingleTickerProviderStateMixin {
                       state: widget.state,
                       threads: widget.threads,
                       breath: t,
+                      pulse: _pulse.isAnimating ? _pulse.value : 0,
                     ),
                   ),
                 ),
@@ -152,11 +172,15 @@ class TwinPainter extends CustomPainter {
     required this.state,
     required this.threads,
     required this.breath,
+    this.pulse = 0,
   });
 
   final TwinState state;
   final int threads;
   final double breath;
+
+  /// 0 → halka yok; 0..1 arası içgörü nabzı ilerlemesi (genişler + söner).
+  final double pulse;
 
   static const _threadColors = [
     LifeTokens.domainHealth,
@@ -236,9 +260,27 @@ class TwinPainter extends CustomPainter {
       );
       canvas.drawArc(rect, start, sweep, false, paint);
     }
+
+    // İçgörü nabzı (D.3): genişleyen + sönen tek halka. scale 0→1,
+    // opacity 0.4→0. Spring değil — düz easeOut.
+    if (pulse > 0) {
+      final p = Curves.easeOut.transform(pulse);
+      final ringR = r * (0.5 + 0.55 * p);
+      canvas.drawCircle(
+        c,
+        ringR,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = LifeTokens.accent.withValues(alpha: 0.4 * (1 - p)),
+      );
+    }
   }
 
   @override
   bool shouldRepaint(covariant TwinPainter old) =>
-      old.state != state || old.threads != threads || old.breath != breath;
+      old.state != state ||
+      old.threads != threads ||
+      old.breath != breath ||
+      old.pulse != pulse;
 }
