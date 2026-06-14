@@ -7,6 +7,8 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/domain/services/today_compute_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/features/health/integrations/health_platform_service.dart';
+import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/domain/today/entities/today_view_model.dart';
@@ -26,6 +28,10 @@ void main() {
       await tester.pumpWidget(ProviderScope(
         overrides: [
           authUserProvider.overrideWith((ref) => Stream.value(null)),
+          // Today artık HealthConnectCard nudge'ı için healthSync'i izliyor;
+          // stub (isAvailable=false) → bağlı-değil dalı, compute'a dokunmaz.
+          healthPlatformServiceProvider
+              .overrideWithValue(HealthPlatformServiceStub()),
           todayViewModelProvider.overrideWith((ref) => const TodayViewModel(
             cards: [
               TodayCardViewModel(

@@ -8536,4 +8536,39 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get twinLabel => 'SEU TWIN';
+
+  @override
+  String get healthConnectTitle => 'Conecte seus dados de saúde';
+
+  @override
+  String healthConnectBody(String source) {
+    return 'Importe passos, sono, frequência cardíaca e treinos do $source automaticamente. Seus dados ficam criptografados no dispositivo.';
+  }
+
+  @override
+  String get healthConnectCta => 'Conectar';
+
+  @override
+  String get healthConnectConnected => 'Conectado';
+
+  @override
+  String get healthConnectSyncNow => 'Sincronizar agora';
+
+  @override
+  String get healthConnectSyncing => 'Sincronizando…';
+
+  @override
+  String healthConnectStepsToday(String steps) {
+    return '$steps passos hoje';
+  }
+
+  @override
+  String get healthConnectDenied =>
+      'Permissão necessária — ative o acesso à saúde nas Configurações.';
+
+  @override
+  String get healthSourceApple => 'Apple Health';
+
+  @override
+  String get healthSourceAndroid => 'Health Connect';
 }

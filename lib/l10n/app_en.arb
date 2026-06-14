@@ -2574,5 +2574,29 @@
   "twinStateInsight": "Two of your threads just touched.",
   "twinStateDormant": "I'm here, I'll wait. Come back when you're ready.",
   "twinStateReturn": "Welcome back. Right where we left off.",
-  "twinLabel": "YOUR TWIN"
+  "twinLabel": "YOUR TWIN",
+  "healthConnectTitle": "Connect your health data",
+  "healthConnectBody": "Pull steps, sleep, heart rate and workouts from {source} automatically. Your data stays encrypted on your device.",
+  "@healthConnectBody": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectCta": "Connect",
+  "healthConnectConnected": "Connected",
+  "healthConnectSyncNow": "Sync now",
+  "healthConnectSyncing": "Syncing…",
+  "healthConnectStepsToday": "{steps} steps today",
+  "@healthConnectStepsToday": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectDenied": "Permission needed — enable health access in Settings.",
+  "healthSourceApple": "Apple Health",
+  "healthSourceAndroid": "Health Connect"
 }

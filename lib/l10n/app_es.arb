@@ -2574,5 +2574,29 @@
   "twinStateInsight": "Dos de tus hilos acaban de tocarse.",
   "twinStateDormant": "Aquí estoy, esperaré. Vuelve cuando estés listo.",
   "twinStateReturn": "Bienvenido de nuevo. Justo donde lo dejamos.",
-  "twinLabel": "TU TWIN"
+  "twinLabel": "TU TWIN",
+  "healthConnectTitle": "Conecta tus datos de salud",
+  "healthConnectBody": "Importa pasos, sueño, frecuencia cardíaca y entrenamientos de {source} automáticamente. Tus datos quedan cifrados en tu dispositivo.",
+  "@healthConnectBody": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectCta": "Conectar",
+  "healthConnectConnected": "Conectado",
+  "healthConnectSyncNow": "Sincronizar ahora",
+  "healthConnectSyncing": "Sincronizando…",
+  "healthConnectStepsToday": "{steps} pasos hoy",
+  "@healthConnectStepsToday": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectDenied": "Permiso necesario — activa el acceso a salud en Ajustes.",
+  "healthSourceApple": "Apple Health",
+  "healthSourceAndroid": "Health Connect"
 }

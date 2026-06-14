@@ -8294,4 +8294,38 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get twinLabel => 'あなたのツイン';
+
+  @override
+  String get healthConnectTitle => 'ヘルスデータを接続';
+
+  @override
+  String healthConnectBody(String source) {
+    return '歩数・睡眠・心拍数・ワークアウトを$sourceから自動取得。データは端末内で暗号化されたまま。';
+  }
+
+  @override
+  String get healthConnectCta => '接続';
+
+  @override
+  String get healthConnectConnected => '接続済み';
+
+  @override
+  String get healthConnectSyncNow => '今すぐ同期';
+
+  @override
+  String get healthConnectSyncing => '同期中…';
+
+  @override
+  String healthConnectStepsToday(String steps) {
+    return '今日 $steps 歩';
+  }
+
+  @override
+  String get healthConnectDenied => '権限が必要 — 設定でヘルスアクセスを有効に。';
+
+  @override
+  String get healthSourceApple => 'Apple Health';
+
+  @override
+  String get healthSourceAndroid => 'Health Connect';
 }

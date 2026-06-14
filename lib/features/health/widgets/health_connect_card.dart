@@ -1,0 +1,143 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// Apple Health / Health Connect primary-feature kartı (Apple 2.5.1).
+///
+/// Bağlam: HealthKit/Health Connect entegrasyonu (healthSyncProvider) vardı
+/// ama HİÇBİR UI'a bağlı değildi → reviewer 2 kez "primary feature
+/// görünmüyor" diye reddetti. Bu kart, sağlık-veri senkronunu kullanıcının
+/// (ve reviewer'ın) ilk bakışta gördüğü belirgin, çalışan bir yüzeye taşır:
+/// Health panosunun en üstü + Today.
+///
+/// Davranış:
+///  - Bağlı değil → değer önerisi + Bağlan (connect() → izin + ilk senkron)
+///  - Bağlı → kaynak adı + bugünkü adım + Şimdi senkronla
+///  - İzin reddi/hata → Ayarlar yönlendirmesi (akış kesilmez)
+class HealthConnectCard extends ConsumerWidget {
+  const HealthConnectCard({super.key, this.compact = false});
+
+  /// Today'de daha küçük; Health panosunda tam.
+  final bool compact;
+
+  static bool get _isApple =>
+      defaultTargetPlatform == TargetPlatform.iOS ||
+      defaultTargetPlatform == TargetPlatform.macOS;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final state = ref.watch(healthSyncProvider);
+    final source = _isApple ? l10n.healthSourceApple : l10n.healthSourceAndroid;
+
+    final connected = state.connected;
+    final syncing = state.syncInProgress;
+    final steps = state.dailyData?.steps;
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(compact ? 14 : 18),
+      decoration: BoxDecoration(
+        color: connected ? LifeTokens.bgElevated : LifeTokens.bgPrimary,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: connected ? LifeTokens.line : LifeTokens.domainHealth,
+          width: connected ? 1 : 1.5,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                connected ? Icons.favorite : Icons.favorite_border,
+                size: 18,
+                color: LifeTokens.domainHealth,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  connected ? source : l10n.healthConnectTitle,
+                  style: LifeType.h2(context).copyWith(fontSize: 16),
+                ),
+              ),
+              if (connected)
+                Text(
+                  '✓ ${l10n.healthConnectConnected}',
+                  style: LifeType.caption(context)
+                      .copyWith(color: LifeTokens.success, fontSize: 12),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (!connected)
+            Text(
+              l10n.healthConnectBody(source),
+              style: LifeType.caption(context)
+                  .copyWith(fontSize: 12.5, height: 1.5),
+            )
+          else if (steps != null && steps > 0)
+            Text(
+              l10n.healthConnectStepsToday('$steps'),
+              style: LifeType.body(context)
+                  .copyWith(fontSize: 14, color: LifeTokens.inkSecondary),
+            ),
+          if (state.error != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.healthConnectDenied,
+              style: LifeType.caption(context)
+                  .copyWith(fontSize: 11.5, color: LifeTokens.warning),
+            ),
+          ],
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 40,
+            child: FilledButton(
+              onPressed: syncing
+                  ? null
+                  : () async {
+                      HapticFeedback.lightImpact();
+                      if (connected) {
+                        await ref.read(healthSyncProvider.notifier).syncNow();
+                      } else {
+                        await ref.read(healthSyncProvider.notifier).connect();
+                      }
+                    },
+              style: FilledButton.styleFrom(
+                backgroundColor: connected
+                    ? LifeTokens.bgInset
+                    : LifeTokens.domainHealth,
+                foregroundColor:
+                    connected ? LifeTokens.inkPrimary : LifeTokens.bgPrimary,
+                shape: const StadiumBorder(),
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+                textStyle: LifeType.body(context)
+                    .copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+              child: syncing
+                  ? Row(mainAxisSize: MainAxisSize.min, children: [
+                      const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(l10n.healthConnectSyncing),
+                    ])
+                  : Text(connected
+                      ? l10n.healthConnectSyncNow
+                      : l10n.healthConnectCta),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

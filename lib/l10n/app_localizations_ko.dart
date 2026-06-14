@@ -8305,4 +8305,38 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get twinLabel => '나의 트윈';
+
+  @override
+  String get healthConnectTitle => '건강 데이터 연결';
+
+  @override
+  String healthConnectBody(String source) {
+    return '걸음 수, 수면, 심박수, 운동을 $source에서 자동으로 가져옵니다. 데이터는 기기에 암호화되어 보관됩니다.';
+  }
+
+  @override
+  String get healthConnectCta => '연결';
+
+  @override
+  String get healthConnectConnected => '연결됨';
+
+  @override
+  String get healthConnectSyncNow => '지금 동기화';
+
+  @override
+  String get healthConnectSyncing => '동기화 중…';
+
+  @override
+  String healthConnectStepsToday(String steps) {
+    return '오늘 $steps 걸음';
+  }
+
+  @override
+  String get healthConnectDenied => '권한 필요 — 설정에서 건강 접근을 켜세요.';
+
+  @override
+  String get healthSourceApple => 'Apple Health';
+
+  @override
+  String get healthSourceAndroid => 'Health Connect';
 }

@@ -2574,5 +2574,29 @@
   "twinStateInsight": "خيطان من خيوطك تلامسا للتو.",
   "twinStateDormant": "أنا هنا، سأنتظر. عُد متى كنت مستعدًا.",
   "twinStateReturn": "أهلًا بعودتك. من حيث توقفنا.",
-  "twinLabel": "توأمك"
+  "twinLabel": "توأمك",
+  "healthConnectTitle": "اربط بيانات صحتك",
+  "healthConnectBody": "اجلب الخطوات والنوم ومعدل ضربات القلب والتمارين من {source} تلقائيًا. تبقى بياناتك مشفّرة على جهازك.",
+  "@healthConnectBody": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectCta": "اربط",
+  "healthConnectConnected": "متصل",
+  "healthConnectSyncNow": "زامن الآن",
+  "healthConnectSyncing": "جارٍ المزامنة…",
+  "healthConnectStepsToday": "{steps} خطوة اليوم",
+  "@healthConnectStepsToday": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectDenied": "الإذن مطلوب — فعّل الوصول الصحي من الإعدادات.",
+  "healthSourceApple": "Apple Health",
+  "healthSourceAndroid": "Health Connect"
 }
