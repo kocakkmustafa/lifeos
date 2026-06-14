@@ -8525,4 +8525,43 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get twinLabel => 'ТВОЙ TWIN';
+
+  @override
+  String get healthConnectTitle => 'Подключите данные о здоровье';
+
+  @override
+  String healthConnectBody(String source) {
+    return 'Автоматически получайте шаги, сон, пульс и тренировки из $source. Данные остаются зашифрованными на устройстве.';
+  }
+
+  @override
+  String get healthConnectCta => 'Подключить';
+
+  @override
+  String get healthConnectConnected => 'Подключено';
+
+  @override
+  String get healthConnectSyncNow => 'Синхронизировать';
+
+  @override
+  String get healthConnectSyncing => 'Синхронизация…';
+
+  @override
+  String healthConnectStepsToday(String steps) {
+    return 'сегодня $steps шагов';
+  }
+
+  @override
+  String get healthConnectDenied =>
+      'Нужно разрешение — включите доступ к здоровью в Настройках.';
+
+  @override
+  String get healthSourceApple => 'Apple Health';
+
+  @override
+  String get healthSourceAndroid => 'Health Connect';
+
+  @override
+  String get routinesTodayHealthTrackedTooltip =>
+      'Автоматически выполняется по данным о здоровье';
 }

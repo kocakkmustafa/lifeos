@@ -2574,5 +2574,30 @@
   "twinStateInsight": "당신의 두 가닥이 방금 맞닿았어요.",
   "twinStateDormant": "여기서 기다릴게요. 준비되면 돌아오세요.",
   "twinStateReturn": "다시 잘 왔어요. 멈춘 곳에서부터요.",
-  "twinLabel": "나의 트윈"
+  "twinLabel": "나의 트윈",
+  "healthConnectTitle": "건강 데이터 연결",
+  "healthConnectBody": "걸음 수, 수면, 심박수, 운동을 {source}에서 자동으로 가져옵니다. 데이터는 기기에 암호화되어 보관됩니다.",
+  "@healthConnectBody": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectCta": "연결",
+  "healthConnectConnected": "연결됨",
+  "healthConnectSyncNow": "지금 동기화",
+  "healthConnectSyncing": "동기화 중…",
+  "healthConnectStepsToday": "오늘 {steps} 걸음",
+  "@healthConnectStepsToday": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectDenied": "권한 필요 — 설정에서 건강 접근을 켜세요.",
+  "healthSourceApple": "Apple Health",
+  "healthSourceAndroid": "Health Connect",
+  "routinesTodayHealthTrackedTooltip": "건강 데이터에서 자동 완료"
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -59,6 +60,10 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           _hero(context),
+          const SizedBox(height: LifeTokens.space5),
+          // Apple Health / Health Connect — primary feature yüzeyi (2.5.1).
+          // Panonun en üstünde, herkesin (ve reviewer'ın) ilk gördüğü yer.
+          const HealthConnectCard(),
           const SizedBox(height: LifeTokens.space5),
           const AiCard(
             roleTag: 'KOÇ',

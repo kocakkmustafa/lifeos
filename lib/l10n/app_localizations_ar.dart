@@ -8453,4 +8453,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get twinLabel => 'توأمك';
+
+  @override
+  String get healthConnectTitle => 'اربط بيانات صحتك';
+
+  @override
+  String healthConnectBody(String source) {
+    return 'اجلب الخطوات والنوم ومعدل ضربات القلب والتمارين من $source تلقائيًا. تبقى بياناتك مشفّرة على جهازك.';
+  }
+
+  @override
+  String get healthConnectCta => 'اربط';
+
+  @override
+  String get healthConnectConnected => 'متصل';
+
+  @override
+  String get healthConnectSyncNow => 'زامن الآن';
+
+  @override
+  String get healthConnectSyncing => 'جارٍ المزامنة…';
+
+  @override
+  String healthConnectStepsToday(String steps) {
+    return '$steps خطوة اليوم';
+  }
+
+  @override
+  String get healthConnectDenied =>
+      'الإذن مطلوب — فعّل الوصول الصحي من الإعدادات.';
+
+  @override
+  String get healthSourceApple => 'Apple Health';
+
+  @override
+  String get healthSourceAndroid => 'Health Connect';
+
+  @override
+  String get routinesTodayHealthTrackedTooltip =>
+      'يكتمل تلقائيًا من بيانات صحتك';
 }

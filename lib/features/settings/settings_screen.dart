@@ -10,7 +10,6 @@ import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
-import 'package:lifeos/core/services/theme_mode_provider.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -27,7 +26,6 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(themeModeProvider);
     final l10n = AppLocalizations.of(context)!;
     // Oturum durumuna duyarlı hesap satırı: girişliyse "Oturumu kapat",
     // değilse "Giriş yap". authUserProvider stream'i auth değişiminde satırı
@@ -49,16 +47,10 @@ class SettingsScreen extends ConsumerWidget {
           Text(l10n.settingsHeroTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 10),
-
-          // ── Görünüm ──────────────────────────────────────
-          Text(l10n.settingsSectionAppearance,
-              style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          _ThemeSegment(
-            mode: themeMode,
-            onChanged: (m) =>
-                ref.read(themeModeProvider.notifier).setThemeMode(m),
-          ),
+          // NOT: Tema seçici kaldırıldı — tasarım dili bilinçli light-only
+          // (5 Claude Design brief'i de böyle). Gerçek dark mode, LifeTokens'ın
+          // tüm sabit renklerini brightness-aware'e taşıyan ayrı bir ark olur.
+          // Ölü buton bırakmamak için (vizyon) segment kaldırıldı.
 
           // ── Profil ───────────────────────────────────────
           const SizedBox(height: LifeTokens.space5),
@@ -452,66 +444,6 @@ class SettingsScreen extends ConsumerWidget {
         SnackBar(content: Text(l10n.settingsAccountDeleteFailedSnack(e))),
       );
     }
-  }
-}
-
-class _ThemeSegment extends StatelessWidget {
-  final ThemeMode mode;
-  final ValueChanged<ThemeMode> onChanged;
-  const _ThemeSegment({required this.mode, required this.onChanged});
-
-  Widget _btn(BuildContext c, ThemeMode m, String label) {
-    final on = mode == m;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => onChanged(m),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: on ? LifeTokens.bgPrimary : Colors.transparent,
-            borderRadius: BorderRadius.circular(7),
-            boxShadow: on
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 2,
-                      offset: const Offset(0, 1),
-                    )
-                  ]
-                : null,
-          ),
-          child: Text(
-            label,
-            style: LifeType.body(c).copyWith(
-              fontSize: 14,
-              color: on ? LifeTokens.inkPrimary : LifeTokens.inkSecondary,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: LifeTokens.bgElevated,
-        border: Border.all(color: LifeTokens.line),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          _btn(context, ThemeMode.system, l10n.settingsThemeSystem),
-          _btn(context, ThemeMode.light, l10n.settingsThemeLight),
-          _btn(context, ThemeMode.dark, l10n.settingsThemeDark),
-        ],
-      ),
-    );
   }
 }
 

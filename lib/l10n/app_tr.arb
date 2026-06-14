@@ -3733,5 +3733,30 @@
   "twinStateInsight": "İki şeyin birbirine değdi.",
   "twinStateDormant": "Buradayım, beklerim. Hazır olduğunda dönersin.",
   "twinStateReturn": "Tekrar hoş geldin. Kaldığımız yerden.",
-  "twinLabel": "TWIN'İN"
+  "twinLabel": "TWIN'İN",
+  "healthConnectTitle": "Sağlık verilerini bağla",
+  "healthConnectBody": "Adım, uyku, kalp atışı ve antrenmanlarını {source}'tan otomatik getir. Verilerin cihazında şifreli kalır.",
+  "@healthConnectBody": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectCta": "Bağlan",
+  "healthConnectConnected": "Bağlı",
+  "healthConnectSyncNow": "Şimdi senkronla",
+  "healthConnectSyncing": "Senkronlanıyor…",
+  "healthConnectStepsToday": "bugün {steps} adım",
+  "@healthConnectStepsToday": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectDenied": "İzin gerekli — Ayarlar'dan sağlık erişimini aç.",
+  "healthSourceApple": "Apple Health",
+  "healthSourceAndroid": "Health Connect",
+  "routinesTodayHealthTrackedTooltip": "Sağlık verinden otomatik tamamlanır"
 }

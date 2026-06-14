@@ -7,8 +7,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
 import 'package:lifeos/core/services/sync_service.dart';
-import 'package:lifeos/core/services/theme_mode_provider.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
 import 'package:lifeos/app/app.dart';
 
@@ -54,6 +54,13 @@ class _AppRootState extends ConsumerState<AppRoot> {
       } catch (_) {
         // Boot continues regardless — reminders are best-effort.
       }
+      // 2.6: HealthKit/Health Connect ile opt-in rutinleri otomatik tamamla.
+      // isAvailable=false ise güvenli no-op (0 döner) — sim/izinsizde patlamaz.
+      try {
+        await ref.read(routineHealthSyncProvider).syncToday();
+      } catch (_) {
+        // Auto-completion best-effort; manual completion her zaman çalışır.
+      }
     });
   }
 
@@ -65,7 +72,6 @@ class _AppRootState extends ConsumerState<AppRoot> {
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = ref.watch(themeModeProvider);
     if (kDebugMode && !widget.supabaseReady) {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -110,14 +116,10 @@ class _AppRootState extends ConsumerState<AppRoot> {
     if (_session == null) {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
-        themeMode: themeMode,
+        // Light-only (tasarım dili) — gerçek uygulama (LifeOSApp) da light.
+        themeMode: ThemeMode.light,
         theme: ThemeData(
           colorSchemeSeed: const Color(0xFFC86B3C),
-          useMaterial3: true,
-        ),
-        darkTheme: ThemeData(
-          colorSchemeSeed: const Color(0xFFC86B3C),
-          brightness: Brightness.dark,
           useMaterial3: true,
         ),
         home: const AuthScreen(),

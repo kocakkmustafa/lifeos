@@ -2574,5 +2574,30 @@
   "twinStateInsight": "Две твои нити только что соприкоснулись.",
   "twinStateDormant": "Я здесь, я подожду. Возвращайся, когда будешь готов.",
   "twinStateReturn": "С возвращением. Продолжим с того же места.",
-  "twinLabel": "ТВОЙ TWIN"
+  "twinLabel": "ТВОЙ TWIN",
+  "healthConnectTitle": "Подключите данные о здоровье",
+  "healthConnectBody": "Автоматически получайте шаги, сон, пульс и тренировки из {source}. Данные остаются зашифрованными на устройстве.",
+  "@healthConnectBody": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectCta": "Подключить",
+  "healthConnectConnected": "Подключено",
+  "healthConnectSyncNow": "Синхронизировать",
+  "healthConnectSyncing": "Синхронизация…",
+  "healthConnectStepsToday": "сегодня {steps} шагов",
+  "@healthConnectStepsToday": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectDenied": "Нужно разрешение — включите доступ к здоровью в Настройках.",
+  "healthSourceApple": "Apple Health",
+  "healthSourceAndroid": "Health Connect",
+  "routinesTodayHealthTrackedTooltip": "Автоматически выполняется по данным о здоровье"
 }

@@ -8471,4 +8471,43 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get twinLabel => 'TWIN\'İN';
+
+  @override
+  String get healthConnectTitle => 'Sağlık verilerini bağla';
+
+  @override
+  String healthConnectBody(String source) {
+    return 'Adım, uyku, kalp atışı ve antrenmanlarını $source\'tan otomatik getir. Verilerin cihazında şifreli kalır.';
+  }
+
+  @override
+  String get healthConnectCta => 'Bağlan';
+
+  @override
+  String get healthConnectConnected => 'Bağlı';
+
+  @override
+  String get healthConnectSyncNow => 'Şimdi senkronla';
+
+  @override
+  String get healthConnectSyncing => 'Senkronlanıyor…';
+
+  @override
+  String healthConnectStepsToday(String steps) {
+    return 'bugün $steps adım';
+  }
+
+  @override
+  String get healthConnectDenied =>
+      'İzin gerekli — Ayarlar\'dan sağlık erişimini aç.';
+
+  @override
+  String get healthSourceApple => 'Apple Health';
+
+  @override
+  String get healthSourceAndroid => 'Health Connect';
+
+  @override
+  String get routinesTodayHealthTrackedTooltip =>
+      'Sağlık verinden otomatik tamamlanır';
 }
