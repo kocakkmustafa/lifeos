@@ -8560,4 +8560,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get healthSourceAndroid => 'Health Connect';
+
+  @override
+  String get routinesTodayHealthTrackedTooltip =>
+      'Автоматически выполняется по данным о здоровье';
 }

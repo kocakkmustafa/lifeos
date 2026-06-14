@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
 import 'package:lifeos/app/app.dart';
@@ -52,6 +53,13 @@ class _AppRootState extends ConsumerState<AppRoot> {
         await svc.rehydrateAll();
       } catch (_) {
         // Boot continues regardless — reminders are best-effort.
+      }
+      // 2.6: HealthKit/Health Connect ile opt-in rutinleri otomatik tamamla.
+      // isAvailable=false ise güvenli no-op (0 döner) — sim/izinsizde patlamaz.
+      try {
+        await ref.read(routineHealthSyncProvider).syncToday();
+      } catch (_) {
+        // Auto-completion best-effort; manual completion her zaman çalışır.
       }
     });
   }

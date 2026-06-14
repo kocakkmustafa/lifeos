@@ -8339,4 +8339,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthSourceAndroid => 'Health Connect';
+
+  @override
+  String get routinesTodayHealthTrackedTooltip => '건강 데이터에서 자동 완료';
 }

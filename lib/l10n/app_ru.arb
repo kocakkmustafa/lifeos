@@ -2598,5 +2598,6 @@
   },
   "healthConnectDenied": "Нужно разрешение — включите доступ к здоровью в Настройках.",
   "healthSourceApple": "Apple Health",
-  "healthSourceAndroid": "Health Connect"
+  "healthSourceAndroid": "Health Connect",
+  "routinesTodayHealthTrackedTooltip": "Автоматически выполняется по данным о здоровье"
 }

@@ -2598,5 +2598,6 @@
   },
   "healthConnectDenied": "الإذن مطلوب — فعّل الوصول الصحي من الإعدادات.",
   "healthSourceApple": "Apple Health",
-  "healthSourceAndroid": "Health Connect"
+  "healthSourceAndroid": "Health Connect",
+  "routinesTodayHealthTrackedTooltip": "يكتمل تلقائيًا من بيانات صحتك"
 }

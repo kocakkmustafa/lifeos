@@ -2598,5 +2598,6 @@
   },
   "healthConnectDenied": "権限が必要 — 設定でヘルスアクセスを有効に。",
   "healthSourceApple": "Apple Health",
-  "healthSourceAndroid": "Health Connect"
+  "healthSourceAndroid": "Health Connect",
+  "routinesTodayHealthTrackedTooltip": "ヘルスデータから自動で完了"
 }

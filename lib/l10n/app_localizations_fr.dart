@@ -8614,4 +8614,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthSourceAndroid => 'Health Connect';
+
+  @override
+  String get routinesTodayHealthTrackedTooltip =>
+      'Complété automatiquement depuis vos données de santé';
 }
