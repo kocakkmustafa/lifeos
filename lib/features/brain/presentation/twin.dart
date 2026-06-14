@@ -78,7 +78,7 @@ class Twin extends StatefulWidget {
   State<Twin> createState() => _TwinState();
 }
 
-class _TwinState extends State<Twin> with SingleTickerProviderStateMixin {
+class _TwinState extends State<Twin> with TickerProviderStateMixin {
   late final AnimationController _breath;
 
   /// İçgörü nabzı — tek seferlik (forward), spring değil (D.5).
