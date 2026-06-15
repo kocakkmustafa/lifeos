@@ -88,7 +88,7 @@ dependencies:
   # In-App Purchase (StoreKit 2 / Play Billing v6+) — required for subscription
   # tiers (Plus, Pro). Configured in iOS entitlements and AndroidManifest.xml.
   in_app_purchase: ^3.2.0
-  in_app_purchase_storekit: ^0.4.0
+  in_app_purchase_storekit: ^0.4.10
   in_app_purchase_android: ^0.4.0
   # Positive-moment store review prompts (SKStoreReviewController / Play
   # In-App Review). Policy-safe usage lives in ReviewPromptService.
