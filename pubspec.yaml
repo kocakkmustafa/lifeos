@@ -101,7 +101,7 @@ dependencies:
   # Crash reporting & error monitoring (initialized in main.dart with DSN
   # injected via --dart-define=SENTRY_DSN=...). Strict opt-out by default
   # via privacy settings.
-  sentry_flutter: ^9.6.0
+  sentry_flutter: ^9.22.0
   # Brain v2 / on-device AI: now UNBLOCKED (drift 2.33 + sqlite3 3.3 above).
   # flutter_gemma drives the on-device Gemma engine + EmbeddingGemma (RAG).
   # The engine wrapper at
