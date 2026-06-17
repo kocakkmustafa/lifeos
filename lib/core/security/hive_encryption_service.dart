@@ -1,9 +1,8 @@
 import 'dart:convert';
 import 'dart:io' show Platform;
 import 'dart:math';
-import 'dart:typed_data';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -42,9 +41,12 @@ class HiveEncryptionService {
 
   /// Reads the existing key from secure storage or generates a new one.
   static Future<Uint8List> _getOrCreateKey() async {
-    // macOS desktop dev fallback — keychain requires entitlement we
-    // can't ship with ad-hoc signing.
-    if (Platform.isMacOS) {
+    // macOS desktop DEBUG-only fallback — keychain requires an entitlement we
+    // can't ship with ad-hoc signing. Gated behind [kDebugMode] so a RELEASE
+    // macOS build never ships this source-visible deterministic key; release
+    // falls through to the real secure-storage path below like every other
+    // platform. (Mirrors EncryptionKeyManager.getOrGenerateKey.)
+    if (Platform.isMacOS && kDebugMode) {
       return _deterministicDevKey();
     }
 
