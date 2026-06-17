@@ -38,7 +38,8 @@ class VoiceRecordingService {
     _lastTranscript = '';
     _speechToText.listen(
       onResult: _onSpeechResult,
-      localeId: 'tr-TR',
+      // localeId moved into SpeechListenOptions in speech_to_text 7.4.
+      listenOptions: SpeechListenOptions(localeId: 'tr-TR'),
     );
   }
 

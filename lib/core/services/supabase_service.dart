@@ -18,7 +18,8 @@ class SupabaseService {
     } catch (_) {}
     await Supabase.initialize(
       url: SupabaseConfig.supabaseUrl,
-      anonKey: SupabaseConfig.supabaseAnonKey,
+      // anonKey was renamed to publishableKey in supabase_flutter 2.15 (same value).
+      publishableKey: SupabaseConfig.supabaseAnonKey,
       // PKCE auth flow + session token stored in the platform keychain /
       // encrypted Keystore instead of plaintext SharedPreferences.
       authOptions: const FlutterAuthClientOptions(
