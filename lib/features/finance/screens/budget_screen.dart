@@ -3,15 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/finance/domain/services/currency_service.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/finance/budget` — Claude Design V2.
+/// `/finance/budget` — real per-category monthly budgets.
 ///
-/// 1:1 port of `Finance Details.html` → screen-budget. Month header with
-/// big mono total + over/remaining progress, AI line, 8 category track
-/// bars (over-limit rows tint red), and the auto-debit recurring list.
+/// Limits are user-entered (Drift `FinanceBudgets`); actual spend is computed
+/// from real `FinanceTransactions` for the current month. No mock data.
 class BudgetScreen extends ConsumerStatefulWidget {
   const BudgetScreen({super.key});
 
@@ -22,8 +23,6 @@ class BudgetScreen extends ConsumerStatefulWidget {
 class _BudgetScreenState extends ConsumerState<BudgetScreen> {
   int _pill = 2;
 
-  /// Display-only nav labels; navigation is index-driven (`_pill`), so these
-  /// are localized at build time without affecting any state comparison.
   static List<String> _financePills(AppLocalizations l10n) => [
         l10n.financePillToday,
         l10n.financePillPortfolio,
@@ -32,30 +31,24 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
         l10n.financePillSubscriptions,
       ];
 
-  static const _categories = [
-    ('Kira & faturalar', 14800, 15000, 'sabit · otomatik'),
-    ('Yemek · dışarıda', 6420, 5000, '34 işlem'),
-    ('Market', 5840, 7000, '11 işlem'),
-    ('Ulaşım', 2180, 3000, 'yakıt + toplu'),
-    ('Sağlık', 3450, 4000, 'spor + supplement'),
-    ('Eğlence', 1680, 2500, 'abonelik + sinema'),
-    ('Eğitim', 2290, 3000, 'kitap + kurs'),
-    ('Diğer', 1560, 3500, 'tampon'),
-  ];
-
-  static const _recurring = [
-    ('Kira', "her ayın 1'i · otomatik talimat", '−₺12.500', 'aylık'),
-    ('Spotify · Netflix · iCloud', '3 abonelik · ay ortası', '−₺680', 'aylık'),
-    ('Spor salonu', "her ayın 5'i", '−₺1.200', 'aylık'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final budgetsAsync = ref.watch(budgetsProvider);
+
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: l10n.financeTopBarBudget,
         sync: SyncStatus.synced,
+        trailing: [
+          InkWell(
+            onTap: () => _showBudgetForm(context),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+            ),
+          ),
+        ],
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
       child: ListView(
@@ -81,47 +74,81 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
             },
           ),
           const SizedBox(height: LifeTokens.space5),
-          _header(context),
-          const SizedBox(height: LifeTokens.space5),
-          AiCard(
-            roleTag: l10n.financeRoleTagPlanner,
-            body:
-                '"Yemek-dışarıda kategorisi 4 gün önce sınırı aştı. Marketten ev yemeği planlasak ay sonunu rahat geçeriz."',
+          budgetsAsync.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                  child: CircularProgressIndicator(color: LifeTokens.accent)),
+            ),
+            error: (e, _) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                child: Text('—',
+                    style: LifeType.body(context)
+                        .copyWith(color: LifeTokens.inkTertiary)),
+              ),
+            ),
+            data: (rows) => rows.isEmpty
+                ? _emptyState(context)
+                : _content(context, rows),
           ),
-          const SizedBox(height: LifeTokens.space5),
-          Text(l10n.financeBudgetSectionCategories, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          for (final cat in _categories) ...[
-            _categoryBlock(context, cat),
-            const SizedBox(height: LifeTokens.space4),
-          ],
-          const SizedBox(height: LifeTokens.space2),
-          Text(l10n.financeBudgetSectionFixedExpenses,
-              style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          for (final r in _recurring) _recurringRow(context, r),
         ],
       ),
     );
   }
 
-  Widget _header(BuildContext context) {
+  Widget _emptyState(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.savings_outlined,
+              size: 32, color: LifeTokens.inkTertiary),
+          const SizedBox(height: 12),
+          Text('Henüz bütçe eklemedin.',
+              style: LifeType.body(context)
+                  .copyWith(color: LifeTokens.inkSecondary)),
+          const SizedBox(height: 4),
+          Text('Kategori başına aylık limit belirle; harcaman gerçek\nişlemlerden otomatik hesaplanır.',
+              textAlign: TextAlign.center,
+              style: LifeType.caption(context)
+                  .copyWith(color: LifeTokens.inkTertiary)),
+          const SizedBox(height: 16),
+          LifeButton(
+            label: 'Bütçe ekle',
+            icon: Icons.add,
+            onPressed: () => _showBudgetForm(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, List<BudgetRow> rows) {
+    final l10n = AppLocalizations.of(context)!;
+    final symbol = CurrencyService.symbol(rows.first.currency);
+    final totalSpent = rows.fold<double>(0, (s, r) => s + r.actual);
+    final totalLimit = rows.fold<double>(0, (s, r) => s + r.limit);
+    final pct = totalLimit <= 0 ? 0.0 : (totalSpent / totalLimit);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(AppLocalizations.of(context)!.financeBudgetMonthHeader,
-            style: LifeType.sectionLabel(context)),
+        Text(l10n.financeBudgetMonthHeader, style: LifeType.sectionLabel(context)),
         const SizedBox(height: 6),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text('₺38.220', style: LifeType.numLarge(context)),
+            Text('$symbol${_fmt(totalSpent)}', style: LifeType.numLarge(context)),
             const SizedBox(width: 8),
-            Text(
-              '/ ₺45.000 bütçe',
-              style: LifeType.numCaption(context).copyWith(fontSize: 13),
-            ),
+            Text('/ $symbol${_fmt(totalLimit)} bütçe',
+                style: LifeType.numCaption(context).copyWith(fontSize: 13)),
           ],
         ),
         const SizedBox(height: 14),
@@ -133,131 +160,160 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
               children: [
                 Container(color: LifeTokens.bgInset),
                 FractionallySizedBox(
-                  widthFactor: 0.849,
-                  child: Container(color: LifeTokens.inkPrimary),
+                  widthFactor: pct.clamp(0.0, 1.0),
+                  child: Container(
+                      color: pct > 1.0
+                          ? LifeTokens.danger
+                          : LifeTokens.inkPrimary),
                 ),
               ],
             ),
           ),
         ),
         const SizedBox(height: 6),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('%84.9 tüketildi',
-                style: LifeType.numCaption(context).copyWith(fontSize: 11)),
-            Text('kalan ₺6.780 · 4 gün',
-                style: LifeType.numCaption(context).copyWith(fontSize: 11)),
-          ],
-        ),
+        Text('%${(pct * 100).round()} tüketildi',
+            style: LifeType.numCaption(context).copyWith(fontSize: 11)),
+        const SizedBox(height: LifeTokens.space5),
+        Text(l10n.financeBudgetSectionCategories,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: LifeTokens.space2),
+        for (final row in rows) ...[
+          _categoryBlock(context, row, symbol),
+          const SizedBox(height: LifeTokens.space4),
+        ],
       ],
     );
   }
 
-  Widget _categoryBlock(
-    BuildContext context,
-    (String, int, int, String) cat,
-  ) {
-    final spent = cat.$2;
-    final limit = cat.$3;
-    final ratio = (spent / limit).clamp(0.0, 1.2);
-    final over = spent > limit;
+  Widget _categoryBlock(BuildContext context, BudgetRow row, String symbol) {
+    final ratio = row.ratio.clamp(0.0, 1.2);
+    final over = row.actual > row.limit;
     final warn = ratio > 0.85 && !over;
     final fillColor = over
         ? LifeTokens.danger
         : (warn ? LifeTokens.warning : LifeTokens.inkPrimary);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(cat.$1,
-                  style: LifeType.body(context).copyWith(fontSize: 14)),
-            ),
-            Text('₺${_fmt(spent)}',
-                style: LifeType.numInline(context).copyWith(fontSize: 13)),
-            Text(' / ₺${_fmt(limit)}',
-                style: LifeType.numCaption(context).copyWith(fontSize: 12)),
-          ],
-        ),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: SizedBox(
-            height: 4,
-            child: Stack(
-              children: [
-                Container(color: LifeTokens.bgInset),
-                FractionallySizedBox(
-                  widthFactor: ratio.clamp(0.0, 1.0).toDouble(),
-                  child: Container(color: fillColor),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 5),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              over
-                  ? AppLocalizations.of(context)!
-                      .financeBudgetOverLimit((ratio * 100).round())
-                  : '%${(ratio * 100).round()}',
-              style: LifeType.numCaption(context).copyWith(
-                fontSize: 11,
-                color: over ? LifeTokens.danger : LifeTokens.inkTertiary,
-              ),
-            ),
-            Text(cat.$4,
-                style: LifeType.numCaption(context).copyWith(fontSize: 11)),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _recurringRow(
-    BuildContext context,
-    (String, String, String, String) r,
-  ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: LifeTokens.line)),
-      ),
-      child: Row(
+    return InkWell(
+      onTap: () => _showBudgetForm(context, row: row),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(r.$1, style: LifeType.body(context).copyWith(fontSize: 14)),
-                const SizedBox(height: 2),
-                Text(r.$2,
-                    style: LifeType.caption(context).copyWith(fontSize: 12)),
-              ],
+          Row(
+            children: [
+              Expanded(
+                child: Text(row.category,
+                    style: LifeType.body(context).copyWith(fontSize: 14)),
+              ),
+              Text('$symbol${_fmt(row.actual)}',
+                  style: LifeType.numInline(context).copyWith(fontSize: 13)),
+              Text(' / $symbol${_fmt(row.limit)}',
+                  style: LifeType.numCaption(context).copyWith(fontSize: 12)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: SizedBox(
+              height: 4,
+              child: Stack(
+                children: [
+                  Container(color: LifeTokens.bgInset),
+                  FractionallySizedBox(
+                    widthFactor: ratio.clamp(0.0, 1.0).toDouble(),
+                    child: Container(color: fillColor),
+                  ),
+                ],
+              ),
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(r.$3, style: LifeType.numInline(context).copyWith(fontSize: 14)),
-              const SizedBox(height: 2),
-              Text(r.$4,
-                  style: LifeType.numCaption(context).copyWith(fontSize: 11)),
-            ],
+          const SizedBox(height: 5),
+          Text(
+            over
+                ? AppLocalizations.of(context)!
+                    .financeBudgetOverLimit((ratio * 100).round())
+                : '%${(ratio * 100).round()}',
+            style: LifeType.numCaption(context).copyWith(
+              fontSize: 11,
+              color: over ? LifeTokens.danger : LifeTokens.inkTertiary,
+            ),
           ),
         ],
       ),
     );
   }
 
-  static String _fmt(int n) {
-    final s = n.toString();
+  Future<void> _showBudgetForm(BuildContext context, {BudgetRow? row}) async {
+    final categoryCtrl = TextEditingController(text: row?.category ?? '');
+    final limitCtrl =
+        TextEditingController(text: row == null ? '' : _fmt(row.limit));
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: LifeTokens.bgPrimary,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(row == null ? 'Bütçe ekle' : 'Bütçeyi düzenle',
+                style: LifeType.h2(context)),
+            const SizedBox(height: 16),
+            TextField(
+              controller: categoryCtrl,
+              decoration: const InputDecoration(labelText: 'Kategori'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: limitCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Aylık limit'),
+            ),
+            const SizedBox(height: 20),
+            LifeButton(
+              label: 'Kaydet',
+              onPressed: () async {
+                final category = categoryCtrl.text.trim();
+                final limit = double.tryParse(
+                        limitCtrl.text.replaceAll('.', '').replaceAll(',', '.')) ??
+                    0;
+                if (category.isEmpty || limit <= 0) return;
+                await ref.read(financePlanningRepoProvider).upsertBudget(
+                      id: row?.id,
+                      category: category,
+                      monthlyLimit: limit,
+                      currency: row?.currency ?? 'USD',
+                    );
+                ref.invalidate(budgetsProvider);
+                if (ctx.mounted) Navigator.of(ctx).pop();
+              },
+            ),
+            if (row != null) ...[
+              const SizedBox(height: 8),
+              LifeButton.ghost(
+                label: 'Sil',
+                onPressed: () async {
+                  await ref
+                      .read(financePlanningRepoProvider)
+                      .deleteBudget(row.id);
+                  ref.invalidate(budgetsProvider);
+                  if (ctx.mounted) Navigator.of(ctx).pop();
+                },
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _fmt(double n) {
+    final s = n.round().toString();
     final buf = StringBuffer();
     for (var i = 0; i < s.length; i++) {
       if (i > 0 && (s.length - i) % 3 == 0) buf.write('.');

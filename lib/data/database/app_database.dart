@@ -36,6 +36,8 @@ part 'app_database.g.dart';
   Assets,
   FinanceTransactions,
   PortfolioSnapshots,
+  FinanceBudgets,
+  FinanceGoals,
   LifeProfiles,
   LongTermGoals,
   GoalProgressLogs,
@@ -63,7 +65,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   Future<void> close() {
@@ -303,6 +305,14 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(programs);
             await m.createTable(programDays);
             await m.createTable(programEnrollments);
+          }
+
+          // v14 → v15: Finance budgets + savings goals. Pure additive — backs
+          // the budget/goals screens with real per-category limits and
+          // user-defined goals. Existing data untouched.
+          if (from < 15) {
+            await m.createTable(financeBudgets);
+            await m.createTable(financeGoals);
           }
         },
         beforeOpen: (details) async {

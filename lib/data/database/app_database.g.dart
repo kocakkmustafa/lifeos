@@ -9349,6 +9349,1097 @@ class PortfolioSnapshotsCompanion
   }
 }
 
+class $FinanceBudgetsTable extends FinanceBudgets
+    with TableInfo<$FinanceBudgetsTable, FinanceBudgetData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FinanceBudgetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _monthlyLimitMeta = const VerificationMeta(
+    'monthlyLimit',
+  );
+  @override
+  late final GeneratedColumn<double> monthlyLimit = GeneratedColumn<double>(
+    'monthly_limit',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('USD'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    category,
+    monthlyLimit,
+    currency,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'finance_budgets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FinanceBudgetData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('monthly_limit')) {
+      context.handle(
+        _monthlyLimitMeta,
+        monthlyLimit.isAcceptableOrUnknown(
+          data['monthly_limit']!,
+          _monthlyLimitMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_monthlyLimitMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FinanceBudgetData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FinanceBudgetData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      monthlyLimit: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}monthly_limit'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $FinanceBudgetsTable createAlias(String alias) {
+    return $FinanceBudgetsTable(attachedDatabase, alias);
+  }
+}
+
+class FinanceBudgetData extends DataClass
+    implements Insertable<FinanceBudgetData> {
+  final String id;
+  final String category;
+  final double monthlyLimit;
+  final String currency;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const FinanceBudgetData({
+    required this.id,
+    required this.category,
+    required this.monthlyLimit,
+    required this.currency,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['category'] = Variable<String>(category);
+    map['monthly_limit'] = Variable<double>(monthlyLimit);
+    map['currency'] = Variable<String>(currency);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  FinanceBudgetsCompanion toCompanion(bool nullToAbsent) {
+    return FinanceBudgetsCompanion(
+      id: Value(id),
+      category: Value(category),
+      monthlyLimit: Value(monthlyLimit),
+      currency: Value(currency),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory FinanceBudgetData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FinanceBudgetData(
+      id: serializer.fromJson<String>(json['id']),
+      category: serializer.fromJson<String>(json['category']),
+      monthlyLimit: serializer.fromJson<double>(json['monthlyLimit']),
+      currency: serializer.fromJson<String>(json['currency']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'category': serializer.toJson<String>(category),
+      'monthlyLimit': serializer.toJson<double>(monthlyLimit),
+      'currency': serializer.toJson<String>(currency),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  FinanceBudgetData copyWith({
+    String? id,
+    String? category,
+    double? monthlyLimit,
+    String? currency,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => FinanceBudgetData(
+    id: id ?? this.id,
+    category: category ?? this.category,
+    monthlyLimit: monthlyLimit ?? this.monthlyLimit,
+    currency: currency ?? this.currency,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  FinanceBudgetData copyWithCompanion(FinanceBudgetsCompanion data) {
+    return FinanceBudgetData(
+      id: data.id.present ? data.id.value : this.id,
+      category: data.category.present ? data.category.value : this.category,
+      monthlyLimit: data.monthlyLimit.present
+          ? data.monthlyLimit.value
+          : this.monthlyLimit,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinanceBudgetData(')
+          ..write('id: $id, ')
+          ..write('category: $category, ')
+          ..write('monthlyLimit: $monthlyLimit, ')
+          ..write('currency: $currency, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    category,
+    monthlyLimit,
+    currency,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FinanceBudgetData &&
+          other.id == this.id &&
+          other.category == this.category &&
+          other.monthlyLimit == this.monthlyLimit &&
+          other.currency == this.currency &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class FinanceBudgetsCompanion extends UpdateCompanion<FinanceBudgetData> {
+  final Value<String> id;
+  final Value<String> category;
+  final Value<double> monthlyLimit;
+  final Value<String> currency;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const FinanceBudgetsCompanion({
+    this.id = const Value.absent(),
+    this.category = const Value.absent(),
+    this.monthlyLimit = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FinanceBudgetsCompanion.insert({
+    required String id,
+    required String category,
+    required double monthlyLimit,
+    this.currency = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       category = Value(category),
+       monthlyLimit = Value(monthlyLimit),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<FinanceBudgetData> custom({
+    Expression<String>? id,
+    Expression<String>? category,
+    Expression<double>? monthlyLimit,
+    Expression<String>? currency,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (category != null) 'category': category,
+      if (monthlyLimit != null) 'monthly_limit': monthlyLimit,
+      if (currency != null) 'currency': currency,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FinanceBudgetsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? category,
+    Value<double>? monthlyLimit,
+    Value<String>? currency,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return FinanceBudgetsCompanion(
+      id: id ?? this.id,
+      category: category ?? this.category,
+      monthlyLimit: monthlyLimit ?? this.monthlyLimit,
+      currency: currency ?? this.currency,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (monthlyLimit.present) {
+      map['monthly_limit'] = Variable<double>(monthlyLimit.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinanceBudgetsCompanion(')
+          ..write('id: $id, ')
+          ..write('category: $category, ')
+          ..write('monthlyLimit: $monthlyLimit, ')
+          ..write('currency: $currency, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FinanceGoalsTable extends FinanceGoals
+    with TableInfo<$FinanceGoalsTable, FinanceGoalData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FinanceGoalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetAmountMeta = const VerificationMeta(
+    'targetAmount',
+  );
+  @override
+  late final GeneratedColumn<double> targetAmount = GeneratedColumn<double>(
+    'target_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currentAmountMeta = const VerificationMeta(
+    'currentAmount',
+  );
+  @override
+  late final GeneratedColumn<double> currentAmount = GeneratedColumn<double>(
+    'current_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _monthlyContributionMeta =
+      const VerificationMeta('monthlyContribution');
+  @override
+  late final GeneratedColumn<double> monthlyContribution =
+      GeneratedColumn<double>(
+        'monthly_contribution',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0.0),
+      );
+  static const VerificationMeta _targetDateMeta = const VerificationMeta(
+    'targetDate',
+  );
+  @override
+  late final GeneratedColumn<String> targetDate = GeneratedColumn<String>(
+    'target_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('USD'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    targetAmount,
+    currentAmount,
+    monthlyContribution,
+    targetDate,
+    currency,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'finance_goals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FinanceGoalData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('target_amount')) {
+      context.handle(
+        _targetAmountMeta,
+        targetAmount.isAcceptableOrUnknown(
+          data['target_amount']!,
+          _targetAmountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_targetAmountMeta);
+    }
+    if (data.containsKey('current_amount')) {
+      context.handle(
+        _currentAmountMeta,
+        currentAmount.isAcceptableOrUnknown(
+          data['current_amount']!,
+          _currentAmountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('monthly_contribution')) {
+      context.handle(
+        _monthlyContributionMeta,
+        monthlyContribution.isAcceptableOrUnknown(
+          data['monthly_contribution']!,
+          _monthlyContributionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('target_date')) {
+      context.handle(
+        _targetDateMeta,
+        targetDate.isAcceptableOrUnknown(data['target_date']!, _targetDateMeta),
+      );
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FinanceGoalData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FinanceGoalData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      targetAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target_amount'],
+      )!,
+      currentAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}current_amount'],
+      )!,
+      monthlyContribution: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}monthly_contribution'],
+      )!,
+      targetDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_date'],
+      ),
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $FinanceGoalsTable createAlias(String alias) {
+    return $FinanceGoalsTable(attachedDatabase, alias);
+  }
+}
+
+class FinanceGoalData extends DataClass implements Insertable<FinanceGoalData> {
+  final String id;
+  final String name;
+  final double targetAmount;
+  final double currentAmount;
+  final double monthlyContribution;
+  final String? targetDate;
+  final String currency;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const FinanceGoalData({
+    required this.id,
+    required this.name,
+    required this.targetAmount,
+    required this.currentAmount,
+    required this.monthlyContribution,
+    this.targetDate,
+    required this.currency,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['target_amount'] = Variable<double>(targetAmount);
+    map['current_amount'] = Variable<double>(currentAmount);
+    map['monthly_contribution'] = Variable<double>(monthlyContribution);
+    if (!nullToAbsent || targetDate != null) {
+      map['target_date'] = Variable<String>(targetDate);
+    }
+    map['currency'] = Variable<String>(currency);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  FinanceGoalsCompanion toCompanion(bool nullToAbsent) {
+    return FinanceGoalsCompanion(
+      id: Value(id),
+      name: Value(name),
+      targetAmount: Value(targetAmount),
+      currentAmount: Value(currentAmount),
+      monthlyContribution: Value(monthlyContribution),
+      targetDate: targetDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetDate),
+      currency: Value(currency),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory FinanceGoalData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FinanceGoalData(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      targetAmount: serializer.fromJson<double>(json['targetAmount']),
+      currentAmount: serializer.fromJson<double>(json['currentAmount']),
+      monthlyContribution: serializer.fromJson<double>(
+        json['monthlyContribution'],
+      ),
+      targetDate: serializer.fromJson<String?>(json['targetDate']),
+      currency: serializer.fromJson<String>(json['currency']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'targetAmount': serializer.toJson<double>(targetAmount),
+      'currentAmount': serializer.toJson<double>(currentAmount),
+      'monthlyContribution': serializer.toJson<double>(monthlyContribution),
+      'targetDate': serializer.toJson<String?>(targetDate),
+      'currency': serializer.toJson<String>(currency),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  FinanceGoalData copyWith({
+    String? id,
+    String? name,
+    double? targetAmount,
+    double? currentAmount,
+    double? monthlyContribution,
+    Value<String?> targetDate = const Value.absent(),
+    String? currency,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => FinanceGoalData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    targetAmount: targetAmount ?? this.targetAmount,
+    currentAmount: currentAmount ?? this.currentAmount,
+    monthlyContribution: monthlyContribution ?? this.monthlyContribution,
+    targetDate: targetDate.present ? targetDate.value : this.targetDate,
+    currency: currency ?? this.currency,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  FinanceGoalData copyWithCompanion(FinanceGoalsCompanion data) {
+    return FinanceGoalData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      targetAmount: data.targetAmount.present
+          ? data.targetAmount.value
+          : this.targetAmount,
+      currentAmount: data.currentAmount.present
+          ? data.currentAmount.value
+          : this.currentAmount,
+      monthlyContribution: data.monthlyContribution.present
+          ? data.monthlyContribution.value
+          : this.monthlyContribution,
+      targetDate: data.targetDate.present
+          ? data.targetDate.value
+          : this.targetDate,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinanceGoalData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('targetAmount: $targetAmount, ')
+          ..write('currentAmount: $currentAmount, ')
+          ..write('monthlyContribution: $monthlyContribution, ')
+          ..write('targetDate: $targetDate, ')
+          ..write('currency: $currency, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    targetAmount,
+    currentAmount,
+    monthlyContribution,
+    targetDate,
+    currency,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FinanceGoalData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.targetAmount == this.targetAmount &&
+          other.currentAmount == this.currentAmount &&
+          other.monthlyContribution == this.monthlyContribution &&
+          other.targetDate == this.targetDate &&
+          other.currency == this.currency &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class FinanceGoalsCompanion extends UpdateCompanion<FinanceGoalData> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<double> targetAmount;
+  final Value<double> currentAmount;
+  final Value<double> monthlyContribution;
+  final Value<String?> targetDate;
+  final Value<String> currency;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const FinanceGoalsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.targetAmount = const Value.absent(),
+    this.currentAmount = const Value.absent(),
+    this.monthlyContribution = const Value.absent(),
+    this.targetDate = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FinanceGoalsCompanion.insert({
+    required String id,
+    required String name,
+    required double targetAmount,
+    this.currentAmount = const Value.absent(),
+    this.monthlyContribution = const Value.absent(),
+    this.targetDate = const Value.absent(),
+    this.currency = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       targetAmount = Value(targetAmount),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<FinanceGoalData> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<double>? targetAmount,
+    Expression<double>? currentAmount,
+    Expression<double>? monthlyContribution,
+    Expression<String>? targetDate,
+    Expression<String>? currency,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (targetAmount != null) 'target_amount': targetAmount,
+      if (currentAmount != null) 'current_amount': currentAmount,
+      if (monthlyContribution != null)
+        'monthly_contribution': monthlyContribution,
+      if (targetDate != null) 'target_date': targetDate,
+      if (currency != null) 'currency': currency,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FinanceGoalsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<double>? targetAmount,
+    Value<double>? currentAmount,
+    Value<double>? monthlyContribution,
+    Value<String?>? targetDate,
+    Value<String>? currency,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return FinanceGoalsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      targetAmount: targetAmount ?? this.targetAmount,
+      currentAmount: currentAmount ?? this.currentAmount,
+      monthlyContribution: monthlyContribution ?? this.monthlyContribution,
+      targetDate: targetDate ?? this.targetDate,
+      currency: currency ?? this.currency,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (targetAmount.present) {
+      map['target_amount'] = Variable<double>(targetAmount.value);
+    }
+    if (currentAmount.present) {
+      map['current_amount'] = Variable<double>(currentAmount.value);
+    }
+    if (monthlyContribution.present) {
+      map['monthly_contribution'] = Variable<double>(monthlyContribution.value);
+    }
+    if (targetDate.present) {
+      map['target_date'] = Variable<String>(targetDate.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinanceGoalsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('targetAmount: $targetAmount, ')
+          ..write('currentAmount: $currentAmount, ')
+          ..write('monthlyContribution: $monthlyContribution, ')
+          ..write('targetDate: $targetDate, ')
+          ..write('currency: $currency, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LifeProfilesTable extends LifeProfiles
     with TableInfo<$LifeProfilesTable, LifeProfileData> {
   @override
@@ -19506,6 +20597,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $FinanceTransactionsTable(this);
   late final $PortfolioSnapshotsTable portfolioSnapshots =
       $PortfolioSnapshotsTable(this);
+  late final $FinanceBudgetsTable financeBudgets = $FinanceBudgetsTable(this);
+  late final $FinanceGoalsTable financeGoals = $FinanceGoalsTable(this);
   late final $LifeProfilesTable lifeProfiles = $LifeProfilesTable(this);
   late final $LongTermGoalsTable longTermGoals = $LongTermGoalsTable(this);
   late final $GoalProgressLogsTable goalProgressLogs = $GoalProgressLogsTable(
@@ -19561,6 +20654,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     assets,
     financeTransactions,
     portfolioSnapshots,
+    financeBudgets,
+    financeGoals,
     lifeProfiles,
     longTermGoals,
     goalProgressLogs,
@@ -19616,10 +20711,7 @@ final class $$UserProfilesTableReferences
   static MultiTypedResultKey<$HealthProfilesTable, List<HealthProfileData>>
   _healthProfilesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.healthProfiles,
-    aliasName: $_aliasNameGenerator(
-      db.userProfiles.id,
-      db.healthProfiles.userId,
-    ),
+    aliasName: 'user_profiles__id__health_profiles__user_id',
   );
 
   $$HealthProfilesTableProcessedTableManager get healthProfilesRefs {
@@ -19637,10 +20729,7 @@ final class $$UserProfilesTableReferences
   static MultiTypedResultKey<$WorkoutProgramsTable, List<WorkoutProgramData>>
   _workoutProgramsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.workoutPrograms,
-    aliasName: $_aliasNameGenerator(
-      db.userProfiles.id,
-      db.workoutPrograms.userId,
-    ),
+    aliasName: 'user_profiles__id__workout_programs__user_id',
   );
 
   $$WorkoutProgramsTableProcessedTableManager get workoutProgramsRefs {
@@ -19664,10 +20753,7 @@ final class $$UserProfilesTableReferences
   _educationProfilesRefsTable(_$AppDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.educationProfiles,
-        aliasName: $_aliasNameGenerator(
-          db.userProfiles.id,
-          db.educationProfiles.userId,
-        ),
+        aliasName: 'user_profiles__id__education_profiles__user_id',
       );
 
   $$EducationProfilesTableProcessedTableManager get educationProfilesRefs {
@@ -19687,10 +20773,7 @@ final class $$UserProfilesTableReferences
   static MultiTypedResultKey<$FinanceProfilesTable, List<FinanceProfileData>>
   _financeProfilesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.financeProfiles,
-    aliasName: $_aliasNameGenerator(
-      db.userProfiles.id,
-      db.financeProfiles.userId,
-    ),
+    aliasName: 'user_profiles__id__finance_profiles__user_id',
   );
 
   $$FinanceProfilesTableProcessedTableManager get financeProfilesRefs {
@@ -19710,7 +20793,7 @@ final class $$UserProfilesTableReferences
   static MultiTypedResultKey<$LifeProfilesTable, List<LifeProfileData>>
   _lifeProfilesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.lifeProfiles,
-    aliasName: $_aliasNameGenerator(db.userProfiles.id, db.lifeProfiles.userId),
+    aliasName: 'user_profiles__id__life_profiles__user_id',
   );
 
   $$LifeProfilesTableProcessedTableManager get lifeProfilesRefs {
@@ -20576,10 +21659,8 @@ final class $$HealthProfilesTableReferences
     super.$_typedResult,
   );
 
-  static $UserProfilesTable _userIdTable(_$AppDatabase db) =>
-      db.userProfiles.createAlias(
-        $_aliasNameGenerator(db.healthProfiles.userId, db.userProfiles.id),
-      );
+  static $UserProfilesTable _userIdTable(_$AppDatabase db) => db.userProfiles
+      .createAlias('health_profiles__user_id__user_profiles__id');
 
   $$UserProfilesTableProcessedTableManager get userId {
     final $_column = $_itemColumn<String>('user_id')!;
@@ -20945,10 +22026,8 @@ final class $$WorkoutProgramsTableReferences
     super.$_typedResult,
   );
 
-  static $UserProfilesTable _userIdTable(_$AppDatabase db) =>
-      db.userProfiles.createAlias(
-        $_aliasNameGenerator(db.workoutPrograms.userId, db.userProfiles.id),
-      );
+  static $UserProfilesTable _userIdTable(_$AppDatabase db) => db.userProfiles
+      .createAlias('workout_programs__user_id__user_profiles__id');
 
   $$UserProfilesTableProcessedTableManager get userId {
     final $_column = $_itemColumn<String>('user_id')!;
@@ -20967,10 +22046,7 @@ final class $$WorkoutProgramsTableReferences
   static MultiTypedResultKey<$WorkoutExercisesTable, List<WorkoutExerciseData>>
   _workoutExercisesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.workoutExercises,
-    aliasName: $_aliasNameGenerator(
-      db.workoutPrograms.id,
-      db.workoutExercises.programId,
-    ),
+    aliasName: 'workout_programs__id__workout_exercises__program_id',
   );
 
   $$WorkoutExercisesTableProcessedTableManager get workoutExercisesRefs {
@@ -21421,13 +22497,9 @@ final class $$WorkoutExercisesTableReferences
     super.$_typedResult,
   );
 
-  static $WorkoutProgramsTable _programIdTable(_$AppDatabase db) =>
-      db.workoutPrograms.createAlias(
-        $_aliasNameGenerator(
-          db.workoutExercises.programId,
-          db.workoutPrograms.id,
-        ),
-      );
+  static $WorkoutProgramsTable _programIdTable(_$AppDatabase db) => db
+      .workoutPrograms
+      .createAlias('workout_exercises__program_id__workout_programs__id');
 
   $$WorkoutProgramsTableProcessedTableManager get programId {
     final $_column = $_itemColumn<String>('program_id')!;
@@ -23153,10 +24225,8 @@ final class $$EducationProfilesTableReferences
     super.$_typedResult,
   );
 
-  static $UserProfilesTable _userIdTable(_$AppDatabase db) =>
-      db.userProfiles.createAlias(
-        $_aliasNameGenerator(db.educationProfiles.userId, db.userProfiles.id),
-      );
+  static $UserProfilesTable _userIdTable(_$AppDatabase db) => db.userProfiles
+      .createAlias('education_profiles__user_id__user_profiles__id');
 
   $$UserProfilesTableProcessedTableManager get userId {
     final $_column = $_itemColumn<String>('user_id')!;
@@ -23528,7 +24598,7 @@ final class $$CoursesTableReferences
   static MultiTypedResultKey<$StudyProgramsTable, List<StudyProgramData>>
   _studyProgramsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.studyPrograms,
-    aliasName: $_aliasNameGenerator(db.courses.id, db.studyPrograms.courseId),
+    aliasName: 'courses__id__study_programs__course_id',
   );
 
   $$StudyProgramsTableProcessedTableManager get studyProgramsRefs {
@@ -23546,7 +24616,7 @@ final class $$CoursesTableReferences
   static MultiTypedResultKey<$StudyDailyLogsTable, List<StudyDailyLogData>>
   _studyDailyLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.studyDailyLogs,
-    aliasName: $_aliasNameGenerator(db.courses.id, db.studyDailyLogs.courseId),
+    aliasName: 'courses__id__study_daily_logs__course_id',
   );
 
   $$StudyDailyLogsTableProcessedTableManager get studyDailyLogsRefs {
@@ -23985,9 +25055,7 @@ final class $$StudyProgramsTableReferences
   );
 
   static $CoursesTable _courseIdTable(_$AppDatabase db) =>
-      db.courses.createAlias(
-        $_aliasNameGenerator(db.studyPrograms.courseId, db.courses.id),
-      );
+      db.courses.createAlias('study_programs__course_id__courses__id');
 
   $$CoursesTableProcessedTableManager get courseId {
     final $_column = $_itemColumn<String>('course_id')!;
@@ -24353,9 +25421,7 @@ final class $$StudyDailyLogsTableReferences
   );
 
   static $CoursesTable _courseIdTable(_$AppDatabase db) =>
-      db.courses.createAlias(
-        $_aliasNameGenerator(db.studyDailyLogs.courseId, db.courses.id),
-      );
+      db.courses.createAlias('study_daily_logs__course_id__courses__id');
 
   $$CoursesTableProcessedTableManager get courseId {
     final $_column = $_itemColumn<String>('course_id')!;
@@ -24752,10 +25818,8 @@ final class $$FinanceProfilesTableReferences
     super.$_typedResult,
   );
 
-  static $UserProfilesTable _userIdTable(_$AppDatabase db) =>
-      db.userProfiles.createAlias(
-        $_aliasNameGenerator(db.financeProfiles.userId, db.userProfiles.id),
-      );
+  static $UserProfilesTable _userIdTable(_$AppDatabase db) => db.userProfiles
+      .createAlias('finance_profiles__user_id__user_profiles__id');
 
   $$UserProfilesTableProcessedTableManager get userId {
     final $_column = $_itemColumn<String>('user_id')!;
@@ -26023,6 +27087,555 @@ typedef $$PortfolioSnapshotsTableProcessedTableManager =
       PortfolioSnapshotData,
       PrefetchHooks Function()
     >;
+typedef $$FinanceBudgetsTableCreateCompanionBuilder =
+    FinanceBudgetsCompanion Function({
+      required String id,
+      required String category,
+      required double monthlyLimit,
+      Value<String> currency,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$FinanceBudgetsTableUpdateCompanionBuilder =
+    FinanceBudgetsCompanion Function({
+      Value<String> id,
+      Value<String> category,
+      Value<double> monthlyLimit,
+      Value<String> currency,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$FinanceBudgetsTableFilterComposer
+    extends Composer<_$AppDatabase, $FinanceBudgetsTable> {
+  $$FinanceBudgetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get monthlyLimit => $composableBuilder(
+    column: $table.monthlyLimit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FinanceBudgetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FinanceBudgetsTable> {
+  $$FinanceBudgetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get monthlyLimit => $composableBuilder(
+    column: $table.monthlyLimit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FinanceBudgetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FinanceBudgetsTable> {
+  $$FinanceBudgetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<double> get monthlyLimit => $composableBuilder(
+    column: $table.monthlyLimit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$FinanceBudgetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FinanceBudgetsTable,
+          FinanceBudgetData,
+          $$FinanceBudgetsTableFilterComposer,
+          $$FinanceBudgetsTableOrderingComposer,
+          $$FinanceBudgetsTableAnnotationComposer,
+          $$FinanceBudgetsTableCreateCompanionBuilder,
+          $$FinanceBudgetsTableUpdateCompanionBuilder,
+          (
+            FinanceBudgetData,
+            BaseReferences<
+              _$AppDatabase,
+              $FinanceBudgetsTable,
+              FinanceBudgetData
+            >,
+          ),
+          FinanceBudgetData,
+          PrefetchHooks Function()
+        > {
+  $$FinanceBudgetsTableTableManager(
+    _$AppDatabase db,
+    $FinanceBudgetsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FinanceBudgetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FinanceBudgetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FinanceBudgetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<double> monthlyLimit = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FinanceBudgetsCompanion(
+                id: id,
+                category: category,
+                monthlyLimit: monthlyLimit,
+                currency: currency,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String category,
+                required double monthlyLimit,
+                Value<String> currency = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FinanceBudgetsCompanion.insert(
+                id: id,
+                category: category,
+                monthlyLimit: monthlyLimit,
+                currency: currency,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FinanceBudgetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FinanceBudgetsTable,
+      FinanceBudgetData,
+      $$FinanceBudgetsTableFilterComposer,
+      $$FinanceBudgetsTableOrderingComposer,
+      $$FinanceBudgetsTableAnnotationComposer,
+      $$FinanceBudgetsTableCreateCompanionBuilder,
+      $$FinanceBudgetsTableUpdateCompanionBuilder,
+      (
+        FinanceBudgetData,
+        BaseReferences<_$AppDatabase, $FinanceBudgetsTable, FinanceBudgetData>,
+      ),
+      FinanceBudgetData,
+      PrefetchHooks Function()
+    >;
+typedef $$FinanceGoalsTableCreateCompanionBuilder =
+    FinanceGoalsCompanion Function({
+      required String id,
+      required String name,
+      required double targetAmount,
+      Value<double> currentAmount,
+      Value<double> monthlyContribution,
+      Value<String?> targetDate,
+      Value<String> currency,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$FinanceGoalsTableUpdateCompanionBuilder =
+    FinanceGoalsCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<double> targetAmount,
+      Value<double> currentAmount,
+      Value<double> monthlyContribution,
+      Value<String?> targetDate,
+      Value<String> currency,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$FinanceGoalsTableFilterComposer
+    extends Composer<_$AppDatabase, $FinanceGoalsTable> {
+  $$FinanceGoalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get targetAmount => $composableBuilder(
+    column: $table.targetAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get currentAmount => $composableBuilder(
+    column: $table.currentAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get monthlyContribution => $composableBuilder(
+    column: $table.monthlyContribution,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetDate => $composableBuilder(
+    column: $table.targetDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FinanceGoalsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FinanceGoalsTable> {
+  $$FinanceGoalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get targetAmount => $composableBuilder(
+    column: $table.targetAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get currentAmount => $composableBuilder(
+    column: $table.currentAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get monthlyContribution => $composableBuilder(
+    column: $table.monthlyContribution,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetDate => $composableBuilder(
+    column: $table.targetDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FinanceGoalsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FinanceGoalsTable> {
+  $$FinanceGoalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<double> get targetAmount => $composableBuilder(
+    column: $table.targetAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get currentAmount => $composableBuilder(
+    column: $table.currentAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get monthlyContribution => $composableBuilder(
+    column: $table.monthlyContribution,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetDate => $composableBuilder(
+    column: $table.targetDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$FinanceGoalsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FinanceGoalsTable,
+          FinanceGoalData,
+          $$FinanceGoalsTableFilterComposer,
+          $$FinanceGoalsTableOrderingComposer,
+          $$FinanceGoalsTableAnnotationComposer,
+          $$FinanceGoalsTableCreateCompanionBuilder,
+          $$FinanceGoalsTableUpdateCompanionBuilder,
+          (
+            FinanceGoalData,
+            BaseReferences<_$AppDatabase, $FinanceGoalsTable, FinanceGoalData>,
+          ),
+          FinanceGoalData,
+          PrefetchHooks Function()
+        > {
+  $$FinanceGoalsTableTableManager(_$AppDatabase db, $FinanceGoalsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FinanceGoalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FinanceGoalsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FinanceGoalsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<double> targetAmount = const Value.absent(),
+                Value<double> currentAmount = const Value.absent(),
+                Value<double> monthlyContribution = const Value.absent(),
+                Value<String?> targetDate = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FinanceGoalsCompanion(
+                id: id,
+                name: name,
+                targetAmount: targetAmount,
+                currentAmount: currentAmount,
+                monthlyContribution: monthlyContribution,
+                targetDate: targetDate,
+                currency: currency,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required double targetAmount,
+                Value<double> currentAmount = const Value.absent(),
+                Value<double> monthlyContribution = const Value.absent(),
+                Value<String?> targetDate = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FinanceGoalsCompanion.insert(
+                id: id,
+                name: name,
+                targetAmount: targetAmount,
+                currentAmount: currentAmount,
+                monthlyContribution: monthlyContribution,
+                targetDate: targetDate,
+                currency: currency,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FinanceGoalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FinanceGoalsTable,
+      FinanceGoalData,
+      $$FinanceGoalsTableFilterComposer,
+      $$FinanceGoalsTableOrderingComposer,
+      $$FinanceGoalsTableAnnotationComposer,
+      $$FinanceGoalsTableCreateCompanionBuilder,
+      $$FinanceGoalsTableUpdateCompanionBuilder,
+      (
+        FinanceGoalData,
+        BaseReferences<_$AppDatabase, $FinanceGoalsTable, FinanceGoalData>,
+      ),
+      FinanceGoalData,
+      PrefetchHooks Function()
+    >;
 typedef $$LifeProfilesTableCreateCompanionBuilder =
     LifeProfilesCompanion Function({
       required String userId,
@@ -26059,9 +27672,7 @@ final class $$LifeProfilesTableReferences
   $$LifeProfilesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $UserProfilesTable _userIdTable(_$AppDatabase db) =>
-      db.userProfiles.createAlias(
-        $_aliasNameGenerator(db.lifeProfiles.userId, db.userProfiles.id),
-      );
+      db.userProfiles.createAlias('life_profiles__user_id__user_profiles__id');
 
   $$UserProfilesTableProcessedTableManager get userId {
     final $_column = $_itemColumn<String>('user_id')!;
@@ -26509,10 +28120,7 @@ final class $$LongTermGoalsTableReferences
   static MultiTypedResultKey<$GoalProgressLogsTable, List<GoalProgressLogData>>
   _goalProgressLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.goalProgressLogs,
-    aliasName: $_aliasNameGenerator(
-      db.longTermGoals.id,
-      db.goalProgressLogs.goalId,
-    ),
+    aliasName: 'long_term_goals__id__goal_progress_logs__goal_id',
   );
 
   $$GoalProgressLogsTableProcessedTableManager get goalProgressLogsRefs {
@@ -26920,10 +28528,8 @@ final class $$GoalProgressLogsTableReferences
     super.$_typedResult,
   );
 
-  static $LongTermGoalsTable _goalIdTable(_$AppDatabase db) =>
-      db.longTermGoals.createAlias(
-        $_aliasNameGenerator(db.goalProgressLogs.goalId, db.longTermGoals.id),
-      );
+  static $LongTermGoalsTable _goalIdTable(_$AppDatabase db) => db.longTermGoals
+      .createAlias('goal_progress_logs__goal_id__long_term_goals__id');
 
   $$LongTermGoalsTableProcessedTableManager get goalId {
     final $_column = $_itemColumn<String>('goal_id')!;
@@ -27530,7 +29136,7 @@ final class $$RoutinesTableReferences
   static MultiTypedResultKey<$RoutineLogsTable, List<RoutineLogData>>
   _routineLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.routineLogs,
-    aliasName: $_aliasNameGenerator(db.routines.id, db.routineLogs.routineId),
+    aliasName: 'routines__id__routine_logs__routine_id',
   );
 
   $$RoutineLogsTableProcessedTableManager get routineLogsRefs {
@@ -27965,9 +29571,7 @@ final class $$RoutineLogsTableReferences
   $$RoutineLogsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $RoutinesTable _routineIdTable(_$AppDatabase db) =>
-      db.routines.createAlias(
-        $_aliasNameGenerator(db.routineLogs.routineId, db.routines.id),
-      );
+      db.routines.createAlias('routine_logs__routine_id__routines__id');
 
   $$RoutinesTableProcessedTableManager get routineId {
     final $_column = $_itemColumn<String>('routine_id')!;
@@ -28362,7 +29966,7 @@ final class $$ProgramsTableReferences
   static MultiTypedResultKey<$ProgramDaysTable, List<ProgramDayData>>
   _programDaysRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.programDays,
-    aliasName: $_aliasNameGenerator(db.programs.id, db.programDays.programId),
+    aliasName: 'programs__id__program_days__program_id',
   );
 
   $$ProgramDaysTableProcessedTableManager get programDaysRefs {
@@ -28384,10 +29988,7 @@ final class $$ProgramsTableReferences
   _programEnrollmentsRefsTable(_$AppDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.programEnrollments,
-        aliasName: $_aliasNameGenerator(
-          db.programs.id,
-          db.programEnrollments.programId,
-        ),
+        aliasName: 'programs__id__program_enrollments__program_id',
       );
 
   $$ProgramEnrollmentsTableProcessedTableManager get programEnrollmentsRefs {
@@ -28854,9 +30455,7 @@ final class $$ProgramDaysTableReferences
   $$ProgramDaysTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $ProgramsTable _programIdTable(_$AppDatabase db) =>
-      db.programs.createAlias(
-        $_aliasNameGenerator(db.programDays.programId, db.programs.id),
-      );
+      db.programs.createAlias('program_days__program_id__programs__id');
 
   $$ProgramsTableProcessedTableManager get programId {
     final $_column = $_itemColumn<String>('program_id')!;
@@ -29260,9 +30859,7 @@ final class $$ProgramEnrollmentsTableReferences
   );
 
   static $ProgramsTable _programIdTable(_$AppDatabase db) =>
-      db.programs.createAlias(
-        $_aliasNameGenerator(db.programEnrollments.programId, db.programs.id),
-      );
+      db.programs.createAlias('program_enrollments__program_id__programs__id');
 
   $$ProgramsTableProcessedTableManager get programId {
     final $_column = $_itemColumn<String>('program_id')!;
@@ -32136,6 +33733,10 @@ class $AppDatabaseManager {
       $$FinanceTransactionsTableTableManager(_db, _db.financeTransactions);
   $$PortfolioSnapshotsTableTableManager get portfolioSnapshots =>
       $$PortfolioSnapshotsTableTableManager(_db, _db.portfolioSnapshots);
+  $$FinanceBudgetsTableTableManager get financeBudgets =>
+      $$FinanceBudgetsTableTableManager(_db, _db.financeBudgets);
+  $$FinanceGoalsTableTableManager get financeGoals =>
+      $$FinanceGoalsTableTableManager(_db, _db.financeGoals);
   $$LifeProfilesTableTableManager get lifeProfiles =>
       $$LifeProfilesTableTableManager(_db, _db.lifeProfiles);
   $$LongTermGoalsTableTableManager get longTermGoals =>
