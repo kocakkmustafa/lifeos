@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/paywall/premium_feature_gate.dart';
 import 'package:lifeos/features/education/education_screen.dart';
 import 'package:lifeos/features/brain/presentation/domain_content_screen.dart';
 import 'package:lifeos/features/education/presentation/screens/task_detail_screen.dart';
@@ -48,7 +50,10 @@ final List<RouteBase> educationRoutes = [
   // ── Education Analytics (ROI + Flow State) ─────────────
   GoRoute(
       path: '/education/analytics',
-      builder: (_, __) => const EducationAnalyticsScreen()),
+      builder: (_, __) => const PremiumFeatureGate(
+          feature: PremiumFeature.advancedAnalytics,
+          label: 'Eğitim Analitiği',
+          child: EducationAnalyticsScreen())),
 
   // ── Deep education tools ──────────────────────────────
   GoRoute(

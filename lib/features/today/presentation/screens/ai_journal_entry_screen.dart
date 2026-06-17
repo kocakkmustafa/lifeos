@@ -5,6 +5,8 @@ import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
 
 /// Quick AI journal entry screen.
@@ -33,6 +35,15 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   Future<void> _submit() async {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
+
+    // Plus gate: AI parsing of free-text journal entries. Manual structured
+    // entry stays free for everyone.
+    if (!ref
+        .read(premiumServiceProvider)
+        .hasAccess(PremiumFeature.aiJournalAnalysis)) {
+      await showPaywall(context, contextLabel: 'AI Journal');
+      return;
+    }
 
     setState(() {
       _isProcessing = true;
