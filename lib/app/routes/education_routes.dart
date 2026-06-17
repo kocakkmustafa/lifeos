@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/education/education_screen.dart';
-import 'package:lifeos/features/paywall/paywall_sheet.dart';
 import 'package:lifeos/features/brain/presentation/domain_content_screen.dart';
 import 'package:lifeos/features/education/presentation/screens/task_detail_screen.dart';
 import 'package:lifeos/features/education/presentation/screens/pomodoro_screen.dart';
@@ -14,40 +13,31 @@ import 'package:lifeos/features/education/presentation/screens/education_history
 final List<RouteBase> educationRoutes = [
   GoRoute(
     path: '/education',
-    builder: (_, __) =>
-        const PremiumGate(domain: 'Education', child: EducationScreen()),
+    builder: (_, __) => const EducationScreen(),
   ),
   GoRoute(
       path: '/education-dashboard', redirect: (_, __) => '/education'),
   GoRoute(
     path: '/education/courses',
-    builder: (_, __) => const PremiumGate(
-        domain: 'Education',
-        child: DomainContentScreen(
-            title: 'Kurslar', items: [], emptyMessage: 'Henüz kurs eklemedin.')),
+    builder: (_, __) => const DomainContentScreen(
+        title: 'Kurslar', items: [], emptyMessage: 'Henüz kurs eklemedin.'),
   ),
   GoRoute(
     path: '/education/books',
-    builder: (_, __) => const PremiumGate(
-        domain: 'Education',
-        child: DomainContentScreen(
-            title: 'Kitaplar', items: [], emptyMessage: 'Henüz kitap eklemedin.')),
+    builder: (_, __) => const DomainContentScreen(
+        title: 'Kitaplar', items: [], emptyMessage: 'Henüz kitap eklemedin.'),
   ),
   GoRoute(
     path: '/education/habits',
-    builder: (_, __) => const PremiumGate(
-        domain: 'Education',
-        child: DomainContentScreen(
-            title: 'Alışkanlıklar',
-            items: [],
-            emptyMessage: 'Henüz alışkanlık eklemedin.')),
+    builder: (_, __) => const DomainContentScreen(
+        title: 'Alışkanlıklar',
+        items: [],
+        emptyMessage: 'Henüz alışkanlık eklemedin.'),
   ),
   GoRoute(
     path: '/education/goals',
-    builder: (_, __) => const PremiumGate(
-        domain: 'Education',
-        child: DomainContentScreen(
-            title: 'Hedefler', items: [], emptyMessage: 'Henüz hedef eklemedin.')),
+    builder: (_, __) => const DomainContentScreen(
+        title: 'Hedefler', items: [], emptyMessage: 'Henüz hedef eklemedin.'),
   ),
 
   // ── Pomodoro Timer (10 study techniques) ───────────────
