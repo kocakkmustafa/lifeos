@@ -38,6 +38,7 @@ part 'app_database.g.dart';
   PortfolioSnapshots,
   FinanceBudgets,
   FinanceGoals,
+  Subscriptions,
   LifeProfiles,
   LongTermGoals,
   GoalProgressLogs,
@@ -65,7 +66,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   Future<void> close() {
@@ -313,6 +314,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 15) {
             await m.createTable(financeBudgets);
             await m.createTable(financeGoals);
+          }
+
+          // v15 → v16: Subscriptions (recurring fixed expenses). Additive.
+          if (from < 16) {
+            await m.createTable(subscriptions);
           }
         },
         beforeOpen: (details) async {

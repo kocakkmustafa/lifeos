@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 
 /// Real on-device persistence + reads for finance **budgets** and **savings
 /// goals** (Drift, schema v15). Budget LIMITS and goals are stored; budget
@@ -127,6 +128,56 @@ class FinancePlanningRepository {
         .write(AssetsCompanion(deletedAt: Value(DateTime.now().toUtc())));
   }
 
+  // ── Subscriptions (recurring fixed expenses) ─────────────
+  Future<List<SubscriptionData>> getSubscriptions() {
+    return (_db.select(_db.subscriptions)
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm(expression: t.title)]))
+        .get();
+  }
+
+  Future<void> upsertSubscription({
+    String? id,
+    required String title,
+    required double amount,
+    String period = 'monthly',
+    String category = 'diğer',
+    String? nextChargeDate,
+    String currency = 'USD',
+  }) async {
+    final now = DateTime.now().toUtc();
+    await _db.into(_db.subscriptions).insert(
+          SubscriptionsCompanion.insert(
+            id: id ?? _uuid.v4(),
+            title: title,
+            amount: amount,
+            period: Value(period),
+            category: Value(category),
+            nextChargeDate: Value(nextChargeDate),
+            currency: Value(currency),
+            createdAt: now,
+            updatedAt: now,
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+  }
+
+  Future<void> deleteSubscription(String id) async {
+    await (_db.update(_db.subscriptions)..where((t) => t.id.equals(id)))
+        .write(SubscriptionsCompanion(
+            deletedAt: Value(DateTime.now().toUtc())));
+  }
+
+  // ── Transactions (real, for the hub timeline) ────────────
+  Future<List<FinanceTransactionData>> getTransactionsForDate(
+      String date) async {
+    return (_db.select(_db.financeTransactions)
+          ..where((t) => t.deletedAt.isNull())
+          ..where((t) => t.date.equals(date))
+          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+        .get();
+  }
+
   // ── Actuals (computed from real transactions) ────────────
   /// Sum of `expense` transactions grouped by category for [yearMonth]
   /// ('yyyy-MM'). Reads the Drift transaction store (written by the AI journal
@@ -199,6 +250,39 @@ final assetsProvider =
   return ref.watch(financePlanningRepoProvider).getAssets();
 });
 
+final subscriptionsProvider =
+    FutureProvider.autoDispose<List<SubscriptionData>>((ref) async {
+  return ref.watch(financePlanningRepoProvider).getSubscriptions();
+});
+
+/// Monthly-equivalent cost of a subscription (yearly ÷ 12).
+double subscriptionMonthly(SubscriptionData s) =>
+    s.period == 'yearly' ? s.amount / 12 : s.amount;
+
 /// Value of a single asset: explicit override, else quantity × avg price.
 double assetValueOf(AssetData a) =>
     a.currentValueOverride ?? (a.quantity * a.avgPrice);
+
+/// The user's currency symbol (from their finance profile; defaults to $).
+final currencySymbolProvider = FutureProvider.autoDispose<String>((ref) async {
+  final db = ref.watch(appDatabaseProvider);
+  final profile = await (db.select(db.financeProfiles)
+        ..where((t) => t.deletedAt.isNull()))
+      .getSingleOrNull();
+  return CurrencyService.symbol(profile?.currency ?? 'USD');
+});
+
+/// Net worth = sum of all (non-deleted) asset values.
+final netWorthProvider = FutureProvider.autoDispose<double>((ref) async {
+  final assets = await ref.watch(financePlanningRepoProvider).getAssets();
+  return assets.fold<double>(0, (s, a) => s + assetValueOf(a));
+});
+
+/// Today's real transactions (Drift) for the finance hub timeline.
+final todayTransactionsProvider =
+    FutureProvider.autoDispose<List<FinanceTransactionData>>((ref) async {
+  final now = DateTime.now();
+  final date =
+      '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  return ref.watch(financePlanningRepoProvider).getTransactionsForDate(date);
+});

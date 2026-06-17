@@ -94,6 +94,27 @@ class FinanceBudgets extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// A recurring subscription / fixed expense (e.g. streaming, gym). Monthly
+/// equivalent is computed on read (yearly ÷ 12).
+@DataClassName('SubscriptionData')
+class Subscriptions extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  RealColumn get amount => real()();
+  TextColumn get period =>
+      text().withDefault(const Constant('monthly'))(); // monthly | yearly
+  TextColumn get category => text().withDefault(const Constant('diğer'))();
+  TextColumn get nextChargeDate => text().nullable()(); // ISO yyyy-MM-dd
+  TextColumn get currency => text().withDefault(const Constant('USD'))();
+
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// A user-defined savings goal (target amount + optional date). Projection is
 /// computed on read from the current/target/contribution values.
 @DataClassName('FinanceGoalData')
