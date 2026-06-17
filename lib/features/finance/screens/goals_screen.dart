@@ -30,7 +30,6 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
         l10n.financePillBudget,
         l10n.financePillGoals,
         l10n.financePillSubscriptions,
-        l10n.financePillNews,
       ];
 
   static const _goals = [
@@ -102,8 +101,6 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                   context.go('/finance/budget');
                 case 4:
                   context.go('/finance/subscriptions');
-                case 5:
-                  context.go('/finance/news');
                 default:
                   break;
               }

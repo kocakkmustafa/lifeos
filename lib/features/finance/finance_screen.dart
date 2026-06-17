@@ -31,7 +31,6 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
       l10n.financePillBudget,
       l10n.financePillGoals,
       l10n.financePillSubscriptions,
-      l10n.financePillNews,
     ];
     return LifePageScaffold(
       topBar: LifeTopBar(
@@ -89,8 +88,6 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         return _goalsList();
       case 4:
         return _subscriptionsList();
-      case 5:
-        return _newsList();
       case 0:
       default:
         return _todayTimeline();
@@ -318,46 +315,6 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     ];
   }
 
-  /// 5 — Haberler: piyasa + portföy uyarıları.
-  List<Widget> _newsList() {
-    return const [
-      TimelineRow(
-        time: '09:30',
-        title: 'TCMB faiz kararı',
-        detail: 'Faiz %50\'de sabit tutuldu — beklenti üstü',
-        trailing: 'önemli',
-      ),
-      TimelineRow(
-        time: '11:15',
-        title: 'BIST 100 günlük',
-        detail: '%+1.8 · bankacılık öncülüğünde',
-        trailing: '+1.8%',
-        trailingColor: LifeTokens.success,
-      ),
-      TimelineRow(
-        time: '14:00',
-        title: 'AAPL temettü açıklaması',
-        detail: 'Çeyrek temettü \$0.25 · ödeme 15 Mart',
-        trailing: 'sahip',
-      ),
-      TimelineRow(
-        time: '16:45',
-        title: 'BTC \$45k civarı',
-        detail: 'Son 7 gün %+3.2',
-        trailing: '+3.2%',
-        trailingColor: LifeTokens.success,
-      ),
-      TimelineRow(
-        time: '18:30',
-        title: 'USD/TRY 35.20',
-        detail: 'Günlük %-0.4',
-        trailing: '-0.4%',
-        trailingColor: LifeTokens.danger,
-        showBottomBorder: true,
-      ),
-    ];
-  }
-
   // ════════════════════════════════════════════════════════════════════
   // "+ İşlem / Şablon ekle" tek buton bottom sheet.
   // ════════════════════════════════════════════════════════════════════
@@ -433,8 +390,6 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
                 _sheetRow(ctx, Icons.subscriptions_outlined,
                     l10n.financePillSubscriptions, l10n.financeHubSubscriptionsSub,
                     '/finance/subscriptions'),
-                _sheetRow(ctx, Icons.newspaper, l10n.financePillNews,
-                    l10n.financeHubNewsSub, '/finance/news'),
                 _sheetRow(ctx, Icons.rule, l10n.financeHubRulesTitle,
                     l10n.financeHubRulesSub, '/settings/finance-rules',
                     isLast: true),

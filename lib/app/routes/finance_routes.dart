@@ -3,7 +3,6 @@ import 'package:lifeos/features/finance/finance_screen.dart';
 import 'package:lifeos/features/finance/screens/portfolio_screen.dart';
 import 'package:lifeos/features/finance/screens/budget_screen.dart';
 import 'package:lifeos/features/finance/screens/goals_screen.dart';
-import 'package:lifeos/features/finance/screens/news_feed_screen.dart';
 import 'package:lifeos/features/paywall/paywall_sheet.dart';
 import 'package:lifeos/features/finance/presentation/screens/finance_entry_screen.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
@@ -31,11 +30,6 @@ final List<RouteBase> financeRoutes = [
     path: '/finance/goals',
     builder: (_, __) =>
         const PremiumGate(domain: 'Finance', child: GoalsScreen()),
-  ),
-  GoRoute(
-    path: '/finance/news',
-    builder: (_, __) =>
-        const PremiumGate(domain: 'Finance', child: NewsFeedScreen()),
   ),
 
   // ── Today > Finance front screens ──────────────────────

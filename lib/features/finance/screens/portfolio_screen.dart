@@ -30,7 +30,6 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
         l10n.financePillBudget,
         l10n.financePillGoals,
         l10n.financePillSubscriptions,
-        l10n.financePillNews,
       ];
 
   // 30-day trend, sourced from the design's stylised polyline.
@@ -88,8 +87,6 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                   context.go('/finance/goals');
                 case 4:
                   context.go('/finance/subscriptions');
-                case 5:
-                  context.go('/finance/news');
                 default:
                   break;
               }
