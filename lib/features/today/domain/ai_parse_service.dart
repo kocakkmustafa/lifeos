@@ -65,14 +65,17 @@ Rules:
     });
 
     final url = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${AiConfig.apiKey}');
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent');
 
     final http.Response response;
     try {
       response = await http
           .post(
             url,
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': AiConfig.apiKey,
+            },
             body: body,
           )
           .timeout(const Duration(seconds: 30));

@@ -118,7 +118,7 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
         'not generic.';
 
     final uri = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models/${AiConfig.modelName}:generateContent?key=$apiKey');
+        'https://generativelanguage.googleapis.com/v1beta/models/${AiConfig.modelName}:generateContent');
     final body = jsonEncode({
       'contents': [
         {
@@ -135,7 +135,10 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
 
     final resp = await http.post(
       uri,
-      headers: const {'Content-Type': 'application/json'},
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
       body: body,
     );
     if (resp.statusCode != 200) return null;

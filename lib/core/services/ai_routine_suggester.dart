@@ -279,7 +279,7 @@ class GeminiRoutineSuggester implements AiRoutineSuggester {
         '"rationale": "<one Turkish sentence>", "suggestedTime": "<HH:mm or null>"}.';
 
     final uri = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models/${AiConfig.modelName}:generateContent?key=$apiKey');
+        'https://generativelanguage.googleapis.com/v1beta/models/${AiConfig.modelName}:generateContent');
     final body = jsonEncode({
       'contents': [
         {
@@ -296,7 +296,10 @@ class GeminiRoutineSuggester implements AiRoutineSuggester {
 
     final resp = await _client
         .post(uri,
-            headers: const {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+            },
             body: body)
         .timeout(const Duration(seconds: 8));
     if (resp.statusCode != 200) {
