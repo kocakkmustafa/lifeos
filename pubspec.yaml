@@ -53,7 +53,7 @@ dependencies:
   shared_preferences: ^2.5.4
   speech_to_text: ^7.3.0
   permission_handler: ^12.0.1
-  awesome_notifications: ^0.10.1
+  awesome_notifications: ^0.11.0
   path_provider: ^2.1.5
   image_picker: ^1.2.2
   # Brain v2 capture I/O (real impls behind capture_services.dart abstractions):
@@ -84,12 +84,12 @@ dependencies:
   equatable: ^2.0.8
   url_launcher: ^6.3.2
   health: ^13.3.1
-  google_fonts: ^6.2.1
+  google_fonts: ^8.1.0
   # In-App Purchase (StoreKit 2 / Play Billing v6+) — required for subscription
   # tiers (Plus, Pro). Configured in iOS entitlements and AndroidManifest.xml.
-  in_app_purchase: ^3.2.0
+  in_app_purchase: ^3.3.0
   in_app_purchase_storekit: ^0.4.0
-  in_app_purchase_android: ^0.4.0
+  in_app_purchase_android: ^0.5.0
   # Positive-moment store review prompts (SKStoreReviewController / Play
   # In-App Review). Policy-safe usage lives in ReviewPromptService.
   in_app_review: ^2.0.10
