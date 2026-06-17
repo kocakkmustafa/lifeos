@@ -9,12 +9,6 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get appTitle => 'LifeOS';
-
-  @override
-  String get dashboard => 'ダッシュボード';
-
-  @override
   String get health => '健康';
 
   @override
@@ -28,9 +22,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profile => 'プロフィール';
-
-  @override
-  String get settings => '設定';
 
   @override
   String get steps => '歩数';
@@ -54,25 +45,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get journal => 'ジャーナル';
 
   @override
-  String get aiCompanion => 'AIアシスタント';
-
-  @override
-  String get zReport => 'Zレポート';
-
-  @override
   String get vehicle => '車両';
 
   @override
   String get today => '今日';
-
-  @override
-  String get goodMorning => 'おはようございます';
-
-  @override
-  String get goodAfternoon => 'こんにちは';
-
-  @override
-  String get goodEvening => 'こんばんは';
 
   @override
   String get save => '保存';
@@ -102,37 +78,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get success => '成功';
 
   @override
-  String get noData => 'データがありません';
-
-  @override
   String get retry => '再試行';
-
-  @override
-  String get letsStart => '始めましょう';
-
-  @override
-  String get dailySummary => '日次サマリー';
-
-  @override
-  String get weeklyReport => '週次レポート';
-
-  @override
-  String get notifications => '通知';
-
-  @override
-  String get darkMode => 'ダークモード';
-
-  @override
-  String get language => '言語';
-
-  @override
-  String get dataSync => 'データ同期';
-
-  @override
-  String get privacy => 'プライバシー';
-
-  @override
-  String get about => 'について';
 
   @override
   String get version => 'バージョン';
@@ -184,79 +130,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get subscriptionActivated => 'サブスクリプションが有効になりました。';
 
   @override
-  String get productsLoadError => '製品の読み込みに失敗しました。もう一度お試しください。';
-
-  @override
-  String get continueFree => '無料で続ける';
-
-  @override
-  String get startSubscription => 'サブスクリプションを開始';
-
-  @override
-  String get premiumTagline => '生活のあらゆる領域をつなぐ、AI 駆動のパーソナルメンター。';
-
-  @override
-  String get deleteEntryTitle => '記録を削除しますか？';
-
-  @override
-  String get deleteEntryConfirm => 'この記録を削除してもよろしいですか？';
-
-  @override
-  String get noVehiclesYet => 'まだ車両が追加されていません';
-
-  @override
   String get addVehicle => '車両を追加';
-
-  @override
-  String get vehicleMaintenanceTip => '車両の整備時期が近づいています。予約を忘れずに！';
 
   @override
   String get invalidNumber => '有効な数値を入力してください';
 
   @override
-  String get noSubscriptionsYet => 'まだサブスクリプションが追加されていません';
-
-  @override
-  String get addSubscriptionHint => '右上の + ボタンで追加してください';
-
-  @override
-  String get pleaseEnterSubscriptionName => 'サブスクリプション名を入力してください';
-
-  @override
-  String get pleaseEnterValidAmount => '有効な金額を入力してください';
-
-  @override
-  String get pleaseSelectCategory => 'カテゴリを選択してください';
-
-  @override
-  String get searchMemoryFragments => '記憶の断片を検索…';
-
-  @override
   String get biologicalAge => '生物学的年齢';
-
-  @override
-  String get lifeEnergyScore => 'ライフエナジー';
-
-  @override
-  String get mentorPersona => 'メンターのペルソナ';
-
-  @override
-  String get mentorCalm => '穏やかなコーチ';
-
-  @override
-  String get mentorTough => '厳しいコーチ';
-
-  @override
-  String get mentorStoic => 'ストイックな賢者';
-
-  @override
-  String get explainScore => 'このスコアの算出方法は？';
-
-  @override
-  String get lifetimeAccess => '永久版';
-
-  @override
-  String get oneTimePayment => '1 回限りの支払い';
 
   @override
   String get brainTopBarLabel => 'ブレイン';
@@ -702,83 +582,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '取得したデータはデバイス内に残ります。提案は情報提供のみを目的としており、診断や投資助言ではありません。';
 
   @override
-  String get brainPaywallTopBar => 'プラン';
-
-  @override
-  String get brainPaywallSubtitle =>
-      'ブレインをどこまで解放するかはあなた次第です。いつでもワンタップでアップグレード・ダウングレードできます。';
-
-  @override
-  String get brainPaywallFootnote =>
-      'サブスクリプションは App Store / Google Play で管理され、いつでも解約できます。どのプランでも、あなたのブレインは100%デバイス内で暗号化されたまま保たれます。';
-
-  @override
-  String get brainPaywallPlanFreeName => 'Free';
-
-  @override
-  String get brainPaywallPlanFreeTagline => '1つの領域での基本トラッキング — 無料で始めましょう。';
-
-  @override
-  String get brainPaywallPlanFreeCta => '無料で続ける';
-
-  @override
-  String get brainPaywallPlanMidName => 'ミドル';
-
-  @override
-  String get brainPaywallPlanMidTagline => 'AIブレイン + すべての領域 + 領域横断インサイト。';
-
-  @override
-  String get brainPaywallPlanMidCta => 'ミドルに切り替える';
-
-  @override
-  String get brainPaywallPlanFullName => 'フル';
-
-  @override
-  String get brainPaywallPlanFullTagline => 'すべて解放 — ライブデータと無制限の履歴を含みます。';
-
-  @override
-  String get brainPaywallPlanFullCta => 'フルにアップグレード';
-
-  @override
-  String get brainPaywallCapMultiDomain => 'すべての生活領域';
-
-  @override
-  String get brainPaywallCapAiBrain => 'AIブレイン（デバイス上のGemma）';
-
-  @override
-  String get brainPaywallCapCrossDomain => '領域横断インサイト';
-
-  @override
-  String get brainPaywallCapVoiceZReport => '音声Zレポート';
-
-  @override
-  String get brainPaywallCapPhotoAnalysis => '食事写真の分析';
-
-  @override
-  String get brainPaywallCapExternalData => 'ライブの価格・ニュース・天気';
-
-  @override
-  String get brainPaywallCapUnlimitedHistory => '無制限の履歴';
-
-  @override
-  String get brainPaywallTrialBannerBold => '1か月無料トライアル';
-
-  @override
-  String get brainPaywallTrialBannerRest => ' — すべての領域が解放されます。';
-
-  @override
-  String brainPaywallFreeLimitNote(Object days) {
-    return '1領域 · 過去$days日';
-  }
-
-  @override
-  String get brainPaywallRecommendedBadge => 'おすすめ';
-
-  @override
-  String get brainPaywallPurchaseSoon =>
-      'サブスクリプションの購入は近日対応予定です — ストア設定が完了すると有効になります。';
-
-  @override
   String get brainCycleOptInQuestion => '生理・周期をトラッキングしますか？';
 
   @override
@@ -938,9 +741,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainStreakBadgeDay => '日';
-
-  @override
-  String get brainDomainDefaultEmpty => 'まだデータがありません。最初の記録をしましょう。';
 
   @override
   String get brainDomainAddAction => '+ 追加';
@@ -1302,626 +1102,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get educationWeeklyReviewAutoAdjustGoals => '目標を自動調整';
-
-  @override
-  String get educationTrackerSheetTitleRequired => 'タイトルが必要です';
-
-  @override
-  String get educationTrackerSheetEditLabel => 'トラッカーを編集';
-
-  @override
-  String get educationTrackerSheetAddLabel => 'トラッカーを追加';
-
-  @override
-  String get educationTrackerSheetUpdateTitle => 'トラッカーを更新';
-
-  @override
-  String get educationTrackerSheetNewTitle => '新しいトラッカー';
-
-  @override
-  String get educationTrackerSheetType => '種類';
-
-  @override
-  String get educationTrackerSheetTitle => 'タイトル';
-
-  @override
-  String get educationTrackerSheetWeeklyHours => '週間（時間）';
-
-  @override
-  String get educationTrackerSheetMonthlyHours => '月間（時間）';
-
-  @override
-  String get educationTrackerSheetYearlyHours => '年間（時間）';
-
-  @override
-  String get educationTrackerSheetDeadlineOptional => '締め切り（任意）';
-
-  @override
-  String get educationTrackerSheetNone => 'なし';
-
-  @override
-  String get educationTrackerSheetClear => 'クリア';
-
-  @override
-  String get educationTrackerSheetPick => '選択';
-
-  @override
-  String get educationTrackerSheetPriority => '優先度';
-
-  @override
-  String get educationTrackerSheetLinkOptional => 'リンク（任意）';
-
-  @override
-  String get educationTrackerSheetNotesOptional => 'メモ（任意）';
-
-  @override
-  String get educationTrackerSheetSave => '保存';
-
-  @override
-  String get educationTrackerSheetAddTracker => 'トラッカーを追加';
-
-  @override
-  String get educationTrackerTypeUniversityCourse => '大学の講義';
-
-  @override
-  String get educationTrackerTypeOnlineCourse => 'オンラインコース';
-
-  @override
-  String get educationTrackerTypeExamPrep => '試験対策';
-
-  @override
-  String get educationTrackerTypeReading => '読書';
-
-  @override
-  String get educationTrackerTypeProjectLearning => 'プロジェクト学習';
-
-  @override
-  String get educationTaskSheetNewTask => '新しいタスク';
-
-  @override
-  String get educationTaskSheetAddTask => 'タスクを追加';
-
-  @override
-  String get educationTaskSheetDeadline => '締め切り';
-
-  @override
-  String get educationTaskSheetOptional => '任意';
-
-  @override
-  String get educationTaskSheetEstimatedMinutesOptional => '推定時間（分・任意）';
-
-  @override
-  String get educationTaskSheetTrackerOptional => 'トラッカー（任意）';
-
-  @override
-  String get educationInsightsLabel => 'インサイト';
-
-  @override
-  String get educationInsightsTitle => '学習インサイト';
-
-  @override
-  String get educationInsightsThisPeriod => 'この期間';
-
-  @override
-  String educationInsightsStudyVsGoal(Object hours, Object percent) {
-    return '$hours時間学習 · 目標の$percent%';
-  }
-
-  @override
-  String educationInsightsTasksCompleted(Object done, Object total) {
-    return '$done/$total タスク完了';
-  }
-
-  @override
-  String get educationInsightsTrackers => 'トラッカー';
-
-  @override
-  String educationInsightsTopTracker(Object title) {
-    return '最多：$title';
-  }
-
-  @override
-  String educationInsightsBehindTracker(Object title, Object minutes) {
-    return '遅れ：$title（$minutes分）';
-  }
-
-  @override
-  String get educationInsightsDeadlineRisk => '締め切りリスク';
-
-  @override
-  String educationInsightsRiskCounts(
-    Object overdue,
-    Object dueSoon,
-    Object ok,
-  ) {
-    return '$overdue 期限超過 · $dueSoon まもなく · $ok 計画どおり';
-  }
-
-  @override
-  String get educationInsightsRecommendations => 'おすすめ';
-
-  @override
-  String educationInsightsRecAddHours(Object hours) {
-    return 'この期間の目標達成にはあと$hours時間追加しましょう。';
-  }
-
-  @override
-  String educationInsightsRecFocusBehind(Object title, Object minutes) {
-    return '「$title」に集中しましょう — $minutes分の遅れです。';
-  }
-
-  @override
-  String educationInsightsRecDeadlineSoon(Object title) {
-    return '$title はまもなく締め切りです — 時間を確保しましょう。';
-  }
-
-  @override
-  String educationInsightsRecBuildConsistency(Object percent) {
-    return '学習日を増やして継続性を高めましょう（$percent%）。';
-  }
-
-  @override
-  String get educationInsightsRecOnTrack => 'その調子です — 計画どおりです。';
-
-  @override
-  String get educationInsightsCloudBackup => 'クラウドバックアップ';
-
-  @override
-  String get educationInsightsSyncData => '学習データを同期';
-
-  @override
-  String educationInsightsLastSync(Object date) {
-    return '最終同期：$date';
-  }
-
-  @override
-  String educationInsightsTodayAt(Object hour, Object minute) {
-    return '今日 $hour:$minute';
-  }
-
-  @override
-  String get educationInsightsWeekly => '週間';
-
-  @override
-  String get educationInsightsCoach => 'コーチ';
-
-  @override
-  String get educationInsightsRangeWeek => '今週';
-
-  @override
-  String get educationInsightsRangeMonth => '今月';
-
-  @override
-  String get educationInsightsRangeYear => '今年';
-
-  @override
-  String get educationWeeklyReviewSheetLabel => '週間レビュー';
-
-  @override
-  String get educationWeeklyReviewSheetSummaryTitle => '今週のまとめ';
-
-  @override
-  String educationWeeklyReviewSheetHighlights(Object hours, Object topFocus) {
-    return 'ハイライト：$hours時間学習。$topFocus';
-  }
-
-  @override
-  String educationWeeklyReviewSheetTopFocus(Object title) {
-    return '最も集中：$title。';
-  }
-
-  @override
-  String educationWeeklyReviewSheetConsistency(
-    Object percent,
-    Object streak,
-    Object best,
-  ) {
-    return '継続性：$percent% の日（連続 $streak、最高 $best）。';
-  }
-
-  @override
-  String educationWeeklyReviewSheetProblem(Object title, Object minutes) {
-    return '問題：$title は $minutes分遅れ。';
-  }
-
-  @override
-  String get educationWeeklyReviewSheetNextWeek =>
-      '来週：勢いを保ちましょう。今後のタスクに時間を確保してください。';
-
-  @override
-  String get educationStudyCoachLabel => '学習コーチ';
-
-  @override
-  String get educationStudyCoachTitle => 'コーチのアドバイス';
-
-  @override
-  String get educationStudyCoachWentWell => 'うまくいったこと';
-
-  @override
-  String get educationStudyCoachMeetingGoal => 'この期間、目標を達成・超過しています。';
-
-  @override
-  String educationStudyCoachStreak(Object days) {
-    return '$days日連続を達成中です。';
-  }
-
-  @override
-  String educationStudyCoachTasksDone(Object count) {
-    return '$count タスク完了。';
-  }
-
-  @override
-  String get educationStudyCoachLoggedTime => '学習時間を記録しました — どんな積み重ねも大切です。';
-
-  @override
-  String get educationStudyCoachToImprove => '改善すべき点';
-
-  @override
-  String educationStudyCoachAddHoursToGoal(Object hours) {
-    return '目標達成にあと$hours時間追加しましょう。';
-  }
-
-  @override
-  String educationStudyCoachCatchUp(Object title) {
-    return '「$title」の遅れを取り戻しましょう。';
-  }
-
-  @override
-  String educationStudyCoachOverdueTasks(Object count) {
-    return '$count 件の期限超過タスクがあります。';
-  }
-
-  @override
-  String get educationStudyCoachConsistencyMoreDays => '継続性のために学習日を増やしましょう。';
-
-  @override
-  String get educationStudyCoachNoBigIssues => '大きな問題はありません — その調子で。';
-
-  @override
-  String get educationStudyCoachNextActions => '次のアクション';
-
-  @override
-  String educationStudyCoachAddToplan(Object title) {
-    return '「$title」をプランに追加しましょう。';
-  }
-
-  @override
-  String get educationStudyCoachAllocateTomorrow => '明日、最優先のトラッカーに時間を割り当てましょう。';
-
-  @override
-  String get educationStudyCoachReviewRoutine => '週間ルーティンを見直しましょう。';
-
-  @override
-  String get educationGrowthProfileLabel => '成長プロフィール';
-
-  @override
-  String get educationGrowthProfileTitle => 'プロフィールをパーソナライズ';
-
-  @override
-  String get educationGrowthProfileSubtitle => '学習エンジンをパーソナライズしましょう。';
-
-  @override
-  String get educationGrowthProfileCareerGoal => 'キャリア目標';
-
-  @override
-  String get educationGrowthProfileCareerGoalHint => '例：シニアMLエンジニア';
-
-  @override
-  String get educationGrowthProfileInterests => '興味・関心';
-
-  @override
-  String get educationGrowthProfileInterestsHint => 'カンマで区切る（例：Python、システム設計）';
-
-  @override
-  String get educationGrowthProfileLevel => 'レベル';
-
-  @override
-  String get educationGrowthProfileLearningPreference => '学習の好み';
-
-  @override
-  String get educationGrowthProfileFocusIntensity => '集中の強度';
-
-  @override
-  String get educationGrowthProfileSave => 'プロフィールを保存';
-
-  @override
-  String get educationPlanGenLabel => 'プランジェネレーター';
-
-  @override
-  String get educationPlanGenTitle => '明日のプラン';
-
-  @override
-  String get educationPlanGenTimeBudget => '時間予算';
-
-  @override
-  String get educationPlanGenFocus => '集中';
-
-  @override
-  String get educationPlanGenIncludeRoutineBlocks => 'ルーティンブロックを含める';
-
-  @override
-  String get educationPlanGenGenerate => '生成';
-
-  @override
-  String get educationPlanGenWhyThisPlan => 'なぜこのプラン？';
-
-  @override
-  String educationPlanGenTotalMinutes(Object minutes) {
-    return '合計：$minutes 分';
-  }
-
-  @override
-  String get educationPlanGenSaveTomorrowPlan => '明日のプランを保存';
-
-  @override
-  String get educationPlanFocusBalanced => 'バランス';
-
-  @override
-  String get educationPlanFocusDeadlineFirst => '締め切り優先';
-
-  @override
-  String get educationPlanFocusGoalFirst => '目標優先';
-
-  @override
-  String get educationWeeklyBudgetLabel => '週間予算';
-
-  @override
-  String get educationWeeklyBudgetTitle => '時間の配分';
-
-  @override
-  String get educationWeeklyBudgetPrompt => '今週は … 分あります';
-
-  @override
-  String get educationWeeklyBudgetAutoAllocate => '自動配分';
-
-  @override
-  String get educationWeeklyBudgetSuggestedAllocation => '推奨配分';
-
-  @override
-  String educationHeatmapLastNDays(Object days) {
-    return '直近 $days 日';
-  }
-
-  @override
-  String get educationDeadlineRadarHeader => '締め切り追跡';
-
-  @override
-  String get educationDeadlineRadarOverdue => '期限超過';
-
-  @override
-  String educationDeadlineRadarDaysLeft(Object days) {
-    return '$days日';
-  }
-
-  @override
-  String get educationBadgesTitle => '実績';
-
-  @override
-  String educationBadgesError(Object error) {
-    return 'エラー：$error';
-  }
-
-  @override
-  String get educationSettingsLabel => '設定';
-
-  @override
-  String get educationSettingsTitle => '学習設定';
-
-  @override
-  String get educationSettingsCloudBackupSync => 'クラウドバックアップと同期';
-
-  @override
-  String get educationSettingsSyncActive => '有効（最終同期：今日）';
-
-  @override
-  String get educationSettingsDisabled => '無効';
-
-  @override
-  String get educationSettingsDailyStudyGoal => '1日の学習目標';
-
-  @override
-  String educationSettingsMinutesForStreak(Object minutes) {
-    return '連続記録に $minutes 分';
-  }
-
-  @override
-  String get educationSettingsDeveloperDebug => '開発者 / デバッグ';
-
-  @override
-  String get educationSettingsSimulatePremium => 'プレミアムをシミュレート（Pro）';
-
-  @override
-  String get educationGrowthFeedTitle => '成長フィード';
-
-  @override
-  String get educationGrowthFeedArchivePremium => 'フィードのアーカイブはプレミアムで利用できます。';
-
-  @override
-  String educationGrowthFeedLoadError(Object error) {
-    return 'フィードを読み込めませんでした：$error';
-  }
-
-  @override
-  String get educationGrowthFeedEmptyState =>
-      'パーソナライズされたおすすめのために成長プロフィールを完成させましょう。';
-
-  @override
-  String educationGrowthFeedSource(Object source) {
-    return '出典：$source';
-  }
-
-  @override
-  String get educationGrowthFeedReadNow => '今すぐ読む';
-
-  @override
-  String get educationSkillRadarTitle => 'スキルレーダー';
-
-  @override
-  String get educationSkillRadarDialogTitle => 'スキルレーダー';
-
-  @override
-  String get educationSkillRadarDialogBody =>
-      'スコアは、追跡しているすべての科目におけるアクティビティの難易度、継続性、集中の規律に基づきます。過去のトレンドは今後のアップデートで提供されます。';
-
-  @override
-  String get educationSkillRadarOk => 'OK';
-
-  @override
-  String get educationSkillRadarEmpty => 'まだスキル分析はありません。';
-
-  @override
-  String get educationSkillRadarFootnote => 'アクティビティの難易度、継続性、集中に基づきます。';
-
-  @override
-  String get educationSrcTapToReveal => 'カードをタップして表示';
-
-  @override
-  String educationSrcRepetitionInterval(Object count, Object days) {
-    return '復習 #$count • 間隔：$days日';
-  }
-
-  @override
-  String get educationSrcNoDescription => '説明なし';
-
-  @override
-  String get educationSrcResponseAgain => 'もう一度';
-
-  @override
-  String get educationSrcResponseHard => '難しい';
-
-  @override
-  String get educationSrcResponseGood => '良い';
-
-  @override
-  String get educationSrcResponseEasy => '簡単';
-
-  @override
-  String get educationInsightsModalAcuteNoRisk => '緊急の締め切りリスクはありません。';
-
-  @override
-  String get educationInsightsModalDeadlineRiskWarning => '締め切りリスク警告';
-
-  @override
-  String educationInsightsModalDeadlineRiskBody(Object title) {
-    return '「$title」はまもなく締め切りです。現在、遅れています。';
-  }
-
-  @override
-  String get educationInsightsModalRiskProbability => 'リスク確率：68%';
-
-  @override
-  String get educationInsightsModalStudyCoach => '学習コーチ';
-
-  @override
-  String get educationInsightsModalCoachTip1 => '• 月曜日の継続が素晴らしいです！この勢いを保ちましょう。';
-
-  @override
-  String get educationInsightsModalCoachTip2 =>
-      '• 金融のセッションを2回逃しました。週末への再スケジュールを検討しましょう。';
-
-  @override
-  String get educationInsightsModalFullWeeklyReview => '完全な週間レビュー（プレミアム）';
-
-  @override
-  String get educationInsightsModalThisPeriod => 'この期間';
-
-  @override
-  String get educationInsightsModalThisWeek => '今週';
-
-  @override
-  String get educationInsightsModalThisMonth => '今月';
-
-  @override
-  String get educationInsightsModalStatTotal => '合計';
-
-  @override
-  String get educationInsightsModalStatTasks => 'タスク';
-
-  @override
-  String get educationInsightsModalStatCompletion => '達成率';
-
-  @override
-  String get educationSmartPlanLabel => 'スマートプラン';
-
-  @override
-  String get educationSmartPlanTitle => '明日のプランを作成';
-
-  @override
-  String educationSmartPlanTimeBudget(Object minutes) {
-    return '時間予算：$minutes 分';
-  }
-
-  @override
-  String get educationSmartPlanFocusMode => '集中モード';
-
-  @override
-  String get educationSmartPlanIncludeRoutineBlocks => 'ルーティンブロックを含める';
-
-  @override
-  String get educationSmartPlanGenerating => '生成中…';
-
-  @override
-  String get educationSmartPlanGenerate => 'プランを生成';
-
-  @override
-  String get educationSmartPlanCreated => 'プランを作成しました！';
-
-  @override
-  String educationPomodoroMiniActive(Object time) {
-    return '稼働中 — $time';
-  }
-
-  @override
-  String get educationPomodoroMiniLabel => 'ポモドーロ';
-
-  @override
-  String educationPomodoroMiniTodaySessions(Object sessions, Object minutes) {
-    return '今日：$sessions セッション（$minutes 分）';
-  }
-
-  @override
-  String get educationRangeLabel => '範囲';
-
-  @override
-  String get educationRangeSelectTitle => '範囲を選択';
-
-  @override
-  String get educationRangeWeek => '週';
-
-  @override
-  String get educationRangeMonth => '月';
-
-  @override
-  String get educationRangeYear => '年';
-
-  @override
-  String get educationTomorrowPlanCardTitle => '明日のプラン';
-
-  @override
-  String educationTomorrowPlanLoadError(Object error) {
-    return 'プランを読み込めませんでした：$error';
-  }
-
-  @override
-  String get educationTomorrowPlanEmpty => '明日のプランはありません。';
-
-  @override
-  String get educationTomorrowPlanGenerateSmart => 'スマートプランを生成';
-
-  @override
-  String get educationTomorrowPlanBudgetHint => 'AIが目標と締め切りに基づいて時間を配分します。';
-
-  @override
-  String educationTomorrowPlanFocus(Object mode) {
-    return '集中：$mode';
-  }
-
-  @override
-  String get educationTomorrowPlanWhyDeadlineFirst =>
-      'なぜ？集中モードが「締め切り優先」に設定されているため、試験が優先されました。';
-
-  @override
-  String get educationHeroPlanButton => 'プラン';
 
   @override
   String get educationAnalyticsAppBar => '学習 · 分析';
@@ -2326,12 +1506,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get financeGoalsHeaderLabel => '目標の総進捗';
 
   @override
-  String get financeGoalsNewGoalChip => '+ 新しい目標';
-
-  @override
-  String get financeGoalsArchiveChip => 'アーカイブ';
-
-  @override
   String get financeNewsSectionMarketSummary => '市場サマリー';
 
   @override
@@ -2634,18 +1808,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthBodyTrackingTitle => '身体トラッキング。';
 
   @override
-  String get healthKpiWeight => '体重';
-
-  @override
-  String get healthKpiWaist => 'ウエスト';
-
-  @override
-  String get healthKpiBodyFat => '体脂肪 %';
-
-  @override
-  String get healthKpiMuscle => '筋肉 %';
-
-  @override
   String get healthWeightTrend90d => '体重トレンド · 90日';
 
   @override
@@ -2862,42 +2024,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthWhenHigh => '高いとき';
 
   @override
-  String get healthCategoryHematology => '血液学';
-
-  @override
-  String get healthCategoryMetabolic => '代謝';
-
-  @override
-  String get healthCategoryLipid => '脂質';
-
-  @override
-  String get healthCategoryLiver => '肝臓';
-
-  @override
-  String get healthCategoryKidney => '腎臓';
-
-  @override
-  String get healthCategoryThyroid => '甲状腺';
-
-  @override
-  String get healthCategoryHormone => 'ホルモン';
-
-  @override
-  String get healthCategoryVitamin => 'ビタミン';
-
-  @override
-  String get healthCategoryMineral => 'ミネラル';
-
-  @override
-  String get healthCategoryInflammation => '炎症';
-
-  @override
-  String get healthCategoryCardiac => '心臓';
-
-  @override
-  String get healthStatusBorderlineShort => '境界';
-
-  @override
   String get healthTrainingManagementTitle => 'トレーニング管理';
 
   @override
@@ -2986,99 +2112,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String homeMetricHabits(Object count) {
     return '$count 個の習慣';
   }
-
-  @override
-  String get homeFocusAllGood => 'すべて順調です — 今日を楽しみましょう！';
-
-  @override
-  String get homeFocusActionDashboard => 'ダッシュボードへ';
-
-  @override
-  String get homeFocusHealthDeclining => '健康指標が低下しています — 今日は回復の日にしましょう。';
-
-  @override
-  String get homeFocusActionHealthPanel => '健康パネル';
-
-  @override
-  String get homeFocusSleepDebt => '睡眠負債がたまっています — 今夜は早く寝ましょう。';
-
-  @override
-  String get homeFocusActionSleepTracking => '睡眠トラッキング';
-
-  @override
-  String get homeFocusFitnessStreakBroken => 'トレーニングの連続記録が途切れました — 今日また始めましょう。';
-
-  @override
-  String get homeFocusActionWorkout => 'トレーニング';
-
-  @override
-  String homeFocusFitnessIdleDays(Object days) {
-    return '$days 日間トレーニングしていません。';
-  }
-
-  @override
-  String get homeFocusLowAdherence => '週間の健康習慣の達成度が低めです — 小さな一歩から始めましょう。';
-
-  @override
-  String get homeFocusEducationDeclining => '学習の勢いが落ちています — 今日は30分勉強しましょう。';
-
-  @override
-  String get homeFocusActionLessonPlan => '学習プラン';
-
-  @override
-  String get homeFocusEducationStreakBroken => '学習の連続記録が途切れました — 今日また始めましょう。';
-
-  @override
-  String homeFocusLowWeeklyHours(Object hours) {
-    return '今週はまだ $hours 時間しか勉強していません。';
-  }
-
-  @override
-  String get homeFocusActionStartStudying => '勉強を始める';
-
-  @override
-  String get homeFocusLowCompletion => '完了率が50%を下回っています — タスクを1つ終わらせましょう。';
-
-  @override
-  String get homeFocusActionTasks => 'タスク';
-
-  @override
-  String get homeFocusFinanceDeclining => '財務状況が悪化しています — 支出を見直しましょう。';
-
-  @override
-  String get homeFocusActionFinancePanel => 'ファイナンスパネル';
-
-  @override
-  String get homeFocusLowSavings => '貯蓄率が10%を下回っています — 予算を確認しましょう。';
-
-  @override
-  String get homeFocusActionBudget => '予算';
-
-  @override
-  String homeFocusPortfolioLoss(Object percent) {
-    return '今月、ポートフォリオの価値が $percent% 下落しました。';
-  }
-
-  @override
-  String get homeFocusActionPortfolio => 'ポートフォリオ';
-
-  @override
-  String get homeFocusLifeDeclining => '生活のバランスが崩れています — 優先順位を見直しましょう。';
-
-  @override
-  String get homeFocusActionLifePanel => 'ライフパネル';
-
-  @override
-  String get homeFocusStrategicDrift => '戦略のずれの警告 — 目標と再び整合させましょう。';
-
-  @override
-  String get homeFocusActionGoals => '目標';
-
-  @override
-  String get homeFocusLowAlignment => '整合性スコアが低めです — ビジョンを更新しましょう。';
-
-  @override
-  String get homeFocusActionVision => 'ビジョン';
 
   @override
   String get lifeTopBarHome => '領域 · ライフ';
@@ -3808,9 +2841,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lifeProjectRequiredResources => '必要なリソース';
 
   @override
-  String get lifeQpCardNoGoals => 'まだ目標が追加されていません';
-
-  @override
   String get miscVehicleTopBarLabel => '分野 · 車両';
 
   @override
@@ -3896,74 +2926,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get miscVehicleKpiMonthlySub => '燃料 + 整備';
-
-  @override
-  String get miscExpenseDialogTitle => '支出を追加';
-
-  @override
-  String get miscExpenseTypeLabel => '支出タイプ';
-
-  @override
-  String get miscExpenseTypeFuel => '燃料';
-
-  @override
-  String get miscExpenseTypeService => '整備';
-
-  @override
-  String get miscExpenseTypeInsurance => '保険';
-
-  @override
-  String get miscExpenseTypeTax => '税金';
-
-  @override
-  String get miscExpenseTypeOther => 'その他';
-
-  @override
-  String get miscExpenseAmountLabel => '金額 (TRY)';
-
-  @override
-  String get miscDateLabel => '日付';
-
-  @override
-  String get miscNoteLabel => 'メモ';
-
-  @override
-  String get miscNoteOptionalHint => '任意のメモ...';
-
-  @override
-  String get miscExpenseAmountRequired => '金額を入力してください';
-
-  @override
-  String miscErrorWithDetail(Object error) {
-    return 'エラー: $error';
-  }
-
-  @override
-  String get miscAddVehicleTitle => '新しい車両を追加';
-
-  @override
-  String get miscVehicleNameLabel => '車両名';
-
-  @override
-  String get miscVehicleMakeLabel => 'メーカー';
-
-  @override
-  String get miscVehicleModelLabel => 'モデル';
-
-  @override
-  String get miscVehicleYearLabel => '年式';
-
-  @override
-  String get miscVehicleMileageLabel => '走行距離';
-
-  @override
-  String get miscVehicleFuelTypeLabel => '燃料タイプ';
-
-  @override
-  String get miscAddVehicleButton => '車両を追加';
-
-  @override
-  String get miscVehicleAllFieldsRequired => 'すべての項目を入力してください';
 
   @override
   String get miscProgramsTopBarLabel => 'プログラム';
@@ -4190,25 +3152,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscZRaporuProcessing => 'レポートを処理中...';
 
   @override
-  String get miscZRaporuSpeechUnavailable => '音声認識を読み込めません';
-
-  @override
-  String miscZRaporuProcessingError(Object error) {
-    return 'レポートを処理中: $error';
-  }
-
-  @override
-  String get miscPaywallHero => 'Premium で\nもっと深く。';
-
-  @override
-  String get miscPaywallTagline => '\"オンデバイスAIの洞察 · 領域横断の相関 · 無制限トラッキング。\"';
-
-  @override
-  String miscPaywallProductsLoadError(Object error) {
-    return '$error';
-  }
-
-  @override
   String get miscPaywallDisclaimerHeader => 'お知らせ';
 
   @override
@@ -4225,75 +3168,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscPaywallPrivacyNotice => 'プライバシーに関する通知';
 
   @override
-  String get miscPaywallTierFreeTagline => '「ジャーナルを知る。」';
-
-  @override
-  String get miscPaywallFreeFeature1 => '5つのライフ領域 — 基本トラッキング';
-
-  @override
-  String get miscPaywallFreeFeature2 => 'クイック追加 + 手動記録';
-
-  @override
-  String get miscPaywallFreeFeature3 => '週間ダイジェスト';
-
-  @override
-  String get miscPaywallFreeFeature4 => 'アクティブなルーティンは最大5件';
-
-  @override
-  String get miscPaywallFreeCta => '現在のプラン';
-
-  @override
-  String get miscPaywallTierPlusTagline => '「ジャーナルを育てる。」';
-
-  @override
-  String get miscPaywallPlusFeature1 => 'トラッカーとルーティンが無制限';
-
-  @override
-  String get miscPaywallPlusFeature2 => 'オンデバイスAIジャーナル分析';
-
-  @override
-  String get miscPaywallPlusFeature3 => '領域横断の相関インサイト';
-
-  @override
-  String get miscPaywallPlusFeature4 => 'HealthKit / Health Connect 連携';
-
-  @override
-  String get miscPaywallPlusFeature5 => '月間ダイジェスト';
-
-  @override
-  String get miscPaywallPlusCta => 'Plus にする';
-
-  @override
-  String get miscPaywallTierProTagline => '「ジャーナルに語らせる。」';
-
-  @override
-  String get miscPaywallProFeature1 => 'Plusのすべて';
-
-  @override
-  String get miscPaywallProFeature2 => '音声Zレポート — AIによる夜の振り返り';
-
-  @override
-  String get miscPaywallProFeature3 => '高度な分析とトレンド';
-
-  @override
-  String get miscPaywallProFeature4 => '暗号化クラウド同期とバックアップ';
-
-  @override
-  String get miscPaywallProFeature5 => 'データエクスポート（CSV/JSON）';
-
-  @override
-  String miscPaywallProCta(Object price) {
-    return 'Pro にする · $price';
-  }
-
-  @override
-  String get miscPaywallPeriodMonthly => '/月';
-
-  @override
   String get miscPaywallFree => '無料';
-
-  @override
-  String get miscPaywallRecommended => 'おすすめ';
 
   @override
   String get miscPaywallProductUnavailable =>
@@ -4370,287 +3245,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscWeeklyPastReports => '過去のレポート（28）';
 
   @override
-  String miscPlaceholderModuleDisabledTitle(Object module) {
-    return '$module は無効です';
-  }
-
-  @override
-  String get miscPlaceholderModuleDisabledSubtitle =>
-      'トラッキングを始めるには、設定 > プロフィールからモジュールを有効にしてください。';
-
-  @override
-  String get miscPlaceholderGoToSettings => '設定へ移動';
-
-  @override
-  String miscPlaceholderNoLogsTitle(Object module) {
-    return '$module のデータはまだありません';
-  }
-
-  @override
-  String get miscPlaceholderNoLogsSubtitle => '「今日」画面でログを記録すると、分析がここに表示されます。';
-
-  @override
-  String get miscPlaceholderGoToToday => '「今日」へ移動';
-
-  @override
-  String get miscPlaceholderInsightsPreparingTitle => 'インサイトを準備中です';
-
-  @override
-  String get miscPlaceholderInsightsPreparingSubtitle =>
-      '数日間トラッキングを続けると、ここに要約が表示されます。記録を続けましょう！';
-
-  @override
-  String get miscPlaceholderDataCorruptedTitle => '問題が発生しました';
-
-  @override
-  String miscPlaceholderDataCorruptedSubtitle(Object module) {
-    return '$module のデータを読み込めませんでした。後でもう一度お試しください。';
-  }
-
-  @override
   String get miscErrorStateTitle => '問題が発生しました';
-
-  @override
-  String get miscRetry => '再試行';
-
-  @override
-  String get miscQuickAddTitle => 'クイック追加';
-
-  @override
-  String get miscQuickAddBack => '戻る';
-
-  @override
-  String get miscQuickAddWater => '水分';
-
-  @override
-  String get miscQuickAddMeal => '食事';
-
-  @override
-  String get miscQuickAddMedication => '薬';
-
-  @override
-  String get miscQuickAddWeight => '体重';
-
-  @override
-  String get miscQuickAddMood => '気分';
-
-  @override
-  String get miscQuickAddSleep => '睡眠';
-
-  @override
-  String get miscQuickAddExpense => '支出';
-
-  @override
-  String get miscQuickAddIncome => '収入';
-
-  @override
-  String get miscQuickAddNote => 'メモ';
-
-  @override
-  String get miscQuickAddExercise => '運動';
-
-  @override
-  String get miscQuickAddSteps => '歩数';
-
-  @override
-  String get miscQuickAddRoutine => 'ルーティン';
-
-  @override
-  String get miscQuickAddSave => '保存';
-
-  @override
-  String get miscWaterFormTitle => '水分を追加';
-
-  @override
-  String get miscWaterFormSelectAmount => '量を選択：';
-
-  @override
-  String get miscWeightFormTitle => '体重を記録';
-
-  @override
-  String get miscWeightFormHint => '体重 (kg)';
-
-  @override
-  String get miscMoodFormTitle => '気分はどうですか？';
-
-  @override
-  String get miscMoodVeryBad => 'とても悪い';
-
-  @override
-  String get miscMoodBad => '悪い';
-
-  @override
-  String get miscMoodNormal => '普通';
-
-  @override
-  String get miscMoodGood => '良い';
-
-  @override
-  String get miscMoodGreat => '最高';
-
-  @override
-  String get miscExpenseFormTitle => '支出を追加';
-
-  @override
-  String get miscAmountTryHint => '金額 (TRY)';
-
-  @override
-  String get miscCategoryLabel => 'カテゴリー：';
-
-  @override
-  String get miscExpenseCatFood => '食料品';
-
-  @override
-  String get miscExpenseCatTransport => '交通';
-
-  @override
-  String get miscExpenseCatShopping => '買い物';
-
-  @override
-  String get miscExpenseCatBill => '請求';
-
-  @override
-  String get miscExpenseCatHealth => '健康';
-
-  @override
-  String get miscExpenseCatEducation => '教育';
-
-  @override
-  String get miscExpenseCatEntertainment => '娯楽';
-
-  @override
-  String get miscCategoryOther => 'その他';
-
-  @override
-  String get miscIncomeFormTitle => '収入を追加';
-
-  @override
-  String get miscIncomeCatSalary => '給与';
-
-  @override
-  String get miscIncomeCatFreelance => 'フリーランス';
-
-  @override
-  String get miscIncomeCatInvestment => '投資';
-
-  @override
-  String get miscIncomeCatGift => '贈り物';
-
-  @override
-  String get miscIncomeCatRefund => '返金';
-
-  @override
-  String get miscNoteFormTitle => 'クイックメモ';
-
-  @override
-  String get miscNoteFormHint => 'メモを入力...';
-
-  @override
-  String get miscSleepFormTitle => '睡眠を記録';
-
-  @override
-  String get miscSleepDurationLabel => '時間：';
-
-  @override
-  String miscSleepHoursValue(Object hours) {
-    return '$hours時間';
-  }
-
-  @override
-  String get miscSleepQualityLabel => '質：';
-
-  @override
-  String get miscMedicationFormTitle => '服薬トラッカー';
-
-  @override
-  String get miscMedicationTodayLabel => '今日の薬：';
-
-  @override
-  String get miscMedVitaminD => 'ビタミンD';
-
-  @override
-  String get miscMedOmega3 => 'オメガ3';
-
-  @override
-  String get miscMedMultivitamin => 'マルチビタミン';
-
-  @override
-  String get miscMedProbiotic => 'プロバイオティクス';
-
-  @override
-  String get miscMedIron => '鉄分';
-
-  @override
-  String get miscMedMagnesium => 'マグネシウム';
-
-  @override
-  String get miscExerciseFormTitle => '運動を追加';
-
-  @override
-  String get miscExerciseDurationHint => '時間（分）';
-
-  @override
-  String get miscExerciseTypeLabel => '種類：';
-
-  @override
-  String get miscExerciseRunning => 'ランニング';
-
-  @override
-  String get miscExerciseWalking => 'ウォーキング';
-
-  @override
-  String get miscExerciseWeights => 'ウェイト';
-
-  @override
-  String get miscExerciseYoga => 'ヨガ';
-
-  @override
-  String get miscExerciseSwimming => '水泳';
-
-  @override
-  String get miscExerciseCycling => 'サイクリング';
-
-  @override
-  String get miscExercisePilates => 'ピラティス';
-
-  @override
-  String get miscStepsFormTitle => '歩数';
-
-  @override
-  String get miscStepsFormHint => '歩数';
-
-  @override
-  String get miscMealFormTitle => '食事を追加';
-
-  @override
-  String get miscMealNameHint => '食事名';
-
-  @override
-  String get miscMealCaloriesHint => 'カロリー (kcal)';
-
-  @override
-  String get miscRoutineFormTitle => '毎日のルーティン';
-
-  @override
-  String get miscRoutineTodayLabel => '今日のルーティン：';
-
-  @override
-  String get miscRoutineMorningMeditation => '朝の瞑想';
-
-  @override
-  String get miscRoutineBreakfast => '朝食';
-
-  @override
-  String get miscRoutineExercise => '運動';
-
-  @override
-  String get miscRoutineReading => '読書';
-
-  @override
-  String get miscRoutineJournaling => 'ジャーナリング';
-
-  @override
-  String get miscRoutineEarlySleep => '早寝';
 
   @override
   String get onboardingConsentDialogTitle => '最終確認';
@@ -4979,9 +3574,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingWizardBack => '戻る';
 
   @override
-  String get onboardingWizardNext => '次へ';
-
-  @override
   String get onboardingFinanceAppBarTitle => 'ファイナンス設定';
 
   @override
@@ -5235,9 +3827,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routinesDeleteRoutineButton => 'ルーティンを削除';
 
   @override
-  String get routinesTypeAvoidLabel => 'やめる';
-
-  @override
   String get routinesTemplateSourceLabel => 'テンプレートの出典';
 
   @override
@@ -5342,12 +3931,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get routinesBuilderPickDaySnack => '少なくとも1日を選んでください';
-
-  @override
-  String get routinesBuilderFreqEveryDay => '毎日';
-
-  @override
-  String get routinesBuilderFreqSpecificDaysValue => '毎週特定の曜日';
 
   @override
   String get routinesAvoidExplainer =>
@@ -5559,34 +4142,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routinesMonthDec => '12月';
 
   @override
-  String get routinesAnalyticsWeekdayMon => '月';
-
-  @override
-  String get routinesAnalyticsWeekdayTue => '火';
-
-  @override
-  String get routinesAnalyticsWeekdayWed => '水';
-
-  @override
-  String get routinesAnalyticsWeekdayThu => '木';
-
-  @override
-  String get routinesAnalyticsWeekdayFri => '金';
-
-  @override
-  String get routinesAnalyticsWeekdaySat => '土';
-
-  @override
-  String get routinesAnalyticsWeekdaySun => '日';
-
-  @override
   String get settingsTopBarTitle => '設定';
 
   @override
   String get settingsHeroTitle => '私。';
-
-  @override
-  String get settingsSectionAppearance => '外観';
 
   @override
   String get settingsSectionProfile => 'プロフィール';
@@ -5863,15 +4422,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get settingsThemeSystem => 'システム';
-
-  @override
-  String get settingsThemeLight => 'ライト';
-
-  @override
-  String get settingsThemeDark => 'ダーク';
-
-  @override
   String get settingsHouseholdCreateDialogTitle => '世帯を作成';
 
   @override
@@ -6047,22 +4597,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMemoryFooter => 'AIは応答のたびにこれらの事実を読み取り、あなた向けに最適化します。';
 
   @override
-  String settingsMemoryFactMeta(Object date) {
-    return '$date に追加';
-  }
-
-  @override
-  String get settingsMemoryEmptyCategoryQuote => '「このカテゴリにはまだ何も保存されていません。」';
-
-  @override
-  String get settingsMemoryEmptyAllQuote =>
-      '「あなたについてまだ何も覚えていません。アプリを使ううちに学びます — または上のボックスに何か書いてください。」';
-
-  @override
-  String get settingsMemoryEmptyExamples =>
-      '例：「乳糖に敏感です」「朝9〜11時は集中力が高い」「月曜はやる気が低い」。';
-
-  @override
   String get settingsMentorSaveButton => '保存';
 
   @override
@@ -6100,19 +4634,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsProfileFieldBirthDate => '生年月日';
 
   @override
-  String get settingsProfilePickerPlaceholder => '選択...';
-
-  @override
   String get settingsProfileFieldGender => '性別';
-
-  @override
-  String get settingsProfileGenderMale => '男性';
-
-  @override
-  String get settingsProfileGenderFemale => '女性';
-
-  @override
-  String get settingsProfileOptionOther => 'その他';
 
   @override
   String get settingsProfileFieldHeight => '身長 (cm)';
@@ -6125,21 +4647,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsProfileFieldChronicDiseases => '慢性疾患';
-
-  @override
-  String get settingsProfileChronicDiabetes => '糖尿病';
-
-  @override
-  String get settingsProfileChronicHypertension => '高血圧';
-
-  @override
-  String get settingsProfileChronicAsthma => '喘息';
-
-  @override
-  String get settingsProfileChronicHeart => '心臓';
-
-  @override
-  String get settingsProfileChronicThyroid => '甲状腺';
 
   @override
   String get settingsProfileFieldAllergies => 'アレルギー';
@@ -6193,12 +4700,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsProfileUpdatedSnack => 'プロフィールを更新しました';
 
   @override
-  String get todaySectionDomains => '今日の各分野';
-
-  @override
-  String get todayDomainHealth => '健康';
-
-  @override
   String get todayDomainFinance => 'ファイナンス';
 
   @override
@@ -6209,34 +4710,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get todayDomainVehicle => '車両';
-
-  @override
-  String todayFinanceDailyNet(Object net) {
-    return '本日 $net';
-  }
-
-  @override
-  String todayEducationTasksPending(Object count) {
-    return '$count 件のタスク待ち';
-  }
-
-  @override
-  String todayLifeAlignment(Object score) {
-    return '整合度 $score/10';
-  }
-
-  @override
-  String todayHealthSleepMetric(Object hours, Object minutes) {
-    return '睡眠 $hours時間$minutes分';
-  }
-
-  @override
-  String get todayVehicleNoneAdded => '車両が未登録';
-
-  @override
-  String todayVehicleService(Object date) {
-    return '点検 $date';
-  }
 
   @override
   String get todayGreetingMorning => 'おはようございます';
@@ -6287,18 +4760,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get todayJournalDefaultTitle => 'ジャーナル';
-
-  @override
-  String get todayJournalSavedSnack => 'ジャーナルを保存しました';
-
-  @override
-  String get todayZReportTitle => '5分で今日を振り返る';
-
-  @override
-  String get todayZReportSubtitle => 'Zレポート · 一日の振り返り';
-
-  @override
-  String get todayZReportStart => '開始';
 
   @override
   String get todayMonthJanuary => '1月';
@@ -6649,9 +5110,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get todayLifestyleSavedSnack => 'ライフスタイル日記を保存しました';
 
   @override
-  String get todayAiParseTimeout => 'AIサービスがタイムアウトしました。もう一度お試しください。';
-
-  @override
   String authResetLinkSent(Object email) {
     return 'リセットリンクを $email に送信しました';
   }
@@ -6974,12 +5432,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authSignIn => 'ログイン';
 
   @override
-  String get authContinueWithApple => 'Appleで続行';
-
-  @override
-  String get authContinueWithGoogle => 'Googleで続行';
-
-  @override
   String get authLegalPrefix => '続行すると、';
 
   @override
@@ -7041,29 +5493,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get routineReminderActionDone => '完了';
-
-  @override
-  String get educationInsightsHeaderLabel => 'インサイト';
-
-  @override
-  String educationInsightsLoadError(Object error) {
-    return 'エラー: $error';
-  }
-
-  @override
-  String get educationTaskTitleRequiredSnack => 'タイトルが必要です';
-
-  @override
-  String get educationTaskTitleLabel => 'タイトル';
-
-  @override
-  String get educationTaskPickDateButton => '選択';
-
-  @override
-  String get educationTaskPriorityLabel => '優先度';
-
-  @override
-  String get educationTaskTrackerNone => 'なし';
 
   @override
   String get logEditTopBarLabel => 'ログ · 編集';
@@ -8284,13 +6713,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get twinStateRich => 'あなたをよく知っています。聞きたいことはありますか？';
 
   @override
-  String get twinStateInsight => 'あなたの2本の糸が、いま触れ合いました。';
-
-  @override
   String get twinStateDormant => 'ここにいます、待っています。準備ができたら戻ってきて。';
-
-  @override
-  String get twinStateReturn => 'おかえりなさい。続きから始めましょう。';
 
   @override
   String get twinLabel => 'あなたのツイン';

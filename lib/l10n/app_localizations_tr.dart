@@ -9,12 +9,6 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get appTitle => 'LifeOS';
-
-  @override
-  String get dashboard => 'Ana Sayfa';
-
-  @override
   String get health => 'Sağlık';
 
   @override
@@ -28,9 +22,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profile => 'Profil';
-
-  @override
-  String get settings => 'Ayarlar';
 
   @override
   String get steps => 'Adımlar';
@@ -54,25 +45,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get journal => 'Günlük';
 
   @override
-  String get aiCompanion => 'AI Asistan';
-
-  @override
-  String get zReport => 'Z-Raporu';
-
-  @override
   String get vehicle => 'Araç';
 
   @override
   String get today => 'Bugün';
-
-  @override
-  String get goodMorning => 'Günaydın';
-
-  @override
-  String get goodAfternoon => 'İyi Günler';
-
-  @override
-  String get goodEvening => 'İyi Akşamlar';
 
   @override
   String get save => 'Kaydet';
@@ -102,37 +78,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get success => 'Başarılı';
 
   @override
-  String get noData => 'Veri bulunamadı';
-
-  @override
   String get retry => 'Tekrar Dene';
-
-  @override
-  String get letsStart => 'Başlayalım';
-
-  @override
-  String get dailySummary => 'Günlük Özet';
-
-  @override
-  String get weeklyReport => 'Haftalık Rapor';
-
-  @override
-  String get notifications => 'Bildirimler';
-
-  @override
-  String get darkMode => 'Karanlık Mod';
-
-  @override
-  String get language => 'Dil';
-
-  @override
-  String get dataSync => 'Veri Senkronizasyonu';
-
-  @override
-  String get privacy => 'Gizlilik';
-
-  @override
-  String get about => 'Hakkında';
 
   @override
   String get version => 'Versiyon';
@@ -184,81 +130,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get subscriptionActivated => 'Aboneliğin başarıyla aktifleşti.';
 
   @override
-  String get productsLoadError => 'Ürünler yüklenirken bir hata oluştu.';
-
-  @override
-  String get continueFree => 'Ücretsiz ile Devam Et';
-
-  @override
-  String get startSubscription => 'Aboneliği Başlat';
-
-  @override
-  String get premiumTagline =>
-      'Yaşamının her alanını birbirine bağlayan, AI destekli kişisel mentor.';
-
-  @override
-  String get deleteEntryTitle => 'Kaydı sil?';
-
-  @override
-  String get deleteEntryConfirm => 'Bu kaydı silmek istediğinden emin misin?';
-
-  @override
-  String get noVehiclesYet => 'Henüz araç eklemediniz';
-
-  @override
   String get addVehicle => 'Araç Ekle';
-
-  @override
-  String get vehicleMaintenanceTip =>
-      'Aracınızın bakım tarihi yaklaşıyor. Randevu almayı unutmayın!';
 
   @override
   String get invalidNumber => 'Lütfen geçerli bir sayı gir';
 
   @override
-  String get noSubscriptionsYet => 'Henüz abonelik eklenmemiş';
-
-  @override
-  String get addSubscriptionHint => 'Sağ üstteki + butonuyla ekleyin';
-
-  @override
-  String get pleaseEnterSubscriptionName => 'Lütfen abonelik adını girin';
-
-  @override
-  String get pleaseEnterValidAmount => 'Lütfen geçerli bir tutar girin';
-
-  @override
-  String get pleaseSelectCategory => 'Lütfen bir kategori seçin';
-
-  @override
-  String get searchMemoryFragments => 'Bellek parçalarında ara…';
-
-  @override
   String get biologicalAge => 'Biyolojik Yaş';
-
-  @override
-  String get lifeEnergyScore => 'Yaşam Enerjisi';
-
-  @override
-  String get mentorPersona => 'Mentor Karakteri';
-
-  @override
-  String get mentorCalm => 'Sakin Koç';
-
-  @override
-  String get mentorTough => 'Sert Koç';
-
-  @override
-  String get mentorStoic => 'Stoik Bilge';
-
-  @override
-  String get explainScore => 'Bu skor nasıl hesaplandı?';
-
-  @override
-  String get lifetimeAccess => 'Ömür Boyu';
-
-  @override
-  String get oneTimePayment => 'Tek seferlik ödeme';
 
   @override
   String get brainTopBarLabel => 'Beyin';
@@ -709,86 +587,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yakalanan veriler cihazında kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
 
   @override
-  String get brainPaywallTopBar => 'Planlar';
-
-  @override
-  String get brainPaywallSubtitle =>
-      'Beynini ne kadar açacağını sen seç. Her zaman tek dokunuşla yükseltebilir ya da düşürebilirsin.';
-
-  @override
-  String get brainPaywallFootnote =>
-      'Abonelikler App Store / Google Play üzerinden yönetilir; dilediğin an iptal edebilirsin. Beynin her planda %100 cihazında ve şifreli kalır.';
-
-  @override
-  String get brainPaywallPlanFreeName => 'Free';
-
-  @override
-  String get brainPaywallPlanFreeTagline =>
-      'Tek alanda temel takip — ücretsiz başla.';
-
-  @override
-  String get brainPaywallPlanFreeCta => 'Ücretsiz devam et';
-
-  @override
-  String get brainPaywallPlanMidName => 'Orta';
-
-  @override
-  String get brainPaywallPlanMidTagline =>
-      'AI beyni + tüm alanlar + alanlar-arası içgörü.';
-
-  @override
-  String get brainPaywallPlanMidCta => 'Orta\'ya geç';
-
-  @override
-  String get brainPaywallPlanFullName => 'Tam';
-
-  @override
-  String get brainPaywallPlanFullTagline =>
-      'Her şey açık — canlı veri ve sınırsız geçmiş dahil.';
-
-  @override
-  String get brainPaywallPlanFullCta => 'Tam\'a yükselt';
-
-  @override
-  String get brainPaywallCapMultiDomain => 'Tüm yaşam alanları';
-
-  @override
-  String get brainPaywallCapAiBrain => 'AI beyni (cihaz-içi Gemma)';
-
-  @override
-  String get brainPaywallCapCrossDomain => 'Alanlar-arası içgörü';
-
-  @override
-  String get brainPaywallCapVoiceZReport => 'Sesli Z-rapor';
-
-  @override
-  String get brainPaywallCapPhotoAnalysis => 'Yemek fotoğrafı analizi';
-
-  @override
-  String get brainPaywallCapExternalData => 'Canlı fiyat/haber/hava';
-
-  @override
-  String get brainPaywallCapUnlimitedHistory => 'Sınırsız geçmiş';
-
-  @override
-  String get brainPaywallTrialBannerBold => '1 ay ücretsiz deneme';
-
-  @override
-  String get brainPaywallTrialBannerRest => ' — tüm alanlar açık.';
-
-  @override
-  String brainPaywallFreeLimitNote(Object days) {
-    return 'Tek alan · Son $days gün';
-  }
-
-  @override
-  String get brainPaywallRecommendedBadge => 'Önerilen';
-
-  @override
-  String get brainPaywallPurchaseSoon =>
-      'Abonelik satın alma yakında — store kurulumu tamamlandığında aktif olur.';
-
-  @override
   String get brainCycleOptInQuestion => 'Regl / döngü takip etmek ister misin?';
 
   @override
@@ -952,9 +750,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainStreakBadgeDay => 'gün';
-
-  @override
-  String get brainDomainDefaultEmpty => 'Henüz veri yok. İlk girişini yap.';
 
   @override
   String get brainDomainAddAction => '+ Ekle';
@@ -1325,642 +1120,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get educationWeeklyReviewAutoAdjustGoals =>
       'Hedefleri Otomatik Ayarla';
-
-  @override
-  String get educationTrackerSheetTitleRequired => 'Başlık gerekli';
-
-  @override
-  String get educationTrackerSheetEditLabel => 'TAKİPÇİ DÜZENLE';
-
-  @override
-  String get educationTrackerSheetAddLabel => 'TAKİPÇİ EKLE';
-
-  @override
-  String get educationTrackerSheetUpdateTitle => 'Takipçiyi Güncelle';
-
-  @override
-  String get educationTrackerSheetNewTitle => 'Yeni Takipçi';
-
-  @override
-  String get educationTrackerSheetType => 'Tür';
-
-  @override
-  String get educationTrackerSheetTitle => 'Başlık';
-
-  @override
-  String get educationTrackerSheetWeeklyHours => 'Haftalık (saat)';
-
-  @override
-  String get educationTrackerSheetMonthlyHours => 'Aylık (saat)';
-
-  @override
-  String get educationTrackerSheetYearlyHours => 'Yıllık (saat)';
-
-  @override
-  String get educationTrackerSheetDeadlineOptional => 'Son tarih (opsiyonel)';
-
-  @override
-  String get educationTrackerSheetNone => 'Yok';
-
-  @override
-  String get educationTrackerSheetClear => 'Temizle';
-
-  @override
-  String get educationTrackerSheetPick => 'Seç';
-
-  @override
-  String get educationTrackerSheetPriority => 'Öncelik';
-
-  @override
-  String get educationTrackerSheetLinkOptional => 'Link (opsiyonel)';
-
-  @override
-  String get educationTrackerSheetNotesOptional => 'Notlar (opsiyonel)';
-
-  @override
-  String get educationTrackerSheetSave => 'Kaydet';
-
-  @override
-  String get educationTrackerSheetAddTracker => 'Takipçi Ekle';
-
-  @override
-  String get educationTrackerTypeUniversityCourse => 'Üniversite dersi';
-
-  @override
-  String get educationTrackerTypeOnlineCourse => 'Online kurs';
-
-  @override
-  String get educationTrackerTypeExamPrep => 'Sınav hazırlığı';
-
-  @override
-  String get educationTrackerTypeReading => 'Okuma';
-
-  @override
-  String get educationTrackerTypeProjectLearning => 'Proje öğrenimi';
-
-  @override
-  String get educationTaskSheetNewTask => 'YENİ GÖREV';
-
-  @override
-  String get educationTaskSheetAddTask => 'Görev Ekle';
-
-  @override
-  String get educationTaskSheetDeadline => 'Son tarih';
-
-  @override
-  String get educationTaskSheetOptional => 'Opsiyonel';
-
-  @override
-  String get educationTaskSheetEstimatedMinutesOptional =>
-      'Tahmini dakika (opsiyonel)';
-
-  @override
-  String get educationTaskSheetTrackerOptional => 'Takipçi (opsiyonel)';
-
-  @override
-  String get educationInsightsLabel => 'İÇGÖRÜLER';
-
-  @override
-  String get educationInsightsTitle => 'Eğitim İçgörüleri';
-
-  @override
-  String get educationInsightsThisPeriod => 'BU PERİYOT';
-
-  @override
-  String educationInsightsStudyVsGoal(Object hours, Object percent) {
-    return '${hours}sa çalışma · hedefin %$percent';
-  }
-
-  @override
-  String educationInsightsTasksCompleted(Object done, Object total) {
-    return '$done/$total görev tamamlandı';
-  }
-
-  @override
-  String get educationInsightsTrackers => 'TAKİPÇİLER';
-
-  @override
-  String educationInsightsTopTracker(Object title) {
-    return 'En çok: $title';
-  }
-
-  @override
-  String educationInsightsBehindTracker(Object title, Object minutes) {
-    return 'Geride: $title (${minutes}dk)';
-  }
-
-  @override
-  String get educationInsightsDeadlineRisk => 'TESLİM RİSKİ';
-
-  @override
-  String educationInsightsRiskCounts(
-    Object overdue,
-    Object dueSoon,
-    Object ok,
-  ) {
-    return '$overdue gecikmiş · $dueSoon yakında · $ok planında';
-  }
-
-  @override
-  String get educationInsightsRecommendations => 'ÖNERİLER';
-
-  @override
-  String educationInsightsRecAddHours(Object hours) {
-    return 'Bu periyotta hedefe ulaşmak için ${hours}sa ekle.';
-  }
-
-  @override
-  String educationInsightsRecFocusBehind(Object title, Object minutes) {
-    return '\"$title\"e odaklan — ${minutes}dk geride.';
-  }
-
-  @override
-  String educationInsightsRecDeadlineSoon(Object title) {
-    return '$title yakında bitiyor — zaman ayır.';
-  }
-
-  @override
-  String educationInsightsRecBuildConsistency(Object percent) {
-    return 'Daha fazla gün çalışarak tutarlılık inşa et (%$percent).';
-  }
-
-  @override
-  String get educationInsightsRecOnTrack => 'Devam et — planındasın.';
-
-  @override
-  String get educationInsightsCloudBackup => 'BULUT YEDEK';
-
-  @override
-  String get educationInsightsSyncData => 'Eğitim verilerini senkronize et';
-
-  @override
-  String educationInsightsLastSync(Object date) {
-    return 'Son sync: $date';
-  }
-
-  @override
-  String educationInsightsTodayAt(Object hour, Object minute) {
-    return 'Bugün $hour:$minute';
-  }
-
-  @override
-  String get educationInsightsWeekly => 'Haftalık';
-
-  @override
-  String get educationInsightsCoach => 'Koç';
-
-  @override
-  String get educationInsightsRangeWeek => 'Bu hafta';
-
-  @override
-  String get educationInsightsRangeMonth => 'Bu ay';
-
-  @override
-  String get educationInsightsRangeYear => 'Bu yıl';
-
-  @override
-  String get educationWeeklyReviewSheetLabel => 'HAFTALIK DEĞERLENDIRME';
-
-  @override
-  String get educationWeeklyReviewSheetSummaryTitle => 'Bu haftanın özeti';
-
-  @override
-  String educationWeeklyReviewSheetHighlights(Object hours, Object topFocus) {
-    return 'Öne çıkanlar: ${hours}sa çalışma. $topFocus';
-  }
-
-  @override
-  String educationWeeklyReviewSheetTopFocus(Object title) {
-    return 'En çok odak: $title.';
-  }
-
-  @override
-  String educationWeeklyReviewSheetConsistency(
-    Object percent,
-    Object streak,
-    Object best,
-  ) {
-    return 'Tutarlılık: %$percent gün (seri $streak, en iyi $best).';
-  }
-
-  @override
-  String educationWeeklyReviewSheetProblem(Object title, Object minutes) {
-    return 'Sorun: $title ${minutes}dk geride.';
-  }
-
-  @override
-  String get educationWeeklyReviewSheetNextWeek =>
-      'Gelecek hafta: İvmeyi koru. Yaklaşan görevlere zaman ayır.';
-
-  @override
-  String get educationStudyCoachLabel => 'ÇALIŞMA KOÇU';
-
-  @override
-  String get educationStudyCoachTitle => 'Koç tavsiyeleri';
-
-  @override
-  String get educationStudyCoachWentWell => 'İYİ GİDEN';
-
-  @override
-  String get educationStudyCoachMeetingGoal =>
-      'Bu periyotta hedefini karşılıyor/aşıyorsun.';
-
-  @override
-  String educationStudyCoachStreak(Object days) {
-    return '$days günlük serin var.';
-  }
-
-  @override
-  String educationStudyCoachTasksDone(Object count) {
-    return '$count görev tamamlandı.';
-  }
-
-  @override
-  String get educationStudyCoachLoggedTime =>
-      'Çalışma süresi kaydettin — her bit önemli.';
-
-  @override
-  String get educationStudyCoachToImprove => 'GELİŞTİRİLMESİ GEREKEN';
-
-  @override
-  String educationStudyCoachAddHoursToGoal(Object hours) {
-    return 'Hedefe ulaşmak için ${hours}sa ekle.';
-  }
-
-  @override
-  String educationStudyCoachCatchUp(Object title) {
-    return '\"$title\" konusunda yetiş.';
-  }
-
-  @override
-  String educationStudyCoachOverdueTasks(Object count) {
-    return '$count gecikmiş görev var.';
-  }
-
-  @override
-  String get educationStudyCoachConsistencyMoreDays =>
-      'Tutarlılık için daha fazla gün çalış.';
-
-  @override
-  String get educationStudyCoachNoBigIssues => 'Büyük sorun yok — devam.';
-
-  @override
-  String get educationStudyCoachNextActions => 'SONRAKİ EYLEMLER';
-
-  @override
-  String educationStudyCoachAddToplan(Object title) {
-    return '\"$title\"i planına ekle.';
-  }
-
-  @override
-  String get educationStudyCoachAllocateTomorrow =>
-      'Yarın için en yüksek öncelikli takipçine zaman ayır.';
-
-  @override
-  String get educationStudyCoachReviewRoutine =>
-      'Haftalık rutinini gözden geçir.';
-
-  @override
-  String get educationGrowthProfileLabel => 'GELİŞİM PROFİLİ';
-
-  @override
-  String get educationGrowthProfileTitle => 'Profili Kişiselleştir';
-
-  @override
-  String get educationGrowthProfileSubtitle =>
-      'Öğrenme motorunu kişiselleştir.';
-
-  @override
-  String get educationGrowthProfileCareerGoal => 'Kariyer Hedefi';
-
-  @override
-  String get educationGrowthProfileCareerGoalHint => 'örn. Senior ML Engineer';
-
-  @override
-  String get educationGrowthProfileInterests => 'İlgi Alanları';
-
-  @override
-  String get educationGrowthProfileInterestsHint =>
-      'Virgülle ayır (örn. Python, Sistem Tasarımı)';
-
-  @override
-  String get educationGrowthProfileLevel => 'Seviye';
-
-  @override
-  String get educationGrowthProfileLearningPreference => 'Öğrenme Tercihi';
-
-  @override
-  String get educationGrowthProfileFocusIntensity => 'Odak Yoğunluğu';
-
-  @override
-  String get educationGrowthProfileSave => 'Profili Kaydet';
-
-  @override
-  String get educationPlanGenLabel => 'PLAN OLUŞTURUCU';
-
-  @override
-  String get educationPlanGenTitle => 'Yarın için plan';
-
-  @override
-  String get educationPlanGenTimeBudget => 'Zaman bütçesi';
-
-  @override
-  String get educationPlanGenFocus => 'Odak';
-
-  @override
-  String get educationPlanGenIncludeRoutineBlocks =>
-      'Rutin bloklarını dahil et';
-
-  @override
-  String get educationPlanGenGenerate => 'Oluştur';
-
-  @override
-  String get educationPlanGenWhyThisPlan => 'Neden bu plan?';
-
-  @override
-  String educationPlanGenTotalMinutes(Object minutes) {
-    return 'Toplam: $minutes dk';
-  }
-
-  @override
-  String get educationPlanGenSaveTomorrowPlan => 'Yarınki planı kaydet';
-
-  @override
-  String get educationPlanFocusBalanced => 'Dengeli';
-
-  @override
-  String get educationPlanFocusDeadlineFirst => 'Teslim önce';
-
-  @override
-  String get educationPlanFocusGoalFirst => 'Hedef önce';
-
-  @override
-  String get educationWeeklyBudgetLabel => 'HAFTALIK BÜTÇE';
-
-  @override
-  String get educationWeeklyBudgetTitle => 'Zaman Dağılımı';
-
-  @override
-  String get educationWeeklyBudgetPrompt => 'Bu hafta … dakikam var';
-
-  @override
-  String get educationWeeklyBudgetAutoAllocate => 'Otomatik dağıt';
-
-  @override
-  String get educationWeeklyBudgetSuggestedAllocation => 'ÖNERİLEN DAĞILIM';
-
-  @override
-  String educationHeatmapLastNDays(Object days) {
-    return 'Son $days gün';
-  }
-
-  @override
-  String get educationDeadlineRadarHeader => 'TESLİM TAKİBİ';
-
-  @override
-  String get educationDeadlineRadarOverdue => 'Gecikmiş';
-
-  @override
-  String educationDeadlineRadarDaysLeft(Object days) {
-    return '${days}g';
-  }
-
-  @override
-  String get educationBadgesTitle => 'BAŞARILAR';
-
-  @override
-  String educationBadgesError(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
-  String get educationSettingsLabel => 'AYARLAR';
-
-  @override
-  String get educationSettingsTitle => 'Eğitim Ayarları';
-
-  @override
-  String get educationSettingsCloudBackupSync => 'Bulut yedek & sync';
-
-  @override
-  String get educationSettingsSyncActive => 'Aktif (son sync: bugün)';
-
-  @override
-  String get educationSettingsDisabled => 'Devre dışı';
-
-  @override
-  String get educationSettingsDailyStudyGoal => 'Günlük çalışma hedefi';
-
-  @override
-  String educationSettingsMinutesForStreak(Object minutes) {
-    return 'Seri için $minutes dakika';
-  }
-
-  @override
-  String get educationSettingsDeveloperDebug => 'GELİŞTİRİCİ / DEBUG';
-
-  @override
-  String get educationSettingsSimulatePremium => 'Premium simüle et (Pro)';
-
-  @override
-  String get educationGrowthFeedTitle => 'GELİŞİM FEED\'İ';
-
-  @override
-  String get educationGrowthFeedArchivePremium =>
-      'Feed arşivi Premium ile kullanılabilir.';
-
-  @override
-  String educationGrowthFeedLoadError(Object error) {
-    return 'Feed yüklenemedi: $error';
-  }
-
-  @override
-  String get educationGrowthFeedEmptyState =>
-      'Kişisel öneriler için Gelişim Profilini tamamla.';
-
-  @override
-  String educationGrowthFeedSource(Object source) {
-    return 'Kaynak: $source';
-  }
-
-  @override
-  String get educationGrowthFeedReadNow => 'Şimdi oku';
-
-  @override
-  String get educationSkillRadarTitle => 'YETKİNLİK RADARI';
-
-  @override
-  String get educationSkillRadarDialogTitle => 'Yetkinlik Radarı';
-
-  @override
-  String get educationSkillRadarDialogBody =>
-      'Puanlar, takip ettiğin tüm konulardaki etkinlik zorluğu, tutarlılık ve odak disiplinine dayanır. Tarihsel trendler gelecek güncellemede gelecek.';
-
-  @override
-  String get educationSkillRadarOk => 'Tamam';
-
-  @override
-  String get educationSkillRadarEmpty => 'Henüz yetkinlik analizi yok.';
-
-  @override
-  String get educationSkillRadarFootnote =>
-      'Etkinlik zorluğu, tutarlılık ve odak temelinde.';
-
-  @override
-  String get educationSrcTapToReveal => 'Görmek için karta dokun';
-
-  @override
-  String educationSrcRepetitionInterval(Object count, Object days) {
-    return 'Tekrar #$count • Aralık: ${days}g';
-  }
-
-  @override
-  String get educationSrcNoDescription => 'Açıklama yok';
-
-  @override
-  String get educationSrcResponseAgain => 'Tekrar';
-
-  @override
-  String get educationSrcResponseHard => 'Zor';
-
-  @override
-  String get educationSrcResponseGood => 'İyi';
-
-  @override
-  String get educationSrcResponseEasy => 'Kolay';
-
-  @override
-  String get educationInsightsModalAcuteNoRisk => 'Acil teslim riski yok.';
-
-  @override
-  String get educationInsightsModalDeadlineRiskWarning =>
-      'Teslim Riski Uyarısı';
-
-  @override
-  String educationInsightsModalDeadlineRiskBody(Object title) {
-    return '\"$title\" yakında bitiyor. Bu konuda şu an gerideyiz.';
-  }
-
-  @override
-  String get educationInsightsModalRiskProbability => 'Risk Olasılığı: %68';
-
-  @override
-  String get educationInsightsModalStudyCoach => 'Çalışma Koçu';
-
-  @override
-  String get educationInsightsModalCoachTip1 =>
-      '• Pazartesileri tutarlılığın harika! Bu ivmeyi koru.';
-
-  @override
-  String get educationInsightsModalCoachTip2 =>
-      '• 2 Finans seansı kaçırdın. Haftasonuna yeniden planlamayı düşün.';
-
-  @override
-  String get educationInsightsModalFullWeeklyReview =>
-      'Tam Haftalık İnceleme (Premium)';
-
-  @override
-  String get educationInsightsModalThisPeriod => 'BU PERİYOT';
-
-  @override
-  String get educationInsightsModalThisWeek => 'BU HAFTA';
-
-  @override
-  String get educationInsightsModalThisMonth => 'BU AY';
-
-  @override
-  String get educationInsightsModalStatTotal => 'Toplam';
-
-  @override
-  String get educationInsightsModalStatTasks => 'Görev';
-
-  @override
-  String get educationInsightsModalStatCompletion => 'Tamamlama';
-
-  @override
-  String get educationSmartPlanLabel => 'AKILLI PLAN';
-
-  @override
-  String get educationSmartPlanTitle => 'Yarın için plan oluştur';
-
-  @override
-  String educationSmartPlanTimeBudget(Object minutes) {
-    return 'Zaman bütçesi: $minutes dk';
-  }
-
-  @override
-  String get educationSmartPlanFocusMode => 'Odak modu';
-
-  @override
-  String get educationSmartPlanIncludeRoutineBlocks =>
-      'Rutin bloklarını dahil et';
-
-  @override
-  String get educationSmartPlanGenerating => 'Oluşturuluyor…';
-
-  @override
-  String get educationSmartPlanGenerate => 'Plan Oluştur';
-
-  @override
-  String get educationSmartPlanCreated => 'Plan oluşturuldu!';
-
-  @override
-  String educationPomodoroMiniActive(Object time) {
-    return 'Aktif — $time';
-  }
-
-  @override
-  String get educationPomodoroMiniLabel => 'Pomodoro';
-
-  @override
-  String educationPomodoroMiniTodaySessions(Object sessions, Object minutes) {
-    return 'Bugün: $sessions oturum ($minutes dk)';
-  }
-
-  @override
-  String get educationRangeLabel => 'ARALIK';
-
-  @override
-  String get educationRangeSelectTitle => 'Aralık Seç';
-
-  @override
-  String get educationRangeWeek => 'Hafta';
-
-  @override
-  String get educationRangeMonth => 'Ay';
-
-  @override
-  String get educationRangeYear => 'Yıl';
-
-  @override
-  String get educationTomorrowPlanCardTitle => 'YARINKİ PLAN';
-
-  @override
-  String educationTomorrowPlanLoadError(Object error) {
-    return 'Plan yüklenemedi: $error';
-  }
-
-  @override
-  String get educationTomorrowPlanEmpty => 'Yarın için plan yok.';
-
-  @override
-  String get educationTomorrowPlanGenerateSmart => 'Akıllı Plan Oluştur';
-
-  @override
-  String get educationTomorrowPlanBudgetHint =>
-      'AI, hedeflere ve teslim tarihlerine göre zamanı bütçeleyecek.';
-
-  @override
-  String educationTomorrowPlanFocus(Object mode) {
-    return 'Odak: $mode';
-  }
-
-  @override
-  String get educationTomorrowPlanWhyDeadlineFirst =>
-      'Neden? Odak modu \"Teslim Önce\" ayarlandığı için sınav önceliklendirildi.';
-
-  @override
-  String get educationHeroPlanButton => 'Plan';
 
   @override
   String get educationAnalyticsAppBar => 'Eğitim · Analytics';
@@ -2369,12 +1528,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeGoalsHeaderLabel => 'TOPLAM HEDEF İLERLEMESİ';
 
   @override
-  String get financeGoalsNewGoalChip => '+ yeni hedef';
-
-  @override
-  String get financeGoalsArchiveChip => 'arşiv';
-
-  @override
   String get financeNewsSectionMarketSummary => 'PİYASA ÖZETİ';
 
   @override
@@ -2680,18 +1833,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthBodyTrackingTitle => 'Vücut takibi.';
 
   @override
-  String get healthKpiWeight => 'Kilo';
-
-  @override
-  String get healthKpiWaist => 'Bel';
-
-  @override
-  String get healthKpiBodyFat => 'Yağ %';
-
-  @override
-  String get healthKpiMuscle => 'Kas %';
-
-  @override
   String get healthWeightTrend90d => 'KİLO TRENDİ · 90 GÜN';
 
   @override
@@ -2910,42 +2051,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthWhenHigh => 'Yüksek olduğunda';
 
   @override
-  String get healthCategoryHematology => 'Hematoloji';
-
-  @override
-  String get healthCategoryMetabolic => 'Metabolik';
-
-  @override
-  String get healthCategoryLipid => 'Lipid';
-
-  @override
-  String get healthCategoryLiver => 'Karaciğer';
-
-  @override
-  String get healthCategoryKidney => 'Böbrek';
-
-  @override
-  String get healthCategoryThyroid => 'Tiroid';
-
-  @override
-  String get healthCategoryHormone => 'Hormon';
-
-  @override
-  String get healthCategoryVitamin => 'Vitamin';
-
-  @override
-  String get healthCategoryMineral => 'Mineral';
-
-  @override
-  String get healthCategoryInflammation => 'İltihap';
-
-  @override
-  String get healthCategoryCardiac => 'Kardiyak';
-
-  @override
-  String get healthStatusBorderlineShort => 'Sınır';
-
-  @override
   String get healthTrainingManagementTitle => 'Antrenman Yönetimi';
 
   @override
@@ -3034,110 +2139,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String homeMetricHabits(Object count) {
     return '$count alışkanlık';
   }
-
-  @override
-  String get homeFocusAllGood => 'Her sey yolunda — bugunu keyfine bak!';
-
-  @override
-  String get homeFocusActionDashboard => 'Panoya Git';
-
-  @override
-  String get homeFocusHealthDeclining =>
-      'Saglik metriklerin dususte — bugunu toparlanma gunu yap.';
-
-  @override
-  String get homeFocusActionHealthPanel => 'Saglik Paneli';
-
-  @override
-  String get homeFocusSleepDebt => 'Uyku borcun birikiyor — bu gece erken yat.';
-
-  @override
-  String get homeFocusActionSleepTracking => 'Uyku Takibi';
-
-  @override
-  String get homeFocusFitnessStreakBroken =>
-      'Antrenman serin kirildi — bugün yeniden basla.';
-
-  @override
-  String get homeFocusActionWorkout => 'Antrenman';
-
-  @override
-  String homeFocusFitnessIdleDays(Object days) {
-    return '$days gundur antrenman yapmadin.';
-  }
-
-  @override
-  String get homeFocusLowAdherence =>
-      'Haftalik saglik uyumun dusuk — kucuk adimlarla basla.';
-
-  @override
-  String get homeFocusEducationDeclining =>
-      'Ogrenme momentumun dusuyor — bugün 30 dk calis.';
-
-  @override
-  String get homeFocusActionLessonPlan => 'Ders Plani';
-
-  @override
-  String get homeFocusEducationStreakBroken =>
-      'Calisma serin kirildi — bugün yeniden basla.';
-
-  @override
-  String homeFocusLowWeeklyHours(Object hours) {
-    return 'Bu hafta sadece $hours saat calistin.';
-  }
-
-  @override
-  String get homeFocusActionStartStudying => 'Calismaya Basla';
-
-  @override
-  String get homeFocusLowCompletion =>
-      'Tamamlama oranin %50\\\'nin altinda — bir gorevi bitir.';
-
-  @override
-  String get homeFocusActionTasks => 'Gorevler';
-
-  @override
-  String get homeFocusFinanceDeclining =>
-      'Finansal sagligin dususte — harcamalarini gozden gecir.';
-
-  @override
-  String get homeFocusActionFinancePanel => 'Finans Paneli';
-
-  @override
-  String get homeFocusLowSavings =>
-      'Tasarruf oranin %10\\\'un altinda — butceni kontrol et.';
-
-  @override
-  String get homeFocusActionBudget => 'Butce';
-
-  @override
-  String homeFocusPortfolioLoss(Object percent) {
-    return 'Bu ay portfoyun %$percent deger kaybetti.';
-  }
-
-  @override
-  String get homeFocusActionPortfolio => 'Portfoy';
-
-  @override
-  String get homeFocusLifeDeclining =>
-      'Yasam dengen bozuluyor — oncelikleri gozden gecir.';
-
-  @override
-  String get homeFocusActionLifePanel => 'Yasam Paneli';
-
-  @override
-  String get homeFocusStrategicDrift =>
-      'Stratejik sapma uyarisi — hedeflerinle hizalan.';
-
-  @override
-  String get homeFocusActionGoals => 'Hedefler';
-
-  @override
-  String get homeFocusLowAlignment =>
-      'Hizalama skorun dusuk — vizyonunu guncelle.';
-
-  @override
-  String get homeFocusActionVision => 'Vizyon';
 
   @override
   String get lifeTopBarHome => 'Alanlar · Yaşam';
@@ -3881,9 +2882,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeProjectRequiredResources => 'GEREKEN KAYNAKLAR';
 
   @override
-  String get lifeQpCardNoGoals => 'Henuz hedef eklenmedi';
-
-  @override
   String get miscVehicleTopBarLabel => 'Alanlar · Araç';
 
   @override
@@ -3970,74 +2968,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get miscVehicleKpiMonthlySub => 'yakıt + servis';
-
-  @override
-  String get miscExpenseDialogTitle => 'Harcama Ekle';
-
-  @override
-  String get miscExpenseTypeLabel => 'Harcama Tipi';
-
-  @override
-  String get miscExpenseTypeFuel => 'Yakit';
-
-  @override
-  String get miscExpenseTypeService => 'Bakim';
-
-  @override
-  String get miscExpenseTypeInsurance => 'Sigorta';
-
-  @override
-  String get miscExpenseTypeTax => 'Vergi';
-
-  @override
-  String get miscExpenseTypeOther => 'Diger';
-
-  @override
-  String get miscExpenseAmountLabel => 'Tutar (TL)';
-
-  @override
-  String get miscDateLabel => 'Tarih';
-
-  @override
-  String get miscNoteLabel => 'Not';
-
-  @override
-  String get miscNoteOptionalHint => 'Isteğe bağlı not...';
-
-  @override
-  String get miscExpenseAmountRequired => 'Lutfen tutari girin';
-
-  @override
-  String miscErrorWithDetail(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
-  String get miscAddVehicleTitle => 'Yeni Arac Ekle';
-
-  @override
-  String get miscVehicleNameLabel => 'Arac Adi';
-
-  @override
-  String get miscVehicleMakeLabel => 'Marka';
-
-  @override
-  String get miscVehicleModelLabel => 'Model';
-
-  @override
-  String get miscVehicleYearLabel => 'Yil';
-
-  @override
-  String get miscVehicleMileageLabel => 'Kilometre';
-
-  @override
-  String get miscVehicleFuelTypeLabel => 'Yakit Tipi';
-
-  @override
-  String get miscAddVehicleButton => 'Arac Ekle';
-
-  @override
-  String get miscVehicleAllFieldsRequired => 'Lutfen tum alanlari doldurun';
 
   @override
   String get miscProgramsTopBarLabel => 'Programlar';
@@ -4268,26 +3198,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get miscZRaporuProcessing => 'Rapor işleniyor...';
 
   @override
-  String get miscZRaporuSpeechUnavailable => 'Ses tanima ozelligi yuklenemiyor';
-
-  @override
-  String miscZRaporuProcessingError(Object error) {
-    return 'Rapor isleniyor: $error';
-  }
-
-  @override
-  String get miscPaywallHero => 'Premium ile\nderinleş.';
-
-  @override
-  String get miscPaywallTagline =>
-      '\"Cihaz-içi AI içgörüleri · alanlar-arası korelasyon · sınırsız takip.\"';
-
-  @override
-  String miscPaywallProductsLoadError(Object error) {
-    return '$error';
-  }
-
-  @override
   String get miscPaywallDisclaimerHeader => 'BİLGİLENDİRME';
 
   @override
@@ -4304,76 +3214,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get miscPaywallPrivacyNotice => 'KVKK aydınlatma';
 
   @override
-  String get miscPaywallTierFreeTagline => '\"Defteri tanı.\"';
-
-  @override
-  String get miscPaywallFreeFeature1 => '5 yaşam alanı — temel takip';
-
-  @override
-  String get miscPaywallFreeFeature2 => 'Hızlı ekleme + manuel kayıt';
-
-  @override
-  String get miscPaywallFreeFeature3 => 'Haftalık özet';
-
-  @override
-  String get miscPaywallFreeFeature4 => 'En fazla 5 aktif rutin';
-
-  @override
-  String get miscPaywallFreeCta => 'Mevcut planın';
-
-  @override
-  String get miscPaywallTierPlusTagline => '\"Defteri besle.\"';
-
-  @override
-  String get miscPaywallPlusFeature1 => 'Sınırsız tracker ve rutin';
-
-  @override
-  String get miscPaywallPlusFeature2 => 'Cihaz-içi AI günlük analizi';
-
-  @override
-  String get miscPaywallPlusFeature3 => 'Alanlar-arası korelasyon içgörüleri';
-
-  @override
-  String get miscPaywallPlusFeature4 => 'HealthKit / Health Connect senkronu';
-
-  @override
-  String get miscPaywallPlusFeature5 => 'Aylık özet';
-
-  @override
-  String get miscPaywallPlusCta => 'Plus\'a geç';
-
-  @override
-  String get miscPaywallTierProTagline => '\"Defter konuşsun.\"';
-
-  @override
-  String get miscPaywallProFeature1 => 'Plus\'taki her şey';
-
-  @override
-  String get miscPaywallProFeature2 =>
-      'Sesli Z-Raporu — AI akşam değerlendirmesi';
-
-  @override
-  String get miscPaywallProFeature3 => 'Gelişmiş analitik ve trendler';
-
-  @override
-  String get miscPaywallProFeature4 => 'Şifreli bulut senkron + yedekleme';
-
-  @override
-  String get miscPaywallProFeature5 => 'Veri dışa aktarımı (CSV/JSON)';
-
-  @override
-  String miscPaywallProCta(Object price) {
-    return 'Pro\'ya geç · $price';
-  }
-
-  @override
-  String get miscPaywallPeriodMonthly => '/ay';
-
-  @override
   String get miscPaywallFree => 'Ücretsiz';
-
-  @override
-  String get miscPaywallRecommended => 'ÖNERİLEN';
 
   @override
   String get miscPaywallProductUnavailable =>
@@ -4451,288 +3292,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get miscWeeklyPastReports => 'Geçmiş raporlar (28)';
 
   @override
-  String miscPlaceholderModuleDisabledTitle(Object module) {
-    return '$module devre dışı';
-  }
-
-  @override
-  String get miscPlaceholderModuleDisabledSubtitle =>
-      'Takip için Ayarlar > Profil\'den modülü aktifleştir.';
-
-  @override
-  String get miscPlaceholderGoToSettings => 'Ayarlara git';
-
-  @override
-  String miscPlaceholderNoLogsTitle(Object module) {
-    return 'Henüz $module verisi yok';
-  }
-
-  @override
-  String get miscPlaceholderNoLogsSubtitle =>
-      'Bugün ekranında log atınca analitik burada görünür.';
-
-  @override
-  String get miscPlaceholderGoToToday => 'Bugün\'e git';
-
-  @override
-  String get miscPlaceholderInsightsPreparingTitle => 'İçgörüler hazırlanıyor';
-
-  @override
-  String get miscPlaceholderInsightsPreparingSubtitle =>
-      'Birkaç günlük takipten sonra özetler burada belirir. Loglamaya devam!';
-
-  @override
-  String get miscPlaceholderDataCorruptedTitle => 'Bir şeyler ters gitti';
-
-  @override
-  String miscPlaceholderDataCorruptedSubtitle(Object module) {
-    return '$module verisi yüklenemedi. Lütfen sonra tekrar dene.';
-  }
-
-  @override
   String get miscErrorStateTitle => 'Bir şeyler ters gitti';
-
-  @override
-  String get miscRetry => 'Tekrar dene';
-
-  @override
-  String get miscQuickAddTitle => 'Hizli Ekle';
-
-  @override
-  String get miscQuickAddBack => 'Geri';
-
-  @override
-  String get miscQuickAddWater => 'Su';
-
-  @override
-  String get miscQuickAddMeal => 'Yemek';
-
-  @override
-  String get miscQuickAddMedication => 'Ilac';
-
-  @override
-  String get miscQuickAddWeight => 'Kilo';
-
-  @override
-  String get miscQuickAddMood => 'Ruh Hali';
-
-  @override
-  String get miscQuickAddSleep => 'Uyku';
-
-  @override
-  String get miscQuickAddExpense => 'Harcama';
-
-  @override
-  String get miscQuickAddIncome => 'Gelir';
-
-  @override
-  String get miscQuickAddNote => 'Not';
-
-  @override
-  String get miscQuickAddExercise => 'Egzersiz';
-
-  @override
-  String get miscQuickAddSteps => 'Adim';
-
-  @override
-  String get miscQuickAddRoutine => 'Rutin';
-
-  @override
-  String get miscQuickAddSave => 'Kaydet';
-
-  @override
-  String get miscWaterFormTitle => 'Su Ekle';
-
-  @override
-  String get miscWaterFormSelectAmount => 'Miktar sec:';
-
-  @override
-  String get miscWeightFormTitle => 'Kilo Kaydet';
-
-  @override
-  String get miscWeightFormHint => 'Kilonuz (kg)';
-
-  @override
-  String get miscMoodFormTitle => 'Ruh Halin Nasil?';
-
-  @override
-  String get miscMoodVeryBad => 'Cok Kotu';
-
-  @override
-  String get miscMoodBad => 'Kotu';
-
-  @override
-  String get miscMoodNormal => 'Normal';
-
-  @override
-  String get miscMoodGood => 'Iyi';
-
-  @override
-  String get miscMoodGreat => 'Harika';
-
-  @override
-  String get miscExpenseFormTitle => 'Harcama Ekle';
-
-  @override
-  String get miscAmountTryHint => 'Tutar (TL)';
-
-  @override
-  String get miscCategoryLabel => 'Kategori:';
-
-  @override
-  String get miscExpenseCatFood => 'Yiyecek';
-
-  @override
-  String get miscExpenseCatTransport => 'Ulasim';
-
-  @override
-  String get miscExpenseCatShopping => 'Alisveris';
-
-  @override
-  String get miscExpenseCatBill => 'Fatura';
-
-  @override
-  String get miscExpenseCatHealth => 'Saglik';
-
-  @override
-  String get miscExpenseCatEducation => 'Egitim';
-
-  @override
-  String get miscExpenseCatEntertainment => 'Eglence';
-
-  @override
-  String get miscCategoryOther => 'Diger';
-
-  @override
-  String get miscIncomeFormTitle => 'Gelir Ekle';
-
-  @override
-  String get miscIncomeCatSalary => 'Maas';
-
-  @override
-  String get miscIncomeCatFreelance => 'Serbest';
-
-  @override
-  String get miscIncomeCatInvestment => 'Yatirim';
-
-  @override
-  String get miscIncomeCatGift => 'Hediye';
-
-  @override
-  String get miscIncomeCatRefund => 'Iade';
-
-  @override
-  String get miscNoteFormTitle => 'Hizli Not';
-
-  @override
-  String get miscNoteFormHint => 'Notunuzu yazin...';
-
-  @override
-  String get miscSleepFormTitle => 'Uyku Kaydet';
-
-  @override
-  String get miscSleepDurationLabel => 'Sure:';
-
-  @override
-  String miscSleepHoursValue(Object hours) {
-    return '$hours saat';
-  }
-
-  @override
-  String get miscSleepQualityLabel => 'Kalite:';
-
-  @override
-  String get miscMedicationFormTitle => 'Ilac Takibi';
-
-  @override
-  String get miscMedicationTodayLabel => 'Bugunun ilaclari:';
-
-  @override
-  String get miscMedVitaminD => 'Vitamin D';
-
-  @override
-  String get miscMedOmega3 => 'Omega 3';
-
-  @override
-  String get miscMedMultivitamin => 'Multivitamin';
-
-  @override
-  String get miscMedProbiotic => 'Probiyotik';
-
-  @override
-  String get miscMedIron => 'Demir';
-
-  @override
-  String get miscMedMagnesium => 'Magnezyum';
-
-  @override
-  String get miscExerciseFormTitle => 'Egzersiz Ekle';
-
-  @override
-  String get miscExerciseDurationHint => 'Sure (dakika)';
-
-  @override
-  String get miscExerciseTypeLabel => 'Tur:';
-
-  @override
-  String get miscExerciseRunning => 'Kosu';
-
-  @override
-  String get miscExerciseWalking => 'Yuruyus';
-
-  @override
-  String get miscExerciseWeights => 'Agirlik';
-
-  @override
-  String get miscExerciseYoga => 'Yoga';
-
-  @override
-  String get miscExerciseSwimming => 'Yuzme';
-
-  @override
-  String get miscExerciseCycling => 'Bisiklet';
-
-  @override
-  String get miscExercisePilates => 'Pilates';
-
-  @override
-  String get miscStepsFormTitle => 'Adim Sayisi';
-
-  @override
-  String get miscStepsFormHint => 'Adim sayisi';
-
-  @override
-  String get miscMealFormTitle => 'Yemek Ekle';
-
-  @override
-  String get miscMealNameHint => 'Yemek adi';
-
-  @override
-  String get miscMealCaloriesHint => 'Kalori (kcal)';
-
-  @override
-  String get miscRoutineFormTitle => 'Gunluk Rutinler';
-
-  @override
-  String get miscRoutineTodayLabel => 'Bugunun rutinleri:';
-
-  @override
-  String get miscRoutineMorningMeditation => 'Sabah meditasyonu';
-
-  @override
-  String get miscRoutineBreakfast => 'Kahvalti';
-
-  @override
-  String get miscRoutineExercise => 'Egzersiz';
-
-  @override
-  String get miscRoutineReading => 'Kitap okuma';
-
-  @override
-  String get miscRoutineJournaling => 'Jurnal yazma';
-
-  @override
-  String get miscRoutineEarlySleep => 'Erken yatma';
 
   @override
   String get onboardingConsentDialogTitle => 'Son onaylar';
@@ -5077,9 +3637,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingWizardBack => 'Geri';
 
   @override
-  String get onboardingWizardNext => 'İleri';
-
-  @override
   String get onboardingFinanceAppBarTitle => 'Finans Kurulumu';
 
   @override
@@ -5340,9 +3897,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get routinesDeleteRoutineButton => 'Rutini sil';
 
   @override
-  String get routinesTypeAvoidLabel => 'Bırakma';
-
-  @override
   String get routinesTemplateSourceLabel => 'ŞABLON KAYNAĞI';
 
   @override
@@ -5451,12 +4005,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get routinesBuilderPickDaySnack => 'En az bir gün seç';
-
-  @override
-  String get routinesBuilderFreqEveryDay => 'Her gün';
-
-  @override
-  String get routinesBuilderFreqSpecificDaysValue => 'Haftada belirli günler';
 
   @override
   String get routinesAvoidExplainer =>
@@ -5674,34 +4222,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get routinesMonthDec => 'Ara';
 
   @override
-  String get routinesAnalyticsWeekdayMon => 'Pzt';
-
-  @override
-  String get routinesAnalyticsWeekdayTue => 'Sal';
-
-  @override
-  String get routinesAnalyticsWeekdayWed => 'Çar';
-
-  @override
-  String get routinesAnalyticsWeekdayThu => 'Per';
-
-  @override
-  String get routinesAnalyticsWeekdayFri => 'Cum';
-
-  @override
-  String get routinesAnalyticsWeekdaySat => 'Cmt';
-
-  @override
-  String get routinesAnalyticsWeekdaySun => 'Paz';
-
-  @override
   String get settingsTopBarTitle => 'Ayarlar';
 
   @override
   String get settingsHeroTitle => 'Ben.';
-
-  @override
-  String get settingsSectionAppearance => 'GÖRÜNÜM';
 
   @override
   String get settingsSectionProfile => 'PROFİL';
@@ -5993,15 +4517,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get settingsThemeSystem => 'Sistem';
-
-  @override
-  String get settingsThemeLight => 'Açık';
-
-  @override
-  String get settingsThemeDark => 'Koyu';
-
-  @override
   String get settingsHouseholdCreateDialogTitle => 'Hane oluştur';
 
   @override
@@ -6178,23 +4693,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'AI bu gerçekleri her yanıt öncesi okur ve sana özel hale getirir.';
 
   @override
-  String settingsMemoryFactMeta(Object date) {
-    return 'eklendi $date';
-  }
-
-  @override
-  String get settingsMemoryEmptyCategoryQuote =>
-      '\"Bu kategoride henüz bir şey kaydedilmedi.\"';
-
-  @override
-  String get settingsMemoryEmptyAllQuote =>
-      '\"Henüz seninle ilgili bir şey hatırlamıyorum. Kullandıkça öğrenirim — ya da yukarıdaki kutuya bir şey yazarsın.\"';
-
-  @override
-  String get settingsMemoryEmptyExamples =>
-      'Örnek: \"Laktoz hassasım\", \"Sabah 9–11 odağım yüksek\", \"Pazartesi motivasyonum düşük\".';
-
-  @override
   String get settingsMentorSaveButton => 'Kaydet';
 
   @override
@@ -6233,19 +4731,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsProfileFieldBirthDate => 'Dogum Tarihi';
 
   @override
-  String get settingsProfilePickerPlaceholder => 'Sec...';
-
-  @override
   String get settingsProfileFieldGender => 'Cinsiyet';
-
-  @override
-  String get settingsProfileGenderMale => 'Erkek';
-
-  @override
-  String get settingsProfileGenderFemale => 'Kadin';
-
-  @override
-  String get settingsProfileOptionOther => 'Diger';
 
   @override
   String get settingsProfileFieldHeight => 'Boy (cm)';
@@ -6258,21 +4744,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsProfileFieldChronicDiseases => 'Kronik Hastaliklar';
-
-  @override
-  String get settingsProfileChronicDiabetes => 'Diyabet';
-
-  @override
-  String get settingsProfileChronicHypertension => 'Hipertansiyon';
-
-  @override
-  String get settingsProfileChronicAsthma => 'Astim';
-
-  @override
-  String get settingsProfileChronicHeart => 'Kalp';
-
-  @override
-  String get settingsProfileChronicThyroid => 'Tiroid';
 
   @override
   String get settingsProfileFieldAllergies => 'Alerjiler';
@@ -6326,12 +4797,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsProfileUpdatedSnack => 'Profil guncellendi';
 
   @override
-  String get todaySectionDomains => 'BUGÜN ALANLARINDA';
-
-  @override
-  String get todayDomainHealth => 'Sağlık';
-
-  @override
   String get todayDomainFinance => 'Finans';
 
   @override
@@ -6342,34 +4807,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayDomainVehicle => 'Araç';
-
-  @override
-  String todayFinanceDailyNet(Object net) {
-    return '$net bugün';
-  }
-
-  @override
-  String todayEducationTasksPending(Object count) {
-    return '$count görev bekliyor';
-  }
-
-  @override
-  String todayLifeAlignment(Object score) {
-    return 'hizalama $score/10';
-  }
-
-  @override
-  String todayHealthSleepMetric(Object hours, Object minutes) {
-    return 'uyku ${hours}s ${minutes}d';
-  }
-
-  @override
-  String get todayVehicleNoneAdded => 'araç eklenmedi';
-
-  @override
-  String todayVehicleService(Object date) {
-    return 'servis $date';
-  }
 
   @override
   String get todayGreetingMorning => 'Günaydın';
@@ -6420,18 +4857,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayJournalDefaultTitle => 'Günlük';
-
-  @override
-  String get todayJournalSavedSnack => 'Günlük kaydedildi';
-
-  @override
-  String get todayZReportTitle => 'Bugünü 5 dakika anlat';
-
-  @override
-  String get todayZReportSubtitle => 'Z-Raporu · gün sonu debrief';
-
-  @override
-  String get todayZReportStart => 'Başla';
 
   @override
   String get todayMonthJanuary => 'Ocak';
@@ -6782,10 +5207,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get todayLifestyleSavedSnack => 'Yaşam günlüğü kaydedildi';
 
   @override
-  String get todayAiParseTimeout =>
-      'AI servis zaman aşımına uğradı. Lütfen tekrar dene.';
-
-  @override
   String authResetLinkSent(Object email) {
     return 'Sıfırlama bağlantısı $email adresine gönderildi';
   }
@@ -7111,12 +5532,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authSignIn => 'Giriş yap';
 
   @override
-  String get authContinueWithApple => 'Apple ile devam';
-
-  @override
-  String get authContinueWithGoogle => 'Google ile devam';
-
-  @override
   String get authLegalPrefix => 'Devam ederek ';
 
   @override
@@ -7182,29 +5597,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get routineReminderActionDone => 'Tamamladım';
-
-  @override
-  String get educationInsightsHeaderLabel => 'İÇGÖRÜLER';
-
-  @override
-  String educationInsightsLoadError(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
-  String get educationTaskTitleRequiredSnack => 'Başlık gerekli';
-
-  @override
-  String get educationTaskTitleLabel => 'Başlık';
-
-  @override
-  String get educationTaskPickDateButton => 'Seç';
-
-  @override
-  String get educationTaskPriorityLabel => 'Öncelik';
-
-  @override
-  String get educationTaskTrackerNone => 'Yok';
 
   @override
   String get logEditTopBarLabel => 'Log · Düzenle';
@@ -8460,14 +6852,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Seni iyi tanıyorum. Sormak istediğin bir şey var mı?';
 
   @override
-  String get twinStateInsight => 'İki şeyin birbirine değdi.';
-
-  @override
   String get twinStateDormant =>
       'Buradayım, beklerim. Hazır olduğunda dönersin.';
-
-  @override
-  String get twinStateReturn => 'Tekrar hoş geldin. Kaldığımız yerden.';
 
   @override
   String get twinLabel => 'TWIN\'İN';
