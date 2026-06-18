@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/z_report_pipeline.dart';
@@ -135,6 +137,14 @@ class _ZReportScreenState extends ConsumerState<ZReportScreen> {
         _emptyNote = true;
         _result = null;
       });
+      return;
+    }
+
+    // Pro gate: AI daily-debrief ingest (Z-Raporu). Manual capture is free.
+    if (!ref
+        .read(premiumServiceProvider)
+        .hasAccess(PremiumFeature.aiCompanion)) {
+      await showPaywall(context, contextLabel: 'Z-Raporu');
       return;
     }
 

@@ -9,8 +9,17 @@ import 'package:lifeos/features/brain/domain/semantic_index.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
+import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+
+/// Premium-grant stub: Z-Raporu AI ingest is a Pro feature, so the flow tests
+/// run as an entitled user.
+class _PremiumAll extends PremiumService {
+  const _PremiumAll();
+  @override
+  bool hasAccess(PremiumFeature feature) => true;
+}
 
 /// Konfigüre edilebilir sahte ses yakalama — `stop()` istenen yolu döndürür,
 /// böylece transkripsiyon dalı (model varmış gibi) gerçek plugin/izin olmadan
@@ -112,6 +121,7 @@ Widget _harness({
       localAiServiceProvider.overrideWithValue(ai),
       audioCaptureServiceProvider.overrideWithValue(audio ?? _FakeAudio()),
       photoCaptureServiceProvider.overrideWithValue(photo ?? _FakePhoto()),
+      premiumServiceProvider.overrideWithValue(const _PremiumAll()),
     ],
     child: const MaterialApp(
       locale: Locale('tr'),

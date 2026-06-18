@@ -8,9 +8,18 @@ import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/semantic_index.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+
+/// Premium-grant stub: the AI Q&A surface is a paid feature, so widget tests
+/// of the flow run as an entitled user.
+class _PremiumAll extends PremiumService {
+  const _PremiumAll();
+  @override
+  bool hasAccess(PremiumFeature feature) => true;
+}
 
 /// Konfigüre edilebilir sahte cihaz-içi AI: model VARMIŞ gibi davranır
 /// (embed sabit vektör, generate sabit metin). Beyne-sor akışının grounded
@@ -88,6 +97,7 @@ Widget _harness({
       brainRepositoryProvider.overrideWithValue(repo),
       semanticIndexProvider.overrideWithValue(index),
       localAiServiceProvider.overrideWithValue(ai),
+      premiumServiceProvider.overrideWithValue(const _PremiumAll()),
     ],
     child: const MaterialApp(
       locale: Locale('tr'),
