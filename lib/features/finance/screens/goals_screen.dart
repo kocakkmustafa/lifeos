@@ -302,8 +302,8 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                       targetDate: goal?.targetDate,
                       currency: goal?.currency ?? 'USD',
                     );
+                if (context.mounted) context.pop();
                 ref.invalidate(goalsProvider);
-                if (ctx.mounted) Navigator.of(ctx).pop();
               },
             ),
             if (goal != null) ...[
@@ -314,8 +314,8 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                   await ref
                       .read(financePlanningRepoProvider)
                       .deleteGoal(goal.id);
+                  if (context.mounted) context.pop();
                   ref.invalidate(goalsProvider);
-                  if (ctx.mounted) Navigator.of(ctx).pop();
                 },
               ),
             ],

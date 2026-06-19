@@ -318,8 +318,14 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                       assetType: type,
                       currentValueOverride: value,
                     );
+                // Dismiss the sheet via the SCREEN context (not the sheet
+                // builder's ctx): the modal is a pageless route on the shell
+                // navigator, so popping it through the screen context never
+                // routes through go_router's page stack — using the builder ctx
+                // empties the single-match stack and crashes ("popped the last
+                // page off of the stack").
+                if (context.mounted) context.pop();
                 ref.invalidate(assetsProvider);
-                if (ctx.mounted) Navigator.of(ctx).pop();
               },
             ),
             if (asset != null) ...[
@@ -330,8 +336,8 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                   await ref
                       .read(financePlanningRepoProvider)
                       .deleteAsset(asset.id);
+                  if (context.mounted) context.pop();
                   ref.invalidate(assetsProvider);
-                  if (ctx.mounted) Navigator.of(ctx).pop();
                 },
               ),
             ],

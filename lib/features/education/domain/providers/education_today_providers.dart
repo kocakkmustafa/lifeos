@@ -41,7 +41,9 @@ class EducationTasksNotifier extends StateNotifier<List<EducationTaskItem>> {
   Future<void> _initAndRefresh() async {
     try {
       await _taskRepo.ensureBoxOpen();
-      await _taskRepo.seedIfEmpty();
+      // No mock seeding: tasks start empty and are user-created. (Seeded demo
+      // tasks like "Review Pull Requests" read as placeholder/incomplete content
+      // to store reviewers and violate the no-mock-data product rule.)
       final tasks = _taskRepo.listTasksDueOn(_date);
       state = tasks;
       debugPrint(
