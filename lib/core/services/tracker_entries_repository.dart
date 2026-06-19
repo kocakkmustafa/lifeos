@@ -106,11 +106,11 @@ class TrackerEntriesRepository {
   }) async {
     final update = <String, dynamic>{
       if (occurredAt != null) 'occurred_at': occurredAt.toIso8601String(),
-      if (valueNum != null) 'value_num': valueNum,
-      if (valueBool != null) 'value_bool': valueBool,
-      if (valueText != null) 'value_text': valueText,
-      if (note != null) 'note': note,
-      if (meta != null) 'meta': meta,
+      'value_num': ?valueNum,
+      'value_bool': ?valueBool,
+      'value_text': ?valueText,
+      'note': ?note,
+      'meta': ?meta,
     };
     if (update.isEmpty) return;
     await _client.from('tracker_entries').update(update).eq('id', entryId);

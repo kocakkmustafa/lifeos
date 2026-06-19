@@ -76,7 +76,7 @@ class _BloodworkScreenState extends State<BloodworkScreen> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _panels.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 6),
+              separatorBuilder: (_, _) => const SizedBox(width: 6),
               itemBuilder: (_, i) => GestureDetector(
                 onTap: () => setState(() => _panel = i),
                 child: Container(

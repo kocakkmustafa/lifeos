@@ -15,43 +15,43 @@ import 'package:lifeos/features/diagnostics/diagnostics_screen.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 
 final List<RouteBase> settingsRoutes = [
-  GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
-  GoRoute(path: '/paywall', builder: (_, __) => const PaywallScreen()),
+  GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+  GoRoute(path: '/paywall', builder: (_, _) => const PaywallScreen()),
 
   // ── Settings sub-routes ────────────────────────────────
   GoRoute(
       path: '/settings/profile',
-      builder: (_, __) => const UserProfileScreen()),
+      builder: (_, _) => const UserProfileScreen()),
   GoRoute(
       path: '/settings/identity',
-      builder: (_, __) => const OnboardingScreen()),
+      builder: (_, _) => const OnboardingScreen()),
   GoRoute(
       path: '/settings/mentor-persona',
-      builder: (_, __) => const MentorPersonaScreen()),
+      builder: (_, _) => const MentorPersonaScreen()),
   GoRoute(
       path: '/settings/ai-memory',
-      builder: (_, __) => const MemoryFactsScreen()),
+      builder: (_, _) => const MemoryFactsScreen()),
   GoRoute(
       path: '/settings/finance-rules',
-      builder: (_, __) => const FinanceRulesScreen()),
+      builder: (_, _) => const FinanceRulesScreen()),
   GoRoute(
       path: '/settings/household',
-      builder: (_, __) => const HouseholdScreen()),
+      builder: (_, _) => const HouseholdScreen()),
   GoRoute(
       path: '/settings/health-logs',
-      builder: (_, __) => const HealthLogsScreen()),
+      builder: (_, _) => const HealthLogsScreen()),
   GoRoute(
       path: '/settings/backup',
-      builder: (_, __) => const BackupRestoreScreen()),
+      builder: (_, _) => const BackupRestoreScreen()),
   GoRoute(
-      path: '/settings/export', builder: (_, __) => const ExportScreen()),
+      path: '/settings/export', builder: (_, _) => const ExportScreen()),
   GoRoute(
       path: '/settings/archive-center',
-      builder: (_, __) => const ArchiveCenterScreen()),
+      builder: (_, _) => const ArchiveCenterScreen()),
   GoRoute(
       path: '/settings/privacy',
-      builder: (_, __) => const PrivacyDataScreen()),
+      builder: (_, _) => const PrivacyDataScreen()),
   GoRoute(
       path: '/settings/diagnostics',
-      builder: (_, __) => const DiagnosticsScreen()),
+      builder: (_, _) => const DiagnosticsScreen()),
 ];

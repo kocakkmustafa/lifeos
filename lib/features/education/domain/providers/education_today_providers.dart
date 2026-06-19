@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/models/education/education_task_item.dart';
 import 'package:lifeos/domain/models/education/daily_task_progress.dart';

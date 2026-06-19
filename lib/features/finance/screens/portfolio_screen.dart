@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/data/database/app_database.dart' show AssetData;
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
@@ -140,15 +139,15 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     );
   }
 
-  Widget _content(BuildContext context, List<AssetData> assets) {
+  Widget _content(BuildContext context, List<AssetView> assets) {
     final l10n = AppLocalizations.of(context)!;
     final symbol = CurrencyService.symbol('USD');
-    final netWorth = assets.fold<double>(0, (s, a) => s + assetValueOf(a));
+    final netWorth = assets.fold<double>(0, (s, a) => s + a.value);
 
     // Allocation by asset type.
     final byType = <String, double>{};
     for (final a in assets) {
-      byType[a.assetType] = (byType[a.assetType] ?? 0) + assetValueOf(a);
+      byType[a.assetType] = (byType[a.assetType] ?? 0) + a.value;
     }
     final typeEntries = byType.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -229,7 +228,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     );
   }
 
-  Widget _holdingRow(BuildContext context, AssetData a, String symbol) {
+  Widget _holdingRow(BuildContext context, AssetView a, String symbol) {
     return InkWell(
       onTap: () => _showAssetForm(context, asset: a),
       child: Container(
@@ -251,7 +250,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                 ],
               ),
             ),
-            Text('$symbol${_fmt(assetValueOf(a))}',
+            Text('$symbol${_fmt(a.value)}',
                 style: LifeType.numInline(context).copyWith(fontSize: 14)),
           ],
         ),
@@ -259,11 +258,11 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     );
   }
 
-  Future<void> _showAssetForm(BuildContext context, {AssetData? asset}) async {
+  Future<void> _showAssetForm(BuildContext context, {AssetView? asset}) async {
     final nameCtrl = TextEditingController(text: asset?.assetName ?? '');
     final typeCtrl = TextEditingController(text: asset?.assetType ?? '');
     final valueCtrl = TextEditingController(
-        text: asset == null ? '' : _fmt(assetValueOf(asset)));
+        text: asset == null ? '' : _fmt(asset.value));
 
     await showModalBottomSheet<void>(
       context: context,

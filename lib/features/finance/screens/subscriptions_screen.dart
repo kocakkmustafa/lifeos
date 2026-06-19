@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/data/database/app_database.dart' show SubscriptionData;
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -117,11 +116,11 @@ class SubscriptionsScreen extends ConsumerWidget {
   }
 
   Widget _content(
-      BuildContext context, WidgetRef ref, List<SubscriptionData> subs) {
+      BuildContext context, WidgetRef ref, List<SubscriptionView> subs) {
     final l10n = AppLocalizations.of(context)!;
     final symbol = CurrencyService.symbol(subs.first.currency);
     final monthlyTotal =
-        subs.fold<double>(0, (s, sub) => s + subscriptionMonthly(sub));
+        subs.fold<double>(0, (s, sub) => s + sub.monthly);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
@@ -156,7 +155,7 @@ class SubscriptionsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _subRow(BuildContext context, WidgetRef ref, SubscriptionData sub,
+  Widget _subRow(BuildContext context, WidgetRef ref, SubscriptionView sub,
       Color color, String symbol) {
     final perLabel = sub.period == 'yearly' ? '/ yıl' : '/ ay';
     return InkWell(
@@ -209,7 +208,7 @@ class SubscriptionsScreen extends ConsumerWidget {
   }
 
   Future<void> _showForm(BuildContext context, WidgetRef ref,
-      {SubscriptionData? sub}) async {
+      {SubscriptionView? sub}) async {
     final titleCtrl = TextEditingController(text: sub?.title ?? '');
     final amountCtrl =
         TextEditingController(text: sub == null ? '' : _fmt(sub.amount));

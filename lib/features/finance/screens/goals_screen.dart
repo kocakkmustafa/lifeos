@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/data/database/app_database.dart' show FinanceGoalData;
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
@@ -129,7 +128,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     );
   }
 
-  Widget _content(BuildContext context, List<FinanceGoalData> goals) {
+  Widget _content(BuildContext context, List<GoalView> goals) {
     final l10n = AppLocalizations.of(context)!;
     final avg = goals.fold<double>(
             0,
@@ -165,7 +164,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     );
   }
 
-  Widget _goalBlock(BuildContext context, FinanceGoalData g) {
+  Widget _goalBlock(BuildContext context, GoalView g) {
     final symbol = CurrencyService.symbol(g.currency);
     final ratio = g.targetAmount <= 0 ? 0.0 : g.currentAmount / g.targetAmount;
     final remaining = g.targetAmount - g.currentAmount;
@@ -232,7 +231,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     );
   }
 
-  Future<void> _showGoalForm(BuildContext context, {FinanceGoalData? goal}) async {
+  Future<void> _showGoalForm(BuildContext context, {GoalView? goal}) async {
     final nameCtrl = TextEditingController(text: goal?.name ?? '');
     final targetCtrl =
         TextEditingController(text: goal == null ? '' : _fmt(goal.targetAmount));

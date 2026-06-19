@@ -45,13 +45,13 @@ class _NowCardState extends ConsumerState<NowCard> {
     final routinesAsync = ref.watch(activeRoutinesProvider);
     final moodToday = ref.watch(moodTodayProvider);
 
-    final routines = routinesAsync.valueOrNull ?? const <Routine>[];
+    final routines = routinesAsync.value ?? const <Routine>[];
     final pending =
         routines.where((r) => !_snoozedRoutineIds.contains(r.id)).toList();
 
     final now = DateTime.now();
     final timed = _dueWithin2h(pending, now);
-    final moodLogged = moodToday.valueOrNull != null;
+    final moodLogged = moodToday.value != null;
 
     // ── Kural sırası ──
     if (timed != null) {

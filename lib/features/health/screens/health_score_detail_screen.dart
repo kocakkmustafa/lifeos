@@ -20,7 +20,7 @@ class HealthScoreDetailScreen extends ConsumerWidget {
         DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
 
     final result =
-        scoreResult ?? ref.watch(healthScoreEngineProvider(date)).valueOrNull;
+        scoreResult ?? ref.watch(healthScoreEngineProvider(date)).value;
 
     if (result == null) {
       return LifePageScaffold(

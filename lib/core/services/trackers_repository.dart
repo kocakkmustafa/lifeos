@@ -96,14 +96,14 @@ class TrackersRepository {
     double? scaleMax,
   }) async {
     final update = <String, dynamic>{
-      if (title != null) 'title': title,
-      if (icon != null) 'icon': icon,
-      if (colorHex != null) 'color': colorHex,
-      if (sortOrder != null) 'sort_order': sortOrder,
+      'title': ?title,
+      'icon': ?icon,
+      'color': ?colorHex,
+      'sort_order': ?sortOrder,
       if (valueType != null) 'value_type': _valueTypeToDb(valueType),
-      if (unit != null) 'unit': unit,
-      if (scaleMin != null) 'scale_min': scaleMin,
-      if (scaleMax != null) 'scale_max': scaleMax,
+      'unit': ?unit,
+      'scale_min': ?scaleMin,
+      'scale_max': ?scaleMax,
     };
     if (update.isEmpty) return;
     await _client.from('trackers').update(update).eq('id', trackerId);

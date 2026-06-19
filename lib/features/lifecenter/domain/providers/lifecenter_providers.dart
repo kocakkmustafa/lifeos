@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/features/lifecenter/data/models/lifecenter_models.dart';
 import 'package:lifeos/features/lifecenter/data/repositories/lifecenter_repository.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';

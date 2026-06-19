@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/app/di/summary_providers.dart';
 import 'package:lifeos/features/health/domain/models/health_dashboard_state.dart';
@@ -40,7 +41,7 @@ final healthDashboardProvider =
     next.whenOrNull(
       data: (r) => notifier.setFromUhi(r),
       loading: () => notifier.setLoading(true),
-      error: (e, __) => notifier.setError(e.toString()),
+      error: (e, _) => notifier.setError(e.toString()),
     );
   });
   ref.read(uhiV2Provider);

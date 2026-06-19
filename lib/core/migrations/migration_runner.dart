@@ -207,7 +207,7 @@ class MigrationRunner {
       'tag': 'migration',
       'message': message,
       'timestamp': DateTime.now().toIso8601String(),
-      if (data != null) 'data': data,
+      'data': ?data,
     });
   }
 }

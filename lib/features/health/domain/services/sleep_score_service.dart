@@ -355,9 +355,9 @@ class SleepScoreService {
     // Find weakest component
     final components = <String, double>{
       'duration': durationScore,
-      if (efficiencyScore != null) 'efficiency': efficiencyScore,
-      if (consistencyScore != null) 'consistency': consistencyScore,
-      if (depthScore != null) 'depth': depthScore,
+      'efficiency': ?efficiencyScore,
+      'consistency': ?consistencyScore,
+      'depth': ?depthScore,
     };
 
     final sorted = components.entries.toList()

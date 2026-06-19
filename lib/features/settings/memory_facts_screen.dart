@@ -201,7 +201,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: categoryDefs.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 6),
+                      separatorBuilder: (_, _) => const SizedBox(width: 6),
                       itemBuilder: (context, i) {
                         final (key, label) = categoryDefs[i];
                         final on = _filter == key;

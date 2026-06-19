@@ -112,39 +112,39 @@ final router = GoRouter(
   routes: [
     GoRoute(
       path: '/',
-      redirect: (_, __) => '/home',
+      redirect: (_, _) => '/home',
     ),
     GoRoute(
       path: '/auth',
-      builder: (_, __) => const AuthScreen(),
+      builder: (_, _) => const AuthScreen(),
     ),
     GoRoute(
       path: '/reset-password',
-      builder: (_, __) => const ResetPasswordScreen(),
+      builder: (_, _) => const ResetPasswordScreen(),
     ),
     GoRoute(
       path: '/medical-disclaimer',
-      builder: (_, __) => const MedicalDisclaimerScreen(),
+      builder: (_, _) => const MedicalDisclaimerScreen(),
     ),
     GoRoute(
       path: '/onboarding',
-      builder: (_, __) => const OnboardingV2Screen(),
+      builder: (_, _) => const OnboardingV2Screen(),
     ),
     GoRoute(
       path: '/onboarding/education',
-      builder: (_, __) => const EducationOnboardingFlow(),
+      builder: (_, _) => const EducationOnboardingFlow(),
     ),
     GoRoute(
       path: '/onboarding/finance',
-      builder: (_, __) => const FinanceOnboardingFlow(),
+      builder: (_, _) => const FinanceOnboardingFlow(),
     ),
     GoRoute(
       path: '/onboarding/life',
-      builder: (_, __) => const LifeOnboardingFlow(),
+      builder: (_, _) => const LifeOnboardingFlow(),
     ),
     GoRoute(
       path: '/onboarding/health',
-      builder: (_, __) => const HealthOnboardingFlow(),
+      builder: (_, _) => const HealthOnboardingFlow(),
     ),
 
     // ── Shell Route: persistent bottom bar on all screens ──────
@@ -152,9 +152,9 @@ final router = GoRouter(
       builder: (context, state, child) => AppShell(child: child),
       routes: [
         // ── Main tabs ──────────────────────────────────────────
-        GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
-        GoRoute(path: '/today', builder: (_, __) => const TodayScreen()),
-        GoRoute(path: '/journal', redirect: (_, __) => '/today'),
+        GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+        GoRoute(path: '/today', builder: (_, _) => const TodayScreen()),
+        GoRoute(path: '/journal', redirect: (_, _) => '/today'),
 
         // ── Imported route groups ──────────────────────────────
         ...healthRoutes,
@@ -166,49 +166,49 @@ final router = GoRouter(
         // ── Today > Life Center ────────────────────────────────
         GoRoute(
             path: '/today/lifecenter',
-            builder: (_, __) => const LifeCenterScreen()),
+            builder: (_, _) => const LifeCenterScreen()),
 
         // ── Archive ────────────────────────────────────────────
-        GoRoute(path: '/archive', builder: (_, __) => const CalendarPage()),
-        GoRoute(path: '/weekly', builder: (_, __) => const WeeklyScreen()),
+        GoRoute(path: '/archive', builder: (_, _) => const CalendarPage()),
+        GoRoute(path: '/weekly', builder: (_, _) => const WeeklyScreen()),
         GoRoute(
             path: '/monthly',
-            builder: (_, __) => const PremiumFeatureGate(
+            builder: (_, _) => const PremiumFeatureGate(
                 feature: PremiumFeature.monthlyDigest,
                 label: 'Aylık Özet',
                 child: MonthlyScreen())),
 
         // ── Quick add & Search ─────────────────────────────────
-        GoRoute(path: '/quick-add', builder: (_, __) => const QuickAddScreen()),
-        GoRoute(path: '/search', builder: (_, __) => const SearchScreen()),
+        GoRoute(path: '/quick-add', builder: (_, _) => const QuickAddScreen()),
+        GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
         GoRoute(
             path: '/recommend',
-            builder: (_, __) => const RecommendationScreen()),
+            builder: (_, _) => const RecommendationScreen()),
         GoRoute(
             path: '/routines/insights',
-            builder: (_, __) => const RoutineInsightsScreen()),
+            builder: (_, _) => const RoutineInsightsScreen()),
 
         // ── Brain (v2) — kişiye özel içgörü + "beyne sor" ──────────
         GoRoute(
             path: '/brain/insights',
-            builder: (_, __) => const BrainInsightsScreen()),
+            builder: (_, _) => const BrainInsightsScreen()),
 
         // ── Brain (v2) — Z-Rapor (akşam günlük yakalama) ───────────
         GoRoute(
             path: '/brain/z-report',
-            builder: (_, __) => const ZReportScreen()),
+            builder: (_, _) => const ZReportScreen()),
 
         // ── Brain (v2) — Beyin Kurulumu (ilk açılış anketi) ────────
         GoRoute(
             path: '/brain/setup',
-            builder: (_, __) => const BrainSetupScreen()),
+            builder: (_, _) => const BrainSetupScreen()),
 
         // ── Brain (v2) — Beyin Ayarları (model durumu + gizlilik + sıfırla) ──
         GoRoute(
             path: '/brain/settings',
-            builder: (_, __) => const BrainSettingsScreen()),
+            builder: (_, _) => const BrainSettingsScreen()),
         GoRoute(
-            path: '/mood', builder: (_, __) => const MoodHistoryScreen()),
+            path: '/mood', builder: (_, _) => const MoodHistoryScreen()),
 
         // NOT: '/paywall' YALNIZCA settingsRoutes'taki GERÇEK IAP paywall'ında
         // kayıtlı. Buradaki brain stub-paywall route'u kaldırıldı (çift kayıttı;
@@ -222,10 +222,10 @@ final router = GoRouter(
         // ── Categories ─────────────────────────────────────────
         GoRoute(
             path: '/categories',
-            builder: (_, __) => const CategoriesScreen()),
+            builder: (_, _) => const CategoriesScreen()),
         GoRoute(
             path: '/categories/archived',
-            builder: (_, __) => const ArchivedCategoriesScreen()),
+            builder: (_, _) => const ArchivedCategoriesScreen()),
         GoRoute(
           path: '/categories/:id',
           builder: (ctx, state) => CategoryDetailScreen(
@@ -245,7 +245,7 @@ final router = GoRouter(
         ),
 
         // ── Trackers ───────────────────────────────────────────
-        GoRoute(path: '/trackers', builder: (_, __) => const TrackersScreen()),
+        GoRoute(path: '/trackers', builder: (_, _) => const TrackersScreen()),
         GoRoute(
           path: '/trackers/:id',
           builder: (context, state) {
@@ -261,22 +261,22 @@ final router = GoRouter(
         // ── AI Journal entry ──────────────────────────────────
         GoRoute(
             path: '/ai-journal',
-            builder: (_, __) => const AiJournalEntryScreen()),
+            builder: (_, _) => const AiJournalEntryScreen()),
 
         // ── Mood tracker ────────────────────────────────────
         GoRoute(
             path: '/today/mood',
-            builder: (_, __) => const MoodTrackerScreen()),
+            builder: (_, _) => const MoodTrackerScreen()),
 
         // ── Legacy redirect: /routines/templates → unified library ──
         GoRoute(
             path: '/routines/templates',
-            redirect: (_, __) => '/templates/library'),
+            redirect: (_, _) => '/templates/library'),
 
         // ── Smart Routine Builder (custom routine create) ─────────
         GoRoute(
             path: '/routines/new',
-            builder: (_, __) => const SmartRoutineBuilderScreen()),
+            builder: (_, _) => const SmartRoutineBuilderScreen()),
 
         // ── Smart Routine Builder (edit) ──────────────────────────
         GoRoute(
@@ -288,7 +288,7 @@ final router = GoRouter(
         // ── Active routines list ──────────────────────────────────
         GoRoute(
             path: '/routines',
-            builder: (_, __) => const RoutinesListScreen()),
+            builder: (_, _) => const RoutinesListScreen()),
 
         // ── Routine detail (heatmap + stats) ──────────────────────
         GoRoute(
@@ -300,7 +300,7 @@ final router = GoRouter(
         // ── Programs (Faz 2 — Fabulous Journeys) ──────────────────
         GoRoute(
             path: '/programs',
-            builder: (_, __) => const ProgramsListScreen()),
+            builder: (_, _) => const ProgramsListScreen()),
         GoRoute(
             path: '/programs/:id',
             builder: (ctx, state) => ProgramDetailScreen(
@@ -310,7 +310,7 @@ final router = GoRouter(
         // ── Preset Şablon Kütüphanesi ──────────────────────
         GoRoute(
           path: '/templates/library',
-          builder: (_, __) => const TemplateLibraryScreen(),
+          builder: (_, _) => const TemplateLibraryScreen(),
         ),
         GoRoute(
           path: '/templates/library/:domain',
@@ -336,20 +336,20 @@ final router = GoRouter(
         // ── Legal: Gizlilik politikası + Kullanım koşulları ──
         GoRoute(
           path: '/legal/privacy',
-          builder: (_, __) => const LegalScreen(doc: privacyPolicyDoc),
+          builder: (_, _) => const LegalScreen(doc: privacyPolicyDoc),
         ),
         GoRoute(
           path: '/legal/terms',
-          builder: (_, __) => const LegalScreen(doc: termsOfServiceDoc),
+          builder: (_, _) => const LegalScreen(doc: termsOfServiceDoc),
         ),
 
         // ── Analytics (legacy) → redirects to Weekly Summary
-        GoRoute(path: '/analytics', redirect: (_, __) => '/weekly'),
+        GoRoute(path: '/analytics', redirect: (_, _) => '/weekly'),
 
         // ── Persona Selection (7-archetype onboarding extension) ──
         GoRoute(
             path: '/persona',
-            builder: (_, __) => const PersonaSelectionScreen()),
+            builder: (_, _) => const PersonaSelectionScreen()),
       ],
     ),
   ],

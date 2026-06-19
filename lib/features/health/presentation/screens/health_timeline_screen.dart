@@ -73,7 +73,7 @@ class HealthTimelineScreen extends ConsumerWidget {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => const Text('Error loading timeline',
+              error: (_, _) => const Text('Error loading timeline',
                   style: TextStyle(color: Color(0xFFA84A3A))),
             ),
           ],

@@ -10,6 +10,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -58,7 +59,7 @@ class MoodCheckInCard extends ConsumerWidget {
 
     return today.when(
       loading: () => const _MoodCardShell(child: _MoodLoading()),
-      error: (_, __) => _MoodCardShell(
+      error: (_, _) => _MoodCardShell(
         child: _MoodError(onRetry: () => ref.invalidate(moodTodayProvider)),
       ),
       data: (MoodEntry? entry) {
@@ -470,7 +471,7 @@ class MoodHistoryScreen extends ConsumerWidget {
       ),
       child: history.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => EmptyState(
+        error: (_, _) => EmptyState(
           message:
               AppLocalizations.of(context)!.brainMoodHistoryDisconnected,
         ),

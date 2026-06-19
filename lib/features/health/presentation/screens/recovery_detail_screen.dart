@@ -71,7 +71,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
             sleepVmAsync.when(
               data: (vm) => _SleepDurationCard(vm: vm),
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => const Text('Error loading sleep data',
+              error: (_, _) => const Text('Error loading sleep data',
                   style: TextStyle(color: Color(0xFFA84A3A))),
             ),
             const SizedBox(height: 12),
@@ -80,7 +80,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
             sleepVmAsync.when(
               data: (vm) => _SleepDebtCard(debtHours: vm.sleepDebtHours),
               loading: () => const SizedBox(),
-              error: (_, __) => const SizedBox(),
+              error: (_, _) => const SizedBox(),
             ),
             const SizedBox(height: 12),
 
@@ -95,7 +95,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
                     'Personal 21-day baseline. No universal thresholds applied.',
               ),
               loading: () => const SizedBox(),
-              error: (_, __) => const SizedBox(),
+              error: (_, _) => const SizedBox(),
             ),
             const SizedBox(height: 12),
 
@@ -110,7 +110,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
                     'Elevated RHR above personal baseline may indicate incomplete recovery.',
               ),
               loading: () => const SizedBox(),
-              error: (_, __) => const SizedBox(),
+              error: (_, _) => const SizedBox(),
             ),
             const SizedBox(height: 12),
 
@@ -168,7 +168,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
                 ),
               ),
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => const SizedBox(),
+              error: (_, _) => const SizedBox(),
             ),
           ],
         ),

@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/features/vehicle/models/vehicle_model.dart';
 import 'package:lifeos/features/vehicle/domain/services/vehicle_repository.dart';
 

@@ -428,8 +428,8 @@ class RoutineDetailScreen extends ConsumerWidget {
     }
 
     final tagParts = <String>[
-      if (framework != null) framework,
-      if (author != null) author,
+      ?framework,
+      ?author,
     ];
 
     return [

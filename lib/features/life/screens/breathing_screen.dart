@@ -145,7 +145,7 @@ class _BreathingScreenState extends State<BreathingScreen>
                 children: [
                   AnimatedBuilder(
                     animation: _ringAnim,
-                    builder: (_, __) => CustomPaint(
+                    builder: (_, _) => CustomPaint(
                       size: const Size(240, 240),
                       painter: _BreathRingPainter(
                         progress: 1.0 -

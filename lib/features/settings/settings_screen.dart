@@ -32,7 +32,7 @@ class SettingsScreen extends ConsumerWidget {
     // canlı günceller; stream henüz değer yaymadıysa currentUser'a düşülür.
     final authUserAsync = ref.watch(authUserProvider);
     final currentUser =
-        authUserAsync.valueOrNull ?? ref.watch(authServiceProvider).currentUser;
+        authUserAsync.value ?? ref.watch(authServiceProvider).currentUser;
     final signedIn = currentUser != null;
     final userEmail = currentUser?.email;
     return LifePageScaffold(

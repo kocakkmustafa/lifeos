@@ -11,44 +11,44 @@ import 'package:lifeos/features/finance/screens/subscriptions_screen.dart';
 final List<RouteBase> financeRoutes = [
   GoRoute(
     path: '/finance',
-    builder: (_, __) => const FinanceScreen(),
+    builder: (_, _) => const FinanceScreen(),
   ),
-  GoRoute(path: '/finance-dashboard', redirect: (_, __) => '/finance'),
+  GoRoute(path: '/finance-dashboard', redirect: (_, _) => '/finance'),
   GoRoute(
     path: '/finance/portfolio',
-    builder: (_, __) => const PortfolioScreen(),
+    builder: (_, _) => const PortfolioScreen(),
   ),
   GoRoute(
     path: '/finance/budget',
-    builder: (_, __) => const BudgetScreen(),
+    builder: (_, _) => const BudgetScreen(),
   ),
   GoRoute(
     path: '/finance/goals',
-    builder: (_, __) => const GoalsScreen(),
+    builder: (_, _) => const GoalsScreen(),
   ),
 
   // ── Today > Finance front screens ──────────────────────
   GoRoute(
     path: '/today/finance/income',
-    builder: (_, __) =>
+    builder: (_, _) =>
         const FinanceEntryScreen(entryType: FinanceEntryType.income),
   ),
   GoRoute(
     path: '/today/finance/expense',
-    builder: (_, __) =>
+    builder: (_, _) =>
         const FinanceEntryScreen(entryType: FinanceEntryType.expense),
   ),
   GoRoute(
     path: '/today/finance/savings',
-    builder: (_, __) =>
+    builder: (_, _) =>
         const FinanceEntryScreen(entryType: FinanceEntryType.savings),
   ),
 
   // ── Finance Quick Entry & Subscriptions ────────────
   GoRoute(
       path: '/finance/quick-entry',
-      builder: (_, __) => const FinanceQuickEntryScreen()),
+      builder: (_, _) => const FinanceQuickEntryScreen()),
   GoRoute(
       path: '/finance/subscriptions',
-      builder: (_, __) => const SubscriptionsScreen()),
+      builder: (_, _) => const SubscriptionsScreen()),
 ];

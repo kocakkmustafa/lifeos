@@ -237,7 +237,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     AppLocalizations l10n,
     AsyncValue<List<SubscriptionProduct>> productsAsync,
   ) {
-    final products = productsAsync.valueOrNull;
+    final products = productsAsync.value;
     final loading = productsAsync.isLoading;
     final failed = productsAsync.hasError ||
         (products != null && products.isEmpty && !loading);
@@ -367,7 +367,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     setState(() => _errorMessage = null);
 
     final productsAsync = ref.read(subscriptionProductsProvider);
-    final products = productsAsync.valueOrNull ?? const [];
+    final products = productsAsync.value ?? const [];
     final product = _find(products, _selectedTier);
 
     if (product == null) {

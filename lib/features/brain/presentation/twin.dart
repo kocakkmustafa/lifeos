@@ -135,7 +135,7 @@ class _TwinState extends State<Twin> with TickerProviderStateMixin {
           )
         : AnimatedBuilder(
             animation: Listenable.merge([_breath, _pulse]),
-            builder: (_, __) {
+            builder: (_, _) {
               final t = Curves.easeInOut.transform(_breath.value);
               final dormant = widget.state == TwinState.dormant;
               // Dormant: 0.98↔1.01 + opacity 0.7↔0.85 · diğerleri 1.00↔1.04.
