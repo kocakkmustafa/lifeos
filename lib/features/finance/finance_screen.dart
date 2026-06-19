@@ -87,7 +87,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
 
   Widget _todayTimeline(BuildContext context) {
     final txAsync = ref.watch(todayTransactionsProvider);
-    final symbol = ref.watch(currencySymbolProvider).valueOrNull ?? r'$';
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
     return txAsync.when(
       loading: () => const Padding(
         padding: EdgeInsets.symmetric(vertical: 32),
@@ -262,8 +262,8 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
 
   Widget _hero(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final netWorth = ref.watch(netWorthProvider).valueOrNull ?? 0;
-    final symbol = ref.watch(currencySymbolProvider).valueOrNull ?? r'$';
+    final netWorth = ref.watch(netWorthProvider).value ?? 0;
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

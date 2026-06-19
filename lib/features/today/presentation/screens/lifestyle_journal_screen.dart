@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:lifeos/features/today/data/repositories/lifestyle_repository.dart';
 import 'package:lifeos/features/today/domain/models/lifestyle_factor_model.dart';

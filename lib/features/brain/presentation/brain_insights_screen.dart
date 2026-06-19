@@ -207,7 +207,7 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
   Widget build(BuildContext context) {
     final insightsAsync = ref.watch(brainCrossMetricInsightsProvider);
     // Güçlü korelasyon (|r|≥0.7) varsa twin "yeni içgörü" nabzı atar (D.3).
-    final hasStrongInsight = insightsAsync.valueOrNull?.insights
+    final hasStrongInsight = insightsAsync.value?.insights
             .any((i) => i.r.abs() >= 0.7) ??
         false;
 

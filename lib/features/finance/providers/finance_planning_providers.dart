@@ -240,28 +240,111 @@ final budgetsProvider =
       .toList();
 });
 
-final goalsProvider =
-    FutureProvider.autoDispose<List<FinanceGoalData>>((ref) async {
-  return ref.watch(financePlanningRepoProvider).getGoals();
-});
-
-final assetsProvider =
-    FutureProvider.autoDispose<List<AssetData>>((ref) async {
-  return ref.watch(financePlanningRepoProvider).getAssets();
-});
-
-final subscriptionsProvider =
-    FutureProvider.autoDispose<List<SubscriptionData>>((ref) async {
-  return ref.watch(financePlanningRepoProvider).getSubscriptions();
-});
-
-/// Monthly-equivalent cost of a subscription (yearly ÷ 12).
-double subscriptionMonthly(SubscriptionData s) =>
-    s.period == 'yearly' ? s.amount / 12 : s.amount;
+// ── View-models ──────────────────────────────────────────
+// Presentation-facing types so screens never import the Drift data layer
+// (architecture invariant: presentation must not depend on lib/data/).
 
 /// Value of a single asset: explicit override, else quantity × avg price.
 double assetValueOf(AssetData a) =>
     a.currentValueOverride ?? (a.quantity * a.avgPrice);
+
+class AssetView {
+  const AssetView(
+      {required this.id,
+      required this.assetName,
+      required this.assetType,
+      required this.value});
+  final String id;
+  final String assetName;
+  final String assetType;
+  final double value;
+}
+
+class GoalView {
+  const GoalView({
+    required this.id,
+    required this.name,
+    required this.targetAmount,
+    required this.currentAmount,
+    required this.monthlyContribution,
+    required this.currency,
+    this.targetDate,
+  });
+  final String id;
+  final String name;
+  final double targetAmount;
+  final double currentAmount;
+  final double monthlyContribution;
+  final String currency;
+  final String? targetDate;
+}
+
+class SubscriptionView {
+  const SubscriptionView({
+    required this.id,
+    required this.title,
+    required this.amount,
+    required this.period,
+    required this.category,
+    required this.currency,
+    this.nextChargeDate,
+  });
+  final String id;
+  final String title;
+  final double amount;
+  final String period;
+  final String category;
+  final String currency;
+  final String? nextChargeDate;
+
+  /// Monthly-equivalent cost (yearly ÷ 12).
+  double get monthly => period == 'yearly' ? amount / 12 : amount;
+}
+
+final goalsProvider =
+    FutureProvider.autoDispose<List<GoalView>>((ref) async {
+  final goals = await ref.watch(financePlanningRepoProvider).getGoals();
+  return goals
+      .map((g) => GoalView(
+            id: g.id,
+            name: g.name,
+            targetAmount: g.targetAmount,
+            currentAmount: g.currentAmount,
+            monthlyContribution: g.monthlyContribution,
+            currency: g.currency,
+            targetDate: g.targetDate,
+          ))
+      .toList();
+});
+
+final assetsProvider =
+    FutureProvider.autoDispose<List<AssetView>>((ref) async {
+  final assets = await ref.watch(financePlanningRepoProvider).getAssets();
+  return assets
+      .map((a) => AssetView(
+            id: a.id,
+            assetName: a.assetName,
+            assetType: a.assetType,
+            value: assetValueOf(a),
+          ))
+      .toList();
+});
+
+final subscriptionsProvider =
+    FutureProvider.autoDispose<List<SubscriptionView>>((ref) async {
+  final subs = await ref.watch(financePlanningRepoProvider).getSubscriptions();
+  return subs
+      .map((s) => SubscriptionView(
+            id: s.id,
+            title: s.title,
+            amount: s.amount,
+            period: s.period,
+            category: s.category,
+            currency: s.currency,
+            nextChargeDate: s.nextChargeDate,
+          ))
+      .toList();
+});
 
 /// The user's currency symbol (from their finance profile; defaults to $).
 final currencySymbolProvider = FutureProvider.autoDispose<String>((ref) async {

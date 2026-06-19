@@ -32,7 +32,7 @@ class TodayRoutinesSection extends ConsumerWidget {
 
     return async.when(
       loading: () => const SizedBox.shrink(),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
       data: (routines) {
         if (routines.isEmpty) return _emptyTeaser(context);
         final visible = routines.take(maxItems).toList();

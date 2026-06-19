@@ -58,11 +58,11 @@ Widget _harness({
     routes: [
       GoRoute(
         path: '/brain/setup',
-        builder: (_, __) => const BrainSetupScreen(),
+        builder: (_, _) => const BrainSetupScreen(),
       ),
       GoRoute(
         path: '/today',
-        builder: (_, __) =>
+        builder: (_, _) =>
             const Scaffold(body: Center(child: Text('TODAY_STUB'))),
       ),
     ],

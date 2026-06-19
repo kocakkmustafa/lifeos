@@ -84,7 +84,7 @@ class HomeScreen extends ConsumerWidget {
         metrics: const [],
         route: '/finance',
       ),
-      error: (_, __) => _DomainRow(
+      error: (_, _) => _DomainRow(
         domain: LifeDomain.finance,
         label: AppLocalizations.of(context)!.homeDomainFinance,
         metrics: const [],

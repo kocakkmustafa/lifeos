@@ -992,9 +992,9 @@ class LifePageScaffold extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            if (topBar != null) topBar!,
+            ?topBar,
             Expanded(child: child),
-            if (bottomBar != null) bottomBar!,
+            ?bottomBar,
           ],
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/app/di/summary_providers.dart';
 import 'package:lifeos/domain/summary/entities/weekly_summary.dart' as domain;
 import 'package:lifeos/features/education/data/repositories/education_tracker_repository.dart';

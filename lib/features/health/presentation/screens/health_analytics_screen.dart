@@ -91,7 +91,7 @@ class HealthAnalyticsScreen extends ConsumerWidget {
                     },
                     loading: () => const CircularProgressIndicator(
                         color: Color(0xFFC86B3C)),
-                    error: (_, __) => const Text('Error',
+                    error: (_, _) => const Text('Error',
                         style: TextStyle(color: Color(0xFFA84A3A))),
                   ),
                 ],
@@ -134,7 +134,7 @@ class HealthAnalyticsScreen extends ConsumerWidget {
                     },
                     loading: () => const CircularProgressIndicator(
                         color: Color(0xFFC86B3C)),
-                    error: (_, __) => const Text('Error',
+                    error: (_, _) => const Text('Error',
                         style: TextStyle(color: Color(0xFFA84A3A))),
                   ),
                 ],

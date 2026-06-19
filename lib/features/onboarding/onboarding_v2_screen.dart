@@ -639,7 +639,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   // ── 7/7 Soft paywall ──
   Widget _paywallStep(AppLocalizations l10n) {
     final products = ref.watch(subscriptionProductsProvider);
-    final pro = products.valueOrNull
+    final pro = products.value
         ?.where((p) => p.tier == SubscriptionTier.pro)
         .firstOrNull;
     return _frame(

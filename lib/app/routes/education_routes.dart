@@ -15,42 +15,42 @@ import 'package:lifeos/features/education/presentation/screens/education_history
 final List<RouteBase> educationRoutes = [
   GoRoute(
     path: '/education',
-    builder: (_, __) => const EducationScreen(),
+    builder: (_, _) => const EducationScreen(),
   ),
   GoRoute(
-      path: '/education-dashboard', redirect: (_, __) => '/education'),
+      path: '/education-dashboard', redirect: (_, _) => '/education'),
   GoRoute(
     path: '/education/courses',
-    builder: (_, __) => const DomainContentScreen(
+    builder: (_, _) => const DomainContentScreen(
         title: 'Kurslar', items: [], emptyMessage: 'Henüz kurs eklemedin.'),
   ),
   GoRoute(
     path: '/education/books',
-    builder: (_, __) => const DomainContentScreen(
+    builder: (_, _) => const DomainContentScreen(
         title: 'Kitaplar', items: [], emptyMessage: 'Henüz kitap eklemedin.'),
   ),
   GoRoute(
     path: '/education/habits',
-    builder: (_, __) => const DomainContentScreen(
+    builder: (_, _) => const DomainContentScreen(
         title: 'Alışkanlıklar',
         items: [],
         emptyMessage: 'Henüz alışkanlık eklemedin.'),
   ),
   GoRoute(
     path: '/education/goals',
-    builder: (_, __) => const DomainContentScreen(
+    builder: (_, _) => const DomainContentScreen(
         title: 'Hedefler', items: [], emptyMessage: 'Henüz hedef eklemedin.'),
   ),
 
   // ── Pomodoro Timer (10 study techniques) ───────────────
   GoRoute(
       path: '/education/pomodoro',
-      builder: (_, __) => const PomodoroScreen()),
+      builder: (_, _) => const PomodoroScreen()),
 
   // ── Education Analytics (ROI + Flow State) ─────────────
   GoRoute(
       path: '/education/analytics',
-      builder: (_, __) => const PremiumFeatureGate(
+      builder: (_, _) => const PremiumFeatureGate(
           feature: PremiumFeature.advancedAnalytics,
           label: 'Eğitim Analitiği',
           child: EducationAnalyticsScreen())),
@@ -58,21 +58,21 @@ final List<RouteBase> educationRoutes = [
   // ── Deep education tools ──────────────────────────────
   GoRoute(
       path: '/education/weekly-plan',
-      builder: (_, __) => const WeeklyPlanningScreen()),
+      builder: (_, _) => const WeeklyPlanningScreen()),
   GoRoute(
       path: '/education/weekly-review',
-      builder: (_, __) => const WeeklyReviewScreen()),
+      builder: (_, _) => const WeeklyReviewScreen()),
   GoRoute(
       path: '/education/routines',
-      builder: (_, __) => const RoutineTemplateEditorScreen()),
+      builder: (_, _) => const RoutineTemplateEditorScreen()),
   GoRoute(
       path: '/education/history',
-      builder: (_, __) => const EducationHistoryScreen()),
+      builder: (_, _) => const EducationHistoryScreen()),
 
   // ── Quarterly Plan (redirect to life feature) ──────────
   GoRoute(
       path: '/education/quarterly-plan',
-      redirect: (_, __) => '/life/quarterly-plan'),
+      redirect: (_, _) => '/life/quarterly-plan'),
 
   // ── Today > Education front screens ────────────────────
   GoRoute(

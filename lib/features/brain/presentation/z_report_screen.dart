@@ -469,7 +469,7 @@ class _PhotoStrip extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: paths.length,
-        separatorBuilder: (_, __) => const SizedBox(width: LifeTokens.space2),
+        separatorBuilder: (_, _) => const SizedBox(width: LifeTokens.space2),
         itemBuilder: (context, i) => _PhotoThumb(
           path: paths[i],
           onRemove: () => onRemove(i),

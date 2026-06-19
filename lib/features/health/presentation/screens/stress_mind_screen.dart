@@ -240,7 +240,7 @@ class StressMindScreen extends ConsumerWidget {
                 return _MoodSummaryCard(moods: moods);
               },
               loading: () => const SizedBox(),
-              error: (_, __) => const SizedBox(),
+              error: (_, _) => const SizedBox(),
             ),
             const SizedBox(height: 12),
 

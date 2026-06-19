@@ -151,7 +151,7 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: _moduleChipKeys.length,
-                            separatorBuilder: (_, __) =>
+                            separatorBuilder: (_, _) =>
                                 const SizedBox(width: 6),
                             itemBuilder: (_, idx) {
                               final key = _moduleChipKeys[idx];

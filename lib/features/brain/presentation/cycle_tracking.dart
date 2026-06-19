@@ -17,6 +17,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -69,7 +70,7 @@ class CycleSection extends ConsumerWidget {
 
     return profile.when(
       loading: () => const _CycleShell(child: _CycleLoading()),
-      error: (_, __) => const SizedBox.shrink(), // sessizce gizle
+      error: (_, _) => const SizedBox.shrink(), // sessizce gizle
       data: (CycleProfile? prof) {
         if (prof != null) {
           return _CycleShell(child: CycleStatusCard(profile: prof));

@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
 import 'package:lifeos/features/health/domain/models/health_dashboard_state.dart';
