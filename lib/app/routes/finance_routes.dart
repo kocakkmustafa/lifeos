@@ -3,8 +3,6 @@ import 'package:lifeos/features/finance/finance_screen.dart';
 import 'package:lifeos/features/finance/screens/portfolio_screen.dart';
 import 'package:lifeos/features/finance/screens/budget_screen.dart';
 import 'package:lifeos/features/finance/screens/goals_screen.dart';
-import 'package:lifeos/features/finance/screens/news_feed_screen.dart';
-import 'package:lifeos/features/paywall/paywall_sheet.dart';
 import 'package:lifeos/features/finance/presentation/screens/finance_entry_screen.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/screens/finance_quick_entry_screen.dart';
@@ -13,29 +11,20 @@ import 'package:lifeos/features/finance/screens/subscriptions_screen.dart';
 final List<RouteBase> financeRoutes = [
   GoRoute(
     path: '/finance',
-    builder: (_, __) => const PremiumGate(
-        domain: 'Finance', child: FinanceScreen()),
+    builder: (_, __) => const FinanceScreen(),
   ),
   GoRoute(path: '/finance-dashboard', redirect: (_, __) => '/finance'),
   GoRoute(
     path: '/finance/portfolio',
-    builder: (_, __) =>
-        const PremiumGate(domain: 'Finance', child: PortfolioScreen()),
+    builder: (_, __) => const PortfolioScreen(),
   ),
   GoRoute(
     path: '/finance/budget',
-    builder: (_, __) =>
-        const PremiumGate(domain: 'Finance', child: BudgetScreen()),
+    builder: (_, __) => const BudgetScreen(),
   ),
   GoRoute(
     path: '/finance/goals',
-    builder: (_, __) =>
-        const PremiumGate(domain: 'Finance', child: GoalsScreen()),
-  ),
-  GoRoute(
-    path: '/finance/news',
-    builder: (_, __) =>
-        const PremiumGate(domain: 'Finance', child: NewsFeedScreen()),
+    builder: (_, __) => const GoalsScreen(),
   ),
 
   // ── Today > Finance front screens ──────────────────────

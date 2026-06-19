@@ -8,6 +8,8 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/utils/icon_resolver.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/paywall/paywall_screen.dart';
 
 class TrackersScreen extends ConsumerStatefulWidget {
   const TrackersScreen({super.key});
@@ -249,6 +251,18 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
     BuildContext context, {
     Tracker? tracker,
   }) async {
+    // Plus gate: free users get up to 5 active custom trackers.
+    if (tracker == null) {
+      final activeCount =
+          ref.read(allTrackersProvider).where((t) => !t.isArchived).length;
+      if (activeCount >= 5 &&
+          !ref
+              .read(premiumServiceProvider)
+              .hasAccess(PremiumFeature.unlimitedTrackers)) {
+        await showPaywall(context, contextLabel: 'Trackers');
+        return;
+      }
+    }
     final titleController = TextEditingController(text: tracker?.title ?? '');
     final unitController = TextEditingController(text: tracker?.unit ?? '');
     final scaleMinController = TextEditingController(

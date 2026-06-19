@@ -1,0 +1,288 @@
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/finance/domain/services/currency_service.dart';
+
+/// Real on-device persistence + reads for finance **budgets** and **savings
+/// goals** (Drift, schema v15). Budget LIMITS and goals are stored; budget
+/// ACTUALS are computed from real [FinanceTransactions]. Deletes are soft
+/// (`deletedAt`) — raw user data is never hard-deleted (architecture
+/// invariant #2).
+class FinancePlanningRepository {
+  FinancePlanningRepository(this._db);
+
+  final AppDatabase _db;
+  final _uuid = const Uuid();
+
+  // ── Budgets ──────────────────────────────────────────────
+  Future<List<FinanceBudgetData>> getBudgets() {
+    return (_db.select(_db.financeBudgets)
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm(expression: t.category)]))
+        .get();
+  }
+
+  Future<void> upsertBudget({
+    String? id,
+    required String category,
+    required double monthlyLimit,
+    String currency = 'USD',
+  }) async {
+    final now = DateTime.now().toUtc();
+    await _db.into(_db.financeBudgets).insert(
+          FinanceBudgetsCompanion.insert(
+            id: id ?? _uuid.v4(),
+            category: category,
+            monthlyLimit: monthlyLimit,
+            currency: Value(currency),
+            createdAt: now,
+            updatedAt: now,
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+  }
+
+  Future<void> deleteBudget(String id) async {
+    await (_db.update(_db.financeBudgets)..where((t) => t.id.equals(id)))
+        .write(FinanceBudgetsCompanion(
+            deletedAt: Value(DateTime.now().toUtc())));
+  }
+
+  // ── Goals ────────────────────────────────────────────────
+  Future<List<FinanceGoalData>> getGoals() {
+    return (_db.select(_db.financeGoals)
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+        .get();
+  }
+
+  Future<void> upsertGoal({
+    String? id,
+    required String name,
+    required double targetAmount,
+    double currentAmount = 0,
+    double monthlyContribution = 0,
+    String? targetDate,
+    String currency = 'USD',
+  }) async {
+    final now = DateTime.now().toUtc();
+    await _db.into(_db.financeGoals).insert(
+          FinanceGoalsCompanion.insert(
+            id: id ?? _uuid.v4(),
+            name: name,
+            targetAmount: targetAmount,
+            currentAmount: Value(currentAmount),
+            monthlyContribution: Value(monthlyContribution),
+            targetDate: Value(targetDate),
+            currency: Value(currency),
+            createdAt: now,
+            updatedAt: now,
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+  }
+
+  Future<void> deleteGoal(String id) async {
+    await (_db.update(_db.financeGoals)..where((t) => t.id.equals(id)))
+        .write(FinanceGoalsCompanion(
+            deletedAt: Value(DateTime.now().toUtc())));
+  }
+
+  // ── Assets (portfolio holdings) ──────────────────────────
+  Future<List<AssetData>> getAssets() {
+    return (_db.select(_db.assets)
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm(expression: t.assetName)]))
+        .get();
+  }
+
+  Future<void> upsertAsset({
+    String? id,
+    required String assetName,
+    required String assetType,
+    double quantity = 0,
+    double avgPrice = 0,
+    double? currentValueOverride,
+  }) async {
+    final now = DateTime.now().toUtc();
+    await _db.into(_db.assets).insert(
+          AssetsCompanion.insert(
+            id: id ?? _uuid.v4(),
+            assetName: assetName,
+            assetType: assetType,
+            quantity: Value(quantity),
+            avgPrice: Value(avgPrice),
+            currentValueOverride: Value(currentValueOverride),
+            createdAt: now,
+            updatedAt: now,
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+  }
+
+  Future<void> deleteAsset(String id) async {
+    await (_db.update(_db.assets)..where((t) => t.id.equals(id)))
+        .write(AssetsCompanion(deletedAt: Value(DateTime.now().toUtc())));
+  }
+
+  // ── Subscriptions (recurring fixed expenses) ─────────────
+  Future<List<SubscriptionData>> getSubscriptions() {
+    return (_db.select(_db.subscriptions)
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm(expression: t.title)]))
+        .get();
+  }
+
+  Future<void> upsertSubscription({
+    String? id,
+    required String title,
+    required double amount,
+    String period = 'monthly',
+    String category = 'diğer',
+    String? nextChargeDate,
+    String currency = 'USD',
+  }) async {
+    final now = DateTime.now().toUtc();
+    await _db.into(_db.subscriptions).insert(
+          SubscriptionsCompanion.insert(
+            id: id ?? _uuid.v4(),
+            title: title,
+            amount: amount,
+            period: Value(period),
+            category: Value(category),
+            nextChargeDate: Value(nextChargeDate),
+            currency: Value(currency),
+            createdAt: now,
+            updatedAt: now,
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+  }
+
+  Future<void> deleteSubscription(String id) async {
+    await (_db.update(_db.subscriptions)..where((t) => t.id.equals(id)))
+        .write(SubscriptionsCompanion(
+            deletedAt: Value(DateTime.now().toUtc())));
+  }
+
+  // ── Transactions (real, for the hub timeline) ────────────
+  Future<List<FinanceTransactionData>> getTransactionsForDate(
+      String date) async {
+    return (_db.select(_db.financeTransactions)
+          ..where((t) => t.deletedAt.isNull())
+          ..where((t) => t.date.equals(date))
+          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+        .get();
+  }
+
+  // ── Actuals (computed from real transactions) ────────────
+  /// Sum of `expense` transactions grouped by category for [yearMonth]
+  /// ('yyyy-MM'). Reads the Drift transaction store (written by the AI journal
+  /// + finance entry). Note: legacy Hive-only entries are not yet unified here.
+  Future<Map<String, double>> monthlyCategoryActuals(String yearMonth) async {
+    final rows = await (_db.select(_db.financeTransactions)
+          ..where((t) => t.deletedAt.isNull())
+          ..where((t) => t.date.like('$yearMonth-%'))
+          ..where((t) => t.type.equals('expense')))
+        .get();
+    final out = <String, double>{};
+    for (final r in rows) {
+      out[r.category] = (out[r.category] ?? 0) + r.amount;
+    }
+    return out;
+  }
+}
+
+final financePlanningRepoProvider = Provider<FinancePlanningRepository>((ref) {
+  return FinancePlanningRepository(ref.watch(appDatabaseProvider));
+});
+
+/// A budget row with the stored monthly limit and the computed month-to-date
+/// actual spend for its category.
+class BudgetRow {
+  const BudgetRow({
+    required this.id,
+    required this.category,
+    required this.limit,
+    required this.actual,
+    required this.currency,
+  });
+
+  final String id;
+  final String category;
+  final double limit;
+  final double actual;
+  final String currency;
+
+  double get ratio => limit <= 0 ? 0 : (actual / limit);
+  double get remaining => limit - actual;
+}
+
+final budgetsProvider =
+    FutureProvider.autoDispose<List<BudgetRow>>((ref) async {
+  final repo = ref.watch(financePlanningRepoProvider);
+  final budgets = await repo.getBudgets();
+  final now = DateTime.now();
+  final ym =
+      '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
+  final actuals = await repo.monthlyCategoryActuals(ym);
+  return budgets
+      .map((b) => BudgetRow(
+            id: b.id,
+            category: b.category,
+            limit: b.monthlyLimit,
+            actual: actuals[b.category] ?? 0,
+            currency: b.currency,
+          ))
+      .toList();
+});
+
+final goalsProvider =
+    FutureProvider.autoDispose<List<FinanceGoalData>>((ref) async {
+  return ref.watch(financePlanningRepoProvider).getGoals();
+});
+
+final assetsProvider =
+    FutureProvider.autoDispose<List<AssetData>>((ref) async {
+  return ref.watch(financePlanningRepoProvider).getAssets();
+});
+
+final subscriptionsProvider =
+    FutureProvider.autoDispose<List<SubscriptionData>>((ref) async {
+  return ref.watch(financePlanningRepoProvider).getSubscriptions();
+});
+
+/// Monthly-equivalent cost of a subscription (yearly ÷ 12).
+double subscriptionMonthly(SubscriptionData s) =>
+    s.period == 'yearly' ? s.amount / 12 : s.amount;
+
+/// Value of a single asset: explicit override, else quantity × avg price.
+double assetValueOf(AssetData a) =>
+    a.currentValueOverride ?? (a.quantity * a.avgPrice);
+
+/// The user's currency symbol (from their finance profile; defaults to $).
+final currencySymbolProvider = FutureProvider.autoDispose<String>((ref) async {
+  final db = ref.watch(appDatabaseProvider);
+  final profile = await (db.select(db.financeProfiles)
+        ..where((t) => t.deletedAt.isNull()))
+      .getSingleOrNull();
+  return CurrencyService.symbol(profile?.currency ?? 'USD');
+});
+
+/// Net worth = sum of all (non-deleted) asset values.
+final netWorthProvider = FutureProvider.autoDispose<double>((ref) async {
+  final assets = await ref.watch(financePlanningRepoProvider).getAssets();
+  return assets.fold<double>(0, (s, a) => s + assetValueOf(a));
+});
+
+/// Today's real transactions (Drift) for the finance hub timeline.
+final todayTransactionsProvider =
+    FutureProvider.autoDispose<List<FinanceTransactionData>>((ref) async {
+  final now = DateTime.now();
+  final date =
+      '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  return ref.watch(financePlanningRepoProvider).getTransactionsForDate(date);
+});

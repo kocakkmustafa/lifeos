@@ -1,4 +1,6 @@
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/paywall/premium_feature_gate.dart';
 import 'package:lifeos/features/health/health_screen.dart';
 import 'package:lifeos/features/health/screens/fitness_detail_screen.dart';
 import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
@@ -83,7 +85,10 @@ final List<RouteBase> healthRoutes = [
   // ── Health Analytics ───────────────────────────────
   GoRoute(
       path: '/health/analytics',
-      builder: (_, __) => const HealthAnalyticsScreen()),
+      builder: (_, __) => const PremiumFeatureGate(
+          feature: PremiumFeature.advancedAnalytics,
+          label: 'Sağlık Analitiği',
+          child: HealthAnalyticsScreen())),
 
   // ── Health management screens (deep settings/management) ─
   GoRoute(

@@ -175,6 +175,14 @@ class SettingsScreen extends ConsumerWidget {
             title: l10n.settingsRowSyncNowTitle,
             sub: l10n.settingsRowSyncNowSub,
             onTap: () async {
+              // Pro gate: multi-device cloud sync. Local-only storage is free.
+              if (!ref
+                  .read(premiumServiceProvider)
+                  .hasAccess(PremiumFeature.cloudSync)) {
+                await showPaywall(context,
+                    contextLabel: l10n.settingsRowSyncNowTitle);
+                return;
+              }
               await SyncService.syncNow();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -187,7 +195,17 @@ class SettingsScreen extends ConsumerWidget {
           _Row(
             title: l10n.settingsRowExportTitle,
             sub: l10n.settingsRowExportSub,
-            onTap: () => context.push('/settings/export'),
+            // Pro gate: data export (PDF/CSV) — PremiumFeature.exportPdf.
+            onTap: () async {
+              if (!ref
+                  .read(premiumServiceProvider)
+                  .hasAccess(PremiumFeature.exportPdf)) {
+                await showPaywall(context,
+                    contextLabel: l10n.settingsRowExportTitle);
+                return;
+              }
+              if (context.mounted) context.push('/settings/export');
+            },
           ),
           // Faz 2.2: doktor/terapist PDF raporu (Pro — PremiumFeature.exportPdf).
           _Row(

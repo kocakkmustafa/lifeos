@@ -1,6 +1,5 @@
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/life/life_dashboard_screen.dart';
-import 'package:lifeos/features/paywall/paywall_sheet.dart';
 import 'package:lifeos/features/brain/presentation/domain_content_screen.dart';
 import 'package:lifeos/features/life/screens/goal_setting_screen.dart';
 import 'package:lifeos/features/vehicle/vehicle_screen.dart';
@@ -39,12 +38,10 @@ final List<RouteBase> lifeRoutes = [
   ),
   GoRoute(
     path: '/life/daily-summary',
-    builder: (_, __) => const PremiumGate(
-        domain: 'Life',
-        child: DomainContentScreen(
-            title: 'Günlük Özet',
-            items: [],
-            emptyMessage: 'Bugünün özeti birikince burada belirir.')),
+    builder: (_, __) => const DomainContentScreen(
+        title: 'Günlük Özet',
+        items: [],
+        emptyMessage: 'Bugünün özeti birikince burada belirir.'),
   ),
   // ── Vehicle ──────────────────────────────────────────
   GoRoute(

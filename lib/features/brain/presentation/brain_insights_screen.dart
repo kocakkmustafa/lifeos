@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -176,6 +178,13 @@ class _BrainInsightsScreenState extends ConsumerState<BrainInsightsScreen> {
   Future<void> _ask() async {
     final query = _askCtrl.text.trim();
     if (query.isEmpty || _asking) return;
+    // Plus gate: cross-domain AI Q&A. Viewing single-domain insights is free.
+    if (!ref
+        .read(premiumServiceProvider)
+        .hasAccess(PremiumFeature.crossDomainInsights)) {
+      await showPaywall(context, contextLabel: 'Cross-Domain Insights');
+      return;
+    }
     FocusScope.of(context).unfocus();
     setState(() {
       _asking = true;

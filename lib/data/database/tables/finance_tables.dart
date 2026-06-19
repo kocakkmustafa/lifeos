@@ -75,3 +75,63 @@ class PortfolioSnapshots extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Per-category monthly budget LIMIT (the planned amount). Actual spend is
+/// computed by grouping [FinanceTransactions] by category for the month — only
+/// the limit needs storage.
+@DataClassName('FinanceBudgetData')
+class FinanceBudgets extends Table {
+  TextColumn get id => text()();
+  TextColumn get category => text()();
+  RealColumn get monthlyLimit => real()();
+  TextColumn get currency => text().withDefault(const Constant('USD'))();
+
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A recurring subscription / fixed expense (e.g. streaming, gym). Monthly
+/// equivalent is computed on read (yearly ÷ 12).
+@DataClassName('SubscriptionData')
+class Subscriptions extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  RealColumn get amount => real()();
+  TextColumn get period =>
+      text().withDefault(const Constant('monthly'))(); // monthly | yearly
+  TextColumn get category => text().withDefault(const Constant('diğer'))();
+  TextColumn get nextChargeDate => text().nullable()(); // ISO yyyy-MM-dd
+  TextColumn get currency => text().withDefault(const Constant('USD'))();
+
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A user-defined savings goal (target amount + optional date). Projection is
+/// computed on read from the current/target/contribution values.
+@DataClassName('FinanceGoalData')
+class FinanceGoals extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  RealColumn get targetAmount => real()();
+  RealColumn get currentAmount => real().withDefault(const Constant(0.0))();
+  RealColumn get monthlyContribution =>
+      real().withDefault(const Constant(0.0))();
+  TextColumn get targetDate => text().nullable()(); // ISO yyyy-MM-dd
+  TextColumn get currency => text().withDefault(const Constant('USD'))();
+
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

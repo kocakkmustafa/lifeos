@@ -3,15 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/data/database/app_database.dart' show FinanceGoalData;
+import 'package:lifeos/features/finance/domain/services/currency_service.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/finance/goals` — Claude Design V2.
+/// `/finance/goals` — real user-defined savings goals (Drift `FinanceGoals`).
 ///
-/// 1:1 port of `Finance Details.html` → screen-goals. Big mono headline %
-/// · italic AI line · 5 active goals (name + %, progress, current/target,
-/// ETA line) · completed goals strip.
+/// Progress is `currentAmount / targetAmount`; the ETA is computed from the
+/// monthly contribution. No mock data.
 class GoalsScreen extends ConsumerStatefulWidget {
   const GoalsScreen({super.key});
 
@@ -22,67 +24,32 @@ class GoalsScreen extends ConsumerStatefulWidget {
 class _GoalsScreenState extends ConsumerState<GoalsScreen> {
   int _pill = 3;
 
-  /// Display-only nav labels; navigation is index-driven (`_pill`), so these
-  /// are localized at build time without affecting any state comparison.
   static List<String> _financePills(AppLocalizations l10n) => [
         l10n.financePillToday,
         l10n.financePillPortfolio,
         l10n.financePillBudget,
         l10n.financePillGoals,
         l10n.financePillSubscriptions,
-        l10n.financePillNews,
       ];
-
-  static const _goals = [
-    (
-      'Acil fon · 6 ay gider',
-      0.72,
-      '₺162.000',
-      '/ ₺225.000',
-      'tahmini bitiş · 14 Eyl 2026 · ayda ₺7.500'
-    ),
-    (
-      'Yaz tatili · Yunanistan',
-      0.88,
-      '₺44.000',
-      '/ ₺50.000',
-      'tahmini bitiş · 25 May 2026 · ayda ₺3.000'
-    ),
-    (
-      'Ev peşinatı · 3 oda 1 salon',
-      0.34,
-      '₺680.000',
-      '/ ₺2.000.000',
-      'tahmini bitiş · Mar 2030 · ayda ₺28.000'
-    ),
-    (
-      'Yeni MacBook',
-      0.52,
-      '₺36.400',
-      '/ ₺70.000',
-      'tahmini bitiş · Ağu 2026 · ayda ₺5.600'
-    ),
-    (
-      'DCA portföyü · aylık alım',
-      0.75,
-      '9 ay yapıldı',
-      '/ 12 ay yıllık',
-      'otomatik · ay başı ₺18.000'
-    ),
-  ];
-
-  static const _completed = [
-    ('Araç satın alma fonu', 'Honda Civic · Ocak 2025', '₺580.000', '14 ay sürdü'),
-    ('Kredi kartı kapatma', 'Kasım 2024', '₺48.000', '8 ay sürdü'),
-  ];
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final goalsAsync = ref.watch(goalsProvider);
+
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: l10n.financeTopBarGoals,
         sync: SyncStatus.synced,
+        trailing: [
+          InkWell(
+            onTap: () => _showGoalForm(context),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Icon(Icons.add, size: 20, color: LifeTokens.inkSecondary),
+            ),
+          ),
+        ],
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
       child: ListView(
@@ -102,38 +69,74 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                   context.go('/finance/budget');
                 case 4:
                   context.go('/finance/subscriptions');
-                case 5:
-                  context.go('/finance/news');
                 default:
                   break;
               }
             },
           ),
           const SizedBox(height: LifeTokens.space5),
-          _header(context),
-          const SizedBox(height: LifeTokens.space5),
-          AiCard(
-            roleTag: l10n.financeRoleTagGuide,
-            body:
-                '"Acil fon hedefin son 60 günde %18 büyüdü. Bu hızda Eylül\'de tamamlanır — yatırım hedefini öne çekebiliriz."',
+          goalsAsync.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                  child: CircularProgressIndicator(color: LifeTokens.accent)),
+            ),
+            error: (e, _) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                child: Text('—',
+                    style: LifeType.body(context)
+                        .copyWith(color: LifeTokens.inkTertiary)),
+              ),
+            ),
+            data: (goals) =>
+                goals.isEmpty ? _emptyState(context) : _content(context, goals),
           ),
-          const SizedBox(height: LifeTokens.space5),
-          Text(l10n.financeGoalsSectionActive, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          for (final g in _goals) ...[
-            _goalBlock(context, g),
-            const SizedBox(height: LifeTokens.space5),
-          ],
-          Text(l10n.financeGoalsSectionCompleted, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          for (final c in _completed) _completedRow(context, c),
         ],
       ),
     );
   }
 
-  Widget _header(BuildContext context) {
+  Widget _emptyState(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: LifeTokens.bgInset,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: LifeTokens.line),
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.flag_outlined,
+              size: 32, color: LifeTokens.inkTertiary),
+          const SizedBox(height: 12),
+          Text('Henüz hedef eklemedin.',
+              style: LifeType.body(context)
+                  .copyWith(color: LifeTokens.inkSecondary)),
+          const SizedBox(height: 4),
+          Text('Bir tasarruf hedefi belirle; ilerlemeni ve tahmini\nbitişini takip edelim.',
+              textAlign: TextAlign.center,
+              style: LifeType.caption(context)
+                  .copyWith(color: LifeTokens.inkTertiary)),
+          const SizedBox(height: 16),
+          LifeButton(
+            label: 'Hedef ekle',
+            icon: Icons.add,
+            onPressed: () => _showGoalForm(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, List<FinanceGoalData> goals) {
     final l10n = AppLocalizations.of(context)!;
+    final avg = goals.fold<double>(
+            0,
+            (s, g) =>
+                s + (g.targetAmount <= 0 ? 0 : g.currentAmount / g.targetAmount)) /
+        goals.length;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -144,115 +147,192 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text('%64', style: LifeType.numLarge(context)),
+            Text('%${(avg * 100).round()}', style: LifeType.numLarge(context)),
             const SizedBox(width: 10),
-            Text(
-              '5 aktif hedef · ortalama',
-              style: LifeType.numCaption(context).copyWith(fontSize: 13),
-            ),
+            Text('${goals.length} aktif hedef · ortalama',
+                style: LifeType.numCaption(context).copyWith(fontSize: 13)),
           ],
         ),
+        const SizedBox(height: LifeTokens.space5),
+        Text(l10n.financeGoalsSectionActive,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: LifeTokens.space2),
+        for (final g in goals) ...[
+          _goalBlock(context, g),
+          const SizedBox(height: LifeTokens.space5),
+        ],
       ],
     );
   }
 
-  Widget _goalBlock(
-    BuildContext context,
-    (String, double, String, String, String) g,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(g.$1,
-                  style: LifeType.h2(context).copyWith(fontSize: 15)),
-            ),
-            Text('%${(g.$2 * 100).round()}',
-                style: LifeType.numInline(context).copyWith(fontSize: 14)),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: SizedBox(
-            height: 4,
-            child: Stack(
-              children: [
-                Container(color: LifeTokens.bgInset),
-                FractionallySizedBox(
-                  widthFactor: g.$2.clamp(0.0, 1.0).toDouble(),
-                  child: Container(color: LifeTokens.accent),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Text(g.$3,
-                style: LifeType.numInline(context).copyWith(fontSize: 13)),
-            const SizedBox(width: 6),
-            Text(g.$4,
-                style: LifeType.numCaption(context).copyWith(fontSize: 12)),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(g.$5,
-            style: LifeType.caption(context).copyWith(
-              fontSize: 12,
-              color: LifeTokens.inkTertiary,
-            )),
-      ],
-    );
-  }
+  Widget _goalBlock(BuildContext context, FinanceGoalData g) {
+    final symbol = CurrencyService.symbol(g.currency);
+    final ratio = g.targetAmount <= 0 ? 0.0 : g.currentAmount / g.targetAmount;
+    final remaining = g.targetAmount - g.currentAmount;
+    String eta;
+    if (remaining <= 0) {
+      eta = 'tamamlandı';
+    } else if (g.monthlyContribution > 0) {
+      final months = (remaining / g.monthlyContribution).ceil();
+      eta =
+          '~$months ay · ayda $symbol${_fmt(g.monthlyContribution)}';
+    } else {
+      eta = 'aylık katkı belirlenmedi';
+    }
 
-  Widget _completedRow(BuildContext context,
-      (String, String, String, String) c) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: LifeTokens.line)),
-      ),
-      child: Row(
+    return InkWell(
+      onTap: () => _showGoalForm(context, goal: g),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: const BoxDecoration(
-              color: LifeTokens.success,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: const Icon(Icons.check, size: 16, color: LifeTokens.bgPrimary),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(c.$1,
-                    style: LifeType.body(context).copyWith(fontSize: 14)),
-                const SizedBox(height: 2),
-                Text(c.$2,
-                    style: LifeType.caption(context).copyWith(fontSize: 12)),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          Row(
             children: [
-              Text(c.$3,
+              Expanded(
+                child: Text(g.name,
+                    style: LifeType.h2(context).copyWith(fontSize: 15)),
+              ),
+              Text('%${(ratio * 100).round()}',
                   style: LifeType.numInline(context).copyWith(fontSize: 14)),
-              const SizedBox(height: 2),
-              Text(c.$4,
-                  style: LifeType.numCaption(context).copyWith(fontSize: 11)),
             ],
           ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: SizedBox(
+              height: 4,
+              child: Stack(
+                children: [
+                  Container(color: LifeTokens.bgInset),
+                  FractionallySizedBox(
+                    widthFactor: ratio.clamp(0.0, 1.0).toDouble(),
+                    child: Container(color: LifeTokens.accent),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Text('$symbol${_fmt(g.currentAmount)}',
+                  style: LifeType.numInline(context).copyWith(fontSize: 13)),
+              const SizedBox(width: 6),
+              Text('/ $symbol${_fmt(g.targetAmount)}',
+                  style: LifeType.numCaption(context).copyWith(fontSize: 12)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(eta,
+              style: LifeType.caption(context).copyWith(
+                fontSize: 12,
+                color: LifeTokens.inkTertiary,
+              )),
         ],
       ),
     );
+  }
+
+  Future<void> _showGoalForm(BuildContext context, {FinanceGoalData? goal}) async {
+    final nameCtrl = TextEditingController(text: goal?.name ?? '');
+    final targetCtrl =
+        TextEditingController(text: goal == null ? '' : _fmt(goal.targetAmount));
+    final currentCtrl = TextEditingController(
+        text: goal == null ? '' : _fmt(goal.currentAmount));
+    final monthlyCtrl = TextEditingController(
+        text: goal == null ? '' : _fmt(goal.monthlyContribution));
+
+    double parse(String s) =>
+        double.tryParse(s.replaceAll('.', '').replaceAll(',', '.')) ?? 0;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: LifeTokens.bgPrimary,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(goal == null ? 'Hedef ekle' : 'Hedefi düzenle',
+                style: LifeType.h2(context)),
+            const SizedBox(height: 16),
+            TextField(
+              controller: nameCtrl,
+              decoration: const InputDecoration(labelText: 'Hedef adı'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: targetCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Hedef tutar'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: currentCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Mevcut tutar'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: monthlyCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Aylık katkı'),
+            ),
+            const SizedBox(height: 20),
+            LifeButton(
+              label: 'Kaydet',
+              onPressed: () async {
+                final name = nameCtrl.text.trim();
+                final target = parse(targetCtrl.text);
+                if (name.isEmpty || target <= 0) return;
+                await ref.read(financePlanningRepoProvider).upsertGoal(
+                      id: goal?.id,
+                      name: name,
+                      targetAmount: target,
+                      currentAmount: parse(currentCtrl.text),
+                      monthlyContribution: parse(monthlyCtrl.text),
+                      targetDate: goal?.targetDate,
+                      currency: goal?.currency ?? 'USD',
+                    );
+                ref.invalidate(goalsProvider);
+                if (ctx.mounted) Navigator.of(ctx).pop();
+              },
+            ),
+            if (goal != null) ...[
+              const SizedBox(height: 8),
+              LifeButton.ghost(
+                label: 'Sil',
+                onPressed: () async {
+                  await ref
+                      .read(financePlanningRepoProvider)
+                      .deleteGoal(goal.id);
+                  ref.invalidate(goalsProvider);
+                  if (ctx.mounted) Navigator.of(ctx).pop();
+                },
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _fmt(double n) {
+    final s = n.round().toString();
+    final buf = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) buf.write('.');
+      buf.write(s[i]);
+    }
+    return buf.toString();
   }
 }

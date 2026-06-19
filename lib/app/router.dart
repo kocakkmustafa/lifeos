@@ -33,6 +33,8 @@ import 'package:lifeos/features/home/home_screen.dart';
 import 'package:lifeos/features/calendar/calendar_page.dart';
 import 'package:lifeos/features/lifecenter/presentation/screens/lifecenter_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/paywall/premium_feature_gate.dart';
 import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.dart';
 import 'package:lifeos/features/templates/screens/template_library_screen.dart';
 import 'package:lifeos/features/templates/screens/template_preview_screen.dart';
@@ -169,7 +171,12 @@ final router = GoRouter(
         // ── Archive ────────────────────────────────────────────
         GoRoute(path: '/archive', builder: (_, __) => const CalendarPage()),
         GoRoute(path: '/weekly', builder: (_, __) => const WeeklyScreen()),
-        GoRoute(path: '/monthly', builder: (_, __) => const MonthlyScreen()),
+        GoRoute(
+            path: '/monthly',
+            builder: (_, __) => const PremiumFeatureGate(
+                feature: PremiumFeature.monthlyDigest,
+                label: 'Aylık Özet',
+                child: MonthlyScreen())),
 
         // ── Quick add & Search ─────────────────────────────────
         GoRoute(path: '/quick-add', builder: (_, __) => const QuickAddScreen()),
