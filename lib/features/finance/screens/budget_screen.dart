@@ -289,8 +289,8 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
                       monthlyLimit: limit,
                       currency: row?.currency ?? 'USD',
                     );
+                if (context.mounted) context.pop();
                 ref.invalidate(budgetsProvider);
-                if (ctx.mounted) Navigator.of(ctx).pop();
               },
             ),
             if (row != null) ...[
@@ -301,8 +301,8 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
                   await ref
                       .read(financePlanningRepoProvider)
                       .deleteBudget(row.id);
+                  if (context.mounted) context.pop();
                   ref.invalidate(budgetsProvider);
-                  if (ctx.mounted) Navigator.of(ctx).pop();
                 },
               ),
             ],

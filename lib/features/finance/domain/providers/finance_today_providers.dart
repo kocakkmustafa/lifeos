@@ -72,7 +72,11 @@ class PortfolioNotifier extends StateNotifier<List<PortfolioAsset>> {
   Future<void> _init() async {
     try {
       await _repo.ensureBoxOpen();
-      await _repo.seedAssetsIfEmpty();
+      // No mock seeding: the portfolio starts empty and holds only user-entered
+      // assets. (The old demo holdings — "BIST 100 ETF", "Bitcoin", ₺60,700 net
+      // worth — are fabricated financial data, a store-rejection risk on an
+      // individual account declaring financial features, and violate the
+      // no-mock-data product rule.)
       await _repo.ensureYesterdaySnapshot();
       state = _repo.listAssets();
       debugPrint('PortfolioNotifier: Loaded ${state.length} assets');

@@ -288,8 +288,8 @@ class SubscriptionsScreen extends ConsumerWidget {
                         nextChargeDate: sub?.nextChargeDate,
                         currency: sub?.currency ?? 'USD',
                       );
+                  if (context.mounted) context.pop();
                   ref.invalidate(subscriptionsProvider);
-                  if (ctx.mounted) Navigator.of(ctx).pop();
                 },
               ),
               if (sub != null) ...[
@@ -300,8 +300,8 @@ class SubscriptionsScreen extends ConsumerWidget {
                     await ref
                         .read(financePlanningRepoProvider)
                         .deleteSubscription(sub.id);
+                    if (context.mounted) context.pop();
                     ref.invalidate(subscriptionsProvider);
-                    if (ctx.mounted) Navigator.of(ctx).pop();
                   },
                 ),
               ],
