@@ -65,9 +65,9 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           // Panonun en üstünde, herkesin (ve reviewer'ın) ilk gördüğü yer.
           const HealthConnectCard(),
           const SizedBox(height: LifeTokens.space5),
-          const AiCard(
+          AiCard(
             roleTag: 'KOÇ',
-            body: '"Bugün iyi durumdasın. HRV 58 ms, dünden +6."',
+            body: AppLocalizations.of(context)!.healthCoachEmpty,
           ),
           const SizedBox(height: LifeTokens.space4),
           PillNav(
@@ -122,163 +122,42 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
     }
   }
 
-  /// 0 — Bugün: tüm domain'lerin günlük özeti.
-  List<Widget> _todayTimeline() {
-    return const [
-      TimelineRow(
-        time: '06:30',
-        title: 'Uyku bitti',
-        detail: 'Verim %88 · derin 1s 42d · REM 1s 10d',
-        trailing: '7s 12d',
-      ),
-      TimelineRow(
-        time: '07:15',
-        title: 'Sabah supplement\'ları',
-        detail: 'D3, magnezyum, omega-3',
-        trailing: 'tamam',
-        done: true,
-      ),
-      TimelineRow(
-        time: '08:00',
-        title: 'Kahvaltı',
-        detail: 'Yulaf, yumurta, meyve',
-        trailing: '+680 kcal',
-      ),
-      TimelineRow(
-        time: '12:30',
-        title: 'Öğle yemeği',
-        detail: 'Tavuk, bulgur, salata',
-        trailing: '+540 kcal',
-      ),
-      TimelineRow(
-        time: '14:00',
-        title: 'Yürüyüş',
-        detail: '2.1 km · 1.840 adım',
-        trailing: '30 dk',
-      ),
-      TimelineRow(
-        time: '17:00',
-        title: 'Antrenman — planlanmış',
-        detail: 'Upper body · 45 dk',
-        trailing: '17:00',
-        dim: true,
-      ),
-      TimelineRow(
-        time: '22:00',
-        title: 'Akşam ilaç — planlanmış',
-        trailing: '—',
-        dim: true,
-        showBottomBorder: true,
+  /// Boş-durum yardımcısı — pill timeline'ları gerçek veri gelene kadar
+  /// dürüst boş gösterir (uydurma veri yok).
+  List<Widget> _emptyPill(String message, IconData icon) {
+    return [
+      EmptyState(
+        message: message,
+        icon: icon,
+        cta: AppLocalizations.of(context)!.healthEmptyLogCta,
+        onCta: () => _openHubSheet(context),
       ),
     ];
   }
+
+  /// 0 — Bugün: tüm domain'lerin günlük özeti.
+  List<Widget> _todayTimeline() => _emptyPill(
+        AppLocalizations.of(context)!.healthEmptyToday,
+        Icons.today_outlined,
+      );
 
   /// 1 — Antrenman: bugünkü antrenman detayı + tamamlananlar.
-  List<Widget> _workoutList() {
-    return const [
-      TimelineRow(
-        time: '14:00',
-        title: 'Yürüyüş',
-        detail: '2.1 km · 1.840 adım · 6.2 km/h',
-        trailing: '30 dk',
-        done: true,
-      ),
-      TimelineRow(
-        time: '17:00',
-        title: 'Upper body — planlanmış',
-        detail: 'Bench press 4×8 · Pull-up 4×6 · OHP 3×10',
-        trailing: '45 dk',
-        dim: true,
-      ),
-      TimelineRow(
-        time: '17:50',
-        title: 'Triceps + Biceps — superset',
-        detail: 'Pushdown 3×12 · Curl 3×12',
-        trailing: '15 dk',
-        dim: true,
-      ),
-      TimelineRow(
-        time: 'Hafta',
-        title: 'Bu hafta toplam',
-        detail: '3/4 antrenman · 12.5 km · 4.2 saat',
-        trailing: '%75',
-        showBottomBorder: true,
-      ),
-    ];
-  }
+  List<Widget> _workoutList() => _emptyPill(
+        AppLocalizations.of(context)!.healthEmptyWorkout,
+        Icons.fitness_center,
+      );
 
   /// 2 — Beslenme: bugünkü öğünler ve makrolar.
-  List<Widget> _nutritionList() {
-    return const [
-      TimelineRow(
-        time: '08:00',
-        title: 'Kahvaltı',
-        detail: 'Yulaf, yumurta, meyve · 38g P / 65g C / 18g Y',
-        trailing: '+680 kcal',
-        done: true,
-      ),
-      TimelineRow(
-        time: '10:30',
-        title: 'Ara öğün',
-        detail: 'Yoğurt + ceviz',
-        trailing: '+180 kcal',
-        done: true,
-      ),
-      TimelineRow(
-        time: '12:30',
-        title: 'Öğle yemeği',
-        detail: 'Tavuk, bulgur, salata · 42g P / 55g C / 12g Y',
-        trailing: '+540 kcal',
-        done: true,
-      ),
-      TimelineRow(
-        time: '19:00',
-        title: 'Akşam yemeği — planlanmış',
-        detail: 'Somon, kinoa, brokoli',
-        trailing: '+580 kcal',
-        dim: true,
-      ),
-      TimelineRow(
-        time: 'Gün',
-        title: 'Toplam',
-        detail: 'Protein 120g/155g · Kalori 1.400/2.000',
-        trailing: '%70',
-        showBottomBorder: true,
-      ),
-    ];
-  }
+  List<Widget> _nutritionList() => _emptyPill(
+        AppLocalizations.of(context)!.healthEmptyNutrition,
+        Icons.restaurant_menu,
+      );
 
   /// 3 — Uyku: dünkü uyku detayı + uyku borcu.
-  List<Widget> _sleepList() {
-    return const [
-      TimelineRow(
-        time: '23:18',
-        title: 'Yatak',
-        detail: 'Hedef 23:00 — 18 dk geç',
-        trailing: '',
-      ),
-      TimelineRow(
-        time: '23:32',
-        title: 'Uykuya dalış',
-        detail: 'Sleep onset 14 dk',
-        trailing: '',
-      ),
-      TimelineRow(
-        time: '06:30',
-        title: 'Uyanış',
-        detail: 'Verim %88 · derin 1s 42d · REM 1s 10d',
-        trailing: '7s 12d',
-        done: true,
-      ),
-      TimelineRow(
-        time: 'Hafta',
-        title: 'Ortalama',
-        detail: '7s 04d/gün · uyku borcu 2.5 saat',
-        trailing: 'B',
-        showBottomBorder: true,
-      ),
-    ];
-  }
+  List<Widget> _sleepList() => _emptyPill(
+        AppLocalizations.of(context)!.healthEmptySleep,
+        Icons.bedtime_outlined,
+      );
 
   /// 4 — Stres: hızlı stres skoru girişi + son kayıtlar.
   List<Widget> _stressInput(BuildContext context) {
@@ -378,46 +257,10 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
   }
 
   /// 5 — İlaç & supplement: bugünkü alımlar.
-  List<Widget> _medicationList() {
-    return const [
-      TimelineRow(
-        time: '07:15',
-        title: 'D3 (4000 IU)',
-        detail: 'Sabah · yağ ile',
-        trailing: 'tamam',
-        done: true,
-      ),
-      TimelineRow(
-        time: '07:15',
-        title: 'Magnezyum glisinat (300 mg)',
-        detail: 'Sabah',
-        trailing: 'tamam',
-        done: true,
-      ),
-      TimelineRow(
-        time: '07:15',
-        title: 'Omega-3 (2g)',
-        detail: 'Sabah',
-        trailing: 'tamam',
-        done: true,
-      ),
-      TimelineRow(
-        time: '12:30',
-        title: 'B-Complex',
-        detail: 'Öğle yemeği ile',
-        trailing: 'tamam',
-        done: true,
-      ),
-      TimelineRow(
-        time: '22:00',
-        title: 'Magnezyum (akşam) — planlanmış',
-        detail: 'Uyku için',
-        trailing: '—',
-        dim: true,
-        showBottomBorder: true,
-      ),
-    ];
-  }
+  List<Widget> _medicationList() => _emptyPill(
+        AppLocalizations.of(context)!.healthEmptyMedication,
+        Icons.medication_outlined,
+      );
 
   /// 6 — Ölçüm: kilo/yağ/bel ölçüm girişi + geçmiş.
   List<Widget> _measurementInput(BuildContext context) {
@@ -518,65 +361,18 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       Text(AppLocalizations.of(context)!.healthRecentMeasurements,
           style: LifeType.sectionLabel(context)),
       const SizedBox(height: 8),
-      const TimelineRow(time: '12 Şub', title: 'Kilo', trailing: '75.5 kg'),
-      const TimelineRow(time: '05 Şub', title: 'Yağ %', trailing: '%15.2'),
-      const TimelineRow(time: '01 Şub', title: 'Bel', trailing: '82 cm'),
-      const TimelineRow(
-        time: '25 Oca',
-        title: 'Kilo',
-        trailing: '76.1 kg',
-        showBottomBorder: true,
+      EmptyState(
+        message: AppLocalizations.of(context)!.healthEmptyMeasurementHistory,
+        icon: Icons.straighten_outlined,
       ),
     ];
   }
 
   /// 7 — Kan tahlili: son panel sonuçları.
-  List<Widget> _bloodworkList() {
-    return const [
-      TimelineRow(
-        time: '15 Oca',
-        title: 'D3 (25-OH)',
-        detail: 'Hedef 40-80 ng/mL',
-        trailing: '58 ng/mL',
-        done: true,
-      ),
-      TimelineRow(
-        time: '15 Oca',
-        title: 'B12',
-        detail: 'Hedef 400-900 pg/mL',
-        trailing: '620 pg/mL',
-        done: true,
-      ),
-      TimelineRow(
-        time: '15 Oca',
-        title: 'Ferritin',
-        detail: 'Hedef erkek 100-300 ng/mL',
-        trailing: '85 ng/mL ⚠️',
-      ),
-      TimelineRow(
-        time: '15 Oca',
-        title: 'Testosteron (toplam)',
-        detail: 'Hedef 500-900 ng/dL',
-        trailing: '640 ng/dL',
-        done: true,
-      ),
-      TimelineRow(
-        time: '15 Oca',
-        title: 'HbA1c',
-        detail: 'Hedef < %5.7',
-        trailing: '%5.2',
-        done: true,
-      ),
-      TimelineRow(
-        time: '15 Oca',
-        title: 'TSH (tiroid)',
-        detail: 'Hedef 0.4-4.0 mIU/L',
-        trailing: '2.1 mIU/L',
-        done: true,
-        showBottomBorder: true,
-      ),
-    ];
-  }
+  List<Widget> _bloodworkList() => _emptyPill(
+        AppLocalizations.of(context)!.healthEmptyBloodwork,
+        Icons.science_outlined,
+      );
 
   // ════════════════════════════════════════════════════════════════════
   // "Rutin / log ekle" tek buton bottom sheet — tüm hub'lar burada.
@@ -777,7 +573,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
               CustomPaint(
                 size: const Size(124, 124),
                 painter: _RingPainter(
-                  progress: 0.78,
+                  progress: 0.0,
                   trackColor: LifeTokens.bgInset,
                   fillColor: LifeTokens.accent,
                   strokeWidth: 6,
@@ -786,7 +582,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('78',
+                  Text('—',
                       style: LifeType.numLarge(context)
                           .copyWith(fontSize: 32)),
                   const SizedBox(height: 4),
@@ -803,18 +599,17 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
             children: [
               MetricRow(
                 label: AppLocalizations.of(context)!.healthPillSleep,
-                value: '7s 12d',
-                sub: 'verim 88%',
+                value: '—',
                 showTopBorder: false,
               ),
               MetricRow(
                 label: AppLocalizations.of(context)!.healthMetricMovement,
-                value: '7.240',
+                value: '0',
                 sub: '/ 10.000',
               ),
               MetricRow(
                 label: AppLocalizations.of(context)!.healthPillNutrition,
-                value: '1.220',
+                value: '0',
                 sub: '/ 2.100 kcal',
               ),
             ],

@@ -322,31 +322,36 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         _ProofRow(title: l10n.onb2Proof3T, desc: l10n.onb2Proof3D),
         const SizedBox(height: 22),
         // Medical disclaimer — ayrı kapı değil, vaade yedirilmiş onay satırı.
-        GestureDetector(
-          onTap: () => setState(() => _ack = !_ack),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: LifeTokens.bgInset,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  _ack ? Icons.check_circle : Icons.radio_button_unchecked,
-                  size: 18,
-                  color: _ack ? LifeTokens.success : LifeTokens.inkTertiary,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    '${l10n.onb2Disclaimer} — ${l10n.onb2DisclaimerAck}',
-                    style: LifeType.caption(context)
-                        .copyWith(fontSize: 11.5, height: 1.5),
+        Semantics(
+          button: true,
+          checked: _ack,
+          label: '${l10n.onb2Disclaimer} — ${l10n.onb2DisclaimerAck}',
+          child: GestureDetector(
+            onTap: () => setState(() => _ack = !_ack),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: LifeTokens.bgInset,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    _ack ? Icons.check_circle : Icons.radio_button_unchecked,
+                    size: 18,
+                    color: _ack ? LifeTokens.success : LifeTokens.inkTertiary,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '${l10n.onb2Disclaimer} — ${l10n.onb2DisclaimerAck}',
+                      style: LifeType.caption(context)
+                          .copyWith(fontSize: 11.5, height: 1.5),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

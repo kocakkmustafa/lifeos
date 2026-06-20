@@ -72,8 +72,10 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                   const SizedBox(height: 4),
                   Text(
                     isIOS
-                        ? 'Connect to Apple Health for automatic data syncing'
-                        : 'Connect to Google Health Connect for automatic data syncing',
+                        ? AppLocalizations.of(context)!
+                            .healthConnectAppleHealthDescription
+                        : AppLocalizations.of(context)!
+                            .healthConnectHealthConnectDescription,
                     style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.5),
                         fontSize: 12),
@@ -82,7 +84,8 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                   if (_lastSync != null) ...[
                     const SizedBox(height: 8),
                     Text(
-                      'Last sync: ${_formatTime(_lastSync!)}',
+                      AppLocalizations.of(context)!
+                          .healthConnectLastSync(_formatTime(_lastSync!)),
                       style: TextStyle(
                           color: const Color(0xFF6B8E5A).withValues(alpha: 0.7),
                           fontSize: 11),
@@ -95,7 +98,7 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
 
             // Metric permissions
             Text(
-              'Data Permissions',
+              AppLocalizations.of(context)!.healthConnectDataPermissions,
               style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.7),
                   fontSize: 14,
@@ -117,7 +120,7 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        entry.key,
+                        _metricLabel(context, entry.key),
                         style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.8),
                             fontSize: 13),
@@ -138,12 +141,16 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                         if (v) {
                           final messenger = ScaffoldMessenger.of(context);
                           final metricKey = entry.key;
+                          // Capture the localized message before the async gap.
+                          final deniedMsg = AppLocalizations.of(context)!
+                              .healthConnectPermissionDenied(
+                                  _metricLabel(context, metricKey));
                           // Request platform health permission via permission_handler
                           final status = await _requestHealthPermission(metricKey);
                           if (!status && mounted) {
                             setState(() => _permissions[metricKey] = false);
                             messenger.showSnackBar(
-                              SnackBar(content: Text('Permission denied for $metricKey')),
+                              SnackBar(content: Text(deniedMsg)),
                             );
                           }
                         }
@@ -167,7 +174,9 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                         child: CircularProgressIndicator(
                             strokeWidth: 2, color: Color(0xFF6B8E5A)))
                     : const Icon(Icons.sync, size: 18),
-                label: Text(_syncing ? 'Syncing...' : 'Sync Now'),
+                label: Text(_syncing
+                    ? AppLocalizations.of(context)!.healthConnectSyncing
+                    : AppLocalizations.of(context)!.healthConnectSyncNow),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF6B8E5A).withValues(alpha: 0.2),
                   foregroundColor: const Color(0xFF6B8E5A),
@@ -184,31 +193,35 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const GlassCardHeader(
-                    title: 'Data Conflict Resolution',
+                  GlassCardHeader(
+                    title: AppLocalizations.of(context)!
+                        .healthConnectConflictResolutionTitle,
                     icon: Icons.compare_arrows,
-                    accentColor: Color(0xFFB88A3E),
+                    accentColor: const Color(0xFFB88A3E),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'When both manual and automatic data exist for the same metric:',
+                    AppLocalizations.of(context)!
+                        .healthConnectConflictResolutionDescription,
                     style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.5),
                         fontSize: 11),
                   ),
                   const SizedBox(height: 8),
                   _ConflictOption(
-                    label: 'Prefer automatic (default)',
-                    description:
-                        'Uses wearable/API data. Manual entries kept as reference.',
+                    label: AppLocalizations.of(context)!
+                        .healthConnectPreferAutomaticLabel,
+                    description: AppLocalizations.of(context)!
+                        .healthConnectPreferAutomaticDescription,
                     selected: !_preferManual,
                     onTap: () => setState(() => _preferManual = false),
                   ),
                   const SizedBox(height: 6),
                   _ConflictOption(
-                    label: 'Prefer manual',
-                    description:
-                        'Manual entries override automatic data when both exist.',
+                    label: AppLocalizations.of(context)!
+                        .healthConnectPreferManualLabel,
+                    description: AppLocalizations.of(context)!
+                        .healthConnectPreferManualDescription,
                     selected: _preferManual,
                     onTap: () => setState(() => _preferManual = true),
                   ),
@@ -231,8 +244,7 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Your health data is stored locally on your device and encrypted '
-                      'before any cloud sync. We never share your health data with third parties.',
+                      AppLocalizations.of(context)!.healthConnectPrivacyNote,
                       style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.3),
                           fontSize: 10),
@@ -273,6 +285,32 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
       return true;
     } catch (_) {
       return false;
+    }
+  }
+
+  String _metricLabel(BuildContext context, String metric) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (metric) {
+      case 'Steps':
+        return l10n.healthConnectMetricSteps;
+      case 'Workouts':
+        return l10n.healthConnectMetricWorkouts;
+      case 'Active Minutes':
+        return l10n.healthConnectMetricActiveMinutes;
+      case 'Sleep Duration':
+        return l10n.healthConnectMetricSleepDuration;
+      case 'Sleep Stages':
+        return l10n.healthConnectMetricSleepStages;
+      case 'Resting Heart Rate':
+        return l10n.healthConnectMetricRestingHeartRate;
+      case 'HRV (RMSSD)':
+        return l10n.healthConnectMetricHrv;
+      case 'SpO2':
+        return l10n.healthConnectMetricSpo2;
+      case 'Blood Pressure':
+        return l10n.healthConnectMetricBloodPressure;
+      default:
+        return metric;
     }
   }
 

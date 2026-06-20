@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/models/health_score_models.dart';
@@ -19,16 +20,41 @@ class HealthScoreDetailScreen extends ConsumerWidget {
     final date =
         DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
 
-    final result =
-        scoreResult ?? ref.watch(healthScoreEngineProvider(date)).value;
+    HealthScoreResult? result = scoreResult;
 
     if (result == null) {
-      return LifePageScaffold(
-        topBar: LifeTopBar(
-            leftLabel: AppLocalizations.of(context)!.healthWellnessTopBarLabel),
-        child: const Center(
-            child: CircularProgressIndicator(color: LifeTokens.accent)),
-      );
+      final asyncScore = ref.watch(healthScoreEngineProvider(date));
+
+      // Still loading the (potential) score → spinner.
+      if (asyncScore.isLoading) {
+        return LifePageScaffold(
+          topBar: LifeTopBar(
+              leftLabel:
+                  AppLocalizations.of(context)!.healthWellnessTopBarLabel),
+          child: const Center(
+              child: CircularProgressIndicator(color: LifeTokens.accent)),
+        );
+      }
+
+      result = asyncScore.value;
+
+      // Resolved but there is no real health data yet → honest empty state.
+      // We do NOT fabricate a readiness score from constants.
+      if (result == null) {
+        return LifePageScaffold(
+          topBar: LifeTopBar(
+              leftLabel:
+                  AppLocalizations.of(context)!.healthWellnessTopBarLabel),
+          child: Center(
+            child: EmptyState(
+              icon: Icons.favorite_outline,
+              message: AppLocalizations.of(context)!.healthScoreEmptyMessage,
+              cta: AppLocalizations.of(context)!.healthScoreEmptyCta,
+              onCta: () => context.go('/health/connect'),
+            ),
+          ),
+        );
+      }
     }
 
     return LifePageScaffold(

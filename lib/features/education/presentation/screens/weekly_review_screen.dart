@@ -15,19 +15,6 @@ class WeeklyReviewScreen extends ConsumerWidget {
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: AppLocalizations.of(context)!.educationWeeklyReviewAppBar,
-        trailing: [
-          InkWell(
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(AppLocalizations.of(context)!.educationWeeklyReviewExporting)));
-            },
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-              child: Icon(Icons.share,
-                  size: 18, color: LifeTokens.inkSecondary),
-            ),
-          ),
-        ],
       ),
       child: metricsAsync.when(
         loading: () => const Center(
@@ -162,13 +149,8 @@ class WeeklyReviewScreen extends ConsumerWidget {
                 // AI Coach
                 AiCard(
                   roleTag: AppLocalizations.of(context)!.educationWeeklyReviewAiCoachTag,
-                  body:
-                      '"Performansına göre, notunu iyileştirmek için \'Matematik\' ve \'Fizik\'e öncelik ver. \'Tarih\' konusunda tutarlılığın mükemmel!"',
-                ),
-                const SizedBox(height: 16),
-                LifeButton.accent(
-                  label: AppLocalizations.of(context)!.educationWeeklyReviewAutoAdjustGoals,
-                  onPressed: () {},
+                  body: AppLocalizations.of(context)!
+                      .educationWeeklyReviewCoachEmpty,
                 ),
               ],
             ),

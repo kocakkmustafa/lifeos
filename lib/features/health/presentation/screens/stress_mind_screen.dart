@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/providers/health_viewmodels_provider.dart';
@@ -28,8 +29,7 @@ class StressMindScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.add_circle_outline,
                 color: Color(0xFF8E6BA0)),
-            onPressed: () =>
-                Navigator.of(context).pushNamed('/today/health/stress'),
+            onPressed: () => context.push('/today/health/stress'),
             tooltip: 'Log Stress Data',
           ),
         ],
@@ -279,7 +279,7 @@ class StressMindScreen extends ConsumerWidget {
   }
 
   void _navigateToPSS10(BuildContext context) {
-    Navigator.of(context).pushNamed('/health/stress/pss10');
+    context.push('/health/pss10');
   }
 }
 

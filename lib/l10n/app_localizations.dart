@@ -4275,7 +4275,7 @@ abstract class AppLocalizations {
   /// No description provided for @lifeCharacterEmptyMessage.
   ///
   /// In tr, this message translates to:
-  /// **'Karakter özelliklerini dedike çiftlik ekranında yönet.'**
+  /// **'Karakter özellikleri, günlük ve alışkanlık verilerin yeterli hâle geldiğinde burada görünür.'**
   String get lifeCharacterEmptyMessage;
 
   /// No description provided for @lifeOpenCharacterFarm.
@@ -4287,7 +4287,7 @@ abstract class AppLocalizations {
   /// No description provided for @lifeVisionEmptyMessage.
   ///
   /// In tr, this message translates to:
-  /// **'1/3/5/10 yıl vizyonlarını dedike defterde yaz.'**
+  /// **'Henüz 10 yıllık vizyonunu yazmadın. Hayatının her alanı için nasıl bir gelecek istediğini buraya yaz.'**
   String get lifeVisionEmptyMessage;
 
   /// No description provided for @lifeOpenVisionNotebook.
@@ -12741,6 +12741,864 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Sağlık verinden otomatik tamamlanır'**
   String get routinesTodayHealthTrackedTooltip;
+
+  /// No description provided for @healthCoachEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Verilerini logladıkça koçun burada konuşmaya başlar.'**
+  String get healthCoachEmpty;
+
+  /// No description provided for @healthReadinessEmptyHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Apple Health bağla ya da gün içi log ekle — hazırlık skorun ve metriklerin gerçek verinle burada oluşur.'**
+  String get healthReadinessEmptyHint;
+
+  /// No description provided for @healthEmptyToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün için kayıt yok. Gün içi loglarını ekledikçe burada görünür.'**
+  String get healthEmptyToday;
+
+  /// No description provided for @healthEmptyWorkout.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz antrenman kaydı yok.'**
+  String get healthEmptyWorkout;
+
+  /// No description provided for @healthEmptyNutrition.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz öğün kaydı yok.'**
+  String get healthEmptyNutrition;
+
+  /// No description provided for @healthEmptySleep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz uyku kaydı yok.'**
+  String get healthEmptySleep;
+
+  /// No description provided for @healthEmptyMedication.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz ilaç veya supplement kaydı yok.'**
+  String get healthEmptyMedication;
+
+  /// No description provided for @healthEmptyBloodwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz tahlil kaydı yok.'**
+  String get healthEmptyBloodwork;
+
+  /// No description provided for @healthEmptyMeasurementHistory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz ölçüm kaydı yok.'**
+  String get healthEmptyMeasurementHistory;
+
+  /// No description provided for @healthEmptyLogCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Log ekle'**
+  String get healthEmptyLogCta;
+
+  /// No description provided for @educationMentorEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çalışmalarını logladıkça mentorun burada konuşmaya başlar.'**
+  String get educationMentorEmpty;
+
+  /// No description provided for @educationHeroEmptyHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çalışma logladıkça haftalık toplamın ve günlük dağılımın burada oluşur.'**
+  String get educationHeroEmptyHint;
+
+  /// No description provided for @educationEmptyToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün için çalışma kaydı yok.'**
+  String get educationEmptyToday;
+
+  /// No description provided for @educationEmptyCourses.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kurs eklemedin.'**
+  String get educationEmptyCourses;
+
+  /// No description provided for @educationEmptyBooks.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kitap eklemedin.'**
+  String get educationEmptyBooks;
+
+  /// No description provided for @educationEmptyPomodoro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz pomodoro seansı yok.'**
+  String get educationEmptyPomodoro;
+
+  /// No description provided for @educationEmptyPlan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz haftalık plan yok.'**
+  String get educationEmptyPlan;
+
+  /// No description provided for @educationEmptyReview.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değerlendirme için en az birkaç günlük çalışma verisi gerekir.'**
+  String get educationEmptyReview;
+
+  /// No description provided for @educationEmptyAddCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev / şablon ekle'**
+  String get educationEmptyAddCta;
+
+  /// No description provided for @miscVehicleEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz araç eklemedin. Yakıt, servis ve maliyetlerini tek yerde takip etmek için aracını ekle.'**
+  String get miscVehicleEmpty;
+
+  /// No description provided for @miscVehicleEmptyCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç ekle'**
+  String get miscVehicleEmptyCta;
+
+  /// No description provided for @healthBloodworkEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz tahlil eklemedin. Panel sonuçlarını girdiğinde marker\'ların, referans aralıkların ve trendlerin burada görünür.'**
+  String get healthBloodworkEmpty;
+
+  /// No description provided for @healthVitalsEmptyMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaşamsal sinyaller, Apple Health veya Health Connect bağlandığında ya da veri girdikçe burada görünür.'**
+  String get healthVitalsEmptyMessage;
+
+  /// No description provided for @healthBodyMeasurementsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz vücut ölçümü yok. İlk ölçümünü kaydettiğinde kilo, bel, yağ ve kas trendlerin burada görünecek.'**
+  String get healthBodyMeasurementsEmpty;
+
+  /// No description provided for @weeklyEssenceEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık özetin için henüz yeterli veri yok. Ruh hâli, odak ve alışkanlıklarını takip ettikçe bu haftanın özü burada belirir.'**
+  String get weeklyEssenceEmpty;
+
+  /// No description provided for @weeklyReflectionEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz refleksiyon yok. Hafta boyunca notlar ve girdiler biriktikçe rehberli sorular ve içgörüler burada görünür.'**
+  String get weeklyReflectionEmpty;
+
+  /// No description provided for @weeklyThemesEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema bulutu için henüz yeterli kayıt yok. Daha fazla girdi ekledikçe son 30 gününün öne çıkan temaları burada belirir.'**
+  String get weeklyThemesEmpty;
+
+  /// No description provided for @lifeFreedomEmptyMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Özgürlük simülatörü gerçek net değer ve birikim verilerinle çalışır. Finans bölümüne varlıklarını ve aylık birikimini ekledikçe ne zaman finansal özgürlüğe ulaşacağını burada görürsün.'**
+  String get lifeFreedomEmptyMessage;
+
+  /// No description provided for @lifeProjectMilestonesEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kilometre taşı eklenmedi. Bu projeyi düzenleyerek hedeflerini ekle.'**
+  String get lifeProjectMilestonesEmpty;
+
+  /// No description provided for @lifeProjectResourcesEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kaynak eklenmedi. Bu proje için bütçe ve zaman gibi kaynakları ekle.'**
+  String get lifeProjectResourcesEmpty;
+
+  /// No description provided for @lifeProjectDeadline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son tarih: {date}'**
+  String lifeProjectDeadline(String date);
+
+  /// No description provided for @alignSuggestPushTask.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün bir kritik görevi tamamla.'**
+  String get alignSuggestPushTask;
+
+  /// No description provided for @alignSuggestFixPhysical.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fiziksel rutinini toparla.'**
+  String get alignSuggestFixPhysical;
+
+  /// No description provided for @alignSuggestControlSpending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harcamanı kontrol et.'**
+  String get alignSuggestControlSpending;
+
+  /// No description provided for @alignSuggestLogGoals.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzun vadeli hedeflerin için bir şey kaydet.'**
+  String get alignSuggestLogGoals;
+
+  /// No description provided for @alignSuggestImproveSleep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku kaliteni yükselt.'**
+  String get alignSuggestImproveSleep;
+
+  /// No description provided for @alignSuggestSolidDiscipline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün disiplinin sağlam.'**
+  String get alignSuggestSolidDiscipline;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedekle ve Geri Yükle'**
+  String get backupTitle;
+
+  /// No description provided for @backupLoadingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleniyor'**
+  String get backupLoadingTitle;
+
+  /// No description provided for @backupLoadingMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedekleme araçları hazırlanıyor...'**
+  String get backupLoadingMessage;
+
+  /// No description provided for @backupToolsUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedekleme araçları kullanılamıyor'**
+  String get backupToolsUnavailable;
+
+  /// No description provided for @backupSectionBackup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedekle'**
+  String get backupSectionBackup;
+
+  /// No description provided for @backupExportToFile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedeği dosyaya aktar'**
+  String get backupExportToFile;
+
+  /// No description provided for @backupExportedTo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şuraya aktarıldı: {path}'**
+  String backupExportedTo(String path);
+
+  /// No description provided for @backupLastExport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son aktarım: {path}'**
+  String backupLastExport(String path);
+
+  /// No description provided for @backupExportedAt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktarım zamanı: {dateTime}'**
+  String backupExportedAt(String dateTime);
+
+  /// No description provided for @backupSectionRestore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri Yükle'**
+  String get backupSectionRestore;
+
+  /// No description provided for @backupRestoreMode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri yükleme modu'**
+  String get backupRestoreMode;
+
+  /// No description provided for @backupModeReplace.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get backupModeReplace;
+
+  /// No description provided for @backupModeMerge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birleştir'**
+  String get backupModeMerge;
+
+  /// No description provided for @backupMergeComingSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birleştirme yakında geliyor.'**
+  String get backupMergeComingSoon;
+
+  /// No description provided for @backupFilePickerUnsupported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya seçici henüz desteklenmiyor'**
+  String get backupFilePickerUnsupported;
+
+  /// No description provided for @backupChooseFile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek dosyası seç'**
+  String get backupChooseFile;
+
+  /// No description provided for @backupPasteFilePath.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya yolunu yapıştır'**
+  String get backupPasteFilePath;
+
+  /// No description provided for @backupLoadPreview.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önizlemeyi yükle'**
+  String get backupLoadPreview;
+
+  /// No description provided for @backupReplaceWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştirme yerel verilerin üzerine yazar.'**
+  String get backupReplaceWarning;
+
+  /// No description provided for @backupRestoreButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedeği geri yükle'**
+  String get backupRestoreButton;
+
+  /// No description provided for @backupPreviewTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önizleme'**
+  String get backupPreviewTitle;
+
+  /// No description provided for @backupPreviewSchema.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şema: {version}'**
+  String backupPreviewSchema(String version);
+
+  /// No description provided for @backupPreviewExportedAt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktarım zamanı: {date}'**
+  String backupPreviewExportedAt(String date);
+
+  /// No description provided for @backupPreviewCategories.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategoriler: {count}'**
+  String backupPreviewCategories(int count);
+
+  /// No description provided for @backupPreviewEntries.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlar: {count}'**
+  String backupPreviewEntries(int count);
+
+  /// No description provided for @backupPreviewPlans.
+  ///
+  /// In tr, this message translates to:
+  /// **'Planlar: {count}'**
+  String backupPreviewPlans(int count);
+
+  /// No description provided for @backupPreviewNotes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Notlar: {count}'**
+  String backupPreviewNotes(int count);
+
+  /// No description provided for @backupPreviewSkippedInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atlanan geçersiz: {count}'**
+  String backupPreviewSkippedInvalid(int count);
+
+  /// No description provided for @backupRestoreDialogTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek geri yüklensin mi?'**
+  String get backupRestoreDialogTitle;
+
+  /// No description provided for @backupRestoreDialogBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem yerel verileri değiştirir. Güvenli bir yedeğinizin olduğundan emin olun.'**
+  String get backupRestoreDialogBody;
+
+  /// No description provided for @backupCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get backupCancel;
+
+  /// No description provided for @backupRestoreConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri Yükle'**
+  String get backupRestoreConfirm;
+
+  /// No description provided for @backupRestoreCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri yükleme tamamlandı'**
+  String get backupRestoreCompleted;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik ve Veriler'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyYourDataTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Verileriniz'**
+  String get privacyYourDataTitle;
+
+  /// No description provided for @privacyYourDataBody1.
+  ///
+  /// In tr, this message translates to:
+  /// **'LifeOS verilerinizi öncelikli olarak cihazınızda saklar.'**
+  String get privacyYourDataBody1;
+
+  /// No description provided for @privacyYourDataBody2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlar, kategoriler, planlar ve notlar uygulama deposu kullanılarak yerel olarak saklanır.'**
+  String get privacyYourDataBody2;
+
+  /// No description provided for @privacyYourDataBody3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hiçbir veri satılmaz veya üçüncü taraflarla paylaşılmaz.'**
+  String get privacyYourDataBody3;
+
+  /// No description provided for @privacySyncTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Senkronizasyon (İsteğe Bağlı)'**
+  String get privacySyncTitle;
+
+  /// No description provided for @privacySyncBody1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Senkronizasyonu etkinleştirirseniz, cihazlarınızı eşitli tutmak için verileriniz bulut hesabınıza kopyalanır.'**
+  String get privacySyncBody1;
+
+  /// No description provided for @privacySyncBody2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Senkronizasyon çakışmaları, veri kaybını önlemek için güvenli bir şekilde çözülür.'**
+  String get privacySyncBody2;
+
+  /// No description provided for @privacySyncBody3.
+  ///
+  /// In tr, this message translates to:
+  /// **'LifeOS\'u senkronizasyonu etkinleştirmeden de kullanabilirsiniz.'**
+  String get privacySyncBody3;
+
+  /// No description provided for @privacyBackupTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedekleme ve Dışa Aktarma'**
+  String get privacyBackupTitle;
+
+  /// No description provided for @privacyBackupBody1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Verilerinizi istediğiniz zaman dışa aktarabilirsiniz.'**
+  String get privacyBackupBody1;
+
+  /// No description provided for @privacyBackupBody2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek dosyaları yerel olarak saklanır ve tamamen sizin kontrolünüzdedir.'**
+  String get privacyBackupBody2;
+
+  /// No description provided for @privacyBackupBody3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktarılan dosyalar hassas bilgiler içerebilir.'**
+  String get privacyBackupBody3;
+
+  /// No description provided for @privacyLogsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlükler ve Tanılama'**
+  String get privacyLogsTitle;
+
+  /// No description provided for @privacyLogsBody1.
+  ///
+  /// In tr, this message translates to:
+  /// **'LifeOS, sorunları tanılamaya yardımcı olmak için cihazınızda teknik günlükler tutar.'**
+  String get privacyLogsBody1;
+
+  /// No description provided for @privacyLogsBody2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlükler, hata ayıklama için gerekmedikçe kişisel içerik içermez.'**
+  String get privacyLogsBody2;
+
+  /// No description provided for @privacyDiagnosticsLogsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tanılama günlükleri'**
+  String get privacyDiagnosticsLogsLabel;
+
+  /// No description provided for @privacyVerbosityQuiet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sessiz'**
+  String get privacyVerbosityQuiet;
+
+  /// No description provided for @privacyVerbosityNormal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Normal'**
+  String get privacyVerbosityNormal;
+
+  /// No description provided for @privacyVerbosityVerbose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrıntılı'**
+  String get privacyVerbosityVerbose;
+
+  /// No description provided for @privacyVerbosityHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sessiz yalnızca uyarıları ve hataları günlüğe kaydeder. Ayrıntılı, destek için daha fazla ayrıntı ekler.'**
+  String get privacyVerbosityHelp;
+
+  /// No description provided for @privacyControlTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kontrol Sizde'**
+  String get privacyControlTitle;
+
+  /// No description provided for @privacyControlBody1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Verileri istediğiniz zaman silin veya arşivleyin'**
+  String get privacyControlBody1;
+
+  /// No description provided for @privacyControlBody2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Verilerinizi dışa aktarın veya geri yükleyin'**
+  String get privacyControlBody2;
+
+  /// No description provided for @privacyControlBody3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Senkronizasyonu devre dışı bırakın'**
+  String get privacyControlBody3;
+
+  /// No description provided for @privacyControlBody4.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlükleri temizleyin'**
+  String get privacyControlBody4;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik Politikası'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicyButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik Politikasını Görüntüle'**
+  String get privacyPolicyButton;
+
+  /// No description provided for @healthConnectAppleHealthDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik veri senkronizasyonu için Apple Health\'e bağlanın'**
+  String get healthConnectAppleHealthDescription;
+
+  /// No description provided for @healthConnectHealthConnectDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik veri senkronizasyonu için Google Health Connect\'e bağlanın'**
+  String get healthConnectHealthConnectDescription;
+
+  /// No description provided for @healthConnectLastSync.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son senkronizasyon: {time}'**
+  String healthConnectLastSync(String time);
+
+  /// No description provided for @healthConnectDataPermissions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veri İzinleri'**
+  String get healthConnectDataPermissions;
+
+  /// No description provided for @healthConnectPermissionDenied.
+  ///
+  /// In tr, this message translates to:
+  /// **'{metric} için izin reddedildi'**
+  String healthConnectPermissionDenied(String metric);
+
+  /// No description provided for @healthConnectConflictResolutionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veri Çakışması Çözümü'**
+  String get healthConnectConflictResolutionTitle;
+
+  /// No description provided for @healthConnectConflictResolutionDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı metrik için hem manuel hem otomatik veri bulunduğunda:'**
+  String get healthConnectConflictResolutionDescription;
+
+  /// No description provided for @healthConnectPreferAutomaticLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatiği tercih et (varsayılan)'**
+  String get healthConnectPreferAutomaticLabel;
+
+  /// No description provided for @healthConnectPreferAutomaticDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giyilebilir cihaz/API verisini kullanır. Manuel girişler referans olarak saklanır.'**
+  String get healthConnectPreferAutomaticDescription;
+
+  /// No description provided for @healthConnectPreferManualLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Manueli tercih et'**
+  String get healthConnectPreferManualLabel;
+
+  /// No description provided for @healthConnectPreferManualDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'İkisi de varken manuel girişler otomatik veriyi geçersiz kılar.'**
+  String get healthConnectPreferManualDescription;
+
+  /// No description provided for @healthConnectPrivacyNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık verileriniz cihazınızda yerel olarak saklanır ve herhangi bir bulut senkronizasyonundan önce şifrelenir. Sağlık verilerinizi asla üçüncü taraflarla paylaşmayız.'**
+  String get healthConnectPrivacyNote;
+
+  /// No description provided for @healthConnectMetricSteps.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adımlar'**
+  String get healthConnectMetricSteps;
+
+  /// No description provided for @healthConnectMetricWorkouts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antrenmanlar'**
+  String get healthConnectMetricWorkouts;
+
+  /// No description provided for @healthConnectMetricActiveMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif Dakikalar'**
+  String get healthConnectMetricActiveMinutes;
+
+  /// No description provided for @healthConnectMetricSleepDuration.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku Süresi'**
+  String get healthConnectMetricSleepDuration;
+
+  /// No description provided for @healthConnectMetricSleepStages.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku Evreleri'**
+  String get healthConnectMetricSleepStages;
+
+  /// No description provided for @healthConnectMetricRestingHeartRate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dinlenme Kalp Atışı'**
+  String get healthConnectMetricRestingHeartRate;
+
+  /// No description provided for @healthConnectMetricHrv.
+  ///
+  /// In tr, this message translates to:
+  /// **'HRV (RMSSD)'**
+  String get healthConnectMetricHrv;
+
+  /// No description provided for @healthConnectMetricSpo2.
+  ///
+  /// In tr, this message translates to:
+  /// **'SpO2'**
+  String get healthConnectMetricSpo2;
+
+  /// No description provided for @healthConnectMetricBloodPressure.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kan Basıncı'**
+  String get healthConnectMetricBloodPressure;
+
+  /// No description provided for @quickAddTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı Ekle'**
+  String get quickAddTitle;
+
+  /// No description provided for @quickAddDateLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih: {date}'**
+  String quickAddDateLabel(String date);
+
+  /// No description provided for @quickAddEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabitlenmiş kategori yok'**
+  String get quickAddEmptyTitle;
+
+  /// No description provided for @quickAddEmptyMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı Ekle\'yi kullanmak için kategori sabitleyin.'**
+  String get quickAddEmptyMessage;
+
+  /// No description provided for @quickAddAddAllFilled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doldurulanları Ekle'**
+  String get quickAddAddAllFilled;
+
+  /// No description provided for @quickAddNothingToAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklenecek bir şey yok'**
+  String get quickAddNothingToAdd;
+
+  /// No description provided for @quickAddAddedEntries.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kayıt eklendi'**
+  String quickAddAddedEntries(int count);
+
+  /// No description provided for @quickAddInvalidNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçersiz sayı'**
+  String get quickAddInvalidNumber;
+
+  /// No description provided for @quickAddNoteTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Not'**
+  String get quickAddNoteTooltip;
+
+  /// No description provided for @quickAddDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlandı'**
+  String get quickAddDone;
+
+  /// No description provided for @quickAddTextLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin'**
+  String get quickAddTextLabel;
+
+  /// No description provided for @quickAddValueLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değer'**
+  String get quickAddValueLabel;
+
+  /// No description provided for @quickAddNoteLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Not'**
+  String get quickAddNoteLabel;
+
+  /// No description provided for @quickAddAddedSingle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklendi: {title}'**
+  String quickAddAddedSingle(String title);
+
+  /// No description provided for @quickAddAddButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get quickAddAddButton;
+
+  /// No description provided for @quickAddUndo.
+  ///
+  /// In tr, this message translates to:
+  /// **'GERİ AL'**
+  String get quickAddUndo;
+
+  /// No description provided for @quickAddUndone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri alındı'**
+  String get quickAddUndone;
+
+  /// No description provided for @educationWeeklyReviewCoachEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha fazla çalışma logladıkça mentorun bu verilere dayalı kişisel öneriler sunmaya başlar.'**
+  String get educationWeeklyReviewCoachEmpty;
+
+  /// No description provided for @healthScoreEmptyMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazırlık skorun gerçek sağlık verinle hesaplanır. Apple Health bağla ya da uyku/aktivite/HRV logla — skorun burada oluşur.'**
+  String get healthScoreEmptyMessage;
+
+  /// No description provided for @healthScoreEmptyCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık verisi bağla'**
+  String get healthScoreEmptyCta;
+
+  /// No description provided for @financeDeleteConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil?'**
+  String get financeDeleteConfirmTitle;
+
+  /// No description provided for @financeDeleteConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kalemi silmek istediğine emin misin? Geri alınamaz.'**
+  String get financeDeleteConfirmBody;
+
+  /// No description provided for @financeDeleteCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get financeDeleteCancel;
+
+  /// No description provided for @financeDeleteConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get financeDeleteConfirm;
 }
 
 class _AppLocalizationsDelegate

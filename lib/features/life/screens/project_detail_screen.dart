@@ -75,7 +75,8 @@ class ProjectDetailScreen extends StatelessWidget {
                       if (project.deadline != null) ...[
                         const SizedBox(height: 4),
                         Text(
-                          'Son tarih: ${project.deadline!.toString().split(' ')[0]}',
+                          AppLocalizations.of(context)!.lifeProjectDeadline(
+                              project.deadline!.toString().split(' ')[0]),
                           style: LifeType.caption(context),
                         ),
                       ],
@@ -89,30 +90,21 @@ class ProjectDetailScreen extends StatelessWidget {
           Text(AppLocalizations.of(context)!.lifeProjectMilestones,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
-          if (project.milestones.isEmpty) ...[
-            _milestone(context, true, 'Araştırma fazı tamamlandı'),
-            _milestone(context, true, 'Prototip doğrulandı'),
-            _milestone(context, false, 'MVP fırlatma'),
-            _milestone(context, false, '100 kullanıcıya ölçeklendir'),
-          ] else
+          if (project.milestones.isEmpty)
+            EmptyState(
+              icon: Icons.flag_outlined,
+              message: AppLocalizations.of(context)!
+                  .lifeProjectMilestonesEmpty,
+            )
+          else
             ...project.milestones.map((m) => _milestone(context, false, m)),
           const SizedBox(height: LifeTokens.space5),
           Text(AppLocalizations.of(context)!.lifeProjectRequiredResources,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-            decoration: BoxDecoration(
-              color: LifeTokens.bgInset,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              children: [
-                _resource(context, Icons.attach_money, '₺5.000 bütçe'),
-                const Divider(color: LifeTokens.line, height: 1),
-                _resource(context, Icons.timer, 'Haftada 10 saat'),
-              ],
-            ),
+          EmptyState(
+            icon: Icons.inventory_2_outlined,
+            message: AppLocalizations.of(context)!.lifeProjectResourcesEmpty,
           ),
         ],
       ),
@@ -147,19 +139,6 @@ class ProjectDetailScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _resource(BuildContext context, IconData icon, String label) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: LifeTokens.inkSecondary),
-          const SizedBox(width: 10),
-          Text(label, style: LifeType.body(context)),
-        ],
       ),
     );
   }

@@ -38,10 +38,10 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
   }
 
   static const _weekDays = [
-    ('Pzt', '2s 30d', false),
-    ('Sal', '1s 50d', false),
-    ('Çar', '2s 10d', false),
-    ('Per', '1s 20d', true),
+    ('Pzt', '—', false),
+    ('Sal', '—', false),
+    ('Çar', '—', false),
+    ('Per', '—', false),
     ('Cum', '—', false),
     ('Cmt', '—', false),
     ('Paz', '—', false),
@@ -60,10 +60,9 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
         children: [
           _hero(context),
           const SizedBox(height: LifeTokens.space5),
-          const AiCard(
+          AiCard(
             roleTag: 'MENTOR',
-            body:
-                '"Pomodoro verimliliğin sabah 09–11 arası %40 daha yüksek. Matematik o saate kayar mı?"',
+            body: AppLocalizations.of(context)!.educationMentorEmpty,
           ),
           const SizedBox(height: LifeTokens.space4),
           PillNav(
@@ -110,250 +109,53 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
     }
   }
 
-  /// 0 — Bugün: günlük çalışma akışı.
-  List<Widget> _todayTimeline() {
-    return const [
-      TimelineRow(
-        time: '09:00',
-        title: 'Matematik · Lineer Cebir',
-        detail: 'Bölüm 4 · Vektör uzayları',
-        trailing: '▶ Başlat',
-        trailingColor: LifeTokens.accent,
-      ),
-      TimelineRow(
-        time: '10:30',
-        title: 'İngilizce · Listening — bekliyor',
-        detail: 'Podcast B2 · 25 dk',
-        trailing: '25 dk',
-        dim: true,
-      ),
-      TimelineRow(
-        time: '14:00',
-        title: 'Pomodoro · Algoritmalar — planlanmış',
-        detail: 'Coursera · DSA hafta 3',
-        trailing: '25 dk',
-        dim: true,
-      ),
-      TimelineRow(
-        time: '16:00',
-        title: '"Atomic Habits" — bekliyor',
-        detail: 'Bölüm 12 · 30 sayfa',
-        trailing: '30 sf',
-        dim: true,
-      ),
-      TimelineRow(
-        time: '21:00',
-        title: 'Tekrar · FSRS — 14 kart',
-        detail: 'Anki destesi · İngilizce kelimeler',
-        trailing: '14 kart',
-        dim: true,
-        showBottomBorder: true,
+  /// Boş-durum yardımcısı — gerçek veri gelene kadar dürüst boş (mock yok).
+  List<Widget> _emptyPill(String message, IconData icon) {
+    return [
+      EmptyState(
+        message: message,
+        icon: icon,
+        cta: AppLocalizations.of(context)!.educationEmptyAddCta,
+        onCta: () => _openHubSheet(context),
       ),
     ];
   }
+
+  /// 0 — Bugün: günlük çalışma akışı.
+  List<Widget> _todayTimeline() => _emptyPill(
+        AppLocalizations.of(context)!.educationEmptyToday,
+        Icons.today_outlined,
+      );
 
   /// 1 — Kurslar: aktif kurslar + ilerleme.
-  List<Widget> _coursesList() {
-    return const [
-      TimelineRow(
-        time: '%65',
-        title: 'Coursera — Lineer Cebir',
-        detail: 'Hafta 4/6 · 5 ödev · ETA 14 gün',
-        trailing: 'aktif',
-        done: true,
-      ),
-      TimelineRow(
-        time: '%30',
-        title: 'Udemy — Flutter Advanced',
-        detail: 'Bölüm 4/12 · son giriş 2 gün önce',
-        trailing: 'aktif',
-        done: true,
-      ),
-      TimelineRow(
-        time: '%85',
-        title: 'edX — Algoritmalar',
-        detail: 'Hafta 8/10 · ETA 6 gün',
-        trailing: 'aktif',
-        done: true,
-      ),
-      TimelineRow(
-        time: '%12',
-        title: 'Khan Academy — Olasılık',
-        detail: 'Yeni başladım',
-        trailing: 'aktif',
-        done: true,
-      ),
-      TimelineRow(
-        time: 'TOPLAM',
-        title: 'Bu çeyrek',
-        detail: '4 kurs · 12 saat/hafta',
-        trailing: '48 saat',
-        showBottomBorder: true,
-      ),
-    ];
-  }
+  List<Widget> _coursesList() => _emptyPill(
+        AppLocalizations.of(context)!.educationEmptyCourses,
+        Icons.school_outlined,
+      );
 
   /// 2 — Kitaplar: aktif okuma listesi.
-  List<Widget> _booksList() {
-    return const [
-      TimelineRow(
-        time: '%72',
-        title: '"Atomic Habits" — James Clear',
-        detail: 'Bölüm 12/16 · son okuma dün',
-        trailing: 'okuyor',
-        done: true,
-      ),
-      TimelineRow(
-        time: '%34',
-        title: '"Deep Work" — Cal Newport',
-        detail: 'Bölüm 3/8',
-        trailing: 'okuyor',
-        done: true,
-      ),
-      TimelineRow(
-        time: '%0',
-        title: '"Sapiens" — Yuval Harari',
-        detail: 'Bekleme listesinde',
-        trailing: 'sıradaki',
-        dim: true,
-      ),
-      TimelineRow(
-        time: 'Yıl',
-        title: 'Bu yıl bitirilen',
-        detail: '8 kitap',
-        trailing: '8/15',
-      ),
-      TimelineRow(
-        time: 'Hafta',
-        title: 'Ortalama hız',
-        detail: '8 sayfa/gün',
-        trailing: '+12%',
-        showBottomBorder: true,
-      ),
-    ];
-  }
+  List<Widget> _booksList() => _emptyPill(
+        AppLocalizations.of(context)!.educationEmptyBooks,
+        Icons.menu_book_outlined,
+      );
 
   /// 3 — Pomodoro: bugünkü ve haftalık seans özeti.
-  List<Widget> _pomodoroList() {
-    return const [
-      TimelineRow(
-        time: '09:00',
-        title: 'Lineer Cebir',
-        detail: '4 pomodoro · 100 dk odak',
-        trailing: '✓',
-        done: true,
-      ),
-      TimelineRow(
-        time: '11:00',
-        title: 'Flutter pratik',
-        detail: '2 pomodoro',
-        trailing: '✓',
-        done: true,
-      ),
-      TimelineRow(
-        time: '14:00',
-        title: 'DSA — planlanmış',
-        detail: '4 pomodoro',
-        trailing: '100 dk',
-        dim: true,
-      ),
-      TimelineRow(
-        time: 'Bugün',
-        title: 'Toplam',
-        detail: '6 pomodoro · 150 dk',
-        trailing: '%75',
-      ),
-      TimelineRow(
-        time: 'Hafta',
-        title: 'Toplam',
-        detail: '24 pomodoro · 10 saat',
-        trailing: '+12%',
-        showBottomBorder: true,
-      ),
-    ];
-  }
+  List<Widget> _pomodoroList() => _emptyPill(
+        AppLocalizations.of(context)!.educationEmptyPomodoro,
+        Icons.timer_outlined,
+      );
 
   /// 4 — Plan: haftalık ders planı.
-  List<Widget> _planList() {
-    return const [
-      TimelineRow(
-        time: 'Pzt',
-        title: 'Matematik 3h · Flutter 1h',
-        detail: '4 saat planlandı',
-        trailing: '4h',
-      ),
-      TimelineRow(
-        time: 'Sal',
-        title: 'İngilizce 2h · DSA 2h',
-        detail: '4 saat',
-        trailing: '4h',
-      ),
-      TimelineRow(
-        time: 'Çar',
-        title: 'Matematik 2h · Kitap 1h',
-        detail: '3 saat',
-        trailing: '3h',
-      ),
-      TimelineRow(
-        time: 'Per',
-        title: 'Flutter 2h · DSA 1h',
-        detail: '3 saat · bugün',
-        trailing: '3h',
-        done: true,
-      ),
-      TimelineRow(
-        time: 'Cum',
-        title: 'Tekrar günü',
-        detail: '2 saat · FSRS + kitap',
-        trailing: '2h',
-        dim: true,
-      ),
-      TimelineRow(
-        time: 'TOPLAM',
-        title: 'Bu hafta',
-        detail: '16 saat planlandı · 12s 20d tamamlandı',
-        trailing: '%77',
-        showBottomBorder: true,
-      ),
-    ];
-  }
+  List<Widget> _planList() => _emptyPill(
+        AppLocalizations.of(context)!.educationEmptyPlan,
+        Icons.event_note_outlined,
+      );
 
   /// 5 — Değerlendirme: bu hafta ROI ve flow durumu.
-  List<Widget> _reviewList() {
-    return const [
-      TimelineRow(
-        time: 'En verimli',
-        title: 'Sabah 09–11',
-        detail: 'Pomodoro tamamlanma %92',
-        trailing: '⭐',
-      ),
-      TimelineRow(
-        time: 'Düşük verim',
-        title: 'Akşam 21+',
-        detail: 'Tamamlanma %48 · uykulu',
-        trailing: '⚠️',
-      ),
-      TimelineRow(
-        time: 'Top 1',
-        title: 'Matematik · Lineer Cebir',
-        detail: '5 saat · %95 odak',
-        trailing: 'A',
-      ),
-      TimelineRow(
-        time: 'Top 2',
-        title: 'Flutter Advanced',
-        detail: '4 saat · %88 odak',
-        trailing: 'A',
-      ),
-      TimelineRow(
-        time: 'Önerilen',
-        title: 'İngilizce listening saatini sabaha çek',
-        detail: 'AI önerisi',
-        trailing: '→',
-        showBottomBorder: true,
-      ),
-    ];
-  }
+  List<Widget> _reviewList() => _emptyPill(
+        AppLocalizations.of(context)!.educationEmptyReview,
+        Icons.fact_check_outlined,
+      );
 
   // ════════════════════════════════════════════════════════════════════
   // Tek buton bottom sheet
@@ -485,7 +287,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text('12s 20d',
+            Text('0s 0d',
                 style: LifeType.hero(context).copyWith(fontSize: 32)),
             const SizedBox(width: 10),
             Text(
@@ -497,7 +299,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          '15 saatlik haftalık hedefe 2s 40d kaldı · 4 kurs aktif',
+          AppLocalizations.of(context)!.educationHeroEmptyHint,
           style: LifeType.caption(context).copyWith(fontSize: 13),
         ),
         const SizedBox(height: 16),

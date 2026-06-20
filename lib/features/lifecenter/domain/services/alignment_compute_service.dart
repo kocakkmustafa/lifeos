@@ -93,20 +93,21 @@ class AlignmentComputeService {
 
     final score = (raw * 100).round().clamp(0, 100);
 
-    // ── Suggestions
+    // ── Suggestions — stable key; localized at the display site via
+    // alignmentSuggestionText() (domain layer stays context-free).
     String suggestion;
     if (educationScore < 0.5) {
-      suggestion = 'Push one critical task.';
+      suggestion = 'pushTask';
     } else if (healthScore < 0.5) {
-      suggestion = 'Fix your physical routine.';
+      suggestion = 'fixPhysical';
     } else if (financeScore < 0.5) {
-      suggestion = 'Control your spending.';
+      suggestion = 'controlSpending';
     } else if (lifeCenterScore < 0.5) {
-      suggestion = 'Log something for your long-term goals.';
+      suggestion = 'logGoals';
     } else if (sleepScore < 0.5) {
-      suggestion = 'Improve your sleep quality.';
+      suggestion = 'improveSleep';
     } else {
-      suggestion = 'Solid discipline today.';
+      suggestion = 'solidDiscipline';
     }
 
     return AlignmentResult(

@@ -103,6 +103,13 @@ class SyncBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Offline-first: the global AppShell banner is the single source of truth
+    // for real connectivity. Screens pass a hardcoded `synced`, so showing a
+    // per-screen "Synced" badge would be misleading (it would claim synced even
+    // when offline) — the synced state therefore renders nothing here.
+    if (status == SyncStatus.synced && label == null) {
+      return const SizedBox.shrink();
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -874,20 +881,25 @@ class LifeBottomTabBar extends StatelessWidget {
         children: items.map((it) {
           final active = it.id == selectedId;
           return Expanded(
-            child: InkWell(
-              onTap: () => onChanged(it.id),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Center(
-                  child: Text(
-                    it.label,
-                    style: LifeType.body(context).copyWith(
-                      fontSize: 13,
-                      fontWeight:
-                          active ? FontWeight.w600 : FontWeight.w400,
-                      color: active
-                          ? LifeTokens.inkPrimary
-                          : LifeTokens.inkTertiary,
+            child: Semantics(
+              button: true,
+              selected: active,
+              label: it.label,
+              child: InkWell(
+                onTap: () => onChanged(it.id),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Center(
+                    child: Text(
+                      it.label,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        fontWeight:
+                            active ? FontWeight.w600 : FontWeight.w400,
+                        color: active
+                            ? LifeTokens.inkPrimary
+                            : LifeTokens.inkTertiary,
+                      ),
                     ),
                   ),
                 ),

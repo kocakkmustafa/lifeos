@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/providers/health_viewmodels_provider.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
@@ -29,8 +30,7 @@ class RecoveryDetailScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.add_circle_outline,
                 color: Color(0xFF5A6B8E)),
-            onPressed: () =>
-                Navigator.of(context).pushNamed('/today/health/sleep'),
+            onPressed: () => context.push('/today/health/sleep'),
             tooltip: 'Log Sleep Data',
           ),
         ],

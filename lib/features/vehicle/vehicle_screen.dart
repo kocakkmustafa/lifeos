@@ -22,7 +22,8 @@ class VehicleScreen extends ConsumerStatefulWidget {
 class _VehicleScreenState extends ConsumerState<VehicleScreen> {
   int _pill = 0;
   int _vehicleIdx = 0;
-  static const _vehicles = ['Civic', 'Yamaha'];
+  // Gerçek araç verisi bağlanana kadar boş — uydurma "Civic/Yamaha" yok.
+  static const _vehicles = <String>[];
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +42,9 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen> {
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
-      child: ListView(
+      child: _vehicles.isEmpty
+          ? _emptyView(context, l10n)
+          : ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           Row(
@@ -89,6 +92,22 @@ class _VehicleScreenState extends ConsumerState<VehicleScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// Taze kurulumda (araç yok) dürüst boş-durum — uydurma dashboard yerine.
+  Widget _emptyView(BuildContext context, AppLocalizations l10n) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+      children: [
+        const SizedBox(height: LifeTokens.space5),
+        EmptyState(
+          message: l10n.miscVehicleEmpty,
+          icon: Icons.directions_car_outlined,
+          cta: l10n.miscVehicleEmptyCta,
+          onCta: () => _openHubSheet(context),
+        ),
+      ],
     );
   }
 

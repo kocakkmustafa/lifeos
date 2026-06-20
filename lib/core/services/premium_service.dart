@@ -111,37 +111,28 @@ class PremiumService {
 ///            multi-agent coaching, advanced analytics, PDF/CSV export,
 ///            cloud sync (multi-device), priority support.
 enum PremiumFeature {
-  // Free tier
-  basicTracking,
-  weeklyDigest,
-  manualEntry,
-  singleDomainInsights,
+  // Only features actually gated via hasAccess() in the UI are kept.
+  // Dormant/never-checked enum values (basicTracking, weeklyDigest,
+  // manualEntry, singleDomainInsights, customThemes, proactiveAlerts,
+  // multiAgentCoaching, prioritySupport) were removed in the 2026-06-20 audit.
 
   // Plus tier
   aiJournalAnalysis,
   crossDomainInsights,
   monthlyDigest,
   healthConnect,
-  customThemes,
   unlimitedTrackers,
 
   // Pro tier
   aiCompanion,
-  proactiveAlerts,
-  multiAgentCoaching,
   advancedAnalytics,
   exportPdf,
   cloudSync,
-  prioritySupport,
 }
 
-/// Features available in the free tier.
-const _freeFeatures = <PremiumFeature>{
-  PremiumFeature.basicTracking,
-  PremiumFeature.weeklyDigest,
-  PremiumFeature.manualEntry,
-  PremiumFeature.singleDomainInsights,
-};
+/// Free tier is ungated (no feature is gated as "free"); the empty set is kept
+/// so hasAccess() can keep its uniform set-membership shape.
+const _freeFeatures = <PremiumFeature>{};
 
 /// Features available in the Plus tier (in addition to free).
 const _plusFeatures = <PremiumFeature>{
@@ -149,7 +140,6 @@ const _plusFeatures = <PremiumFeature>{
   PremiumFeature.crossDomainInsights,
   PremiumFeature.monthlyDigest,
   PremiumFeature.healthConnect,
-  PremiumFeature.customThemes,
   PremiumFeature.unlimitedTrackers,
 };
 

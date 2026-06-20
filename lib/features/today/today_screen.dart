@@ -8,6 +8,7 @@ import 'package:lifeos/features/finance/domain/providers/finance_today_providers
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/features/lifecenter/presentation/alignment_suggestion_text.dart';
 import 'package:lifeos/features/routines/widgets/today_routines_section.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
@@ -58,7 +59,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final vehicles = ref.watch(vehicleProvider);
 
     final streak = StreakService.computeOverallStreak();
-    final coachLine = alignment.suggestion.trim();
+    final coachLine =
+        alignmentSuggestionText(AppLocalizations.of(context)!, alignment.suggestion);
 
     final l10n = AppLocalizations.of(context)!;
 

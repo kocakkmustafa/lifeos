@@ -231,6 +231,28 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     );
   }
 
+  Future<bool> _confirmDelete(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.financeDeleteConfirmTitle),
+        content: Text(l10n.financeDeleteConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.financeDeleteCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.financeDeleteConfirm),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
+
   Future<void> _showGoalForm(BuildContext context, {GoalView? goal}) async {
     final nameCtrl = TextEditingController(text: goal?.name ?? '');
     final targetCtrl =
@@ -311,6 +333,8 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
               LifeButton.ghost(
                 label: 'Sil',
                 onPressed: () async {
+                  final confirmed = await _confirmDelete(context);
+                  if (!confirmed) return;
                   await ref
                       .read(financePlanningRepoProvider)
                       .deleteGoal(goal.id);

@@ -2266,14 +2266,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get lifeCharacterEmptyMessage =>
-      'Karakter özelliklerini dedike çiftlik ekranında yönet.';
+      'Karakter özellikleri, günlük ve alışkanlık verilerin yeterli hâle geldiğinde burada görünür.';
 
   @override
   String get lifeOpenCharacterFarm => 'Karakter çiftliğini aç';
 
   @override
   String get lifeVisionEmptyMessage =>
-      '1/3/5/10 yıl vizyonlarını dedike defterde yaz.';
+      'Henüz 10 yıllık vizyonunu yazmadın. Hayatının her alanı için nasıl bir gelecek istediğini buraya yaz.';
 
   @override
   String get lifeOpenVisionNotebook => 'Vizyon defterini aç';
@@ -6896,4 +6896,509 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get routinesTodayHealthTrackedTooltip =>
       'Sağlık verinden otomatik tamamlanır';
+
+  @override
+  String get healthCoachEmpty =>
+      'Verilerini logladıkça koçun burada konuşmaya başlar.';
+
+  @override
+  String get healthReadinessEmptyHint =>
+      'Apple Health bağla ya da gün içi log ekle — hazırlık skorun ve metriklerin gerçek verinle burada oluşur.';
+
+  @override
+  String get healthEmptyToday =>
+      'Bugün için kayıt yok. Gün içi loglarını ekledikçe burada görünür.';
+
+  @override
+  String get healthEmptyWorkout => 'Henüz antrenman kaydı yok.';
+
+  @override
+  String get healthEmptyNutrition => 'Henüz öğün kaydı yok.';
+
+  @override
+  String get healthEmptySleep => 'Henüz uyku kaydı yok.';
+
+  @override
+  String get healthEmptyMedication => 'Henüz ilaç veya supplement kaydı yok.';
+
+  @override
+  String get healthEmptyBloodwork => 'Henüz tahlil kaydı yok.';
+
+  @override
+  String get healthEmptyMeasurementHistory => 'Henüz ölçüm kaydı yok.';
+
+  @override
+  String get healthEmptyLogCta => 'Log ekle';
+
+  @override
+  String get educationMentorEmpty =>
+      'Çalışmalarını logladıkça mentorun burada konuşmaya başlar.';
+
+  @override
+  String get educationHeroEmptyHint =>
+      'Çalışma logladıkça haftalık toplamın ve günlük dağılımın burada oluşur.';
+
+  @override
+  String get educationEmptyToday => 'Bugün için çalışma kaydı yok.';
+
+  @override
+  String get educationEmptyCourses => 'Henüz kurs eklemedin.';
+
+  @override
+  String get educationEmptyBooks => 'Henüz kitap eklemedin.';
+
+  @override
+  String get educationEmptyPomodoro => 'Henüz pomodoro seansı yok.';
+
+  @override
+  String get educationEmptyPlan => 'Henüz haftalık plan yok.';
+
+  @override
+  String get educationEmptyReview =>
+      'Değerlendirme için en az birkaç günlük çalışma verisi gerekir.';
+
+  @override
+  String get educationEmptyAddCta => 'Görev / şablon ekle';
+
+  @override
+  String get miscVehicleEmpty =>
+      'Henüz araç eklemedin. Yakıt, servis ve maliyetlerini tek yerde takip etmek için aracını ekle.';
+
+  @override
+  String get miscVehicleEmptyCta => 'Araç ekle';
+
+  @override
+  String get healthBloodworkEmpty =>
+      'Henüz tahlil eklemedin. Panel sonuçlarını girdiğinde marker\'ların, referans aralıkların ve trendlerin burada görünür.';
+
+  @override
+  String get healthVitalsEmptyMessage =>
+      'Yaşamsal sinyaller, Apple Health veya Health Connect bağlandığında ya da veri girdikçe burada görünür.';
+
+  @override
+  String get healthBodyMeasurementsEmpty =>
+      'Henüz vücut ölçümü yok. İlk ölçümünü kaydettiğinde kilo, bel, yağ ve kas trendlerin burada görünecek.';
+
+  @override
+  String get weeklyEssenceEmpty =>
+      'Haftalık özetin için henüz yeterli veri yok. Ruh hâli, odak ve alışkanlıklarını takip ettikçe bu haftanın özü burada belirir.';
+
+  @override
+  String get weeklyReflectionEmpty =>
+      'Henüz refleksiyon yok. Hafta boyunca notlar ve girdiler biriktikçe rehberli sorular ve içgörüler burada görünür.';
+
+  @override
+  String get weeklyThemesEmpty =>
+      'Tema bulutu için henüz yeterli kayıt yok. Daha fazla girdi ekledikçe son 30 gününün öne çıkan temaları burada belirir.';
+
+  @override
+  String get lifeFreedomEmptyMessage =>
+      'Özgürlük simülatörü gerçek net değer ve birikim verilerinle çalışır. Finans bölümüne varlıklarını ve aylık birikimini ekledikçe ne zaman finansal özgürlüğe ulaşacağını burada görürsün.';
+
+  @override
+  String get lifeProjectMilestonesEmpty =>
+      'Henüz kilometre taşı eklenmedi. Bu projeyi düzenleyerek hedeflerini ekle.';
+
+  @override
+  String get lifeProjectResourcesEmpty =>
+      'Henüz kaynak eklenmedi. Bu proje için bütçe ve zaman gibi kaynakları ekle.';
+
+  @override
+  String lifeProjectDeadline(String date) {
+    return 'Son tarih: $date';
+  }
+
+  @override
+  String get alignSuggestPushTask => 'Bugün bir kritik görevi tamamla.';
+
+  @override
+  String get alignSuggestFixPhysical => 'Fiziksel rutinini toparla.';
+
+  @override
+  String get alignSuggestControlSpending => 'Harcamanı kontrol et.';
+
+  @override
+  String get alignSuggestLogGoals =>
+      'Uzun vadeli hedeflerin için bir şey kaydet.';
+
+  @override
+  String get alignSuggestImproveSleep => 'Uyku kaliteni yükselt.';
+
+  @override
+  String get alignSuggestSolidDiscipline => 'Bugün disiplinin sağlam.';
+
+  @override
+  String get backupTitle => 'Yedekle ve Geri Yükle';
+
+  @override
+  String get backupLoadingTitle => 'Yükleniyor';
+
+  @override
+  String get backupLoadingMessage => 'Yedekleme araçları hazırlanıyor...';
+
+  @override
+  String get backupToolsUnavailable => 'Yedekleme araçları kullanılamıyor';
+
+  @override
+  String get backupSectionBackup => 'Yedekle';
+
+  @override
+  String get backupExportToFile => 'Yedeği dosyaya aktar';
+
+  @override
+  String backupExportedTo(String path) {
+    return 'Şuraya aktarıldı: $path';
+  }
+
+  @override
+  String backupLastExport(String path) {
+    return 'Son aktarım: $path';
+  }
+
+  @override
+  String backupExportedAt(String dateTime) {
+    return 'Aktarım zamanı: $dateTime';
+  }
+
+  @override
+  String get backupSectionRestore => 'Geri Yükle';
+
+  @override
+  String get backupRestoreMode => 'Geri yükleme modu';
+
+  @override
+  String get backupModeReplace => 'Değiştir';
+
+  @override
+  String get backupModeMerge => 'Birleştir';
+
+  @override
+  String get backupMergeComingSoon => 'Birleştirme yakında geliyor.';
+
+  @override
+  String get backupFilePickerUnsupported => 'Dosya seçici henüz desteklenmiyor';
+
+  @override
+  String get backupChooseFile => 'Yedek dosyası seç';
+
+  @override
+  String get backupPasteFilePath => 'Dosya yolunu yapıştır';
+
+  @override
+  String get backupLoadPreview => 'Önizlemeyi yükle';
+
+  @override
+  String get backupReplaceWarning =>
+      'Değiştirme yerel verilerin üzerine yazar.';
+
+  @override
+  String get backupRestoreButton => 'Yedeği geri yükle';
+
+  @override
+  String get backupPreviewTitle => 'Önizleme';
+
+  @override
+  String backupPreviewSchema(String version) {
+    return 'Şema: $version';
+  }
+
+  @override
+  String backupPreviewExportedAt(String date) {
+    return 'Aktarım zamanı: $date';
+  }
+
+  @override
+  String backupPreviewCategories(int count) {
+    return 'Kategoriler: $count';
+  }
+
+  @override
+  String backupPreviewEntries(int count) {
+    return 'Kayıtlar: $count';
+  }
+
+  @override
+  String backupPreviewPlans(int count) {
+    return 'Planlar: $count';
+  }
+
+  @override
+  String backupPreviewNotes(int count) {
+    return 'Notlar: $count';
+  }
+
+  @override
+  String backupPreviewSkippedInvalid(int count) {
+    return 'Atlanan geçersiz: $count';
+  }
+
+  @override
+  String get backupRestoreDialogTitle => 'Yedek geri yüklensin mi?';
+
+  @override
+  String get backupRestoreDialogBody =>
+      'Bu işlem yerel verileri değiştirir. Güvenli bir yedeğinizin olduğundan emin olun.';
+
+  @override
+  String get backupCancel => 'İptal';
+
+  @override
+  String get backupRestoreConfirm => 'Geri Yükle';
+
+  @override
+  String get backupRestoreCompleted => 'Geri yükleme tamamlandı';
+
+  @override
+  String get privacyTitle => 'Gizlilik ve Veriler';
+
+  @override
+  String get privacyYourDataTitle => 'Verileriniz';
+
+  @override
+  String get privacyYourDataBody1 =>
+      'LifeOS verilerinizi öncelikli olarak cihazınızda saklar.';
+
+  @override
+  String get privacyYourDataBody2 =>
+      'Kayıtlar, kategoriler, planlar ve notlar uygulama deposu kullanılarak yerel olarak saklanır.';
+
+  @override
+  String get privacyYourDataBody3 =>
+      'Hiçbir veri satılmaz veya üçüncü taraflarla paylaşılmaz.';
+
+  @override
+  String get privacySyncTitle => 'Senkronizasyon (İsteğe Bağlı)';
+
+  @override
+  String get privacySyncBody1 =>
+      'Senkronizasyonu etkinleştirirseniz, cihazlarınızı eşitli tutmak için verileriniz bulut hesabınıza kopyalanır.';
+
+  @override
+  String get privacySyncBody2 =>
+      'Senkronizasyon çakışmaları, veri kaybını önlemek için güvenli bir şekilde çözülür.';
+
+  @override
+  String get privacySyncBody3 =>
+      'LifeOS\'u senkronizasyonu etkinleştirmeden de kullanabilirsiniz.';
+
+  @override
+  String get privacyBackupTitle => 'Yedekleme ve Dışa Aktarma';
+
+  @override
+  String get privacyBackupBody1 =>
+      'Verilerinizi istediğiniz zaman dışa aktarabilirsiniz.';
+
+  @override
+  String get privacyBackupBody2 =>
+      'Yedek dosyaları yerel olarak saklanır ve tamamen sizin kontrolünüzdedir.';
+
+  @override
+  String get privacyBackupBody3 =>
+      'Dışa aktarılan dosyalar hassas bilgiler içerebilir.';
+
+  @override
+  String get privacyLogsTitle => 'Günlükler ve Tanılama';
+
+  @override
+  String get privacyLogsBody1 =>
+      'LifeOS, sorunları tanılamaya yardımcı olmak için cihazınızda teknik günlükler tutar.';
+
+  @override
+  String get privacyLogsBody2 =>
+      'Günlükler, hata ayıklama için gerekmedikçe kişisel içerik içermez.';
+
+  @override
+  String get privacyDiagnosticsLogsLabel => 'Tanılama günlükleri';
+
+  @override
+  String get privacyVerbosityQuiet => 'Sessiz';
+
+  @override
+  String get privacyVerbosityNormal => 'Normal';
+
+  @override
+  String get privacyVerbosityVerbose => 'Ayrıntılı';
+
+  @override
+  String get privacyVerbosityHelp =>
+      'Sessiz yalnızca uyarıları ve hataları günlüğe kaydeder. Ayrıntılı, destek için daha fazla ayrıntı ekler.';
+
+  @override
+  String get privacyControlTitle => 'Kontrol Sizde';
+
+  @override
+  String get privacyControlBody1 =>
+      'Verileri istediğiniz zaman silin veya arşivleyin';
+
+  @override
+  String get privacyControlBody2 =>
+      'Verilerinizi dışa aktarın veya geri yükleyin';
+
+  @override
+  String get privacyControlBody3 => 'Senkronizasyonu devre dışı bırakın';
+
+  @override
+  String get privacyControlBody4 => 'Günlükleri temizleyin';
+
+  @override
+  String get privacyPolicyTitle => 'Gizlilik Politikası';
+
+  @override
+  String get privacyPolicyButton => 'Gizlilik Politikasını Görüntüle';
+
+  @override
+  String get healthConnectAppleHealthDescription =>
+      'Otomatik veri senkronizasyonu için Apple Health\'e bağlanın';
+
+  @override
+  String get healthConnectHealthConnectDescription =>
+      'Otomatik veri senkronizasyonu için Google Health Connect\'e bağlanın';
+
+  @override
+  String healthConnectLastSync(String time) {
+    return 'Son senkronizasyon: $time';
+  }
+
+  @override
+  String get healthConnectDataPermissions => 'Veri İzinleri';
+
+  @override
+  String healthConnectPermissionDenied(String metric) {
+    return '$metric için izin reddedildi';
+  }
+
+  @override
+  String get healthConnectConflictResolutionTitle => 'Veri Çakışması Çözümü';
+
+  @override
+  String get healthConnectConflictResolutionDescription =>
+      'Aynı metrik için hem manuel hem otomatik veri bulunduğunda:';
+
+  @override
+  String get healthConnectPreferAutomaticLabel =>
+      'Otomatiği tercih et (varsayılan)';
+
+  @override
+  String get healthConnectPreferAutomaticDescription =>
+      'Giyilebilir cihaz/API verisini kullanır. Manuel girişler referans olarak saklanır.';
+
+  @override
+  String get healthConnectPreferManualLabel => 'Manueli tercih et';
+
+  @override
+  String get healthConnectPreferManualDescription =>
+      'İkisi de varken manuel girişler otomatik veriyi geçersiz kılar.';
+
+  @override
+  String get healthConnectPrivacyNote =>
+      'Sağlık verileriniz cihazınızda yerel olarak saklanır ve herhangi bir bulut senkronizasyonundan önce şifrelenir. Sağlık verilerinizi asla üçüncü taraflarla paylaşmayız.';
+
+  @override
+  String get healthConnectMetricSteps => 'Adımlar';
+
+  @override
+  String get healthConnectMetricWorkouts => 'Antrenmanlar';
+
+  @override
+  String get healthConnectMetricActiveMinutes => 'Aktif Dakikalar';
+
+  @override
+  String get healthConnectMetricSleepDuration => 'Uyku Süresi';
+
+  @override
+  String get healthConnectMetricSleepStages => 'Uyku Evreleri';
+
+  @override
+  String get healthConnectMetricRestingHeartRate => 'Dinlenme Kalp Atışı';
+
+  @override
+  String get healthConnectMetricHrv => 'HRV (RMSSD)';
+
+  @override
+  String get healthConnectMetricSpo2 => 'SpO2';
+
+  @override
+  String get healthConnectMetricBloodPressure => 'Kan Basıncı';
+
+  @override
+  String get quickAddTitle => 'Hızlı Ekle';
+
+  @override
+  String quickAddDateLabel(String date) {
+    return 'Tarih: $date';
+  }
+
+  @override
+  String get quickAddEmptyTitle => 'Sabitlenmiş kategori yok';
+
+  @override
+  String get quickAddEmptyMessage =>
+      'Hızlı Ekle\'yi kullanmak için kategori sabitleyin.';
+
+  @override
+  String get quickAddAddAllFilled => 'Doldurulanları Ekle';
+
+  @override
+  String get quickAddNothingToAdd => 'Eklenecek bir şey yok';
+
+  @override
+  String quickAddAddedEntries(int count) {
+    return '$count kayıt eklendi';
+  }
+
+  @override
+  String get quickAddInvalidNumber => 'Geçersiz sayı';
+
+  @override
+  String get quickAddNoteTooltip => 'Not';
+
+  @override
+  String get quickAddDone => 'Tamamlandı';
+
+  @override
+  String get quickAddTextLabel => 'Metin';
+
+  @override
+  String get quickAddValueLabel => 'Değer';
+
+  @override
+  String get quickAddNoteLabel => 'Not';
+
+  @override
+  String quickAddAddedSingle(String title) {
+    return 'Eklendi: $title';
+  }
+
+  @override
+  String get quickAddAddButton => 'Ekle';
+
+  @override
+  String get quickAddUndo => 'GERİ AL';
+
+  @override
+  String get quickAddUndone => 'Geri alındı';
+
+  @override
+  String get educationWeeklyReviewCoachEmpty =>
+      'Daha fazla çalışma logladıkça mentorun bu verilere dayalı kişisel öneriler sunmaya başlar.';
+
+  @override
+  String get healthScoreEmptyMessage =>
+      'Hazırlık skorun gerçek sağlık verinle hesaplanır. Apple Health bağla ya da uyku/aktivite/HRV logla — skorun burada oluşur.';
+
+  @override
+  String get healthScoreEmptyCta => 'Sağlık verisi bağla';
+
+  @override
+  String get financeDeleteConfirmTitle => 'Sil?';
+
+  @override
+  String get financeDeleteConfirmBody =>
+      'Bu kalemi silmek istediğine emin misin? Geri alınamaz.';
+
+  @override
+  String get financeDeleteCancel => 'Vazgeç';
+
+  @override
+  String get financeDeleteConfirm => 'Sil';
 }

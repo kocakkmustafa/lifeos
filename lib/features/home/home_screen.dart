@@ -8,6 +8,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/finance/providers/finance_dashboard_provider.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/features/lifecenter/presentation/alignment_suggestion_text.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
@@ -148,7 +149,7 @@ class HomeScreen extends ConsumerWidget {
       domain: LifeDomain.life,
       label: AppLocalizations.of(context)!.homeDomainLife,
       aiLine: alignment.suggestion.isNotEmpty
-          ? '"${alignment.suggestion}"'
+          ? '"${alignmentSuggestionText(AppLocalizations.of(context)!, alignment.suggestion)}"'
           : null,
       metrics: metrics,
       route: '/life-dashboard',

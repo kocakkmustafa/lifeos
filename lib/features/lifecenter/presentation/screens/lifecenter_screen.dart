@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 import 'package:lifeos/app/di/exports/lifecenter_models.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/features/lifecenter/presentation/alignment_suggestion_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -88,7 +89,9 @@ class _LifeCenterScreenState extends ConsumerState<LifeCenterScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            alignment.suggestion,
+                            alignmentSuggestionText(
+                                AppLocalizations.of(context)!,
+                                alignment.suggestion),
                             style: LifeType.aiVoice(context).copyWith(
                               fontSize: 12,
                               color: LifeTokens.inkSecondary,

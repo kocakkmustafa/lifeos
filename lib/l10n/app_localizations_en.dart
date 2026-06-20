@@ -2272,14 +2272,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lifeCharacterEmptyMessage =>
-      'Manage your character traits in the dedicated farm screen.';
+      'Your character traits will appear here once you have enough journal and habit data.';
 
   @override
   String get lifeOpenCharacterFarm => 'Open character farm';
 
   @override
   String get lifeVisionEmptyMessage =>
-      'Write your 1/3/5/10-year visions in the dedicated notebook.';
+      'You haven\'t written your 10-year vision yet. Describe the future you want for each area of your life here.';
 
   @override
   String get lifeOpenVisionNotebook => 'Open vision notebook';
@@ -6903,4 +6903,502 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get routinesTodayHealthTrackedTooltip =>
       'Auto-completed from your health data';
+
+  @override
+  String get healthCoachEmpty =>
+      'Your coach starts speaking here as you log data.';
+
+  @override
+  String get healthReadinessEmptyHint =>
+      'Connect Apple Health or add a log — your readiness score and metrics build here from your real data.';
+
+  @override
+  String get healthEmptyToday =>
+      'No entries today. Your day\'s logs will appear here as you add them.';
+
+  @override
+  String get healthEmptyWorkout => 'No workouts logged yet.';
+
+  @override
+  String get healthEmptyNutrition => 'No meals logged yet.';
+
+  @override
+  String get healthEmptySleep => 'No sleep logged yet.';
+
+  @override
+  String get healthEmptyMedication =>
+      'No medication or supplements logged yet.';
+
+  @override
+  String get healthEmptyBloodwork => 'No bloodwork logged yet.';
+
+  @override
+  String get healthEmptyMeasurementHistory => 'No measurements logged yet.';
+
+  @override
+  String get healthEmptyLogCta => 'Add log';
+
+  @override
+  String get educationMentorEmpty =>
+      'Your mentor starts speaking here as you log your study.';
+
+  @override
+  String get educationHeroEmptyHint =>
+      'Your weekly total and daily breakdown build here as you log study time.';
+
+  @override
+  String get educationEmptyToday => 'No study logged for today.';
+
+  @override
+  String get educationEmptyCourses => 'You haven\'t added any courses yet.';
+
+  @override
+  String get educationEmptyBooks => 'You haven\'t added any books yet.';
+
+  @override
+  String get educationEmptyPomodoro => 'No pomodoro sessions yet.';
+
+  @override
+  String get educationEmptyPlan => 'No weekly plan yet.';
+
+  @override
+  String get educationEmptyReview =>
+      'A review needs at least a few days of study data.';
+
+  @override
+  String get educationEmptyAddCta => 'Add task / template';
+
+  @override
+  String get miscVehicleEmpty =>
+      'You haven\'t added a vehicle yet. Add one to track fuel, service and costs in one place.';
+
+  @override
+  String get miscVehicleEmptyCta => 'Add vehicle';
+
+  @override
+  String get healthBloodworkEmpty =>
+      'No bloodwork added yet. When you enter panel results, your markers, reference ranges and trends appear here.';
+
+  @override
+  String get healthVitalsEmptyMessage =>
+      'Your vital signs will appear here once Apple Health or Health Connect is connected, or as you log data.';
+
+  @override
+  String get healthBodyMeasurementsEmpty =>
+      'No body measurements yet. Once you record your first measurement, your weight, waist, body-fat and muscle trends will appear here.';
+
+  @override
+  String get weeklyEssenceEmpty =>
+      'Not enough data yet for your weekly summary. As you track mood, focus and habits, this week\'s essence will appear here.';
+
+  @override
+  String get weeklyReflectionEmpty =>
+      'No reflection yet. As notes and entries build up over the week, guided questions and insights will show up here.';
+
+  @override
+  String get weeklyThemesEmpty =>
+      'Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.';
+
+  @override
+  String get lifeFreedomEmptyMessage =>
+      'The freedom simulator runs on your real net-worth and savings data. Add your assets and monthly savings in Finance, and you\'ll see when you reach financial freedom here.';
+
+  @override
+  String get lifeProjectMilestonesEmpty =>
+      'No milestones yet. Edit this project to add your goals.';
+
+  @override
+  String get lifeProjectResourcesEmpty =>
+      'No resources yet. Add resources like budget and time for this project.';
+
+  @override
+  String lifeProjectDeadline(String date) {
+    return 'Deadline: $date';
+  }
+
+  @override
+  String get alignSuggestPushTask => 'Push one critical task.';
+
+  @override
+  String get alignSuggestFixPhysical => 'Fix your physical routine.';
+
+  @override
+  String get alignSuggestControlSpending => 'Control your spending.';
+
+  @override
+  String get alignSuggestLogGoals => 'Log something for your long-term goals.';
+
+  @override
+  String get alignSuggestImproveSleep => 'Improve your sleep quality.';
+
+  @override
+  String get alignSuggestSolidDiscipline => 'Solid discipline today.';
+
+  @override
+  String get backupTitle => 'Backup & Restore';
+
+  @override
+  String get backupLoadingTitle => 'Loading';
+
+  @override
+  String get backupLoadingMessage => 'Preparing backup tools...';
+
+  @override
+  String get backupToolsUnavailable => 'Backup tools unavailable';
+
+  @override
+  String get backupSectionBackup => 'Backup';
+
+  @override
+  String get backupExportToFile => 'Export backup to file';
+
+  @override
+  String backupExportedTo(String path) {
+    return 'Exported to $path';
+  }
+
+  @override
+  String backupLastExport(String path) {
+    return 'Last export: $path';
+  }
+
+  @override
+  String backupExportedAt(String dateTime) {
+    return 'Exported at: $dateTime';
+  }
+
+  @override
+  String get backupSectionRestore => 'Restore';
+
+  @override
+  String get backupRestoreMode => 'Restore mode';
+
+  @override
+  String get backupModeReplace => 'Replace';
+
+  @override
+  String get backupModeMerge => 'Merge';
+
+  @override
+  String get backupMergeComingSoon => 'Merge is coming soon.';
+
+  @override
+  String get backupFilePickerUnsupported => 'File picker not supported yet';
+
+  @override
+  String get backupChooseFile => 'Choose backup file';
+
+  @override
+  String get backupPasteFilePath => 'Paste file path';
+
+  @override
+  String get backupLoadPreview => 'Load preview';
+
+  @override
+  String get backupReplaceWarning => 'Replace will overwrite local data.';
+
+  @override
+  String get backupRestoreButton => 'Restore backup';
+
+  @override
+  String get backupPreviewTitle => 'Preview';
+
+  @override
+  String backupPreviewSchema(String version) {
+    return 'Schema: $version';
+  }
+
+  @override
+  String backupPreviewExportedAt(String date) {
+    return 'Exported at: $date';
+  }
+
+  @override
+  String backupPreviewCategories(int count) {
+    return 'Categories: $count';
+  }
+
+  @override
+  String backupPreviewEntries(int count) {
+    return 'Entries: $count';
+  }
+
+  @override
+  String backupPreviewPlans(int count) {
+    return 'Plans: $count';
+  }
+
+  @override
+  String backupPreviewNotes(int count) {
+    return 'Notes: $count';
+  }
+
+  @override
+  String backupPreviewSkippedInvalid(int count) {
+    return 'Skipped invalid: $count';
+  }
+
+  @override
+  String get backupRestoreDialogTitle => 'Restore backup?';
+
+  @override
+  String get backupRestoreDialogBody =>
+      'This will replace local data. Make sure you have a safe backup.';
+
+  @override
+  String get backupCancel => 'Cancel';
+
+  @override
+  String get backupRestoreConfirm => 'Restore';
+
+  @override
+  String get backupRestoreCompleted => 'Restore completed';
+
+  @override
+  String get privacyTitle => 'Privacy & Data';
+
+  @override
+  String get privacyYourDataTitle => 'Your Data';
+
+  @override
+  String get privacyYourDataBody1 =>
+      'LifeOS stores your data primarily on your device.';
+
+  @override
+  String get privacyYourDataBody2 =>
+      'Entries, categories, plans, and notes are saved locally using app storage.';
+
+  @override
+  String get privacyYourDataBody3 =>
+      'No data is sold or shared with third parties.';
+
+  @override
+  String get privacySyncTitle => 'Sync (Optional)';
+
+  @override
+  String get privacySyncBody1 =>
+      'If you enable sync, your data is copied to your cloud account to keep devices in sync.';
+
+  @override
+  String get privacySyncBody2 =>
+      'Sync conflicts are resolved safely to avoid data loss.';
+
+  @override
+  String get privacySyncBody3 => 'You can use LifeOS without enabling sync.';
+
+  @override
+  String get privacyBackupTitle => 'Backup & Export';
+
+  @override
+  String get privacyBackupBody1 => 'You can export your data at any time.';
+
+  @override
+  String get privacyBackupBody2 =>
+      'Backup files are saved locally and fully controlled by you.';
+
+  @override
+  String get privacyBackupBody3 =>
+      'Exported files may contain sensitive information.';
+
+  @override
+  String get privacyLogsTitle => 'Logs & Diagnostics';
+
+  @override
+  String get privacyLogsBody1 =>
+      'LifeOS keeps technical logs on your device to help diagnose issues.';
+
+  @override
+  String get privacyLogsBody2 =>
+      'Logs do not include personal content unless required for debugging.';
+
+  @override
+  String get privacyDiagnosticsLogsLabel => 'Diagnostics logs';
+
+  @override
+  String get privacyVerbosityQuiet => 'Quiet';
+
+  @override
+  String get privacyVerbosityNormal => 'Normal';
+
+  @override
+  String get privacyVerbosityVerbose => 'Verbose';
+
+  @override
+  String get privacyVerbosityHelp =>
+      'Quiet logs only warnings and errors. Verbose adds more detail for support.';
+
+  @override
+  String get privacyControlTitle => 'Your Control';
+
+  @override
+  String get privacyControlBody1 => 'Delete or archive data anytime';
+
+  @override
+  String get privacyControlBody2 => 'Export or restore your data';
+
+  @override
+  String get privacyControlBody3 => 'Disable sync';
+
+  @override
+  String get privacyControlBody4 => 'Clear logs';
+
+  @override
+  String get privacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String get privacyPolicyButton => 'View Privacy Policy';
+
+  @override
+  String get healthConnectAppleHealthDescription =>
+      'Connect to Apple Health for automatic data syncing';
+
+  @override
+  String get healthConnectHealthConnectDescription =>
+      'Connect to Google Health Connect for automatic data syncing';
+
+  @override
+  String healthConnectLastSync(String time) {
+    return 'Last sync: $time';
+  }
+
+  @override
+  String get healthConnectDataPermissions => 'Data Permissions';
+
+  @override
+  String healthConnectPermissionDenied(String metric) {
+    return 'Permission denied for $metric';
+  }
+
+  @override
+  String get healthConnectConflictResolutionTitle => 'Data Conflict Resolution';
+
+  @override
+  String get healthConnectConflictResolutionDescription =>
+      'When both manual and automatic data exist for the same metric:';
+
+  @override
+  String get healthConnectPreferAutomaticLabel => 'Prefer automatic (default)';
+
+  @override
+  String get healthConnectPreferAutomaticDescription =>
+      'Uses wearable/API data. Manual entries kept as reference.';
+
+  @override
+  String get healthConnectPreferManualLabel => 'Prefer manual';
+
+  @override
+  String get healthConnectPreferManualDescription =>
+      'Manual entries override automatic data when both exist.';
+
+  @override
+  String get healthConnectPrivacyNote =>
+      'Your health data is stored locally on your device and encrypted before any cloud sync. We never share your health data with third parties.';
+
+  @override
+  String get healthConnectMetricSteps => 'Steps';
+
+  @override
+  String get healthConnectMetricWorkouts => 'Workouts';
+
+  @override
+  String get healthConnectMetricActiveMinutes => 'Active Minutes';
+
+  @override
+  String get healthConnectMetricSleepDuration => 'Sleep Duration';
+
+  @override
+  String get healthConnectMetricSleepStages => 'Sleep Stages';
+
+  @override
+  String get healthConnectMetricRestingHeartRate => 'Resting Heart Rate';
+
+  @override
+  String get healthConnectMetricHrv => 'HRV (RMSSD)';
+
+  @override
+  String get healthConnectMetricSpo2 => 'SpO2';
+
+  @override
+  String get healthConnectMetricBloodPressure => 'Blood Pressure';
+
+  @override
+  String get quickAddTitle => 'Quick Add';
+
+  @override
+  String quickAddDateLabel(String date) {
+    return 'Date: $date';
+  }
+
+  @override
+  String get quickAddEmptyTitle => 'No pinned categories';
+
+  @override
+  String get quickAddEmptyMessage => 'Pin categories to use Quick Add.';
+
+  @override
+  String get quickAddAddAllFilled => 'Add All Filled';
+
+  @override
+  String get quickAddNothingToAdd => 'Nothing to add';
+
+  @override
+  String quickAddAddedEntries(int count) {
+    return 'Added $count entries';
+  }
+
+  @override
+  String get quickAddInvalidNumber => 'Invalid number';
+
+  @override
+  String get quickAddNoteTooltip => 'Note';
+
+  @override
+  String get quickAddDone => 'Done';
+
+  @override
+  String get quickAddTextLabel => 'Text';
+
+  @override
+  String get quickAddValueLabel => 'Value';
+
+  @override
+  String get quickAddNoteLabel => 'Note';
+
+  @override
+  String quickAddAddedSingle(String title) {
+    return 'Added: $title';
+  }
+
+  @override
+  String get quickAddAddButton => 'Add';
+
+  @override
+  String get quickAddUndo => 'UNDO';
+
+  @override
+  String get quickAddUndone => 'Undone';
+
+  @override
+  String get educationWeeklyReviewCoachEmpty =>
+      'As you log more study, your mentor will start offering personal suggestions based on this data.';
+
+  @override
+  String get healthScoreEmptyMessage =>
+      'Your readiness score is computed from your real health data. Connect Apple Health or log sleep/activity/HRV — your score will appear here.';
+
+  @override
+  String get healthScoreEmptyCta => 'Connect health data';
+
+  @override
+  String get financeDeleteConfirmTitle => 'Delete?';
+
+  @override
+  String get financeDeleteConfirmBody =>
+      'Are you sure you want to delete this item? This cannot be undone.';
+
+  @override
+  String get financeDeleteCancel => 'Cancel';
+
+  @override
+  String get financeDeleteConfirm => 'Delete';
 }

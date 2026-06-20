@@ -10,6 +10,7 @@ import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/features/life/providers/quarterly_plan_provider.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/features/lifecenter/presentation/alignment_suggestion_text.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -41,8 +42,9 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final date = ref.watch(todayDateProvider);
-    final suggestion = ref.watch(alignmentScoreProvider(date)).suggestion;
     final l10n = AppLocalizations.of(context)!;
+    final suggestion = alignmentSuggestionText(
+        l10n, ref.watch(alignmentScoreProvider(date)).suggestion);
     final pills = [
       l10n.lifePillToday,
       l10n.lifePillGoals,

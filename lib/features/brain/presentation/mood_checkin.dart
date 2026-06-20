@@ -290,8 +290,12 @@ class _MoodEntryForm extends ConsumerWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(AppLocalizations.of(context)!.brainMoodFactorsLabel,
-                  style: LifeType.caption(context)),
+              Flexible(
+                child: Text(AppLocalizations.of(context)!.brainMoodFactorsLabel,
+                    style: LifeType.caption(context),
+                    overflow: TextOverflow.ellipsis),
+              ),
+              const SizedBox(width: 8),
               Text(
                 factorsOpen
                     ? AppLocalizations.of(context)!.brainMoodFactorsHide
@@ -394,6 +398,7 @@ class _LevelScale extends StatelessWidget {
                 child: _LevelDot(
                   level: i,
                   active: selected == i,
+                  label: labels[(i - 1).clamp(0, labels.length - 1)],
                   onTap: () => onSelect(i),
                 ),
               ),
@@ -418,19 +423,25 @@ class _LevelDot extends StatelessWidget {
   const _LevelDot({
     required this.level,
     required this.active,
+    required this.label,
     required this.onTap,
   });
 
   final int level;
   final bool active;
+  final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
+    return Semantics(
+      button: true,
+      selected: active,
+      label: '$level $label',
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         curve: Curves.easeOut,
         height: 44, // erişilebilir dokunma hedefi
@@ -448,6 +459,7 @@ class _LevelDot extends StatelessWidget {
             color: active ? LifeTokens.bgPrimary : LifeTokens.inkSecondary,
           ),
         ),
+      ),
       ),
     );
   }

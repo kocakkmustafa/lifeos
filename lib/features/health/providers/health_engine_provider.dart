@@ -15,56 +15,36 @@ final healthBaselinesProvider = FutureProvider<Baselines30d>((ref) async {
 });
 
 // 3. Inputs Provider (Aggregates data from other sources)
+//
+// There is currently NO wired real aggregation from the fitness / sleep / HRV /
+// nutrition repositories into the score engine. Returning a hardcoded
+// HealthInputsDaily here would fabricate a readiness score on a fresh install,
+// which is store-unsafe and dishonest. Until a real aggregation pipeline is
+// wired, this returns null (no real data) so the engine — and the detail
+// screen — branch to an honest empty state instead of computing from constants.
 final healthInputsProvider =
-    FutureProvider.family<HealthInputsDaily, DateTime>((ref, date) async {
-  // This is where we aggregate everything.
-  // Ideally, we'd fetch from specific repositories (Fitness, Nutrition, etc.)
-  // For now, we reuse the existing HealthRepository to get raw data and map it.
-
-  // Note: This requires refactoring HealthRepository to expose raw data or user profile.
-  // We will assume some mock data or fetch from existing providers for now.
-
-  // Mock Implementation for MVP, replacing with real fetch:
-
-  /* 
-  final userProfile = ref.watch(userProfileProvider);
-  final fitnessData = await ref.watch(fitnessRepositoryProvider).get(date);
-  ...
-  */
-
-  // Using a simplified mock for the prototype to ensure engine runs.
-  // In real app, this waits for all sub-providers.
-
-  return HealthInputsDaily(
-    date: date,
-    ageYears: 32,
-    sexAtBirth: 1, // Male
-    heightCm: 180,
-    weightKg: 78,
-    steps: 8500,
-    activeMinutesModerate: 45,
-    activeMinutesVigorous: 20,
-    strengthTrainingDone: true,
-    totalSleepMinutes: 460, // 7h 40m
-    timeInBedMinutes: 500,
-    rmssdProvided: 45, // ms
-    restingHeartRate: 58,
-    pss10Total: 12,
-    caloriesTarget: 2200,
-    caloriesConsumed: 2150,
-    proteinTargetG: 180,
-    proteinConsumedG: 175,
-    carbTargetG: 200,
-    carbConsumedG: 190,
-    fatTargetG: 70,
-    fatConsumedG: 65,
-  );
+    FutureProvider.family<HealthInputsDaily?, DateTime>((ref, date) async {
+  // TODO: Aggregate real data from fitness / sleep / HRV / nutrition
+  // repositories and the user profile, e.g.:
+  //   final userProfile = ref.watch(userProfileProvider);
+  //   final fitnessData = await ref.watch(fitnessRepositoryProvider).get(date);
+  //   ...
+  // Only return a HealthInputsDaily once it is built from REAL logged data.
+  return null;
 });
 
 // 4. Main Score Provider
+//
+// Returns null when there is no real health data to compute from. The detail
+// screen renders an honest empty state in that case rather than a fabricated
+// score.
 final healthScoreEngineProvider =
-    FutureProvider.family<HealthScoreResult, DateTime>((ref, date) async {
+    FutureProvider.family<HealthScoreResult?, DateTime>((ref, date) async {
   final inputs = await ref.watch(healthInputsProvider(date).future);
+  if (inputs == null) {
+    return null;
+  }
+
   final baselines = await ref.watch(healthBaselinesProvider.future);
 
   final engine = HealthScoreEngine();
