@@ -41,13 +41,20 @@ const List<String> _kStatusOptions = <String>[
   'perimenopoz',
 ];
 
-/// Faz başına kısa, yargılamayan açıklama.
-const Map<String, String> _kPhaseBlurb = <String, String>{
-  'Adet': 'Döngünün başı. Kendine alan tanı.',
-  'Folliküler': 'Enerji yükselir. Yeni şeylere iyi zaman.',
-  'Ovülasyon': 'Tepe enerji penceresi.',
-  'Luteal': 'Yavaşlama dönemi. Dinlenmeye öncelik.',
-};
+/// Faz başına kısa, yargılamayan açıklama — yerelleştirilmiş, render anında.
+String _phaseBlurb(BuildContext context, CyclePhase phase) {
+  final l10n = AppLocalizations.of(context)!;
+  switch (phase) {
+    case CyclePhase.menstrual:
+      return l10n.brainCyclePhaseBlurbMenstrual;
+    case CyclePhase.follicular:
+      return l10n.brainCyclePhaseBlurbFollicular;
+    case CyclePhase.ovulation:
+      return l10n.brainCyclePhaseBlurbOvulation;
+    case CyclePhase.luteal:
+      return l10n.brainCyclePhaseBlurbLuteal;
+  }
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tek giriş noktası: CycleSection
@@ -346,7 +353,9 @@ class _CycleSetupFormState extends ConsumerState<CycleSetupForm> {
       // Sessizce başarısız olmak yerine kullanıcıyı bilgilendir.
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Kaydedilemedi. Lütfen tekrar dene.')),
+          SnackBar(
+              content:
+                  Text(AppLocalizations.of(context)!.brainCycleSaveFailed)),
         );
       }
     } finally {
@@ -479,7 +488,7 @@ class CycleStatusCard extends ConsumerWidget {
     final CyclePhase phase =
         CycleBrainController.phaseOn(profile, DateTime.now());
     final String label = phase.tr;
-    final String blurb = _kPhaseBlurb[label] ?? '';
+    final String blurb = _phaseBlurb(context, phase);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

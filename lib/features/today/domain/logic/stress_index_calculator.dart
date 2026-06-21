@@ -81,6 +81,7 @@ class StressIndexCalculator {
           1.0 - ((rmssd - rmssdLow) / (rmssdHigh - rmssdLow)).clamp(0.0, 1.0);
     }
     factors.add(StressFactorResult(
+      id: StressFactorId.hrv,
       name: 'HRV (RMSSD)',
       rawValue: rmssd,
       normalizedValue: hrvNorm,
@@ -97,6 +98,7 @@ class StressIndexCalculator {
       rhrNorm = ((restingHR - rhrBaseline) / rhrRange).clamp(0.0, 1.0);
     }
     factors.add(StressFactorResult(
+      id: StressFactorId.rhr,
       name: 'Resting HR',
       rawValue: restingHR,
       normalizedValue: rhrNorm,
@@ -114,6 +116,7 @@ class StressIndexCalculator {
       sleepNorm = (1.0 - sleepEfficiencyPct / 100.0).clamp(0.0, 1.0);
     }
     factors.add(StressFactorResult(
+      id: StressFactorId.sleep,
       name: 'Sleep Debt',
       rawValue: sleepDebtHours ??
           (sleepEfficiencyPct != null ? (100 - sleepEfficiencyPct) : null),
@@ -132,6 +135,7 @@ class StressIndexCalculator {
       loadNorm = ((trimpToday / trimp7DayMedian) / 2.0).clamp(0.0, 1.0);
     }
     factors.add(StressFactorResult(
+      id: StressFactorId.trainingLoad,
       name: 'Training Load',
       rawValue: trimpToday,
       normalizedValue: loadNorm,
@@ -147,6 +151,7 @@ class StressIndexCalculator {
       tlxNorm = (nasaTlxScore / 100.0).clamp(0.0, 1.0);
     }
     factors.add(StressFactorResult(
+      id: StressFactorId.nasaTlx,
       name: 'Subjective (NASA-TLX)',
       rawValue: nasaTlxScore,
       normalizedValue: tlxNorm,
@@ -162,18 +167,20 @@ class StressIndexCalculator {
 
     return StressResult(
       score: score,
-      label: labelFor(score),
+      level: levelFor(score),
       factors: factors,
       totalContribution: total,
     );
   }
 
-  static String labelFor(int score) {
-    if (score < 20) return 'Optimal – Ready';
-    if (score < 40) return 'Low Stress';
-    if (score < 60) return 'Moderate Load';
-    if (score < 80) return 'High Strain';
-    return 'Overreached';
+  /// Returns a stable [StressLevel] (not user-facing text) for a score.
+  /// Localize at the render site via AppLocalizations.
+  static StressLevel levelFor(int score) {
+    if (score < 20) return StressLevel.optimal;
+    if (score < 40) return StressLevel.low;
+    if (score < 60) return StressLevel.moderate;
+    if (score < 80) return StressLevel.high;
+    return StressLevel.overreached;
   }
 
   /// Human-readable explanation.
@@ -194,7 +201,7 @@ class StressIndexCalculator {
       buf.writeln('');
     }
     buf.writeln('Total  = ${r.totalContribution.toStringAsFixed(3)}');
-    buf.writeln('Score  = ${r.score}/100  (${r.label})');
+    buf.writeln('Score  = ${r.score}/100  (${r.level.name})');
     buf.writeln('');
     buf.writeln('References');
     buf.writeln('  HRV RMSSD — Task Force, Circulation 1996');
@@ -205,6 +212,14 @@ class StressIndexCalculator {
 }
 
 // ─── Value Objects ───────────────────────────────────────────────
+
+/// Stable, context-free stress level keys. Map to localized text at the
+/// render site via AppLocalizations — never expose these names to the user.
+enum StressLevel { optimal, low, moderate, high, overreached }
+
+/// Stable, context-free identifiers for each stress factor. Map to localized
+/// names at the render site via AppLocalizations.
+enum StressFactorId { hrv, rhr, sleep, trainingLoad, nasaTlx }
 
 class StressWeights {
   final double hrv;
@@ -223,6 +238,11 @@ class StressWeights {
 }
 
 class StressFactorResult {
+  /// Stable identifier — localize to a user-facing name at the render site.
+  final StressFactorId id;
+
+  /// English technical/scientific label, used only for the explainable
+  /// "how computed" debug block — NOT for the primary user-facing name.
   final String name;
   final double? rawValue;
   final double normalizedValue;
@@ -232,6 +252,7 @@ class StressFactorResult {
   final bool available;
 
   const StressFactorResult({
+    required this.id,
     required this.name,
     this.rawValue,
     required this.normalizedValue,
@@ -244,13 +265,15 @@ class StressFactorResult {
 
 class StressResult {
   final int score;
-  final String label;
+
+  /// Stable level — localize to user-facing text at the render site.
+  final StressLevel level;
   final List<StressFactorResult> factors;
   final double totalContribution;
 
   const StressResult({
     required this.score,
-    required this.label,
+    required this.level,
     required this.factors,
     required this.totalContribution,
   });

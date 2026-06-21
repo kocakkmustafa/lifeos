@@ -9285,4 +9285,190 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get lifeGoalActiveGoalsEmpty =>
+      'Henüz aktif hedef yok. Yukarıdan ilk hedefini oluştur.';
+
+  @override
+  String get educationPomodoroFocusTip =>
+      'Odak penceresini koru — en zorlu işi bu seansa al, dikkat dağıtanları sonraya bırak.';
+
+  @override
+  String get educationPomodoroFocusLabel => 'Odak seansı';
+
+  @override
+  String get educationPomodoroBreakLabel => 'Mola';
+
+  @override
+  String get educationPomodoroSessionsEmpty =>
+      'Bugün henüz tamamlanan seans yok. İlk odak seansını bitirince burada görünecek.';
+
+  @override
+  String get educationPomodoroStatusDone => 'tamam';
+
+  @override
+  String educationPomodoroDurationMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String educationPomodoroDurationHoursMinutes(int hours, int minutes) {
+    return '${hours}sa ${minutes}dk';
+  }
+
+  @override
+  String get stressLevelOptimal => 'İyi durumda – Hazır';
+
+  @override
+  String get stressLevelLow => 'Düşük Stres';
+
+  @override
+  String get stressLevelModerate => 'Orta Düzey Yük';
+
+  @override
+  String get stressLevelHigh => 'Yüksek Zorlanma';
+
+  @override
+  String get stressLevelOverreached => 'Aşırı Yüklenme';
+
+  @override
+  String get stressFactorHrv => 'HRV (RMSSD)';
+
+  @override
+  String get stressFactorRestingHr => 'İstirahat Nabzı';
+
+  @override
+  String get stressFactorSleepDebt => 'Uyku Borcu';
+
+  @override
+  String get stressFactorTrainingLoad => 'Antrenman Yükü';
+
+  @override
+  String get stressFactorNasaTlx => 'Öznel (NASA-TLX)';
+
+  @override
+  String get recoveryLevelReady => 'Hazır';
+
+  @override
+  String get recoveryLevelModerate => 'Orta';
+
+  @override
+  String get recoveryLevelFatigued => 'Yorgun';
+
+  @override
+  String get recoveryLevelRest => 'Dinlenme';
+
+  @override
+  String get recoveryRecHrvBelowBaseline =>
+      'HRV temel seviyenin altında, hafif bir gün düşünün';
+
+  @override
+  String get recoveryRecHrvSuppressed =>
+      'HRV belirgin şekilde baskılanmış, dinlenmeye öncelik verin';
+
+  @override
+  String recoveryRecRestingHrElevated(int bpm) {
+    return 'İstirahat nabzı $bpm bpm yükselmiş';
+  }
+
+  @override
+  String recoveryRecLowSleep(String hours) {
+    return 'Dün gece yalnızca $hours saat uyku';
+  }
+
+  @override
+  String recoveryRecSleepDebt(String hours) {
+    return '$hours saatlik birikmiş uyku borcu';
+  }
+
+  @override
+  String get recoveryRecHighTrainingLoad =>
+      'Son zamanlarda yüksek antrenman yükü, toparlanmayı izleyin';
+
+  @override
+  String get recoveryRecGood =>
+      'Toparlanma iyi görünüyor, antrenmana hazırsınız';
+
+  @override
+  String get financeTodayNoTransactions => 'Bugün için işlem yok.';
+
+  @override
+  String get categoriesHeading => 'Kategoriler';
+
+  @override
+  String get brainMoodSaveFailed => 'Kaydedilemedi. Lütfen tekrar dene.';
+
+  @override
+  String get brainMoodScaleVeryBad => 'çok kötü';
+
+  @override
+  String get brainMoodScaleBad => 'kötü';
+
+  @override
+  String get brainMoodScaleOkay => 'orta';
+
+  @override
+  String get brainMoodScaleGood => 'iyi';
+
+  @override
+  String get brainMoodScaleVeryGood => 'çok iyi';
+
+  @override
+  String get brainEnergyScaleVeryLow => 'çok düşük';
+
+  @override
+  String get brainEnergyScaleLow => 'düşük';
+
+  @override
+  String get brainEnergyScaleMedium => 'orta';
+
+  @override
+  String get brainEnergyScaleHigh => 'yüksek';
+
+  @override
+  String get brainEnergyScaleVeryHigh => 'çok yüksek';
+
+  @override
+  String get brainCycleSaveFailed => 'Kaydedilemedi. Lütfen tekrar dene.';
+
+  @override
+  String get brainCyclePhaseBlurbMenstrual =>
+      'Döngünün başı. Kendine alan tanı.';
+
+  @override
+  String get brainCyclePhaseBlurbFollicular =>
+      'Enerji yükselir. Yeni şeylere iyi zaman.';
+
+  @override
+  String get brainCyclePhaseBlurbOvulation => 'Tepe enerji penceresi.';
+
+  @override
+  String get brainCyclePhaseBlurbLuteal =>
+      'Yavaşlama dönemi. Dinlenmeye öncelik.';
+
+  @override
+  String get onboardingRecoAddFailed => 'Eklenemedi. Lütfen tekrar dene.';
+
+  @override
+  String onboardingRecoAddedWithProgram(int count) {
+    return '✓ $count rutin + 1 program eklendi';
+  }
+
+  @override
+  String onboardingRecoAddedRoutinesOnly(int count) {
+    return '✓ $count rutin eklendi';
+  }
+
+  @override
+  String get onboardingRecoProgramSleepReset7 => '7 Günlük Uyku Reset';
+
+  @override
+  String get onboardingRecoProgramMorningReset21 => '21 Günlük Sabah Reset';
+
+  @override
+  String get onboardingRecoProgramHabit66 => '66 Günlük Yeni Habit';
+
+  @override
+  String get todayHydrationAddButton => 'Ekle';
 }

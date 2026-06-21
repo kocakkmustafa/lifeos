@@ -200,7 +200,8 @@ final healthAggregatesProvider =
     ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   if (stressEntries.isNotEmpty) {
     stressScore = stressEntries.first.value.toInt();
-    stressLabel = StressIndexCalculator.labelFor(stressScore);
+    // Stable level key (e.g. 'optimal'/'high') — localize at any render site.
+    stressLabel = StressIndexCalculator.levelFor(stressScore).name;
   }
 
   // ─ Meds & Supps ──────────────

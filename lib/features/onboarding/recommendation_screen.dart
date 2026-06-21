@@ -90,11 +90,27 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
     ];
   }
 
-  static const _programNames = <String, String>{
-    'seed.sleep-reset-7': '7 Günlük Uyku Reset',
-    'seed.morning-reset-21': '21 Günlük Sabah Reset',
-    'seed.habit-formation-66': '66 Günlük Yeni Habit',
+  // Tanınan seed program kimlikleri — başlıkları render anında yerelleştirilir.
+  static const _knownProgramIds = <String>{
+    'seed.sleep-reset-7',
+    'seed.morning-reset-21',
+    'seed.habit-formation-66',
   };
+
+  /// Stabil program kimliğini yerelleştirilmiş başlığa çevirir; tanınmıyorsa null.
+  String? _programName(BuildContext context, String? id) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (id) {
+      case 'seed.sleep-reset-7':
+        return l10n.onboardingRecoProgramSleepReset7;
+      case 'seed.morning-reset-21':
+        return l10n.onboardingRecoProgramMorningReset21;
+      case 'seed.habit-formation-66':
+        return l10n.onboardingRecoProgramHabit66;
+      default:
+        return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -212,11 +228,13 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
             ),
             const SizedBox(height: LifeTokens.space5),
             if (rec.programId != null &&
-                _programNames[rec.programId] != null) ...[
+                _knownProgramIds.contains(rec.programId)) ...[
               Text(AppLocalizations.of(context)!.onboardingRecoProgramLabel,
                   style: LifeType.sectionLabel(context)),
               const SizedBox(height: 8),
-              _itemTile(Icons.event_repeat, _programNames[rec.programId]!,
+              _itemTile(
+                  Icons.event_repeat,
+                  _programName(context, rec.programId)!,
                   AppLocalizations.of(context)!.onboardingRecoProgramSubtitle),
               const SizedBox(height: LifeTokens.space5),
             ],
@@ -358,15 +376,17 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
       messenger.showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: LifeTokens.danger,
-        content: Text('Eklenemedi: $e'),
+        content: Text(AppLocalizations.of(context)!.onboardingRecoAddFailed),
       ));
       return;
     }
     if (!mounted) return;
     messenger.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
-      content: Text(
-          '✓ $added rutin${rec.programId != null ? ' + 1 program' : ''} eklendi'),
+      content: Text(rec.programId != null
+          ? AppLocalizations.of(context)!
+              .onboardingRecoAddedWithProgram(added)
+          : AppLocalizations.of(context)!.onboardingRecoAddedRoutinesOnly(added)),
     ));
     router.go('/routines');
   }

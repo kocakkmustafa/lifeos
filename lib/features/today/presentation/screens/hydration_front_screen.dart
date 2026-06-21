@@ -130,7 +130,8 @@ class _HydrationFrontScreenState extends ConsumerState<HydrationFrontScreen> {
                           _customMlCtrl.clear();
                         }
                       },
-                      child: Text('Ekle',
+                      child: Text(
+                          AppLocalizations.of(context)!.todayHydrationAddButton,
                           style: LifeType.body(context).copyWith(
                               color: LifeTokens.bgPrimary,
                               fontWeight: FontWeight.w600)),

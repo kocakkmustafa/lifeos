@@ -603,23 +603,62 @@ final healthInsightsProvider = FutureProvider<List<HealthInsight>>((ref) async {
 
 // ─── Recovery ────────────────────────────────────────────────────────────────
 
-final recoveryResultProvider = FutureProvider<RecoveryResult>((ref) async {
+/// Readiness computed from the user's REAL recovery biometrics.
+///
+/// Reads logged HRV, resting HR, and sleep duration from the repository-backed
+/// providers. Each signal is optional: the scoring service only applies a
+/// component when its input is present. If NONE of the three signals exist,
+/// returns null so the Recovery screen renders its honest empty state instead
+/// of a constant-derived number. No biometric is ever fabricated.
+final recoveryResultProvider = FutureProvider<RecoveryResult?>((ref) async {
+  final hrvValues = await ref.watch(hrvValuesProvider.future);
+  final rhrValues = await ref.watch(restingHRValuesProvider.future);
+  final sleepDurations = await ref.watch(sleepDurationsProvider.future);
+
+  // No real recovery biometric of any kind → no honest readiness to show.
+  if (hrvValues.isEmpty && rhrValues.isEmpty && sleepDurations.isEmpty) {
+    return null;
+  }
+
+  // HRV: latest reading vs. median baseline over the available window.
+  double? currentHRV;
+  double? baselineHRV;
+  if (hrvValues.isNotEmpty) {
+    currentHRV = hrvValues.last;
+    baselineHRV = _median(hrvValues);
+  }
+
+  // Resting HR: latest reading vs. median baseline.
+  int? restingHR;
+  int? baselineRHR;
+  if (rhrValues.isNotEmpty) {
+    restingHR = rhrValues.last.round();
+    baselineRHR = _median(rhrValues).round();
+  }
+
+  // Sleep debt from logged nightly durations (no fabricated stage breakdown:
+  // stage data is not a tracked biometric here, so lastNightSleep is null).
+  final sleepDebt = SleepScoreService.computeSleepDebt(sleepDurations);
+
   return RecoveryAnalyticsService.computeReadiness(
-    currentHRV: 55,
-    baselineHRV: 60,
-    restingHR: 62,
-    baselineRHR: 60,
-    lastNightSleep: const SleepStages(
-      deepMinutes: 95,
-      lightMinutes: 180,
-      remMinutes: 100,
-      awakeMinutes: 15,
-      totalMinutes: 390,
-    ),
-    sleepDebtHours: 2.5,
-    trainingLoadScore: 55,
+    currentHRV: currentHRV,
+    baselineHRV: baselineHRV,
+    restingHR: restingHR,
+    baselineRHR: baselineRHR,
+    lastNightSleep: null,
+    sleepDebtHours: sleepDebt,
+    trainingLoadScore: null,
   );
 });
+
+/// Median of a non-empty list of doubles. Used to derive a personal baseline
+/// from the user's own logged readings rather than a universal constant.
+double _median(List<double> values) {
+  final sorted = [...values]..sort();
+  final n = sorted.length;
+  if (n.isOdd) return sorted[n ~/ 2];
+  return (sorted[n ~/ 2 - 1] + sorted[n ~/ 2]) / 2;
+}
 
 // ─── Data Quality ────────────────────────────────────────────────────────────
 

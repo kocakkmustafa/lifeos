@@ -151,38 +151,13 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                         value: RestoreMode.replace,
                         label: Text(
                             AppLocalizations.of(context)!.backupModeReplace)),
-                    ButtonSegment(
-                        value: RestoreMode.merge,
-                        label: Text(
-                            AppLocalizations.of(context)!.backupModeMerge)),
                   ],
-                  selected: {state.mode},
+                  selected: const {RestoreMode.replace},
                   onSelectionChanged: (values) => ref
                       .read(backupRestoreControllerProvider.notifier)
                       .setMode(values.first),
                 ),
-                if (state.mode == RestoreMode.merge) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    AppLocalizations.of(context)!.backupMergeComingSoon,
-                    style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  ),
-                ],
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                          content: Text(AppLocalizations.of(context)!
-                              .backupFilePickerUnsupported)),
-                    );
-                  },
-                  icon: const Icon(Icons.folder_open),
-                  label:
-                      Text(AppLocalizations.of(context)!.backupChooseFile),
-                ),
-                const SizedBox(height: 8),
                 TextField(
                   controller: _pathController,
                   decoration: InputDecoration(
@@ -224,7 +199,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                   ),
                   const SizedBox(height: 8),
                   FilledButton(
-                    onPressed: state.isBusy || state.mode == RestoreMode.merge
+                    onPressed: state.isBusy
                         ? null
                         : () => _confirmRestore(context),
                     child:

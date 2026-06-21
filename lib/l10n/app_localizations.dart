@@ -16923,6 +16923,330 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{count, plural, =0{Eylemi uygula} other{{count} eylemi uygula}}'**
   String aiConfirmApplyActions(int count);
+
+  /// No description provided for @lifeGoalActiveGoalsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz aktif hedef yok. Yukarıdan ilk hedefini oluştur.'**
+  String get lifeGoalActiveGoalsEmpty;
+
+  /// No description provided for @educationPomodoroFocusTip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odak penceresini koru — en zorlu işi bu seansa al, dikkat dağıtanları sonraya bırak.'**
+  String get educationPomodoroFocusTip;
+
+  /// No description provided for @educationPomodoroFocusLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odak seansı'**
+  String get educationPomodoroFocusLabel;
+
+  /// No description provided for @educationPomodoroBreakLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mola'**
+  String get educationPomodoroBreakLabel;
+
+  /// No description provided for @educationPomodoroSessionsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün henüz tamamlanan seans yok. İlk odak seansını bitirince burada görünecek.'**
+  String get educationPomodoroSessionsEmpty;
+
+  /// No description provided for @educationPomodoroStatusDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'tamam'**
+  String get educationPomodoroStatusDone;
+
+  /// No description provided for @educationPomodoroDurationMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk'**
+  String educationPomodoroDurationMinutes(int minutes);
+
+  /// No description provided for @educationPomodoroDurationHoursMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours}sa {minutes}dk'**
+  String educationPomodoroDurationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @stressLevelOptimal.
+  ///
+  /// In tr, this message translates to:
+  /// **'İyi durumda – Hazır'**
+  String get stressLevelOptimal;
+
+  /// No description provided for @stressLevelLow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düşük Stres'**
+  String get stressLevelLow;
+
+  /// No description provided for @stressLevelModerate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta Düzey Yük'**
+  String get stressLevelModerate;
+
+  /// No description provided for @stressLevelHigh.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüksek Zorlanma'**
+  String get stressLevelHigh;
+
+  /// No description provided for @stressLevelOverreached.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aşırı Yüklenme'**
+  String get stressLevelOverreached;
+
+  /// No description provided for @stressFactorHrv.
+  ///
+  /// In tr, this message translates to:
+  /// **'HRV (RMSSD)'**
+  String get stressFactorHrv;
+
+  /// No description provided for @stressFactorRestingHr.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstirahat Nabzı'**
+  String get stressFactorRestingHr;
+
+  /// No description provided for @stressFactorSleepDebt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku Borcu'**
+  String get stressFactorSleepDebt;
+
+  /// No description provided for @stressFactorTrainingLoad.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antrenman Yükü'**
+  String get stressFactorTrainingLoad;
+
+  /// No description provided for @stressFactorNasaTlx.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öznel (NASA-TLX)'**
+  String get stressFactorNasaTlx;
+
+  /// No description provided for @recoveryLevelReady.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır'**
+  String get recoveryLevelReady;
+
+  /// No description provided for @recoveryLevelModerate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta'**
+  String get recoveryLevelModerate;
+
+  /// No description provided for @recoveryLevelFatigued.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorgun'**
+  String get recoveryLevelFatigued;
+
+  /// No description provided for @recoveryLevelRest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dinlenme'**
+  String get recoveryLevelRest;
+
+  /// No description provided for @recoveryRecHrvBelowBaseline.
+  ///
+  /// In tr, this message translates to:
+  /// **'HRV temel seviyenin altında, hafif bir gün düşünün'**
+  String get recoveryRecHrvBelowBaseline;
+
+  /// No description provided for @recoveryRecHrvSuppressed.
+  ///
+  /// In tr, this message translates to:
+  /// **'HRV belirgin şekilde baskılanmış, dinlenmeye öncelik verin'**
+  String get recoveryRecHrvSuppressed;
+
+  /// No description provided for @recoveryRecRestingHrElevated.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstirahat nabzı {bpm} bpm yükselmiş'**
+  String recoveryRecRestingHrElevated(int bpm);
+
+  /// No description provided for @recoveryRecLowSleep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dün gece yalnızca {hours} saat uyku'**
+  String recoveryRecLowSleep(String hours);
+
+  /// No description provided for @recoveryRecSleepDebt.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} saatlik birikmiş uyku borcu'**
+  String recoveryRecSleepDebt(String hours);
+
+  /// No description provided for @recoveryRecHighTrainingLoad.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son zamanlarda yüksek antrenman yükü, toparlanmayı izleyin'**
+  String get recoveryRecHighTrainingLoad;
+
+  /// No description provided for @recoveryRecGood.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toparlanma iyi görünüyor, antrenmana hazırsınız'**
+  String get recoveryRecGood;
+
+  /// No description provided for @financeTodayNoTransactions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün için işlem yok.'**
+  String get financeTodayNoTransactions;
+
+  /// No description provided for @categoriesHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategoriler'**
+  String get categoriesHeading;
+
+  /// No description provided for @brainMoodSaveFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilemedi. Lütfen tekrar dene.'**
+  String get brainMoodSaveFailed;
+
+  /// No description provided for @brainMoodScaleVeryBad.
+  ///
+  /// In tr, this message translates to:
+  /// **'çok kötü'**
+  String get brainMoodScaleVeryBad;
+
+  /// No description provided for @brainMoodScaleBad.
+  ///
+  /// In tr, this message translates to:
+  /// **'kötü'**
+  String get brainMoodScaleBad;
+
+  /// No description provided for @brainMoodScaleOkay.
+  ///
+  /// In tr, this message translates to:
+  /// **'orta'**
+  String get brainMoodScaleOkay;
+
+  /// No description provided for @brainMoodScaleGood.
+  ///
+  /// In tr, this message translates to:
+  /// **'iyi'**
+  String get brainMoodScaleGood;
+
+  /// No description provided for @brainMoodScaleVeryGood.
+  ///
+  /// In tr, this message translates to:
+  /// **'çok iyi'**
+  String get brainMoodScaleVeryGood;
+
+  /// No description provided for @brainEnergyScaleVeryLow.
+  ///
+  /// In tr, this message translates to:
+  /// **'çok düşük'**
+  String get brainEnergyScaleVeryLow;
+
+  /// No description provided for @brainEnergyScaleLow.
+  ///
+  /// In tr, this message translates to:
+  /// **'düşük'**
+  String get brainEnergyScaleLow;
+
+  /// No description provided for @brainEnergyScaleMedium.
+  ///
+  /// In tr, this message translates to:
+  /// **'orta'**
+  String get brainEnergyScaleMedium;
+
+  /// No description provided for @brainEnergyScaleHigh.
+  ///
+  /// In tr, this message translates to:
+  /// **'yüksek'**
+  String get brainEnergyScaleHigh;
+
+  /// No description provided for @brainEnergyScaleVeryHigh.
+  ///
+  /// In tr, this message translates to:
+  /// **'çok yüksek'**
+  String get brainEnergyScaleVeryHigh;
+
+  /// No description provided for @brainCycleSaveFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilemedi. Lütfen tekrar dene.'**
+  String get brainCycleSaveFailed;
+
+  /// No description provided for @brainCyclePhaseBlurbMenstrual.
+  ///
+  /// In tr, this message translates to:
+  /// **'Döngünün başı. Kendine alan tanı.'**
+  String get brainCyclePhaseBlurbMenstrual;
+
+  /// No description provided for @brainCyclePhaseBlurbFollicular.
+  ///
+  /// In tr, this message translates to:
+  /// **'Enerji yükselir. Yeni şeylere iyi zaman.'**
+  String get brainCyclePhaseBlurbFollicular;
+
+  /// No description provided for @brainCyclePhaseBlurbOvulation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tepe enerji penceresi.'**
+  String get brainCyclePhaseBlurbOvulation;
+
+  /// No description provided for @brainCyclePhaseBlurbLuteal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yavaşlama dönemi. Dinlenmeye öncelik.'**
+  String get brainCyclePhaseBlurbLuteal;
+
+  /// No description provided for @onboardingRecoAddFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklenemedi. Lütfen tekrar dene.'**
+  String get onboardingRecoAddFailed;
+
+  /// No description provided for @onboardingRecoAddedWithProgram.
+  ///
+  /// In tr, this message translates to:
+  /// **'✓ {count} rutin + 1 program eklendi'**
+  String onboardingRecoAddedWithProgram(int count);
+
+  /// No description provided for @onboardingRecoAddedRoutinesOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'✓ {count} rutin eklendi'**
+  String onboardingRecoAddedRoutinesOnly(int count);
+
+  /// No description provided for @onboardingRecoProgramSleepReset7.
+  ///
+  /// In tr, this message translates to:
+  /// **'7 Günlük Uyku Reset'**
+  String get onboardingRecoProgramSleepReset7;
+
+  /// No description provided for @onboardingRecoProgramMorningReset21.
+  ///
+  /// In tr, this message translates to:
+  /// **'21 Günlük Sabah Reset'**
+  String get onboardingRecoProgramMorningReset21;
+
+  /// No description provided for @onboardingRecoProgramHabit66.
+  ///
+  /// In tr, this message translates to:
+  /// **'66 Günlük Yeni Habit'**
+  String get onboardingRecoProgramHabit66;
+
+  /// No description provided for @todayHydrationAddButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get todayHydrationAddButton;
 }
 
 class _AppLocalizationsDelegate

@@ -124,7 +124,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
                     border:
                         Border.all(color: _scoreColor(result.score), width: 1),
                   ),
-                  child: Text(result.label,
+                  child: Text(_levelLabel(context, result.level),
                       style: LifeType.body(context).copyWith(
                           color: _scoreColor(result.score),
                           fontWeight: FontWeight.w600)),
@@ -239,7 +239,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
             children: [
               Expanded(
                 child: Text(
-                  '${f.name}${f.available ? '' : AppLocalizations.of(context)!.todayStressFactorDefaultSuffix}',
+                  '${_factorName(context, f.id)}${f.available ? '' : AppLocalizations.of(context)!.todayStressFactorDefaultSuffix}',
                   style: LifeType.body(context).copyWith(
                       fontSize: 14, fontWeight: FontWeight.w500),
                 ),
@@ -384,7 +384,7 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
       unit: 'score',
       source: EntrySources.manual,
       meta: {
-        'label': result.label,
+        'level': result.level.name,
         'weights': {
           'hrv': 0.35,
           'rhr': 0.20,
@@ -398,24 +398,22 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
     // Persist component norms
     for (final f in result.factors) {
       String type;
-      switch (f.name) {
-        case 'HRV (RMSSD)':
+      switch (f.id) {
+        case StressFactorId.hrv:
           type = TrackerTypes.stressHrvNorm;
           break;
-        case 'Resting HR':
+        case StressFactorId.rhr:
           type = TrackerTypes.stressRhrNorm;
           break;
-        case 'Sleep Debt':
+        case StressFactorId.sleep:
           type = TrackerTypes.stressSleepNorm;
           break;
-        case 'Training Load':
+        case StressFactorId.trainingLoad:
           type = TrackerTypes.stressLoadNorm;
           break;
-        case 'Subjective (NASA-TLX)':
+        case StressFactorId.nasaTlx:
           type = TrackerTypes.stressTlxNorm;
           break;
-        default:
-          continue;
       }
       await notifier.addEntry(DailyEntry(
         date: date,
@@ -427,6 +425,38 @@ class _StressFrontScreenState extends ConsumerState<StressFrontScreen> {
     }
 
     setState(() => _saved = true);
+  }
+
+  String _levelLabel(BuildContext context, StressLevel level) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (level) {
+      case StressLevel.optimal:
+        return l10n.stressLevelOptimal;
+      case StressLevel.low:
+        return l10n.stressLevelLow;
+      case StressLevel.moderate:
+        return l10n.stressLevelModerate;
+      case StressLevel.high:
+        return l10n.stressLevelHigh;
+      case StressLevel.overreached:
+        return l10n.stressLevelOverreached;
+    }
+  }
+
+  String _factorName(BuildContext context, StressFactorId id) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (id) {
+      case StressFactorId.hrv:
+        return l10n.stressFactorHrv;
+      case StressFactorId.rhr:
+        return l10n.stressFactorRestingHr;
+      case StressFactorId.sleep:
+        return l10n.stressFactorSleepDebt;
+      case StressFactorId.trainingLoad:
+        return l10n.stressFactorTrainingLoad;
+      case StressFactorId.nasaTlx:
+        return l10n.stressFactorNasaTlx;
+    }
   }
 
   Color _scoreColor(int score) {

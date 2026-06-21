@@ -100,13 +100,16 @@ class HealthLogsScreen extends ConsumerWidget {
               icon: const Icon(Icons.copy),
               label: Text(l10n.healthLogsCopy),
             ),
-            OutlinedButton.icon(
-              onPressed: filtered.isEmpty
-                  ? null
-                  : () => _exportLogs(context, filtered),
-              icon: const Icon(Icons.file_download_outlined),
-              label: Text(l10n.healthLogsExport),
-            ),
+            // File export only works on macOS (writes to Documents/Downloads);
+            // hide the control on mobile so it isn't a dead button there.
+            if (Platform.isMacOS)
+              OutlinedButton.icon(
+                onPressed: filtered.isEmpty
+                    ? null
+                    : () => _exportLogs(context, filtered),
+                icon: const Icon(Icons.file_download_outlined),
+                label: Text(l10n.healthLogsExport),
+              ),
             OutlinedButton.icon(
               onPressed: hasAny ? () => _confirmClear(context, ref) : null,
               icon: const Icon(Icons.delete_outline),

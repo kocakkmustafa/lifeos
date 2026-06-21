@@ -21,22 +21,32 @@ import 'package:lifeos/features/brain/mood_brain_controller.dart';
 // Sabitler — etiketler (renk/ölçü değil, salt metin) tek yerde.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const List<String> _kMoodLabels = <String>[
-  'çok kötü',
-  'kötü',
-  'orta',
-  'iyi',
-  'çok iyi',
-];
+/// Ruh hali etiketleri (5 seviye) — yalnız gösterim; kalıcı veri DEĞİL.
+List<String> _moodLabels(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
+  return <String>[
+    l10n.brainMoodScaleVeryBad,
+    l10n.brainMoodScaleBad,
+    l10n.brainMoodScaleOkay,
+    l10n.brainMoodScaleGood,
+    l10n.brainMoodScaleVeryGood,
+  ];
+}
 
-const List<String> _kEnergyLabels = <String>[
-  'çok düşük',
-  'düşük',
-  'orta',
-  'yüksek',
-  'çok yüksek',
-];
+/// Enerji etiketleri (5 seviye) — yalnız gösterim; kalıcı veri DEĞİL.
+List<String> _energyLabels(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
+  return <String>[
+    l10n.brainEnergyScaleVeryLow,
+    l10n.brainEnergyScaleLow,
+    l10n.brainEnergyScaleMedium,
+    l10n.brainEnergyScaleHigh,
+    l10n.brainEnergyScaleVeryHigh,
+  ];
+}
 
+// NOT: Faktör anahtarları (uyku/stres/...) brain hücresine ham string olarak
+// KALICI YAZILIR — bunlar yerelleştirilmez (gösterim değil, depolanan veri).
 const List<String> _kFactorKeys = <String>[
   'uyku',
   'stres',
@@ -143,8 +153,10 @@ class _MoodSummary extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final String moodLabel = _kMoodLabels[(entry.mood - 1).clamp(0, 4)];
-    final String energyLabel = _kEnergyLabels[(entry.energy - 1).clamp(0, 4)];
+    final String moodLabel =
+        _moodLabels(context)[(entry.mood - 1).clamp(0, 4)];
+    final String energyLabel =
+        _energyLabels(context)[(entry.energy - 1).clamp(0, 4)];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,7 +272,7 @@ class _MoodEntryForm extends ConsumerWidget {
         const SizedBox(height: LifeTokens.space2),
         _LevelScale(
           selected: draft.mood,
-          labels: _kMoodLabels,
+          labels: _moodLabels(context),
           onSelect: (int v) =>
               ref.read(_moodDraftProvider.notifier).state =
                   draft.copyWith(mood: v),
@@ -274,7 +286,7 @@ class _MoodEntryForm extends ConsumerWidget {
         const SizedBox(height: LifeTokens.space2),
         _LevelScale(
           selected: draft.energy,
-          labels: _kEnergyLabels,
+          labels: _energyLabels(context),
           onSelect: (int v) =>
               ref.read(_moodDraftProvider.notifier).state =
                   draft.copyWith(energy: v),
@@ -364,7 +376,9 @@ class _MoodEntryForm extends ConsumerWidget {
       // Sessizce başarısız olmak yerine kullanıcıyı bilgilendir.
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Kaydedilemedi. Lütfen tekrar dene.')),
+          SnackBar(
+              content:
+                  Text(AppLocalizations.of(context)!.brainMoodSaveFailed)),
         );
       }
     } finally {
@@ -521,7 +535,7 @@ class MoodHistoryScreen extends ConsumerWidget {
                     label: _formatDate(e.date),
                     value: AppLocalizations.of(context)!
                         .brainMoodHistoryEntryValue(
-                      _kMoodLabels[(e.mood - 1).clamp(0, 4)],
+                      _moodLabels(context)[(e.mood - 1).clamp(0, 4)],
                       e.energy,
                     ),
                   ),

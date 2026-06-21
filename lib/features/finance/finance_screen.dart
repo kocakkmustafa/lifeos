@@ -86,6 +86,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
   // ════════════════════════════════════════════════════════════════════
 
   Widget _todayTimeline(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final txAsync = ref.watch(todayTransactionsProvider);
     final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
     return txAsync.when(
@@ -97,13 +98,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
       error: (e, _) => const SizedBox.shrink(),
       data: (txs) {
         if (txs.isEmpty) {
-          return Container(
-            padding: const EdgeInsets.all(20),
-            alignment: Alignment.center,
-            child: Text('Bugün için işlem yok.',
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.inkTertiary)),
-          );
+          return EmptyState(message: l10n.financeTodayNoTransactions);
         }
         return Column(
           children: [

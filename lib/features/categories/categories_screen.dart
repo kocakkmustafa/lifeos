@@ -85,7 +85,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
           children: [
-            Text('Kategoriler',
+            Text(AppLocalizations.of(context)!.categoriesHeading,
                 style: LifeType.h1(context).copyWith(fontSize: 24)),
             const SizedBox(height: LifeTokens.space4),
             TextField(

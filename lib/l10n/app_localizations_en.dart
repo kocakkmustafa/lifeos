@@ -9235,4 +9235,189 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get lifeGoalActiveGoalsEmpty =>
+      'No active goals yet. Create your first goal above.';
+
+  @override
+  String get educationPomodoroFocusTip =>
+      'Protect your focus window — take on your hardest task this session and save distractions for later.';
+
+  @override
+  String get educationPomodoroFocusLabel => 'Focus session';
+
+  @override
+  String get educationPomodoroBreakLabel => 'Break';
+
+  @override
+  String get educationPomodoroSessionsEmpty =>
+      'No completed sessions yet today. Your first finished focus session will appear here.';
+
+  @override
+  String get educationPomodoroStatusDone => 'done';
+
+  @override
+  String educationPomodoroDurationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String educationPomodoroDurationHoursMinutes(int hours, int minutes) {
+    return '${hours}h ${minutes}min';
+  }
+
+  @override
+  String get stressLevelOptimal => 'Optimal – Ready';
+
+  @override
+  String get stressLevelLow => 'Low Stress';
+
+  @override
+  String get stressLevelModerate => 'Moderate Load';
+
+  @override
+  String get stressLevelHigh => 'High Strain';
+
+  @override
+  String get stressLevelOverreached => 'Overreached';
+
+  @override
+  String get stressFactorHrv => 'HRV (RMSSD)';
+
+  @override
+  String get stressFactorRestingHr => 'Resting HR';
+
+  @override
+  String get stressFactorSleepDebt => 'Sleep Debt';
+
+  @override
+  String get stressFactorTrainingLoad => 'Training Load';
+
+  @override
+  String get stressFactorNasaTlx => 'Subjective (NASA-TLX)';
+
+  @override
+  String get recoveryLevelReady => 'Ready';
+
+  @override
+  String get recoveryLevelModerate => 'Moderate';
+
+  @override
+  String get recoveryLevelFatigued => 'Fatigued';
+
+  @override
+  String get recoveryLevelRest => 'Rest';
+
+  @override
+  String get recoveryRecHrvBelowBaseline =>
+      'HRV below baseline, consider a light day';
+
+  @override
+  String get recoveryRecHrvSuppressed =>
+      'HRV significantly suppressed, prioritize rest';
+
+  @override
+  String recoveryRecRestingHrElevated(int bpm) {
+    return 'Resting HR elevated by $bpm bpm';
+  }
+
+  @override
+  String recoveryRecLowSleep(String hours) {
+    return 'Only ${hours}h sleep last night';
+  }
+
+  @override
+  String recoveryRecSleepDebt(String hours) {
+    return 'Accumulated sleep debt of ${hours}h';
+  }
+
+  @override
+  String get recoveryRecHighTrainingLoad =>
+      'High training load recently, monitor recovery';
+
+  @override
+  String get recoveryRecGood => 'Recovery looks good, ready to train';
+
+  @override
+  String get financeTodayNoTransactions => 'No transactions today.';
+
+  @override
+  String get categoriesHeading => 'Categories';
+
+  @override
+  String get brainMoodSaveFailed => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get brainMoodScaleVeryBad => 'very bad';
+
+  @override
+  String get brainMoodScaleBad => 'bad';
+
+  @override
+  String get brainMoodScaleOkay => 'okay';
+
+  @override
+  String get brainMoodScaleGood => 'good';
+
+  @override
+  String get brainMoodScaleVeryGood => 'very good';
+
+  @override
+  String get brainEnergyScaleVeryLow => 'very low';
+
+  @override
+  String get brainEnergyScaleLow => 'low';
+
+  @override
+  String get brainEnergyScaleMedium => 'medium';
+
+  @override
+  String get brainEnergyScaleHigh => 'high';
+
+  @override
+  String get brainEnergyScaleVeryHigh => 'very high';
+
+  @override
+  String get brainCycleSaveFailed => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get brainCyclePhaseBlurbMenstrual =>
+      'Start of the cycle. Give yourself space.';
+
+  @override
+  String get brainCyclePhaseBlurbFollicular =>
+      'Energy rises. A good time for new things.';
+
+  @override
+  String get brainCyclePhaseBlurbOvulation => 'Peak energy window.';
+
+  @override
+  String get brainCyclePhaseBlurbLuteal =>
+      'A slowing-down phase. Prioritize rest.';
+
+  @override
+  String get onboardingRecoAddFailed => 'Couldn\'t add. Please try again.';
+
+  @override
+  String onboardingRecoAddedWithProgram(int count) {
+    return '✓ $count routines + 1 program added';
+  }
+
+  @override
+  String onboardingRecoAddedRoutinesOnly(int count) {
+    return '✓ $count routines added';
+  }
+
+  @override
+  String get onboardingRecoProgramSleepReset7 => '7-Day Sleep Reset';
+
+  @override
+  String get onboardingRecoProgramMorningReset21 => '21-Day Morning Reset';
+
+  @override
+  String get onboardingRecoProgramHabit66 => '66-Day New Habit';
+
+  @override
+  String get todayHydrationAddButton => 'Add';
 }

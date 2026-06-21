@@ -7,6 +7,42 @@ import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/providers/health_viewmodels_provider.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
+import 'package:lifeos/features/health/domain/services/recovery_analytics_service.dart';
+
+/// Localized label for a [RecoveryLevel] band.
+String _recoveryLevelLabel(AppLocalizations l10n, RecoveryLevel level) {
+  switch (level) {
+    case RecoveryLevel.ready:
+      return l10n.recoveryLevelReady;
+    case RecoveryLevel.moderate:
+      return l10n.recoveryLevelModerate;
+    case RecoveryLevel.fatigued:
+      return l10n.recoveryLevelFatigued;
+    case RecoveryLevel.rest:
+      return l10n.recoveryLevelRest;
+  }
+}
+
+/// Localized text for a single [RecoveryRecommendation], formatting any
+/// numeric argument into the placeholder.
+String _recoveryRecLabel(AppLocalizations l10n, RecoveryRecommendation rec) {
+  switch (rec.key) {
+    case RecoveryRecKey.hrvBelowBaseline:
+      return l10n.recoveryRecHrvBelowBaseline;
+    case RecoveryRecKey.hrvSuppressed:
+      return l10n.recoveryRecHrvSuppressed;
+    case RecoveryRecKey.restingHrElevated:
+      return l10n.recoveryRecRestingHrElevated((rec.value ?? 0).round());
+    case RecoveryRecKey.lowSleepLastNight:
+      return l10n.recoveryRecLowSleep((rec.value ?? 0).toStringAsFixed(1));
+    case RecoveryRecKey.sleepDebtAccumulated:
+      return l10n.recoveryRecSleepDebt((rec.value ?? 0).toStringAsFixed(1));
+    case RecoveryRecKey.highTrainingLoad:
+      return l10n.recoveryRecHighTrainingLoad;
+    case RecoveryRecKey.recoveryGood:
+      return l10n.recoveryRecGood;
+  }
+}
 
 /// True when the user has at least one real recovery biometric logged
 /// (sleep duration, HRV, or resting HR). The shared sleep/HRV/RHR providers
@@ -146,58 +182,62 @@ class RecoveryDetailScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 12),
 
-                    // Readiness
+                    // Readiness — only when computed from real biometrics.
                     recoveryAsync.when(
-                      data: (result) => GlassHealthCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            GlassCardHeader(
-                              title: l10n.healthRecoveryReadinessTitle,
-                              icon: Icons.flash_on,
-                              accentColor: LifeTokens.warning,
-                            ),
-                            const SizedBox(height: 12),
-                            Center(
-                              child: Text(
-                                result.readinessScore.toStringAsFixed(0),
-                                style: TextStyle(
-                                  color: result.readinessScore >= 70
-                                      ? LifeTokens.success
-                                      : LifeTokens.warning,
-                                  fontSize: 48,
-                                  fontWeight: FontWeight.w800,
+                      data: (result) {
+                        if (result == null) return const SizedBox();
+                        return GlassHealthCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              GlassCardHeader(
+                                title: l10n.healthRecoveryReadinessTitle,
+                                icon: Icons.flash_on,
+                                accentColor: LifeTokens.warning,
+                              ),
+                              const SizedBox(height: 12),
+                              Center(
+                                child: Text(
+                                  result.readinessScore.toStringAsFixed(0),
+                                  style: TextStyle(
+                                    color: result.readinessScore >= 70
+                                        ? LifeTokens.success
+                                        : LifeTokens.warning,
+                                    fontSize: 48,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ),
-                            ),
-                            Center(
-                              child: Text(
-                                result.readinessLevel,
-                                style: const TextStyle(
-                                    color: LifeTokens.inkSecondary,
-                                    fontSize: 14),
+                              Center(
+                                child: Text(
+                                  _recoveryLevelLabel(l10n, result.readinessLevel),
+                                  style: const TextStyle(
+                                      color: LifeTokens.inkSecondary,
+                                      fontSize: 14),
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 8),
-                            ...result.recommendations.map((r) => Padding(
-                                  padding: const EdgeInsets.only(top: 4),
-                                  child: Row(
-                                    children: [
-                                      const Icon(Icons.arrow_right,
-                                          color: LifeTokens.inkTertiary,
-                                          size: 16),
-                                      Expanded(
-                                        child: Text(r,
-                                            style: const TextStyle(
-                                                color: LifeTokens.inkSecondary,
-                                                fontSize: 11)),
-                                      ),
-                                    ],
-                                  ),
-                                )),
-                          ],
-                        ),
-                      ),
+                              const SizedBox(height: 8),
+                              ...result.recommendations.map((r) => Padding(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.arrow_right,
+                                            color: LifeTokens.inkTertiary,
+                                            size: 16),
+                                        Expanded(
+                                          child: Text(_recoveryRecLabel(l10n, r),
+                                              style: const TextStyle(
+                                                  color:
+                                                      LifeTokens.inkSecondary,
+                                                  fontSize: 11)),
+                                        ),
+                                      ],
+                                    ),
+                                  )),
+                            ],
+                          ),
+                        );
+                      },
                       loading: () =>
                           const Center(child: CircularProgressIndicator()),
                       error: (_, _) => const SizedBox(),

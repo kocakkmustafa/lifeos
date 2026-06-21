@@ -48,24 +48,9 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
     ('critical', LifeTokens.danger),
   ];
 
-  // Demo aktif hedefler
-  final List<_ActiveGoal> _activeGoals = [
-    const _ActiveGoal(
-        title: '10 km koşu',
-        category: 'health',
-        progress: 0.6,
-        color: LifeTokens.domainHealth),
-    const _ActiveGoal(
-        title: 'Acil fon biriktir',
-        category: 'finance',
-        progress: 0.35,
-        color: LifeTokens.domainFinance),
-    const _ActiveGoal(
-        title: 'Flutter kursu bitir',
-        category: 'education',
-        progress: 0.8,
-        color: LifeTokens.domainEducation),
-  ];
+  // Gerçek kullanıcı hedefleri — uydurma demo verisi yok. Boş başlar;
+  // kullanıcı hedef ekledikçe dolar.
+  final List<_ActiveGoal> _activeGoals = [];
 
   String _categoryLabel(BuildContext context, String key) {
     final l10n = AppLocalizations.of(context)!;
@@ -537,10 +522,15 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
           const SizedBox(height: 32),
 
           // ── Aktif Hedefler ──
-          if (_activeGoals.isNotEmpty) ...[
-            _sectionTitle(
-                context, AppLocalizations.of(context)!.lifeGoalActiveGoals),
-            const SizedBox(height: 8),
+          _sectionTitle(
+              context, AppLocalizations.of(context)!.lifeGoalActiveGoals),
+          const SizedBox(height: 8),
+          if (_activeGoals.isEmpty)
+            EmptyState(
+              icon: Icons.flag_outlined,
+              message: AppLocalizations.of(context)!.lifeGoalActiveGoalsEmpty,
+            )
+          else
             ..._activeGoals.map((goal) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Container(
@@ -605,7 +595,6 @@ class _GoalSettingScreenState extends State<GoalSettingScreen> {
                     ),
                   ),
                 )),
-          ],
           const SizedBox(height: 48),
         ],
       ),
