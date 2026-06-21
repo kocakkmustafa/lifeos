@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Minimal confirmation bottom sheet for AI-parsed actions.
 ///
@@ -22,13 +24,16 @@ class AiConfirmationSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final actions = result.actions.where((a) => a.type != 'unknown').toList();
     final unknowns = result.actions.where((a) => a.type == 'unknown').toList();
+    final lowConfidence = result.confidence < 0.6;
 
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF1A1A2E),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: LifeTokens.bgPrimary,
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(LifeTokens.radiusSheet)),
       ),
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
       child: Column(
@@ -39,7 +44,7 @@ class AiConfirmationSheet extends StatelessWidget {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.white24,
+              color: LifeTokens.line,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -49,21 +54,17 @@ class AiConfirmationSheet extends StatelessWidget {
           Row(
             children: [
               Icon(
-                result.confidence < 0.6
-                    ? Icons.help_outline
-                    : Icons.check_circle_outline,
-                color: result.confidence < 0.6
-                    ? const Color(0xFFFFA726)
-                    : const Color(0xFF34A853),
+                lowConfidence ? Icons.help_outline : Icons.check_circle_outline,
+                color: lowConfidence ? LifeTokens.warning : LifeTokens.success,
                 size: 24,
               ),
               const SizedBox(width: 10),
               Text(
-                result.confidence < 0.6
-                    ? 'Review AI Results'
-                    : 'Confirm Actions',
+                lowConfidence
+                    ? l10n.aiConfirmReviewTitle
+                    : l10n.aiConfirmActionsTitle,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: LifeTokens.inkPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -74,9 +75,9 @@ class AiConfirmationSheet extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              'Confidence: ${(result.confidence * 100).toInt()}%',
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.4),
+              l10n.aiConfirmConfidence((result.confidence * 100).toInt()),
+              style: const TextStyle(
+                color: LifeTokens.inkTertiary,
                 fontSize: 12,
               ),
             ),
@@ -103,13 +104,13 @@ class AiConfirmationSheet extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context, false),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.white24),
+                    side: const BorderSide(color: LifeTokens.line),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: const Text('Cancel',
-                      style: TextStyle(color: Color(0xFF5C5A53))),
+                  child: Text(l10n.aiConfirmCancel,
+                      style: const TextStyle(color: LifeTokens.inkSecondary)),
                 ),
               ),
               const SizedBox(width: 12),
@@ -119,15 +120,17 @@ class AiConfirmationSheet extends StatelessWidget {
                       ? () => Navigator.pop(context, true)
                       : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF34A853),
+                    backgroundColor: LifeTokens.success,
+                    disabledBackgroundColor: LifeTokens.bgInset,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
                   child: Text(
-                    'Apply ${actions.length} action${actions.length != 1 ? 's' : ''}',
+                    l10n.aiConfirmApplyActions(actions.length),
                     style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w600),
+                        color: LifeTokens.bgPrimary,
+                        fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -153,19 +156,19 @@ class _ActionTile extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isUnknown
-              ? const Color(0xFFA84A3A).withValues(alpha: 0.08)
-              : Colors.white.withValues(alpha: 0.05),
+              ? LifeTokens.danger.withValues(alpha: 0.08)
+              : LifeTokens.bgInset,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isUnknown
-                ? const Color(0xFFA84A3A).withValues(alpha: 0.2)
-                : Colors.white.withValues(alpha: 0.08),
+                ? LifeTokens.danger.withValues(alpha: 0.2)
+                : LifeTokens.line,
           ),
         ),
         child: Text(
           action.displaySummary,
           style: TextStyle(
-            color: isUnknown ? const Color(0xFFA84A3A) : Colors.white,
+            color: isUnknown ? LifeTokens.danger : LifeTokens.inkPrimary,
             fontSize: 14,
           ),
         ),

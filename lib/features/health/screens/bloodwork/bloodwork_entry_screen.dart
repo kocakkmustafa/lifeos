@@ -55,7 +55,7 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
     HapticFeedback.selectionClick();
     final picked = await showModalBottomSheet<BloodMarker>(
       context: context,
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: GlassTheme.bgPrimary,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius:
@@ -79,10 +79,14 @@ class _BloodworkEntryScreenState extends ConsumerState<BloodworkEntryScreen> {
       lastDate: DateTime.now(),
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: const ColorScheme.dark(
+          colorScheme: const ColorScheme.light(
             primary: GlassTheme.primary,
-            surface: GlassTheme.bgTertiary,
+            onPrimary: GlassTheme.bgPrimary,
+            surface: GlassTheme.bgPrimary,
             onSurface: GlassTheme.textPrimary,
+          ),
+          dialogTheme: const DialogThemeData(
+            backgroundColor: GlassTheme.bgPrimary,
           ),
         ),
         child: child!,
@@ -387,7 +391,7 @@ class _MarkerPickerSheetState extends State<_MarkerPickerSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.white24,
+              color: GlassTheme.textTertiary,
               borderRadius: BorderRadius.circular(2),
             ),
           ),

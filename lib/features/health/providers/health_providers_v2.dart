@@ -21,7 +21,6 @@ import 'package:lifeos/features/health/domain/services/uhi_v2/uhi_v2.dart';
 import 'package:lifeos/features/health/domain/services/training_analytics_service.dart';
 import 'package:lifeos/features/health/domain/services/nutrition_analytics_service.dart';
 import 'package:lifeos/features/health/domain/services/recovery_analytics_service.dart';
-import 'package:lifeos/features/health/domain/services/longevity_service.dart';
 import 'package:lifeos/features/health/domain/services/system_strain_service.dart';
 import 'package:lifeos/features/health/domain/services/autonomic_balance_service.dart';
 import 'package:lifeos/features/health/domain/services/cardiometabolic_risk_service.dart';
@@ -162,28 +161,6 @@ final dailyNutritionAggregateProvider =
     FutureProvider<DailyNutritionAggregate>((ref) async {
   final records = await ref.watch(nutritionRecordsProvider.future);
   return NutritionAnalyticsService.aggregateDay(records);
-});
-
-final nutrientAlertsProvider = FutureProvider<List<NutrientAlert>>((ref) async {
-  final repo = ref.watch(healthRepoV2Provider);
-  final week = await repo.getNutritionRange(
-    DateTime.now().subtract(const Duration(days: 7)),
-    DateTime.now(),
-  );
-  final aggregates = <DailyNutritionAggregate>[];
-  final grouped = <String, List<NutritionRecord>>{};
-  for (final r in week) {
-    final key = '${r.date.year}-${r.date.month}-${r.date.day}';
-    grouped.putIfAbsent(key, () => []).add(r);
-  }
-  for (final dayRecords in grouped.values) {
-    aggregates.add(NutritionAnalyticsService.aggregateDay(dayRecords));
-  }
-  return NutritionAnalyticsService.detectDeficiencies(
-    weekData: aggregates,
-    bodyweightKg: 75,
-    sexAtBirth: 1,
-  );
 });
 
 // ─── Blood Tests ─────────────────────────────────────────────────────────────
@@ -644,39 +621,6 @@ final recoveryResultProvider = FutureProvider<RecoveryResult>((ref) async {
   );
 });
 
-final sleepDebtProvider = Provider<double>((ref) {
-  final recentSleep = [380, 420, 360, 450, 400, 390, 410];
-  return RecoveryAnalyticsService.computeSleepDebt(
-      recentNightsSleepMinutes: recentSleep);
-});
-
-// ─── Longevity ───────────────────────────────────────────────────────────────
-
-final longevityResultProvider = FutureProvider<LongevityResult>((ref) async {
-  return LongevityService.analyze(const LongevityInput(
-    chronologicalAge: 28,
-    sexAtBirth: 1,
-    vo2max: 42,
-    hrvRmssd: 55,
-    bodyFatPercent: 15.2,
-    bmi: 24.1,
-    waistCircumCm: 82,
-    restingHR: 62,
-    systolicBP: 118,
-    diastolicBP: 75,
-    totalCholesterol: 195,
-    hdlCholesterol: 58,
-    ldlCholesterol: 115,
-    fastingGlucose: 88,
-    hba1c: 5.2,
-    crp: 0.8,
-    gripStrengthKg: 48,
-    weeklyActiveMinutes: 280,
-    weeklyZone2Minutes: 90,
-    dailyFiberG: 22,
-  ));
-});
-
 // ─── Data Quality ────────────────────────────────────────────────────────────
 
 /// Provides data quality badge for a given metric category.
@@ -740,7 +684,16 @@ final autonomicBalanceProvider =
 // ─── 3. Cardiometabolic Risk Model ──────────────────────────────────────────
 
 final cardiometabolicRiskProvider =
-    FutureProvider<CardiometabolicRiskModel>((ref) async {
+    FutureProvider<CardiometabolicRiskModel?>((ref) async {
+  // Age and sex are non-modifiable inputs to the risk model. They must come
+  // from the real user profile — never fabricated. There is currently no wired
+  // profile read reachable from the health providers, so we return null (no
+  // risk shown) instead of computing a fake risk from a hardcoded age/sex.
+  // TODO: When a user-profile read provider exists, read the real
+  // age + biological sex here and compute via CardiometabolicRiskEngine.
+  final profile = await ref.watch(_healthUserProfileProvider.future);
+  if (profile == null) return null;
+
   final repo = ref.watch(healthRepoV2Provider);
   final now = DateTime.now();
   final bpReadings = await repo.getBiometrics(
@@ -766,14 +719,36 @@ final cardiometabolicRiskProvider =
   }
 
   return CardiometabolicRiskEngine.compute(
-    age: 28,
-    sex: 1,
+    age: profile.age,
+    sex: profile.sex,
     systolicBP: avgSBP,
     hba1c: hba1c,
     totalCholesterol: totalChol,
     hdl: hdlChol,
   );
 });
+
+/// Real user profile (age + biological sex) for health risk computations.
+///
+/// Returns null until a real profile read is wired. Health providers MUST NOT
+/// fabricate age/sex — risk and screening logic depend on them, so a fake value
+/// would produce a fabricated (store-unsafe) result. When the profile read
+/// pipeline lands, replace the body with the real read and map to
+/// [_HealthUserProfile].
+final _healthUserProfileProvider =
+    FutureProvider<_HealthUserProfile?>((ref) async {
+  // TODO: Wire to the persisted user profile (age + biological sex). Until
+  // then, return null so dependent providers stay honestly empty/neutral.
+  return null;
+});
+
+/// Minimal profile shape needed by health risk + screening providers.
+/// [sex]: 0 = female, 1 = male (matches CardiometabolicRiskEngine convention).
+class _HealthUserProfile {
+  final int age;
+  final int sex;
+  const _HealthUserProfile({required this.age, required this.sex});
+}
 
 // ─── 4. Inflammation Watch ──────────────────────────────────────────────────
 
@@ -794,37 +769,27 @@ final inflammationTrendProvider =
 // ─── 5. Preventive Screening Reminders ──────────────────────────────────────
 
 final preventiveRemindersProvider = Provider<List<PreventiveReminder>>((ref) {
-  return PreventiveScreeningService.generateReminders(age: 28);
+  // Screening reminders are age-gated (e.g. diabetes 35+, colon 45+). The age
+  // must come from the real user profile — never fabricated. Until a real
+  // profile read is wired, return an empty list so the timeline shows the
+  // honest empty state instead of reminders computed from a fake age.
+  final profile = ref.watch(_healthUserProfileProvider).value;
+  if (profile == null) return const [];
+  return PreventiveScreeningService.generateReminders(
+    age: profile.age,
+  );
 });
 
 // ─── 6. Health Milestones (Timeline) ─────────────────────────────────────────
 
 final healthMilestonesProvider =
     FutureProvider<List<HealthMilestoneEvent>>((ref) async {
-  // In production, this would aggregate milestones from all data sources.
-  // For now, return demo milestones.
-  return [
-    HealthMilestoneEvent(
-      type: HealthMilestoneType.fitnessMilestone,
-      date: DateTime.now().subtract(const Duration(days: 30)),
-      description: 'First 300+ eq.min aerobic week',
-      details: 'Exceeded WHO activity guideline by 2x',
-    ),
-    HealthMilestoneEvent(
-      type: HealthMilestoneType.labChange,
-      date: DateTime.now().subtract(const Duration(days: 60)),
-      description: 'HbA1c improved from 5.4% to 5.2%',
-      details: 'Consistent improvement over 6 months',
-    ),
-    HealthMilestoneEvent(
-      type: HealthMilestoneType.weightMilestone,
-      date: DateTime.now().subtract(const Duration(days: 90)),
-      description: 'Reached target weight: 75 kg',
-    ),
-    HealthMilestoneEvent(
-      type: HealthMilestoneType.screeningCompleted,
-      date: DateTime.now().subtract(const Duration(days: 120)),
-      description: 'Annual blood panel completed',
-    ),
-  ];
+  // Milestones must be derived from the user's REAL logged data (lab shifts,
+  // fitness thresholds, weight changes, completed screenings). Until that real
+  // aggregation pipeline is wired, return an empty list — the timeline screen
+  // renders an honest empty state. Never show fabricated milestones as if they
+  // were the user's own achievements.
+  // TODO: Aggregate real milestones from blood tests, workouts, body
+  // measurements, and screening history.
+  return const [];
 });

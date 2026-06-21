@@ -48,20 +48,10 @@ class HealthRepositoryImpl implements HealthRepository {
             Map<String, dynamic>.from(cached));
       }
 
-      // Default data when no remote or cache available
-      final data = models.HealthScoreModel(
-        date: date,
-        fitnessScore: 78,
-        dietScore: 65,
-        recoveryScore: 82,
-        sleepScore: 90,
-        stressLevel: 3,
-        energyLevel: 8,
-      );
-
-      // Cache data
-      await hive.HiveService.healthV2CacheBox.put(key, data.toMap());
-      return data;
+      // No remote or cache available -> honest empty model (zeroed scores).
+      // Do not fabricate scores or poison the cache; the screen renders an
+      // empty-state until real data arrives.
+      return models.HealthScoreModel(date: date);
     } catch (e) {
       // Return cached if failed
       final cached = hive.HiveService.healthV2CacheBox.get(key);
@@ -78,23 +68,21 @@ class HealthRepositoryImpl implements HealthRepository {
   Future<models.FitnessProgressModel> getFitnessProgress(DateTime date) async {
     final key = _key('fitness', date);
     try {
-      final data = models.FitnessProgressModel(
-        date: date,
-        steps: 8432,
-        activeMinutes: 45,
-        caloriesBurned: 2100,
-        workoutCompleted: true,
-        workoutPlanName: "Upper Body Power",
-        completionPercentage: 1.0,
-      );
-      await hive.HiveService.healthV2CacheBox.put(key, data.toMap());
-      return data;
-    } catch (e) {
+      // Read real data from local cache if present; never fabricate.
       final cached = hive.HiveService.healthV2CacheBox.get(key);
       if (cached != null) {
         return models.FitnessProgressModel.fromMap(
             Map<String, dynamic>.from(cached));
       }
+      // No data yet -> honest empty/zeroed model (screen renders empty-state).
+      return models.FitnessProgressModel(
+          date: date,
+          steps: 0,
+          activeMinutes: 0,
+          caloriesBurned: 0,
+          workoutCompleted: false,
+          completionPercentage: 0);
+    } catch (e) {
       return models.FitnessProgressModel(
           date: date,
           steps: 0,
@@ -110,27 +98,24 @@ class HealthRepositoryImpl implements HealthRepository {
       DateTime date) async {
     final key = _key('nutrition', date);
     try {
-      final data = models.NutritionProgressModel(
-        date: date,
-        caloriesConsumed: 1850,
-        calorieTarget: 2200,
-        proteinConsumed: 140,
-        proteinTarget: 180,
-        carbsConsumed: 200,
-        carbsTarget: 250,
-        fatConsumed: 60,
-        fatTarget: 70,
-        waterConsumedMl: 1500,
-        waterTargetMl: 3000,
-      );
-      await hive.HiveService.healthV2CacheBox.put(key, data.toMap());
-      return data;
-    } catch (e) {
+      // Read real data from local cache if present; never fabricate.
       final cached = hive.HiveService.healthV2CacheBox.get(key);
       if (cached != null) {
         return models.NutritionProgressModel.fromMap(
             Map<String, dynamic>.from(cached));
       }
+      // No data yet -> honest zeroed consumption (only targets defaulted).
+      return models.NutritionProgressModel(
+          date: date,
+          caloriesConsumed: 0,
+          calorieTarget: 2000,
+          proteinConsumed: 0,
+          proteinTarget: 150,
+          carbsConsumed: 0,
+          carbsTarget: 200,
+          fatConsumed: 0,
+          fatTarget: 60);
+    } catch (e) {
       return models.NutritionProgressModel(
           date: date,
           caloriesConsumed: 0,
@@ -148,26 +133,7 @@ class HealthRepositoryImpl implements HealthRepository {
   Future<List<models.VitalMeasurementModel>> getVitals(DateTime date) async {
     final key = _key('vitals', date);
     try {
-      final data = [
-        models.VitalMeasurementModel(
-          type: models.HealthMetricType.heartRate,
-          value: 72,
-          unit: 'bpm',
-          timestamp: DateTime.now(),
-          source: models.MetricSource.wearable,
-        ),
-        models.VitalMeasurementModel(
-          type: models.HealthMetricType.bloodOxygen,
-          value: 98,
-          unit: '%',
-          timestamp: DateTime.now(),
-          source: models.MetricSource.wearable,
-        ),
-      ];
-      await hive.HiveService.healthV2CacheBox
-          .put(key, {'list': data.map((e) => e.toMap()).toList()});
-      return data;
-    } catch (e) {
+      // Read real data from local cache if present; never fabricate.
       final cached = hive.HiveService.healthV2CacheBox.get(key);
       if (cached != null) {
         final list = (cached['list'] as List)
@@ -177,6 +143,9 @@ class HealthRepositoryImpl implements HealthRepository {
             .map((e) => models.VitalMeasurementModel.fromMap(e))
             .toList();
       }
+      // No data yet -> empty list (screen renders empty-state).
+      return [];
+    } catch (e) {
       return [];
     }
   }
@@ -185,20 +154,15 @@ class HealthRepositoryImpl implements HealthRepository {
   Future<models.BodyCompositionModel?> getBodyComposition(DateTime date) async {
     final key = _key('bodyComp', date);
     try {
-      final data = models.BodyCompositionModel(
-        date: date,
-        weight: 75.5,
-        bodyFatPercentage: 15.2,
-        muscleMassPercentage: 42.5,
-      );
-      await hive.HiveService.healthV2CacheBox.put(key, data.toMap());
-      return data;
-    } catch (e) {
+      // Read real data from local cache if present; never fabricate.
       final cached = hive.HiveService.healthV2CacheBox.get(key);
       if (cached != null) {
         return models.BodyCompositionModel.fromMap(
             Map<String, dynamic>.from(cached));
       }
+      // No data yet -> null (screen renders empty-state).
+      return null;
+    } catch (e) {
       return null;
     }
   }
@@ -208,28 +172,7 @@ class HealthRepositoryImpl implements HealthRepository {
       DateTime date) async {
     final key = _key('meds', date);
     try {
-      final data = [
-        models.MedicationScheduleModel(
-          id: '1',
-          name: 'Vitamin D3',
-          dosage: '5000 IU',
-          scheduledTime: DateTime(date.year, date.month, date.day, 8, 0),
-          isTaken: true,
-          type: 'supplement',
-        ),
-        models.MedicationScheduleModel(
-          id: '2',
-          name: 'Magnesium',
-          dosage: '400 mg',
-          scheduledTime: DateTime(date.year, date.month, date.day, 21, 0),
-          isTaken: false,
-          type: 'supplement',
-        ),
-      ];
-      await hive.HiveService.healthV2CacheBox
-          .put(key, {'list': data.map((e) => e.toMap()).toList()});
-      return data;
-    } catch (e) {
+      // Read real data from local cache if present; never fabricate.
       final cached = hive.HiveService.healthV2CacheBox.get(key);
       if (cached != null) {
         final list = (cached['list'] as List)
@@ -239,6 +182,9 @@ class HealthRepositoryImpl implements HealthRepository {
             .map((e) => models.MedicationScheduleModel.fromMap(e))
             .toList();
       }
+      // No data yet -> empty list (screen renders empty-state).
+      return [];
+    } catch (e) {
       return [];
     }
   }

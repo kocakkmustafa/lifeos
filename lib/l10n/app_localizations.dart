@@ -16617,6 +16617,312 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kaydedilemedi: {error}'**
   String routinesBuilderSaveFailedSnack(String error);
+
+  /// No description provided for @healthNoTrainingYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz antrenman kaydı yok. Egzersizini ekleyince burada görünecek.'**
+  String get healthNoTrainingYet;
+
+  /// No description provided for @healthNoBodyDataYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz vücut kompozisyonu verisi yok.'**
+  String get healthNoBodyDataYet;
+
+  /// No description provided for @healthNoNutritionYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz beslenme kaydı yok. Öğünlerini ekleyince burada görünecek.'**
+  String get healthNoNutritionYet;
+
+  /// No description provided for @healthNoMealsLogged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün için kayıtlı öğün yok.'**
+  String get healthNoMealsLogged;
+
+  /// No description provided for @healthBiologyTopBarLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık · Biyoloji'**
+  String get healthBiologyTopBarLabel;
+
+  /// No description provided for @healthNoVitalsYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz vital ölçümü yok.'**
+  String get healthNoVitalsYet;
+
+  /// No description provided for @healthNoBloodPanelYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kan paneli kaydı yok.'**
+  String get healthNoBloodPanelYet;
+
+  /// No description provided for @healthNoNutrientPanelYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz besin paneli kaydı yok.'**
+  String get healthNoNutrientPanelYet;
+
+  /// No description provided for @healthSupplementStackTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün takviyeleri'**
+  String get healthSupplementStackTitle;
+
+  /// No description provided for @archivedCatsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenmiş Kategoriler'**
+  String get archivedCatsTitle;
+
+  /// No description provided for @archivedCatsEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenmiş başlık yok'**
+  String get archivedCatsEmptyTitle;
+
+  /// No description provided for @archivedCatsEmptyMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Burada görmek için bir kategoriyi arşivle.'**
+  String get archivedCatsEmptyMessage;
+
+  /// No description provided for @archivedCatsErrorTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenmiş kategoriler yüklenemedi'**
+  String get archivedCatsErrorTitle;
+
+  /// No description provided for @archivedCatsErrorMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lütfen tekrar dene.'**
+  String get archivedCatsErrorMessage;
+
+  /// No description provided for @archivedCatsUnitLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birim: {unit}'**
+  String archivedCatsUnitLabel(String unit);
+
+  /// No description provided for @archivedCatsUnarchiveTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivden çıkar'**
+  String get archivedCatsUnarchiveTooltip;
+
+  /// No description provided for @archivedCatsUnarchivedSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori arşivden çıkarıldı'**
+  String get archivedCatsUnarchivedSnack;
+
+  /// No description provided for @archivedCatsActionFailedSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem başarısız'**
+  String get archivedCatsActionFailedSnack;
+
+  /// No description provided for @archivedCatsTypeBoolean.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evet/Hayır'**
+  String get archivedCatsTypeBoolean;
+
+  /// No description provided for @archivedCatsTypeText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin'**
+  String get archivedCatsTypeText;
+
+  /// No description provided for @archivedCatsTypeScale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ölçek'**
+  String get archivedCatsTypeScale;
+
+  /// No description provided for @archivedCatsTypeNumeric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayısal'**
+  String get archivedCatsTypeNumeric;
+
+  /// No description provided for @sysRecoverySecurityWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'GÜVENLİK UYARISI'**
+  String get sysRecoverySecurityWarning;
+
+  /// No description provided for @sysRecoveryDbFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veritabanı açılamadı.'**
+  String get sysRecoveryDbFailed;
+
+  /// No description provided for @sysRecoveryRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get sysRecoveryRetry;
+
+  /// No description provided for @sysRecoveryResetLocalDestructive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yerel veriyi sıfırla (yıkıcı)'**
+  String get sysRecoveryResetLocalDestructive;
+
+  /// No description provided for @sysRecoveryResetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Yerel Veriler Sıfırlansın mı?'**
+  String get sysRecoveryResetTitle;
+
+  /// No description provided for @sysRecoveryResetWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem tüm yerel sağlık, finans ve kişisel verilerini KALICI olarak silecek.'**
+  String get sysRecoveryResetWarning;
+
+  /// No description provided for @sysRecoveryResetIrreversible.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem geri alınamaz.'**
+  String get sysRecoveryResetIrreversible;
+
+  /// No description provided for @sysRecoveryCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get sysRecoveryCancel;
+
+  /// No description provided for @sysRecoveryResetEverything.
+  ///
+  /// In tr, this message translates to:
+  /// **'HER ŞEYİ SIFIRLA'**
+  String get sysRecoveryResetEverything;
+
+  /// No description provided for @sysRecoveryConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıfırlamayı Onayla'**
+  String get sysRecoveryConfirmTitle;
+
+  /// No description provided for @sysRecoveryTypeToConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylamak için \"{token}\" yaz:'**
+  String sysRecoveryTypeToConfirm(String token);
+
+  /// No description provided for @sysRecoveryConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla'**
+  String get sysRecoveryConfirm;
+
+  /// No description provided for @sysRecoveryResetFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıfırlama başarısız: {error}'**
+  String sysRecoveryResetFailed(String error);
+
+  /// No description provided for @safeRecoveryCriticalError.
+  ///
+  /// In tr, this message translates to:
+  /// **'KRİTİK HATA'**
+  String get safeRecoveryCriticalError;
+
+  /// No description provided for @safeRecoveryHeadline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir şey ters gitti.'**
+  String get safeRecoveryHeadline;
+
+  /// No description provided for @safeRecoveryQuote.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"LifeOS güvenle devam edemiyor. Uygulamayı yeniden başlatmayı dene.\"'**
+  String get safeRecoveryQuote;
+
+  /// No description provided for @safeRecoveryRestart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamayı yeniden başlat'**
+  String get safeRecoveryRestart;
+
+  /// No description provided for @safeRecoveryResetLocal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yerel veriyi sıfırla'**
+  String get safeRecoveryResetLocal;
+
+  /// No description provided for @safeRecoveryResetDialogTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veriyi sıfırla?'**
+  String get safeRecoveryResetDialogTitle;
+
+  /// No description provided for @safeRecoveryResetDialogBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm yerel veriler silinecek. Bu işlem geri alınamaz.'**
+  String get safeRecoveryResetDialogBody;
+
+  /// No description provided for @safeRecoveryResetDialogCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get safeRecoveryResetDialogCancel;
+
+  /// No description provided for @safeRecoveryResetDialogConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıfırla'**
+  String get safeRecoveryResetDialogConfirm;
+
+  /// No description provided for @backFabLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri'**
+  String get backFabLabel;
+
+  /// No description provided for @dosedTagAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get dosedTagAdd;
+
+  /// No description provided for @aiConfirmReviewTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapay Zeka Sonuçlarını İncele'**
+  String get aiConfirmReviewTitle;
+
+  /// No description provided for @aiConfirmActionsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eylemleri Onayla'**
+  String get aiConfirmActionsTitle;
+
+  /// No description provided for @aiConfirmConfidence.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güven: %{percent}'**
+  String aiConfirmConfidence(int percent);
+
+  /// No description provided for @aiConfirmCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get aiConfirmCancel;
+
+  /// No description provided for @aiConfirmApplyActions.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{Eylemi uygula} other{{count} eylemi uygula}}'**
+  String aiConfirmApplyActions(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -9059,4 +9059,180 @@ class AppLocalizationsEn extends AppLocalizations {
   String routinesBuilderSaveFailedSnack(String error) {
     return 'Couldn\'t save: $error';
   }
+
+  @override
+  String get healthNoTrainingYet =>
+      'No training logged yet. Your workouts will appear here once you add them.';
+
+  @override
+  String get healthNoBodyDataYet => 'No body composition data yet.';
+
+  @override
+  String get healthNoNutritionYet =>
+      'No nutrition logged yet. Your meals will appear here once you add them.';
+
+  @override
+  String get healthNoMealsLogged => 'No meals logged for today.';
+
+  @override
+  String get healthBiologyTopBarLabel => 'Health · Biology';
+
+  @override
+  String get healthNoVitalsYet => 'No vital measurements yet.';
+
+  @override
+  String get healthNoBloodPanelYet => 'No blood panel recorded yet.';
+
+  @override
+  String get healthNoNutrientPanelYet => 'No nutrient panel recorded yet.';
+
+  @override
+  String get healthSupplementStackTitle => 'Today\'s supplements';
+
+  @override
+  String get archivedCatsTitle => 'Archived Categories';
+
+  @override
+  String get archivedCatsEmptyTitle => 'No archived titles';
+
+  @override
+  String get archivedCatsEmptyMessage => 'Archive a category to see it here.';
+
+  @override
+  String get archivedCatsErrorTitle => 'Failed to load archived categories';
+
+  @override
+  String get archivedCatsErrorMessage => 'Please try again.';
+
+  @override
+  String archivedCatsUnitLabel(String unit) {
+    return 'Unit: $unit';
+  }
+
+  @override
+  String get archivedCatsUnarchiveTooltip => 'Unarchive';
+
+  @override
+  String get archivedCatsUnarchivedSnack => 'Category unarchived';
+
+  @override
+  String get archivedCatsActionFailedSnack => 'Action failed';
+
+  @override
+  String get archivedCatsTypeBoolean => 'Boolean';
+
+  @override
+  String get archivedCatsTypeText => 'Text';
+
+  @override
+  String get archivedCatsTypeScale => 'Scale';
+
+  @override
+  String get archivedCatsTypeNumeric => 'Numeric';
+
+  @override
+  String get sysRecoverySecurityWarning => 'SECURITY WARNING';
+
+  @override
+  String get sysRecoveryDbFailed => 'The database could not be opened.';
+
+  @override
+  String get sysRecoveryRetry => 'Try again';
+
+  @override
+  String get sysRecoveryResetLocalDestructive =>
+      'Reset local data (destructive)';
+
+  @override
+  String get sysRecoveryResetTitle => 'Reset All Local Data?';
+
+  @override
+  String get sysRecoveryResetWarning =>
+      'This will PERMANENTLY delete all your local health, finance, and personal data.';
+
+  @override
+  String get sysRecoveryResetIrreversible => 'This action cannot be undone.';
+
+  @override
+  String get sysRecoveryCancel => 'Cancel';
+
+  @override
+  String get sysRecoveryResetEverything => 'RESET EVERYTHING';
+
+  @override
+  String get sysRecoveryConfirmTitle => 'Confirm Reset';
+
+  @override
+  String sysRecoveryTypeToConfirm(String token) {
+    return 'Please type \"$token\" to confirm:';
+  }
+
+  @override
+  String get sysRecoveryConfirm => 'Confirm';
+
+  @override
+  String sysRecoveryResetFailed(String error) {
+    return 'Failed to reset: $error';
+  }
+
+  @override
+  String get safeRecoveryCriticalError => 'CRITICAL ERROR';
+
+  @override
+  String get safeRecoveryHeadline => 'Something went wrong.';
+
+  @override
+  String get safeRecoveryQuote =>
+      '\"LifeOS cannot continue safely. Try restarting the app.\"';
+
+  @override
+  String get safeRecoveryRestart => 'Restart the app';
+
+  @override
+  String get safeRecoveryResetLocal => 'Reset local data';
+
+  @override
+  String get safeRecoveryResetDialogTitle => 'Reset data?';
+
+  @override
+  String get safeRecoveryResetDialogBody =>
+      'All local data will be deleted. This action cannot be undone.';
+
+  @override
+  String get safeRecoveryResetDialogCancel => 'Cancel';
+
+  @override
+  String get safeRecoveryResetDialogConfirm => 'Reset';
+
+  @override
+  String get backFabLabel => 'Back';
+
+  @override
+  String get dosedTagAdd => 'Add';
+
+  @override
+  String get aiConfirmReviewTitle => 'Review AI Results';
+
+  @override
+  String get aiConfirmActionsTitle => 'Confirm Actions';
+
+  @override
+  String aiConfirmConfidence(int percent) {
+    return 'Confidence: $percent%';
+  }
+
+  @override
+  String get aiConfirmCancel => 'Cancel';
+
+  @override
+  String aiConfirmApplyActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Apply $count actions',
+      one: 'Apply $count action',
+      zero: 'Apply action',
+    );
+    return '$_temp0';
+  }
 }

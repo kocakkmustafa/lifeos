@@ -7,11 +7,12 @@ import 'package:lifeos/domain/models/education/education_task_item.dart';
 /// Stores tasks as JSON maps in a dedicated Hive box.
 class EducationTaskRepository {
   static const String boxName = 'education_tasks';
-  final Clock _clock;
 
   Box<Map>? _boxCache;
 
-  EducationTaskRepository(this._clock);
+  /// [clock] is accepted for DI parity with other repositories; it is not
+  /// currently used since mock seeding was removed.
+  EducationTaskRepository(Clock clock);
 
   Box<Map> get _box {
     if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
@@ -92,65 +93,5 @@ class EducationTaskRepository {
     final box = await ensureBoxOpen();
     await box.delete(id);
     debugPrint('EducationTaskRepo: Deleted task $id');
-  }
-
-  // ── SEED (MVP mock data) ──────────────────────────────────────
-
-  Future<void> seedIfEmpty() async {
-    final box = await ensureBoxOpen();
-    if (box.isNotEmpty) return;
-
-    final now = _clock.now();
-    final today = DateTime(now.year, now.month, now.day, 23, 59);
-
-    final tasks = [
-      EducationTaskItem(
-        title: 'Implement Riverpod Provider Architecture',
-        description:
-            'Build a clean provider architecture using Riverpod for state management.',
-        estimatedDurationMin: 90,
-        targetProgress: 100,
-        dueDate: today,
-        createdAt: now,
-      ),
-      EducationTaskItem(
-        title: 'Read Chapter 4: Sharding & Partitioning',
-        description:
-            'System Design Interview Prep — distributed data storage strategies.',
-        estimatedDurationMin: 60,
-        targetProgress: 100,
-        dueDate: today,
-        createdAt: now,
-      ),
-      EducationTaskItem(
-        title: 'Spanish Vocabulary: 50 New Words',
-        description: 'Anki flashcard session for conversational Spanish.',
-        estimatedDurationMin: 30,
-        targetProgress: 100,
-        dueDate: today,
-        createdAt: now,
-      ),
-      EducationTaskItem(
-        title: 'Flutter Widget Testing Lab',
-        description: 'Write widget tests for the authentication flow screens.',
-        estimatedDurationMin: 45,
-        targetProgress: 100,
-        dueDate: today,
-        createdAt: now,
-      ),
-      EducationTaskItem(
-        title: 'Review Pull Requests',
-        description: 'Code review for 3 open PRs on the main project repo.',
-        estimatedDurationMin: 40,
-        targetProgress: 100,
-        dueDate: today,
-        createdAt: now,
-      ),
-    ];
-
-    for (final task in tasks) {
-      await box.put(task.id, task.toJson());
-    }
-    debugPrint('EducationTaskRepo: Seeded ${tasks.length} mock tasks');
   }
 }

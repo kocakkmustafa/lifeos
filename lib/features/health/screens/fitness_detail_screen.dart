@@ -38,7 +38,15 @@ class FitnessDetailScreen extends ConsumerWidget {
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           fitnessAsync.when(
-            data: (data) => _trainingRow(context, data),
+            data: (data) => (data.workoutPlanName == null &&
+                    data.activeMinutes == 0 &&
+                    !data.workoutCompleted)
+                ? EmptyState(
+                    icon: Icons.fitness_center_outlined,
+                    message:
+                        AppLocalizations.of(context)!.healthNoTrainingYet,
+                  )
+                : _trainingRow(context, data),
             loading: () => const LinearProgressIndicator(
                 color: LifeTokens.accent, minHeight: 2),
             error: (e, _) => Text(
@@ -52,9 +60,10 @@ class FitnessDetailScreen extends ConsumerWidget {
           const SizedBox(height: 10),
           bodyCompAsync.when(
             data: (data) => data == null
-                ? Text(AppLocalizations.of(context)!.healthNoDataYet,
-                    style: LifeType.body(context)
-                        .copyWith(color: LifeTokens.inkTertiary))
+                ? EmptyState(
+                    icon: Icons.monitor_weight_outlined,
+                    message: AppLocalizations.of(context)!.healthNoBodyDataYet,
+                  )
                 : _bodyCompRow(context, data),
             loading: () => const LinearProgressIndicator(
                 color: LifeTokens.accent, minHeight: 2),

@@ -9125,4 +9125,180 @@ class AppLocalizationsEs extends AppLocalizations {
   String routinesBuilderSaveFailedSnack(String error) {
     return 'Kaydedilemedi: $error';
   }
+
+  @override
+  String get healthNoTrainingYet =>
+      'Henüz antrenman kaydı yok. Egzersizini ekleyince burada görünecek.';
+
+  @override
+  String get healthNoBodyDataYet => 'Henüz vücut kompozisyonu verisi yok.';
+
+  @override
+  String get healthNoNutritionYet =>
+      'Henüz beslenme kaydı yok. Öğünlerini ekleyince burada görünecek.';
+
+  @override
+  String get healthNoMealsLogged => 'Bugün için kayıtlı öğün yok.';
+
+  @override
+  String get healthBiologyTopBarLabel => 'Sağlık · Biyoloji';
+
+  @override
+  String get healthNoVitalsYet => 'Henüz vital ölçümü yok.';
+
+  @override
+  String get healthNoBloodPanelYet => 'Henüz kan paneli kaydı yok.';
+
+  @override
+  String get healthNoNutrientPanelYet => 'Henüz besin paneli kaydı yok.';
+
+  @override
+  String get healthSupplementStackTitle => 'Bugünün takviyeleri';
+
+  @override
+  String get archivedCatsTitle => 'Arşivlenmiş Kategoriler';
+
+  @override
+  String get archivedCatsEmptyTitle => 'Arşivlenmiş başlık yok';
+
+  @override
+  String get archivedCatsEmptyMessage =>
+      'Burada görmek için bir kategoriyi arşivle.';
+
+  @override
+  String get archivedCatsErrorTitle => 'Arşivlenmiş kategoriler yüklenemedi';
+
+  @override
+  String get archivedCatsErrorMessage => 'Lütfen tekrar dene.';
+
+  @override
+  String archivedCatsUnitLabel(String unit) {
+    return 'Birim: $unit';
+  }
+
+  @override
+  String get archivedCatsUnarchiveTooltip => 'Arşivden çıkar';
+
+  @override
+  String get archivedCatsUnarchivedSnack => 'Kategori arşivden çıkarıldı';
+
+  @override
+  String get archivedCatsActionFailedSnack => 'İşlem başarısız';
+
+  @override
+  String get archivedCatsTypeBoolean => 'Evet/Hayır';
+
+  @override
+  String get archivedCatsTypeText => 'Metin';
+
+  @override
+  String get archivedCatsTypeScale => 'Ölçek';
+
+  @override
+  String get archivedCatsTypeNumeric => 'Sayısal';
+
+  @override
+  String get sysRecoverySecurityWarning => 'GÜVENLİK UYARISI';
+
+  @override
+  String get sysRecoveryDbFailed => 'Veritabanı açılamadı.';
+
+  @override
+  String get sysRecoveryRetry => 'Tekrar dene';
+
+  @override
+  String get sysRecoveryResetLocalDestructive =>
+      'Yerel veriyi sıfırla (yıkıcı)';
+
+  @override
+  String get sysRecoveryResetTitle => 'Tüm Yerel Veriler Sıfırlansın mı?';
+
+  @override
+  String get sysRecoveryResetWarning =>
+      'Bu işlem tüm yerel sağlık, finans ve kişisel verilerini KALICI olarak silecek.';
+
+  @override
+  String get sysRecoveryResetIrreversible => 'Bu işlem geri alınamaz.';
+
+  @override
+  String get sysRecoveryCancel => 'Vazgeç';
+
+  @override
+  String get sysRecoveryResetEverything => 'HER ŞEYİ SIFIRLA';
+
+  @override
+  String get sysRecoveryConfirmTitle => 'Sıfırlamayı Onayla';
+
+  @override
+  String sysRecoveryTypeToConfirm(String token) {
+    return 'Onaylamak için \"$token\" yaz:';
+  }
+
+  @override
+  String get sysRecoveryConfirm => 'Onayla';
+
+  @override
+  String sysRecoveryResetFailed(String error) {
+    return 'Sıfırlama başarısız: $error';
+  }
+
+  @override
+  String get safeRecoveryCriticalError => 'KRİTİK HATA';
+
+  @override
+  String get safeRecoveryHeadline => 'Bir şey ters gitti.';
+
+  @override
+  String get safeRecoveryQuote =>
+      '\"LifeOS güvenle devam edemiyor. Uygulamayı yeniden başlatmayı dene.\"';
+
+  @override
+  String get safeRecoveryRestart => 'Uygulamayı yeniden başlat';
+
+  @override
+  String get safeRecoveryResetLocal => 'Yerel veriyi sıfırla';
+
+  @override
+  String get safeRecoveryResetDialogTitle => 'Veriyi sıfırla?';
+
+  @override
+  String get safeRecoveryResetDialogBody =>
+      'Tüm yerel veriler silinecek. Bu işlem geri alınamaz.';
+
+  @override
+  String get safeRecoveryResetDialogCancel => 'Vazgeç';
+
+  @override
+  String get safeRecoveryResetDialogConfirm => 'Sıfırla';
+
+  @override
+  String get backFabLabel => 'Geri';
+
+  @override
+  String get dosedTagAdd => 'Ekle';
+
+  @override
+  String get aiConfirmReviewTitle => 'Yapay Zeka Sonuçlarını İncele';
+
+  @override
+  String get aiConfirmActionsTitle => 'Eylemleri Onayla';
+
+  @override
+  String aiConfirmConfidence(int percent) {
+    return 'Güven: %$percent';
+  }
+
+  @override
+  String get aiConfirmCancel => 'İptal';
+
+  @override
+  String aiConfirmApplyActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eylemi uygula',
+      zero: 'Eylemi uygula',
+    );
+    return '$_temp0';
+  }
 }

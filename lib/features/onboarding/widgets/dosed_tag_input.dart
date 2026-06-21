@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/features/onboarding/widgets/claude_design.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Parsed representation of a "name | dose | frequency" tag.
 ///
@@ -71,9 +72,9 @@ class DosedTagInput extends StatefulWidget {
     required this.label,
     required this.tags,
     required this.onChanged,
-    this.namePlaceholder = 'Name',
-    this.dosePlaceholder = 'Dose (e.g. 500 mg)',
-    this.frequencyPlaceholder = 'Frequency (e.g. daily)',
+    required this.namePlaceholder,
+    required this.dosePlaceholder,
+    required this.frequencyPlaceholder,
     this.showDose = true,
     this.showFrequency = true,
   });
@@ -164,7 +165,7 @@ class _DosedTagInputState extends State<DosedTagInput> {
                 TextButton.icon(
                   onPressed: _add,
                   icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add'),
+                  label: Text(AppLocalizations.of(context)!.dosedTagAdd),
                   style: TextButton.styleFrom(
                     foregroundColor: ClaudeDesign.accent,
                     textStyle: const TextStyle(fontWeight: FontWeight.w600),

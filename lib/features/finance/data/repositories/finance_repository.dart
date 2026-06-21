@@ -142,25 +142,6 @@ class FinanceRepository {
     return total;
   }
 
-  Future<void> seedAssetsIfEmpty() async {
-    await ensureBoxOpen();
-    if (_assets.isNotEmpty) return;
-    final assets = [
-      PortfolioAsset(
-          name: 'BIST 100 ETF', type: AssetType.stock, currentValue: 12500),
-      PortfolioAsset(
-          name: 'Bitcoin', type: AssetType.crypto, currentValue: 8200),
-      PortfolioAsset(
-          name: 'Gold (gram)', type: AssetType.gold, currentValue: 15000),
-      PortfolioAsset(
-          name: 'Emergency Fund', type: AssetType.cash, currentValue: 25000),
-    ];
-    for (final a in assets) {
-      await _assets.put(a.id, a.toJson());
-    }
-    debugPrint('FinanceRepo: Seeded ${assets.length} portfolio assets');
-  }
-
   // ── PORTFOLIO SNAPSHOTS ────────────────────────────────────────
 
   String _snapshotKey(DateTime date) =>

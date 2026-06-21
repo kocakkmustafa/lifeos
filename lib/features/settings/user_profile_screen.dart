@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 import 'package:lifeos/shared/widgets/glass_card.dart';
 import 'package:lifeos/features/today/presentation/widgets/marble_background.dart';
@@ -163,10 +164,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           firstDate: DateTime(1940),
                           lastDate: DateTime.now(),
                           builder: (ctx, child) => Theme(
-                            data: ThemeData.dark().copyWith(
-                              colorScheme: const ColorScheme.dark(
-                                primary: GlassTheme.primary,
-                                surface: GlassTheme.bgSecondary,
+                            data: ThemeData.light().copyWith(
+                              colorScheme: const ColorScheme.light(
+                                primary: LifeTokens.accent,
+                                onPrimary: LifeTokens.bgPrimary,
+                                surface: LifeTokens.bgPrimary,
+                                onSurface: LifeTokens.inkPrimary,
+                              ),
+                              dialogTheme: const DialogThemeData(
+                                backgroundColor: LifeTokens.bgPrimary,
                               ),
                             ),
                             child: child!,

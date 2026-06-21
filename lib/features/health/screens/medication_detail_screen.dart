@@ -44,98 +44,70 @@ class _MedicationDetailScreenState
           Text(AppLocalizations.of(context)!.healthTodaysScheduleTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 16),
-          const AiCard(
-            roleTag: 'AI KOÇ',
-            body:
-                '"Bugün 4 doz planlandı — Magnezyumu antibiyotikten 2 saat ayır."',
-          ),
-          const SizedBox(height: LifeTokens.space5),
           Text(AppLocalizations.of(context)!.healthTodaysScheduleHeader,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),
           medsAsync.when(
             data: (meds) {
               if (meds.isEmpty) {
-                return Text(AppLocalizations.of(context)!.healthNoMedsToday,
-                    style: LifeType.body(context)
-                        .copyWith(color: LifeTokens.inkTertiary));
+                return EmptyState(
+                  icon: Icons.medication_outlined,
+                  message: AppLocalizations.of(context)!.healthNoMedsToday,
+                );
               }
               return Column(
-                children: meds.map((m) => _medRow(context, m)).toList(),
+                children: [
+                  ...meds.map((m) => _medRow(context, m)),
+                  const SizedBox(height: LifeTokens.space5),
+                  _supplementSummary(context, meds),
+                ],
               );
             },
             loading: () => const Center(
                 child: CircularProgressIndicator(color: LifeTokens.accent)),
-            error: (e, _) => Text('Hata: $e',
+            error: (e, _) => Text(
+                AppLocalizations.of(context)!
+                    .healthErrorWithDetail(e.toString()),
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger)),
           ),
-          const SizedBox(height: LifeTokens.space5),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: LifeTokens.accent.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                  color: LifeTokens.accent.withValues(alpha: 0.30)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.warning_amber_rounded,
-                    color: LifeTokens.accent, size: 18),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(AppLocalizations.of(context)!.healthInteractionWarning,
-                          style: LifeType.body(context).copyWith(
-                              color: LifeTokens.accent,
-                              fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 4),
-                      Text(
-                        AppLocalizations.of(context)!.healthInteractionWarningBody,
-                        style: LifeType.caption(context),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: LifeTokens.space5),
-          Text(AppLocalizations.of(context)!.healthSupplementStackHeader,
-              style: LifeType.sectionLabel(context)),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: LifeTokens.bgInset,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Sabah stack',
-                          style: LifeType.body(context)
-                              .copyWith(fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 4),
-                      Text('D3 · Omega 3 · Magnezyum',
-                          style: LifeType.caption(context)),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.edit,
-                    color: LifeTokens.inkTertiary, size: 16),
-              ],
-            ),
-          ),
         ],
       ),
+    );
+  }
+
+  /// Real supplement summary built from today's scheduled supplements.
+  /// Renders nothing when there are no supplements in the schedule.
+  Widget _supplementSummary(
+      BuildContext context, List<MedicationScheduleModel> meds) {
+    final supplements =
+        meds.where((m) => m.type == 'supplement').toList();
+    if (supplements.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(AppLocalizations.of(context)!.healthSupplementStackHeader,
+            style: LifeType.sectionLabel(context)),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: LifeTokens.bgInset,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(AppLocalizations.of(context)!.healthSupplementStackTitle,
+                  style: LifeType.body(context)
+                      .copyWith(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              Text(supplements.map((s) => s.name).join(' · '),
+                  style: LifeType.caption(context)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

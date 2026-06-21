@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/integrity/recovery_orchestrator.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Production recovery screen when DB boot fails. Retry or reset local data.
 class RecoveryScreen extends StatefulWidget {
@@ -23,38 +24,43 @@ class RecoveryScreen extends StatefulWidget {
 }
 
 class _RecoveryScreenState extends State<RecoveryScreen> {
+  /// Language-neutral confirmation token the user must type verbatim.
+  static const String _resetToken = 'RESET';
+
   bool _isWiping = false;
 
   String get _errorMessage =>
       RecoveryOrchestrator.getInstruction(widget.error?.toString());
 
   Future<void> _handleReset() async {
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset All Local Data?'),
-        content: const Column(
+        title: Text(l10n.sysRecoveryResetTitle),
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'This will PERMANENTLY delete all your local health, finance, and personal data.',
-              style: TextStyle(color: Color(0xFFA84A3A), fontWeight: FontWeight.bold),
+              l10n.sysRecoveryResetWarning,
+              style: const TextStyle(
+                  color: Color(0xFFA84A3A), fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: 12),
-            Text('This action cannot be undone.'),
+            const SizedBox(height: 12),
+            Text(l10n.sysRecoveryResetIrreversible),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.sysRecoveryCancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFA84A3A), foregroundColor: Colors.white),
-            child: const Text('RESET EVERYTHING'),
+            child: Text(l10n.sysRecoveryResetEverything),
           ),
         ],
       ),
@@ -66,28 +72,28 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         builder: (ctx) {
           final controller = TextEditingController();
           return AlertDialog(
-            title: const Text('Confirm Reset'),
+            title: Text(l10n.sysRecoveryConfirmTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Please type "RESET" to confirm:'),
+                Text(l10n.sysRecoveryTypeToConfirm(_resetToken)),
                 TextField(controller: controller, autofocus: true),
               ],
             ),
             actions: [
               TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Cancel')),
+                  child: Text(l10n.sysRecoveryCancel)),
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(controller.text),
-                child: const Text('Confirm'),
+                child: Text(l10n.sysRecoveryConfirm),
               ),
             ],
           );
         },
       );
 
-      if (typeReset == 'RESET') {
+      if (typeReset == _resetToken) {
         setState(() => _isWiping = true);
         try {
           await SecureWipeService.wipeAllData();
@@ -97,7 +103,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         } catch (e) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Failed to reset: $e')),
+              SnackBar(content: Text(l10n.sysRecoveryResetFailed(e.toString()))),
             );
           }
         } finally {
@@ -109,6 +115,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: const Color(0xFFFAF9F6), // bgPrimary warm paper
       body: SafeArea(
@@ -118,9 +125,9 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 48),
-              const Text(
-                'GÜVENLİK UYARISI',
-                style: TextStyle(
+              Text(
+                l10n.sysRecoverySecurityWarning,
+                style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
@@ -129,9 +136,9 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Veritabanı açılamadı.',
-                style: TextStyle(
+              Text(
+                l10n.sysRecoveryDbFailed,
+                style: const TextStyle(
                   fontFamily: 'Fraunces',
                   fontSize: 28,
                   fontWeight: FontWeight.w500,
@@ -179,7 +186,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                       minimumSize: const Size.fromHeight(48),
                       shape: const StadiumBorder(),
                     ),
-                    child: const Text('Tekrar dene'),
+                    child: Text(l10n.sysRecoveryRetry),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -193,7 +200,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                       minimumSize: const Size.fromHeight(48),
                       shape: const StadiumBorder(),
                     ),
-                    child: const Text('Yerel veriyi sıfırla (yıkıcı)'),
+                    child: Text(l10n.sysRecoveryResetLocalDestructive),
                   ),
                 ),
               ],

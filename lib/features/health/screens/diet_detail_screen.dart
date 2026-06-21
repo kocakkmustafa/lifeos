@@ -34,60 +34,37 @@ class DietDetailScreen extends ConsumerWidget {
             Text(AppLocalizations.of(context)!.healthTodaysBalanceTitle,
                 style: LifeType.h1(context).copyWith(fontSize: 24)),
             const SizedBox(height: 16),
-            _macroSummary(context, data),
-            const SizedBox(height: LifeTokens.space5),
-            Text(AppLocalizations.of(context)!.healthMealTimelineHeader,
-                style: LifeType.sectionLabel(context)),
-            const SizedBox(height: 10),
-            const TimelineRow(
-              time: '08:00',
-              title: 'Kahvaltı',
-              detail: 'Yulaf & yumurta',
-              trailing: '+580 kcal',
-            ),
-            const TimelineRow(
-              time: '12:30',
-              title: 'Öğle yemeği',
-              detail: 'Tavuk salata',
-              trailing: '+640 kcal',
-              showBottomBorder: true,
-            ),
-            const SizedBox(height: LifeTokens.space5),
-            const AiCard(
-              roleTag: 'AI KOÇ',
-              body:
-                  '"Aktif gün — akşam karbonhidratı arttır. Kinoa ya da tatlı patates ideal olur."',
-            ),
-            const SizedBox(height: LifeTokens.space5),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: LifeTokens.accent.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                    color: LifeTokens.accent.withValues(alpha: 0.30)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.warning_amber_rounded,
-                      color: LifeTokens.accent, size: 18),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      AppLocalizations.of(context)!.healthLowProteinWarning,
-                      style: LifeType.body(context),
-                    ),
+            if (data.caloriesConsumed == 0 && data.mealsLogged.isEmpty)
+              EmptyState(
+                icon: Icons.restaurant_outlined,
+                message: AppLocalizations.of(context)!.healthNoNutritionYet,
+              )
+            else ...[
+              _macroSummary(context, data),
+              const SizedBox(height: LifeTokens.space5),
+              Text(AppLocalizations.of(context)!.healthMealTimelineHeader,
+                  style: LifeType.sectionLabel(context)),
+              const SizedBox(height: 10),
+              if (data.mealsLogged.isEmpty)
+                EmptyState(
+                  message: AppLocalizations.of(context)!.healthNoMealsLogged,
+                )
+              else
+                for (var i = 0; i < data.mealsLogged.length; i++)
+                  TimelineRow(
+                    time: '',
+                    title: data.mealsLogged[i],
+                    showBottomBorder: i == data.mealsLogged.length - 1,
                   ),
-                ],
-              ),
-            ),
+            ],
           ],
         ),
         loading: () => const Center(
           child: CircularProgressIndicator(color: LifeTokens.accent),
         ),
         error: (e, _) => Center(
-          child: Text('Hata: $e',
+          child: Text(
+              AppLocalizations.of(context)!.healthErrorWithDetail(e.toString()),
               style: LifeType.body(context).copyWith(color: LifeTokens.danger)),
         ),
       ),
