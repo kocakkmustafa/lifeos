@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/archive_center/presentation/archive_center_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class ArchiveCenterScreen extends ConsumerStatefulWidget {
   const ArchiveCenterScreen({super.key});
@@ -24,20 +25,23 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final archived = ref.watch(filteredArchivedCategoriesProvider);
     final selectionState = ref.watch(archiveCenterControllerProvider);
     final controller = ref.read(archiveCenterControllerProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Archive Center'),
+        title: Text(l10n.archiveTitle),
         leading: Navigator.of(context).canPop()
             ? BackButton(onPressed: () => Navigator.of(context).maybePop())
             : null,
         actions: [
           TextButton(
             onPressed: () => controller.toggleSelectionMode(),
-            child: Text(selectionState.selecting ? 'Cancel' : 'Select'),
+            child: Text(selectionState.selecting
+                ? l10n.archiveActionCancel
+                : l10n.archiveActionSelect),
           ),
         ],
       ),
@@ -46,9 +50,9 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
         children: [
           TextField(
             controller: _searchController,
-            decoration: const InputDecoration(
-              labelText: 'Search archived categories',
-              prefixIcon: Icon(Icons.search),
+            decoration: InputDecoration(
+              labelText: l10n.archiveSearchLabel,
+              prefixIcon: const Icon(Icons.search),
             ),
             onChanged: (v) =>
                 ref.read(archiveCenterQueryProvider.notifier).setQuery(v),
@@ -56,8 +60,8 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
           const SizedBox(height: 12),
           if (archived.isEmpty)
             StateView.empty(
-              title: 'No archived categories',
-              message: 'Archived categories will show up here.',
+              title: l10n.archiveEmptyTitle,
+              message: l10n.archiveEmptyMessage,
             )
           else
             ListView.builder(
@@ -71,7 +75,7 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
                 final archiveDate = DateTime.fromMillisecondsSinceEpoch(
                   category.updatedAtEpochMs,
                 );
-                final dateStr = _formatArchiveDate(archiveDate);
+                final dateStr = _formatArchiveDate(l10n, archiveDate);
 
                 return Card(
                   child: ListTile(
@@ -83,7 +87,7 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
                           )
                         : null,
                     title: Text(category.title),
-                    subtitle: Text('Archived $dateStr'),
+                    subtitle: Text(l10n.archiveArchivedOn(dateStr)),
                     trailing: selectionState.selecting
                         ? null
                         : PopupMenuButton<_ArchiveAction>(
@@ -95,25 +99,26 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
                               }
                             },
                             itemBuilder: (context) => [
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: _ArchiveAction.unarchive,
                                 child: Row(
                                   children: [
-                                    Icon(Icons.unarchive, size: 20),
-                                    SizedBox(width: 8),
-                                    Text('Unarchive'),
+                                    const Icon(Icons.unarchive, size: 20),
+                                    const SizedBox(width: 8),
+                                    Text(l10n.archiveMenuUnarchive),
                                   ],
                                 ),
                               ),
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: _ArchiveAction.delete,
                                 child: Row(
                                   children: [
-                                    Icon(Icons.delete_forever,
+                                    const Icon(Icons.delete_forever,
                                         size: 20, color: Color(0xFFA84A3A)),
-                                    SizedBox(width: 8),
-                                    Text('Delete Permanently',
-                                        style: TextStyle(color: Color(0xFFA84A3A))),
+                                    const SizedBox(width: 8),
+                                    Text(l10n.archiveMenuDeletePermanently,
+                                        style: const TextStyle(
+                                            color: Color(0xFFA84A3A))),
                                   ],
                                 ),
                               ),
@@ -139,6 +144,7 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
     List<Tracker> archived,
     ArchiveCenterState selectionState,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     final selected = archived
         .where((c) => selectionState.selectedIds.contains(c.id))
         .toList();
@@ -147,13 +153,13 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
-            Text('Selected: ${selected.length}'),
+            Text(l10n.archiveSelectedCount(selected.length)),
             const Spacer(),
             OutlinedButton.icon(
               onPressed:
                   selected.isEmpty ? null : () => _confirmDeleteMany(selected),
               icon: const Icon(Icons.delete_forever, size: 18),
-              label: const Text('Delete'),
+              label: Text(l10n.archiveBulkDelete),
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFFA84A3A),
               ),
@@ -164,7 +170,7 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
                   ? null
                   : () => _confirmUnarchiveMany(selected),
               icon: const Icon(Icons.unarchive, size: 18),
-              label: Text('Unarchive (${selected.length})'),
+              label: Text(l10n.archiveBulkUnarchive(selected.length)),
             ),
           ],
         ),
@@ -182,19 +188,20 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
       }
     }
     if (tracker == null) return;
+    final l10n = AppLocalizations.of(context)!;
     final trackerItem = tracker;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Unarchive "${trackerItem.title}"?'),
+        title: Text(l10n.archiveUnarchiveOneTitle(trackerItem.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.archiveDialogCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Unarchive'),
+            child: Text(l10n.archiveDialogUnarchive),
           ),
         ],
       ),
@@ -205,23 +212,24 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
         .unarchiveOne(trackerItem);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Restored')),
+      SnackBar(content: Text(l10n.archiveSnackRestored)),
     );
   }
 
   Future<void> _confirmUnarchiveMany(List<Tracker> trackers) async {
+    final l10n = AppLocalizations.of(context)!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Unarchive selected categories?'),
+        title: Text(l10n.archiveUnarchiveManyTitle),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.archiveDialogCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Unarchive'),
+            child: Text(l10n.archiveDialogUnarchive),
           ),
         ],
       ),
@@ -232,29 +240,28 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
         .unarchiveMany(trackers);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Restored')),
+      SnackBar(content: Text(l10n.archiveSnackRestored)),
     );
   }
 
   Future<void> _confirmDelete(Tracker tracker) async {
+    final l10n = AppLocalizations.of(context)!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete "${tracker.title}" permanently?'),
-        content: const Text(
-          'This action cannot be undone. All entries for this tracker will be permanently deleted.',
-        ),
+        title: Text(l10n.archiveDeleteOneTitle(tracker.title)),
+        content: Text(l10n.archiveDeleteOneBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.archiveDialogCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFA84A3A),
             ),
-            child: const Text('Delete Permanently'),
+            child: Text(l10n.archiveDialogDeletePermanently),
           ),
         ],
       ),
@@ -263,29 +270,28 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
     await ref.read(archiveCenterControllerProvider.notifier).deleteOne(tracker);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Deleted permanently')),
+      SnackBar(content: Text(l10n.archiveSnackDeleted)),
     );
   }
 
   Future<void> _confirmDeleteMany(List<Tracker> trackers) async {
+    final l10n = AppLocalizations.of(context)!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete ${trackers.length} categories permanently?'),
-        content: const Text(
-          'This action cannot be undone. All entries for these trackers will be permanently deleted.',
-        ),
+        title: Text(l10n.archiveDeleteManyTitle(trackers.length)),
+        content: Text(l10n.archiveDeleteManyBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.archiveDialogCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFA84A3A),
             ),
-            child: const Text('Delete Permanently'),
+            child: Text(l10n.archiveDialogDeletePermanently),
           ),
         ],
       ),
@@ -296,37 +302,22 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
         .deleteMany(trackers);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-          content: Text('${trackers.length} categories deleted permanently')),
+      SnackBar(content: Text(l10n.archiveSnackDeletedMany(trackers.length))),
     );
   }
 
-  String _formatArchiveDate(DateTime date) {
+  String _formatArchiveDate(AppLocalizations l10n, DateTime date) {
     final now = DateTime.now();
     final difference = now.difference(date);
 
     if (difference.inDays == 0) {
-      return 'today';
+      return l10n.archiveDateToday;
     } else if (difference.inDays == 1) {
-      return 'yesterday';
+      return l10n.archiveDateYesterday;
     } else if (difference.inDays < 7) {
-      return '${difference.inDays} days ago';
+      return l10n.archiveDateDaysAgo(difference.inDays);
     } else {
-      const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec'
-      ];
-      return 'on ${months[date.month - 1]} ${date.day}, ${date.year}';
+      return l10n.archiveDateOn(date.year, date.month, date.day);
     }
   }
 }

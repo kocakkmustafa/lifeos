@@ -97,6 +97,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
   }
 
   Widget _emptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -109,17 +110,17 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           const Icon(Icons.flag_outlined,
               size: 32, color: LifeTokens.inkTertiary),
           const SizedBox(height: 12),
-          Text('Henüz hedef eklemedin.',
+          Text(l10n.financeGoalsEmptyTitle,
               style: LifeType.body(context)
                   .copyWith(color: LifeTokens.inkSecondary)),
           const SizedBox(height: 4),
-          Text('Bir tasarruf hedefi belirle; ilerlemeni ve tahmini\nbitişini takip edelim.',
+          Text(l10n.financeGoalsEmptyBody,
               textAlign: TextAlign.center,
               style: LifeType.caption(context)
                   .copyWith(color: LifeTokens.inkTertiary)),
           const SizedBox(height: 16),
           LifeButton(
-            label: 'Hedef ekle',
+            label: l10n.financeGoalsAddButton,
             icon: Icons.add,
             onPressed: () => _showGoalForm(context),
           ),
@@ -148,7 +149,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           children: [
             Text('%${(avg * 100).round()}', style: LifeType.numLarge(context)),
             const SizedBox(width: 10),
-            Text('${goals.length} aktif hedef · ortalama',
+            Text(l10n.financeGoalsActiveAverage(goals.length),
                 style: LifeType.numCaption(context).copyWith(fontSize: 13)),
           ],
         ),
@@ -165,18 +166,19 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
   }
 
   Widget _goalBlock(BuildContext context, GoalView g) {
+    final l10n = AppLocalizations.of(context)!;
     final symbol = CurrencyService.symbol(g.currency);
     final ratio = g.targetAmount <= 0 ? 0.0 : g.currentAmount / g.targetAmount;
     final remaining = g.targetAmount - g.currentAmount;
     String eta;
     if (remaining <= 0) {
-      eta = 'tamamlandı';
+      eta = l10n.financeGoalsEtaCompleted;
     } else if (g.monthlyContribution > 0) {
       final months = (remaining / g.monthlyContribution).ceil();
-      eta =
-          '~$months ay · ayda $symbol${_fmt(g.monthlyContribution)}';
+      eta = l10n.financeGoalsEtaMonths(
+          months, '$symbol${_fmt(g.monthlyContribution)}');
     } else {
-      eta = 'aylık katkı belirlenmedi';
+      eta = l10n.financeGoalsEtaNoContribution;
     }
 
     return InkWell(
@@ -254,6 +256,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
   }
 
   Future<void> _showGoalForm(BuildContext context, {GoalView? goal}) async {
+    final l10n = AppLocalizations.of(context)!;
     final nameCtrl = TextEditingController(text: goal?.name ?? '');
     final targetCtrl =
         TextEditingController(text: goal == null ? '' : _fmt(goal.targetAmount));
@@ -280,37 +283,43 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(goal == null ? 'Hedef ekle' : 'Hedefi düzenle',
+            Text(goal == null
+                    ? l10n.financeGoalsFormAddTitle
+                    : l10n.financeGoalsFormEditTitle,
                 style: LifeType.h2(context)),
             const SizedBox(height: 16),
             TextField(
               controller: nameCtrl,
-              decoration: const InputDecoration(labelText: 'Hedef adı'),
+              decoration:
+                  InputDecoration(labelText: l10n.financeGoalsFieldName),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: targetCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Hedef tutar'),
+              decoration:
+                  InputDecoration(labelText: l10n.financeGoalsFieldTarget),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: currentCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Mevcut tutar'),
+              decoration:
+                  InputDecoration(labelText: l10n.financeGoalsFieldCurrent),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: monthlyCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Aylık katkı'),
+              decoration:
+                  InputDecoration(labelText: l10n.financeGoalsFieldMonthly),
             ),
             const SizedBox(height: 20),
             LifeButton(
-              label: 'Kaydet',
+              label: l10n.financeFormSaveButton,
               onPressed: () async {
                 final name = nameCtrl.text.trim();
                 final target = parse(targetCtrl.text);
@@ -331,7 +340,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
             if (goal != null) ...[
               const SizedBox(height: 8),
               LifeButton.ghost(
-                label: 'Sil',
+                label: l10n.financeFormDeleteButton,
                 onPressed: () async {
                   final confirmed = await _confirmDelete(context);
                   if (!confirmed) return;

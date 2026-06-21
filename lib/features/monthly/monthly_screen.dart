@@ -5,12 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/monthly/presentation/monthly_provider.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/utils/icon_resolver.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class MonthlyScreen extends ConsumerWidget {
   const MonthlyScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(monthlyProvider);
 
     final firstDay = DateTime(state.year, state.month, 1);
@@ -21,19 +23,20 @@ class MonthlyScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Monthly • ${state.year}-${state.month.toString().padLeft(2, '0')}',
+          l10n.monthlyTitle(
+              state.year, state.month.toString().padLeft(2, '0')),
         ),
         leading: Navigator.of(context).canPop()
             ? BackButton(onPressed: () => Navigator.of(context).maybePop())
             : null,
         actions: [
           IconButton(
-            tooltip: 'Prev',
+            tooltip: l10n.monthlyPrevTooltip,
             onPressed: () => ref.read(monthCursorProvider.notifier).prev(),
             icon: const Icon(Icons.chevron_left),
           ),
           IconButton(
-            tooltip: 'Next',
+            tooltip: l10n.monthlyNextTooltip,
             onPressed: () => ref.read(monthCursorProvider.notifier).next(),
             icon: const Icon(Icons.chevron_right),
           ),
@@ -43,9 +46,9 @@ class MonthlyScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
-            _totalsCard(state),
+            _totalsCard(l10n, state),
             const SizedBox(height: 12),
-            _weekHeader(),
+            _weekHeader(l10n),
             const SizedBox(height: 8),
             Expanded(
               child: GridView.builder(
@@ -70,7 +73,7 @@ class MonthlyScreen extends ConsumerWidget {
     );
   }
 
-  Widget _totalsCard(MonthState state) {
+  Widget _totalsCard(AppLocalizations l10n, MonthState state) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -95,7 +98,7 @@ class MonthlyScreen extends ConsumerWidget {
                       child: Text('${c.category.title}: ${c.count}',
                           style: const TextStyle(fontWeight: FontWeight.w600)),
                     ),
-                    Text('Best streak: ${c.bestStreak}',
+                    Text(l10n.monthlyBestStreak(c.bestStreak),
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                   ],
                 ),
@@ -107,8 +110,16 @@ class MonthlyScreen extends ConsumerWidget {
     );
   }
 
-  Widget _weekHeader() {
-    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  Widget _weekHeader(AppLocalizations l10n) {
+    final labels = [
+      l10n.monthlyWeekdayMon,
+      l10n.monthlyWeekdayTue,
+      l10n.monthlyWeekdayWed,
+      l10n.monthlyWeekdayThu,
+      l10n.monthlyWeekdayFri,
+      l10n.monthlyWeekdaySat,
+      l10n.monthlyWeekdaySun,
+    ];
     return Row(
       children: labels
           .map((l) => Expanded(
@@ -137,6 +148,7 @@ class MonthlyScreen extends ConsumerWidget {
   }
 
   Widget _dayCell(BuildContext context, MonthDay day, MonthState state) {
+    final l10n = AppLocalizations.of(context)!;
     final dayNum = day.date.day;
     final completedCount =
         day.completedByCategoryId.values.where((v) => v).length;
@@ -161,7 +173,7 @@ class MonthlyScreen extends ConsumerWidget {
               Text('$dayNum',
                   style: const TextStyle(fontWeight: FontWeight.w700)),
               const Spacer(),
-              Text('Done: $completedCount/$total',
+              Text(l10n.monthlyDayDone(completedCount, total),
                   style: const TextStyle(fontSize: 10)),
               const SizedBox(height: 4),
               Wrap(

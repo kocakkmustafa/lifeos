@@ -8,6 +8,7 @@ import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/search/presentation/search_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -44,6 +45,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final query = ref.watch(searchQueryProvider);
     final filters = ref.watch(searchFiltersProvider);
     final data = ref.watch(searchDataProvider);
@@ -54,18 +56,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Search'),
+          title: Text(l10n.searchTitle),
           bottom: TabBar(
             tabs: [
-              Tab(text: 'Entries (${entryResults.total})'),
-              Tab(text: 'Categories (${categoryResults.total})'),
+              Tab(text: l10n.searchTabEntries(entryResults.total)),
+              Tab(text: l10n.searchTabCategories(categoryResults.total)),
             ],
           ),
         ),
         body: data.when(
           loading: () => StateView.loading(
-            title: 'Loading',
-            message: 'Preparing search…',
+            title: l10n.searchLoadingTitle,
+            message: l10n.searchLoadingMessage,
           ),
           error: (error, _) => _errorView(context, error),
           data: (_) => Column(
@@ -102,20 +104,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     String query,
     SearchResults<SearchEntryHit> results,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         if (query.trim().isEmpty)
           StateView.empty(
-            title: 'Type to search',
-            message: 'Search entries by note, value, or category.',
+            title: l10n.searchTypeToSearchTitle,
+            message: l10n.searchEntriesHint,
           )
         else if (results.total == 0)
-          StateView.empty(title: 'No results', message: 'Try another search.')
+          StateView.empty(
+              title: l10n.searchNoResultsTitle,
+              message: l10n.searchNoResultsMessage)
         else ...[
           if (results.total > results.items.length)
             Text(
-              'Showing latest ${results.items.length} (refine to see more)',
+              l10n.searchShowingLatest(results.items.length),
               style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
@@ -138,20 +143,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     String query,
     SearchResults results,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         if (query.trim().isEmpty)
           StateView.empty(
-            title: 'Type to search',
-            message: 'Search categories by title.',
+            title: l10n.searchTypeToSearchTitle,
+            message: l10n.searchCategoriesHint,
           )
         else if (results.total == 0)
-          StateView.empty(title: 'No results', message: 'Try another search.')
+          StateView.empty(
+              title: l10n.searchNoResultsTitle,
+              message: l10n.searchNoResultsMessage)
         else ...[
           if (results.total > results.items.length)
             Text(
-              'Showing latest ${results.items.length} (refine to see more)',
+              l10n.searchShowingLatest(results.items.length),
               style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
@@ -171,12 +179,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Widget _searchBar() {
+    final l10n = AppLocalizations.of(context)!;
     return TextField(
       controller: _controller,
       autofocus: true,
       focusNode: _focusNode,
       decoration: InputDecoration(
-        labelText: 'Search',
+        labelText: l10n.searchFieldLabel,
         prefixIcon: const Icon(Icons.search),
         suffixIcon: _controller.text.isEmpty
             ? null
@@ -200,12 +209,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Widget _filterRow(SearchFilters filters) {
+    final l10n = AppLocalizations.of(context)!;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
         _chip(
-            'All',
+            l10n.searchFilterAll,
             filters.preset == SearchDatePreset.all,
             () => ref
                 .read(searchFiltersProvider.notifier)
@@ -222,7 +232,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             () => ref
                 .read(searchFiltersProvider.notifier)
                 .setPreset(SearchDatePreset.last30)),
-        _chip('Custom', filters.preset == SearchDatePreset.custom, () async {
+        _chip(l10n.searchFilterCustom, filters.preset == SearchDatePreset.custom,
+            () async {
           final picked = await showDateRangePicker(
             context: context,
             firstDate: DateTime.now().subtract(const Duration(days: 365 * 5)),
@@ -240,7 +251,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               );
         }),
         FilterChip(
-          label: const Text('Include archived'),
+          label: Text(l10n.searchIncludeArchived),
           selected: filters.includeArchived,
           onSelected: (v) =>
               ref.read(searchFiltersProvider.notifier).setIncludeArchived(v),
@@ -250,14 +261,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Widget _categoryFilter() {
+    final l10n = AppLocalizations.of(context)!;
     final data = ref.watch(searchDataProvider).asData?.value;
     final filters = ref.watch(searchFiltersProvider);
     final categories = data?.categories ?? [];
     return DropdownButtonFormField<String?>(
       initialValue: filters.categoryId,
-      decoration: const InputDecoration(labelText: 'Category'),
+      decoration: InputDecoration(labelText: l10n.searchFieldCategory),
       items: [
-        const DropdownMenuItem(value: null, child: Text('All categories')),
+        DropdownMenuItem(value: null, child: Text(l10n.searchAllCategories)),
         ...categories.map((c) => DropdownMenuItem(
               value: c.id,
               child: Text(c.title),
@@ -286,10 +298,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Widget _categoryTile(BuildContext context, Tracker tracker) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       child: ListTile(
         title: Text(tracker.title),
-        subtitle: Text(tracker.isArchived ? 'Archived' : 'Active'),
+        subtitle: Text(tracker.isArchived
+            ? l10n.searchCategoryArchived
+            : l10n.searchCategoryActive),
         trailing:
             tracker.pinnedRank != null ? const Icon(Icons.push_pin) : null,
         onTap: () => context.push('/trackers/${tracker.id}'),
@@ -306,6 +321,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Widget _errorView(BuildContext context, Object error) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -314,9 +330,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           children: [
             const Icon(Icons.error_outline, size: 32),
             const SizedBox(height: 8),
-            const Text(
-              'Failed to load search',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            Text(
+              l10n.searchErrorTitle,
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(

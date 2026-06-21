@@ -1,5 +1,14 @@
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 
+/// DEAD CODE as of this audit: [calculate] has no callers anywhere in the app.
+/// The live alignment scoring is done by the deterministic engine in
+/// `lib/domain/alignment/services/alignment_calculator.dart` (consumed via
+/// AlignmentComputeService). This legacy calculator is retained only as a
+/// reference sketch and must NOT be wired to the UI while it still contains
+/// placeholder heuristics (see the life-score note below).
+///
+/// TODO: Either delete this file or rebuild it on top of the live engine
+/// before exposing its output to users.
 class AlignmentCalculator {
   static DailyLifeData calculate(DailySummary summary) {
     // 1. Health Score (40%)
@@ -60,10 +69,11 @@ class AlignmentCalculator {
     finScore = finScore.clamp(0.0, 1.0);
 
     // 4. Life Score (15%)
-    // Habits + Reflection
-    double lifeScore = 0.0;
-    // Mocking habit completion from LifeData until we have a real habit module link
-    lifeScore = 0.75; // Assume 75% for now
+    // Habits + Reflection.
+    // Honest default: 0.0 until a real habit-module link is wired. The prior
+    // hardcoded 0.75 ("assume 75%") fabricated alignment the user never earned.
+    // TODO: Compute from real habit completion + reflection data.
+    const double lifeScore = 0.0;
 
     // 5. Total Alignment
     double alignmentRaw = (healthScore * 0.40) +

@@ -24,7 +24,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final all = _allEntries();
+    final all = _allEntries(AppLocalizations.of(context)!);
     final filtered = all.where((e) {
       if (_active != _LibraryDomain.all && e.domain != _active) return false;
       if (_query.trim().isEmpty) return true;
@@ -85,6 +85,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
                         padding: const EdgeInsets.only(right: 8),
                         child: _DomainChip(
                           domain: d,
+                          label: _domainLabel(AppLocalizations.of(context)!, d),
                           selected: _active == d,
                           onTap: () {
                             HapticFeedback.selectionClick();
@@ -114,161 +115,180 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
     );
   }
 
-  List<_LibraryEntry> _allEntries() {
+  List<_LibraryEntry> _allEntries(AppLocalizations l10n) {
     final entries = <_LibraryEntry>[
       // ── Blood panels ──
       ...kBloodPanels.map((p) => _LibraryEntry(
             title: p.name,
             tagline: p.tagline,
-            meta: '${p.markerIds.length} marker',
+            meta: l10n.templatesMetaMarkerCount(p.markerIds.length),
             icon: p.icon,
             accent: p.accent,
             domain: _LibraryDomain.bloodwork,
             route: '/health/bloodwork/panel/${p.id}',
           )),
       // ── Breathing protocols ──
-      const _LibraryEntry(
-          title: 'Kutu nefes',
-          tagline: 'Denge ve odaklanma',
+      _LibraryEntry(
+          title: l10n.templatesBreathingBoxTitle,
+          tagline: l10n.templatesBreathingBoxTagline,
           meta: '4-4-4-4',
           icon: Icons.crop_square_rounded,
           accent: LifeTokens.accent,
           domain: _LibraryDomain.breathing,
           route: '/life/breathing'),
-      const _LibraryEntry(
-          title: '4-7-8 tekniği',
-          tagline: 'Uyku öncesi sakinleşme',
+      _LibraryEntry(
+          title: l10n.templatesBreathing478Title,
+          tagline: l10n.templatesBreathing478Tagline,
           meta: '4-7-8',
           icon: Icons.bedtime_rounded,
           accent: LifeTokens.success,
           domain: _LibraryDomain.breathing,
           route: '/life/breathing'),
-      const _LibraryEntry(
-          title: 'Tutarlı solunum',
-          tagline: 'Kalp atış hızı değişkenliği',
+      _LibraryEntry(
+          title: l10n.templatesBreathingCoherentTitle,
+          tagline: l10n.templatesBreathingCoherentTagline,
           meta: '5-5',
           icon: Icons.favorite_rounded,
-          accent: Color(0xFFFFB3B5),
+          accent: const Color(0xFFFFB3B5),
           domain: _LibraryDomain.breathing,
           route: '/life/breathing'),
-      const _LibraryEntry(
-          title: 'Üçgen nefes',
-          tagline: 'Basit başlangıç',
+      _LibraryEntry(
+          title: l10n.templatesBreathingTriangleTitle,
+          tagline: l10n.templatesBreathingTriangleTagline,
           meta: '3-3-3',
           icon: Icons.change_history_rounded,
           accent: LifeTokens.accent,
           domain: _LibraryDomain.breathing,
           route: '/life/breathing'),
-      const _LibraryEntry(
-          title: 'Uzatılmış nefes',
-          tagline: 'Parasempatik aktivasyon',
+      _LibraryEntry(
+          title: l10n.templatesBreathingExtendedTitle,
+          tagline: l10n.templatesBreathingExtendedTagline,
           meta: '4-8',
           icon: Icons.waves_rounded,
           accent: LifeTokens.success,
           domain: _LibraryDomain.breathing,
           route: '/life/breathing'),
-      const _LibraryEntry(
-          title: 'Wim Hof',
-          tagline: 'Enerji ve dayanıklılık',
-          meta: 'Hızlı döngü',
+      _LibraryEntry(
+          title: l10n.templatesBreathingWimHofTitle,
+          tagline: l10n.templatesBreathingWimHofTagline,
+          meta: l10n.templatesMetaFastCycle,
           icon: Icons.ac_unit_rounded,
-          accent: Color(0xFF3B82F6),
+          accent: const Color(0xFF3B82F6),
           domain: _LibraryDomain.breathing,
           route: '/life/breathing'),
       // ── Routines ──
-      const _LibraryEntry(
-          title: 'Sabah rutini',
-          tagline: 'İdeal bir güne başlangıç',
-          meta: '30 dk',
+      _LibraryEntry(
+          title: l10n.templatesRoutineMorningTitle,
+          tagline: l10n.templatesRoutineMorningTagline,
+          meta: l10n.templatesMetaMinutes(30),
           icon: Icons.wb_sunny_rounded,
           accent: LifeTokens.accent,
           domain: _LibraryDomain.routine,
           route: '/templates/library'),
-      const _LibraryEntry(
-          title: 'Akşam rutini',
-          tagline: 'Dinlenme ve hazırlık',
-          meta: '45 dk',
+      _LibraryEntry(
+          title: l10n.templatesRoutineEveningTitle,
+          tagline: l10n.templatesRoutineEveningTagline,
+          meta: l10n.templatesMetaMinutes(45),
           icon: Icons.nights_stay_rounded,
           accent: LifeTokens.success,
           domain: _LibraryDomain.routine,
           route: '/templates/library'),
-      const _LibraryEntry(
-          title: 'Derin iş bloğu',
-          tagline: '90 dk odak seansı',
-          meta: '90 dk',
+      _LibraryEntry(
+          title: l10n.templatesRoutineDeepWorkTitle,
+          tagline: l10n.templatesRoutineDeepWorkTagline,
+          meta: l10n.templatesMetaMinutes(90),
           icon: Icons.center_focus_strong_rounded,
           accent: LifeTokens.accent,
           domain: _LibraryDomain.routine,
           route: '/templates/library'),
       // ── Diet ──
-      const _LibraryEntry(
-          title: 'Akdeniz diyeti',
-          tagline: 'Dengeli uzun vade',
-          meta: 'Sürdürülebilir',
+      _LibraryEntry(
+          title: l10n.templatesDietMediterraneanTitle,
+          tagline: l10n.templatesDietMediterraneanTagline,
+          meta: l10n.templatesMetaSustainable,
           icon: Icons.restaurant_rounded,
-          accent: Color(0xFFFFB3B5),
+          accent: const Color(0xFFFFB3B5),
           domain: _LibraryDomain.diet,
           route: '/today/health/diet'),
-      const _LibraryEntry(
-          title: 'Düşük karbonhidrat',
-          tagline: 'Kan şekeri kontrolü',
-          meta: '< 100 g karb',
+      _LibraryEntry(
+          title: l10n.templatesDietLowCarbTitle,
+          tagline: l10n.templatesDietLowCarbTagline,
+          meta: l10n.templatesMetaLowCarbGrams,
           icon: Icons.eco_rounded,
           accent: LifeTokens.accent,
           domain: _LibraryDomain.diet,
           route: '/today/health/diet'),
-      const _LibraryEntry(
-          title: 'Aralıklı oruç 16/8',
-          tagline: 'Metabolik fleksibilite',
-          meta: '16 saat',
+      _LibraryEntry(
+          title: l10n.templatesDietFasting168Title,
+          tagline: l10n.templatesDietFasting168Tagline,
+          meta: l10n.templatesMetaHours(16),
           icon: Icons.schedule_rounded,
           accent: LifeTokens.success,
           domain: _LibraryDomain.diet,
           route: '/today/health/diet'),
       // ── Workout ──
-      const _LibraryEntry(
-          title: 'Push / Pull / Legs',
-          tagline: 'Klasik hipertrofi',
-          meta: '6 gün / hafta',
+      _LibraryEntry(
+          title: l10n.templatesWorkoutPplTitle,
+          tagline: l10n.templatesWorkoutPplTagline,
+          meta: l10n.templatesMetaDaysPerWeek(6),
           icon: Icons.fitness_center_rounded,
           accent: LifeTokens.accent,
           domain: _LibraryDomain.workout,
           route: '/today/health/program/workout'),
-      const _LibraryEntry(
-          title: 'Full body',
-          tagline: 'Başlangıç düzeyi',
-          meta: '3 gün / hafta',
+      _LibraryEntry(
+          title: l10n.templatesWorkoutFullBodyTitle,
+          tagline: l10n.templatesWorkoutFullBodyTagline,
+          meta: l10n.templatesMetaDaysPerWeek(3),
           icon: Icons.accessibility_new_rounded,
           accent: LifeTokens.accent,
           domain: _LibraryDomain.workout,
           route: '/today/health/program/workout'),
-      const _LibraryEntry(
-          title: 'Zone 2 kardiyo',
-          tagline: 'Mitokondriyal kapasite',
-          meta: '45-60 dk',
+      _LibraryEntry(
+          title: l10n.templatesWorkoutZone2Title,
+          tagline: l10n.templatesWorkoutZone2Tagline,
+          meta: l10n.templatesMetaMinuteRange,
           icon: Icons.directions_run_rounded,
           accent: LifeTokens.success,
           domain: _LibraryDomain.workout,
           route: '/today/health/program/cardio'),
       // ── Sleep ──
-      const _LibraryEntry(
-          title: 'Uyku hijyeni protokolü',
-          tagline: 'Sirkadiyen sıfırlama',
-          meta: '2 hafta',
+      _LibraryEntry(
+          title: l10n.templatesSleepHygieneTitle,
+          tagline: l10n.templatesSleepHygieneTagline,
+          meta: l10n.templatesMetaWeeks(2),
           icon: Icons.bedtime_rounded,
           accent: LifeTokens.success,
           domain: _LibraryDomain.sleep,
           route: '/today/health/sleep'),
-      const _LibraryEntry(
-          title: 'Mavi ışık diyeti',
-          tagline: 'Melatonin koruması',
-          meta: 'Günlük',
+      _LibraryEntry(
+          title: l10n.templatesSleepBlueLightTitle,
+          tagline: l10n.templatesSleepBlueLightTagline,
+          meta: l10n.templatesMetaDaily,
           icon: Icons.visibility_off_rounded,
-          accent: Color(0xFFFFB3B5),
+          accent: const Color(0xFFFFB3B5),
           domain: _LibraryDomain.sleep,
           route: '/today/health/sleep'),
     ];
     return entries;
+  }
+
+  String _domainLabel(AppLocalizations l10n, _LibraryDomain d) {
+    switch (d) {
+      case _LibraryDomain.all:
+        return l10n.templatesDomainAll;
+      case _LibraryDomain.bloodwork:
+        return l10n.templatesDomainBloodwork;
+      case _LibraryDomain.breathing:
+        return l10n.templatesDomainBreathing;
+      case _LibraryDomain.routine:
+        return l10n.templatesDomainRoutine;
+      case _LibraryDomain.diet:
+        return l10n.templatesDomainDiet;
+      case _LibraryDomain.workout:
+        return l10n.templatesDomainWorkout;
+      case _LibraryDomain.sleep:
+        return l10n.templatesDomainSleep;
+    }
   }
 }
 
@@ -285,25 +305,6 @@ enum _LibraryDomain {
 }
 
 extension on _LibraryDomain {
-  String get label {
-    switch (this) {
-      case _LibraryDomain.all:
-        return 'Hepsi';
-      case _LibraryDomain.bloodwork:
-        return 'Kan';
-      case _LibraryDomain.breathing:
-        return 'Nefes';
-      case _LibraryDomain.routine:
-        return 'Rutin';
-      case _LibraryDomain.diet:
-        return 'Beslenme';
-      case _LibraryDomain.workout:
-        return 'Antrenman';
-      case _LibraryDomain.sleep:
-        return 'Uyku';
-    }
-  }
-
   IconData get icon {
     switch (this) {
       case _LibraryDomain.all:
@@ -348,10 +349,14 @@ class _LibraryEntry {
 
 class _DomainChip extends StatelessWidget {
   final _LibraryDomain domain;
+  final String label;
   final bool selected;
   final VoidCallback onTap;
   const _DomainChip(
-      {required this.domain, required this.selected, required this.onTap});
+      {required this.domain,
+      required this.label,
+      required this.selected,
+      required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -378,7 +383,7 @@ class _DomainChip extends StatelessWidget {
                     ? LifeTokens.accent
                     : LifeTokens.inkSecondary),
             const SizedBox(width: 6),
-            Text(domain.label,
+            Text(label,
                 style: LifeType.body(context).copyWith(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,

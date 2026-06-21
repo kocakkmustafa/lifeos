@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:lifeos/features/details/calorie_tracker_service.dart'; // MetricService
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class CalendarPage extends StatefulWidget {
   const CalendarPage({super.key});
@@ -34,9 +35,10 @@ class _CalendarPageState extends State<CalendarPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Archive'),
+        title: Text(l10n.calendarTitle),
       ),
       body: Column(
         children: [
@@ -75,9 +77,10 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   Widget _buildLogList() {
+    final l10n = AppLocalizations.of(context)!;
     if (_selectedDayLogs.isEmpty) {
-      return const Center(
-        child: Text('No entries for this day.'),
+      return Center(
+        child: Text(l10n.calendarEmptyDay),
       );
     }
 
@@ -101,7 +104,8 @@ class _CalendarPageState extends State<CalendarPage> {
             itemCount: _selectedDayLogs.length,
             itemBuilder: (context, index) {
               final log = _selectedDayLogs[index];
-              final label = log['label'] ?? log['title'] ?? 'Unknown';
+              final label =
+                  log['label'] ?? log['title'] ?? l10n.calendarUnknownLabel;
               final value = log['value'];
               final unit = log['unit'] ?? '';
               final calories = log['calories'] as int? ?? 0;
@@ -118,7 +122,7 @@ class _CalendarPageState extends State<CalendarPage> {
                   children: [
                     if (value != null) Text('$value $unit'),
                     if (calories != 0)
-                      Text('$calories kcal',
+                      Text(l10n.calendarKcal(calories),
                           style: const TextStyle(
                               fontSize: 10, color: Color(0xFF8A887F))),
                   ],

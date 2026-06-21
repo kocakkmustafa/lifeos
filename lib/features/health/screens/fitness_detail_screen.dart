@@ -33,37 +33,6 @@ class FitnessDetailScreen extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(AppLocalizations.of(context)!.healthTrainingFormTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.only(left: 14),
-            decoration: const BoxDecoration(
-              border: Border(
-                left: BorderSide(color: LifeTokens.accent, width: 2),
-              ),
-            ),
-            child: Text(
-              '"Bu hafta 4/5 antrenman tamamlandı — baseline yükseliyor."',
-              style: LifeType.body(context).copyWith(
-                fontStyle: FontStyle.italic,
-                color: LifeTokens.inkTertiary,
-              ),
-            ),
-          ),
-          const SizedBox(height: LifeTokens.space5),
-          Text(AppLocalizations.of(context)!.healthWeeklyProgressHeader,
-              style: LifeType.sectionLabel(context)),
-          const SizedBox(height: 10),
-          Container(
-            height: 140,
-            decoration: BoxDecoration(
-              color: LifeTokens.bgInset,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: LifeTokens.line),
-            ),
-            alignment: Alignment.center,
-            child: Text(AppLocalizations.of(context)!.healthSparklineSoon,
-                style: LifeType.caption(context)),
-          ),
           const SizedBox(height: LifeTokens.space5),
           Text(AppLocalizations.of(context)!.healthTrainingProgramHeader,
               style: LifeType.sectionLabel(context)),
@@ -72,7 +41,8 @@ class FitnessDetailScreen extends ConsumerWidget {
             data: (data) => _trainingRow(context, data),
             loading: () => const LinearProgressIndicator(
                 color: LifeTokens.accent, minHeight: 2),
-            error: (e, _) => Text('Hata: $e',
+            error: (e, _) => Text(
+                AppLocalizations.of(context)!.healthFitnessLoadError,
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger)),
           ),
@@ -88,7 +58,8 @@ class FitnessDetailScreen extends ConsumerWidget {
                 : _bodyCompRow(context, data),
             loading: () => const LinearProgressIndicator(
                 color: LifeTokens.accent, minHeight: 2),
-            error: (e, _) => Text('Hata: $e',
+            error: (e, _) => Text(
+                AppLocalizations.of(context)!.healthFitnessLoadError,
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.danger)),
           ),

@@ -13599,6 +13599,3024 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Sil'**
   String get financeDeleteConfirm;
+
+  /// No description provided for @healthStressHistoryEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz stres kaydı yok'**
+  String get healthStressHistoryEmpty;
+
+  /// No description provided for @healthTrainingEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz antrenman programı yok. İlkini ekleyerek başla.'**
+  String get healthTrainingEmpty;
+
+  /// No description provided for @healthTrainingNewProgram.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni program'**
+  String get healthTrainingNewProgram;
+
+  /// No description provided for @healthTrainingEditProgram.
+  ///
+  /// In tr, this message translates to:
+  /// **'Programı düzenle'**
+  String get healthTrainingEditProgram;
+
+  /// No description provided for @healthTrainingProgramName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Program adı'**
+  String get healthTrainingProgramName;
+
+  /// No description provided for @healthTrainingTypeStrength.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuvvet'**
+  String get healthTrainingTypeStrength;
+
+  /// No description provided for @healthTrainingTypeCardio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kardiyo'**
+  String get healthTrainingTypeCardio;
+
+  /// No description provided for @healthTrainingTypeStretch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Esneme'**
+  String get healthTrainingTypeStretch;
+
+  /// No description provided for @healthTrainingTypeSport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Spor'**
+  String get healthTrainingTypeSport;
+
+  /// No description provided for @healthTrainingWeeklyFrequency.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık sıklık'**
+  String get healthTrainingWeeklyFrequency;
+
+  /// No description provided for @healthTrainingDurationMin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre (dk)'**
+  String get healthTrainingDurationMin;
+
+  /// No description provided for @healthTrainingIntensityLow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düşük'**
+  String get healthTrainingIntensityLow;
+
+  /// No description provided for @healthTrainingIntensityModerate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta'**
+  String get healthTrainingIntensityModerate;
+
+  /// No description provided for @healthTrainingIntensityHigh.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüksek'**
+  String get healthTrainingIntensityHigh;
+
+  /// No description provided for @healthTrainingNotes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Notlar'**
+  String get healthTrainingNotes;
+
+  /// No description provided for @healthTrainingActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif'**
+  String get healthTrainingActive;
+
+  /// No description provided for @healthTrainingCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get healthTrainingCancel;
+
+  /// No description provided for @healthTrainingSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get healthTrainingSave;
+
+  /// No description provided for @healthTrainingUnnamed.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsimsiz'**
+  String get healthTrainingUnnamed;
+
+  /// No description provided for @healthTrainingPerWeekShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'x/hafta'**
+  String get healthTrainingPerWeekShort;
+
+  /// No description provided for @healthTrainingMinutesShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'dk'**
+  String get healthTrainingMinutesShort;
+
+  /// No description provided for @healthNutritionEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz beslenme planı yok. İlkini ekleyerek başla.'**
+  String get healthNutritionEmpty;
+
+  /// No description provided for @healthNutritionAddPlan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Plan ekle'**
+  String get healthNutritionAddPlan;
+
+  /// No description provided for @healthNutritionNewPlan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni plan'**
+  String get healthNutritionNewPlan;
+
+  /// No description provided for @healthNutritionEditPlan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Planı düzenle'**
+  String get healthNutritionEditPlan;
+
+  /// No description provided for @healthNutritionPlanName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Plan adı'**
+  String get healthNutritionPlanName;
+
+  /// No description provided for @healthNutritionTypeDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük'**
+  String get healthNutritionTypeDaily;
+
+  /// No description provided for @healthNutritionTypeWeekly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık'**
+  String get healthNutritionTypeWeekly;
+
+  /// No description provided for @healthNutritionTargetCalories.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef kalori'**
+  String get healthNutritionTargetCalories;
+
+  /// No description provided for @healthNutritionProteinG.
+  ///
+  /// In tr, this message translates to:
+  /// **'Protein (g)'**
+  String get healthNutritionProteinG;
+
+  /// No description provided for @healthNutritionCarbsG.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karbonhidrat (g)'**
+  String get healthNutritionCarbsG;
+
+  /// No description provided for @healthNutritionFatsG.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yağ (g)'**
+  String get healthNutritionFatsG;
+
+  /// No description provided for @healthNutritionMealsPerDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük öğün'**
+  String get healthNutritionMealsPerDay;
+
+  /// No description provided for @healthNutritionMealsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} öğün'**
+  String healthNutritionMealsCount(int count);
+
+  /// No description provided for @healthNutritionNotes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Notlar'**
+  String get healthNutritionNotes;
+
+  /// No description provided for @healthNutritionActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif'**
+  String get healthNutritionActive;
+
+  /// No description provided for @healthNutritionCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get healthNutritionCancel;
+
+  /// No description provided for @healthNutritionSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get healthNutritionSave;
+
+  /// No description provided for @healthNutritionUnnamed.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsimsiz'**
+  String get healthNutritionUnnamed;
+
+  /// No description provided for @healthNutritionKcalShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'kcal'**
+  String get healthNutritionKcalShort;
+
+  /// No description provided for @healthMedsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz ilaç veya takviye yok. İlkini ekleyerek başla.'**
+  String get healthMedsEmpty;
+
+  /// No description provided for @healthMedsAddItem.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlaç / takviye ekle'**
+  String get healthMedsAddItem;
+
+  /// No description provided for @healthMedsNewItem.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni öğe'**
+  String get healthMedsNewItem;
+
+  /// No description provided for @healthMedsEditItem.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğeyi düzenle'**
+  String get healthMedsEditItem;
+
+  /// No description provided for @healthMedsName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad'**
+  String get healthMedsName;
+
+  /// No description provided for @healthMedsTypeMedication.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlaç'**
+  String get healthMedsTypeMedication;
+
+  /// No description provided for @healthMedsTypeSupplement.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takviye'**
+  String get healthMedsTypeSupplement;
+
+  /// No description provided for @healthMedsDose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doz'**
+  String get healthMedsDose;
+
+  /// No description provided for @healthMedsFrequencyDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük'**
+  String get healthMedsFrequencyDaily;
+
+  /// No description provided for @healthMedsFrequencyWeekly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık'**
+  String get healthMedsFrequencyWeekly;
+
+  /// No description provided for @healthMedsNotes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Notlar'**
+  String get healthMedsNotes;
+
+  /// No description provided for @healthMedsActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif'**
+  String get healthMedsActive;
+
+  /// No description provided for @healthMedsCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get healthMedsCancel;
+
+  /// No description provided for @healthMedsSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get healthMedsSave;
+
+  /// No description provided for @healthMedsUnnamed.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsimsiz'**
+  String get healthMedsUnnamed;
+
+  /// No description provided for @healthRoutineEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz rutin yok. İlkini ekleyerek başla.'**
+  String get healthRoutineEmpty;
+
+  /// No description provided for @healthRoutineAddRoutine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rutin ekle'**
+  String get healthRoutineAddRoutine;
+
+  /// No description provided for @healthRoutineNewRoutine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni rutin'**
+  String get healthRoutineNewRoutine;
+
+  /// No description provided for @healthRoutineEditRoutine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rutini düzenle'**
+  String get healthRoutineEditRoutine;
+
+  /// No description provided for @healthRoutineName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rutin adı'**
+  String get healthRoutineName;
+
+  /// No description provided for @healthRoutineTypeDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük'**
+  String get healthRoutineTypeDaily;
+
+  /// No description provided for @healthRoutineTypeWeekly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık'**
+  String get healthRoutineTypeWeekly;
+
+  /// No description provided for @healthRoutineCategoryHealth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık'**
+  String get healthRoutineCategoryHealth;
+
+  /// No description provided for @healthRoutineCategoryMindset.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zihniyet'**
+  String get healthRoutineCategoryMindset;
+
+  /// No description provided for @healthRoutineCategoryMobility.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mobilite'**
+  String get healthRoutineCategoryMobility;
+
+  /// No description provided for @healthRoutineCategoryRecovery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toparlanma'**
+  String get healthRoutineCategoryRecovery;
+
+  /// No description provided for @healthRoutineNotes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Notlar'**
+  String get healthRoutineNotes;
+
+  /// No description provided for @healthRoutineReminder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hatırlatıcı'**
+  String get healthRoutineReminder;
+
+  /// No description provided for @healthRoutineActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif'**
+  String get healthRoutineActive;
+
+  /// No description provided for @healthRoutineCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get healthRoutineCancel;
+
+  /// No description provided for @healthRoutineSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get healthRoutineSave;
+
+  /// No description provided for @healthRoutineUnnamed.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsimsiz'**
+  String get healthRoutineUnnamed;
+
+  /// No description provided for @healthRecoveryScreenTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toparlanma Merkezi'**
+  String get healthRecoveryScreenTitle;
+
+  /// No description provided for @healthRecoveryLogTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku verisi gir'**
+  String get healthRecoveryLogTooltip;
+
+  /// No description provided for @healthRecoveryAasmDisclaimer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku puanlaması AASM önerilerine dayanır. HRV ve Dinlenme Kalp Atışı evrensel eşikler yerine kişisel referans eğilimlerini kullanır.'**
+  String get healthRecoveryAasmDisclaimer;
+
+  /// No description provided for @healthRecoveryEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz toparlanma verisi yok. Toparlanma içgörülerini görmek için uyku, HRV veya kalp atışı verisi kaydet.'**
+  String get healthRecoveryEmpty;
+
+  /// No description provided for @healthRecoveryEmptyCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku verisi gir'**
+  String get healthRecoveryEmptyCta;
+
+  /// No description provided for @healthRecoverySleepError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku verisi yüklenemedi'**
+  String get healthRecoverySleepError;
+
+  /// No description provided for @healthRecoverySleepDurationTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku Süresi'**
+  String get healthRecoverySleepDurationTitle;
+
+  /// No description provided for @healthRecoverySevenDayAvg.
+  ///
+  /// In tr, this message translates to:
+  /// **'7 günlük ort.: {hours}sa'**
+  String healthRecoverySevenDayAvg(String hours);
+
+  /// No description provided for @healthRecoveryMeetsAasm.
+  ///
+  /// In tr, this message translates to:
+  /// **'AASM\'yi karşılıyor'**
+  String get healthRecoveryMeetsAasm;
+
+  /// No description provided for @healthRecoveryBelowAasm.
+  ///
+  /// In tr, this message translates to:
+  /// **'AASM altında (7sa+)'**
+  String get healthRecoveryBelowAasm;
+
+  /// No description provided for @healthRecoverySleepDebtTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku Borcu (7 gün)'**
+  String get healthRecoverySleepDebtTitle;
+
+  /// No description provided for @healthRecoverySleepDebtValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'AASM hedefinin {hours} saat altında'**
+  String healthRecoverySleepDebtValue(String hours);
+
+  /// No description provided for @healthRecoveryHrvTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'HRV (RMSSD) Referansı'**
+  String get healthRecoveryHrvTitle;
+
+  /// No description provided for @healthRecoveryHrvNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişisel 21 günlük referans. Evrensel eşik uygulanmaz.'**
+  String get healthRecoveryHrvNote;
+
+  /// No description provided for @healthRecoveryRhrTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dinlenme Kalp Atışı Referansı'**
+  String get healthRecoveryRhrTitle;
+
+  /// No description provided for @healthRecoveryRhrNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişisel referansın üzerindeki yüksek dinlenme kalp atışı eksik toparlanmaya işaret edebilir.'**
+  String get healthRecoveryRhrNote;
+
+  /// No description provided for @healthRecoveryUnitMs.
+  ///
+  /// In tr, this message translates to:
+  /// **'ms'**
+  String get healthRecoveryUnitMs;
+
+  /// No description provided for @healthRecoveryUnitBpm.
+  ///
+  /// In tr, this message translates to:
+  /// **'bpm'**
+  String get healthRecoveryUnitBpm;
+
+  /// No description provided for @healthRecoveryCurrentValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an: {value} {unit}'**
+  String healthRecoveryCurrentValue(String value, String unit);
+
+  /// No description provided for @healthRecoveryBaselineValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Referans: {value} {unit}'**
+  String healthRecoveryBaselineValue(String value, String unit);
+
+  /// No description provided for @healthRecoveryReadinessTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazırlık Puanı'**
+  String get healthRecoveryReadinessTitle;
+
+  /// No description provided for @healthStressScreenTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Stres & Zihin'**
+  String get healthStressScreenTitle;
+
+  /// No description provided for @healthStressLogTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Stres verisi gir'**
+  String get healthStressLogTooltip;
+
+  /// No description provided for @healthStressPss10Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'PSS-10 Stres Değerlendirmesi'**
+  String get healthStressPss10Title;
+
+  /// No description provided for @healthStressPss10LatestScore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son Puan: {score}/40'**
+  String healthStressPss10LatestScore(int score);
+
+  /// No description provided for @healthStressPss10InterpretLow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düşük algılanan stres'**
+  String get healthStressPss10InterpretLow;
+
+  /// No description provided for @healthStressPss10InterpretModerate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta algılanan stres'**
+  String get healthStressPss10InterpretModerate;
+
+  /// No description provided for @healthStressPss10InterpretHigh.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüksek algılanan stres'**
+  String get healthStressPss10InterpretHigh;
+
+  /// No description provided for @healthStressPss10Completed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlandı: {date}'**
+  String healthStressPss10Completed(String date);
+
+  /// No description provided for @healthStressPss10NotTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz PSS-10 değerlendirmesi yapılmadı. Doğru stres puanlaması için tamamlayın.'**
+  String get healthStressPss10NotTaken;
+
+  /// No description provided for @healthStressPss10Retake.
+  ///
+  /// In tr, this message translates to:
+  /// **'PSS-10\'u Tekrar Yap'**
+  String get healthStressPss10Retake;
+
+  /// No description provided for @healthStressPss10Take.
+  ///
+  /// In tr, this message translates to:
+  /// **'PSS-10\'u Yap'**
+  String get healthStressPss10Take;
+
+  /// No description provided for @healthStressPss10Citation.
+  ///
+  /// In tr, this message translates to:
+  /// **'PSS-10: Doğrulanmış 10 maddelik algılanan stres ölçeği (Cohen ve diğ., 1983)'**
+  String get healthStressPss10Citation;
+
+  /// No description provided for @healthStressDailyLogTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük Stres Kaydı'**
+  String get healthStressDailyLogTitle;
+
+  /// No description provided for @healthStressDailySummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hafta: {count} kayıt, {average}'**
+  String healthStressDailySummary(int count, String average);
+
+  /// No description provided for @healthStressDailyHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı günlük giriş (0-10). PSS-10 yoksa kullanılır.'**
+  String get healthStressDailyHint;
+
+  /// No description provided for @healthStressLogToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü Stresi Kaydet'**
+  String get healthStressLogToday;
+
+  /// No description provided for @healthStressBreathworkTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nefes Çalışması & Meditasyon'**
+  String get healthStressBreathworkTitle;
+
+  /// No description provided for @healthStressBreathworkSessions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hafta {count} seans'**
+  String healthStressBreathworkSessions(int count);
+
+  /// No description provided for @healthStressBreathworkNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davranışsal değiştirici: stres puanına en fazla +5 ekler (üst sınır)'**
+  String get healthStressBreathworkNote;
+
+  /// No description provided for @healthStressMoodTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ruh Hali & Bilişsel'**
+  String get healthStressMoodTitle;
+
+  /// No description provided for @healthStressMoodEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dönemde ruh hali kaydı yok. Ruh halini Bugün ekranından kaydet.'**
+  String get healthStressMoodEmpty;
+
+  /// No description provided for @healthStressMoodSummaryTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ruh Hali Özeti'**
+  String get healthStressMoodSummaryTitle;
+
+  /// No description provided for @healthStressMoodCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dönemde {count} ruh hali kaydı'**
+  String healthStressMoodCount(int count);
+
+  /// No description provided for @healthStressCorrelationTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Korelasyon İçgörüleri'**
+  String get healthStressCorrelationTitle;
+
+  /// No description provided for @healthStressCorrelationEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeterli veri olduğunda Stres / Uyku / HRV korelasyonları burada görünecek.'**
+  String get healthStressCorrelationEmpty;
+
+  /// No description provided for @healthStressCorrelationNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Korelasyon nedensellik anlamına gelmez. Bunlar yalnızca gözlemsel örüntülerdir.'**
+  String get healthStressCorrelationNote;
+
+  /// No description provided for @healthPss10ResultTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'PSS-10 Puanın'**
+  String get healthPss10ResultTitle;
+
+  /// No description provided for @healthPss10InterpretLow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düşük algılanan stres'**
+  String get healthPss10InterpretLow;
+
+  /// No description provided for @healthPss10InterpretModerate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta algılanan stres'**
+  String get healthPss10InterpretModerate;
+
+  /// No description provided for @healthPss10InterpretHigh.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüksek algılanan stres'**
+  String get healthPss10InterpretHigh;
+
+  /// No description provided for @healthPss10ResultDisclaimer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu puan geçen aydaki algılanan stresini yansıtır. Klinik bir tanı değildir. Belirgin stres yaşıyorsan bir sağlık uzmanına başvurmayı düşün.'**
+  String get healthPss10ResultDisclaimer;
+
+  /// No description provided for @healthPss10Done.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get healthPss10Done;
+
+  /// No description provided for @healthPss10Reference.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.'**
+  String get healthPss10Reference;
+
+  /// No description provided for @healthPss10Heading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Algılanan Stres Ölçeği (PSS-10)'**
+  String get healthPss10Heading;
+
+  /// No description provided for @healthPss10Instructions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her soru için, son bir ayda ne sıklıkla belirli bir şekilde hissettiğini veya düşündüğünü seç.'**
+  String get healthPss10Instructions;
+
+  /// No description provided for @healthPss10ReverseScored.
+  ///
+  /// In tr, this message translates to:
+  /// **'(ters puanlanır)'**
+  String get healthPss10ReverseScored;
+
+  /// No description provided for @healthPss10Submit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get healthPss10Submit;
+
+  /// No description provided for @healthPss10AnsweredCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count}/10 Yanıtlandı'**
+  String healthPss10AnsweredCount(int count);
+
+  /// No description provided for @healthPss10OptionNever.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hiçbir zaman'**
+  String get healthPss10OptionNever;
+
+  /// No description provided for @healthPss10OptionAlmostNever.
+  ///
+  /// In tr, this message translates to:
+  /// **'Neredeyse hiç'**
+  String get healthPss10OptionAlmostNever;
+
+  /// No description provided for @healthPss10OptionSometimes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bazen'**
+  String get healthPss10OptionSometimes;
+
+  /// No description provided for @healthPss10OptionFairlyOften.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oldukça sık'**
+  String get healthPss10OptionFairlyOften;
+
+  /// No description provided for @healthPss10OptionVeryOften.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok sık'**
+  String get healthPss10OptionVeryOften;
+
+  /// No description provided for @healthPss10Question1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son bir ayda, beklenmedik bir olay yüzünden ne sıklıkla üzüldün?'**
+  String get healthPss10Question1;
+
+  /// No description provided for @healthPss10Question2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son bir ayda, hayatındaki önemli şeyleri kontrol edemediğini ne sıklıkla hissettin?'**
+  String get healthPss10Question2;
+
+  /// No description provided for @healthPss10Question3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son bir ayda, ne sıklıkla gergin ve stresli hissettin?'**
+  String get healthPss10Question3;
+
+  /// No description provided for @healthPss10Question4.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son bir ayda, kişisel sorunlarınla başa çıkma yeteneğine ne sıklıkla güvendin?'**
+  String get healthPss10Question4;
+
+  /// No description provided for @healthPss10Question5.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son bir ayda, işlerin yolunda gittiğini ne sıklıkla hissettin?'**
+  String get healthPss10Question5;
+
+  /// No description provided for @healthPss10Question6.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son bir ayda, yapman gereken her şeyle başa çıkamadığını ne sıklıkla fark ettin?'**
+  String get healthPss10Question6;
+
+  /// No description provided for @healthPss10Question7.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son bir ayda, hayatındaki sinirlilikleri ne sıklıkla kontrol edebildin?'**
+  String get healthPss10Question7;
+
+  /// No description provided for @healthPss10Question8.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son bir ayda, işlerin üstesinden geldiğini ne sıklıkla hissettin?'**
+  String get healthPss10Question8;
+
+  /// No description provided for @healthPss10Question9.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son bir ayda, kontrolün dışındaki şeyler yüzünden ne sıklıkla öfkelendin?'**
+  String get healthPss10Question9;
+
+  /// No description provided for @healthPss10Question10.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son bir ayda, zorlukların üstesinden gelemeyeceğin kadar biriktiğini ne sıklıkla hissettin?'**
+  String get healthPss10Question10;
+
+  /// No description provided for @healthTimelineMilestonesHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık Kilometre Taşları'**
+  String get healthTimelineMilestonesHeading;
+
+  /// No description provided for @healthTimelineEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kilometre taşı yok. Sağlık zaman çizelgeni oluşturmak için takibe devam et.'**
+  String get healthTimelineEmpty;
+
+  /// No description provided for @healthTimelineLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zaman çizelgesi yüklenemedi'**
+  String get healthTimelineLoadError;
+
+  /// No description provided for @healthTimelinePreventiveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önleyici Taramalar'**
+  String get healthTimelinePreventiveTitle;
+
+  /// No description provided for @healthTimelineDueOverdue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zamanı Gelen / Gecikmiş'**
+  String get healthTimelineDueOverdue;
+
+  /// No description provided for @healthTimelineUpcoming.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaklaşan'**
+  String get healthTimelineUpcoming;
+
+  /// No description provided for @healthTimelinePreventiveDisclaimer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel sağlık farkındalığı hatırlatmaları. Kişiselleştirilmiş öneriler için sağlık uzmanına danış.'**
+  String get healthTimelinePreventiveDisclaimer;
+
+  /// No description provided for @healthAnalyticsCorrelationTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Korelasyon Matrisi'**
+  String get healthAnalyticsCorrelationTitle;
+
+  /// No description provided for @healthAnalyticsNeedsMoreData.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analiz için en az birkaç hafta veri gerekir'**
+  String get healthAnalyticsNeedsMoreData;
+
+  /// No description provided for @healthAnalyticsPerformanceTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Performans Analizi'**
+  String get healthAnalyticsPerformanceTitle;
+
+  /// No description provided for @healthAnalyticsNoPerformanceIssues.
+  ///
+  /// In tr, this message translates to:
+  /// **'Performans sorunu tespit edilmedi'**
+  String get healthAnalyticsNoPerformanceIssues;
+
+  /// No description provided for @healthAnalyticsDeficiencyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eksiklik Tespiti'**
+  String get healthAnalyticsDeficiencyTitle;
+
+  /// No description provided for @healthAnalyticsNoDeficiencies.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eksiklik tespit edilmedi'**
+  String get healthAnalyticsNoDeficiencies;
+
+  /// No description provided for @healthAnalyticsInjuryTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sakatlanma Tahmini'**
+  String get healthAnalyticsInjuryTitle;
+
+  /// No description provided for @healthAnalyticsLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veriler yüklenemedi'**
+  String get healthAnalyticsLoadError;
+
+  /// No description provided for @healthFitnessLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veriler yüklenemedi'**
+  String get healthFitnessLoadError;
+
+  /// No description provided for @educationAnalyticsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz çalışma kaydın yok. Ders ve oturum ekledikçe analizlerin burada belirir.'**
+  String get educationAnalyticsEmpty;
+
+  /// No description provided for @educationAnalyticsNoSubjects.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu aralıkta kayıtlı çalışma yok.'**
+  String get educationAnalyticsNoSubjects;
+
+  /// No description provided for @educationAnalyticsError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analizler yüklenemedi.'**
+  String get educationAnalyticsError;
+
+  /// No description provided for @educationAnalyticsUnitHours.
+  ///
+  /// In tr, this message translates to:
+  /// **'sa'**
+  String get educationAnalyticsUnitHours;
+
+  /// No description provided for @educationAnalyticsUnitDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'gün'**
+  String get educationAnalyticsUnitDays;
+
+  /// No description provided for @trackersTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzleyiciler'**
+  String get trackersTitle;
+
+  /// No description provided for @trackersAddTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzleyici ekle'**
+  String get trackersAddTooltip;
+
+  /// No description provided for @trackersSegmentActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkin'**
+  String get trackersSegmentActive;
+
+  /// No description provided for @trackersSegmentArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenmiş'**
+  String get trackersSegmentArchived;
+
+  /// No description provided for @trackersEmptyActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz izleyici yok.'**
+  String get trackersEmptyActive;
+
+  /// No description provided for @trackersEmptyArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenmiş izleyici yok.'**
+  String get trackersEmptyArchived;
+
+  /// No description provided for @trackersMenuEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle'**
+  String get trackersMenuEdit;
+
+  /// No description provided for @trackersMenuPin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabitle'**
+  String get trackersMenuPin;
+
+  /// No description provided for @trackersMenuUnpin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabitlemeyi kaldır'**
+  String get trackersMenuUnpin;
+
+  /// No description provided for @trackersMenuMoveUp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabitleneni yukarı taşı'**
+  String get trackersMenuMoveUp;
+
+  /// No description provided for @trackersMenuMoveDown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabitleneni aşağı taşı'**
+  String get trackersMenuMoveDown;
+
+  /// No description provided for @trackersMenuArchive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivle'**
+  String get trackersMenuArchive;
+
+  /// No description provided for @trackersMenuUnarchive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivden çıkar'**
+  String get trackersMenuUnarchive;
+
+  /// No description provided for @trackersMaxPinned.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla 6 sabitlenebilir'**
+  String get trackersMaxPinned;
+
+  /// No description provided for @trackersInvalidTarget.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçersiz hedef değeri'**
+  String get trackersInvalidTarget;
+
+  /// No description provided for @trackersSheetNewTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni İzleyici'**
+  String get trackersSheetNewTitle;
+
+  /// No description provided for @trackersSheetEditTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzleyiciyi Düzenle'**
+  String get trackersSheetEditTitle;
+
+  /// No description provided for @trackersFieldTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık'**
+  String get trackersFieldTitle;
+
+  /// No description provided for @trackersFieldValueType.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değer türü'**
+  String get trackersFieldValueType;
+
+  /// No description provided for @trackersFieldUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birim (isteğe bağlı)'**
+  String get trackersFieldUnit;
+
+  /// No description provided for @trackersFieldEnableTarget.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedefi etkinleştir'**
+  String get trackersFieldEnableTarget;
+
+  /// No description provided for @trackersFieldTargetValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef değeri'**
+  String get trackersFieldTargetValue;
+
+  /// No description provided for @trackersFieldTargetDirection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef yönü'**
+  String get trackersFieldTargetDirection;
+
+  /// No description provided for @trackersFieldAggregation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplama'**
+  String get trackersFieldAggregation;
+
+  /// No description provided for @trackersFieldScaleMin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ölçek min'**
+  String get trackersFieldScaleMin;
+
+  /// No description provided for @trackersFieldScaleMax.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ölçek maks'**
+  String get trackersFieldScaleMax;
+
+  /// No description provided for @trackersFieldIcon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Simge'**
+  String get trackersFieldIcon;
+
+  /// No description provided for @trackersFieldColor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Renk'**
+  String get trackersFieldColor;
+
+  /// No description provided for @trackersDirectionAtLeast.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az'**
+  String get trackersDirectionAtLeast;
+
+  /// No description provided for @trackersDirectionAtMost.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla'**
+  String get trackersDirectionAtMost;
+
+  /// No description provided for @trackersDirectionExact.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam olarak'**
+  String get trackersDirectionExact;
+
+  /// No description provided for @trackersAggregationSum.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam'**
+  String get trackersAggregationSum;
+
+  /// No description provided for @trackersAggregationAverage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortalama'**
+  String get trackersAggregationAverage;
+
+  /// No description provided for @trackersAggregationLast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son'**
+  String get trackersAggregationLast;
+
+  /// No description provided for @trackersButtonCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get trackersButtonCancel;
+
+  /// No description provided for @trackersButtonSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get trackersButtonSave;
+
+  /// No description provided for @trackersTypeBoolean.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evet/Hayır'**
+  String get trackersTypeBoolean;
+
+  /// No description provided for @trackersTypeText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin'**
+  String get trackersTypeText;
+
+  /// No description provided for @trackersTypeScale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ölçek'**
+  String get trackersTypeScale;
+
+  /// No description provided for @trackersTypeNumeric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayısal'**
+  String get trackersTypeNumeric;
+
+  /// No description provided for @trackersTypeNumericWithUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayısal ({unit})'**
+  String trackersTypeNumericWithUnit(String unit);
+
+  /// No description provided for @trackersIconFitness.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fitness'**
+  String get trackersIconFitness;
+
+  /// No description provided for @trackersIconFood.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemek'**
+  String get trackersIconFood;
+
+  /// No description provided for @trackersIconMoney.
+  ///
+  /// In tr, this message translates to:
+  /// **'Para'**
+  String get trackersIconMoney;
+
+  /// No description provided for @trackersIconRead.
+  ///
+  /// In tr, this message translates to:
+  /// **'Okuma'**
+  String get trackersIconRead;
+
+  /// No description provided for @trackersIconMood.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ruh hâli'**
+  String get trackersIconMood;
+
+  /// No description provided for @trackersIconWater.
+  ///
+  /// In tr, this message translates to:
+  /// **'Su'**
+  String get trackersIconWater;
+
+  /// No description provided for @trackersIconSleep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku'**
+  String get trackersIconSleep;
+
+  /// No description provided for @trackersIconCheck.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay'**
+  String get trackersIconCheck;
+
+  /// No description provided for @trackersColorDefault.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varsayılan'**
+  String get trackersColorDefault;
+
+  /// No description provided for @trackersColorBlue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mavi'**
+  String get trackersColorBlue;
+
+  /// No description provided for @trackersColorGreen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeşil'**
+  String get trackersColorGreen;
+
+  /// No description provided for @trackersColorOrange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Turuncu'**
+  String get trackersColorOrange;
+
+  /// No description provided for @trackersColorPurple.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mor'**
+  String get trackersColorPurple;
+
+  /// No description provided for @trackersColorPink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pembe'**
+  String get trackersColorPink;
+
+  /// No description provided for @trackerDetailTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzleyici'**
+  String get trackerDetailTitle;
+
+  /// No description provided for @trackerDetailNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzleyici bulunamadı'**
+  String get trackerDetailNotFound;
+
+  /// No description provided for @trackerDetailAddEntryTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt ekle'**
+  String get trackerDetailAddEntryTooltip;
+
+  /// No description provided for @trackerDetailEmptyEntries.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kayıt yok.'**
+  String get trackerDetailEmptyEntries;
+
+  /// No description provided for @trackerDetailMenuEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle'**
+  String get trackerDetailMenuEdit;
+
+  /// No description provided for @trackerDetailMenuDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get trackerDetailMenuDelete;
+
+  /// No description provided for @trackerDetailDeleteDialogTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt silinsin mi?'**
+  String get trackerDetailDeleteDialogTitle;
+
+  /// No description provided for @trackerDetailDeleteDialogBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu, kaydı izleyicinizden kaldıracak.'**
+  String get trackerDetailDeleteDialogBody;
+
+  /// No description provided for @trackerDetailButtonCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get trackerDetailButtonCancel;
+
+  /// No description provided for @trackerDetailButtonDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get trackerDetailButtonDelete;
+
+  /// No description provided for @trackerDetailButtonSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get trackerDetailButtonSave;
+
+  /// No description provided for @trackerDetailEntrySheetNewTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni Kayıt'**
+  String get trackerDetailEntrySheetNewTitle;
+
+  /// No description provided for @trackerDetailEntrySheetEditTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydı Düzenle'**
+  String get trackerDetailEntrySheetEditTitle;
+
+  /// No description provided for @trackerDetailPickDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih seç'**
+  String get trackerDetailPickDate;
+
+  /// No description provided for @trackerDetailPickTime.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat seç'**
+  String get trackerDetailPickTime;
+
+  /// No description provided for @trackerDetailEntryDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlandı'**
+  String get trackerDetailEntryDone;
+
+  /// No description provided for @trackerDetailEntryValueWithUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değer ({unit})'**
+  String trackerDetailEntryValueWithUnit(String unit);
+
+  /// No description provided for @trackerDetailEntryFieldText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin'**
+  String get trackerDetailEntryFieldText;
+
+  /// No description provided for @trackerDetailEntryFieldValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değer'**
+  String get trackerDetailEntryFieldValue;
+
+  /// No description provided for @trackerDetailEntryFieldValueWithUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değer ({unit})'**
+  String trackerDetailEntryFieldValueWithUnit(String unit);
+
+  /// No description provided for @trackerDetailEntryFieldNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Not (isteğe bağlı)'**
+  String get trackerDetailEntryFieldNote;
+
+  /// No description provided for @trackerDetailValueDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlandı'**
+  String get trackerDetailValueDone;
+
+  /// No description provided for @trackerDetailValueNotDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlanmadı'**
+  String get trackerDetailValueNotDone;
+
+  /// No description provided for @trackerDetailValueText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin'**
+  String get trackerDetailValueText;
+
+  /// No description provided for @trackerDetailTypeBoolean.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evet/Hayır'**
+  String get trackerDetailTypeBoolean;
+
+  /// No description provided for @trackerDetailTypeText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin'**
+  String get trackerDetailTypeText;
+
+  /// No description provided for @trackerDetailTypeScale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ölçek'**
+  String get trackerDetailTypeScale;
+
+  /// No description provided for @trackerDetailTypeNumeric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayısal'**
+  String get trackerDetailTypeNumeric;
+
+  /// No description provided for @trackerDetailTypeNumericWithUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayısal ({unit})'**
+  String trackerDetailTypeNumericWithUnit(String unit);
+
+  /// No description provided for @archiveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşiv Merkezi'**
+  String get archiveTitle;
+
+  /// No description provided for @archiveActionCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get archiveActionCancel;
+
+  /// No description provided for @archiveActionSelect.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seç'**
+  String get archiveActionSelect;
+
+  /// No description provided for @archiveSearchLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenmiş kategorilerde ara'**
+  String get archiveSearchLabel;
+
+  /// No description provided for @archiveEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenmiş kategori yok'**
+  String get archiveEmptyTitle;
+
+  /// No description provided for @archiveEmptyMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenmiş kategoriler burada görünecek.'**
+  String get archiveEmptyMessage;
+
+  /// No description provided for @archiveArchivedOn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenme: {date}'**
+  String archiveArchivedOn(String date);
+
+  /// No description provided for @archiveMenuUnarchive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivden çıkar'**
+  String get archiveMenuUnarchive;
+
+  /// No description provided for @archiveMenuDeletePermanently.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıcı Olarak Sil'**
+  String get archiveMenuDeletePermanently;
+
+  /// No description provided for @archiveSelectedCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili: {count}'**
+  String archiveSelectedCount(int count);
+
+  /// No description provided for @archiveBulkDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get archiveBulkDelete;
+
+  /// No description provided for @archiveBulkUnarchive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivden çıkar ({count})'**
+  String archiveBulkUnarchive(int count);
+
+  /// No description provided for @archiveUnarchiveOneTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{title}\" arşivden çıkarılsın mı?'**
+  String archiveUnarchiveOneTitle(String title);
+
+  /// No description provided for @archiveUnarchiveManyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili kategoriler arşivden çıkarılsın mı?'**
+  String get archiveUnarchiveManyTitle;
+
+  /// No description provided for @archiveDialogCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get archiveDialogCancel;
+
+  /// No description provided for @archiveDialogUnarchive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivden çıkar'**
+  String get archiveDialogUnarchive;
+
+  /// No description provided for @archiveDialogDeletePermanently.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıcı Olarak Sil'**
+  String get archiveDialogDeletePermanently;
+
+  /// No description provided for @archiveDeleteOneTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{title}\" kalıcı olarak silinsin mi?'**
+  String archiveDeleteOneTitle(String title);
+
+  /// No description provided for @archiveDeleteOneBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem geri alınamaz. Bu izleyiciye ait tüm kayıtlar kalıcı olarak silinecek.'**
+  String get archiveDeleteOneBody;
+
+  /// No description provided for @archiveDeleteManyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kategori kalıcı olarak silinsin mi?'**
+  String archiveDeleteManyTitle(int count);
+
+  /// No description provided for @archiveDeleteManyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem geri alınamaz. Bu izleyicilere ait tüm kayıtlar kalıcı olarak silinecek.'**
+  String get archiveDeleteManyBody;
+
+  /// No description provided for @archiveSnackRestored.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri yüklendi'**
+  String get archiveSnackRestored;
+
+  /// No description provided for @archiveSnackDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıcı olarak silindi'**
+  String get archiveSnackDeleted;
+
+  /// No description provided for @archiveSnackDeletedMany.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kategori kalıcı olarak silindi'**
+  String archiveSnackDeletedMany(int count);
+
+  /// No description provided for @archiveDateToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'bugün'**
+  String get archiveDateToday;
+
+  /// No description provided for @archiveDateYesterday.
+  ///
+  /// In tr, this message translates to:
+  /// **'dün'**
+  String get archiveDateYesterday;
+
+  /// No description provided for @archiveDateDaysAgo.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} gün önce'**
+  String archiveDateDaysAgo(int count);
+
+  /// No description provided for @archiveDateOn.
+  ///
+  /// In tr, this message translates to:
+  /// **'{day}.{month}.{year}'**
+  String archiveDateOn(int year, int month, int day);
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa Aktar'**
+  String get exportTitle;
+
+  /// No description provided for @exportSectionFormat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biçim'**
+  String get exportSectionFormat;
+
+  /// No description provided for @exportSectionCategory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori'**
+  String get exportSectionCategory;
+
+  /// No description provided for @exportSectionDateRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih aralığı'**
+  String get exportSectionDateRange;
+
+  /// No description provided for @exportSectionPreview.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önizleme'**
+  String get exportSectionPreview;
+
+  /// No description provided for @exportAllCategories.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm kategoriler'**
+  String get exportAllCategories;
+
+  /// No description provided for @exportCategoryArchivedSuffix.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} (arşivlenmiş)'**
+  String exportCategoryArchivedSuffix(String title);
+
+  /// No description provided for @exportFieldCategory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori'**
+  String get exportFieldCategory;
+
+  /// No description provided for @exportIncludeArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenmiş kategorileri dahil et'**
+  String get exportIncludeArchived;
+
+  /// No description provided for @exportRangeCustom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Özel'**
+  String get exportRangeCustom;
+
+  /// No description provided for @exportPreviewWillExport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktarılacak: {count} kayıt'**
+  String exportPreviewWillExport(int count);
+
+  /// No description provided for @exportPreviewSkipped.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atlanan geçersiz: {count}'**
+  String exportPreviewSkipped(int count);
+
+  /// No description provided for @exportPreviewRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aralık: {start} → {end}'**
+  String exportPreviewRange(String start, String end);
+
+  /// No description provided for @exportPreviewCategory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori: {label}'**
+  String exportPreviewCategory(String label);
+
+  /// No description provided for @exportButtonExport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosyaya aktar'**
+  String get exportButtonExport;
+
+  /// No description provided for @exportButtonExporting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktarılıyor...'**
+  String get exportButtonExporting;
+
+  /// No description provided for @exportLastPathTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son dışa aktarma yolu'**
+  String get exportLastPathTitle;
+
+  /// No description provided for @exportCopyPath.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yolu kopyala'**
+  String get exportCopyPath;
+
+  /// No description provided for @exportSnackPathCopied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yol kopyalandı'**
+  String get exportSnackPathCopied;
+
+  /// No description provided for @exportErrorTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktarma başarısız'**
+  String get exportErrorTitle;
+
+  /// No description provided for @exportSnackFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktarma başarısız'**
+  String get exportSnackFailed;
+
+  /// No description provided for @exportSnackDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktarıldı'**
+  String get exportSnackDone;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara'**
+  String get searchTitle;
+
+  /// No description provided for @searchTabEntries.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlar ({count})'**
+  String searchTabEntries(int count);
+
+  /// No description provided for @searchTabCategories.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategoriler ({count})'**
+  String searchTabCategories(int count);
+
+  /// No description provided for @searchLoadingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleniyor'**
+  String get searchLoadingTitle;
+
+  /// No description provided for @searchLoadingMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arama hazırlanıyor…'**
+  String get searchLoadingMessage;
+
+  /// No description provided for @searchTypeToSearchTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramak için yazın'**
+  String get searchTypeToSearchTitle;
+
+  /// No description provided for @searchEntriesHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtları not, değer veya kategoriye göre arayın.'**
+  String get searchEntriesHint;
+
+  /// No description provided for @searchCategoriesHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategorileri başlığa göre arayın.'**
+  String get searchCategoriesHint;
+
+  /// No description provided for @searchNoResultsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç yok'**
+  String get searchNoResultsTitle;
+
+  /// No description provided for @searchNoResultsMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir arama deneyin.'**
+  String get searchNoResultsMessage;
+
+  /// No description provided for @searchShowingLatest.
+  ///
+  /// In tr, this message translates to:
+  /// **'En son {count} gösteriliyor (daha fazlası için daraltın)'**
+  String searchShowingLatest(int count);
+
+  /// No description provided for @searchFieldLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara'**
+  String get searchFieldLabel;
+
+  /// No description provided for @searchFilterAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get searchFilterAll;
+
+  /// No description provided for @searchFilterCustom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Özel'**
+  String get searchFilterCustom;
+
+  /// No description provided for @searchIncludeArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenenleri dahil et'**
+  String get searchIncludeArchived;
+
+  /// No description provided for @searchFieldCategory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori'**
+  String get searchFieldCategory;
+
+  /// No description provided for @searchAllCategories.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm kategoriler'**
+  String get searchAllCategories;
+
+  /// No description provided for @searchCategoryArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenmiş'**
+  String get searchCategoryArchived;
+
+  /// No description provided for @searchCategoryActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkin'**
+  String get searchCategoryActive;
+
+  /// No description provided for @searchErrorTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arama yüklenemedi'**
+  String get searchErrorTitle;
+
+  /// No description provided for @healthLogsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık Günlükleri'**
+  String get healthLogsTitle;
+
+  /// No description provided for @healthLogsLoadingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlükler yükleniyor'**
+  String get healthLogsLoadingTitle;
+
+  /// No description provided for @healthLogsLoadingMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son sağlık günlükleri getiriliyor...'**
+  String get healthLogsLoadingMessage;
+
+  /// No description provided for @healthLogsErrorTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlükler yüklenemedi'**
+  String get healthLogsErrorTitle;
+
+  /// No description provided for @healthLogsRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden dene'**
+  String get healthLogsRetry;
+
+  /// No description provided for @healthLogsFilterAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get healthLogsFilterAll;
+
+  /// No description provided for @healthLogsFilterError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hata'**
+  String get healthLogsFilterError;
+
+  /// No description provided for @healthLogsFilterWarn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyarı'**
+  String get healthLogsFilterWarn;
+
+  /// No description provided for @healthLogsFilterInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgi'**
+  String get healthLogsFilterInfo;
+
+  /// No description provided for @healthLogsCopy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kopyala'**
+  String get healthLogsCopy;
+
+  /// No description provided for @healthLogsExport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktar'**
+  String get healthLogsExport;
+
+  /// No description provided for @healthLogsClear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temizle'**
+  String get healthLogsClear;
+
+  /// No description provided for @healthLogsShowingLatest.
+  ///
+  /// In tr, this message translates to:
+  /// **'En son {count} gösteriliyor'**
+  String healthLogsShowingLatest(int count);
+
+  /// No description provided for @healthLogsEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz günlük yok'**
+  String get healthLogsEmptyTitle;
+
+  /// No description provided for @healthLogsEmptyMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık günlükleri burada görünecek.'**
+  String get healthLogsEmptyMessage;
+
+  /// No description provided for @healthLogsEmptyFilterTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu filtre için günlük yok'**
+  String get healthLogsEmptyFilterTitle;
+
+  /// No description provided for @healthLogsEmptyFilterMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir filtre deneyin.'**
+  String get healthLogsEmptyFilterMessage;
+
+  /// No description provided for @healthLogsSnackCopied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kopyalandı'**
+  String get healthLogsSnackCopied;
+
+  /// No description provided for @healthLogsExportUnsupported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktarma henüz desteklenmiyor'**
+  String get healthLogsExportUnsupported;
+
+  /// No description provided for @healthLogsExportedTo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şuraya aktarıldı: {path}'**
+  String healthLogsExportedTo(String path);
+
+  /// No description provided for @healthLogsExportFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktarma başarısız'**
+  String get healthLogsExportFailed;
+
+  /// No description provided for @healthLogsClearDialogTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm sağlık günlükleri temizlensin mi?'**
+  String get healthLogsClearDialogTitle;
+
+  /// No description provided for @healthLogsClearDialogBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu, tüm günlükleri kalıcı olarak kaldıracak.'**
+  String get healthLogsClearDialogBody;
+
+  /// No description provided for @healthLogsDialogCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get healthLogsDialogCancel;
+
+  /// No description provided for @healthLogsDialogClear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temizle'**
+  String get healthLogsDialogClear;
+
+  /// No description provided for @healthLogsSnackCleared.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlükler temizlendi'**
+  String get healthLogsSnackCleared;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşiv'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarEmptyDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gün için kayıt yok.'**
+  String get calendarEmptyDay;
+
+  /// No description provided for @calendarUnknownLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen'**
+  String get calendarUnknownLabel;
+
+  /// No description provided for @calendarKcal.
+  ///
+  /// In tr, this message translates to:
+  /// **'{calories} kcal'**
+  String calendarKcal(int calories);
+
+  /// No description provided for @monthlyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık • {year}-{month}'**
+  String monthlyTitle(int year, String month);
+
+  /// No description provided for @monthlyPrevTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki'**
+  String get monthlyPrevTooltip;
+
+  /// No description provided for @monthlyNextTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki'**
+  String get monthlyNextTooltip;
+
+  /// No description provided for @monthlyBestStreak.
+  ///
+  /// In tr, this message translates to:
+  /// **'En iyi seri: {count}'**
+  String monthlyBestStreak(int count);
+
+  /// No description provided for @monthlyWeekdayMon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pzt'**
+  String get monthlyWeekdayMon;
+
+  /// No description provided for @monthlyWeekdayTue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sal'**
+  String get monthlyWeekdayTue;
+
+  /// No description provided for @monthlyWeekdayWed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çar'**
+  String get monthlyWeekdayWed;
+
+  /// No description provided for @monthlyWeekdayThu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Per'**
+  String get monthlyWeekdayThu;
+
+  /// No description provided for @monthlyWeekdayFri.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cum'**
+  String get monthlyWeekdayFri;
+
+  /// No description provided for @monthlyWeekdaySat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cmt'**
+  String get monthlyWeekdaySat;
+
+  /// No description provided for @monthlyWeekdaySun.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paz'**
+  String get monthlyWeekdaySun;
+
+  /// No description provided for @monthlyDayDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapıldı: {done}/{total}'**
+  String monthlyDayDone(int done, int total);
+
+  /// No description provided for @templatesMetaMarkerCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} belirteç'**
+  String templatesMetaMarkerCount(int count);
+
+  /// No description provided for @templatesMetaMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk'**
+  String templatesMetaMinutes(int minutes);
+
+  /// No description provided for @templatesMetaHours.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} saat'**
+  String templatesMetaHours(int hours);
+
+  /// No description provided for @templatesMetaWeeks.
+  ///
+  /// In tr, this message translates to:
+  /// **'{weeks} hafta'**
+  String templatesMetaWeeks(int weeks);
+
+  /// No description provided for @templatesMetaDaysPerWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün / hafta'**
+  String templatesMetaDaysPerWeek(int days);
+
+  /// No description provided for @templatesMetaFastCycle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı döngü'**
+  String get templatesMetaFastCycle;
+
+  /// No description provided for @templatesMetaSustainable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürdürülebilir'**
+  String get templatesMetaSustainable;
+
+  /// No description provided for @templatesMetaLowCarbGrams.
+  ///
+  /// In tr, this message translates to:
+  /// **'< 100 g karb'**
+  String get templatesMetaLowCarbGrams;
+
+  /// No description provided for @templatesMetaMinuteRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'45-60 dk'**
+  String get templatesMetaMinuteRange;
+
+  /// No description provided for @templatesMetaDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük'**
+  String get templatesMetaDaily;
+
+  /// No description provided for @templatesDomainBloodwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kan'**
+  String get templatesDomainBloodwork;
+
+  /// No description provided for @templatesDomainBreathing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nefes'**
+  String get templatesDomainBreathing;
+
+  /// No description provided for @templatesDomainRoutine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rutin'**
+  String get templatesDomainRoutine;
+
+  /// No description provided for @templatesDomainDiet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beslenme'**
+  String get templatesDomainDiet;
+
+  /// No description provided for @templatesDomainWorkout.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antrenman'**
+  String get templatesDomainWorkout;
+
+  /// No description provided for @templatesDomainSleep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku'**
+  String get templatesDomainSleep;
+
+  /// No description provided for @templatesBreathingBoxTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kutu nefes'**
+  String get templatesBreathingBoxTitle;
+
+  /// No description provided for @templatesBreathingBoxTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Denge ve odaklanma'**
+  String get templatesBreathingBoxTagline;
+
+  /// No description provided for @templatesBreathing478Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'4-7-8 tekniği'**
+  String get templatesBreathing478Title;
+
+  /// No description provided for @templatesBreathing478Tagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku öncesi sakinleşme'**
+  String get templatesBreathing478Tagline;
+
+  /// No description provided for @templatesBreathingCoherentTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tutarlı solunum'**
+  String get templatesBreathingCoherentTitle;
+
+  /// No description provided for @templatesBreathingCoherentTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalp atış hızı değişkenliği'**
+  String get templatesBreathingCoherentTagline;
+
+  /// No description provided for @templatesBreathingTriangleTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üçgen nefes'**
+  String get templatesBreathingTriangleTitle;
+
+  /// No description provided for @templatesBreathingTriangleTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Basit başlangıç'**
+  String get templatesBreathingTriangleTagline;
+
+  /// No description provided for @templatesBreathingExtendedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzatılmış nefes'**
+  String get templatesBreathingExtendedTitle;
+
+  /// No description provided for @templatesBreathingExtendedTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parasempatik aktivasyon'**
+  String get templatesBreathingExtendedTagline;
+
+  /// No description provided for @templatesBreathingWimHofTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Wim Hof'**
+  String get templatesBreathingWimHofTitle;
+
+  /// No description provided for @templatesBreathingWimHofTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Enerji ve dayanıklılık'**
+  String get templatesBreathingWimHofTagline;
+
+  /// No description provided for @templatesRoutineMorningTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabah rutini'**
+  String get templatesRoutineMorningTitle;
+
+  /// No description provided for @templatesRoutineMorningTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'İdeal bir güne başlangıç'**
+  String get templatesRoutineMorningTagline;
+
+  /// No description provided for @templatesRoutineEveningTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akşam rutini'**
+  String get templatesRoutineEveningTitle;
+
+  /// No description provided for @templatesRoutineEveningTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dinlenme ve hazırlık'**
+  String get templatesRoutineEveningTagline;
+
+  /// No description provided for @templatesRoutineDeepWorkTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derin iş bloğu'**
+  String get templatesRoutineDeepWorkTitle;
+
+  /// No description provided for @templatesRoutineDeepWorkTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'90 dk odak seansı'**
+  String get templatesRoutineDeepWorkTagline;
+
+  /// No description provided for @templatesDietMediterraneanTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akdeniz diyeti'**
+  String get templatesDietMediterraneanTitle;
+
+  /// No description provided for @templatesDietMediterraneanTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dengeli uzun vade'**
+  String get templatesDietMediterraneanTagline;
+
+  /// No description provided for @templatesDietLowCarbTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düşük karbonhidrat'**
+  String get templatesDietLowCarbTitle;
+
+  /// No description provided for @templatesDietLowCarbTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kan şekeri kontrolü'**
+  String get templatesDietLowCarbTagline;
+
+  /// No description provided for @templatesDietFasting168Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aralıklı oruç 16/8'**
+  String get templatesDietFasting168Title;
+
+  /// No description provided for @templatesDietFasting168Tagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metabolik fleksibilite'**
+  String get templatesDietFasting168Tagline;
+
+  /// No description provided for @templatesWorkoutPplTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Push / Pull / Legs'**
+  String get templatesWorkoutPplTitle;
+
+  /// No description provided for @templatesWorkoutPplTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasik hipertrofi'**
+  String get templatesWorkoutPplTagline;
+
+  /// No description provided for @templatesWorkoutFullBodyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm vücut'**
+  String get templatesWorkoutFullBodyTitle;
+
+  /// No description provided for @templatesWorkoutFullBodyTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç düzeyi'**
+  String get templatesWorkoutFullBodyTagline;
+
+  /// No description provided for @templatesWorkoutZone2Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zone 2 kardiyo'**
+  String get templatesWorkoutZone2Title;
+
+  /// No description provided for @templatesWorkoutZone2Tagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mitokondriyal kapasite'**
+  String get templatesWorkoutZone2Tagline;
+
+  /// No description provided for @templatesSleepHygieneTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku hijyeni protokolü'**
+  String get templatesSleepHygieneTitle;
+
+  /// No description provided for @templatesSleepHygieneTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sirkadiyen sıfırlama'**
+  String get templatesSleepHygieneTagline;
+
+  /// No description provided for @templatesSleepBlueLightTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mavi ışık diyeti'**
+  String get templatesSleepBlueLightTitle;
+
+  /// No description provided for @templatesSleepBlueLightTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Melatonin koruması'**
+  String get templatesSleepBlueLightTagline;
+
+  /// No description provided for @todayMoodTrendEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz ruh hali kaydın yok. Bugünü kaydederek başla.'**
+  String get todayMoodTrendEmpty;
+
+  /// No description provided for @todayMoodSaveError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilemedi. Lütfen tekrar dene.'**
+  String get todayMoodSaveError;
+
+  /// No description provided for @todayMoodEmotionHappy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mutlu'**
+  String get todayMoodEmotionHappy;
+
+  /// No description provided for @todayMoodEmotionPeaceful.
+  ///
+  /// In tr, this message translates to:
+  /// **'Huzurlu'**
+  String get todayMoodEmotionPeaceful;
+
+  /// No description provided for @todayMoodEmotionMotivated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Motive'**
+  String get todayMoodEmotionMotivated;
+
+  /// No description provided for @todayMoodEmotionWorried.
+  ///
+  /// In tr, this message translates to:
+  /// **'Endişeli'**
+  String get todayMoodEmotionWorried;
+
+  /// No description provided for @todayMoodEmotionStressed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Stresli'**
+  String get todayMoodEmotionStressed;
+
+  /// No description provided for @todayMoodEmotionTired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorgun'**
+  String get todayMoodEmotionTired;
+
+  /// No description provided for @todayMoodEmotionSad.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üzgün'**
+  String get todayMoodEmotionSad;
+
+  /// No description provided for @todayMoodEmotionAngry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sinirli'**
+  String get todayMoodEmotionAngry;
+
+  /// No description provided for @todayMoodEmotionFocused.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odaklı'**
+  String get todayMoodEmotionFocused;
+
+  /// No description provided for @todayMoodEmotionJoyful.
+  ///
+  /// In tr, this message translates to:
+  /// **'Neşeli'**
+  String get todayMoodEmotionJoyful;
+
+  /// No description provided for @todayMoodEmotionGrateful.
+  ///
+  /// In tr, this message translates to:
+  /// **'Minnettar'**
+  String get todayMoodEmotionGrateful;
+
+  /// No description provided for @todayMoodEmotionAnxious.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaygılı'**
+  String get todayMoodEmotionAnxious;
+
+  /// No description provided for @todayMoodTriggerWork.
+  ///
+  /// In tr, this message translates to:
+  /// **'İş'**
+  String get todayMoodTriggerWork;
+
+  /// No description provided for @todayMoodTriggerFamily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aile'**
+  String get todayMoodTriggerFamily;
+
+  /// No description provided for @todayMoodTriggerHealth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık'**
+  String get todayMoodTriggerHealth;
+
+  /// No description provided for @todayMoodTriggerMoney.
+  ///
+  /// In tr, this message translates to:
+  /// **'Para'**
+  String get todayMoodTriggerMoney;
+
+  /// No description provided for @todayMoodTriggerRelationship.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlişki'**
+  String get todayMoodTriggerRelationship;
+
+  /// No description provided for @todayMoodTriggerSleep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku'**
+  String get todayMoodTriggerSleep;
+
+  /// No description provided for @todayMoodTriggerOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer'**
+  String get todayMoodTriggerOther;
+
+  /// No description provided for @lifeMeditationOutlineNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bir program taslağıdır — seanslar için yukarıdaki adımları kendi temponda uygula.'**
+  String get lifeMeditationOutlineNote;
+
+  /// No description provided for @financePortfolioEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz varlık eklemedin.'**
+  String get financePortfolioEmptyTitle;
+
+  /// No description provided for @financePortfolioEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahip olduğun varlıkların güncel değerini gir; net değerin ve dağılımın burada görünür.'**
+  String get financePortfolioEmptyBody;
+
+  /// No description provided for @financePortfolioAddAssetButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varlık ekle'**
+  String get financePortfolioAddAssetButton;
+
+  /// No description provided for @financePortfolioFormAddTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varlık ekle'**
+  String get financePortfolioFormAddTitle;
+
+  /// No description provided for @financePortfolioFormEditTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varlığı düzenle'**
+  String get financePortfolioFormEditTitle;
+
+  /// No description provided for @financePortfolioFieldName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varlık adı'**
+  String get financePortfolioFieldName;
+
+  /// No description provided for @financePortfolioFieldType.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tür (örn. nakit, altın, fon)'**
+  String get financePortfolioFieldType;
+
+  /// No description provided for @financePortfolioFieldValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncel değer'**
+  String get financePortfolioFieldValue;
+
+  /// No description provided for @financeFormSaveButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get financeFormSaveButton;
+
+  /// No description provided for @financeFormDeleteButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get financeFormDeleteButton;
+
+  /// No description provided for @financeAssetTypeOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'diğer'**
+  String get financeAssetTypeOther;
+
+  /// No description provided for @financeBudgetEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bütçe eklemedin.'**
+  String get financeBudgetEmptyTitle;
+
+  /// No description provided for @financeBudgetEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori başına aylık limit belirle; harcaman gerçek işlemlerden otomatik hesaplanır.'**
+  String get financeBudgetEmptyBody;
+
+  /// No description provided for @financeBudgetAddButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütçe ekle'**
+  String get financeBudgetAddButton;
+
+  /// No description provided for @financeBudgetOfTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'/ {total} bütçe'**
+  String financeBudgetOfTotal(String total);
+
+  /// No description provided for @financeBudgetConsumedPct.
+  ///
+  /// In tr, this message translates to:
+  /// **'%{percent} tüketildi'**
+  String financeBudgetConsumedPct(int percent);
+
+  /// No description provided for @financeBudgetFormAddTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütçe ekle'**
+  String get financeBudgetFormAddTitle;
+
+  /// No description provided for @financeBudgetFormEditTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütçeyi düzenle'**
+  String get financeBudgetFormEditTitle;
+
+  /// No description provided for @financeBudgetFieldCategory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori'**
+  String get financeBudgetFieldCategory;
+
+  /// No description provided for @financeBudgetFieldLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık limit'**
+  String get financeBudgetFieldLimit;
+
+  /// No description provided for @financeGoalsEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz hedef eklemedin.'**
+  String get financeGoalsEmptyTitle;
+
+  /// No description provided for @financeGoalsEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir tasarruf hedefi belirle; ilerlemeni ve tahmini bitişini takip edelim.'**
+  String get financeGoalsEmptyBody;
+
+  /// No description provided for @financeGoalsAddButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef ekle'**
+  String get financeGoalsAddButton;
+
+  /// No description provided for @financeGoalsActiveAverage.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} aktif hedef · ortalama'**
+  String financeGoalsActiveAverage(int count);
+
+  /// No description provided for @financeGoalsEtaCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'tamamlandı'**
+  String get financeGoalsEtaCompleted;
+
+  /// No description provided for @financeGoalsEtaMonths.
+  ///
+  /// In tr, this message translates to:
+  /// **'~{months} ay · ayda {amount}'**
+  String financeGoalsEtaMonths(int months, String amount);
+
+  /// No description provided for @financeGoalsEtaNoContribution.
+  ///
+  /// In tr, this message translates to:
+  /// **'aylık katkı belirlenmedi'**
+  String get financeGoalsEtaNoContribution;
+
+  /// No description provided for @financeGoalsFormAddTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef ekle'**
+  String get financeGoalsFormAddTitle;
+
+  /// No description provided for @financeGoalsFormEditTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedefi düzenle'**
+  String get financeGoalsFormEditTitle;
+
+  /// No description provided for @financeGoalsFieldName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef adı'**
+  String get financeGoalsFieldName;
+
+  /// No description provided for @financeGoalsFieldTarget.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef tutar'**
+  String get financeGoalsFieldTarget;
+
+  /// No description provided for @financeGoalsFieldCurrent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut tutar'**
+  String get financeGoalsFieldCurrent;
+
+  /// No description provided for @financeGoalsFieldMonthly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık katkı'**
+  String get financeGoalsFieldMonthly;
+
+  /// No description provided for @financeSubsEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz abonelik eklemedin.'**
+  String get financeSubsEmptyTitle;
+
+  /// No description provided for @financeSubsEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif aboneliklerini ekle; aylık toplam maliyetini tek yerde gör.'**
+  String get financeSubsEmptyBody;
+
+  /// No description provided for @financeSubsAddSubscriptionButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Abonelik ekle'**
+  String get financeSubsAddSubscriptionButton;
+
+  /// No description provided for @financeSubsActiveCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} aktif abonelik'**
+  String financeSubsActiveCount(int count);
+
+  /// No description provided for @financeSubsPerMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'/ ay'**
+  String get financeSubsPerMonth;
+
+  /// No description provided for @financeSubsPerYear.
+  ///
+  /// In tr, this message translates to:
+  /// **'/ yıl'**
+  String get financeSubsPerYear;
+
+  /// No description provided for @financeSubsFormAddTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Abonelik ekle'**
+  String get financeSubsFormAddTitle;
+
+  /// No description provided for @financeSubsFormEditTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aboneliği düzenle'**
+  String get financeSubsFormEditTitle;
+
+  /// No description provided for @financeSubsFieldName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad'**
+  String get financeSubsFieldName;
+
+  /// No description provided for @financeSubsFieldAmount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tutar'**
+  String get financeSubsFieldAmount;
+
+  /// No description provided for @financeSubsFieldCategory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori (örn. eğlence)'**
+  String get financeSubsFieldCategory;
+
+  /// No description provided for @financeSubsPeriodMonthly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık'**
+  String get financeSubsPeriodMonthly;
+
+  /// No description provided for @financeSubsPeriodYearly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıllık'**
+  String get financeSubsPeriodYearly;
+
+  /// No description provided for @diagnosticsTopBarLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayar · Tanılama'**
+  String get diagnosticsTopBarLabel;
+
+  /// No description provided for @diagnosticsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tanılama'**
+  String get diagnosticsTitle;
+
+  /// No description provided for @diagnosticsIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dosya teknik bilgiyi ve son log\'ları içerir; sorun giderme için kullanılır.'**
+  String get diagnosticsIntro;
+
+  /// No description provided for @diagnosticsGenerating.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üretiliyor...'**
+  String get diagnosticsGenerating;
+
+  /// No description provided for @diagnosticsGenerateExport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oluştur ve Dışa Aktar'**
+  String get diagnosticsGenerateExport;
+
+  /// No description provided for @diagnosticsExportFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktarma başarısız'**
+  String get diagnosticsExportFailed;
+
+  /// No description provided for @diagnosticsExportSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tanılama dışa aktarıldı'**
+  String get diagnosticsExportSuccess;
+
+  /// No description provided for @diagnosticsLastGenerated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son üretilen'**
+  String get diagnosticsLastGenerated;
+
+  /// No description provided for @diagnosticsCopyPath.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yolu kopyala'**
+  String get diagnosticsCopyPath;
+
+  /// No description provided for @diagnosticsPathCopied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yol kopyalandı'**
+  String get diagnosticsPathCopied;
+
+  /// No description provided for @settingsHouseholdBackToSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get settingsHouseholdBackToSettings;
+
+  /// No description provided for @settingsHouseholdCodeCopiedSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod panoya kopyalandı'**
+  String get settingsHouseholdCodeCopiedSnack;
+
+  /// No description provided for @aiJournalTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı Giriş'**
+  String get aiJournalTitle;
+
+  /// No description provided for @aiJournalInstruction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün ne yaptığını anlat, senin için kaydedeyim.'**
+  String get aiJournalInstruction;
+
+  /// No description provided for @aiJournalHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'örn. \"45 dk antrenman yaptım, ~500 kalori tavuklu salata yedim, 2 L su içtim, 30 dk matematik çalıştım\"'**
+  String get aiJournalHint;
+
+  /// No description provided for @aiJournalSubmitButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analiz Et ve Kaydet'**
+  String get aiJournalSubmitButton;
+
+  /// No description provided for @aiJournalStatusAnalyzing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analiz ediliyor…'**
+  String get aiJournalStatusAnalyzing;
+
+  /// No description provided for @aiJournalStatusApplying.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulanıyor…'**
+  String get aiJournalStatusApplying;
+
+  /// No description provided for @aiJournalStatusCancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal edildi.'**
+  String get aiJournalStatusCancelled;
+
+  /// No description provided for @aiJournalStatusApplied.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} işlem uygulandı'**
+  String aiJournalStatusApplied(int count);
+
+  /// No description provided for @aiJournalStatusError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hata: {error}'**
+  String aiJournalStatusError(String error);
+
+  /// No description provided for @routinesBuilderSaveFailedSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilemedi: {error}'**
+  String routinesBuilderSaveFailedSnack(String error);
 }
 
 class _AppLocalizationsDelegate

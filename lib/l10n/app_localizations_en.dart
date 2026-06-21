@@ -7401,4 +7401,1662 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financeDeleteConfirm => 'Delete';
+
+  @override
+  String get healthStressHistoryEmpty => 'No stress entries yet';
+
+  @override
+  String get healthTrainingEmpty =>
+      'No training programs yet. Add your first to get started.';
+
+  @override
+  String get healthTrainingNewProgram => 'New program';
+
+  @override
+  String get healthTrainingEditProgram => 'Edit program';
+
+  @override
+  String get healthTrainingProgramName => 'Program name';
+
+  @override
+  String get healthTrainingTypeStrength => 'Strength';
+
+  @override
+  String get healthTrainingTypeCardio => 'Cardio';
+
+  @override
+  String get healthTrainingTypeStretch => 'Stretch';
+
+  @override
+  String get healthTrainingTypeSport => 'Sport';
+
+  @override
+  String get healthTrainingWeeklyFrequency => 'Weekly frequency';
+
+  @override
+  String get healthTrainingDurationMin => 'Duration (min)';
+
+  @override
+  String get healthTrainingIntensityLow => 'Low';
+
+  @override
+  String get healthTrainingIntensityModerate => 'Moderate';
+
+  @override
+  String get healthTrainingIntensityHigh => 'High';
+
+  @override
+  String get healthTrainingNotes => 'Notes';
+
+  @override
+  String get healthTrainingActive => 'Active';
+
+  @override
+  String get healthTrainingCancel => 'Cancel';
+
+  @override
+  String get healthTrainingSave => 'Save';
+
+  @override
+  String get healthTrainingUnnamed => 'Unnamed';
+
+  @override
+  String get healthTrainingPerWeekShort => 'x/week';
+
+  @override
+  String get healthTrainingMinutesShort => 'min';
+
+  @override
+  String get healthNutritionEmpty =>
+      'No nutrition plans yet. Add your first to get started.';
+
+  @override
+  String get healthNutritionAddPlan => 'Add plan';
+
+  @override
+  String get healthNutritionNewPlan => 'New plan';
+
+  @override
+  String get healthNutritionEditPlan => 'Edit plan';
+
+  @override
+  String get healthNutritionPlanName => 'Plan name';
+
+  @override
+  String get healthNutritionTypeDaily => 'Daily';
+
+  @override
+  String get healthNutritionTypeWeekly => 'Weekly';
+
+  @override
+  String get healthNutritionTargetCalories => 'Target calories';
+
+  @override
+  String get healthNutritionProteinG => 'Protein (g)';
+
+  @override
+  String get healthNutritionCarbsG => 'Carbs (g)';
+
+  @override
+  String get healthNutritionFatsG => 'Fats (g)';
+
+  @override
+  String get healthNutritionMealsPerDay => 'Meals per day';
+
+  @override
+  String healthNutritionMealsCount(int count) {
+    return '$count meals';
+  }
+
+  @override
+  String get healthNutritionNotes => 'Notes';
+
+  @override
+  String get healthNutritionActive => 'Active';
+
+  @override
+  String get healthNutritionCancel => 'Cancel';
+
+  @override
+  String get healthNutritionSave => 'Save';
+
+  @override
+  String get healthNutritionUnnamed => 'Unnamed';
+
+  @override
+  String get healthNutritionKcalShort => 'kcal';
+
+  @override
+  String get healthMedsEmpty =>
+      'No medications or supplements yet. Add your first to get started.';
+
+  @override
+  String get healthMedsAddItem => 'Add medication / supplement';
+
+  @override
+  String get healthMedsNewItem => 'New item';
+
+  @override
+  String get healthMedsEditItem => 'Edit item';
+
+  @override
+  String get healthMedsName => 'Name';
+
+  @override
+  String get healthMedsTypeMedication => 'Medication';
+
+  @override
+  String get healthMedsTypeSupplement => 'Supplement';
+
+  @override
+  String get healthMedsDose => 'Dose';
+
+  @override
+  String get healthMedsFrequencyDaily => 'Daily';
+
+  @override
+  String get healthMedsFrequencyWeekly => 'Weekly';
+
+  @override
+  String get healthMedsNotes => 'Notes';
+
+  @override
+  String get healthMedsActive => 'Active';
+
+  @override
+  String get healthMedsCancel => 'Cancel';
+
+  @override
+  String get healthMedsSave => 'Save';
+
+  @override
+  String get healthMedsUnnamed => 'Unnamed';
+
+  @override
+  String get healthRoutineEmpty =>
+      'No routines yet. Add your first to get started.';
+
+  @override
+  String get healthRoutineAddRoutine => 'Add routine';
+
+  @override
+  String get healthRoutineNewRoutine => 'New routine';
+
+  @override
+  String get healthRoutineEditRoutine => 'Edit routine';
+
+  @override
+  String get healthRoutineName => 'Routine name';
+
+  @override
+  String get healthRoutineTypeDaily => 'Daily';
+
+  @override
+  String get healthRoutineTypeWeekly => 'Weekly';
+
+  @override
+  String get healthRoutineCategoryHealth => 'Health';
+
+  @override
+  String get healthRoutineCategoryMindset => 'Mindset';
+
+  @override
+  String get healthRoutineCategoryMobility => 'Mobility';
+
+  @override
+  String get healthRoutineCategoryRecovery => 'Recovery';
+
+  @override
+  String get healthRoutineNotes => 'Notes';
+
+  @override
+  String get healthRoutineReminder => 'Reminder';
+
+  @override
+  String get healthRoutineActive => 'Active';
+
+  @override
+  String get healthRoutineCancel => 'Cancel';
+
+  @override
+  String get healthRoutineSave => 'Save';
+
+  @override
+  String get healthRoutineUnnamed => 'Unnamed';
+
+  @override
+  String get healthRecoveryScreenTitle => 'Recovery Center';
+
+  @override
+  String get healthRecoveryLogTooltip => 'Log sleep data';
+
+  @override
+  String get healthRecoveryAasmDisclaimer =>
+      'Sleep scoring based on AASM recommendations. HRV and Resting HR use personal baseline trends, not universal thresholds.';
+
+  @override
+  String get healthRecoveryEmpty =>
+      'No recovery data yet. Log sleep, HRV, or heart-rate data to see your recovery insights.';
+
+  @override
+  String get healthRecoveryEmptyCta => 'Log sleep data';
+
+  @override
+  String get healthRecoverySleepError => 'Error loading sleep data';
+
+  @override
+  String get healthRecoverySleepDurationTitle => 'Sleep Duration';
+
+  @override
+  String healthRecoverySevenDayAvg(String hours) {
+    return '7-day avg: ${hours}h';
+  }
+
+  @override
+  String get healthRecoveryMeetsAasm => 'Meets AASM';
+
+  @override
+  String get healthRecoveryBelowAasm => 'Below AASM (7h+)';
+
+  @override
+  String get healthRecoverySleepDebtTitle => 'Sleep Debt (7-day)';
+
+  @override
+  String healthRecoverySleepDebtValue(String hours) {
+    return '$hours hours below AASM target';
+  }
+
+  @override
+  String get healthRecoveryHrvTitle => 'HRV (RMSSD) Baseline';
+
+  @override
+  String get healthRecoveryHrvNote =>
+      'Personal 21-day baseline. No universal thresholds applied.';
+
+  @override
+  String get healthRecoveryRhrTitle => 'Resting Heart Rate Baseline';
+
+  @override
+  String get healthRecoveryRhrNote =>
+      'Elevated RHR above personal baseline may indicate incomplete recovery.';
+
+  @override
+  String get healthRecoveryUnitMs => 'ms';
+
+  @override
+  String get healthRecoveryUnitBpm => 'bpm';
+
+  @override
+  String healthRecoveryCurrentValue(String value, String unit) {
+    return 'Current: $value $unit';
+  }
+
+  @override
+  String healthRecoveryBaselineValue(String value, String unit) {
+    return 'Baseline: $value $unit';
+  }
+
+  @override
+  String get healthRecoveryReadinessTitle => 'Readiness Score';
+
+  @override
+  String get healthStressScreenTitle => 'Stress & Mind';
+
+  @override
+  String get healthStressLogTooltip => 'Log stress data';
+
+  @override
+  String get healthStressPss10Title => 'PSS-10 Stress Assessment';
+
+  @override
+  String healthStressPss10LatestScore(int score) {
+    return 'Latest Score: $score/40';
+  }
+
+  @override
+  String get healthStressPss10InterpretLow => 'Low perceived stress';
+
+  @override
+  String get healthStressPss10InterpretModerate => 'Moderate perceived stress';
+
+  @override
+  String get healthStressPss10InterpretHigh => 'High perceived stress';
+
+  @override
+  String healthStressPss10Completed(String date) {
+    return 'Completed: $date';
+  }
+
+  @override
+  String get healthStressPss10NotTaken =>
+      'No PSS-10 assessment completed yet. Complete it for accurate stress scoring.';
+
+  @override
+  String get healthStressPss10Retake => 'Retake PSS-10';
+
+  @override
+  String get healthStressPss10Take => 'Take PSS-10';
+
+  @override
+  String get healthStressPss10Citation =>
+      'PSS-10: Validated 10-item perceived stress scale (Cohen et al., 1983)';
+
+  @override
+  String get healthStressDailyLogTitle => 'Daily Stress Log';
+
+  @override
+  String healthStressDailySummary(int count, String average) {
+    return 'This week: $count entries, $average';
+  }
+
+  @override
+  String get healthStressDailyHint =>
+      'Quick daily input (0-10). Used when PSS-10 is unavailable.';
+
+  @override
+  String get healthStressLogToday => 'Log Today\'s Stress';
+
+  @override
+  String get healthStressBreathworkTitle => 'Breathwork & Meditation';
+
+  @override
+  String healthStressBreathworkSessions(int count) {
+    return '$count sessions this week';
+  }
+
+  @override
+  String get healthStressBreathworkNote =>
+      'Behavioral modifier: adds up to +5 to stress score (cap)';
+
+  @override
+  String get healthStressMoodTitle => 'Mood & Cognitive';
+
+  @override
+  String get healthStressMoodEmpty =>
+      'No mood entries this period. Log your mood from the Today screen.';
+
+  @override
+  String get healthStressMoodSummaryTitle => 'Mood Summary';
+
+  @override
+  String healthStressMoodCount(int count) {
+    return '$count mood entries this period';
+  }
+
+  @override
+  String get healthStressCorrelationTitle => 'Correlation Insights';
+
+  @override
+  String get healthStressCorrelationEmpty =>
+      'Stress vs Sleep vs HRV correlations will appear here when sufficient data is available.';
+
+  @override
+  String get healthStressCorrelationNote =>
+      'Correlation does not imply causation. These are observational patterns only.';
+
+  @override
+  String get healthPss10ResultTitle => 'Your PSS-10 Score';
+
+  @override
+  String get healthPss10InterpretLow => 'Low perceived stress';
+
+  @override
+  String get healthPss10InterpretModerate => 'Moderate perceived stress';
+
+  @override
+  String get healthPss10InterpretHigh => 'High perceived stress';
+
+  @override
+  String get healthPss10ResultDisclaimer =>
+      'This score reflects your perceived stress over the past month. It is not a clinical diagnosis. If you are experiencing significant stress, consider speaking with a healthcare professional.';
+
+  @override
+  String get healthPss10Done => 'Done';
+
+  @override
+  String get healthPss10Reference =>
+      'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthPss10Heading => 'Perceived Stress Scale (PSS-10)';
+
+  @override
+  String get healthPss10Instructions =>
+      'For each question, select how often you have felt or thought a certain way during the last month.';
+
+  @override
+  String get healthPss10ReverseScored => '(reverse scored)';
+
+  @override
+  String get healthPss10Submit => 'Submit';
+
+  @override
+  String healthPss10AnsweredCount(int count) {
+    return '$count/10 Answered';
+  }
+
+  @override
+  String get healthPss10OptionNever => 'Never';
+
+  @override
+  String get healthPss10OptionAlmostNever => 'Almost Never';
+
+  @override
+  String get healthPss10OptionSometimes => 'Sometimes';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'Fairly Often';
+
+  @override
+  String get healthPss10OptionVeryOften => 'Very Often';
+
+  @override
+  String get healthPss10Question1 =>
+      'In the last month, how often have you been upset because of something that happened unexpectedly?';
+
+  @override
+  String get healthPss10Question2 =>
+      'In the last month, how often have you felt that you were unable to control the important things in your life?';
+
+  @override
+  String get healthPss10Question3 =>
+      'In the last month, how often have you felt nervous and stressed?';
+
+  @override
+  String get healthPss10Question4 =>
+      'In the last month, how often have you felt confident about your ability to handle your personal problems?';
+
+  @override
+  String get healthPss10Question5 =>
+      'In the last month, how often have you felt that things were going your way?';
+
+  @override
+  String get healthPss10Question6 =>
+      'In the last month, how often have you found that you could not cope with all the things that you had to do?';
+
+  @override
+  String get healthPss10Question7 =>
+      'In the last month, how often have you been able to control irritations in your life?';
+
+  @override
+  String get healthPss10Question8 =>
+      'In the last month, how often have you felt that you were on top of things?';
+
+  @override
+  String get healthPss10Question9 =>
+      'In the last month, how often have you been angered because of things that were outside of your control?';
+
+  @override
+  String get healthPss10Question10 =>
+      'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?';
+
+  @override
+  String get healthTimelineMilestonesHeading => 'Health Milestones';
+
+  @override
+  String get healthTimelineEmpty =>
+      'No milestones yet. Continue tracking to build your health timeline.';
+
+  @override
+  String get healthTimelineLoadError => 'Error loading timeline';
+
+  @override
+  String get healthTimelinePreventiveTitle => 'Preventive Screenings';
+
+  @override
+  String get healthTimelineDueOverdue => 'Due / Overdue';
+
+  @override
+  String get healthTimelineUpcoming => 'Upcoming';
+
+  @override
+  String get healthTimelinePreventiveDisclaimer =>
+      'General health awareness reminders. Consult your healthcare provider for personalized recommendations.';
+
+  @override
+  String get healthAnalyticsCorrelationTitle => 'Correlation Matrix';
+
+  @override
+  String get healthAnalyticsNeedsMoreData =>
+      'Analysis needs at least a few weeks of data';
+
+  @override
+  String get healthAnalyticsPerformanceTitle => 'Performance Analysis';
+
+  @override
+  String get healthAnalyticsNoPerformanceIssues =>
+      'No performance issues detected';
+
+  @override
+  String get healthAnalyticsDeficiencyTitle => 'Deficiency Detection';
+
+  @override
+  String get healthAnalyticsNoDeficiencies => 'No deficiencies detected';
+
+  @override
+  String get healthAnalyticsInjuryTitle => 'Injury Prediction';
+
+  @override
+  String get healthAnalyticsLoadError => 'Couldn\'t load data';
+
+  @override
+  String get healthFitnessLoadError => 'Couldn\'t load data';
+
+  @override
+  String get educationAnalyticsEmpty =>
+      'No study activity yet. Your analytics appear here once you add subjects and log sessions.';
+
+  @override
+  String get educationAnalyticsNoSubjects => 'No logged study in this range.';
+
+  @override
+  String get educationAnalyticsError => 'Couldn\'t load analytics.';
+
+  @override
+  String get educationAnalyticsUnitHours => 'h';
+
+  @override
+  String get educationAnalyticsUnitDays => 'days';
+
+  @override
+  String get trackersTitle => 'Trackers';
+
+  @override
+  String get trackersAddTooltip => 'Add tracker';
+
+  @override
+  String get trackersSegmentActive => 'Active';
+
+  @override
+  String get trackersSegmentArchived => 'Archived';
+
+  @override
+  String get trackersEmptyActive => 'No trackers yet.';
+
+  @override
+  String get trackersEmptyArchived => 'No archived trackers.';
+
+  @override
+  String get trackersMenuEdit => 'Edit';
+
+  @override
+  String get trackersMenuPin => 'Pin';
+
+  @override
+  String get trackersMenuUnpin => 'Unpin';
+
+  @override
+  String get trackersMenuMoveUp => 'Move pinned up';
+
+  @override
+  String get trackersMenuMoveDown => 'Move pinned down';
+
+  @override
+  String get trackersMenuArchive => 'Archive';
+
+  @override
+  String get trackersMenuUnarchive => 'Unarchive';
+
+  @override
+  String get trackersMaxPinned => 'Max 6 pinned';
+
+  @override
+  String get trackersInvalidTarget => 'Invalid target value';
+
+  @override
+  String get trackersSheetNewTitle => 'New Tracker';
+
+  @override
+  String get trackersSheetEditTitle => 'Edit Tracker';
+
+  @override
+  String get trackersFieldTitle => 'Title';
+
+  @override
+  String get trackersFieldValueType => 'Value type';
+
+  @override
+  String get trackersFieldUnit => 'Unit (optional)';
+
+  @override
+  String get trackersFieldEnableTarget => 'Enable target';
+
+  @override
+  String get trackersFieldTargetValue => 'Target value';
+
+  @override
+  String get trackersFieldTargetDirection => 'Target direction';
+
+  @override
+  String get trackersFieldAggregation => 'Aggregation';
+
+  @override
+  String get trackersFieldScaleMin => 'Scale min';
+
+  @override
+  String get trackersFieldScaleMax => 'Scale max';
+
+  @override
+  String get trackersFieldIcon => 'Icon';
+
+  @override
+  String get trackersFieldColor => 'Color';
+
+  @override
+  String get trackersDirectionAtLeast => 'At least';
+
+  @override
+  String get trackersDirectionAtMost => 'At most';
+
+  @override
+  String get trackersDirectionExact => 'Exact';
+
+  @override
+  String get trackersAggregationSum => 'Sum';
+
+  @override
+  String get trackersAggregationAverage => 'Average';
+
+  @override
+  String get trackersAggregationLast => 'Last';
+
+  @override
+  String get trackersButtonCancel => 'Cancel';
+
+  @override
+  String get trackersButtonSave => 'Save';
+
+  @override
+  String get trackersTypeBoolean => 'Boolean';
+
+  @override
+  String get trackersTypeText => 'Text';
+
+  @override
+  String get trackersTypeScale => 'Scale';
+
+  @override
+  String get trackersTypeNumeric => 'Numeric';
+
+  @override
+  String trackersTypeNumericWithUnit(String unit) {
+    return 'Numeric ($unit)';
+  }
+
+  @override
+  String get trackersIconFitness => 'Fitness';
+
+  @override
+  String get trackersIconFood => 'Food';
+
+  @override
+  String get trackersIconMoney => 'Money';
+
+  @override
+  String get trackersIconRead => 'Read';
+
+  @override
+  String get trackersIconMood => 'Mood';
+
+  @override
+  String get trackersIconWater => 'Water';
+
+  @override
+  String get trackersIconSleep => 'Sleep';
+
+  @override
+  String get trackersIconCheck => 'Check';
+
+  @override
+  String get trackersColorDefault => 'Default';
+
+  @override
+  String get trackersColorBlue => 'Blue';
+
+  @override
+  String get trackersColorGreen => 'Green';
+
+  @override
+  String get trackersColorOrange => 'Orange';
+
+  @override
+  String get trackersColorPurple => 'Purple';
+
+  @override
+  String get trackersColorPink => 'Pink';
+
+  @override
+  String get trackerDetailTitle => 'Tracker';
+
+  @override
+  String get trackerDetailNotFound => 'Tracker not found';
+
+  @override
+  String get trackerDetailAddEntryTooltip => 'Add entry';
+
+  @override
+  String get trackerDetailEmptyEntries => 'No entries yet.';
+
+  @override
+  String get trackerDetailMenuEdit => 'Edit';
+
+  @override
+  String get trackerDetailMenuDelete => 'Delete';
+
+  @override
+  String get trackerDetailDeleteDialogTitle => 'Delete entry?';
+
+  @override
+  String get trackerDetailDeleteDialogBody =>
+      'This will remove the entry from your tracker.';
+
+  @override
+  String get trackerDetailButtonCancel => 'Cancel';
+
+  @override
+  String get trackerDetailButtonDelete => 'Delete';
+
+  @override
+  String get trackerDetailButtonSave => 'Save';
+
+  @override
+  String get trackerDetailEntrySheetNewTitle => 'New Entry';
+
+  @override
+  String get trackerDetailEntrySheetEditTitle => 'Edit Entry';
+
+  @override
+  String get trackerDetailPickDate => 'Pick date';
+
+  @override
+  String get trackerDetailPickTime => 'Pick time';
+
+  @override
+  String get trackerDetailEntryDone => 'Done';
+
+  @override
+  String trackerDetailEntryValueWithUnit(String unit) {
+    return 'Value ($unit)';
+  }
+
+  @override
+  String get trackerDetailEntryFieldText => 'Text';
+
+  @override
+  String get trackerDetailEntryFieldValue => 'Value';
+
+  @override
+  String trackerDetailEntryFieldValueWithUnit(String unit) {
+    return 'Value ($unit)';
+  }
+
+  @override
+  String get trackerDetailEntryFieldNote => 'Note (optional)';
+
+  @override
+  String get trackerDetailValueDone => 'Done';
+
+  @override
+  String get trackerDetailValueNotDone => 'Not done';
+
+  @override
+  String get trackerDetailValueText => 'Text';
+
+  @override
+  String get trackerDetailTypeBoolean => 'Boolean';
+
+  @override
+  String get trackerDetailTypeText => 'Text';
+
+  @override
+  String get trackerDetailTypeScale => 'Scale';
+
+  @override
+  String get trackerDetailTypeNumeric => 'Numeric';
+
+  @override
+  String trackerDetailTypeNumericWithUnit(String unit) {
+    return 'Numeric ($unit)';
+  }
+
+  @override
+  String get archiveTitle => 'Archive Center';
+
+  @override
+  String get archiveActionCancel => 'Cancel';
+
+  @override
+  String get archiveActionSelect => 'Select';
+
+  @override
+  String get archiveSearchLabel => 'Search archived categories';
+
+  @override
+  String get archiveEmptyTitle => 'No archived categories';
+
+  @override
+  String get archiveEmptyMessage => 'Archived categories will show up here.';
+
+  @override
+  String archiveArchivedOn(String date) {
+    return 'Archived $date';
+  }
+
+  @override
+  String get archiveMenuUnarchive => 'Unarchive';
+
+  @override
+  String get archiveMenuDeletePermanently => 'Delete Permanently';
+
+  @override
+  String archiveSelectedCount(int count) {
+    return 'Selected: $count';
+  }
+
+  @override
+  String get archiveBulkDelete => 'Delete';
+
+  @override
+  String archiveBulkUnarchive(int count) {
+    return 'Unarchive ($count)';
+  }
+
+  @override
+  String archiveUnarchiveOneTitle(String title) {
+    return 'Unarchive \"$title\"?';
+  }
+
+  @override
+  String get archiveUnarchiveManyTitle => 'Unarchive selected categories?';
+
+  @override
+  String get archiveDialogCancel => 'Cancel';
+
+  @override
+  String get archiveDialogUnarchive => 'Unarchive';
+
+  @override
+  String get archiveDialogDeletePermanently => 'Delete Permanently';
+
+  @override
+  String archiveDeleteOneTitle(String title) {
+    return 'Delete \"$title\" permanently?';
+  }
+
+  @override
+  String get archiveDeleteOneBody =>
+      'This action cannot be undone. All entries for this tracker will be permanently deleted.';
+
+  @override
+  String archiveDeleteManyTitle(int count) {
+    return 'Delete $count categories permanently?';
+  }
+
+  @override
+  String get archiveDeleteManyBody =>
+      'This action cannot be undone. All entries for these trackers will be permanently deleted.';
+
+  @override
+  String get archiveSnackRestored => 'Restored';
+
+  @override
+  String get archiveSnackDeleted => 'Deleted permanently';
+
+  @override
+  String archiveSnackDeletedMany(int count) {
+    return '$count categories deleted permanently';
+  }
+
+  @override
+  String get archiveDateToday => 'today';
+
+  @override
+  String get archiveDateYesterday => 'yesterday';
+
+  @override
+  String archiveDateDaysAgo(int count) {
+    return '$count days ago';
+  }
+
+  @override
+  String archiveDateOn(int year, int month, int day) {
+    return 'on $month/$day/$year';
+  }
+
+  @override
+  String get exportTitle => 'Export';
+
+  @override
+  String get exportSectionFormat => 'Format';
+
+  @override
+  String get exportSectionCategory => 'Category';
+
+  @override
+  String get exportSectionDateRange => 'Date range';
+
+  @override
+  String get exportSectionPreview => 'Preview';
+
+  @override
+  String get exportAllCategories => 'All categories';
+
+  @override
+  String exportCategoryArchivedSuffix(String title) {
+    return '$title (archived)';
+  }
+
+  @override
+  String get exportFieldCategory => 'Category';
+
+  @override
+  String get exportIncludeArchived => 'Include archived categories';
+
+  @override
+  String get exportRangeCustom => 'Custom';
+
+  @override
+  String exportPreviewWillExport(int count) {
+    return 'Will export: $count entries';
+  }
+
+  @override
+  String exportPreviewSkipped(int count) {
+    return 'Skipped invalid: $count';
+  }
+
+  @override
+  String exportPreviewRange(String start, String end) {
+    return 'Range: $start → $end';
+  }
+
+  @override
+  String exportPreviewCategory(String label) {
+    return 'Category: $label';
+  }
+
+  @override
+  String get exportButtonExport => 'Export to file';
+
+  @override
+  String get exportButtonExporting => 'Exporting...';
+
+  @override
+  String get exportLastPathTitle => 'Last export path';
+
+  @override
+  String get exportCopyPath => 'Copy path';
+
+  @override
+  String get exportSnackPathCopied => 'Path copied';
+
+  @override
+  String get exportErrorTitle => 'Export failed';
+
+  @override
+  String get exportSnackFailed => 'Export failed';
+
+  @override
+  String get exportSnackDone => 'Exported';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String searchTabEntries(int count) {
+    return 'Entries ($count)';
+  }
+
+  @override
+  String searchTabCategories(int count) {
+    return 'Categories ($count)';
+  }
+
+  @override
+  String get searchLoadingTitle => 'Loading';
+
+  @override
+  String get searchLoadingMessage => 'Preparing search…';
+
+  @override
+  String get searchTypeToSearchTitle => 'Type to search';
+
+  @override
+  String get searchEntriesHint => 'Search entries by note, value, or category.';
+
+  @override
+  String get searchCategoriesHint => 'Search categories by title.';
+
+  @override
+  String get searchNoResultsTitle => 'No results';
+
+  @override
+  String get searchNoResultsMessage => 'Try another search.';
+
+  @override
+  String searchShowingLatest(int count) {
+    return 'Showing latest $count (refine to see more)';
+  }
+
+  @override
+  String get searchFieldLabel => 'Search';
+
+  @override
+  String get searchFilterAll => 'All';
+
+  @override
+  String get searchFilterCustom => 'Custom';
+
+  @override
+  String get searchIncludeArchived => 'Include archived';
+
+  @override
+  String get searchFieldCategory => 'Category';
+
+  @override
+  String get searchAllCategories => 'All categories';
+
+  @override
+  String get searchCategoryArchived => 'Archived';
+
+  @override
+  String get searchCategoryActive => 'Active';
+
+  @override
+  String get searchErrorTitle => 'Failed to load search';
+
+  @override
+  String get healthLogsTitle => 'Health Logs';
+
+  @override
+  String get healthLogsLoadingTitle => 'Loading logs';
+
+  @override
+  String get healthLogsLoadingMessage => 'Fetching recent health logs...';
+
+  @override
+  String get healthLogsErrorTitle => 'Failed to load logs';
+
+  @override
+  String get healthLogsRetry => 'Retry';
+
+  @override
+  String get healthLogsFilterAll => 'All';
+
+  @override
+  String get healthLogsFilterError => 'Error';
+
+  @override
+  String get healthLogsFilterWarn => 'Warn';
+
+  @override
+  String get healthLogsFilterInfo => 'Info';
+
+  @override
+  String get healthLogsCopy => 'Copy';
+
+  @override
+  String get healthLogsExport => 'Export';
+
+  @override
+  String get healthLogsClear => 'Clear';
+
+  @override
+  String healthLogsShowingLatest(int count) {
+    return 'Showing latest $count';
+  }
+
+  @override
+  String get healthLogsEmptyTitle => 'No logs yet';
+
+  @override
+  String get healthLogsEmptyMessage => 'Health logs will appear here.';
+
+  @override
+  String get healthLogsEmptyFilterTitle => 'No logs for this filter';
+
+  @override
+  String get healthLogsEmptyFilterMessage => 'Try another filter.';
+
+  @override
+  String get healthLogsSnackCopied => 'Copied';
+
+  @override
+  String get healthLogsExportUnsupported => 'Export not supported yet';
+
+  @override
+  String healthLogsExportedTo(String path) {
+    return 'Exported to $path';
+  }
+
+  @override
+  String get healthLogsExportFailed => 'Export failed';
+
+  @override
+  String get healthLogsClearDialogTitle => 'Clear all health logs?';
+
+  @override
+  String get healthLogsClearDialogBody =>
+      'This will permanently remove all logs.';
+
+  @override
+  String get healthLogsDialogCancel => 'Cancel';
+
+  @override
+  String get healthLogsDialogClear => 'Clear';
+
+  @override
+  String get healthLogsSnackCleared => 'Logs cleared';
+
+  @override
+  String get calendarTitle => 'Archive';
+
+  @override
+  String get calendarEmptyDay => 'No entries for this day.';
+
+  @override
+  String get calendarUnknownLabel => 'Unknown';
+
+  @override
+  String calendarKcal(int calories) {
+    return '$calories kcal';
+  }
+
+  @override
+  String monthlyTitle(int year, String month) {
+    return 'Monthly • $year-$month';
+  }
+
+  @override
+  String get monthlyPrevTooltip => 'Prev';
+
+  @override
+  String get monthlyNextTooltip => 'Next';
+
+  @override
+  String monthlyBestStreak(int count) {
+    return 'Best streak: $count';
+  }
+
+  @override
+  String get monthlyWeekdayMon => 'Mon';
+
+  @override
+  String get monthlyWeekdayTue => 'Tue';
+
+  @override
+  String get monthlyWeekdayWed => 'Wed';
+
+  @override
+  String get monthlyWeekdayThu => 'Thu';
+
+  @override
+  String get monthlyWeekdayFri => 'Fri';
+
+  @override
+  String get monthlyWeekdaySat => 'Sat';
+
+  @override
+  String get monthlyWeekdaySun => 'Sun';
+
+  @override
+  String monthlyDayDone(int done, int total) {
+    return 'Done: $done/$total';
+  }
+
+  @override
+  String templatesMetaMarkerCount(int count) {
+    return '$count markers';
+  }
+
+  @override
+  String templatesMetaMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String templatesMetaHours(int hours) {
+    return '$hours hours';
+  }
+
+  @override
+  String templatesMetaWeeks(int weeks) {
+    return '$weeks weeks';
+  }
+
+  @override
+  String templatesMetaDaysPerWeek(int days) {
+    return '$days days / week';
+  }
+
+  @override
+  String get templatesMetaFastCycle => 'Fast cycle';
+
+  @override
+  String get templatesMetaSustainable => 'Sustainable';
+
+  @override
+  String get templatesMetaLowCarbGrams => '< 100 g carbs';
+
+  @override
+  String get templatesMetaMinuteRange => '45-60 min';
+
+  @override
+  String get templatesMetaDaily => 'Daily';
+
+  @override
+  String get templatesDomainBloodwork => 'Blood';
+
+  @override
+  String get templatesDomainBreathing => 'Breathing';
+
+  @override
+  String get templatesDomainRoutine => 'Routine';
+
+  @override
+  String get templatesDomainDiet => 'Diet';
+
+  @override
+  String get templatesDomainWorkout => 'Workout';
+
+  @override
+  String get templatesDomainSleep => 'Sleep';
+
+  @override
+  String get templatesBreathingBoxTitle => 'Box breathing';
+
+  @override
+  String get templatesBreathingBoxTagline => 'Balance and focus';
+
+  @override
+  String get templatesBreathing478Title => '4-7-8 technique';
+
+  @override
+  String get templatesBreathing478Tagline => 'Calm before sleep';
+
+  @override
+  String get templatesBreathingCoherentTitle => 'Coherent breathing';
+
+  @override
+  String get templatesBreathingCoherentTagline => 'Heart rate variability';
+
+  @override
+  String get templatesBreathingTriangleTitle => 'Triangle breathing';
+
+  @override
+  String get templatesBreathingTriangleTagline => 'A simple start';
+
+  @override
+  String get templatesBreathingExtendedTitle => 'Extended exhale';
+
+  @override
+  String get templatesBreathingExtendedTagline => 'Parasympathetic activation';
+
+  @override
+  String get templatesBreathingWimHofTitle => 'Wim Hof';
+
+  @override
+  String get templatesBreathingWimHofTagline => 'Energy and resilience';
+
+  @override
+  String get templatesRoutineMorningTitle => 'Morning routine';
+
+  @override
+  String get templatesRoutineMorningTagline => 'Start to an ideal day';
+
+  @override
+  String get templatesRoutineEveningTitle => 'Evening routine';
+
+  @override
+  String get templatesRoutineEveningTagline => 'Rest and prepare';
+
+  @override
+  String get templatesRoutineDeepWorkTitle => 'Deep work block';
+
+  @override
+  String get templatesRoutineDeepWorkTagline => '90 min focus session';
+
+  @override
+  String get templatesDietMediterraneanTitle => 'Mediterranean diet';
+
+  @override
+  String get templatesDietMediterraneanTagline => 'Balanced long term';
+
+  @override
+  String get templatesDietLowCarbTitle => 'Low carb';
+
+  @override
+  String get templatesDietLowCarbTagline => 'Blood sugar control';
+
+  @override
+  String get templatesDietFasting168Title => 'Intermittent fasting 16/8';
+
+  @override
+  String get templatesDietFasting168Tagline => 'Metabolic flexibility';
+
+  @override
+  String get templatesWorkoutPplTitle => 'Push / Pull / Legs';
+
+  @override
+  String get templatesWorkoutPplTagline => 'Classic hypertrophy';
+
+  @override
+  String get templatesWorkoutFullBodyTitle => 'Full body';
+
+  @override
+  String get templatesWorkoutFullBodyTagline => 'Beginner level';
+
+  @override
+  String get templatesWorkoutZone2Title => 'Zone 2 cardio';
+
+  @override
+  String get templatesWorkoutZone2Tagline => 'Mitochondrial capacity';
+
+  @override
+  String get templatesSleepHygieneTitle => 'Sleep hygiene protocol';
+
+  @override
+  String get templatesSleepHygieneTagline => 'Circadian reset';
+
+  @override
+  String get templatesSleepBlueLightTitle => 'Blue light diet';
+
+  @override
+  String get templatesSleepBlueLightTagline => 'Melatonin protection';
+
+  @override
+  String get todayMoodTrendEmpty =>
+      'No mood entries yet. Start by logging today.';
+
+  @override
+  String get todayMoodSaveError => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get todayMoodEmotionHappy => 'Happy';
+
+  @override
+  String get todayMoodEmotionPeaceful => 'Peaceful';
+
+  @override
+  String get todayMoodEmotionMotivated => 'Motivated';
+
+  @override
+  String get todayMoodEmotionWorried => 'Worried';
+
+  @override
+  String get todayMoodEmotionStressed => 'Stressed';
+
+  @override
+  String get todayMoodEmotionTired => 'Tired';
+
+  @override
+  String get todayMoodEmotionSad => 'Sad';
+
+  @override
+  String get todayMoodEmotionAngry => 'Angry';
+
+  @override
+  String get todayMoodEmotionFocused => 'Focused';
+
+  @override
+  String get todayMoodEmotionJoyful => 'Joyful';
+
+  @override
+  String get todayMoodEmotionGrateful => 'Grateful';
+
+  @override
+  String get todayMoodEmotionAnxious => 'Anxious';
+
+  @override
+  String get todayMoodTriggerWork => 'Work';
+
+  @override
+  String get todayMoodTriggerFamily => 'Family';
+
+  @override
+  String get todayMoodTriggerHealth => 'Health';
+
+  @override
+  String get todayMoodTriggerMoney => 'Money';
+
+  @override
+  String get todayMoodTriggerRelationship => 'Relationship';
+
+  @override
+  String get todayMoodTriggerSleep => 'Sleep';
+
+  @override
+  String get todayMoodTriggerOther => 'Other';
+
+  @override
+  String get lifeMeditationOutlineNote =>
+      'This is a program outline — work through the steps above at your own pace.';
+
+  @override
+  String get financePortfolioEmptyTitle => 'You haven\'t added any assets yet.';
+
+  @override
+  String get financePortfolioEmptyBody =>
+      'Enter the current value of the assets you own; your net worth and allocation appear here.';
+
+  @override
+  String get financePortfolioAddAssetButton => 'Add asset';
+
+  @override
+  String get financePortfolioFormAddTitle => 'Add asset';
+
+  @override
+  String get financePortfolioFormEditTitle => 'Edit asset';
+
+  @override
+  String get financePortfolioFieldName => 'Asset name';
+
+  @override
+  String get financePortfolioFieldType => 'Type (e.g. cash, gold, fund)';
+
+  @override
+  String get financePortfolioFieldValue => 'Current value';
+
+  @override
+  String get financeFormSaveButton => 'Save';
+
+  @override
+  String get financeFormDeleteButton => 'Delete';
+
+  @override
+  String get financeAssetTypeOther => 'other';
+
+  @override
+  String get financeBudgetEmptyTitle => 'You haven\'t added any budgets yet.';
+
+  @override
+  String get financeBudgetEmptyBody =>
+      'Set a monthly limit per category; your spending is calculated automatically from real transactions.';
+
+  @override
+  String get financeBudgetAddButton => 'Add budget';
+
+  @override
+  String financeBudgetOfTotal(String total) {
+    return '/ $total budget';
+  }
+
+  @override
+  String financeBudgetConsumedPct(int percent) {
+    return '$percent% used';
+  }
+
+  @override
+  String get financeBudgetFormAddTitle => 'Add budget';
+
+  @override
+  String get financeBudgetFormEditTitle => 'Edit budget';
+
+  @override
+  String get financeBudgetFieldCategory => 'Category';
+
+  @override
+  String get financeBudgetFieldLimit => 'Monthly limit';
+
+  @override
+  String get financeGoalsEmptyTitle => 'You haven\'t added any goals yet.';
+
+  @override
+  String get financeGoalsEmptyBody =>
+      'Set a savings goal; we\'ll track your progress and estimated finish.';
+
+  @override
+  String get financeGoalsAddButton => 'Add goal';
+
+  @override
+  String financeGoalsActiveAverage(int count) {
+    return '$count active goals · average';
+  }
+
+  @override
+  String get financeGoalsEtaCompleted => 'completed';
+
+  @override
+  String financeGoalsEtaMonths(int months, String amount) {
+    return '~$months months · $amount/month';
+  }
+
+  @override
+  String get financeGoalsEtaNoContribution => 'no monthly contribution set';
+
+  @override
+  String get financeGoalsFormAddTitle => 'Add goal';
+
+  @override
+  String get financeGoalsFormEditTitle => 'Edit goal';
+
+  @override
+  String get financeGoalsFieldName => 'Goal name';
+
+  @override
+  String get financeGoalsFieldTarget => 'Target amount';
+
+  @override
+  String get financeGoalsFieldCurrent => 'Current amount';
+
+  @override
+  String get financeGoalsFieldMonthly => 'Monthly contribution';
+
+  @override
+  String get financeSubsEmptyTitle =>
+      'You haven\'t added any subscriptions yet.';
+
+  @override
+  String get financeSubsEmptyBody =>
+      'Add your active subscriptions; see your total monthly cost in one place.';
+
+  @override
+  String get financeSubsAddSubscriptionButton => 'Add subscription';
+
+  @override
+  String financeSubsActiveCount(int count) {
+    return '$count active subscriptions';
+  }
+
+  @override
+  String get financeSubsPerMonth => '/ mo';
+
+  @override
+  String get financeSubsPerYear => '/ yr';
+
+  @override
+  String get financeSubsFormAddTitle => 'Add subscription';
+
+  @override
+  String get financeSubsFormEditTitle => 'Edit subscription';
+
+  @override
+  String get financeSubsFieldName => 'Name';
+
+  @override
+  String get financeSubsFieldAmount => 'Amount';
+
+  @override
+  String get financeSubsFieldCategory => 'Category (e.g. entertainment)';
+
+  @override
+  String get financeSubsPeriodMonthly => 'Monthly';
+
+  @override
+  String get financeSubsPeriodYearly => 'Yearly';
+
+  @override
+  String get diagnosticsTopBarLabel => 'Settings · Diagnostics';
+
+  @override
+  String get diagnosticsTitle => 'Diagnostics';
+
+  @override
+  String get diagnosticsIntro =>
+      'This file contains technical info and recent logs; it\'s used for troubleshooting.';
+
+  @override
+  String get diagnosticsGenerating => 'Generating...';
+
+  @override
+  String get diagnosticsGenerateExport => 'Generate & Export';
+
+  @override
+  String get diagnosticsExportFailed => 'Export failed';
+
+  @override
+  String get diagnosticsExportSuccess => 'Diagnostics exported';
+
+  @override
+  String get diagnosticsLastGenerated => 'Last generated';
+
+  @override
+  String get diagnosticsCopyPath => 'Copy path';
+
+  @override
+  String get diagnosticsPathCopied => 'Path copied';
+
+  @override
+  String get settingsHouseholdBackToSettings => 'Settings';
+
+  @override
+  String get settingsHouseholdCodeCopiedSnack => 'Code copied to clipboard';
+
+  @override
+  String get aiJournalTitle => 'Quick Entry';
+
+  @override
+  String get aiJournalInstruction =>
+      'Tell me what you did today and I\'ll log it for you.';
+
+  @override
+  String get aiJournalHint =>
+      'e.g. \"Worked out for 45min, ate chicken salad ~500cal, drank 2L water, studied math for 30min\"';
+
+  @override
+  String get aiJournalSubmitButton => 'Analyze & Log';
+
+  @override
+  String get aiJournalStatusAnalyzing => 'Analyzing…';
+
+  @override
+  String get aiJournalStatusApplying => 'Applying…';
+
+  @override
+  String get aiJournalStatusCancelled => 'Cancelled.';
+
+  @override
+  String aiJournalStatusApplied(int count) {
+    return 'Applied $count actions';
+  }
+
+  @override
+  String aiJournalStatusError(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String routinesBuilderSaveFailedSnack(String error) {
+    return 'Couldn\'t save: $error';
+  }
 }

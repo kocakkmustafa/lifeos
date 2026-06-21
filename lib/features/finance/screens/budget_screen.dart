@@ -98,6 +98,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
   }
 
   Widget _emptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -110,17 +111,17 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           const Icon(Icons.savings_outlined,
               size: 32, color: LifeTokens.inkTertiary),
           const SizedBox(height: 12),
-          Text('Henüz bütçe eklemedin.',
+          Text(l10n.financeBudgetEmptyTitle,
               style: LifeType.body(context)
                   .copyWith(color: LifeTokens.inkSecondary)),
           const SizedBox(height: 4),
-          Text('Kategori başına aylık limit belirle; harcaman gerçek\nişlemlerden otomatik hesaplanır.',
+          Text(l10n.financeBudgetEmptyBody,
               textAlign: TextAlign.center,
               style: LifeType.caption(context)
                   .copyWith(color: LifeTokens.inkTertiary)),
           const SizedBox(height: 16),
           LifeButton(
-            label: 'Bütçe ekle',
+            label: l10n.financeBudgetAddButton,
             icon: Icons.add,
             onPressed: () => _showBudgetForm(context),
           ),
@@ -147,7 +148,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           children: [
             Text('$symbol${_fmt(totalSpent)}', style: LifeType.numLarge(context)),
             const SizedBox(width: 8),
-            Text('/ $symbol${_fmt(totalLimit)} bütçe',
+            Text(l10n.financeBudgetOfTotal('$symbol${_fmt(totalLimit)}'),
                 style: LifeType.numCaption(context).copyWith(fontSize: 13)),
           ],
         ),
@@ -171,7 +172,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           ),
         ),
         const SizedBox(height: 6),
-        Text('%${(pct * 100).round()} tüketildi',
+        Text(l10n.financeBudgetConsumedPct((pct * 100).round()),
             style: LifeType.numCaption(context).copyWith(fontSize: 11)),
         const SizedBox(height: LifeTokens.space5),
         Text(l10n.financeBudgetSectionCategories,
@@ -264,6 +265,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
   }
 
   Future<void> _showBudgetForm(BuildContext context, {BudgetRow? row}) async {
+    final l10n = AppLocalizations.of(context)!;
     final categoryCtrl = TextEditingController(text: row?.category ?? '');
     final limitCtrl =
         TextEditingController(text: row == null ? '' : _fmt(row.limit));
@@ -282,23 +284,27 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(row == null ? 'Bütçe ekle' : 'Bütçeyi düzenle',
+            Text(row == null
+                    ? l10n.financeBudgetFormAddTitle
+                    : l10n.financeBudgetFormEditTitle,
                 style: LifeType.h2(context)),
             const SizedBox(height: 16),
             TextField(
               controller: categoryCtrl,
-              decoration: const InputDecoration(labelText: 'Kategori'),
+              decoration:
+                  InputDecoration(labelText: l10n.financeBudgetFieldCategory),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: limitCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Aylık limit'),
+              decoration:
+                  InputDecoration(labelText: l10n.financeBudgetFieldLimit),
             ),
             const SizedBox(height: 20),
             LifeButton(
-              label: 'Kaydet',
+              label: l10n.financeFormSaveButton,
               onPressed: () async {
                 final category = categoryCtrl.text.trim();
                 final limit = double.tryParse(
@@ -318,7 +324,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
             if (row != null) ...[
               const SizedBox(height: 8),
               LifeButton.ghost(
-                label: 'Sil',
+                label: l10n.financeFormDeleteButton,
                 onPressed: () async {
                   final confirmed = await _confirmDelete(context);
                   if (!confirmed) return;

@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-class MoodTrackerScreen extends StatefulWidget {
+class MoodTrackerScreen extends ConsumerStatefulWidget {
   const MoodTrackerScreen({super.key});
 
   @override
-  State<MoodTrackerScreen> createState() => _MoodTrackerScreenState();
+  ConsumerState<MoodTrackerScreen> createState() => _MoodTrackerScreenState();
 }
 
-class _MoodTrackerScreenState extends State<MoodTrackerScreen>
+class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen>
     with SingleTickerProviderStateMixin {
   int _selectedMood = 3; // 1-5 scale, default Normal
   double _energyLevel = 5.0;
@@ -24,29 +27,31 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
   late AnimationController _saveAnimController;
   late Animation<double> _saveScaleAnim;
 
+  // Canonical emotion/trigger keys — stored internally and as `factors`;
+  // displayed via localized labels (see `_emotionLabel` / `_triggerLabel`).
   static const _emotions = [
-    'Mutlu',
-    'Huzurlu',
-    'Motive',
-    'Endiseli',
-    'Stresli',
-    'Yorgun',
-    'Uzgun',
-    'Sinirli',
-    'Odakli',
-    'Neseli',
-    'Minnettar',
-    'Kaygili',
+    'happy',
+    'peaceful',
+    'motivated',
+    'worried',
+    'stressed',
+    'tired',
+    'sad',
+    'angry',
+    'focused',
+    'joyful',
+    'grateful',
+    'anxious',
   ];
 
   static const _triggers = [
-    'Is',
-    'Aile',
-    'Saglik',
-    'Para',
-    'Iliski',
-    'Uyku',
-    'Diger',
+    'work',
+    'family',
+    'health',
+    'money',
+    'relationship',
+    'sleep',
+    'other',
   ];
 
   static const _moodEmojis = ['😞', '😔', '😐', '😊', '😄'];
@@ -56,17 +61,6 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
     LifeTokens.inkTertiary,
     LifeTokens.success,
     LifeTokens.accent,
-  ];
-
-  // Mock 7-day trend data
-  static final _trendData = [
-    3,
-    4,
-    2,
-    4,
-    5,
-    3,
-    0, // 0 = today, not yet logged
   ];
 
   @override
@@ -152,7 +146,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                   children: _emotions
                       .map((e) => _buildChip(
                             context: context,
-                            label: e,
+                            label: _emotionLabel(context, e),
                             selected: _selectedEmotions.contains(e),
                             onTap: () => setState(() {
                               if (_selectedEmotions.contains(e)) {
@@ -184,7 +178,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
                   children: _triggers
                       .map((t) => _buildChip(
                             context: context,
-                            label: t,
+                            label: _triggerLabel(context, t),
                             selected: _selectedTriggers.contains(t),
                             onTap: () => setState(() {
                               if (_selectedTriggers.contains(t)) {
@@ -306,73 +300,113 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
       l10n.todayWeekdayShortSat,
       l10n.todayWeekdayShortSun,
     ];
-    // Align to today
-    final today = DateTime.now().weekday; // 1=Mon
-    final reorderedDays = <String>[];
-    final reorderedData = <int>[];
-    for (var i = 0; i < 7; i++) {
-      final idx = (today - 7 + i) % 7;
-      reorderedDays.add(days[idx]);
-      reorderedData.add(_trendData[i]);
-    }
+
+    // Real mood history (last 30 days). Empty when nothing has been logged.
+    final historyAsync = ref.watch(moodHistoryProvider);
 
     return GlassSection(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(AppLocalizations.of(context)!.todaySectionLast7Days,
+          Text(l10n.todaySectionLast7Days,
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 16),
-          SizedBox(
-            height: 80,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: List.generate(7, (i) {
-                final val = reorderedData[i];
-                final isToday = i == 6;
-                final barHeight =
-                    val > 0 ? (val / 5 * 56).clamp(8.0, 56.0) : 8.0;
-                final color =
-                    val > 0 ? _moodColors[val - 1] : LifeTokens.line;
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    if (val > 0)
-                      Text(_moodEmojis[val - 1],
-                          style: const TextStyle(fontSize: 14)),
-                    const SizedBox(height: 4),
-                    Container(
-                      width: 22,
-                      height: barHeight,
-                      decoration: BoxDecoration(
-                        color: isToday
-                            ? color
-                            : color.withValues(alpha: val > 0 ? 0.5 : 1.0),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      reorderedDays[i],
-                      style: LifeType.caption(context).copyWith(
-                        color: isToday
-                            ? LifeTokens.inkPrimary
-                            : LifeTokens.inkTertiary,
-                        fontSize: 10,
-                        fontWeight:
-                            isToday ? FontWeight.w600 : FontWeight.w400,
-                      ),
-                    ),
-                  ],
-                );
-              }),
+          historyAsync.when(
+            loading: () => const SizedBox(
+              height: 80,
+              child: Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
             ),
+            error: (_, _) => EmptyState(
+              message: l10n.todayMoodTrendEmpty,
+              icon: Icons.mood_outlined,
+            ),
+            data: (entries) {
+              // Map logged moods to their day (yyyy-mm-dd) for fast lookup.
+              final byDay = <String, int>{};
+              for (final e in entries) {
+                final key = _dayKey(e.date);
+                byDay.putIfAbsent(key, () => e.mood.clamp(0, 5));
+              }
+              if (byDay.isEmpty) {
+                return EmptyState(
+                  message: l10n.todayMoodTrendEmpty,
+                  icon: Icons.mood_outlined,
+                );
+              }
+
+              // Build the trailing 7-day window ending today.
+              final now = DateTime.now();
+              final windowDays = <String>[];
+              final windowData = <int>[];
+              for (var i = 6; i >= 0; i--) {
+                final d = DateTime(now.year, now.month, now.day)
+                    .subtract(Duration(days: i));
+                windowDays.add(days[d.weekday - 1]);
+                windowData.add(byDay[_dayKey(d)] ?? 0);
+              }
+
+              return SizedBox(
+                height: 80,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: List.generate(7, (i) {
+                    final val = windowData[i];
+                    final isToday = i == 6;
+                    final barHeight =
+                        val > 0 ? (val / 5 * 56).clamp(8.0, 56.0) : 8.0;
+                    final color =
+                        val > 0 ? _moodColors[val - 1] : LifeTokens.line;
+                    return Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (val > 0)
+                          Text(_moodEmojis[val - 1],
+                              style: const TextStyle(fontSize: 14)),
+                        const SizedBox(height: 4),
+                        Container(
+                          width: 22,
+                          height: barHeight,
+                          decoration: BoxDecoration(
+                            color: isToday
+                                ? color
+                                : color.withValues(
+                                    alpha: val > 0 ? 0.5 : 1.0),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          windowDays[i],
+                          style: LifeType.caption(context).copyWith(
+                            color: isToday
+                                ? LifeTokens.inkPrimary
+                                : LifeTokens.inkTertiary,
+                            fontSize: 10,
+                            fontWeight:
+                                isToday ? FontWeight.w600 : FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
+                ),
+              );
+            },
           ),
         ],
       ),
     );
   }
+
+  String _dayKey(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   Widget _buildMoodSelector(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -534,43 +568,132 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen>
 
   Color _emotionColor(String emotion) {
     switch (emotion) {
-      case 'Mutlu':
-      case 'Neseli':
+      case 'happy':
+      case 'joyful':
         return LifeTokens.success;
-      case 'Huzurlu':
-      case 'Minnettar':
+      case 'peaceful':
+      case 'grateful':
         return LifeTokens.accent;
-      case 'Motive':
-      case 'Odakli':
+      case 'motivated':
+      case 'focused':
         return LifeTokens.accent;
-      case 'Endiseli':
-      case 'Kaygili':
+      case 'worried':
+      case 'anxious':
         return LifeTokens.warning;
-      case 'Stresli':
-      case 'Sinirli':
+      case 'stressed':
+      case 'angry':
         return LifeTokens.danger;
-      case 'Yorgun':
-      case 'Uzgun':
+      case 'tired':
+      case 'sad':
         return LifeTokens.domainLife;
       default:
         return LifeTokens.inkSecondary;
     }
   }
 
-  void _save() {
-    _saveAnimController.forward().then((_) {
-      _saveAnimController.reverse();
-    });
-    setState(() => _saved = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.todayMoodSavedSnack,
-            style: LifeType.body(context)
-                .copyWith(color: LifeTokens.bgPrimary)),
-        backgroundColor: LifeTokens.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
+  String _emotionLabel(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (key) {
+      case 'happy':
+        return l10n.todayMoodEmotionHappy;
+      case 'peaceful':
+        return l10n.todayMoodEmotionPeaceful;
+      case 'motivated':
+        return l10n.todayMoodEmotionMotivated;
+      case 'worried':
+        return l10n.todayMoodEmotionWorried;
+      case 'stressed':
+        return l10n.todayMoodEmotionStressed;
+      case 'tired':
+        return l10n.todayMoodEmotionTired;
+      case 'sad':
+        return l10n.todayMoodEmotionSad;
+      case 'angry':
+        return l10n.todayMoodEmotionAngry;
+      case 'focused':
+        return l10n.todayMoodEmotionFocused;
+      case 'joyful':
+        return l10n.todayMoodEmotionJoyful;
+      case 'grateful':
+        return l10n.todayMoodEmotionGrateful;
+      case 'anxious':
+        return l10n.todayMoodEmotionAnxious;
+      default:
+        return key;
+    }
+  }
+
+  String _triggerLabel(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (key) {
+      case 'work':
+        return l10n.todayMoodTriggerWork;
+      case 'family':
+        return l10n.todayMoodTriggerFamily;
+      case 'health':
+        return l10n.todayMoodTriggerHealth;
+      case 'money':
+        return l10n.todayMoodTriggerMoney;
+      case 'relationship':
+        return l10n.todayMoodTriggerRelationship;
+      case 'sleep':
+        return l10n.todayMoodTriggerSleep;
+      case 'other':
+        return l10n.todayMoodTriggerOther;
+      default:
+        return key;
+    }
+  }
+
+  Future<void> _save() async {
+    // Persist to the brain (mood + energy measurement cells). Emotions and
+    // triggers are stored as `factors` so the correlation engine can use them.
+    // Energy slider is 1-10; the brain stores a 1-5 scale, so map it.
+    final energy1to5 = ((_energyLevel / 2).round()).clamp(1, 5);
+    final factors = <String>[..._selectedEmotions, ..._selectedTriggers];
+
+    try {
+      await ref.read(moodBrainControllerProvider).submit(
+            MoodEntry(
+              mood: _selectedMood.clamp(1, 5),
+              energy: energy1to5,
+              factors: factors,
+              date: DateTime.now(),
+            ),
+          );
+      // Refresh today's entry + the trend chart.
+      ref.invalidate(moodTodayProvider);
+      ref.invalidate(moodHistoryProvider);
+
+      if (!mounted) return;
+      _saveAnimController.forward().then((_) {
+        _saveAnimController.reverse();
+      });
+      setState(() => _saved = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.todayMoodSavedSnack,
+              style: LifeType.body(context)
+                  .copyWith(color: LifeTokens.bgPrimary)),
+          backgroundColor: LifeTokens.success,
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.todayMoodSaveError,
+              style: LifeType.body(context)
+                  .copyWith(color: LifeTokens.bgPrimary)),
+          backgroundColor: LifeTokens.danger,
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
+    }
   }
 }

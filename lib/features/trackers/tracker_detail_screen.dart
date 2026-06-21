@@ -6,6 +6,7 @@ import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/utils/icon_resolver.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class TrackerDetailScreen extends ConsumerWidget {
   const TrackerDetailScreen({super.key, required this.trackerId});
@@ -14,6 +15,7 @@ class TrackerDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final tracker = ref.watch(trackerByIdProvider(trackerId));
     final allEntries = ref.watch(trackerEntriesProvider);
     final entries = allEntries
@@ -24,12 +26,12 @@ class TrackerDetailScreen extends ConsumerWidget {
     if (tracker == null) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Tracker'),
+          title: Text(l10n.trackerDetailTitle),
           leading: Navigator.of(context).canPop()
               ? BackButton(onPressed: () => Navigator.of(context).maybePop())
               : null,
         ),
-        body: const Center(child: Text('Tracker not found')),
+        body: Center(child: Text(l10n.trackerDetailNotFound)),
       );
     }
 
@@ -43,7 +45,7 @@ class TrackerDetailScreen extends ConsumerWidget {
           IconButton(
             onPressed: () => _openEntrySheet(context, ref, tracker),
             icon: const Icon(Icons.add),
-            tooltip: 'Add entry',
+            tooltip: l10n.trackerDetailAddEntryTooltip,
             key: const Key('tracker_add_entry'),
           ),
         ],
@@ -51,11 +53,11 @@ class TrackerDetailScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _trackerHeader(tracker),
+          _trackerHeader(l10n, tracker),
           const SizedBox(height: 12),
           if (entries.isEmpty)
             Text(
-              'No entries yet.',
+              l10n.trackerDetailEmptyEntries,
               style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant),
             )
@@ -66,7 +68,7 @@ class TrackerDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _trackerHeader(Tracker tracker) {
+  Widget _trackerHeader(AppLocalizations l10n, Tracker tracker) {
     return Card(
       child: ListTile(
         leading: CircleAvatar(
@@ -78,7 +80,7 @@ class TrackerDetailScreen extends ConsumerWidget {
           ),
         ),
         title: Text(tracker.title),
-        subtitle: Text(_typeLabel(tracker.valueType, tracker.unit)),
+        subtitle: Text(_typeLabel(l10n, tracker.valueType, tracker.unit)),
       ),
     );
   }
@@ -89,7 +91,8 @@ class TrackerDetailScreen extends ConsumerWidget {
     Tracker tracker,
     TrackerEntry entry,
   ) {
-    final valueLabel = _formatValue(tracker, entry);
+    final l10n = AppLocalizations.of(context)!;
+    final valueLabel = _formatValue(l10n, tracker, entry);
     return Card(
       child: ListTile(
         title: Text(valueLabel),
@@ -97,14 +100,14 @@ class TrackerDetailScreen extends ConsumerWidget {
         trailing: PopupMenuButton<_EntryAction>(
           onSelected: (action) =>
               _handleEntryAction(context, ref, tracker, entry, action),
-          itemBuilder: (context) => const [
+          itemBuilder: (context) => [
             PopupMenuItem(
               value: _EntryAction.edit,
-              child: Text('Edit'),
+              child: Text(l10n.trackerDetailMenuEdit),
             ),
             PopupMenuItem(
               value: _EntryAction.delete,
-              child: Text('Delete'),
+              child: Text(l10n.trackerDetailMenuDelete),
             ),
           ],
         ),
@@ -123,20 +126,20 @@ class TrackerDetailScreen extends ConsumerWidget {
       case _EntryAction.edit:
         await _openEntrySheet(context, ref, tracker, entry: entry);
       case _EntryAction.delete:
+        final l10n = AppLocalizations.of(context)!;
         final ok = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Delete entry?'),
-            content:
-                const Text('This will remove the entry from your tracker.'),
+            title: Text(l10n.trackerDetailDeleteDialogTitle),
+            content: Text(l10n.trackerDetailDeleteDialogBody),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: Text(l10n.trackerDetailButtonCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Delete'),
+                child: Text(l10n.trackerDetailButtonDelete),
               ),
             ],
           ),
@@ -173,6 +176,7 @@ class TrackerDetailScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       builder: (context) {
+        final l10n = AppLocalizations.of(context)!;
         return StatefulBuilder(
           builder: (context, setState) {
             return Padding(
@@ -186,7 +190,9 @@ class TrackerDetailScreen extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    entry == null ? 'New Entry' : 'Edit Entry',
+                    entry == null
+                        ? l10n.trackerDetailEntrySheetNewTitle
+                        : l10n.trackerDetailEntrySheetEditTitle,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 12),
@@ -206,7 +212,7 @@ class TrackerDetailScreen extends ConsumerWidget {
                             setState(() => selectedDate = picked);
                           }
                         },
-                        child: const Text('Pick date'),
+                        child: Text(l10n.trackerDetailPickDate),
                       ),
                       TextButton(
                         onPressed: () async {
@@ -226,14 +232,14 @@ class TrackerDetailScreen extends ConsumerWidget {
                             });
                           }
                         },
-                        child: const Text('Pick time'),
+                        child: Text(l10n.trackerDetailPickTime),
                       ),
                     ],
                   ),
                   if (isBoolean)
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Done'),
+                      title: Text(l10n.trackerDetailEntryDone),
                       value: boolValue,
                       onChanged: (v) => setState(() => boolValue = v),
                     )
@@ -241,7 +247,7 @@ class TrackerDetailScreen extends ConsumerWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Value (${tracker.unit})'),
+                        Text(l10n.trackerDetailEntryValueWithUnit(tracker.unit)),
                         Slider(
                           value: scaleValue,
                           min: tracker.scaleMin ?? 0,
@@ -264,16 +270,19 @@ class TrackerDetailScreen extends ConsumerWidget {
                             ),
                       decoration: InputDecoration(
                         labelText: isText
-                            ? 'Text'
-                            : 'Value${tracker.unit.isEmpty ? '' : ' (${tracker.unit})'}',
+                            ? l10n.trackerDetailEntryFieldText
+                            : (tracker.unit.isEmpty
+                                ? l10n.trackerDetailEntryFieldValue
+                                : l10n.trackerDetailEntryFieldValueWithUnit(
+                                    tracker.unit)),
                       ),
                     ),
                   const SizedBox(height: 8),
                   TextField(
                     key: const Key('entry_note_input'),
                     controller: noteController,
-                    decoration:
-                        const InputDecoration(labelText: 'Note (optional)'),
+                    decoration: InputDecoration(
+                        labelText: l10n.trackerDetailEntryFieldNote),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -281,7 +290,7 @@ class TrackerDetailScreen extends ConsumerWidget {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => Navigator.pop(context, false),
-                          child: const Text('Cancel'),
+                          child: Text(l10n.trackerDetailButtonCancel),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -289,7 +298,7 @@ class TrackerDetailScreen extends ConsumerWidget {
                         child: FilledButton(
                           key: const Key('entry_save_button'),
                           onPressed: () => Navigator.pop(context, true),
-                          child: const Text('Save'),
+                          child: Text(l10n.trackerDetailButtonSave),
                         ),
                       ),
                     ],
@@ -341,12 +350,17 @@ class TrackerDetailScreen extends ConsumerWidget {
     ref.read(appRefreshProvider.notifier).bump();
   }
 
-  String _formatValue(Tracker tracker, TrackerEntry entry) {
+  String _formatValue(
+      AppLocalizations l10n, Tracker tracker, TrackerEntry entry) {
     switch (tracker.valueType) {
       case TrackerValueType.boolean:
-        return entry.valueBool == true ? 'Done' : 'Not done';
+        return entry.valueBool == true
+            ? l10n.trackerDetailValueDone
+            : l10n.trackerDetailValueNotDone;
       case TrackerValueType.text:
-        return entry.valueText?.isNotEmpty == true ? entry.valueText! : 'Text';
+        return entry.valueText?.isNotEmpty == true
+            ? entry.valueText!
+            : l10n.trackerDetailValueText;
       case TrackerValueType.scale:
       case TrackerValueType.numeric:
       default:
@@ -355,17 +369,20 @@ class TrackerDetailScreen extends ConsumerWidget {
     }
   }
 
-  String _typeLabel(TrackerValueType type, String unit) {
+  String _typeLabel(
+      AppLocalizations l10n, TrackerValueType type, String unit) {
     switch (type) {
       case TrackerValueType.boolean:
-        return 'Boolean';
+        return l10n.trackerDetailTypeBoolean;
       case TrackerValueType.text:
-        return 'Text';
+        return l10n.trackerDetailTypeText;
       case TrackerValueType.scale:
-        return 'Scale';
+        return l10n.trackerDetailTypeScale;
       case TrackerValueType.numeric:
       default:
-        return unit.isEmpty ? 'Numeric' : 'Numeric ($unit)';
+        return unit.isEmpty
+            ? l10n.trackerDetailTypeNumeric
+            : l10n.trackerDetailTypeNumericWithUnit(unit);
     }
   }
 

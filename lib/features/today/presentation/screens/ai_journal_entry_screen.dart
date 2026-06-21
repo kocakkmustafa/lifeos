@@ -8,6 +8,8 @@ import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Quick AI journal entry screen.
 ///
@@ -33,6 +35,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   }
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context)!;
     final text = _controller.text.trim();
     if (text.isEmpty) return;
 
@@ -47,7 +50,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
 
     setState(() {
       _isProcessing = true;
-      _statusMessage = 'Analyzing…';
+      _statusMessage = l10n.aiJournalStatusAnalyzing;
     });
 
     try {
@@ -73,13 +76,13 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       if (!approved || !mounted) {
         setState(() {
           _isProcessing = false;
-          _statusMessage = 'Cancelled.';
+          _statusMessage = l10n.aiJournalStatusCancelled;
         });
         return;
       }
 
       // 3. Apply
-      setState(() => _statusMessage = 'Applying…');
+      setState(() => _statusMessage = l10n.aiJournalStatusApplying);
       final applyService = ref.read(aiEntryApplyServiceProvider);
       final count = await applyService.apply(result);
 
@@ -87,7 +90,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
 
       setState(() {
         _isProcessing = false;
-        _statusMessage = '✅ Applied $count action${count != 1 ? 's' : ''}';
+        _statusMessage = '✅ ${l10n.aiJournalStatusApplied(count)}';
       });
 
       _controller.clear();
@@ -106,21 +109,23 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
-        _statusMessage = '❌ Error: $e';
+        _statusMessage = '❌ ${l10n.aiJournalStatusError('$e')}';
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D1A),
+      backgroundColor: LifeTokens.bgPrimary,
       appBar: AppBar(
-        title: const Text('Quick Entry',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text(l10n.aiJournalTitle,
+            style: const TextStyle(
+                color: LifeTokens.inkPrimary, fontWeight: FontWeight.bold)),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: LifeTokens.inkPrimary),
       ),
       body: SafeArea(
         child: Padding(
@@ -130,9 +135,9 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
             children: [
               // Instruction
               Text(
-                'Tell me what you did today and I\'ll log it for you.',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.5),
+                l10n.aiJournalInstruction,
+                style: const TextStyle(
+                  color: LifeTokens.inkSecondary,
                   fontSize: 14,
                 ),
               ),
@@ -142,22 +147,21 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: LifeTokens.bgInset,
                     borderRadius: BorderRadius.circular(16),
-                    border:
-                        Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: LifeTokens.line),
                   ),
                   child: TextField(
                     controller: _controller,
                     maxLines: null,
                     expands: true,
                     textAlignVertical: TextAlignVertical.top,
-                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                    style: const TextStyle(
+                        color: LifeTokens.inkPrimary, fontSize: 16),
                     decoration: InputDecoration(
-                      hintText:
-                          'e.g. "Worked out for 45min, ate chicken salad ~500cal, drank 2L water, studied math for 30min"',
+                      hintText: l10n.aiJournalHint,
                       hintStyle:
-                          TextStyle(color: Colors.white.withValues(alpha: 0.2)),
+                          const TextStyle(color: LifeTokens.inkTertiary),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.all(16),
                     ),
@@ -175,11 +179,11 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
                     _statusMessage!,
                     style: TextStyle(
                       color: _statusMessage!.startsWith('✅')
-                          ? const Color(0xFF34A853)
+                          ? LifeTokens.success
                           : _statusMessage!.startsWith('⚠️') ||
                                   _statusMessage!.startsWith('❌')
-                              ? const Color(0xFFA84A3A)
-                              : const Color(0xFF8A887F),
+                              ? LifeTokens.danger
+                              : LifeTokens.inkTertiary,
                       fontSize: 13,
                     ),
                     textAlign: TextAlign.center,
@@ -190,23 +194,23 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
               ElevatedButton(
                 onPressed: _isProcessing ? null : _submit,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF457AED),
+                  backgroundColor: LifeTokens.accent,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14)),
                   disabledBackgroundColor:
-                      const Color(0xFF457AED).withValues(alpha: 0.3),
+                      LifeTokens.accent.withValues(alpha: 0.3),
                 ),
                 child: _isProcessing
                     ? const SizedBox(
                         height: 20,
                         width: 20,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Color(0xFF8A887F)),
+                            strokeWidth: 2, color: LifeTokens.inkTertiary),
                       )
-                    : const Text('Analyze & Log',
-                        style: TextStyle(
+                    : Text(l10n.aiJournalSubmitButton,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w600)),
               ),
             ],

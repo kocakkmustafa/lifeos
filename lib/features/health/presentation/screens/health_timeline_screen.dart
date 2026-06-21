@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/health/domain/services/preventive_screening_service.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
@@ -24,14 +26,16 @@ class HealthTimelineScreen extends ConsumerWidget {
     final milestonesAsync = ref.watch(healthMilestonesProvider);
     final reminders = ref.watch(preventiveRemindersProvider);
 
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6),
+      backgroundColor: LifeTokens.bgPrimary,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.healthTimelineScreenTitle,
-            style: const TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600)),
-        backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,
+        title: Text(l10n.healthTimelineScreenTitle,
+            style: const TextStyle(
+                color: LifeTokens.inkPrimary, fontWeight: FontWeight.w600)),
+        backgroundColor: LifeTokens.bgPrimary, scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF1F1E1B), size: 18),
+        iconTheme: const IconThemeData(color: LifeTokens.inkPrimary, size: 18),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -44,9 +48,9 @@ class HealthTimelineScreen extends ConsumerWidget {
 
             // Timeline
             Text(
-              'Health Milestones',
-              style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.7),
+              l10n.healthTimelineMilestonesHeading,
+              style: const TextStyle(
+                  color: LifeTokens.inkPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.w600),
             ),
@@ -54,17 +58,9 @@ class HealthTimelineScreen extends ConsumerWidget {
             milestonesAsync.when(
               data: (milestones) {
                 if (milestones.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Text(
-                        'No milestones yet. Continue tracking to build your health timeline.',
-                        style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.4),
-                            fontSize: 13),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
+                  return EmptyState(
+                    message: l10n.healthTimelineEmpty,
+                    icon: Icons.timeline,
                   );
                 }
                 return Column(
@@ -73,8 +69,8 @@ class HealthTimelineScreen extends ConsumerWidget {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => const Text('Error loading timeline',
-                  style: TextStyle(color: Color(0xFFA84A3A))),
+              error: (_, _) => Text(l10n.healthTimelineLoadError,
+                  style: const TextStyle(color: LifeTokens.danger)),
             ),
           ],
         ),
@@ -89,6 +85,7 @@ class _ScreeningRemindersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final overdue = reminders.where((r) => r.isOverdue).toList();
     final upcoming = reminders.where((r) => !r.isOverdue).toList();
 
@@ -96,17 +93,17 @@ class _ScreeningRemindersCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const GlassCardHeader(
-            title: 'Preventive Screenings',
+          GlassCardHeader(
+            title: l10n.healthTimelinePreventiveTitle,
             icon: Icons.event_note,
-            accentColor: Color(0xFF6B8E5A),
+            accentColor: LifeTokens.success,
           ),
           const SizedBox(height: 12),
           if (overdue.isNotEmpty) ...[
             Text(
-              'Due / Overdue',
-              style: TextStyle(
-                  color: const Color(0xFFA84A3A).withValues(alpha: 0.8),
+              l10n.healthTimelineDueOverdue,
+              style: const TextStyle(
+                  color: LifeTokens.danger,
                   fontSize: 11,
                   fontWeight: FontWeight.w600),
             ),
@@ -116,9 +113,9 @@ class _ScreeningRemindersCard extends StatelessWidget {
           ],
           if (upcoming.isNotEmpty) ...[
             Text(
-              'Upcoming',
-              style: TextStyle(
-                  color: const Color(0xFF6B8E5A).withValues(alpha: 0.8),
+              l10n.healthTimelineUpcoming,
+              style: const TextStyle(
+                  color: LifeTokens.success,
                   fontSize: 11,
                   fontWeight: FontWeight.w600),
             ),
@@ -129,10 +126,9 @@ class _ScreeningRemindersCard extends StatelessWidget {
           ],
           const SizedBox(height: 6),
           Text(
-            'General health awareness reminders. '
-            'Consult your healthcare provider for personalized recommendations.',
-            style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.25),
+            l10n.healthTimelinePreventiveDisclaimer,
+            style: const TextStyle(
+                color: LifeTokens.inkTertiary,
                 fontSize: 8,
                 fontStyle: FontStyle.italic),
           ),
@@ -149,7 +145,7 @@ class _ReminderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isOverdue ? const Color(0xFFA84A3A) : const Color(0xFF6B8E5A);
+    final color = isOverdue ? LifeTokens.danger : LifeTokens.success;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Container(
@@ -172,15 +168,14 @@ class _ReminderTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(reminder.title,
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8),
+                      style: const TextStyle(
+                          color: LifeTokens.inkPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.w600)),
                   Text(
                     reminder.ageRationale,
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.4),
-                        fontSize: 9),
+                    style: const TextStyle(
+                        color: LifeTokens.inkSecondary, fontSize: 9),
                   ),
                 ],
               ),
@@ -230,7 +225,7 @@ class _TimelineEntry extends StatelessWidget {
                   Expanded(
                     child: Container(
                       width: 2,
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: LifeTokens.line,
                     ),
                   ),
                 ],
@@ -257,8 +252,8 @@ class _TimelineEntry extends StatelessWidget {
                         Expanded(
                           child: Text(
                             event.description,
-                            style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.8),
+                            style: const TextStyle(
+                                color: LifeTokens.inkPrimary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600),
                           ),
@@ -268,17 +263,15 @@ class _TimelineEntry extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       '${event.date.day}/${event.date.month}/${event.date.year}',
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.3),
-                          fontSize: 9),
+                      style: const TextStyle(
+                          color: LifeTokens.inkTertiary, fontSize: 9),
                     ),
                     if (event.details != null) ...[
                       const SizedBox(height: 4),
                       Text(
                         event.details!,
-                        style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
-                            fontSize: 10),
+                        style: const TextStyle(
+                            color: LifeTokens.inkSecondary, fontSize: 10),
                       ),
                     ],
                   ],
@@ -294,17 +287,17 @@ class _TimelineEntry extends StatelessWidget {
   Color _typeColor(HealthMilestoneType type) {
     switch (type) {
       case HealthMilestoneType.labChange:
-        return const Color(0xFFC86B3C);
+        return LifeTokens.accent;
       case HealthMilestoneType.fitnessMilestone:
-        return const Color(0xFF6B8E5A);
+        return LifeTokens.success;
       case HealthMilestoneType.injury:
-        return const Color(0xFFA84A3A);
+        return LifeTokens.danger;
       case HealthMilestoneType.weightMilestone:
-        return const Color(0xFFB88A3E);
+        return LifeTokens.warning;
       case HealthMilestoneType.riskShift:
-        return const Color(0xFFC86B3C);
+        return LifeTokens.accent;
       case HealthMilestoneType.screeningCompleted:
-        return const Color(0xFF6B8E5A);
+        return LifeTokens.success;
     }
   }
 

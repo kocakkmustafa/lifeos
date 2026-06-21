@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/core/storage/hive_service.dart' as hive;
 
@@ -75,7 +74,7 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
         return list;
       }
     } catch (_) {}
-    return _mockWorkouts(from, to);
+    return [];
   }
 
   @override
@@ -122,7 +121,7 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
             .toList();
       }
     } catch (_) {}
-    return _mockCardio(from, to);
+    return [];
   }
 
   @override
@@ -160,7 +159,7 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
             .toList();
       }
     } catch (_) {}
-    return _mockNutrition(from);
+    return [];
   }
 
   @override
@@ -200,7 +199,7 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
             .toList();
       }
     } catch (_) {}
-    return _mockBloodTests();
+    return [];
   }
 
   @override
@@ -276,7 +275,7 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
             .toList();
       }
     } catch (_) {}
-    return _mockMedications();
+    return [];
   }
 
   @override
@@ -312,7 +311,7 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
             Map<String, dynamic>.from(cached));
       }
     } catch (_) {}
-    return _mockRoutine(date);
+    return null;
   }
 
   @override
@@ -383,7 +382,7 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
             .toList();
       }
     } catch (_) {}
-    return _mockMoodRecords(from, to);
+    return [];
   }
 
   @override
@@ -468,393 +467,4 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
     );
   }
 
-  // ─── Mock Data Generators ──────────────────────────────────────────────────
-
-  List<WorkoutRecord> _mockWorkouts(DateTime from, DateTime to) {
-    final rng = Random(42);
-    final workouts = <WorkoutRecord>[];
-    var day = from;
-    while (!day.isAfter(to)) {
-      if (rng.nextInt(3) != 0) {
-        workouts.add(WorkoutRecord(
-          date: day,
-          type: WorkoutType.strength,
-          programName: 'PPL Program',
-          sessionName: ['Push Day', 'Pull Day', 'Leg Day'][day.weekday % 3],
-          durationMinutes: 55 + rng.nextInt(20),
-          sets: [
-            ExerciseSet(
-                exerciseName: 'Bench Press',
-                pattern: MovementPattern.push,
-                setNumber: 1,
-                reps: 8,
-                weight: 80 + rng.nextDouble() * 10),
-            ExerciseSet(
-                exerciseName: 'Bench Press',
-                pattern: MovementPattern.push,
-                setNumber: 2,
-                reps: 8,
-                weight: 80 + rng.nextDouble() * 10),
-            ExerciseSet(
-                exerciseName: 'Squat',
-                pattern: MovementPattern.squat,
-                setNumber: 1,
-                reps: 6,
-                weight: 100 + rng.nextDouble() * 15),
-            ExerciseSet(
-                exerciseName: 'Rows',
-                pattern: MovementPattern.pull,
-                setNumber: 1,
-                reps: 10,
-                weight: 60 + rng.nextDouble() * 10),
-          ],
-          avgHeartRate: 125 + rng.nextInt(15),
-          caloriesBurned: 350 + rng.nextInt(150),
-        ));
-      }
-      day = day.add(const Duration(days: 1));
-    }
-    return workouts;
-  }
-
-  List<CardioRecord> _mockCardio(DateTime from, DateTime to) {
-    final rng = Random(42);
-    final sessions = <CardioRecord>[];
-    var day = from;
-    while (!day.isAfter(to)) {
-      if (day.weekday == 2 || day.weekday == 5) {
-        sessions.add(CardioRecord(
-          date: day,
-          activityName: 'Zone 2 Run',
-          durationMinutes: 30 + rng.nextInt(15),
-          distanceKm: 4.0 + rng.nextDouble() * 2,
-          avgHeartRate: 135 + rng.nextInt(10),
-          zoneMinutes: {
-            CardioZone.zone1: 3,
-            CardioZone.zone2: 25 + rng.nextInt(10),
-            CardioZone.zone3: rng.nextInt(5),
-          },
-          caloriesBurned: 250 + rng.nextInt(100),
-        ));
-      }
-      day = day.add(const Duration(days: 1));
-    }
-    return sessions;
-  }
-
-  List<NutritionRecord> _mockNutrition(DateTime date) {
-    return [
-      NutritionRecord(
-        date: date,
-        mealType: MealType.breakfast,
-        mealName: 'Oats + Eggs',
-        calories: 520,
-        proteinG: 35,
-        carbsG: 55,
-        fatG: 18,
-        fiberG: 8,
-        mealTime: DateTime(date.year, date.month, date.day, 8, 0),
-      ),
-      NutritionRecord(
-        date: date,
-        mealType: MealType.lunch,
-        mealName: 'Chicken + Rice',
-        calories: 680,
-        proteinG: 50,
-        carbsG: 70,
-        fatG: 20,
-        fiberG: 5,
-        magnesiumMg: 80,
-        mealTime: DateTime(date.year, date.month, date.day, 13, 0),
-      ),
-      NutritionRecord(
-        date: date,
-        mealType: MealType.dinner,
-        mealName: 'Salmon + Vegetables',
-        calories: 600,
-        proteinG: 45,
-        carbsG: 30,
-        fatG: 28,
-        fiberG: 12,
-        omega3G: 2.5,
-        vitDIu: 600,
-        mealTime: DateTime(date.year, date.month, date.day, 19, 30),
-      ),
-    ];
-  }
-
-  List<BloodTestRecord> _mockBloodTests() {
-    return [
-      BloodTestRecord(
-        date: DateTime.now().subtract(const Duration(days: 60)),
-        category: BloodTestCategory.metabolic,
-        labName: 'LabCorp',
-        markers: [
-          const BloodTestMarker(
-              name: 'HbA1c', value: 5.2, unit: '%', refLow: 4.0, refHigh: 5.6),
-          const BloodTestMarker(
-              name: 'Fasting Glucose',
-              value: 88,
-              unit: 'mg/dL',
-              refLow: 70,
-              refHigh: 100),
-          const BloodTestMarker(
-              name: 'Insulin',
-              value: 6.5,
-              unit: 'uIU/mL',
-              refLow: 2.6,
-              refHigh: 24.9),
-        ],
-      ),
-      BloodTestRecord(
-        date: DateTime.now().subtract(const Duration(days: 60)),
-        category: BloodTestCategory.lipid,
-        labName: 'LabCorp',
-        markers: [
-          const BloodTestMarker(
-              name: 'Total Cholesterol',
-              value: 195,
-              unit: 'mg/dL',
-              refLow: 125,
-              refHigh: 200),
-          const BloodTestMarker(
-              name: 'HDL', value: 58, unit: 'mg/dL', refLow: 40, refHigh: 100),
-          const BloodTestMarker(
-              name: 'LDL', value: 115, unit: 'mg/dL', refLow: 0, refHigh: 130),
-          const BloodTestMarker(
-              name: 'Triglycerides',
-              value: 110,
-              unit: 'mg/dL',
-              refLow: 0,
-              refHigh: 150),
-        ],
-      ),
-      BloodTestRecord(
-        date: DateTime.now().subtract(const Duration(days: 60)),
-        category: BloodTestCategory.vitamin,
-        labName: 'LabCorp',
-        markers: [
-          const BloodTestMarker(
-              name: 'Vitamin D',
-              value: 42,
-              unit: 'ng/mL',
-              refLow: 30,
-              refHigh: 100),
-          const BloodTestMarker(
-              name: 'Vitamin B12',
-              value: 520,
-              unit: 'pg/mL',
-              refLow: 200,
-              refHigh: 900),
-          const BloodTestMarker(
-              name: 'Iron', value: 95, unit: 'ug/dL', refLow: 60, refHigh: 170),
-          const BloodTestMarker(
-              name: 'Ferritin',
-              value: 85,
-              unit: 'ng/mL',
-              refLow: 20,
-              refHigh: 200),
-        ],
-      ),
-    ];
-  }
-
-  List<MedicationRecord> _mockMedications() {
-    return [
-      MedicationRecord(
-        name: 'Vitamin D3',
-        dosage: '5000 IU',
-        category: 'supplement',
-        startDate: DateTime.now().subtract(const Duration(days: 180)),
-        effectivenessRating: 4,
-        monthlyCost: 12,
-      ),
-      MedicationRecord(
-        name: 'Magnesium Glycinate',
-        dosage: '400 mg',
-        category: 'supplement',
-        startDate: DateTime.now().subtract(const Duration(days: 90)),
-        effectivenessRating: 5,
-        monthlyCost: 15,
-      ),
-      MedicationRecord(
-        name: 'Omega-3 Fish Oil',
-        dosage: '2000 mg',
-        category: 'supplement',
-        startDate: DateTime.now().subtract(const Duration(days: 120)),
-        effectivenessRating: 3,
-        monthlyCost: 20,
-      ),
-      MedicationRecord(
-        name: 'Creatine Monohydrate',
-        dosage: '5 g',
-        category: 'supplement',
-        startDate: DateTime.now().subtract(const Duration(days: 60)),
-        isCyclic: true,
-        cycleDaysOn: 60,
-        cycleDaysOff: 14,
-        effectivenessRating: 5,
-        monthlyCost: 10,
-      ),
-    ];
-  }
-
-  RoutineCompletionRecord _mockRoutine(DateTime date) {
-    final rng = Random(date.day);
-    return RoutineCompletionRecord(
-      date: date,
-      dailyItems: [
-        RoutineItem(
-            id: 'supplements',
-            name: 'Supplements',
-            icon: '💊',
-            frequency: RoutineFrequency.daily,
-            isCompleted: rng.nextBool(),
-            currentStreak: 12,
-            bestStreak: 30),
-        RoutineItem(
-            id: 'mobility',
-            name: 'Mobility',
-            icon: '🧘',
-            frequency: RoutineFrequency.daily,
-            isCompleted: rng.nextBool(),
-            currentStreak: 5,
-            bestStreak: 14),
-        RoutineItem(
-            id: 'stretching',
-            name: 'Stretching',
-            icon: '🤸',
-            frequency: RoutineFrequency.daily,
-            isCompleted: rng.nextBool(),
-            currentStreak: 8,
-            bestStreak: 21),
-        RoutineItem(
-            id: 'hydration',
-            name: 'Hydration Goal',
-            icon: '💧',
-            frequency: RoutineFrequency.daily,
-            isCompleted: rng.nextBool(),
-            currentStreak: 15,
-            bestStreak: 45),
-        RoutineItem(
-            id: 'steps',
-            name: '10K Steps',
-            icon: '🚶',
-            frequency: RoutineFrequency.daily,
-            isCompleted: rng.nextBool(),
-            currentStreak: 3,
-            bestStreak: 20),
-        RoutineItem(
-            id: 'sunlight',
-            name: 'Sunlight',
-            icon: '☀️',
-            frequency: RoutineFrequency.daily,
-            isCompleted: rng.nextBool(),
-            currentStreak: 7,
-            bestStreak: 18),
-        RoutineItem(
-            id: 'meditation',
-            name: 'Meditation',
-            icon: '🧠',
-            frequency: RoutineFrequency.daily,
-            isCompleted: rng.nextBool(),
-            currentStreak: 2,
-            bestStreak: 10),
-        RoutineItem(
-            id: 'breathwork',
-            name: 'Breathwork',
-            icon: '🌬️',
-            frequency: RoutineFrequency.daily,
-            isCompleted: rng.nextBool(),
-            currentStreak: 4,
-            bestStreak: 12),
-        RoutineItem(
-            id: 'cold_exposure',
-            name: 'Cold Exposure',
-            icon: '🧊',
-            frequency: RoutineFrequency.daily,
-            isCompleted: rng.nextInt(3) == 0,
-            currentStreak: 1,
-            bestStreak: 7),
-      ],
-      weeklyItems: [
-        RoutineItem(
-            id: 'strength',
-            name: 'Strength (3x)',
-            icon: '🏋️',
-            frequency: RoutineFrequency.weekly,
-            isCompleted: date.weekday >= 5,
-            currentStreak: 8,
-            bestStreak: 20),
-        RoutineItem(
-            id: 'zone2',
-            name: 'Zone 2 Cardio (2x)',
-            icon: '🏃',
-            frequency: RoutineFrequency.weekly,
-            isCompleted: date.weekday >= 4,
-            currentStreak: 6,
-            bestStreak: 15),
-        RoutineItem(
-            id: 'deload',
-            name: 'Deload Check',
-            icon: '📉',
-            frequency: RoutineFrequency.weekly,
-            isCompleted: date.weekday == 7,
-            currentStreak: 4,
-            bestStreak: 10),
-        RoutineItem(
-            id: 'grocery',
-            name: 'Grocery Prep',
-            icon: '🛒',
-            frequency: RoutineFrequency.weekly,
-            isCompleted: date.weekday >= 6,
-            currentStreak: 10,
-            bestStreak: 25),
-        RoutineItem(
-            id: 'body_measure',
-            name: 'Body Measurement',
-            icon: '📏',
-            frequency: RoutineFrequency.weekly,
-            isCompleted: date.weekday == 1,
-            currentStreak: 3,
-            bestStreak: 8),
-        RoutineItem(
-            id: 'bp_check',
-            name: 'Blood Pressure',
-            icon: '❤️',
-            frequency: RoutineFrequency.weekly,
-            isCompleted: date.weekday == 1,
-            currentStreak: 5,
-            bestStreak: 12),
-        RoutineItem(
-            id: 'recovery_day',
-            name: 'Recovery Day',
-            icon: '😴',
-            frequency: RoutineFrequency.weekly,
-            isCompleted: date.weekday == 7,
-            currentStreak: 8,
-            bestStreak: 20),
-      ],
-    );
-  }
-
-  List<MoodRecord> _mockMoodRecords(DateTime from, DateTime to) {
-    final rng = Random(42);
-    final records = <MoodRecord>[];
-    var day = from;
-    while (!day.isAfter(to)) {
-      records.add(MoodRecord(
-        date: day,
-        mood: MoodLevel.values[2 + rng.nextInt(2)],
-        anxietyScore: 2 + rng.nextInt(4),
-        burnoutScore: 1 + rng.nextInt(3),
-        mentalClarity: 5 + rng.nextInt(4),
-        deepWorkHours: 2 + rng.nextDouble() * 4,
-        screenTimeHours: 3 + rng.nextDouble() * 5,
-        breathworkMinutes: rng.nextBool() ? 10 + rng.nextInt(10) : 0,
-      ));
-      day = day.add(const Duration(days: 1));
-    }
-    return records;
-  }
 }

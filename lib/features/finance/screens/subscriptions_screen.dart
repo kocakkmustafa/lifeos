@@ -86,6 +86,7 @@ class SubscriptionsScreen extends ConsumerWidget {
   }
 
   Widget _emptyState(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -95,17 +96,17 @@ class SubscriptionsScreen extends ConsumerWidget {
             const Icon(Icons.subscriptions_outlined,
                 size: 32, color: LifeTokens.inkTertiary),
             const SizedBox(height: 12),
-            Text('Henüz abonelik eklemedin.',
+            Text(l10n.financeSubsEmptyTitle,
                 style: LifeType.body(context)
                     .copyWith(color: LifeTokens.inkSecondary)),
             const SizedBox(height: 4),
-            Text('Aktif aboneliklerini ekle; aylık toplam maliyetini\ntek yerde gör.',
+            Text(l10n.financeSubsEmptyBody,
                 textAlign: TextAlign.center,
                 style: LifeType.caption(context)
                     .copyWith(color: LifeTokens.inkTertiary)),
             const SizedBox(height: 16),
             LifeButton(
-              label: 'Abonelik ekle',
+              label: l10n.financeSubsAddSubscriptionButton,
               icon: Icons.add,
               onPressed: () => _showForm(context, ref),
             ),
@@ -136,13 +137,13 @@ class SubscriptionsScreen extends ConsumerWidget {
             Text(_fmt(monthlyTotal),
                 style: LifeType.numLarge(context).copyWith(fontSize: 36)),
             const SizedBox(width: 6),
-            Text('/ ay',
+            Text(l10n.financeSubsPerMonth,
                 style: LifeType.numCaption(context)
                     .copyWith(fontSize: 14, color: LifeTokens.inkTertiary)),
           ],
         ),
         const SizedBox(height: 6),
-        Text('${subs.length} aktif abonelik',
+        Text(l10n.financeSubsActiveCount(subs.length),
             style: LifeType.caption(context)
                 .copyWith(color: LifeTokens.inkTertiary)),
         const SizedBox(height: LifeTokens.space5),
@@ -157,7 +158,9 @@ class SubscriptionsScreen extends ConsumerWidget {
 
   Widget _subRow(BuildContext context, WidgetRef ref, SubscriptionView sub,
       Color color, String symbol) {
-    final perLabel = sub.period == 'yearly' ? '/ yıl' : '/ ay';
+    final l10n = AppLocalizations.of(context)!;
+    final perLabel =
+        sub.period == 'yearly' ? l10n.financeSubsPerYear : l10n.financeSubsPerMonth;
     return InkWell(
       onTap: () => _showForm(context, ref, sub: sub),
       child: Container(
@@ -231,6 +234,7 @@ class SubscriptionsScreen extends ConsumerWidget {
 
   Future<void> _showForm(BuildContext context, WidgetRef ref,
       {SubscriptionView? sub}) async {
+    final l10n = AppLocalizations.of(context)!;
     final titleCtrl = TextEditingController(text: sub?.title ?? '');
     final amountCtrl =
         TextEditingController(text: sub == null ? '' : _fmt(sub.amount));
@@ -253,37 +257,41 @@ class SubscriptionsScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(sub == null ? 'Abonelik ekle' : 'Aboneliği düzenle',
+              Text(sub == null
+                      ? l10n.financeSubsFormAddTitle
+                      : l10n.financeSubsFormEditTitle,
                   style: LifeType.h2(context)),
               const SizedBox(height: 16),
               TextField(
                 controller: titleCtrl,
-                decoration: const InputDecoration(labelText: 'Ad'),
+                decoration:
+                    InputDecoration(labelText: l10n.financeSubsFieldName),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: amountCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Tutar'),
+                decoration:
+                    InputDecoration(labelText: l10n.financeSubsFieldAmount),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: categoryCtrl,
-                decoration: const InputDecoration(
-                    labelText: 'Kategori (örn. eğlence)'),
+                decoration: InputDecoration(
+                    labelText: l10n.financeSubsFieldCategory),
               ),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
                 children: [
                   ChoiceChip(
-                    label: const Text('Aylık'),
+                    label: Text(l10n.financeSubsPeriodMonthly),
                     selected: period == 'monthly',
                     onSelected: (_) => setSheet(() => period = 'monthly'),
                   ),
                   ChoiceChip(
-                    label: const Text('Yıllık'),
+                    label: Text(l10n.financeSubsPeriodYearly),
                     selected: period == 'yearly',
                     onSelected: (_) => setSheet(() => period = 'yearly'),
                   ),
@@ -291,7 +299,7 @@ class SubscriptionsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               LifeButton(
-                label: 'Kaydet',
+                label: l10n.financeFormSaveButton,
                 onPressed: () async {
                   final title = titleCtrl.text.trim();
                   final amount = double.tryParse(amountCtrl.text
@@ -305,7 +313,7 @@ class SubscriptionsScreen extends ConsumerWidget {
                         amount: amount,
                         period: period,
                         category: categoryCtrl.text.trim().isEmpty
-                            ? 'diğer'
+                            ? l10n.financeAssetTypeOther
                             : categoryCtrl.text.trim(),
                         nextChargeDate: sub?.nextChargeDate,
                         currency: sub?.currency ?? 'USD',
@@ -317,7 +325,7 @@ class SubscriptionsScreen extends ConsumerWidget {
               if (sub != null) ...[
                 const SizedBox(height: 8),
                 LifeButton.ghost(
-                  label: 'Sil',
+                  label: l10n.financeFormDeleteButton,
                   onPressed: () async {
                     final confirmed = await _confirmDelete(context);
                     if (!confirmed) return;

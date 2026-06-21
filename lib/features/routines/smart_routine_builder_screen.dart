@@ -424,7 +424,7 @@ class _SmartRoutineBuilderScreenState
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: LifeTokens.danger,
-        content: Text('Kaydedilemedi: $e'),
+        content: Text(l10n.routinesBuilderSaveFailedSnack('$e')),
       ));
     }
   }

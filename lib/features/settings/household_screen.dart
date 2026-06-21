@@ -171,7 +171,7 @@ class _EmptyHousehold extends StatelessWidget {
               onPressed: () => Navigator.of(context).maybePop(),
               icon: const Icon(Icons.chevron_left,
                   size: 18, color: LifeTokens.inkSecondary),
-              label: Text('Ayarlar',
+              label: Text(l10n.settingsHouseholdBackToSettings,
                   style: LifeType.body(context).copyWith(
                     fontSize: 14,
                     color: LifeTokens.inkSecondary,
@@ -308,7 +308,7 @@ class _HouseholdDetailViewState extends ConsumerState<_HouseholdDetailView> {
               onPressed: () => Navigator.of(context).maybePop(),
               icon: const Icon(Icons.chevron_left,
                   size: 18, color: LifeTokens.inkSecondary),
-              label: Text('Ayarlar',
+              label: Text(l10n.settingsHouseholdBackToSettings,
                   style: LifeType.body(context).copyWith(
                     fontSize: 14,
                     color: LifeTokens.inkSecondary,
@@ -413,18 +413,22 @@ class _OwnerStubCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          for (final share in _ownerShares)
-            _ShareRow(domain: share.$1, level: share.$2, on: true),
+          for (final domain in _ownerShareDomains)
+            _ShareRow(
+              domain: domain,
+              level: l10n.settingsHouseholdShareLevelFull,
+              on: true,
+            ),
         ],
       ),
     );
   }
 
-  static const _ownerShares = [
-    (LifeDomain.finance, 'tam erişim'),
-    (LifeDomain.life, 'tam erişim'),
-    (LifeDomain.health, 'tam erişim'),
-    (LifeDomain.vehicle, 'tam erişim'),
+  static const _ownerShareDomains = [
+    LifeDomain.finance,
+    LifeDomain.life,
+    LifeDomain.health,
+    LifeDomain.vehicle,
   ];
 }
 
@@ -779,12 +783,13 @@ class _InviteCard extends StatelessWidget {
   }
 
   void _copyCode(BuildContext context, String code) {
+    final l10n = AppLocalizations.of(context)!;
     Clipboard.setData(ClipboardData(text: code));
     final messenger = ScaffoldMessenger.maybeOf(context);
     messenger
       ?..clearSnackBars()
       ..showSnackBar(
-        const SnackBar(content: Text('Kod panoya kopyalandı')),
+        SnackBar(content: Text(l10n.settingsHouseholdCodeCopiedSnack)),
       );
   }
 }

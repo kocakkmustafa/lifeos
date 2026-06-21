@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/diagnostics/presentation/diagnostics_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -12,17 +13,18 @@ class DiagnosticsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(diagnosticsProvider);
     return LifePageScaffold(
-      topBar: const LifeTopBar(leftLabel: 'Ayar · Tanılama'),
+      topBar: LifeTopBar(leftLabel: l10n.diagnosticsTopBarLabel),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('Tanılama',
+          Text(l10n.diagnosticsTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 12),
           Text(
-            'Bu dosya teknik bilgiyi ve son log\'ları içerir; sorun giderme için kullanılır.',
+            l10n.diagnosticsIntro,
             style: LifeType.body(context),
           ),
           const SizedBox(height: 16),
@@ -44,15 +46,17 @@ class DiagnosticsScreen extends ConsumerWidget {
                     if (!context.mounted) return;
                     if (path == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Dışa aktarma başarısız')),
+                        SnackBar(content: Text(l10n.diagnosticsExportFailed)),
                       );
                       return;
                     }
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Tanılama dışa aktarıldı')),
+                      SnackBar(content: Text(l10n.diagnosticsExportSuccess)),
                     );
                   },
-            child: Text(state.isBusy ? 'Üretiliyor...' : 'Oluştur ve Dışa Aktar'),
+            child: Text(state.isBusy
+                ? l10n.diagnosticsGenerating
+                : l10n.diagnosticsGenerateExport),
           ),
           if (state.lastPath != null) ...[
             const SizedBox(height: 12),
@@ -67,7 +71,7 @@ class DiagnosticsScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Son üretilen',
+                    l10n.diagnosticsLastGenerated,
                     style: LifeType.sectionLabel(context),
                   ),
                   const SizedBox(height: 6),
@@ -89,11 +93,11 @@ class DiagnosticsScreen extends ConsumerWidget {
                         ClipboardData(text: state.lastPath!),
                       );
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Yol kopyalandı')),
+                        SnackBar(content: Text(l10n.diagnosticsPathCopied)),
                       );
                     },
                     icon: const Icon(Icons.copy, size: 16),
-                    label: const Text('Yolu kopyala'),
+                    label: Text(l10n.diagnosticsCopyPath),
                   ),
                 ],
               ),
@@ -102,7 +106,7 @@ class DiagnosticsScreen extends ConsumerWidget {
           if (state.error != null) ...[
             const SizedBox(height: 8),
             StateView.error(
-              title: 'Dışa aktarma başarısız',
+              title: l10n.diagnosticsExportFailed,
               message: state.error!,
             ),
           ],

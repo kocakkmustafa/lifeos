@@ -108,6 +108,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   }
 
   Widget _emptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -120,17 +121,17 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
           const Icon(Icons.account_balance_wallet_outlined,
               size: 32, color: LifeTokens.inkTertiary),
           const SizedBox(height: 12),
-          Text('Henüz varlık eklemedin.',
+          Text(l10n.financePortfolioEmptyTitle,
               style: LifeType.body(context)
                   .copyWith(color: LifeTokens.inkSecondary)),
           const SizedBox(height: 4),
-          Text('Sahip olduğun varlıkların güncel değerini gir;\nnet değerin ve dağılımın burada görünür.',
+          Text(l10n.financePortfolioEmptyBody,
               textAlign: TextAlign.center,
               style: LifeType.caption(context)
                   .copyWith(color: LifeTokens.inkTertiary)),
           const SizedBox(height: 16),
           LifeButton(
-            label: 'Varlık ekle',
+            label: l10n.financePortfolioAddAssetButton,
             icon: Icons.add,
             onPressed: () => _showAssetForm(context),
           ),
@@ -281,6 +282,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   }
 
   Future<void> _showAssetForm(BuildContext context, {AssetView? asset}) async {
+    final l10n = AppLocalizations.of(context)!;
     final nameCtrl = TextEditingController(text: asset?.assetName ?? '');
     final typeCtrl = TextEditingController(text: asset?.assetType ?? '');
     final valueCtrl = TextEditingController(
@@ -301,33 +303,37 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(asset == null ? 'Varlık ekle' : 'Varlığı düzenle',
+            Text(asset == null
+                    ? l10n.financePortfolioFormAddTitle
+                    : l10n.financePortfolioFormEditTitle,
                 style: LifeType.h2(context)),
             const SizedBox(height: 16),
             TextField(
               controller: nameCtrl,
-              decoration: const InputDecoration(labelText: 'Varlık adı'),
+              decoration:
+                  InputDecoration(labelText: l10n.financePortfolioFieldName),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: typeCtrl,
-              decoration: const InputDecoration(
-                  labelText: 'Tür (örn. nakit, altın, fon)'),
+              decoration: InputDecoration(
+                  labelText: l10n.financePortfolioFieldType),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: valueCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Güncel değer'),
+              decoration:
+                  InputDecoration(labelText: l10n.financePortfolioFieldValue),
             ),
             const SizedBox(height: 20),
             LifeButton(
-              label: 'Kaydet',
+              label: l10n.financeFormSaveButton,
               onPressed: () async {
                 final name = nameCtrl.text.trim();
                 final type = typeCtrl.text.trim().isEmpty
-                    ? 'diğer'
+                    ? l10n.financeAssetTypeOther
                     : typeCtrl.text.trim();
                 final value = double.tryParse(valueCtrl.text
                         .replaceAll('.', '')
@@ -353,7 +359,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
             if (asset != null) ...[
               const SizedBox(height: 8),
               LifeButton.ghost(
-                label: 'Sil',
+                label: l10n.financeFormDeleteButton,
                 onPressed: () async {
                   final confirmed = await _confirmDelete(context);
                   if (!confirmed) return;

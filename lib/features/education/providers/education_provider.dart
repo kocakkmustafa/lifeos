@@ -85,16 +85,11 @@ class EducationNotifier extends StateNotifier<EducationState> {
   }
 
   Future<void> loadData() async {
-    // TOD0: Replace with Hive load
-    await Future.delayed(const Duration(milliseconds: 500));
-
-    // MOCK INIT
-    final courses = _generateMockCourses();
-    final tasks = _generateMockTasks(courses);
-
+    // Offline-first: real courses/tasks come from the user's own entries.
+    // Until the user adds any, the state stays empty — no fabricated data.
     state = state.copyWith(
-      courses: courses,
-      tasks: tasks,
+      courses: const [],
+      tasks: const [],
       isLoading: false,
     );
 
@@ -139,12 +134,12 @@ class EducationNotifier extends StateNotifier<EducationState> {
       completedTaskIds: [...snap.completedTaskIds, taskId],
     );
 
-    // Update Course Progress (Simple Mock Logic)
+    // Update Course Progress
     List<EducationCourse> updatedCourses = state.courses;
     if (task.courseId.isNotEmpty) {
       updatedCourses = state.courses.map((c) {
         if (c.id == task.courseId) {
-          // Increment completed hours mock
+          // Increment completed hours from the task's estimated duration
           return c.copyWith(
               completedHoursThisWeek: c.completedHoursThisWeek +
                   (task.estimatedDuration.inMinutes / 60));
@@ -241,73 +236,6 @@ class EducationNotifier extends StateNotifier<EducationState> {
     // If we want to explicitly tag them or move them, we can do it here.
   }
 
-  // ── MOCK DATA GENERATOR ────────────────────────────────────────────────────
-
-  List<EducationCourse> _generateMockCourses() {
-    return [
-      EducationCourse(
-        id: _uuid.v4(),
-        title: 'Advanced Flutter Architecture',
-        description: 'Mastering clean architecture, Riverpod, and testing.',
-        weeklyHoursTarget: 8.0,
-        completedHoursThisWeek: 3.5,
-        priority: CoursePriority.high,
-        iconEmoji: '🐦',
-        modules: [
-          EducationModule(
-              id: _uuid.v4(),
-              title: 'Dependency Injection',
-              lessons: [],
-              progress: 1.0),
-          EducationModule(
-              id: _uuid.v4(),
-              title: 'State Management',
-              lessons: [],
-              progress: 0.5),
-        ],
-      ),
-      EducationCourse(
-        id: _uuid.v4(),
-        title: 'System Design Interview',
-        description: 'Scalability, distributed systems, and data modeling.',
-        weeklyHoursTarget: 5.0,
-        completedHoursThisWeek: 1.0,
-        priority: CoursePriority.high,
-        iconEmoji: '🏗️',
-      ),
-      EducationCourse(
-        id: _uuid.v4(),
-        title: 'Spanish Language',
-        description: 'Conversational Spanish.',
-        weeklyHoursTarget: 3.0,
-        completedHoursThisWeek: 2.5,
-        priority: CoursePriority.medium,
-        iconEmoji: '🇪🇸',
-      ),
-    ];
-  }
-
-  List<EducationTask> _generateMockTasks(List<EducationCourse> courses) {
-    if (courses.isEmpty) return [];
-    return [
-      EducationTask(
-        id: _uuid.v4(),
-        title: 'Implement Riverpod Provider',
-        courseId: courses[0].id,
-        dueDate: DateTime.now().add(const Duration(hours: 4)),
-        priority: CoursePriority.high,
-        difficultyTag: 'Hard',
-      ),
-      EducationTask(
-        id: _uuid.v4(),
-        title: 'Read Chapter 4: Sharding',
-        courseId: courses[1].id,
-        dueDate: DateTime.now().add(const Duration(days: 1)),
-        priority: CoursePriority.medium,
-        difficultyTag: 'Medium',
-      ),
-    ];
-  }
 }
 
 // ── VIEW MODELS ──────────────────────────────────────────────────────────────

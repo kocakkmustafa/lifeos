@@ -10,6 +10,7 @@ import 'package:lifeos/core/utils/icon_resolver.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class TrackersScreen extends ConsumerStatefulWidget {
   const TrackersScreen({super.key});
@@ -23,6 +24,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final allTrackers = ref.watch(allTrackersProvider);
     final trackers = _view == _TrackerView.archived
         ? allTrackers.where((t) => t.isArchived).toList()
@@ -30,7 +32,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Trackers'),
+        title: Text(l10n.trackersTitle),
         leading: Navigator.of(context).canPop()
             ? BackButton(onPressed: () => Navigator.of(context).maybePop())
             : null,
@@ -38,7 +40,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
           IconButton(
             onPressed: () => _openTrackerSheet(context),
             icon: const Icon(Icons.add),
-            tooltip: 'Add tracker',
+            tooltip: l10n.trackersAddTooltip,
             key: const Key('tracker_add_button'),
           ),
         ],
@@ -47,10 +49,12 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           SegmentedButton<_TrackerView>(
-            segments: const [
-              ButtonSegment(value: _TrackerView.active, label: Text('Active')),
+            segments: [
               ButtonSegment(
-                  value: _TrackerView.archived, label: Text('Archived')),
+                  value: _TrackerView.active, label: Text(l10n.trackersSegmentActive)),
+              ButtonSegment(
+                  value: _TrackerView.archived,
+                  label: Text(l10n.trackersSegmentArchived)),
             ],
             selected: {_view},
             onSelectionChanged: (value) => setState(() => _view = value.first),
@@ -59,8 +63,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
           if (trackers.isEmpty)
             Text(
               _view == _TrackerView.archived
-                  ? 'No archived trackers.'
-                  : 'No trackers yet.',
+                  ? l10n.trackersEmptyArchived
+                  : l10n.trackersEmptyActive,
               style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant),
             )
@@ -102,37 +106,40 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                       ),
                     ),
                     title: Text(tracker.title),
-                    subtitle: Text(_typeLabel(tracker.valueType, tracker.unit)),
+                    subtitle:
+                        Text(_typeLabel(l10n, tracker.valueType, tracker.unit)),
                     trailing: PopupMenuButton<_TrackerAction>(
                       key: ValueKey('tracker_menu_${tracker.id}'),
                       onSelected: (action) =>
                           _handleAction(context, tracker, action),
                       itemBuilder: (context) => [
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: _TrackerAction.edit,
-                          child: Text('Edit'),
+                          child: Text(l10n.trackersMenuEdit),
                         ),
                         PopupMenuItem(
                           value: tracker.pinnedRank == null
                               ? _TrackerAction.pin
                               : _TrackerAction.unpin,
-                          child: Text(
-                              tracker.pinnedRank == null ? 'Pin' : 'Unpin'),
+                          child: Text(tracker.pinnedRank == null
+                              ? l10n.trackersMenuPin
+                              : l10n.trackersMenuUnpin),
                         ),
                         if (tracker.pinnedRank != null) ...[
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: _TrackerAction.moveUp,
-                            child: Text('Move pinned up'),
+                            child: Text(l10n.trackersMenuMoveUp),
                           ),
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: _TrackerAction.moveDown,
-                            child: Text('Move pinned down'),
+                            child: Text(l10n.trackersMenuMoveDown),
                           ),
                         ],
                         PopupMenuItem(
                           value: _TrackerAction.archive,
-                          child: Text(
-                              tracker.isArchived ? 'Unarchive' : 'Archive'),
+                          child: Text(tracker.isArchived
+                              ? l10n.trackersMenuUnarchive
+                              : l10n.trackersMenuArchive),
                         ),
                       ],
                     ),
@@ -188,7 +195,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
     if (pinned.length >= 6) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Max 6 pinned')),
+          SnackBar(
+              content: Text(AppLocalizations.of(context)!.trackersMaxPinned)),
         );
       }
       return;
@@ -295,6 +303,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
       context: context,
       isScrollControlled: true,
       builder: (context) {
+        final l10n = AppLocalizations.of(context)!;
         return StatefulBuilder(
           builder: (context, setState) {
             return Padding(
@@ -308,14 +317,17 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    tracker == null ? 'New Tracker' : 'Edit Tracker',
+                    tracker == null
+                        ? l10n.trackersSheetNewTitle
+                        : l10n.trackersSheetEditTitle,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     key: const Key('tracker_title_input'),
                     controller: titleController,
-                    decoration: const InputDecoration(labelText: 'Title'),
+                    decoration:
+                        InputDecoration(labelText: l10n.trackersFieldTitle),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<TrackerValueType>(
@@ -324,26 +336,27 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                         .map(
                           (t) => DropdownMenuItem(
                             value: t,
-                            child: Text(_typeLabel(t, '')),
+                            child: Text(_typeLabel(l10n, t, '')),
                           ),
                         )
                         .toList(),
                     onChanged: (value) {
                       if (value != null) setState(() => valueType = value);
                     },
-                    decoration: const InputDecoration(labelText: 'Value type'),
+                    decoration:
+                        InputDecoration(labelText: l10n.trackersFieldValueType),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     key: const Key('tracker_unit_input'),
                     controller: unitController,
                     decoration:
-                        const InputDecoration(labelText: 'Unit (optional)'),
+                        InputDecoration(labelText: l10n.trackersFieldUnit),
                   ),
                   const SizedBox(height: 10),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Enable target'),
+                    title: Text(l10n.trackersFieldEnableTarget),
                     value: targetEnabled,
                     onChanged: (v) => setState(() => targetEnabled = v),
                   ),
@@ -355,24 +368,24 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                         signed: true,
                         decimal: true,
                       ),
-                      decoration:
-                          const InputDecoration(labelText: 'Target value'),
+                      decoration: InputDecoration(
+                          labelText: l10n.trackersFieldTargetValue),
                     ),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<TargetDirection>(
                       initialValue: targetDirection,
-                      items: const [
+                      items: [
                         DropdownMenuItem(
                           value: TargetDirection.atLeast,
-                          child: Text('At least'),
+                          child: Text(l10n.trackersDirectionAtLeast),
                         ),
                         DropdownMenuItem(
                           value: TargetDirection.atMost,
-                          child: Text('At most'),
+                          child: Text(l10n.trackersDirectionAtMost),
                         ),
                         DropdownMenuItem(
                           value: TargetDirection.exact,
-                          child: Text('Exact'),
+                          child: Text(l10n.trackersDirectionExact),
                         ),
                       ],
                       onChanged: (value) {
@@ -380,31 +393,31 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                           setState(() => targetDirection = value);
                         }
                       },
-                      decoration:
-                          const InputDecoration(labelText: 'Target direction'),
+                      decoration: InputDecoration(
+                          labelText: l10n.trackersFieldTargetDirection),
                     ),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<TargetAggregation>(
                       initialValue: aggregation,
-                      items: const [
+                      items: [
                         DropdownMenuItem(
                           value: TargetAggregation.sum,
-                          child: Text('Sum'),
+                          child: Text(l10n.trackersAggregationSum),
                         ),
                         DropdownMenuItem(
                           value: TargetAggregation.avg,
-                          child: Text('Average'),
+                          child: Text(l10n.trackersAggregationAverage),
                         ),
                         DropdownMenuItem(
                           value: TargetAggregation.last,
-                          child: Text('Last'),
+                          child: Text(l10n.trackersAggregationLast),
                         ),
                       ],
                       onChanged: (value) {
                         if (value != null) setState(() => aggregation = value);
                       },
-                      decoration:
-                          const InputDecoration(labelText: 'Aggregation'),
+                      decoration: InputDecoration(
+                          labelText: l10n.trackersFieldAggregation),
                     ),
                   ],
                   if (valueType == TrackerValueType.scale) ...[
@@ -416,8 +429,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                             key: const Key('tracker_scale_min_input'),
                             controller: scaleMinController,
                             keyboardType: TextInputType.number,
-                            decoration:
-                                const InputDecoration(labelText: 'Scale min'),
+                            decoration: InputDecoration(
+                                labelText: l10n.trackersFieldScaleMin),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -426,8 +439,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                             key: const Key('tracker_scale_max_input'),
                             controller: scaleMaxController,
                             keyboardType: TextInputType.number,
-                            decoration:
-                                const InputDecoration(labelText: 'Scale max'),
+                            decoration: InputDecoration(
+                                labelText: l10n.trackersFieldScaleMax),
                           ),
                         ),
                       ],
@@ -444,7 +457,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                               children: [
                                 Icon(i.icon, size: 18),
                                 const SizedBox(width: 8),
-                                Text(i.label),
+                                Text(_iconLabel(l10n, i)),
                               ],
                             ),
                           ),
@@ -453,7 +466,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                     onChanged: (value) {
                       if (value != null) setState(() => selectedIcon = value);
                     },
-                    decoration: const InputDecoration(labelText: 'Icon'),
+                    decoration:
+                        InputDecoration(labelText: l10n.trackersFieldIcon),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<_ColorOption>(
@@ -469,7 +483,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                                   backgroundColor: _parseColor(c.hex),
                                 ),
                                 const SizedBox(width: 8),
-                                Text(c.name),
+                                Text(_colorLabel(l10n, c)),
                               ],
                             ),
                           ),
@@ -478,7 +492,8 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                     onChanged: (value) {
                       if (value != null) setState(() => selectedColor = value);
                     },
-                    decoration: const InputDecoration(labelText: 'Color'),
+                    decoration:
+                        InputDecoration(labelText: l10n.trackersFieldColor),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -486,7 +501,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => Navigator.pop(context, false),
-                          child: const Text('Cancel'),
+                          child: Text(l10n.trackersButtonCancel),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -494,7 +509,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
                         child: FilledButton(
                           key: const Key('tracker_save_button'),
                           onPressed: () => Navigator.pop(context, true),
-                          child: const Text('Save'),
+                          child: Text(l10n.trackersButtonSave),
                         ),
                       ),
                     ],
@@ -520,7 +535,9 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
     if (targetEnabled && targetValue == null) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Invalid target value')),
+          SnackBar(
+              content:
+                  Text(AppLocalizations.of(context)!.trackersInvalidTarget)),
         );
       }
       return;
@@ -595,17 +612,62 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
     ref.read(appRefreshProvider.notifier).bump();
   }
 
-  String _typeLabel(TrackerValueType type, String unit) {
+  String _typeLabel(
+      AppLocalizations l10n, TrackerValueType type, String unit) {
     switch (type) {
       case TrackerValueType.boolean:
-        return 'Boolean';
+        return l10n.trackersTypeBoolean;
       case TrackerValueType.text:
-        return 'Text';
+        return l10n.trackersTypeText;
       case TrackerValueType.scale:
-        return 'Scale';
+        return l10n.trackersTypeScale;
       case TrackerValueType.numeric:
       default:
-        return unit.isEmpty ? 'Numeric' : 'Numeric ($unit)';
+        return unit.isEmpty
+            ? l10n.trackersTypeNumeric
+            : l10n.trackersTypeNumericWithUnit(unit);
+    }
+  }
+
+  String _iconLabel(AppLocalizations l10n, _IconOption option) {
+    switch (option.label) {
+      case 'Fitness':
+        return l10n.trackersIconFitness;
+      case 'Food':
+        return l10n.trackersIconFood;
+      case 'Money':
+        return l10n.trackersIconMoney;
+      case 'Read':
+        return l10n.trackersIconRead;
+      case 'Mood':
+        return l10n.trackersIconMood;
+      case 'Water':
+        return l10n.trackersIconWater;
+      case 'Sleep':
+        return l10n.trackersIconSleep;
+      case 'Check':
+        return l10n.trackersIconCheck;
+      default:
+        return option.label;
+    }
+  }
+
+  String _colorLabel(AppLocalizations l10n, _ColorOption option) {
+    switch (option.name) {
+      case 'Default':
+        return l10n.trackersColorDefault;
+      case 'Blue':
+        return l10n.trackersColorBlue;
+      case 'Green':
+        return l10n.trackersColorGreen;
+      case 'Orange':
+        return l10n.trackersColorOrange;
+      case 'Purple':
+        return l10n.trackersColorPurple;
+      case 'Pink':
+        return l10n.trackersColorPink;
+      default:
+        return option.name;
     }
   }
 

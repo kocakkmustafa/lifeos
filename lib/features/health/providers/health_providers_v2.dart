@@ -247,25 +247,6 @@ final sleepDurationsProvider = FutureProvider<List<double>>((ref) async {
   final from = DateTime.now().subtract(const Duration(days: 14));
   final readings =
       await repo.getBiometrics('sleep_duration_hours', from, DateTime.now());
-  if (readings.isEmpty) {
-    // Mock data for demo; replace with actual integration data
-    return [
-      7.2,
-      6.5,
-      7.8,
-      6.1,
-      7.5,
-      8.0,
-      6.9,
-      7.3,
-      6.8,
-      7.1,
-      7.6,
-      6.4,
-      7.9,
-      7.0
-    ];
-  }
   return readings.map((r) => r.value).toList();
 });
 
@@ -273,9 +254,6 @@ final hrvValuesProvider = FutureProvider<List<double>>((ref) async {
   final repo = ref.watch(healthRepoV2Provider);
   final from = DateTime.now().subtract(const Duration(days: 28));
   final readings = await repo.getBiometrics('hrv_rmssd', from, DateTime.now());
-  if (readings.isEmpty) {
-    return [55, 52, 58, 54, 60, 57, 53, 56, 59, 55, 51, 58, 54, 57];
-  }
   return readings.map((r) => r.value).toList();
 });
 
@@ -283,9 +261,6 @@ final restingHRValuesProvider = FutureProvider<List<double>>((ref) async {
   final repo = ref.watch(healthRepoV2Provider);
   final from = DateTime.now().subtract(const Duration(days: 28));
   final readings = await repo.getBiometrics('resting_hr', from, DateTime.now());
-  if (readings.isEmpty) {
-    return [62, 61, 63, 60, 62, 64, 61, 63, 62, 60, 61, 63, 62, 61];
-  }
   return readings.map((r) => r.value).toList();
 });
 

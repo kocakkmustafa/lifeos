@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -211,15 +213,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(AppLocalizations.of(context)!
-                          .healthStressSavedSnack(
-                              _stressLevel.toStringAsFixed(0))),
-                    ),
-                  );
-                },
+                onPressed: () => _saveStress(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: LifeTokens.accent,
                   foregroundColor: LifeTokens.bgPrimary,
@@ -239,20 +233,58 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       Text(AppLocalizations.of(context)!.healthLast24Hours,
           style: LifeType.sectionLabel(context)),
       const SizedBox(height: 8),
-      TimelineRow(
-          time: '09:15',
-          title: AppLocalizations.of(context)!.healthStressLevelLabel,
-          trailing: '3/10'),
-      TimelineRow(
-          time: '13:30',
-          title: AppLocalizations.of(context)!.healthStressLevelLabel,
-          trailing: '6/10'),
-      TimelineRow(
-        time: '18:00',
-        title: AppLocalizations.of(context)!.healthStressLevelLabel,
-        trailing: '4/10',
-        showBottomBorder: true,
+      ..._stressHistory(context),
+    ];
+  }
+
+  /// Persists the quick stress score: a durable BiometricReading in Hive
+  /// (survives restarts) plus an in-memory push into the daily-stress
+  /// provider so the stress score engine updates immediately. No fake
+  /// "saved" snackbar without backing.
+  Future<void> _saveStress(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final value = _stressLevel;
+    await ref.read(healthRepoV2Provider).saveBiometric(
+          BiometricReading(
+            timestamp: DateTime.now(),
+            metricKey: 'stress_level',
+            value: value,
+            unit: '/10',
+          ),
+        );
+    ref.read(dailyStressValuesProvider.notifier).state = [
+      ...ref.read(dailyStressValuesProvider),
+      value,
+    ];
+    if (!mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.healthStressSavedSnack(value.toStringAsFixed(0))),
       ),
+    );
+  }
+
+  /// Today's logged stress readings — honest empty state until the user
+  /// records one (no fabricated 09:15 / 13:30 / 18:00 rows).
+  List<Widget> _stressHistory(BuildContext context) {
+    final values = ref.watch(dailyStressValuesProvider);
+    if (values.isEmpty) {
+      return [
+        EmptyState(
+          message: AppLocalizations.of(context)!.healthStressHistoryEmpty,
+          icon: Icons.show_chart,
+        ),
+      ];
+    }
+    return [
+      for (var i = 0; i < values.length; i++)
+        TimelineRow(
+          time: '${i + 1}',
+          title: AppLocalizations.of(context)!.healthStressLevelLabel,
+          trailing: '${values[i].toStringAsFixed(0)}/10',
+          showBottomBorder: i == values.length - 1,
+        ),
     ];
   }
 
@@ -333,16 +365,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  final v = _measurementController.text.trim();
-                  if (v.isEmpty) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                        content: Text(AppLocalizations.of(context)!
-                            .healthMeasurementSavedSnack(_measurementType, v))),
-                  );
-                  _measurementController.clear();
-                },
+                onPressed: () => _saveMeasurement(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: LifeTokens.accent,
                   foregroundColor: LifeTokens.bgPrimary,
@@ -366,6 +389,50 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
         icon: Icons.straighten_outlined,
       ),
     ];
+  }
+
+  /// Persists the entered measurement to the real (Hive-backed) repository.
+  /// Weight and body-fat go in as durable biometric readings; circumference
+  /// measurements (waist / hips / chest / arm) become a BodyMeasurementRecord.
+  Future<void> _saveMeasurement(BuildContext context) async {
+    final raw = _measurementController.text.trim().replaceAll(',', '.');
+    final value = double.tryParse(raw);
+    if (value == null) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final repo = ref.read(healthRepoV2Provider);
+    final now = DateTime.now();
+
+    switch (_measurementType) {
+      case 'Kilo (kg)':
+        await repo.saveBiometric(BiometricReading(
+            timestamp: now, metricKey: 'weight', value: value, unit: 'kg'));
+      case 'Yağ yüzdesi (%)':
+        await repo.saveBiometric(BiometricReading(
+            timestamp: now, metricKey: 'body_fat', value: value, unit: '%'));
+      case 'Bel (cm)':
+        await repo.saveBodyMeasurement(
+            BodyMeasurementRecord(date: now, waistCm: value));
+      case 'Kalça (cm)':
+        await repo.saveBodyMeasurement(
+            BodyMeasurementRecord(date: now, hipsCm: value));
+      case 'Göğüs (cm)':
+        await repo.saveBodyMeasurement(
+            BodyMeasurementRecord(date: now, chestCm: value));
+      case 'Kol (cm)':
+        await repo.saveBodyMeasurement(
+            BodyMeasurementRecord(date: now, leftArmCm: value));
+    }
+
+    ref.invalidate(bodyMeasurementsProvider);
+    if (!mounted) return;
+    _measurementController.clear();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.healthMeasurementSavedSnack(_measurementType, raw)),
+      ),
+    );
   }
 
   /// 7 — Kan tahlili: son panel sonuçları.

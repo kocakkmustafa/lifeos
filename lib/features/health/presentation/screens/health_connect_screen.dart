@@ -65,7 +65,7 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                   Text(
                     platformName,
                     style: const TextStyle(
-                        color: Colors.white,
+                        color: Color(0xFF1F1E1B),
                         fontSize: 18,
                         fontWeight: FontWeight.bold),
                   ),
@@ -76,8 +76,8 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                             .healthConnectAppleHealthDescription
                         : AppLocalizations.of(context)!
                             .healthConnectHealthConnectDescription,
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
+                    style: const TextStyle(
+                        color: Color(0xFF5C5A53),
                         fontSize: 12),
                     textAlign: TextAlign.center,
                   ),
@@ -99,8 +99,8 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
             // Metric permissions
             Text(
               AppLocalizations.of(context)!.healthConnectDataPermissions,
-              style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.7),
+              style: const TextStyle(
+                  color: Color(0xFF1F1E1B),
                   fontSize: 14,
                   fontWeight: FontWeight.w600),
             ),
@@ -114,15 +114,17 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                   children: [
                     Icon(
                       _metricIcon(entry.key),
-                      color: entry.value ? const Color(0xFF6B8E5A) : Colors.white30,
+                      color: entry.value
+                          ? const Color(0xFF6B8E5A)
+                          : const Color(0xFF8A887F),
                       size: 20,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         _metricLabel(context, entry.key),
-                        style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.8),
+                        style: const TextStyle(
+                            color: Color(0xFF1F1E1B),
                             fontSize: 13),
                       ),
                     ),
@@ -203,8 +205,8 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
                   Text(
                     AppLocalizations.of(context)!
                         .healthConnectConflictResolutionDescription,
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
+                    style: const TextStyle(
+                        color: Color(0xFF5C5A53),
                         fontSize: 11),
                   ),
                   const SizedBox(height: 8),
@@ -234,19 +236,19 @@ class _HealthConnectScreenState extends ConsumerState<HealthConnectScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.03),
+                color: const Color(0xFFECE9E2),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.lock_outline,
-                      color: Colors.white.withValues(alpha: 0.3), size: 16),
+                  const Icon(Icons.lock_outline,
+                      color: Color(0xFF8A887F), size: 16),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       AppLocalizations.of(context)!.healthConnectPrivacyNote,
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.3),
+                      style: const TextStyle(
+                          color: Color(0xFF5C5A53),
                           fontSize: 10),
                     ),
                   ),
@@ -367,19 +369,21 @@ class _ConflictOption extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? const Color(0xFFB88A3E).withValues(alpha: 0.08)
-              : Colors.white.withValues(alpha: 0.02),
+              : const Color(0xFFECE9E2),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: selected
                 ? const Color(0xFFB88A3E).withValues(alpha: 0.2)
-                : Colors.white.withValues(alpha: 0.05),
+                : const Color(0xFFE2DFD7),
           ),
         ),
         child: Row(
           children: [
             Icon(
               selected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: selected ? const Color(0xFFB88A3E) : Colors.white30,
+              color: selected
+                  ? const Color(0xFFB88A3E)
+                  : const Color(0xFF8A887F),
               size: 18,
             ),
             const SizedBox(width: 8),
@@ -388,13 +392,13 @@ class _ConflictOption extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label,
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8),
+                      style: const TextStyle(
+                          color: Color(0xFF1F1E1B),
                           fontSize: 12,
                           fontWeight: FontWeight.w600)),
                   Text(description,
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.4),
+                      style: const TextStyle(
+                          color: Color(0xFF5C5A53),
                           fontSize: 10)),
                 ],
               ),

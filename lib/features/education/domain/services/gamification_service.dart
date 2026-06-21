@@ -49,16 +49,10 @@ class GamificationService {
     int totalMinutes = logs.fold(0, (sum, log) => sum + log.minutesStudied);
     int highFocusCount = logs.where((l) => l.focusLevel == 'high').length;
 
-    // Streaks (simplified for now) - assuming logs are sorted or we sort them
-    final sortedLogs = List<EducationLog>.from(logs)
-      ..sort((a, b) => b.date.compareTo(a.date));
-    int currentStreak = 0;
-    if (sortedLogs.isNotEmpty) {
-      // Logic for streaks would require gap checking (not implemented fully for brevity)
-      // Mocking streak for demo if logs exist > 3
-      if (sortedLogs.length >= 3) currentStreak = 3;
-      if (sortedLogs.length >= 7) currentStreak = 7;
-    }
+    // Streaks: real consecutive-calendar-day count from the most recent
+    // study day backwards. No fabricated/demo values — an empty or gapped
+    // history yields an honest streak.
+    final int currentStreak = _computeCurrentStreak(logs);
 
     // 2. Unlock logic
     return _allBadges.map((badge) {
@@ -88,5 +82,26 @@ class GamificationService {
       return badge.copyWith(
           isUnlocked: unlocked, unlockedAt: unlocked ? DateTime.now() : null);
     }).toList();
+  }
+
+  /// Real current-streak: number of consecutive calendar days, counting back
+  /// from the most recent study day, on which at least one log exists.
+  /// Returns 0 when there are no logs.
+  int _computeCurrentStreak(List<EducationLog> logs) {
+    if (logs.isEmpty) return 0;
+
+    // Collapse to the set of distinct study days (ignore time component).
+    final studyDays = <DateTime>{
+      for (final log in logs)
+        DateTime(log.date.year, log.date.month, log.date.day),
+    };
+
+    var cursor = studyDays.reduce((a, b) => a.isAfter(b) ? a : b);
+    var streak = 0;
+    while (studyDays.contains(cursor)) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return streak;
   }
 }

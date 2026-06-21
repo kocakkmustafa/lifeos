@@ -38,21 +38,26 @@ class DashboardQueryService {
   }
 
   /// Streams streaks and momentum aggregated from life/health data.
+  ///
+  /// TODO: Wire real aggregation from the read repositories (health/life).
+  /// Until then this emits honest zero defaults instead of fabricated demo
+  /// values — never surface invented streaks/momentum as the user's data.
   Stream<Map<String, dynamic>> watchStreaksAndMomentum() async* {
-    // Note: This would typically combine queries from multiple read repos.
-    // Emitting a mock structure to satisfy architecture.
     yield {
-      'healthStreak': 5,
-      'lifeMomentum': 1.2,
+      'healthStreak': 0,
+      'lifeMomentum': 0.0,
     };
   }
 
   /// Gets high-level dashboard header stats.
+  ///
+  /// TODO: Wire real read-only aggregation across finance/life read repos.
+  /// Until then this returns honest zero defaults instead of fabricated demo
+  /// values — never surface an invented net worth / life score as real data.
   Future<Map<String, dynamic>> getDashboardHeaderStats() async {
-    // Purely read-only aggregation.
     return {
-      'netWorth': 250000,
-      'overallLifeScore': 85.0,
+      'netWorth': 0.0,
+      'overallLifeScore': 0.0,
     };
   }
 }

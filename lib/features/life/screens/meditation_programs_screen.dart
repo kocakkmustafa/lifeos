@@ -137,7 +137,7 @@ class MeditationProgramsScreen extends StatelessWidget {
         initialChildSize: 0.7,
         maxChildSize: 0.95,
         minChildSize: 0.5,
-        builder: (ctx, scroll) => SingleChildScrollView(
+        builder: (_, scroll) => SingleChildScrollView(
           controller: scroll,
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
           child: Column(
@@ -207,38 +207,10 @@ class MeditationProgramsScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(AppLocalizations.of(context)!
-                            .lifeMeditationProgramStarted(p.title)),
-                        backgroundColor: LifeTokens.success,
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.play_arrow, size: 18),
-                  label: Text(AppLocalizations.of(context)!.lifeMeditationStart),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: LifeTokens.accent,
-                    foregroundColor: LifeTokens.bgPrimary,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    textStyle: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                ),
-              ),
+              const SizedBox(height: 16),
+              Text(AppLocalizations.of(context)!.lifeMeditationOutlineNote,
+                  style: LifeType.caption(context)
+                      .copyWith(color: LifeTokens.inkTertiary)),
             ],
           ),
         ),
