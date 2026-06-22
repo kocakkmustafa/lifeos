@@ -62,7 +62,7 @@ dependencies:
   # SEPARATE file that the DI layer can override onto the safe stub providers.
   # record 7.x needs Dart >=3.12; this toolchain is 3.11, so pinned to the 6.x
   # line (last supporting Dart 3.11). Bump to ^7 once the SDK floor rises.
-  record: ^6.2.1
+  record: ^7.1.0
   geolocator: ^14.0.2
   fl_chart: ^1.1.1
   table_calendar: ^3.2.0
