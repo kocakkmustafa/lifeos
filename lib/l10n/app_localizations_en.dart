@@ -9420,4 +9420,380 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayHydrationAddButton => 'Add';
+
+  @override
+  String get healthInsightSleepDebtTitle => 'Accumulated Sleep Debt';
+
+  @override
+  String healthInsightSleepDebtReason(String hours) {
+    return 'Sleep debt of $hours hours detected over the past week. AASM recommends 7+ hours/night.';
+  }
+
+  @override
+  String get healthInsightSleepDebtStep1 =>
+      'Aim for 30-60 minutes of extra sleep over the next few nights';
+
+  @override
+  String get healthInsightSleepDebtStep2 =>
+      'Maintain a consistent sleep schedule';
+
+  @override
+  String get healthInsightSleepDebtStep3 =>
+      'Limit screen time 1 hour before bed';
+
+  @override
+  String get healthInsightLoadSpikeTitle => 'Training Load Spike';
+
+  @override
+  String healthInsightLoadSpikeReason(int percent) {
+    return 'Weekly training load increased by $percent% vs last week. Rapid load increases may increase injury risk.';
+  }
+
+  @override
+  String get healthInsightLoadSpikeStep1 =>
+      'Consider a lighter session or active recovery day';
+
+  @override
+  String get healthInsightLoadSpikeStep2 =>
+      'Monitor for unusual fatigue or joint discomfort';
+
+  @override
+  String get healthInsightLoadSpikeStep3 =>
+      'Gradually increase training load by 10-15% per week';
+
+  @override
+  String get healthInsightStressHighTitle => 'Elevated Stress Detected';
+
+  @override
+  String healthInsightStressHighReason(int score, String detail) {
+    return 'Your stress score is $score/100. $detail';
+  }
+
+  @override
+  String get healthInsightStressHighStep1 =>
+      'Try a 5-minute breathing exercise';
+
+  @override
+  String get healthInsightStressHighStep2 =>
+      'Take a short walk outdoors if possible';
+
+  @override
+  String get healthInsightStressHighStep3 =>
+      'Consider logging what is causing stress for awareness';
+
+  @override
+  String get healthInsightNutritionTitle => 'Nutrition Off Target';
+
+  @override
+  String healthInsightNutritionReason(int score) {
+    return 'Your nutrition compliance score is $score/100.';
+  }
+
+  @override
+  String get healthInsightNutritionStep1 =>
+      'Review your calorie and macro targets';
+
+  @override
+  String get healthInsightNutritionStep2 =>
+      'Plan meals ahead for the next 2-3 days';
+
+  @override
+  String get healthInsightNutritionStep3 =>
+      'Focus on protein intake first if tracking is difficult';
+
+  @override
+  String get healthInsightCardioTitle => 'Cardiometabolic Metrics';
+
+  @override
+  String healthInsightCardioReason(String detail) {
+    return 'Some cardiometabolic indicators are outside the normal range. $detail';
+  }
+
+  @override
+  String get healthInsightCardioStep1 =>
+      'Discuss these trends with your healthcare provider';
+
+  @override
+  String get healthInsightCardioStep2 => 'Continue regular monitoring';
+
+  @override
+  String get healthInsightCardioDisclaimer =>
+      'This is not a medical diagnosis. Please consult a healthcare professional for clinical interpretation.';
+
+  @override
+  String get healthInsightSystemStrainTitleHigh => 'System Strain High';
+
+  @override
+  String get healthInsightSystemStrainTitleElevated => 'System Strain Elevated';
+
+  @override
+  String healthInsightSystemStrainReason(int score, String factor) {
+    return 'Composite strain score: $score/100. $factor';
+  }
+
+  @override
+  String get healthInsightSystemStrainFallbackFactor =>
+      'Multiple stress signals detected.';
+
+  @override
+  String get healthInsightSystemStrainStep1 =>
+      'Prioritize 8+ hours of sleep tonight';
+
+  @override
+  String get healthInsightSystemStrainStep2 =>
+      'Consider a rest or active recovery day';
+
+  @override
+  String get healthInsightSystemStrainStep3 =>
+      'Reduce caffeine and stimulant intake';
+
+  @override
+  String get healthInsightAutonomicTitle => 'Sympathetic Activity Elevated';
+
+  @override
+  String get healthInsightAutonomicStep1 =>
+      'Practice deep breathing or box breathing (4-7-8 pattern)';
+
+  @override
+  String get healthInsightAutonomicStep2 =>
+      'Limit high-intensity training temporarily';
+
+  @override
+  String get healthInsightAutonomicStep3 =>
+      'Focus on parasympathetic activation: nature walks, meditation';
+
+  @override
+  String get healthInsightCardioRiskTitle => 'Cardiometabolic Risk Elevated';
+
+  @override
+  String healthInsightCardioRiskReason(int score, String factor) {
+    return 'Risk score: $score/100. $factor';
+  }
+
+  @override
+  String get healthInsightCardioRiskFallbackFactor =>
+      'Multiple risk factors identified.';
+
+  @override
+  String get healthInsightCardioRiskStep1 =>
+      'Discuss risk profile with your healthcare provider';
+
+  @override
+  String get healthInsightCardioRiskStep2 =>
+      'Focus on modifiable factors: exercise, diet, stress management';
+
+  @override
+  String get healthInsightCrpSpikeTitle => 'Inflammation Spike Detected';
+
+  @override
+  String get healthInsightCrpSpikeStep1 =>
+      'Monitor for symptoms and log any illness';
+
+  @override
+  String get healthInsightCrpSpikeStep2 => 'Ensure adequate rest and recovery';
+
+  @override
+  String get healthInsightCrpSpikeStep3 =>
+      'Consider follow-up CRP test in 2-4 weeks';
+
+  @override
+  String healthInsightScreeningOverdueTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Screenings Due',
+      one: '1 Screening Due',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthInsightScreeningOverdueReason(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You have $count preventive screenings that may be due for scheduling.',
+      one: 'You have 1 preventive screening that may be due for scheduling.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthInsightScreeningOverdueStep1 =>
+      'Review your screening schedule in Health Timeline';
+
+  @override
+  String get healthInsightScreeningOverdueStep2 =>
+      'Schedule overdue checkups with your provider';
+
+  @override
+  String get healthInsightScreeningOverdueDisclaimer =>
+      'General awareness reminders. Your provider determines actual screening schedule.';
+
+  @override
+  String healthInsightDimensionScoreReason(int score, String detail) {
+    return 'Score: $score/100. $detail';
+  }
+
+  @override
+  String get healthInsightFitnessLowTitle => 'Fitness Needs Attention';
+
+  @override
+  String get healthInsightFitnessModerateTitle => 'Fitness Can Improve';
+
+  @override
+  String get healthInsightStrengthLowTitle => 'Strength Needs Attention';
+
+  @override
+  String get healthInsightStrengthModerateTitle => 'Strength Can Improve';
+
+  @override
+  String get healthInsightSleepLowTitle => 'Sleep Needs Attention';
+
+  @override
+  String get healthInsightSleepModerateTitle => 'Sleep Can Improve';
+
+  @override
+  String get healthInsightNutritionLowTitle => 'Nutrition Needs Attention';
+
+  @override
+  String get healthInsightNutritionModerateTitle => 'Nutrition Can Improve';
+
+  @override
+  String get healthInsightStressLowTitle => 'Stress Needs Attention';
+
+  @override
+  String get healthInsightStressModerateTitle => 'Stress Can Improve';
+
+  @override
+  String get healthInsightCardiometabolicLowTitle =>
+      'Cardiometabolic Needs Attention';
+
+  @override
+  String get healthInsightCardiometabolicModerateTitle =>
+      'Cardiometabolic Can Improve';
+
+  @override
+  String get healthInsightFitnessActionStep1 =>
+      'Aim for 150+ min moderate activity per week (WHO)';
+
+  @override
+  String get healthInsightFitnessActionStep2 =>
+      'Start with 10-minute walking sessions and build up';
+
+  @override
+  String get healthInsightStrengthActionStep1 =>
+      'Target 2+ strength training days per week (WHO)';
+
+  @override
+  String get healthInsightStrengthActionStep2 =>
+      'Focus on compound movements for major muscle groups';
+
+  @override
+  String get healthInsightSleepActionStep1 =>
+      'Aim for 7+ hours per night (AASM)';
+
+  @override
+  String get healthInsightSleepActionStep2 =>
+      'Keep a consistent sleep schedule';
+
+  @override
+  String get healthInsightNutritionActionStep1 =>
+      'Log meals consistently for better tracking';
+
+  @override
+  String get healthInsightNutritionActionStep2 =>
+      'Focus on hitting protein targets first';
+
+  @override
+  String get healthInsightStressActionStep1 =>
+      'Consider completing PSS-10 for accurate assessment';
+
+  @override
+  String get healthInsightStressActionStep2 =>
+      'Try breathwork or meditation for 5 min daily';
+
+  @override
+  String get healthInsightCardiometabolicActionStep1 =>
+      'Continue regular monitoring';
+
+  @override
+  String get healthInsightCardiometabolicActionStep2 =>
+      'Consult healthcare provider for interpretation';
+
+  @override
+  String get screeningAnnualCheckupTitle => 'Annual Health Checkup';
+
+  @override
+  String get screeningAnnualCheckupRationale =>
+      'Recommended annually for all adults.';
+
+  @override
+  String get screeningBloodPanelTitle => 'Annual Blood Panel';
+
+  @override
+  String get screeningBloodPanelRationale =>
+      'Annual comprehensive blood work for baseline tracking.';
+
+  @override
+  String get screeningDentalTitle => 'Dental Checkup';
+
+  @override
+  String get screeningDentalRationale =>
+      'Recommended every 6 months for oral health.';
+
+  @override
+  String get screeningEyeExamTitle => 'Eye Examination';
+
+  @override
+  String get screeningEyeExamRationale =>
+      'Eye exams recommended every 1-2 years.';
+
+  @override
+  String get screeningEyeExamRationaleSenior =>
+      'Annual eye exams recommended for adults 60+.';
+
+  @override
+  String get screeningBloodPressureTitle => 'Blood Pressure Check';
+
+  @override
+  String get screeningBloodPressureRationale =>
+      'Regular BP monitoring recommended for all adults.';
+
+  @override
+  String get screeningLipidPanelTitle => 'Lipid Panel';
+
+  @override
+  String get screeningLipidPanelRationale =>
+      'Lipid screening every 4-6 years for adults under 40.';
+
+  @override
+  String get screeningLipidPanelRationaleSenior =>
+      'Annual lipid testing recommended for adults 40+.';
+
+  @override
+  String get screeningDiabetesTitle =>
+      'Diabetes Screening (HbA1c/Fasting Glucose)';
+
+  @override
+  String get screeningDiabetesRationale =>
+      'Diabetes screening recommended every 3 years for adults 35+.';
+
+  @override
+  String get screeningColonTitle => 'Colorectal Cancer Screening';
+
+  @override
+  String get screeningColonRationale =>
+      'Colorectal screening recommended starting at age 45.';
+
+  @override
+  String get screeningSkinTitle => 'Skin Cancer Screening';
+
+  @override
+  String get screeningSkinRationale => 'Annual skin examination recommended.';
+
+  @override
+  String get healthAnalyticsEmpty =>
+      'Not enough health data yet for analytics. As you start logging your activity, sleep, and nutrition, personalized insights will appear here.';
 }

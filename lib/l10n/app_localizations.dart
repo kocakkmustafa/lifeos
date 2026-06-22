@@ -17247,6 +17247,582 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Ekle'**
   String get todayHydrationAddButton;
+
+  /// No description provided for @healthInsightSleepDebtTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birikmiş Uyku Borcu'**
+  String get healthInsightSleepDebtTitle;
+
+  /// No description provided for @healthInsightSleepDebtReason.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçtiğimiz haftada {hours} saatlik uyku borcu tespit edildi. AASM gecede 7+ saat önerir.'**
+  String healthInsightSleepDebtReason(String hours);
+
+  /// No description provided for @healthInsightSleepDebtStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önümüzdeki birkaç gece 30-60 dakika ekstra uyumayı hedefleyin'**
+  String get healthInsightSleepDebtStep1;
+
+  /// No description provided for @healthInsightSleepDebtStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tutarlı bir uyku programı sürdürün'**
+  String get healthInsightSleepDebtStep2;
+
+  /// No description provided for @healthInsightSleepDebtStep3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yatmadan 1 saat önce ekran süresini sınırlayın'**
+  String get healthInsightSleepDebtStep3;
+
+  /// No description provided for @healthInsightLoadSpikeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antrenman Yükü Sıçraması'**
+  String get healthInsightLoadSpikeTitle;
+
+  /// No description provided for @healthInsightLoadSpikeReason.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık antrenman yükü geçen haftaya göre %{percent} arttı. Hızlı yük artışları yaralanma riskini yükseltebilir.'**
+  String healthInsightLoadSpikeReason(int percent);
+
+  /// No description provided for @healthInsightLoadSpikeStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha hafif bir seans veya aktif toparlanma günü düşünün'**
+  String get healthInsightLoadSpikeStep1;
+
+  /// No description provided for @healthInsightLoadSpikeStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Olağandışı yorgunluk veya eklem rahatsızlığı için kendinizi izleyin'**
+  String get healthInsightLoadSpikeStep2;
+
+  /// No description provided for @healthInsightLoadSpikeStep3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antrenman yükünü haftada %10-15 oranında kademeli artırın'**
+  String get healthInsightLoadSpikeStep3;
+
+  /// No description provided for @healthInsightStressHighTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüksek Stres Tespit Edildi'**
+  String get healthInsightStressHighTitle;
+
+  /// No description provided for @healthInsightStressHighReason.
+  ///
+  /// In tr, this message translates to:
+  /// **'Stres puanınız {score}/100. {detail}'**
+  String healthInsightStressHighReason(int score, String detail);
+
+  /// No description provided for @healthInsightStressHighStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'5 dakikalık bir nefes egzersizi deneyin'**
+  String get healthInsightStressHighStep1;
+
+  /// No description provided for @healthInsightStressHighStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mümkünse dışarıda kısa bir yürüyüş yapın'**
+  String get healthInsightStressHighStep2;
+
+  /// No description provided for @healthInsightStressHighStep3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farkındalık için stresinize neyin yol açtığını not etmeyi düşünün'**
+  String get healthInsightStressHighStep3;
+
+  /// No description provided for @healthInsightNutritionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beslenme Hedef Dışı'**
+  String get healthInsightNutritionTitle;
+
+  /// No description provided for @healthInsightNutritionReason.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beslenme uyum puanınız {score}/100.'**
+  String healthInsightNutritionReason(int score);
+
+  /// No description provided for @healthInsightNutritionStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalori ve makro hedeflerinizi gözden geçirin'**
+  String get healthInsightNutritionStep1;
+
+  /// No description provided for @healthInsightNutritionStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önümüzdeki 2-3 gün için öğünlerinizi önceden planlayın'**
+  String get healthInsightNutritionStep2;
+
+  /// No description provided for @healthInsightNutritionStep3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takip zorsa önce protein alımına odaklanın'**
+  String get healthInsightNutritionStep3;
+
+  /// No description provided for @healthInsightCardioTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kardiyometabolik Metrikler'**
+  String get healthInsightCardioTitle;
+
+  /// No description provided for @healthInsightCardioReason.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bazı kardiyometabolik göstergeler normal aralığın dışında. {detail}'**
+  String healthInsightCardioReason(String detail);
+
+  /// No description provided for @healthInsightCardioStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu eğilimleri sağlık uzmanınızla görüşün'**
+  String get healthInsightCardioStep1;
+
+  /// No description provided for @healthInsightCardioStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenli takibi sürdürün'**
+  String get healthInsightCardioStep2;
+
+  /// No description provided for @healthInsightCardioDisclaimer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bir tıbbi teşhis değildir. Klinik yorum için lütfen bir sağlık uzmanına danışın.'**
+  String get healthInsightCardioDisclaimer;
+
+  /// No description provided for @healthInsightSystemStrainTitleHigh.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem Yükü Yüksek'**
+  String get healthInsightSystemStrainTitleHigh;
+
+  /// No description provided for @healthInsightSystemStrainTitleElevated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem Yükü Artmış'**
+  String get healthInsightSystemStrainTitleElevated;
+
+  /// No description provided for @healthInsightSystemStrainReason.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bileşik yük puanı: {score}/100. {factor}'**
+  String healthInsightSystemStrainReason(int score, String factor);
+
+  /// No description provided for @healthInsightSystemStrainFallbackFactor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birden fazla stres sinyali tespit edildi.'**
+  String get healthInsightSystemStrainFallbackFactor;
+
+  /// No description provided for @healthInsightSystemStrainStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gece 8+ saat uykuya öncelik verin'**
+  String get healthInsightSystemStrainStep1;
+
+  /// No description provided for @healthInsightSystemStrainStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir dinlenme veya aktif toparlanma günü düşünün'**
+  String get healthInsightSystemStrainStep2;
+
+  /// No description provided for @healthInsightSystemStrainStep3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kafein ve uyarıcı alımını azaltın'**
+  String get healthInsightSystemStrainStep3;
+
+  /// No description provided for @healthInsightAutonomicTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sempatik Aktivite Artmış'**
+  String get healthInsightAutonomicTitle;
+
+  /// No description provided for @healthInsightAutonomicStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derin nefes veya kutu nefesi (4-7-8 düzeni) uygulayın'**
+  String get healthInsightAutonomicStep1;
+
+  /// No description provided for @healthInsightAutonomicStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüksek yoğunluklu antrenmanı geçici olarak sınırlayın'**
+  String get healthInsightAutonomicStep2;
+
+  /// No description provided for @healthInsightAutonomicStep3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parasempatik aktivasyona odaklanın: doğa yürüyüşleri, meditasyon'**
+  String get healthInsightAutonomicStep3;
+
+  /// No description provided for @healthInsightCardioRiskTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kardiyometabolik Risk Artmış'**
+  String get healthInsightCardioRiskTitle;
+
+  /// No description provided for @healthInsightCardioRiskReason.
+  ///
+  /// In tr, this message translates to:
+  /// **'Risk puanı: {score}/100. {factor}'**
+  String healthInsightCardioRiskReason(int score, String factor);
+
+  /// No description provided for @healthInsightCardioRiskFallbackFactor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birden fazla risk faktörü belirlendi.'**
+  String get healthInsightCardioRiskFallbackFactor;
+
+  /// No description provided for @healthInsightCardioRiskStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Risk profilinizi sağlık uzmanınızla görüşün'**
+  String get healthInsightCardioRiskStep1;
+
+  /// No description provided for @healthInsightCardioRiskStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştirilebilir faktörlere odaklanın: egzersiz, beslenme, stres yönetimi'**
+  String get healthInsightCardioRiskStep2;
+
+  /// No description provided for @healthInsightCrpSpikeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İltihaplanma Sıçraması Tespit Edildi'**
+  String get healthInsightCrpSpikeTitle;
+
+  /// No description provided for @healthInsightCrpSpikeStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Belirtileri izleyin ve herhangi bir hastalığı kaydedin'**
+  String get healthInsightCrpSpikeStep1;
+
+  /// No description provided for @healthInsightCrpSpikeStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeterli dinlenme ve toparlanma sağlayın'**
+  String get healthInsightCrpSpikeStep2;
+
+  /// No description provided for @healthInsightCrpSpikeStep3.
+  ///
+  /// In tr, this message translates to:
+  /// **'2-4 hafta içinde takip CRP testi düşünün'**
+  String get healthInsightCrpSpikeStep3;
+
+  /// No description provided for @healthInsightScreeningOverdueTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Tarama Zamanı Geldi'**
+  String healthInsightScreeningOverdueTitle(int count);
+
+  /// No description provided for @healthInsightScreeningOverdueReason.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{Planlanması gerekebilecek {count} koruyucu taramanız var.}}'**
+  String healthInsightScreeningOverdueReason(int count);
+
+  /// No description provided for @healthInsightScreeningOverdueStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık Zaman Tüneli\'nde tarama programınızı gözden geçirin'**
+  String get healthInsightScreeningOverdueStep1;
+
+  /// No description provided for @healthInsightScreeningOverdueStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zamanı geçmiş kontrolleri sağlık uzmanınızla planlayın'**
+  String get healthInsightScreeningOverdueStep2;
+
+  /// No description provided for @healthInsightScreeningOverdueDisclaimer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel farkındalık hatırlatıcıları. Gerçek tarama programınızı sağlık uzmanınız belirler.'**
+  String get healthInsightScreeningOverdueDisclaimer;
+
+  /// No description provided for @healthInsightDimensionScoreReason.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puan: {score}/100. {detail}'**
+  String healthInsightDimensionScoreReason(int score, String detail);
+
+  /// No description provided for @healthInsightFitnessLowTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fitness Dikkat Gerektiriyor'**
+  String get healthInsightFitnessLowTitle;
+
+  /// No description provided for @healthInsightFitnessModerateTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fitness Geliştirilebilir'**
+  String get healthInsightFitnessModerateTitle;
+
+  /// No description provided for @healthInsightStrengthLowTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuvvet Dikkat Gerektiriyor'**
+  String get healthInsightStrengthLowTitle;
+
+  /// No description provided for @healthInsightStrengthModerateTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuvvet Geliştirilebilir'**
+  String get healthInsightStrengthModerateTitle;
+
+  /// No description provided for @healthInsightSleepLowTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku Dikkat Gerektiriyor'**
+  String get healthInsightSleepLowTitle;
+
+  /// No description provided for @healthInsightSleepModerateTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku Geliştirilebilir'**
+  String get healthInsightSleepModerateTitle;
+
+  /// No description provided for @healthInsightNutritionLowTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beslenme Dikkat Gerektiriyor'**
+  String get healthInsightNutritionLowTitle;
+
+  /// No description provided for @healthInsightNutritionModerateTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beslenme Geliştirilebilir'**
+  String get healthInsightNutritionModerateTitle;
+
+  /// No description provided for @healthInsightStressLowTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Stres Dikkat Gerektiriyor'**
+  String get healthInsightStressLowTitle;
+
+  /// No description provided for @healthInsightStressModerateTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Stres Geliştirilebilir'**
+  String get healthInsightStressModerateTitle;
+
+  /// No description provided for @healthInsightCardiometabolicLowTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kardiyometabolik Dikkat Gerektiriyor'**
+  String get healthInsightCardiometabolicLowTitle;
+
+  /// No description provided for @healthInsightCardiometabolicModerateTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kardiyometabolik Geliştirilebilir'**
+  String get healthInsightCardiometabolicModerateTitle;
+
+  /// No description provided for @healthInsightFitnessActionStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftada 150+ dakika orta yoğunlukta aktivite hedefleyin (WHO)'**
+  String get healthInsightFitnessActionStep1;
+
+  /// No description provided for @healthInsightFitnessActionStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'10 dakikalık yürüyüş seanslarıyla başlayıp kademeli artırın'**
+  String get healthInsightFitnessActionStep2;
+
+  /// No description provided for @healthInsightStrengthActionStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftada 2+ kuvvet antrenmanı gününü hedefleyin (WHO)'**
+  String get healthInsightStrengthActionStep1;
+
+  /// No description provided for @healthInsightStrengthActionStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Büyük kas grupları için bileşik hareketlere odaklanın'**
+  String get healthInsightStrengthActionStep2;
+
+  /// No description provided for @healthInsightSleepActionStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gecede 7+ saat uykuyu hedefleyin (AASM)'**
+  String get healthInsightSleepActionStep1;
+
+  /// No description provided for @healthInsightSleepActionStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tutarlı bir uyku programı tutun'**
+  String get healthInsightSleepActionStep2;
+
+  /// No description provided for @healthInsightNutritionActionStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha iyi takip için öğünleri tutarlı şekilde kaydedin'**
+  String get healthInsightNutritionActionStep1;
+
+  /// No description provided for @healthInsightNutritionActionStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce protein hedeflerine ulaşmaya odaklanın'**
+  String get healthInsightNutritionActionStep2;
+
+  /// No description provided for @healthInsightStressActionStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğru değerlendirme için PSS-10\'u tamamlamayı düşünün'**
+  String get healthInsightStressActionStep1;
+
+  /// No description provided for @healthInsightStressActionStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her gün 5 dakika nefes çalışması veya meditasyon deneyin'**
+  String get healthInsightStressActionStep2;
+
+  /// No description provided for @healthInsightCardiometabolicActionStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenli takibi sürdürün'**
+  String get healthInsightCardiometabolicActionStep1;
+
+  /// No description provided for @healthInsightCardiometabolicActionStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorum için sağlık uzmanınıza danışın'**
+  String get healthInsightCardiometabolicActionStep2;
+
+  /// No description provided for @screeningAnnualCheckupTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıllık Sağlık Kontrolü'**
+  String get screeningAnnualCheckupTitle;
+
+  /// No description provided for @screeningAnnualCheckupRationale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm yetişkinler için yılda bir önerilir.'**
+  String get screeningAnnualCheckupRationale;
+
+  /// No description provided for @screeningBloodPanelTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıllık Kan Paneli'**
+  String get screeningBloodPanelTitle;
+
+  /// No description provided for @screeningBloodPanelRationale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temel değerlerin takibi için yıllık kapsamlı kan tahlili.'**
+  String get screeningBloodPanelRationale;
+
+  /// No description provided for @screeningDentalTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diş Kontrolü'**
+  String get screeningDentalTitle;
+
+  /// No description provided for @screeningDentalRationale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağız sağlığı için 6 ayda bir önerilir.'**
+  String get screeningDentalRationale;
+
+  /// No description provided for @screeningEyeExamTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Göz Muayenesi'**
+  String get screeningEyeExamTitle;
+
+  /// No description provided for @screeningEyeExamRationale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Göz muayeneleri 1-2 yılda bir önerilir.'**
+  String get screeningEyeExamRationale;
+
+  /// No description provided for @screeningEyeExamRationaleSenior.
+  ///
+  /// In tr, this message translates to:
+  /// **'60 yaş üstü yetişkinler için yıllık göz muayenesi önerilir.'**
+  String get screeningEyeExamRationaleSenior;
+
+  /// No description provided for @screeningBloodPressureTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tansiyon Ölçümü'**
+  String get screeningBloodPressureTitle;
+
+  /// No description provided for @screeningBloodPressureRationale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm yetişkinler için düzenli tansiyon takibi önerilir.'**
+  String get screeningBloodPressureRationale;
+
+  /// No description provided for @screeningLipidPanelTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lipit Paneli'**
+  String get screeningLipidPanelTitle;
+
+  /// No description provided for @screeningLipidPanelRationale.
+  ///
+  /// In tr, this message translates to:
+  /// **'40 yaş altı yetişkinler için 4-6 yılda bir lipit taraması.'**
+  String get screeningLipidPanelRationale;
+
+  /// No description provided for @screeningLipidPanelRationaleSenior.
+  ///
+  /// In tr, this message translates to:
+  /// **'40 yaş üstü yetişkinler için yıllık lipit testi önerilir.'**
+  String get screeningLipidPanelRationaleSenior;
+
+  /// No description provided for @screeningDiabetesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diyabet Taraması (HbA1c/Açlık Glukozu)'**
+  String get screeningDiabetesTitle;
+
+  /// No description provided for @screeningDiabetesRationale.
+  ///
+  /// In tr, this message translates to:
+  /// **'35 yaş üstü yetişkinler için 3 yılda bir diyabet taraması önerilir.'**
+  String get screeningDiabetesRationale;
+
+  /// No description provided for @screeningColonTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kolorektal Kanser Taraması'**
+  String get screeningColonTitle;
+
+  /// No description provided for @screeningColonRationale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kolorektal tarama 45 yaşından itibaren önerilir.'**
+  String get screeningColonRationale;
+
+  /// No description provided for @screeningSkinTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cilt Kanseri Taraması'**
+  String get screeningSkinTitle;
+
+  /// No description provided for @screeningSkinRationale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıllık cilt muayenesi önerilir.'**
+  String get screeningSkinRationale;
+
+  /// No description provided for @healthAnalyticsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağlık analitiği için henüz yeterli veri yok. Egzersiz, uyku ve beslenme verilerinizi kaydetmeye başladıkça kişisel içgörüler burada görünecek.'**
+  String get healthAnalyticsEmpty;
 }
 
 class _AppLocalizationsDelegate

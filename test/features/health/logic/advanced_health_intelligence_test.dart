@@ -1,4 +1,7 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/domain/services/risk_trajectory_service.dart';
 import 'package:lifeos/features/health/domain/services/system_strain_service.dart';
 import 'package:lifeos/features/health/domain/services/cardiometabolic_risk_service.dart';
@@ -8,6 +11,10 @@ import 'package:lifeos/features/health/domain/services/preventive_screening_serv
 import 'package:lifeos/features/health/domain/services/health_insights_service.dart';
 
 void main() {
+  // English localization for the context-free insight/screening services
+  // (their user-facing strings are localized; EN values equal the original
+  // English text, so assertions on those strings remain valid).
+  final l10n = lookupAppLocalizations(const Locale('en'));
   // ═══════════════════════════════════════════════════════════════════════════
   // 1. Risk Trajectory Projection Engine Tests
   // ═══════════════════════════════════════════════════════════════════════════
@@ -362,15 +369,15 @@ void main() {
   // ═══════════════════════════════════════════════════════════════════════════
   group('PreventiveScreeningService', () {
     test('generates base reminders for young adult', () {
-      final reminders = PreventiveScreeningService.generateReminders(age: 25);
+      final reminders = PreventiveScreeningService.generateReminders(l10n: l10n,age: 25);
       expect(reminders.length, greaterThan(4));
       expect(reminders.any((r) => r.type == ScreeningType.annualCheckup), true);
       expect(reminders.any((r) => r.type == ScreeningType.dental), true);
     });
 
     test('adds colon screening for adults 45+', () {
-      final under45 = PreventiveScreeningService.generateReminders(age: 40);
-      final over45 = PreventiveScreeningService.generateReminders(age: 50);
+      final under45 = PreventiveScreeningService.generateReminders(l10n: l10n,age: 40);
+      final over45 = PreventiveScreeningService.generateReminders(l10n: l10n,age: 50);
       final colonUnder =
           under45.any((r) => r.type == ScreeningType.colonScreening);
       final colonOver =
@@ -380,14 +387,14 @@ void main() {
     });
 
     test('marks reminders as overdue when never completed', () {
-      final reminders = PreventiveScreeningService.generateReminders(age: 30);
+      final reminders = PreventiveScreeningService.generateReminders(l10n: l10n,age: 30);
       for (final r in reminders) {
         expect(r.isOverdue, true);
       }
     });
 
     test('marks recently completed screening as not overdue', () {
-      final reminders = PreventiveScreeningService.generateReminders(
+      final reminders = PreventiveScreeningService.generateReminders(l10n: l10n,
         age: 30,
         completedScreenings: {
           ScreeningType.dental:
@@ -415,7 +422,7 @@ void main() {
         currentWeekLoad: 6000,
         previousWeekLoad: 3000,
       );
-      final insights = HealthInsightsService.generateAdvanced(
+      final insights = HealthInsightsService.generateAdvanced(l10n: l10n,
         systemStrain: strain,
       );
       expect(insights.any((i) => i.id == 'system_strain_elevated'), true);
@@ -427,7 +434,7 @@ void main() {
         stressScore: 25,
         sleepAvgHours: 5.5,
       );
-      final insights = HealthInsightsService.generateAdvanced(
+      final insights = HealthInsightsService.generateAdvanced(l10n: l10n,
         autonomicBalance: balance,
       );
       expect(insights.any((i) => i.id == 'autonomic_sympathetic'), true);
@@ -443,7 +450,7 @@ void main() {
         totalCholesterol: 250,
         hdl: 35,
       );
-      final insights = HealthInsightsService.generateAdvanced(
+      final insights = HealthInsightsService.generateAdvanced(l10n: l10n,
         cardioRisk: risk,
       );
       expect(
@@ -459,15 +466,15 @@ void main() {
           CRPReading(date: DateTime(2026, 1, 1), valueMgL: 5.0),
         ],
       );
-      final insights = HealthInsightsService.generateAdvanced(
+      final insights = HealthInsightsService.generateAdvanced(l10n: l10n,
         inflammationTrend: trend,
       );
       expect(insights.any((i) => i.id == 'crp_spike'), true);
     });
 
     test('generates screening reminder insight when overdue', () {
-      final reminders = PreventiveScreeningService.generateReminders(age: 30);
-      final insights = HealthInsightsService.generateAdvanced(
+      final reminders = PreventiveScreeningService.generateReminders(l10n: l10n,age: 30);
+      final insights = HealthInsightsService.generateAdvanced(l10n: l10n,
         screeningReminders: reminders,
       );
       expect(insights.any((i) => i.id == 'screening_overdue'), true);
@@ -498,7 +505,7 @@ void main() {
         totalCholesterol: 180,
         hdl: 65,
       );
-      final insights = HealthInsightsService.generateAdvanced(
+      final insights = HealthInsightsService.generateAdvanced(l10n: l10n,
         systemStrain: strain,
         autonomicBalance: balance,
         cardioRisk: risk,

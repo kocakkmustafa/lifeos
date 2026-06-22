@@ -9477,4 +9477,372 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get todayHydrationAddButton => 'Ekle';
+
+  @override
+  String get healthInsightSleepDebtTitle => 'Birikmiş Uyku Borcu';
+
+  @override
+  String healthInsightSleepDebtReason(String hours) {
+    return 'Geçtiğimiz haftada $hours saatlik uyku borcu tespit edildi. AASM gecede 7+ saat önerir.';
+  }
+
+  @override
+  String get healthInsightSleepDebtStep1 =>
+      'Önümüzdeki birkaç gece 30-60 dakika ekstra uyumayı hedefleyin';
+
+  @override
+  String get healthInsightSleepDebtStep2 =>
+      'Tutarlı bir uyku programı sürdürün';
+
+  @override
+  String get healthInsightSleepDebtStep3 =>
+      'Yatmadan 1 saat önce ekran süresini sınırlayın';
+
+  @override
+  String get healthInsightLoadSpikeTitle => 'Antrenman Yükü Sıçraması';
+
+  @override
+  String healthInsightLoadSpikeReason(int percent) {
+    return 'Haftalık antrenman yükü geçen haftaya göre %$percent arttı. Hızlı yük artışları yaralanma riskini yükseltebilir.';
+  }
+
+  @override
+  String get healthInsightLoadSpikeStep1 =>
+      'Daha hafif bir seans veya aktif toparlanma günü düşünün';
+
+  @override
+  String get healthInsightLoadSpikeStep2 =>
+      'Olağandışı yorgunluk veya eklem rahatsızlığı için kendinizi izleyin';
+
+  @override
+  String get healthInsightLoadSpikeStep3 =>
+      'Antrenman yükünü haftada %10-15 oranında kademeli artırın';
+
+  @override
+  String get healthInsightStressHighTitle => 'Yüksek Stres Tespit Edildi';
+
+  @override
+  String healthInsightStressHighReason(int score, String detail) {
+    return 'Stres puanınız $score/100. $detail';
+  }
+
+  @override
+  String get healthInsightStressHighStep1 =>
+      '5 dakikalık bir nefes egzersizi deneyin';
+
+  @override
+  String get healthInsightStressHighStep2 =>
+      'Mümkünse dışarıda kısa bir yürüyüş yapın';
+
+  @override
+  String get healthInsightStressHighStep3 =>
+      'Farkındalık için stresinize neyin yol açtığını not etmeyi düşünün';
+
+  @override
+  String get healthInsightNutritionTitle => 'Beslenme Hedef Dışı';
+
+  @override
+  String healthInsightNutritionReason(int score) {
+    return 'Beslenme uyum puanınız $score/100.';
+  }
+
+  @override
+  String get healthInsightNutritionStep1 =>
+      'Kalori ve makro hedeflerinizi gözden geçirin';
+
+  @override
+  String get healthInsightNutritionStep2 =>
+      'Önümüzdeki 2-3 gün için öğünlerinizi önceden planlayın';
+
+  @override
+  String get healthInsightNutritionStep3 =>
+      'Takip zorsa önce protein alımına odaklanın';
+
+  @override
+  String get healthInsightCardioTitle => 'Kardiyometabolik Metrikler';
+
+  @override
+  String healthInsightCardioReason(String detail) {
+    return 'Bazı kardiyometabolik göstergeler normal aralığın dışında. $detail';
+  }
+
+  @override
+  String get healthInsightCardioStep1 =>
+      'Bu eğilimleri sağlık uzmanınızla görüşün';
+
+  @override
+  String get healthInsightCardioStep2 => 'Düzenli takibi sürdürün';
+
+  @override
+  String get healthInsightCardioDisclaimer =>
+      'Bu bir tıbbi teşhis değildir. Klinik yorum için lütfen bir sağlık uzmanına danışın.';
+
+  @override
+  String get healthInsightSystemStrainTitleHigh => 'Sistem Yükü Yüksek';
+
+  @override
+  String get healthInsightSystemStrainTitleElevated => 'Sistem Yükü Artmış';
+
+  @override
+  String healthInsightSystemStrainReason(int score, String factor) {
+    return 'Bileşik yük puanı: $score/100. $factor';
+  }
+
+  @override
+  String get healthInsightSystemStrainFallbackFactor =>
+      'Birden fazla stres sinyali tespit edildi.';
+
+  @override
+  String get healthInsightSystemStrainStep1 =>
+      'Bu gece 8+ saat uykuya öncelik verin';
+
+  @override
+  String get healthInsightSystemStrainStep2 =>
+      'Bir dinlenme veya aktif toparlanma günü düşünün';
+
+  @override
+  String get healthInsightSystemStrainStep3 =>
+      'Kafein ve uyarıcı alımını azaltın';
+
+  @override
+  String get healthInsightAutonomicTitle => 'Sempatik Aktivite Artmış';
+
+  @override
+  String get healthInsightAutonomicStep1 =>
+      'Derin nefes veya kutu nefesi (4-7-8 düzeni) uygulayın';
+
+  @override
+  String get healthInsightAutonomicStep2 =>
+      'Yüksek yoğunluklu antrenmanı geçici olarak sınırlayın';
+
+  @override
+  String get healthInsightAutonomicStep3 =>
+      'Parasempatik aktivasyona odaklanın: doğa yürüyüşleri, meditasyon';
+
+  @override
+  String get healthInsightCardioRiskTitle => 'Kardiyometabolik Risk Artmış';
+
+  @override
+  String healthInsightCardioRiskReason(int score, String factor) {
+    return 'Risk puanı: $score/100. $factor';
+  }
+
+  @override
+  String get healthInsightCardioRiskFallbackFactor =>
+      'Birden fazla risk faktörü belirlendi.';
+
+  @override
+  String get healthInsightCardioRiskStep1 =>
+      'Risk profilinizi sağlık uzmanınızla görüşün';
+
+  @override
+  String get healthInsightCardioRiskStep2 =>
+      'Değiştirilebilir faktörlere odaklanın: egzersiz, beslenme, stres yönetimi';
+
+  @override
+  String get healthInsightCrpSpikeTitle =>
+      'İltihaplanma Sıçraması Tespit Edildi';
+
+  @override
+  String get healthInsightCrpSpikeStep1 =>
+      'Belirtileri izleyin ve herhangi bir hastalığı kaydedin';
+
+  @override
+  String get healthInsightCrpSpikeStep2 =>
+      'Yeterli dinlenme ve toparlanma sağlayın';
+
+  @override
+  String get healthInsightCrpSpikeStep3 =>
+      '2-4 hafta içinde takip CRP testi düşünün';
+
+  @override
+  String healthInsightScreeningOverdueTitle(int count) {
+    return '$count Tarama Zamanı Geldi';
+  }
+
+  @override
+  String healthInsightScreeningOverdueReason(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Planlanması gerekebilecek $count koruyucu taramanız var.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthInsightScreeningOverdueStep1 =>
+      'Sağlık Zaman Tüneli\'nde tarama programınızı gözden geçirin';
+
+  @override
+  String get healthInsightScreeningOverdueStep2 =>
+      'Zamanı geçmiş kontrolleri sağlık uzmanınızla planlayın';
+
+  @override
+  String get healthInsightScreeningOverdueDisclaimer =>
+      'Genel farkındalık hatırlatıcıları. Gerçek tarama programınızı sağlık uzmanınız belirler.';
+
+  @override
+  String healthInsightDimensionScoreReason(int score, String detail) {
+    return 'Puan: $score/100. $detail';
+  }
+
+  @override
+  String get healthInsightFitnessLowTitle => 'Fitness Dikkat Gerektiriyor';
+
+  @override
+  String get healthInsightFitnessModerateTitle => 'Fitness Geliştirilebilir';
+
+  @override
+  String get healthInsightStrengthLowTitle => 'Kuvvet Dikkat Gerektiriyor';
+
+  @override
+  String get healthInsightStrengthModerateTitle => 'Kuvvet Geliştirilebilir';
+
+  @override
+  String get healthInsightSleepLowTitle => 'Uyku Dikkat Gerektiriyor';
+
+  @override
+  String get healthInsightSleepModerateTitle => 'Uyku Geliştirilebilir';
+
+  @override
+  String get healthInsightNutritionLowTitle => 'Beslenme Dikkat Gerektiriyor';
+
+  @override
+  String get healthInsightNutritionModerateTitle => 'Beslenme Geliştirilebilir';
+
+  @override
+  String get healthInsightStressLowTitle => 'Stres Dikkat Gerektiriyor';
+
+  @override
+  String get healthInsightStressModerateTitle => 'Stres Geliştirilebilir';
+
+  @override
+  String get healthInsightCardiometabolicLowTitle =>
+      'Kardiyometabolik Dikkat Gerektiriyor';
+
+  @override
+  String get healthInsightCardiometabolicModerateTitle =>
+      'Kardiyometabolik Geliştirilebilir';
+
+  @override
+  String get healthInsightFitnessActionStep1 =>
+      'Haftada 150+ dakika orta yoğunlukta aktivite hedefleyin (WHO)';
+
+  @override
+  String get healthInsightFitnessActionStep2 =>
+      '10 dakikalık yürüyüş seanslarıyla başlayıp kademeli artırın';
+
+  @override
+  String get healthInsightStrengthActionStep1 =>
+      'Haftada 2+ kuvvet antrenmanı gününü hedefleyin (WHO)';
+
+  @override
+  String get healthInsightStrengthActionStep2 =>
+      'Büyük kas grupları için bileşik hareketlere odaklanın';
+
+  @override
+  String get healthInsightSleepActionStep1 =>
+      'Gecede 7+ saat uykuyu hedefleyin (AASM)';
+
+  @override
+  String get healthInsightSleepActionStep2 => 'Tutarlı bir uyku programı tutun';
+
+  @override
+  String get healthInsightNutritionActionStep1 =>
+      'Daha iyi takip için öğünleri tutarlı şekilde kaydedin';
+
+  @override
+  String get healthInsightNutritionActionStep2 =>
+      'Önce protein hedeflerine ulaşmaya odaklanın';
+
+  @override
+  String get healthInsightStressActionStep1 =>
+      'Doğru değerlendirme için PSS-10\'u tamamlamayı düşünün';
+
+  @override
+  String get healthInsightStressActionStep2 =>
+      'Her gün 5 dakika nefes çalışması veya meditasyon deneyin';
+
+  @override
+  String get healthInsightCardiometabolicActionStep1 =>
+      'Düzenli takibi sürdürün';
+
+  @override
+  String get healthInsightCardiometabolicActionStep2 =>
+      'Yorum için sağlık uzmanınıza danışın';
+
+  @override
+  String get screeningAnnualCheckupTitle => 'Yıllık Sağlık Kontrolü';
+
+  @override
+  String get screeningAnnualCheckupRationale =>
+      'Tüm yetişkinler için yılda bir önerilir.';
+
+  @override
+  String get screeningBloodPanelTitle => 'Yıllık Kan Paneli';
+
+  @override
+  String get screeningBloodPanelRationale =>
+      'Temel değerlerin takibi için yıllık kapsamlı kan tahlili.';
+
+  @override
+  String get screeningDentalTitle => 'Diş Kontrolü';
+
+  @override
+  String get screeningDentalRationale =>
+      'Ağız sağlığı için 6 ayda bir önerilir.';
+
+  @override
+  String get screeningEyeExamTitle => 'Göz Muayenesi';
+
+  @override
+  String get screeningEyeExamRationale =>
+      'Göz muayeneleri 1-2 yılda bir önerilir.';
+
+  @override
+  String get screeningEyeExamRationaleSenior =>
+      '60 yaş üstü yetişkinler için yıllık göz muayenesi önerilir.';
+
+  @override
+  String get screeningBloodPressureTitle => 'Tansiyon Ölçümü';
+
+  @override
+  String get screeningBloodPressureRationale =>
+      'Tüm yetişkinler için düzenli tansiyon takibi önerilir.';
+
+  @override
+  String get screeningLipidPanelTitle => 'Lipit Paneli';
+
+  @override
+  String get screeningLipidPanelRationale =>
+      '40 yaş altı yetişkinler için 4-6 yılda bir lipit taraması.';
+
+  @override
+  String get screeningLipidPanelRationaleSenior =>
+      '40 yaş üstü yetişkinler için yıllık lipit testi önerilir.';
+
+  @override
+  String get screeningDiabetesTitle => 'Diyabet Taraması (HbA1c/Açlık Glukozu)';
+
+  @override
+  String get screeningDiabetesRationale =>
+      '35 yaş üstü yetişkinler için 3 yılda bir diyabet taraması önerilir.';
+
+  @override
+  String get screeningColonTitle => 'Kolorektal Kanser Taraması';
+
+  @override
+  String get screeningColonRationale =>
+      'Kolorektal tarama 45 yaşından itibaren önerilir.';
+
+  @override
+  String get screeningSkinTitle => 'Cilt Kanseri Taraması';
+
+  @override
+  String get screeningSkinRationale => 'Yıllık cilt muayenesi önerilir.';
+
+  @override
+  String get healthAnalyticsEmpty =>
+      'Sağlık analitiği için henüz yeterli veri yok. Egzersiz, uyku ve beslenme verilerinizi kaydetmeye başladıkça kişisel içgörüler burada görünecek.';
 }

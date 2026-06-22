@@ -27,7 +27,43 @@ class HealthAnalyticsScreen extends ConsumerWidget {
         elevation: 0,
         iconTheme: const IconThemeData(color: Color(0xFF1F1E1B), size: 18),
       ),
-      body: SingleChildScrollView(
+      body: insightsAsync.when(
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: Color(0xFFC86B3C)),
+        ),
+        error: (_, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              AppLocalizations.of(context)!.healthAnalyticsLoadError,
+              style: const TextStyle(color: Color(0xFFA84A3A)),
+            ),
+          ),
+        ),
+        data: (insights) {
+          // Fresh install / no real health data → no insights to analyze.
+          // Render the honest empty state instead of placeholder cards, in line
+          // with the other de-mocked detail screens.
+          if (insights.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: EmptyState(
+                  message:
+                      AppLocalizations.of(context)!.healthAnalyticsEmpty,
+                  icon: Icons.insights_outlined,
+                ),
+              ),
+            );
+          }
+          return _buildAnalytics(context, insights);
+        },
+      ),
+    );
+  }
+
+  Widget _buildAnalytics(BuildContext context, List<HealthInsight> insights) {
+    return SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,37 +103,30 @@ class HealthAnalyticsScreen extends ConsumerWidget {
                     accentColor: const Color(0xFFC86B3C),
                   ),
                   const SizedBox(height: 12),
-                  insightsAsync.when(
-                    data: (insights) {
-                      final training = insights
-                          .where((i) =>
-                              i.id.contains('fitness') ||
-                              i.id.contains('strength') ||
-                              i.id.contains('load'))
-                          .toList();
-                      if (training.isEmpty) {
-                        return Text(
-                            AppLocalizations.of(context)!
-                                .healthAnalyticsNoPerformanceIssues,
-                            style: const TextStyle(
-                                color: Color(0xFF6B8E5A), fontSize: 12));
-                      }
-                      return Column(
-                        children: training
-                            .map((i) => _AnalysisRow(
-                                  title: i.title,
-                                  body: i.reason,
-                                  severity: i.severity,
-                                ))
-                            .toList(),
-                      );
-                    },
-                    loading: () => const CircularProgressIndicator(
-                        color: Color(0xFFC86B3C)),
-                    error: (_, _) => Text(
-                        AppLocalizations.of(context)!.healthAnalyticsLoadError,
-                        style: const TextStyle(color: Color(0xFFA84A3A))),
-                  ),
+                  Builder(builder: (context) {
+                    final training = insights
+                        .where((i) =>
+                            i.id.contains('fitness') ||
+                            i.id.contains('strength') ||
+                            i.id.contains('load'))
+                        .toList();
+                    if (training.isEmpty) {
+                      return Text(
+                          AppLocalizations.of(context)!
+                              .healthAnalyticsNoPerformanceIssues,
+                          style: const TextStyle(
+                              color: Color(0xFF6B8E5A), fontSize: 12));
+                    }
+                    return Column(
+                      children: training
+                          .map((i) => _AnalysisRow(
+                                title: i.title,
+                                body: i.reason,
+                                severity: i.severity,
+                              ))
+                          .toList(),
+                    );
+                  }),
                 ],
               ),
             ),
@@ -115,36 +144,29 @@ class HealthAnalyticsScreen extends ConsumerWidget {
                     accentColor: const Color(0xFFC86B3C),
                   ),
                   const SizedBox(height: 12),
-                  insightsAsync.when(
-                    data: (insights) {
-                      final nutrition = insights
-                          .where((i) =>
-                              i.id.contains('nutrition') ||
-                              i.id.contains('cardiometabolic'))
-                          .toList();
-                      if (nutrition.isEmpty) {
-                        return Text(
-                            AppLocalizations.of(context)!
-                                .healthAnalyticsNoDeficiencies,
-                            style: const TextStyle(
-                                color: Color(0xFF6B8E5A), fontSize: 12));
-                      }
-                      return Column(
-                        children: nutrition
-                            .map((i) => _AnalysisRow(
-                                  title: i.title,
-                                  body: i.reason,
-                                  severity: i.severity,
-                                ))
-                            .toList(),
-                      );
-                    },
-                    loading: () => const CircularProgressIndicator(
-                        color: Color(0xFFC86B3C)),
-                    error: (_, _) => Text(
-                        AppLocalizations.of(context)!.healthAnalyticsLoadError,
-                        style: const TextStyle(color: Color(0xFFA84A3A))),
-                  ),
+                  Builder(builder: (context) {
+                    final nutrition = insights
+                        .where((i) =>
+                            i.id.contains('nutrition') ||
+                            i.id.contains('cardiometabolic'))
+                        .toList();
+                    if (nutrition.isEmpty) {
+                      return Text(
+                          AppLocalizations.of(context)!
+                              .healthAnalyticsNoDeficiencies,
+                          style: const TextStyle(
+                              color: Color(0xFF6B8E5A), fontSize: 12));
+                    }
+                    return Column(
+                      children: nutrition
+                          .map((i) => _AnalysisRow(
+                                title: i.title,
+                                body: i.reason,
+                                severity: i.severity,
+                              ))
+                          .toList(),
+                    );
+                  }),
                 ],
               ),
             ),
@@ -173,7 +195,6 @@ class HealthAnalyticsScreen extends ConsumerWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }

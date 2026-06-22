@@ -1,5 +1,7 @@
+import 'dart:ui' show Locale, PlatformDispatcher;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/app/di/summary_providers.dart';
 import 'package:lifeos/features/health/domain/models/health_dashboard_state.dart';
@@ -28,6 +30,24 @@ import 'package:lifeos/features/health/domain/services/inflammation_watch_servic
 import 'package:lifeos/features/health/domain/services/preventive_screening_service.dart';
 import 'package:lifeos/features/health/domain/entities/impact_estimation.dart';
 import 'package:lifeos/features/health/domain/services/impact_estimator/impact_estimator.dart';
+
+// ─── Context-free localization ───────────────────────────────────────────────
+
+/// Resolves [AppLocalizations] without a [BuildContext].
+///
+/// Health insight/screening services run outside the widget tree (inside
+/// providers), so there is no context. The app follows the system locale, so we
+/// resolve the platform locale to one of the supported locales and fall back to
+/// English when there is no match. Established pattern (see
+/// RoutineNotificationService).
+AppLocalizations _l10nForSystemLocale() {
+  final sys = PlatformDispatcher.instance.locale;
+  final match = AppLocalizations.supportedLocales.firstWhere(
+    (l) => l.languageCode == sys.languageCode,
+    orElse: () => const Locale('en'),
+  );
+  return lookupAppLocalizations(match);
+}
 
 // ─── Health Dashboard (ViewModel) ──────────────────────────────────────────────
 
@@ -558,11 +578,13 @@ final impactEstimations7DayProvider =
 // ─── Evidence-Based Insights ─────────────────────────────────────────────────
 
 final healthInsightsProvider = FutureProvider<List<HealthInsight>>((ref) async {
+  final l10n = _l10nForSystemLocale();
   final healthScore = await ref.watch(evidenceBasedHealthScoreProvider.future);
   final sleepDurations = await ref.watch(sleepDurationsProvider.future);
   final sleepDebt = SleepScoreService.computeSleepDebt(sleepDurations);
 
   final baseInsights = HealthInsightsService.generate(
+    l10n: l10n,
     healthScore: healthScore,
     sleepDebtHours: sleepDebt,
   );
@@ -591,6 +613,7 @@ final healthInsightsProvider = FutureProvider<List<HealthInsight>>((ref) async {
   } catch (_) {}
 
   final advancedInsights = HealthInsightsService.generateAdvanced(
+    l10n: l10n,
     systemStrain: strain,
     autonomicBalance: autonomic,
     cardioRisk: cardioRisk,
@@ -815,6 +838,7 @@ final preventiveRemindersProvider = Provider<List<PreventiveReminder>>((ref) {
   final profile = ref.watch(_healthUserProfileProvider).value;
   if (profile == null) return const [];
   return PreventiveScreeningService.generateReminders(
+    l10n: _l10nForSystemLocale(),
     age: profile.age,
   );
 });
