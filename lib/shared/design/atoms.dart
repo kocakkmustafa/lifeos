@@ -570,14 +570,29 @@ class EmptyState extends StatelessWidget {
             ),
           ),
           if (cta != null && onCta != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 4),
             InkWell(
               onTap: onCta,
-              child: Text(
-                cta!,
-                style: LifeType.body(context).copyWith(
-                  fontSize: 13,
-                  color: LifeTokens.accent,
+              borderRadius: BorderRadius.circular(LifeTokens.radiusSm),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Align(
+                    alignment: Alignment.center,
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      cta!,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        color: LifeTokens.accent,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

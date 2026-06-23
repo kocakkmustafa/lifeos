@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
+import 'package:lifeos/features/templates/data/template_l10n.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -53,8 +54,8 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-          leftLabel: AppLocalizations.of(context)!
-              .templatesPlayerProgress(t.title, _step + 1, items.length)),
+          leftLabel: AppLocalizations.of(context)!.templatesPlayerProgress(
+              TemplateL10n.title(context, t), _step + 1, items.length)),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
@@ -82,11 +83,15 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
                     style: LifeType.sectionLabel(context)
                         .copyWith(color: LifeTokens.accent)),
                 const SizedBox(height: 8),
-                Text(item.name,
+                Text(
+                    TemplateL10n.resolve(
+                        context, t.id, 'item.$_step.name', item.name),
                     style: LifeType.h2(context).copyWith(fontSize: 22)),
                 if (item.detail != null) ...[
                   const SizedBox(height: 8),
-                  Text(item.detail!,
+                  Text(
+                      TemplateL10n.resolve(context, t.id, 'item.$_step.detail',
+                          item.detail!),
                       style: LifeType.body(context).copyWith(height: 1.5)),
                 ],
                 if (item.note != null) ...[
@@ -96,7 +101,9 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
                     children: [
                       const Text('💡 '),
                       Expanded(
-                        child: Text(item.note!,
+                        child: Text(
+                            TemplateL10n.resolve(context, t.id,
+                                'item.$_step.note', item.note!),
                             style: LifeType.caption(context).copyWith(
                                 fontStyle: FontStyle.italic, height: 1.4)),
                       ),
@@ -163,6 +170,8 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
     setState(() => _adding = true);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final localizedTitle = TemplateL10n.title(context, t);
     try {
       await ref.read(routineRepositoryProvider).createFromTemplate(t);
     } catch (e) {
@@ -171,15 +180,14 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
       messenger.showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: LifeTokens.danger,
-        content: Text(AppLocalizations.of(context)!.templatesAddFailed('$e')),
+        content: Text(l10n.templatesAddFailed('$e')),
       ));
       return;
     }
     if (!mounted) return;
     messenger.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
-      content:
-          Text(AppLocalizations.of(context)!.templatesAddedToList(t.title)),
+      content: Text(l10n.templatesAddedToList(localizedTitle)),
     ));
     router.go('/routines');
   }

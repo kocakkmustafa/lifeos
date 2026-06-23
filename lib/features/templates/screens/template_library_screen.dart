@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/templates/data/template_registry.dart';
+import 'package:lifeos/features/templates/data/template_l10n.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -35,7 +36,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final templates = _filteredTemplates();
+    final templates = _filteredTemplates(context);
 
     return LifePageScaffold(
       topBar: LifeTopBar(
@@ -140,7 +141,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
             children: [
               _domainChip(null, AppLocalizations.of(context)!.templatesDomainAll),
               for (final domain in TemplateDomain.values)
-                _domainChip(domain, domain.label),
+                _domainChip(domain, TemplateL10n.domainLabel(context, domain)),
             ],
           ),
           const SizedBox(height: LifeTokens.space5),
@@ -240,17 +241,17 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      t.title,
+                      TemplateL10n.title(context, t),
                       style: LifeType.body(context)
                           .copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
-                  _difficultyBadge(t.difficulty),
+                  _difficultyBadge(context, t.difficulty),
                 ],
               ),
               const SizedBox(height: 4),
               Text(
-                t.subtitle,
+                TemplateL10n.subtitle(context, t),
                 style: LifeType.caption(context),
               ),
               if (t.duration != null) ...[
@@ -261,7 +262,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
                         size: 12, color: LifeTokens.inkTertiary),
                     const SizedBox(width: 4),
                     Text(
-                      t.duration!,
+                      TemplateL10n.duration(context, t)!,
                       style: LifeType.caption(context)
                           .copyWith(fontSize: 11),
                     ),
@@ -285,7 +286,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
     );
   }
 
-  Widget _difficultyBadge(TemplateDifficulty d) {
+  Widget _difficultyBadge(BuildContext context, TemplateDifficulty d) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -293,7 +294,7 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
-        d.label,
+        TemplateL10n.difficultyLabel(context, d),
         style: LifeType.caption(context).copyWith(
           fontSize: 10,
           color: d.color,
@@ -303,19 +304,27 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
     );
   }
 
-  List<PresetTemplate> _filteredTemplates() {
+  List<PresetTemplate> _filteredTemplates(BuildContext context) {
     var list = _selectedDomain == null
         ? TemplateRegistry.all
         : TemplateRegistry.byDomain(_selectedDomain!);
 
     if (_searchQuery.isNotEmpty) {
       final q = _searchQuery.toLowerCase();
-      list = list
-          .where((t) =>
-              t.title.toLowerCase().contains(q) ||
-              t.subtitle.toLowerCase().contains(q) ||
-              t.description.toLowerCase().contains(q))
-          .toList();
+      bool matches(PresetTemplate t) {
+        // Match against both the localized and the raw (Turkish) text so
+        // search works regardless of the user's active locale.
+        final localizedTitle = TemplateL10n.title(context, t).toLowerCase();
+        final localizedSubtitle =
+            TemplateL10n.subtitle(context, t).toLowerCase();
+        return localizedTitle.contains(q) ||
+            localizedSubtitle.contains(q) ||
+            t.title.toLowerCase().contains(q) ||
+            t.subtitle.toLowerCase().contains(q) ||
+            t.description.toLowerCase().contains(q);
+      }
+
+      list = list.where(matches).toList();
     }
 
     return list;

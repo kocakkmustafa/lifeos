@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:lifeos/app/app.dart';
@@ -107,6 +108,12 @@ Future<void> main() async {
   Future<void> bootstrap() async {
     WidgetsFlutterBinding.ensureInitialized();
     StartupTracker.mark('T1: Binding initialized');
+
+    // ── Locale-aware date/number formatting (intl) ──
+    // Loads symbol data for all locales so DateFormat/NumberFormat render
+    // month names, separators, etc. in the active locale instead of failing
+    // back to en_US (or throwing LocaleDataException for non-en locales).
+    await initializeDateFormatting();
 
     // ── Init connectivity monitor (fast, non-blocking) ──
     unawaited(ConnectivityService.init());

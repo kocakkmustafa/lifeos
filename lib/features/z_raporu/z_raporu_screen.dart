@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import 'package:lifeos/features/z_raporu/domain/models/z_report_entry.dart';
 import 'package:lifeos/features/z_raporu/domain/providers/z_raporu_provider.dart';
@@ -548,7 +549,10 @@ class _ZRaporuScreenState extends ConsumerState<ZRaporuScreen>
                 const Icon(Icons.calendar_today_rounded,
                     size: 13, color: LifeTokens.inkTertiary),
                 const SizedBox(width: 6),
-                Text(entry.formattedDate,
+                Text(
+                    DateFormat.yMMMd(
+                            Localizations.localeOf(context).toLanguageTag())
+                        .format(entry.date),
                     style: LifeType.caption(context)),
                 const Spacer(),
                 Container(

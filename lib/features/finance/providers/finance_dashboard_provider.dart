@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:intl/intl.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/domain/models/finance/asset.dart';
@@ -76,8 +77,12 @@ final financeDashboardVMProvider =
     }
   }
 
-  String money(double v) =>
-      '$symbol${v.toStringAsFixed(0).replaceAllMapped(RegExp(r"(\d{1,3})(?=(\d{3})+(?!\d))"), (m) => "${m[1]},")}';
+  // Locale-aware grouping (e.g. 1,000,000 in en; 1.000.000 in de/tr;
+  // 1 000 000 in fr/ru). Uses intl's default locale, synced to the active
+  // app locale in app.dart's MaterialApp builder.
+  final numberFmt = NumberFormat.decimalPattern();
+  numberFmt.maximumFractionDigits = 0;
+  String money(double v) => '$symbol${numberFmt.format(v)}';
 
   return FinanceDashboardVM(
     formattedNetWorth: money(netWorth),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'dart:async';
 
 import 'package:lifeos/core/services/auth_service.dart';
@@ -101,8 +102,14 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
           theme: GlassTheme.lightTheme,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) =>
-              BootScreen(child: child ?? const SizedBox.shrink()),
+          builder: (context, child) {
+            // Keep intl's default locale in sync with the active app locale so
+            // context-free NumberFormat/DateFormat calls (e.g. in providers)
+            // render separators/symbols for the user's locale, not en_US.
+            Intl.defaultLocale =
+                Localizations.localeOf(context).toLanguageTag();
+            return BootScreen(child: child ?? const SizedBox.shrink());
+          },
         );
       },
     );

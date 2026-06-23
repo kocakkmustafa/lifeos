@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
+import 'package:lifeos/features/templates/data/template_l10n.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -56,8 +57,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel:
-            AppLocalizations.of(context)!.templatesDomainTitle(template.domain.label),
+        leftLabel: AppLocalizations.of(context)!.templatesDomainTitle(
+            TemplateL10n.domainLabel(context, template.domain)),
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -82,12 +83,12 @@ class TemplatePreviewScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      template.title,
+                      TemplateL10n.title(context, template),
                       style: LifeType.h2(context).copyWith(fontSize: 20),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      template.subtitle,
+                      TemplateL10n.subtitle(context, template),
                       style: LifeType.caption(context),
                     ),
                   ],
@@ -102,10 +103,16 @@ class TemplatePreviewScreen extends ConsumerWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _metaChip(context, Icons.flag,
-                  template.difficulty.label, template.difficulty.color),
+              _metaChip(
+                  context,
+                  Icons.flag,
+                  TemplateL10n.difficultyLabel(context, template.difficulty),
+                  template.difficulty.color),
               if (template.duration != null)
-                _metaChip(context, Icons.schedule, template.duration!,
+                _metaChip(
+                    context,
+                    Icons.schedule,
+                    TemplateL10n.duration(context, template)!,
                     LifeTokens.inkSecondary),
               _metaChip(
                   context,
@@ -122,7 +129,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
               style: LifeType.sectionLabel(context)),
           const SizedBox(height: 8),
           Text(
-            template.description,
+            TemplateL10n.resolve(
+                context, template.id, 'description', template.description),
             style: LifeType.body(context),
           ),
           const SizedBox(height: LifeTokens.space5),
@@ -154,7 +162,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  template.rationale,
+                  TemplateL10n.resolve(
+                      context, template.id, 'rationale', template.rationale),
                   style: LifeType.body(context).copyWith(
                     fontStyle: FontStyle.italic,
                     height: 1.5,
@@ -167,7 +176,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
 
           // Bilimsel dayanak — yalnızca kanıt kartı varsa gösterilir
           if (template.evidence != null) ...[
-            _EvidenceSection(evidence: template.evidence!),
+            _EvidenceSection(
+                templateId: template.id, evidence: template.evidence!),
             const SizedBox(height: LifeTokens.space5),
           ],
 
@@ -177,7 +187,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
                 style: LifeType.sectionLabel(context)),
             const SizedBox(height: 8),
             for (var i = 0; i < template.items.length; i++)
-              _itemRow(context, i + 1, template.items[i]),
+              _itemRow(context, template.id, i, template.items[i]),
             const SizedBox(height: LifeTokens.space5),
           ],
 
@@ -265,7 +275,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
     );
   }
 
-  Widget _itemRow(BuildContext context, int index, TemplateItem item) {
+  Widget _itemRow(
+      BuildContext context, String templateId, int index, TemplateItem item) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Container(
@@ -288,7 +299,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
                 border: Border.all(color: LifeTokens.line),
               ),
               child: Text(
-                '$index',
+                '${index + 1}',
                 style: LifeType.caption(context).copyWith(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -301,7 +312,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.name,
+                    TemplateL10n.resolve(
+                        context, templateId, 'item.$index.name', item.name),
                     style: LifeType.body(context).copyWith(
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
@@ -310,14 +322,15 @@ class TemplatePreviewScreen extends ConsumerWidget {
                   if (item.detail != null) ...[
                     const SizedBox(height: 2),
                     Text(
-                      item.detail!,
+                      TemplateL10n.resolve(context, templateId,
+                          'item.$index.detail', item.detail!),
                       style: LifeType.caption(context),
                     ),
                   ],
                   if (item.note != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      '💡 ${item.note!}',
+                      '💡 ${TemplateL10n.resolve(context, templateId, 'item.$index.note', item.note!)}',
                       style: LifeType.caption(context).copyWith(
                         fontStyle: FontStyle.italic,
                         color: LifeTokens.inkTertiary,
@@ -338,6 +351,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
       BuildContext context, WidgetRef ref, PresetTemplate t) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final localizedTitle = TemplateL10n.title(context, t);
     try {
       await ref.read(routineRepositoryProvider).createFromTemplate(t);
       // Schedule + reminder + tracker auto-link will follow in faz 1.1
@@ -354,7 +368,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
     messenger.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text(l10n.templatesAddedToList(t.title)),
+        content: Text(l10n.templatesAddedToList(localizedTitle)),
         duration: const Duration(milliseconds: 2200),
       ),
     );
@@ -372,7 +386,8 @@ class TemplatePreviewScreen extends ConsumerWidget {
   void _customizeTemplate(BuildContext context, PresetTemplate t) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(AppLocalizations.of(context)!.templatesCustomizeSoon(t.title)),
+        content: Text(AppLocalizations.of(context)!
+            .templatesCustomizeSoon(TemplateL10n.title(context, t))),
       ),
     );
   }
@@ -417,8 +432,9 @@ class TemplatePreviewScreen extends ConsumerWidget {
 /// Başlıkta genel kanıt seviyesi rozeti; açıldığında her kaynak (dokununca
 /// açılır), metodolojik sınır (caveat) ve varsa kırmızı güvenlik uyarısı.
 class _EvidenceSection extends StatefulWidget {
+  final String templateId;
   final EvidenceCard evidence;
-  const _EvidenceSection({required this.evidence});
+  const _EvidenceSection({required this.templateId, required this.evidence});
 
   @override
   State<_EvidenceSection> createState() => _EvidenceSectionState();
@@ -487,7 +503,7 @@ class _EvidenceSectionState extends State<_EvidenceSection> {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      ev.level.label,
+                      TemplateL10n.evidenceLevelLabel(context, ev.level),
                       style: LifeType.caption(context).copyWith(
                         fontSize: 10,
                         color: levelColor,
@@ -506,13 +522,15 @@ class _EvidenceSectionState extends State<_EvidenceSection> {
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
               child: Text(
-                ev.level.description,
+                TemplateL10n.evidenceLevelDescription(context, ev.level),
                 style: LifeType.caption(context)
                     .copyWith(fontSize: 11, color: LifeTokens.inkSecondary),
               ),
             ),
-            for (final c in ev.citations)
-              Padding(
+            for (var ci = 0; ci < ev.citations.length; ci++)
+              Builder(builder: (context) {
+                final c = ev.citations[ci];
+                return Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
                 child: GestureDetector(
                   onTap: c.url == null ? null : () => _open(c.url!),
@@ -556,7 +574,12 @@ class _EvidenceSectionState extends State<_EvidenceSection> {
                             ),
                             if (c.finding != null) ...[
                               const SizedBox(height: 2),
-                              Text(c.finding!,
+                              Text(
+                                  TemplateL10n.resolve(
+                                      context,
+                                      widget.templateId,
+                                      'citation.$ci.finding',
+                                      c.finding!),
                                   style: LifeType.caption(context)
                                       .copyWith(fontSize: 11)),
                             ],
@@ -566,7 +589,8 @@ class _EvidenceSectionState extends State<_EvidenceSection> {
                     ],
                   ),
                 ),
-              ),
+              );
+              }),
             if (ev.caveat != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
@@ -578,7 +602,8 @@ class _EvidenceSectionState extends State<_EvidenceSection> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        ev.caveat!,
+                        TemplateL10n.resolve(context, widget.templateId,
+                            'evidence.caveat', ev.caveat!),
                         style: LifeType.caption(context).copyWith(
                           fontSize: 11,
                           fontStyle: FontStyle.italic,
@@ -608,7 +633,8 @@ class _EvidenceSectionState extends State<_EvidenceSection> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        ev.safety!,
+                        TemplateL10n.resolve(context, widget.templateId,
+                            'evidence.safety', ev.safety!),
                         style: LifeType.caption(context).copyWith(
                           fontSize: 11,
                           color: LifeTokens.danger,

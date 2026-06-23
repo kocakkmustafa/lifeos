@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import 'package:lifeos/core/services/streak_service.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
@@ -34,7 +35,7 @@ class HomeScreen extends ConsumerWidget {
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: AppLocalizations.of(context)!
-            .homeTopBarAreas(_formatDayMonth(date)),
+            .homeTopBarAreas(_formatDayMonth(context, date)),
         sync: SyncStatus.synced,
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
@@ -178,7 +179,7 @@ class HomeScreen extends ConsumerWidget {
     ];
     if (v.nextServiceDate != null) {
       metrics.add(AppLocalizations.of(context)!
-          .homeVehicleService(_formatDayMonth(v.nextServiceDate!)));
+          .homeVehicleService(_formatDayMonth(context, v.nextServiceDate!)));
     }
 
     return _DomainRow(
@@ -196,26 +197,15 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-// ── Turkish day · month formatter ─────────────────────────────────────
+// ── Locale-aware day · month formatter ────────────────────────────────
 //
-// e.g. DateTime(2025, 4, 29) → "29 Nis". Local to this screen; matches the
-// abbreviation style used across the other domain screens.
-const List<String> _trMonthsShort = [
-  'Oca',
-  'Şub',
-  'Mar',
-  'Nis',
-  'May',
-  'Haz',
-  'Tem',
-  'Ağu',
-  'Eyl',
-  'Eki',
-  'Kas',
-  'Ara',
-];
-
-String _formatDayMonth(DateTime d) => '${d.day} ${_trMonthsShort[d.month - 1]}';
+// e.g. DateTime(2025, 4, 29) → "29 Nis" (tr) / "Apr 29" (en) / "29 Apr" (de) …
+// Uses intl DateFormat.MMMd with the active locale so the month abbreviation
+// is rendered in the user's language instead of a hardcoded Turkish array.
+String _formatDayMonth(BuildContext context, DateTime d) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  return DateFormat.MMMd(locale).format(d);
+}
 
 class _DomainRow extends StatelessWidget {
   final LifeDomain domain;

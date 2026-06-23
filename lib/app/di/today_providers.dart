@@ -2,12 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
-import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/data/repositories/today_config_repository.dart';
 import 'package:lifeos/domain/today/entities/today_view_model.dart';
 import 'package:lifeos/domain/today/entities/today_integrity_report.dart';
-import 'package:lifeos/features/today/domain/today_controller.dart';
-import 'package:lifeos/features/today/domain/models/today_card_models.dart';
 import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
 import 'package:lifeos/application/today/today_builder_service_v2.dart';
 import 'package:lifeos/application/today/config_integrity_service.dart';
@@ -57,18 +54,6 @@ final todayIntegrityReportProvider =
     FutureProvider<TodayIntegrityReport>((ref) async {
   final service = ref.watch(configIntegrityServiceProvider);
   return service.normalize();
-});
-
-final todayControllerProvider = Provider<TodayController>((ref) {
-  final db = ref.watch(appDatabaseProvider);
-  final compute = ref.watch(routineComputeProvider);
-  final dayClosure = ref.watch(dayClosureServiceProvider);
-  return TodayController(db, compute, dayClosure, const SystemClock());
-});
-
-final todayCardsProvider = FutureProvider<List<TodayCardModel>>((ref) async {
-  final controller = ref.watch(todayControllerProvider);
-  return controller.buildCards();
 });
 
 final aiEntryApplyServiceProvider = Provider<AiEntryApplyService>((ref) {
