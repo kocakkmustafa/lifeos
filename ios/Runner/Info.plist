@@ -7,14 +7,16 @@
 	<!-- flutter_gemma: cihaz-içi MediaPipe/LiteRT-LM çıkarımı için yerel ağ erişimi. -->
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>LifeOS uses local network access for its on-device AI (Gemma) inference services. Your data never leaves your device.</string>
-	<!-- Export compliance: the app bundles third-party standard-algorithm
-	     encryption (SQLCipher / AES-256 for the local database + Hive AES).
-	     That is NON-exempt encryption → this key must be true. App Store
-	     Connect will ask the one-time "standard algorithms" questions; for
-	     France either upload the ANSSI declaration via ASC or exclude France
-	     from the initial territory list. See docs/store/submission-checklist. -->
+	<!-- Export compliance: the app uses encryption ONLY for data protection /
+	     authentication — SQLCipher/AES-256 for the local database (data at rest)
+	     and standard HTTPS/TLS to Supabase. This use qualifies for the EAR
+	     Category 5 Part 2 exemption (encryption is not the app's primary
+	     function; it protects the user's own data), so the app uses only EXEMPT
+	     encryption → false. No export compliance documentation / annual report /
+	     France ANSSI declaration required. (Algorithm strength does not by itself
+	     make encryption non-exempt — the use/purpose does.) -->
 	<key>ITSAppUsesNonExemptEncryption</key>
-	<true/>
+	<false/>
 	<!-- Store-visible language list — keep in sync with lib/l10n/app_*.arb. -->
 	<key>CFBundleLocalizations</key>
 	<array>
