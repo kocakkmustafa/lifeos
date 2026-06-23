@@ -42,16 +42,10 @@ class LifeTokens {
   static const Color domainLife = Color(0xFF8E6BA0); // dusty plum
   static const Color domainVehicle = Color(0xFF5C7A8E); // ocean grey
 
-  // ── Dark scheme overrides ──────────────────────────────────────────
-  static const Color bgPrimaryDark = Color(0xFFFAF9F6);
-  static const Color bgElevatedDark = Color(0xFFF3F1EC);
-  static const Color bgInsetDark = Color(0xFFECE9E2);
-  static const Color lineDark = Color(0xFF2E2B22);
-  static const Color inkPrimaryDark = Color(0xFFEDEAD9);
-  static const Color inkSecondaryDark = Color(0xFFA8A595);
-  static const Color inkTertiaryDark = Color(0xFF6E6C62);
+  // ── Dark accent (NowCard inverted variant only) ────────────────────
+  // The app is light-only; the only surviving dark token is the accent
+  // used by the inverted NowCard surface (`now_card.dart`).
   static const Color accentDark = Color(0xFFD88255);
-  static const Color accentSoftDark = Color(0xFF3A2C20);
 
   // ── Spacing scale (8 px grid) ──────────────────────────────────────
   static const double space1 = 4;

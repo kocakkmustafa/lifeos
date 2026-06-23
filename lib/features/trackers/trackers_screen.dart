@@ -574,9 +574,11 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
           });
         }
       } catch (e) {
+        debugPrint('tracker create failed: $e');
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.toString())),
+            SnackBar(
+                content: Text(AppLocalizations.of(context)!.genericError)),
           );
         }
         return;

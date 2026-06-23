@@ -46,6 +46,11 @@
   "brainTopBarLabel": "Brain",
   "brainCrossPatternsHero": "Cross patterns.",
   "brainInsightsLoadError": "Couldn't load insights: {error}",
+  "@brainInsightsLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "brainAskSectionLabel": "ASK THE BRAIN",
   "brainAskHelper": "Ask a question grounded in your own life data — e.g. \"what do I do on the days I sleep best?\"",
   "brainAskThinking": "Brain is thinking…",
@@ -55,26 +60,71 @@
   "brainInsightsEmptyCta": "Start with a template",
   "brainInsightActionCta": "Turn this into a routine",
   "brainInsightsSummary": "I caught {total} relationships — {strong} strong signals. Which one do you want to look at?",
+  "@brainInsightsSummary": {
+    "placeholders": {
+      "total": {},
+      "strong": {}
+    }
+  },
   "brainFilterAll": "All · {count}",
+  "@brainFilterAll": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "brainFilterStrong": "Strong · {count}",
+  "@brainFilterStrong": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "brainInsightsLast90Days": "LAST 90 DAYS",
   "brainNoStrongInFilter": "No strong patterns in this filter.",
   "brainCorrelationFootnote": "Patterns are correlations. Strength ≥ 0.7 solid · 0.5–0.7 possible. They don't imply causation — they're signals that move together.",
   "brainInsightSentencePositive": "As \"{a}\" rises, \"{b}\" tends to rise too.",
+  "@brainInsightSentencePositive": {
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
   "brainInsightSentenceNegative": "As \"{a}\" rises, \"{b}\" tends to fall.",
+  "@brainInsightSentenceNegative": {
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
   "brainInsightStrengthLabel": "strength",
   "brainInsightDetailMeasured": "{note}\nMeasured over {n} shared days (r = {r}).",
+  "@brainInsightDetailMeasured": {
+    "placeholders": {
+      "note": {},
+      "n": {},
+      "r": {}
+    }
+  },
   "brainInsightHideWrong": "Wrong · hide",
   "brainMiniChartInsufficient": "insufficient data",
   "brainAskFieldHint": "Ask your brain a question…",
   "brainAnswerNeedsModel": "Chat needs an on-device AI model (Settings → \"Download Brain AI\"). Until then, the patterns above show the links drawn from your data as you log your routines.",
   "brainAnswerRoleTag": "BRAIN",
   "brainAnswerGroundedCells": "Based on {count} cells — only your data.",
+  "@brainAnswerGroundedCells": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "brainSettingsTopBar": "Brain Settings",
   "brainSettingsSubtitle": "The status, privacy and management of your on-device brain — all under your control.",
   "brainSettingsPrivacySection": "🔒 PRIVACY",
   "brainSettingsAiModelSection": "🧩 AI MODEL STATUS",
   "brainSettingsModelReadError": "Couldn't read model status: {error}",
+  "@brainSettingsModelReadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "brainSettingsPreparing": "Preparing…",
   "brainSettingsDownloadAi": "Download Brain AI",
   "brainModelDownloadConfirmTitle": "Download the AI model?",
@@ -86,6 +136,11 @@
   "brainSettingsCycleCardOpened": "Cycle card enabled on the Today screen.",
   "brainSettingsStatsSection": "📊 BRAIN STATISTICS",
   "brainSettingsCellCountReadError": "Couldn't read cell count: {error}",
+  "@brainSettingsCellCountReadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "brainSettingsResetSection": "🗑 RESET BRAIN",
   "brainSettingsResetDesc": "Permanently deletes all the knowledge cells in your brain. This can't be undone — be careful.",
   "brainSettingsResetting": "Resetting…",
@@ -111,6 +166,11 @@
   "brainCapabilityVision": "Visual understanding",
   "brainSettingsCellCountEmpty": "Your brain has no knowledge cells yet. Seed it with \"Brain Setup\" or process your day with \"Z-Report\".",
   "brainSettingsCellCount": "Your brain has {count} knowledge cells.",
+  "@brainSettingsCellCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "brainSettingsDownloadSnack": "Downloading/loading the AI model… The first model is large (~2.4GB) — Wi-Fi recommended. The status updates when it's done.",
   "brainSettingsDownloadSuccess": "AI brain ready ✅ — suggestions will now be generated on-device.",
   "brainSettingsDownloadFailed": "Couldn't load the model. Required: network + enough device memory (a HuggingFace token for embedder/1B). You can try again.",
@@ -144,7 +204,17 @@
   "brainSetupSkipButton": "Skip for now",
   "brainSetupNeedAtLeastOne": "Add at least one piece of information to build your brain (a condition, a goal, or \"my current self\").",
   "brainSetupBuiltSnack": "Your brain was built with {count} pieces of information.",
+  "@brainSetupBuiltSnack": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "brainSetupResultSuccess": "Your brain was built with {count} pieces of information. It's now ready to read your days from your data alone.",
+  "@brainSetupResultSuccess": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "brainSetupResultEmpty": "No information was found to add to the brain. Fill in the fields and try again if you like.",
   "brainSetupResultRoleTag": "BRAIN · BUILT",
   "brainSetupDisclaimer": "The information you provide stays on your device. Suggestions are for information only; not diagnostic or investment advice.",
@@ -164,8 +234,18 @@
   "brainZReportEmptyNote": "To process, first describe your day in a few sentences or add a food photo.",
   "brainZReportNoMetrics": "Nothing measurable could be extracted from this report yet. Once your AI brain is downloaded, it structures your day automatically.",
   "brainZReportResultProcessed": "{count} measurements were processed into the brain. Your day is now part of your cross-domain patterns.",
+  "@brainZReportResultProcessed": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "brainZReportResultRoleTag": "BRAIN · PROCESSED",
   "brainZReportNeedsConfirmation": "These metrics are awaiting confirmation (possible double-count): {metrics}.",
+  "@brainZReportNeedsConfirmation": {
+    "placeholders": {
+      "metrics": {}
+    }
+  },
   "brainZReportTranscriptHint": "What did you do today? e.g. \"I drank 2 liters of water, took 8,000 steps, walked 30 minutes in the evening…\"",
   "brainZReportTranscribing": "Transcribing…",
   "brainZReportStopRecording": "Stop recording",
@@ -186,11 +266,21 @@
   "brainCycleSaving": "Saving…",
   "brainCycleSave": "Save",
   "brainCycleStepperDays": "{value} days",
+  "@brainCycleStepperDays": {
+    "placeholders": {
+      "value": {}
+    }
+  },
   "brainCycleChange": "change",
   "brainCycleTodaysPhase": "TODAY'S PHASE",
   "brainCycleEdit": "Edit",
   "brainCycleLengthRow": "Cycle length",
   "brainCycleLengthDaysValue": "{count} days",
+  "@brainCycleLengthDaysValue": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "brainCycleStatusRow": "Status",
   "brainMoodErrorRead": "Couldn't read right now. Your data is safe on your device.",
   "brainMoodRetry": "Try again",
@@ -211,11 +301,27 @@
   "brainMoodHistorySubtitle": "Your mood day by day. Higher = better.",
   "brainMoodHistoryRecentEntries": "RECENT ENTRIES",
   "brainMoodHistoryEntryValue": "{mood} · energy {energy}/5",
+  "@brainMoodHistoryEntryValue": {
+    "placeholders": {
+      "mood": {},
+      "energy": {}
+    }
+  },
   "brainStreakCurrent": "Current streak",
   "brainStreakLongest": "Longest",
   "brainStreakRestart": "Start again — your best was {days} days 💪",
+  "@brainStreakRestart": {
+    "placeholders": {
+      "days": {}
+    }
+  },
   "brainStreakOneDay": "1 day",
   "brainStreakDays": "{count} days",
+  "@brainStreakDays": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "brainStreakFreezeActive": "Freeze active — your streak is protected",
   "brainStreakHeatmapEmpty": "No data yet. Complete your first day.",
   "brainStreakLegendCompleted": "completed",
@@ -258,6 +364,12 @@
   "educationHeroStudyLabel": "studied",
   "educationPomodoroAppBar": "Education · Pomodoro",
   "educationPomodoroSessionHeadline": "Session {session} · {minutes} minutes left.",
+  "@educationPomodoroSessionHeadline": {
+    "placeholders": {
+      "session": {},
+      "minutes": {}
+    }
+  },
   "educationPomodoroFocusMode": "focus mode",
   "educationPomodoroShortBreak": "short break",
   "educationPomodoroLongBreak": "long break",
@@ -284,7 +396,17 @@
   "educationRoutineEditorAddStudyBlock": "Add a study block",
   "educationRoutineEditorTitleHint": "Title (e.g. Morning Study)",
   "educationRoutineEditorStartTime": "Start: {time}",
+  "@educationRoutineEditorStartTime": {
+    "placeholders": {
+      "time": {}
+    }
+  },
   "educationRoutineEditorEndTime": "End: {time}",
+  "@educationRoutineEditorEndTime": {
+    "placeholders": {
+      "time": {}
+    }
+  },
   "educationRoutineEditorSubjectOptional": "Subject (Optional)",
   "educationTaskDetailTitleFallback": "Task",
   "educationTaskDetailNotFound": "Task not found.",
@@ -292,6 +414,11 @@
   "educationTaskDetailCompleted": "Completed",
   "educationTaskDetailInProgress": "In progress",
   "educationTaskDetailMinutesWorkedToday": "Worked {minutes} min today",
+  "@educationTaskDetailMinutesWorkedToday": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
   "educationTaskDetailProgress": "PROGRESS",
   "educationTaskDetailAddSession": "ADD STUDY SESSION",
   "educationTaskDetailMinutesHint": "Minutes",
@@ -300,12 +427,29 @@
   "educationTaskDetailTaskCompleted": "Task completed",
   "educationTaskDetailTodayActivity": "TODAY'S ACTIVITY",
   "educationTaskDetailHistoryProgress": "{percent}% · {minutes} min worked",
+  "@educationTaskDetailHistoryProgress": {
+    "placeholders": {
+      "percent": {},
+      "minutes": {}
+    }
+  },
   "educationTaskDetailSnackSaved": "{minutes} min · {percent}% saved",
+  "@educationTaskDetailSnackSaved": {
+    "placeholders": {
+      "minutes": {},
+      "percent": {}
+    }
+  },
   "educationTrackerDetailAppBarFallback": "Education · Tracker",
   "educationTrackerDetailNotFound": "Tracker not found.",
   "educationTrackerDetailCurrentProgress": "CURRENT PROGRESS",
   "educationTrackerDetailThisWeek": "This week",
   "educationTrackerDetailBehindByMinutes": "{minutes} minutes behind goal",
+  "@educationTrackerDetailBehindByMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
   "educationTrackerDetailOnPlan": "On plan",
   "educationTrackerDetailGoals": "GOALS",
   "educationTrackerDetailWeeklyGoal": "Weekly goal",
@@ -313,6 +457,11 @@
   "educationTrackerDetailDeadline": "Deadline",
   "educationTrackerDetailHealthScore": "TRACKER HEALTH SCORE",
   "educationTrackerDetailScore": "Score: {score}/100",
+  "@educationTrackerDetailScore": {
+    "placeholders": {
+      "score": {}
+    }
+  },
   "educationTrackerDetailHealthAllGreat": "• Everything looks great!",
   "educationTrackerDetailHealthLockedScore": "Score: 85/100",
   "educationTrackerDetailHealthLockedReason": "• Consistent logs...",
@@ -320,17 +469,37 @@
   "educationTrackerDetailForecastLocked": "At your current pace (avg. 140 min/week), you'll reach ~78% of your yearly goal.",
   "educationTrackerDetailAdaptiveSuggestion": "Adaptive goal suggestion",
   "educationTrackerDetailCrushingGoal": "You're crushing your weekly goal ({percent}%)! Shall we raise it by 10%?",
+  "@educationTrackerDetailCrushingGoal": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
   "educationTrackerDetailApply": "Apply",
   "educationTrackerDetailAddToTomorrow": "Add to tomorrow's plan (+30 min)",
   "educationTrackerDetailAddToWeeklyPackage": "Add to weekly package",
   "educationWeeklyReviewAppBar": "Education · Weekly Review",
   "educationWeeklyReviewExporting": "Exporting report...",
   "educationWeeklyReviewError": "Error: {error}",
+  "@educationWeeklyReviewError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "educationWeeklyReviewThisWeek": "THIS WEEK",
   "educationWeeklyReviewSubtitle": "Your weekly performance.",
   "educationWeeklyReviewWeeklyPerformance": "WEEKLY PERFORMANCE",
   "educationWeeklyReviewStudyTotal": "{hours} studied",
+  "@educationWeeklyReviewStudyTotal": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
   "educationWeeklyReviewGoalsCompleted": "You completed {score}% of your goals this week.",
+  "@educationWeeklyReviewGoalsCompleted": {
+    "placeholders": {
+      "score": {}
+    }
+  },
   "educationWeeklyReviewBySubject": "BY SUBJECT",
   "educationWeeklyReviewAiCoachTag": "AI COACH · NEXT WEEK",
   "educationWeeklyReviewAutoAdjustGoals": "Auto-Adjust Goals",
@@ -408,7 +577,17 @@
   "financeEntryTargetInvestmentLabel": "TARGET INVESTMENT",
   "financeEntryNoteHint": "Note (optional)",
   "financeEntrySaveButton": "Save {noun}",
+  "@financeEntrySaveButton": {
+    "placeholders": {
+      "noun": {}
+    }
+  },
   "financeEntryTodaysRecords": "TODAY'S {noun} RECORDS",
+  "@financeEntryTodaysRecords": {
+    "placeholders": {
+      "noun": {}
+    }
+  },
   "financeEntryInvalidAmountSnack": "Enter a valid amount",
   "financeQuickSaveButton": "Save transaction",
   "financeQuickSegmentExpense": "Expense",
@@ -436,14 +615,29 @@
   "financeRulesNewRuleLink": "+ New rule",
   "financeRulesHeroTitle": "Automatic category\nrules.",
   "financeRulesActiveCountLabel": "AUTO-CATEGORY RULES · {count} ACTIVE",
+  "@financeRulesActiveCountLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeRulesHeroSubtitle": "\"When a transaction arrives, it checks these rules in order; the first matching category is assigned.\"",
   "financeRulesStatActive": "active rules",
   "financeRulesStatTotal": "total rules",
   "financeRulesStatAccuracy": "accuracy rate",
   "financeRulesDeletedSnack": "Rule \"{name}\" deleted",
+  "@financeRulesDeletedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "financeRulesFooterNote": "Rules run in order. If there's no match, the AI suggests a category — approve or correct it, and it learns for next time.",
   "financeRulesDismissDelete": "Delete",
   "financeRulesPriorityLabel": "priority {priority}",
+  "@financeRulesPriorityLabel": {
+    "placeholders": {
+      "priority": {}
+    }
+  },
   "financeRulesEmptyState": "\"No rules yet. Add one so future transactions are categorized automatically.\"",
   "financeRulesCreateFirstButton": "+ Create first rule",
   "financeRulesEditorTitle": "New rule.",
@@ -466,6 +660,11 @@
   "financeNewsHeroTitle": "Today's headlines.",
   "financeNewsEmptyState": "No news.",
   "financeNewsErrorPrefix": "Error: {error}",
+  "@financeNewsErrorPrefix": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "financeNewsSentimentPositive": "Bullish",
   "financeNewsSentimentNegative": "Bearish",
   "financeNewsSentimentNeutral": "Neutral",
@@ -496,6 +695,11 @@
   "healthLast24Hours": "LAST 24 HOURS",
   "healthStressLevelLabel": "Stress level",
   "healthStressSavedSnack": "Stress {level}/10 saved",
+  "@healthStressSavedSnack": {
+    "placeholders": {
+      "level": {}
+    }
+  },
   "healthNewMeasurement": "NEW MEASUREMENT",
   "healthMeasurementType": "Measurement type",
   "healthMeasureWeight": "Weight (kg)",
@@ -509,6 +713,12 @@
   "healthSaveButton": "Save",
   "healthRecentMeasurements": "RECENT MEASUREMENTS",
   "healthMeasurementSavedSnack": "{type}: {value} saved",
+  "@healthMeasurementSavedSnack": {
+    "placeholders": {
+      "type": {},
+      "value": {}
+    }
+  },
   "healthHubSheetTitle": "Health · Add routine / log",
   "healthHubSheetSubtitle": "Pick a quick log, a ready template, or the management hub.",
   "healthQuickLog": "QUICK LOG",
@@ -543,6 +753,11 @@
   "healthReadinessLabel": "READINESS",
   "healthMetricMovement": "Movement",
   "healthErrorWithDetail": "Error: {error}",
+  "@healthErrorWithDetail": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "healthBiologyVitalsHeader": "BIOLOGY & VITALS",
   "healthVitalTrendsTitle": "Vital trends and panel.",
   "healthVitalTrendsHeader": "VITAL TRENDS",
@@ -581,6 +796,11 @@
   "healthTrainingProgramHeader": "TRAINING PROGRAM",
   "healthNoPlan": "No plan",
   "healthActiveMinutes": "{minutes} active minutes",
+  "@healthActiveMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
   "healthBodyCompositionHeader": "BODY COMPOSITION",
   "healthNoDataYet": "No data yet.",
   "healthStatWeight": "Weight",
@@ -591,6 +811,11 @@
   "healthDailyReadinessSubtitle": "Daily readiness",
   "healthTotalWellness": "Total Wellness",
   "healthLowConfidenceWarning": "Low confidence ({percent}%). Some data is missing (Sleep, HRV or Activity).",
+  "@healthLowConfidenceWarning": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
   "healthDomainDistribution": "DOMAIN BREAKDOWN",
   "healthFactors": "Factors",
   "healthSuggestion": "Suggestion",
@@ -604,12 +829,21 @@
   "healthInteractionWarningBody": "Magnesium and antibiotics may interact if taken within 2 hours.",
   "healthSupplementStackHeader": "SUPPLEMENT STACK",
   "healthMedSaveFailedSnack": "Could not save medication: {error}",
+  "@healthMedSaveFailedSnack": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "healthVitalsTopBarLabel": "Health · Vitals",
   "healthVitalSignalsTitle": "Vital signals.",
   "healthBloodworkTopBarLabel": "Health · Biology · Bloodwork",
-  "healthLastBloodworkMeta": "LATEST PANEL · 14 FEBRUARY · PANEL 3",
   "healthAllMarkersTitle": "All markers.",
   "healthMarkersOutOfRangeMeta": "{count} MARKERS · 3 OUT OF RANGE",
+  "@healthMarkersOutOfRangeMeta": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "healthAddPanelButton": "+ Add panel",
   "healthDownloadPdf": "Download as PDF",
   "healthShareWithDoctor": "Share with doctor",
@@ -618,6 +852,11 @@
   "healthMarkerLabel": "Marker",
   "healthNoteOptionalHint": "Note (optional)",
   "healthMarkerSavedSnack": "{marker} saved",
+  "@healthMarkerSavedSnack": {
+    "placeholders": {
+      "marker": {}
+    }
+  },
   "healthMarkerSearchHint": "Search marker…",
   "healthStatusOutOfOptimal": "Outside optimal",
   "healthMarkerNotFound": "Marker not found",
@@ -638,20 +877,66 @@
   "healthConnectScreenTitle": "Health Integrations",
   "healthAnalyticsScreenTitle": "Health Analytics",
   "homeTopBarAreas": "5 areas · {date}",
+  "@homeTopBarAreas": {
+    "placeholders": {
+      "date": {}
+    }
+  },
   "homeDomainHealth": "Health",
   "homeDomainFinance": "Finance",
   "homeDomainEducation": "Education",
   "homeDomainLife": "Life",
   "homeDomainVehicle": "Vehicle",
   "homeVehicleWithName": "Vehicle · {name}",
+  "@homeVehicleWithName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "homeVehicleNoneAdded": "no vehicle added",
   "homeVehicleService": "service {date}",
+  "@homeVehicleService": {
+    "placeholders": {
+      "date": {}
+    }
+  },
   "homeMetricSleep": "{hours}h sleep",
+  "@homeMetricSleep": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
   "homeMetricStreak": "Streak {days} days",
+  "@homeMetricStreak": {
+    "placeholders": {
+      "days": {}
+    }
+  },
   "homeMetricMinutesToday": "{minutes} min today",
+  "@homeMetricMinutesToday": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
   "homeMetricTasks": "{completed}/{total} tasks",
+  "@homeMetricTasks": {
+    "placeholders": {
+      "completed": {},
+      "total": {}
+    }
+  },
   "homeMetricAlignment": "Alignment {score}/10",
+  "@homeMetricAlignment": {
+    "placeholders": {
+      "score": {}
+    }
+  },
   "homeMetricHabits": "{count} habits",
+  "@homeMetricHabits": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "lifeTopBarHome": "Areas · Life",
   "lifeTopBarHabits": "Life · Habits",
   "lifeTopBarQuarterlyPlan": "Life · Quarterly Plan",
@@ -693,9 +978,9 @@
   "lifeTrendRising": "rising",
   "lifeTrendFalling": "falling",
   "lifeTrendNotEnoughData": "Not enough data yet",
-  "lifeCharacterEmptyMessage": "Manage your character traits in the dedicated farm screen.",
+  "lifeCharacterEmptyMessage": "Your character traits will appear here once you have enough journal and habit data.",
   "lifeOpenCharacterFarm": "Open character farm",
-  "lifeVisionEmptyMessage": "Write your 1/3/5/10-year visions in the dedicated notebook.",
+  "lifeVisionEmptyMessage": "You haven't written your 10-year vision yet. Describe the future you want for each area of your life here.",
   "lifeOpenVisionNotebook": "Open vision notebook",
   "lifeJournalHint": "What's on your mind today?",
   "lifeSaveArrow": "Save →",
@@ -929,43 +1214,142 @@
   "miscProgramUnknown": "Unknown",
   "miscProgramsSectionLibrary": "LIBRARY",
   "miscProgramDayCounter": "Day {currentDay} / {total}",
+  "@miscProgramDayCounter": {
+    "placeholders": {
+      "currentDay": {},
+      "total": {}
+    }
+  },
   "miscProgramDurationDays": "{days} days",
+  "@miscProgramDurationDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
   "miscProgramCtaActive": "Active",
   "miscProgramStart": "Start Program",
   "miscProgramStartedSnack": "✓ You started the \"{name}\" program",
+  "@miscProgramStartedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "miscLoadFailed": "Failed to load: {error}",
+  "@miscLoadFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "miscProgramDetailTopBarLabel": "Program",
   "miscProgramDayProgressPill": "Day {currentDay} · {completed}/{total}",
+  "@miscProgramDayProgressPill": {
+    "placeholders": {
+      "currentDay": {},
+      "completed": {},
+      "total": {}
+    }
+  },
   "miscProgramResumedSnack": "\"{name}\" resumed",
+  "@miscProgramResumedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "miscProgramDayDoneWithRoutines": "✓ Day {day} completed · {count} new routines added",
+  "@miscProgramDayDoneWithRoutines": {
+    "placeholders": {
+      "day": {},
+      "count": {}
+    }
+  },
   "miscProgramDayDone": "✓ Day {day} completed",
+  "@miscProgramDayDone": {
+    "placeholders": {
+      "day": {}
+    }
+  },
   "miscProgramRestartedSnack": "\"{name}\" restarted",
+  "@miscProgramRestartedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "miscProgramStartedSnackDetail": "✓ You started the \"{name}\" program",
+  "@miscProgramStartedSnackDetail": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "miscProgramStartButton": "Start Program",
   "miscProgramSectionDays": "DAYS",
   "miscProgramPauseButton": "Pause program",
   "miscProgramPausedSnack": "\"{name}\" paused — resume whenever you like",
+  "@miscProgramPausedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "miscProgramAbandonTitle": "Quit program?",
   "miscProgramAbandonBody": "\"{name}\" will be stopped. Your progress is saved and you can restart anytime.",
+  "@miscProgramAbandonBody": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "miscCancel": "Cancel",
   "miscProgramAbandonConfirm": "Quit",
   "miscProgramStoppedSnack": "\"{name}\" stopped",
+  "@miscProgramStoppedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "miscProgramAbandonFooter": "Quit program",
   "miscProgramDayLabel": "Day {day}",
+  "@miscProgramDayLabel": {
+    "placeholders": {
+      "day": {}
+    }
+  },
   "miscProgramPausedBadge": "PAUSED",
   "miscProgramPausedBannerBody": "\"{name}\" is currently paused. Resume whenever you like — you'll pick up from the day you left off, no days lost.",
+  "@miscProgramPausedBannerBody": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "miscProgramResumeButton": "Resume",
   "miscProgramTodayDayBadge": "TODAY — DAY {day}",
+  "@miscProgramTodayDayBadge": {
+    "placeholders": {
+      "day": {}
+    }
+  },
   "miscProgramTodayDone": "Completed today ✓",
   "miscProgramCompleteToday": "Complete today",
   "miscProgramFinishedBadge": "COMPLETED",
   "miscProgramDaysCompleted": "{days} days completed 🎉",
+  "@miscProgramDaysCompleted": {
+    "placeholders": {
+      "days": {}
+    }
+  },
   "miscProgramCreateOwnRoutine": "Build your own routine in Smart Builder",
   "miscProgramRestartButton": "Restart program",
   "miscProgramWeeklyLetterBadge": "WEEK {week} · YOUR LETTER",
+  "@miscProgramWeeklyLetterBadge": {
+    "placeholders": {
+      "week": {}
+    }
+  },
   "miscProgramLetterPreparing": "Preparing your letter…",
   "miscZRaporuTopBarLabel": "Life · Z-Report",
   "miscZRaporuReportCount": "{count} reports",
+  "@miscZRaporuReportCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "miscZRaporuTitle": "Daily Z-Report",
   "miscZRaporuSubtitle": "Sum up your day in 5 minutes",
   "miscZRaporuMicroTip": "Boost the consistency of your daily Z-Report! You've sent 4 reports in the last 7 days.",
@@ -981,6 +1365,11 @@
   "miscZRaporuExtractedData": "Extracted Data",
   "miscZRaporuPreviousReports": "Previous Reports",
   "miscZRaporuDataExtractedCount": "{count} data points extracted",
+  "@miscZRaporuDataExtractedCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "miscZRaporuEnterTextOrRecord": "Please enter text or record",
   "miscZRaporuProcessing": "Processing report...",
   "miscPaywallDisclaimerHeader": "DISCLOSURE",
@@ -992,8 +1381,23 @@
   "miscPaywallProductUnavailable": "The selected product can't be fetched from the store right now. Please try again in a few seconds.",
   "miscPaywallPurchasePending": "Your purchase is awaiting approval. You'll be notified once it's confirmed.",
   "miscPaywallRestoreFailed": "Restore failed: {error}",
+  "@miscPaywallRestoreFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "miscPaywallPurchaseFailed": "Purchase failed: {error}",
+  "@miscPaywallPurchaseFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "miscPaywallLockedTitle": "{domain} is a Premium feature",
+  "@miscPaywallLockedTitle": {
+    "placeholders": {
+      "domain": {}
+    }
+  },
   "miscPaywallLockedBody": "Start your subscription to unlock all domains and access advanced analytics.",
   "miscPaywallUpgrade": "Upgrade",
   "miscWeeklyTopBarLabel": "Life · Reflection",
@@ -1344,6 +1748,11 @@
   "settingsSignOutDialogBody": "Your local data stays on this device. Cloud sync pauses until you sign in again.",
   "settingsSignedOutSnack": "Signed out.",
   "settingsSignOutFailedSnack": "Sign out failed: {error}",
+  "@settingsSignOutFailedSnack": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "settingsRowPlansTitle": "Plans / Upgrade",
   "settingsRowPlansSub": "Free / Mid / Full — 1-month free trial",
   "settingsSectionData": "DATA",
@@ -1395,6 +1804,11 @@
   "settingsDeleteAccountButton": "Delete my account",
   "settingsAccountDeletedSnack": "Your account has been deleted. Signing out...",
   "settingsAccountDeleteFailedSnack": "Could not delete account: {error}",
+  "@settingsAccountDeleteFailedSnack": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "settingsHouseholdCreateDialogTitle": "Create household",
   "settingsHouseholdCreateDialogHint": "Home",
   "settingsHouseholdJoinDialogTitle": "Join by code",
@@ -1408,12 +1822,32 @@
   "settingsHouseholdCreateButton": "Create household",
   "settingsHouseholdJoinButton": "Join by code",
   "settingsHouseholdDetailHero": "Household: {name}.",
+  "@settingsHouseholdDetailHero": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "settingsHouseholdMembersShares": "{count} MEMBERS · 5 SHARES",
+  "@settingsHouseholdMembersShares": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "settingsHouseholdFooter": "Sharing is real-time; a record made by one member appears instantly for everyone. The owner can always access all data.",
   "settingsHouseholdSelf": "You",
   "settingsHouseholdRoleOwnerQuoted": "\"owner\"",
   "settingsHouseholdMemberSince": "member\n{date}",
+  "@settingsHouseholdMemberSince": {
+    "placeholders": {
+      "date": {}
+    }
+  },
   "settingsHouseholdRoleQuoted": "\"{role}\"",
+  "@settingsHouseholdRoleQuoted": {
+    "placeholders": {
+      "role": {}
+    }
+  },
   "settingsHouseholdRoleOwner": "owner",
   "settingsHouseholdRolePartner": "partner",
   "settingsHouseholdRoleGuest": "guest",
@@ -1435,14 +1869,49 @@
   "settingsHouseholdShareButton": "Share",
   "settingsMemoryHero": "What the AI remembers.",
   "settingsMemoryFactsCount": "{count} FACTS SAVED",
+  "@settingsMemoryFactsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "settingsMemoryComposerHint": "Add a new fact...",
   "settingsMemoryAddPreviewQuote": "\"I'll save this under the life category with 72% confidence. I'll take it into account in the next chat.\"",
   "settingsMemoryFilterAll": "All · {count}",
+  "@settingsMemoryFilterAll": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "settingsMemoryFilterHealth": "Health · {count}",
+  "@settingsMemoryFilterHealth": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "settingsMemoryFilterFinance": "Finance · {count}",
+  "@settingsMemoryFilterFinance": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "settingsMemoryFilterEducation": "Education · {count}",
+  "@settingsMemoryFilterEducation": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "settingsMemoryFilterLife": "Life · {count}",
+  "@settingsMemoryFilterLife": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "settingsMemoryFilterVehicle": "Vehicle · {count}",
+  "@settingsMemoryFilterVehicle": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "settingsMemoryFooter": "The AI reads these facts before every response and personalizes it for you.",
   "settingsMentorSaveButton": "Save",
   "settingsMentorSectionLabel": "MENTOR PERSONA",
@@ -1487,6 +1956,11 @@
   "todayGreetingEvening": "Good evening",
   "todayGreetingNight": "Good night",
   "todayStreakDays": "{days} days",
+  "@todayStreakDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
   "todaySectionQuickAdd": "QUICK ADD",
   "todayQuickChipWeight": "+ weight",
   "todayQuickChipMeal": "+ meal",
@@ -1536,6 +2010,11 @@
   "todaySleepSol": "Sleep onset (SOL)",
   "todaySleepWaso": "Night awakenings (WASO)",
   "todayMinutesShort": "{count} min",
+  "@todayMinutesShort": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "todaySleepSave": "Save sleep data",
   "todaySaved": "Saved",
   "todaySectionLast7Days": "LAST 7 DAYS",
@@ -1549,6 +2028,11 @@
   "todayStressFactorDefaultSuffix": " (default)",
   "todayDietTitle": "Nutrition",
   "todayDietRemainingKcal": "{kcal} kcal left",
+  "@todayDietRemainingKcal": {
+    "placeholders": {
+      "kcal": {}
+    }
+  },
   "todayDietCustomFoodHeader": "ADD CUSTOM FOOD",
   "todayDietFoodNameHint": "Food name",
   "todayAddButton": "Add",
@@ -1557,13 +2041,34 @@
   "todayHydrationCustomMlHint": "Custom ml",
   "todayHydrationTodaysLogHeader": "TODAY'S LOG",
   "todayHydrationRecordCount": "{count} records",
+  "@todayHydrationRecordCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "todayHydrationEmpty": "No records yet.",
   "todayMedsTitle": "Medication & Supplements",
   "todayMedsTakenCount": "{taken} / {total} Taken",
+  "@todayMedsTakenCount": {
+    "placeholders": {
+      "taken": {},
+      "total": {}
+    }
+  },
   "todayMedsRemainingCount": "{count} remaining",
+  "@todayMedsRemainingCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "todayMedsGroupMeds": "MEDICATIONS",
   "todayMedsGroupSupplements": "SUPPLEMENTS",
   "todayMedsMissingHeader": "MISSED TODAY ({count})",
+  "@todayMedsMissingHeader": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "todayMedsTaken": "Taken",
   "todayMedsTapToTake": "Tap to take",
   "todayMoodTitle": "Mood tracking",
@@ -1589,8 +2094,24 @@
   "todayWorkoutTitle": "Workout",
   "todayWorkoutRestDay": "Rest day — no workout.",
   "todayWorkoutSetsCompleted": "{done}/{total} sets completed",
+  "@todayWorkoutSetsCompleted": {
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
   "todayWorkoutSetLabel": "Set {number}",
+  "@todayWorkoutSetLabel": {
+    "placeholders": {
+      "number": {}
+    }
+  },
   "todayWorkoutRepsLabel": "{count} reps",
+  "@todayWorkoutRepsLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "todayStretchTitle": "Stretching & Mobility",
   "todayLifestyleTitle": "Lifestyle Journal",
   "todayLifestyleCaffeine": "Caffeine",
@@ -1609,56 +2130,331 @@
   "todayLifestyleSave": "Save journal",
   "todayLifestyleSavedSnack": "Lifestyle journal saved",
   "authResetLinkSent": "Reset link sent to {email}",
+  "@authResetLinkSent": {
+    "placeholders": {
+      "email": {}
+    }
+  },
   "authResetFailed": "Could not send reset: {error}",
+  "@authResetFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "categoriesValueWithUnit": "Value ({unit})",
+  "@categoriesValueWithUnit": {
+    "placeholders": {
+      "unit": {}
+    }
+  },
   "educationTrackerTitle": "Education · {title}",
+  "@educationTrackerTitle": {
+    "placeholders": {
+      "title": {}
+    }
+  },
   "financeBudgetOverLimit": "{percent}% · limit exceeded",
+  "@financeBudgetOverLimit": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
   "lifeDashboardGoalsStreak": "{habitCount} goals active · {streak}-day streak",
+  "@lifeDashboardGoalsStreak": {
+    "placeholders": {
+      "habitCount": {},
+      "streak": {}
+    }
+  },
   "lifeHabitsTodayCompleted": "{completed}/{total} completed today",
+  "@lifeHabitsTodayCompleted": {
+    "placeholders": {
+      "completed": {},
+      "total": {}
+    }
+  },
   "lifeQpWeeksLeft": "{weeks} weeks left",
+  "@lifeQpWeeksLeft": {
+    "placeholders": {
+      "weeks": {}
+    }
+  },
   "lifeQpPriority": "Priority {priority}",
+  "@lifeQpPriority": {
+    "placeholders": {
+      "priority": {}
+    }
+  },
   "lifeQpDeleteGoalConfirm": "Are you sure you want to delete the goal \"{title}\"?",
+  "@lifeQpDeleteGoalConfirm": {
+    "placeholders": {
+      "title": {}
+    }
+  },
   "lifeBreathingRhythmCycle": "{rhythm} · cycle {cycle}/{total}",
+  "@lifeBreathingRhythmCycle": {
+    "placeholders": {
+      "rhythm": {},
+      "cycle": {},
+      "total": {}
+    }
+  },
   "lifeBreathingCyclesHeartbeat": "{cycle}/{total} cycles · heartbeat 64 → 58 bpm",
+  "@lifeBreathingCyclesHeartbeat": {
+    "placeholders": {
+      "cycle": {},
+      "total": {}
+    }
+  },
   "lifeFreedomAgeQuote": "\"At your current pace — i.e. quarterly DCA, 38% savings — you're free at {age}.\"",
+  "@lifeFreedomAgeQuote": {
+    "placeholders": {
+      "age": {}
+    }
+  },
   "lifeFreedomYearsSwr": "in {years} years · 4% safe withdrawal rate",
+  "@lifeFreedomYearsSwr": {
+    "placeholders": {
+      "years": {}
+    }
+  },
   "lifeMeditationProgramStarted": "{title} program started",
+  "@lifeMeditationProgramStarted": {
+    "placeholders": {
+      "title": {}
+    }
+  },
   "lifeProjectTitle": "Life · {title}",
+  "@lifeProjectTitle": {
+    "placeholders": {
+      "title": {}
+    }
+  },
   "lifeVisionReadQuote": "\"You wrote it in December 2025 and read it 3 times in the last 4 months. {count} paragraphs are still unchanged.\"",
+  "@lifeVisionReadQuote": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "lifeCenterTodayEntries": "TODAY'S ENTRIES ({count})",
+  "@lifeCenterTodayEntries": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "logEditValueUnitRecords": "{value} {unit} • {count} records",
+  "@logEditValueUnitRecords": {
+    "placeholders": {
+      "value": {},
+      "unit": {},
+      "count": {}
+    }
+  },
   "logEditRecordsCount": "{count} records",
+  "@logEditRecordsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "logEditValueLabel": "Value: {value} {unit}",
+  "@logEditValueLabel": {
+    "placeholders": {
+      "value": {},
+      "unit": {}
+    }
+  },
   "onboardingItemsCount": "{count} items",
+  "@onboardingItemsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "onboardingSetupFailedRetry": "Setup failed: {error}. Try again.",
+  "@onboardingSetupFailedRetry": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "onboardingSetupFailed": "Setup failed: {error}",
+  "@onboardingSetupFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "programsDurationDays": "{days} days",
+  "@programsDurationDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
   "programsGraduationSummary": "Your \"{programName}\" journey is complete. You checked off {completed}/{total} days ({consistency}% consistency){missedSuffix}.",
+  "@programsGraduationSummary": {
+    "placeholders": {
+      "programName": {},
+      "completed": {},
+      "total": {},
+      "consistency": {},
+      "missedSuffix": {}
+    }
+  },
   "programsGraduationMissedSuffix": " · you missed {missedDays} days",
+  "@programsGraduationMissedSuffix": {
+    "placeholders": {
+      "missedDays": {}
+    }
+  },
   "programsWeeklyLetterHigh": "Week {week} is done and you checked off almost every day ({days}/7). You're settling into the rhythm of \"{program}\" — don't forget how hard the thing you skipped this week used to feel. Last week it may have seemed far off; now it's becoming a habit. This pace is wonderful.",
+  "@programsWeeklyLetterHigh": {
+    "placeholders": {
+      "week": {},
+      "days": {},
+      "program": {}
+    }
+  },
   "programsWeeklyLetterMid": "You took the step on {days}/7 days in week {week}. Body and mind are adapting — you're above halfway and that's a sustainable rate. What did the days you didn't slip have in common? Try to preserve that environment next week.",
+  "@programsWeeklyLetterMid": {
+    "placeholders": {
+      "week": {},
+      "days": {}
+    }
+  },
   "programsWeeklyLetterLow": "{days}/7 for week {week}. That's not little — it beats zero. Don't beat yourself up over the missed days; the reason isn't laziness, it's a missing trigger or too much difficulty. Shrink one step: e.g. try 3 minutes instead of 10. Start next week.",
+  "@programsWeeklyLetterLow": {
+    "placeholders": {
+      "week": {},
+      "days": {}
+    }
+  },
   "programsWeeklyLetterZero": "Week {week} has closed. It didn't stick yet, and that's okay. Most people fall, get up, and try again at the start. The program isn't waiting on you — you can start from day 1 whenever you like. What was missing this week? Fix that and come back to the program.",
+  "@programsWeeklyLetterZero": {
+    "placeholders": {
+      "week": {}
+    }
+  },
   "routinesEveryDayAt": "Every day at {time}",
+  "@routinesEveryDayAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
   "routinesInsightTopRoutine": "{name} · {count} times in the last 30 days",
+  "@routinesInsightTopRoutine": {
+    "placeholders": {
+      "name": {},
+      "count": {}
+    }
+  },
   "routinesHealthSyncCompleted": "✓ {count} routines completed from health data.",
+  "@routinesHealthSyncCompleted": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "routinesCompletedToday": "✓ \"{name}\" completed for today",
+  "@routinesCompletedToday": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "routinesCountRegistered": "{total} routines saved",
+  "@routinesCountRegistered": {
+    "placeholders": {
+      "total": {}
+    }
+  },
   "routinesCountFromTemplate": "{base} · from a template or from scratch",
+  "@routinesCountFromTemplate": {
+    "placeholders": {
+      "base": {}
+    }
+  },
   "routinesCountShown": "{base} · {shown} shown",
+  "@routinesCountShown": {
+    "placeholders": {
+      "base": {},
+      "shown": {}
+    }
+  },
   "routinesDeleteConfirm": "\"{name}\" will be deleted. This action cannot be undone.",
+  "@routinesDeleteConfirm": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "routinesReminderAt": "Reminder {time}",
+  "@routinesReminderAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
   "routinesUpdatedSnack": "✓ \"{name}\" updated",
+  "@routinesUpdatedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "routinesCreatedSnack": "✓ Routine \"{name}\" created",
+  "@routinesCreatedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "routinesEndDate": "Ends: {day}.{month}.{year}",
+  "@routinesEndDate": {
+    "placeholders": {
+      "day": {},
+      "month": {},
+      "year": {}
+    }
+  },
   "routinesValueCheckInTarget": "Goal: {target} · what did you do today?",
+  "@routinesValueCheckInTarget": {
+    "placeholders": {
+      "target": {}
+    }
+  },
   "templatesExpertDesignsTagline": "{count} expert designs · pick → customize → use",
+  "@templatesExpertDesignsTagline": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "templatesCount": "{count} templates",
+  "@templatesCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "templatesStepsCount": "{count} steps",
+  "@templatesStepsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "templatesDomainTitle": "{domain} · Template",
+  "@templatesDomainTitle": {
+    "placeholders": {
+      "domain": {}
+    }
+  },
   "templatesItemsCount": "{count} items",
+  "@templatesItemsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "templatesCustomizeSoon": "\"{title}\" customization coming soon",
+  "@templatesCustomizeSoon": {
+    "placeholders": {
+      "title": {}
+    }
+  },
   "templatesNoResults": "No results for \"{query}\"",
+  "@templatesNoResults": {
+    "placeholders": {
+      "query": {}
+    }
+  },
   "authErrorEmailPasswordRequired": "\"Email and password are required.\"",
   "authErrorPasswordPolicy": "\"The password does not meet the security requirements.\"",
   "authConfirmEmailNotice": "\"Check your email — confirm your account.\"",
@@ -1690,8 +2486,23 @@
   "routinesDeleteCancel": "Cancel",
   "routinesDeleteConfirmButton": "Delete",
   "routinesCompletedSnack": "✓ \"{name}\" completed today",
+  "@routinesCompletedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "routinesDeletedSnack": "\"{name}\" deleted",
+  "@routinesDeletedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "routinesTodayCompletedSnack": "✓ \"{name}\" completed",
+  "@routinesTodayCompletedSnack": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "routineReminderChannelName": "Routine reminders",
   "routineReminderChannelDesc": "Daily reminders for your routines",
   "routineReminderBodyCalm": "A gentle nudge: your routine is waiting — whenever you're ready.",
@@ -1787,6 +2598,11 @@
   "onboardingFlowFinanceAssetValueLabel": "Current Value ($)",
   "templatesLibraryTitle": "Template Library",
   "templatesLibraryDomainHeader": "Templates · {domain}",
+  "@templatesLibraryDomainHeader": {
+    "placeholders": {
+      "domain": {}
+    }
+  },
   "templatesScratchRoutine": "Routine from scratch",
   "templatesReadyHeading": "Ready-Made Templates",
   "templatesRecommendCta": "Not sure where to start? Let me suggest a science-backed starting point.",
@@ -1796,6 +2612,11 @@
   "templatesNotFoundTitle": "Template not found",
   "templatesNotFoundHeading": "This template doesn't exist",
   "templatesIdLabel": "ID: {id}",
+  "@templatesIdLabel": {
+    "placeholders": {
+      "id": {}
+    }
+  },
   "templatesSectionDescription": "DESCRIPTION",
   "templatesSectionWhy": "WHY THIS?",
   "templatesSectionContents": "CONTENTS",
@@ -1804,15 +2625,42 @@
   "templatesCustomizeFirst": "Customize first",
   "templatesStartStepByStep": "Start step by step",
   "templatesSaveFailed": "Could not save routine: {error}",
+  "@templatesSaveFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "templatesAddedToList": "✓ \"{title}\" added to your routine list",
+  "@templatesAddedToList": {
+    "placeholders": {
+      "title": {}
+    }
+  },
   "templatesPlayerTitle": "Step by step",
   "templatesNoSteps": "This template has no steps",
   "templatesPlayerProgress": "{title} · {current}/{total}",
+  "@templatesPlayerProgress": {
+    "placeholders": {
+      "title": {},
+      "current": {},
+      "total": {}
+    }
+  },
   "templatesStepNumber": "STEP {number}",
+  "@templatesStepNumber": {
+    "placeholders": {
+      "number": {}
+    }
+  },
   "templatesBack": "Back",
   "templatesFinishAddRoutine": "Finish and add to routine",
   "templatesNextStep": "Next step",
   "templatesAddFailed": "Could not add: {error}",
+  "@templatesAddFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "templatesUniversalTitle": "Library",
   "templatesUniversalSearchHint": "Search templates, panels, protocols…",
   "templatesUniversalEmptyCategory": "No content in this category",
@@ -1854,6 +2702,11 @@
   "categoriesDetailFallback": "Category",
   "categoriesNotFound": "Category not found",
   "categoriesDetailHeader": "Category · {title}",
+  "@categoriesDetailHeader": {
+    "placeholders": {
+      "title": {}
+    }
+  },
   "categoriesSectionDetails": "Details",
   "categoriesActive": "Active",
   "categoriesSave": "Save",
@@ -1865,6 +2718,11 @@
   "categoriesYes": "Yes",
   "categoriesNo": "No",
   "categoriesSourceLabel": "Source: {source}",
+  "@categoriesSourceLabel": {
+    "placeholders": {
+      "source": {}
+    }
+  },
   "categoriesFilterAll": "All",
   "categoriesCadenceDaily": "Daily",
   "categoriesCadenceWeekly": "Weekly",
@@ -1894,6 +2752,12 @@
   "categoriesDeletePlanTitle": "Delete plan?",
   "categoriesDeletePlanBody": "This plan will be permanently deleted.",
   "onboardingStepOf": "STEP {step} OF {total}",
+  "@onboardingStepOf": {
+    "placeholders": {
+      "step": {},
+      "total": {}
+    }
+  },
   "onboardingBack": "Back",
   "onboardingContinue": "Continue",
   "onboardingInitialize": "Initialize LifeOS",
@@ -1963,10 +2827,20 @@
   "onboardingGoalGainDesc": "Surplus aimed at muscle hypertrophy.",
   "onboardingDailyFuelLabel": "YOUR DAILY FUEL",
   "onboardingDailyCalories": "{calories} kcal",
+  "@onboardingDailyCalories": {
+    "placeholders": {
+      "calories": {}
+    }
+  },
   "onboardingBmrLabel": "BMR",
   "onboardingTdeeLabel": "TDEE",
   "onboardingProteinLabel": "PROTEIN",
   "onboardingProteinGrams": "{grams} g",
+  "@onboardingProteinGrams": {
+    "placeholders": {
+      "grams": {}
+    }
+  },
   "resetPasswordTitle": "Set a new password",
   "resetPasswordBody": "Enter a new password for your account.",
   "resetPasswordSubmit": "Update password",
@@ -2144,12 +3018,17 @@
   "weeklyEssenceEmpty": "Not enough data yet for your weekly summary. As you track mood, focus and habits, this week's essence will appear here.",
   "weeklyReflectionEmpty": "No reflection yet. As notes and entries build up over the week, guided questions and insights will show up here.",
   "weeklyThemesEmpty": "Not enough entries yet for a theme cloud. As you add more, the standout themes of your last 30 days will appear here.",
-  "lifeCharacterEmptyMessage": "Your character traits will appear here once you have enough journal and habit data.",
   "lifeFreedomEmptyMessage": "The freedom simulator runs on your real net-worth and savings data. Add your assets and monthly savings in Finance, and you'll see when you reach financial freedom here.",
-  "lifeVisionEmptyMessage": "You haven't written your 10-year vision yet. Describe the future you want for each area of your life here.",
   "lifeProjectMilestonesEmpty": "No milestones yet. Edit this project to add your goals.",
   "lifeProjectResourcesEmpty": "No resources yet. Add resources like budget and time for this project.",
   "lifeProjectDeadline": "Deadline: {date}",
+  "@lifeProjectDeadline": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "alignSuggestPushTask": "Push one critical task.",
   "alignSuggestFixPhysical": "Fix your physical routine.",
   "alignSuggestControlSpending": "Control your spending.",
@@ -2163,8 +3042,29 @@
   "backupSectionBackup": "Backup",
   "backupExportToFile": "Export backup to file",
   "backupExportedTo": "Exported to {path}",
+  "@backupExportedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "backupLastExport": "Last export: {path}",
+  "@backupLastExport": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "backupExportedAt": "Exported at: {dateTime}",
+  "@backupExportedAt": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
   "backupSectionRestore": "Restore",
   "backupRestoreMode": "Restore mode",
   "backupModeReplace": "Replace",
@@ -2178,12 +3078,61 @@
   "backupRestoreButton": "Restore backup",
   "backupPreviewTitle": "Preview",
   "backupPreviewSchema": "Schema: {version}",
+  "@backupPreviewSchema": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "backupPreviewExportedAt": "Exported at: {date}",
+  "@backupPreviewExportedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "backupPreviewCategories": "Categories: {count}",
+  "@backupPreviewCategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupPreviewEntries": "Entries: {count}",
+  "@backupPreviewEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupPreviewPlans": "Plans: {count}",
+  "@backupPreviewPlans": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupPreviewNotes": "Notes: {count}",
+  "@backupPreviewNotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupPreviewSkippedInvalid": "Skipped invalid: {count}",
+  "@backupPreviewSkippedInvalid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupRestoreDialogTitle": "Restore backup?",
   "backupRestoreDialogBody": "This will replace local data. Make sure you have a safe backup.",
   "backupCancel": "Cancel",
@@ -2220,8 +3169,22 @@
   "healthConnectAppleHealthDescription": "Connect to Apple Health for automatic data syncing",
   "healthConnectHealthConnectDescription": "Connect to Google Health Connect for automatic data syncing",
   "healthConnectLastSync": "Last sync: {time}",
+  "@healthConnectLastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "healthConnectDataPermissions": "Data Permissions",
   "healthConnectPermissionDenied": "Permission denied for {metric}",
+  "@healthConnectPermissionDenied": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
   "healthConnectConflictResolutionTitle": "Data Conflict Resolution",
   "healthConnectConflictResolutionDescription": "When both manual and automatic data exist for the same metric:",
   "healthConnectPreferAutomaticLabel": "Prefer automatic (default)",
@@ -2240,11 +3203,25 @@
   "healthConnectMetricBloodPressure": "Blood Pressure",
   "quickAddTitle": "Quick Add",
   "quickAddDateLabel": "Date: {date}",
+  "@quickAddDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "quickAddEmptyTitle": "No pinned categories",
   "quickAddEmptyMessage": "Pin categories to use Quick Add.",
   "quickAddAddAllFilled": "Add All Filled",
   "quickAddNothingToAdd": "Nothing to add",
   "quickAddAddedEntries": "Added {count} entries",
+  "@quickAddAddedEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "quickAddInvalidNumber": "Invalid number",
   "quickAddNoteTooltip": "Note",
   "quickAddDone": "Done",
@@ -2252,6 +3229,13 @@
   "quickAddValueLabel": "Value",
   "quickAddNoteLabel": "Note",
   "quickAddAddedSingle": "Added: {title}",
+  "@quickAddAddedSingle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "quickAddAddButton": "Add",
   "quickAddUndo": "UNDO",
   "quickAddUndone": "Undone",
@@ -2296,6 +3280,13 @@
   "healthNutritionFatsG": "Fats (g)",
   "healthNutritionMealsPerDay": "Meals per day",
   "healthNutritionMealsCount": "{count} meals",
+  "@healthNutritionMealsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthNutritionNotes": "Notes",
   "healthNutritionActive": "Active",
   "healthNutritionCancel": "Cancel",
@@ -2342,10 +3333,24 @@
   "healthRecoverySleepError": "Error loading sleep data",
   "healthRecoverySleepDurationTitle": "Sleep Duration",
   "healthRecoverySevenDayAvg": "7-day avg: {hours}h",
+  "@healthRecoverySevenDayAvg": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "healthRecoveryMeetsAasm": "Meets AASM",
   "healthRecoveryBelowAasm": "Below AASM (7h+)",
   "healthRecoverySleepDebtTitle": "Sleep Debt (7-day)",
   "healthRecoverySleepDebtValue": "{hours} hours below AASM target",
+  "@healthRecoverySleepDebtValue": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "healthRecoveryHrvTitle": "HRV (RMSSD) Baseline",
   "healthRecoveryHrvNote": "Personal 21-day baseline. No universal thresholds applied.",
   "healthRecoveryRhrTitle": "Resting Heart Rate Baseline",
@@ -2353,31 +3358,89 @@
   "healthRecoveryUnitMs": "ms",
   "healthRecoveryUnitBpm": "bpm",
   "healthRecoveryCurrentValue": "Current: {value} {unit}",
+  "@healthRecoveryCurrentValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "healthRecoveryBaselineValue": "Baseline: {value} {unit}",
+  "@healthRecoveryBaselineValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "healthRecoveryReadinessTitle": "Readiness Score",
   "healthStressScreenTitle": "Stress & Mind",
   "healthStressLogTooltip": "Log stress data",
   "healthStressPss10Title": "PSS-10 Stress Assessment",
   "healthStressPss10LatestScore": "Latest Score: {score}/40",
+  "@healthStressPss10LatestScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "healthStressPss10InterpretLow": "Low perceived stress",
   "healthStressPss10InterpretModerate": "Moderate perceived stress",
   "healthStressPss10InterpretHigh": "High perceived stress",
   "healthStressPss10Completed": "Completed: {date}",
+  "@healthStressPss10Completed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "healthStressPss10NotTaken": "No PSS-10 assessment completed yet. Complete it for accurate stress scoring.",
   "healthStressPss10Retake": "Retake PSS-10",
   "healthStressPss10Take": "Take PSS-10",
   "healthStressPss10Citation": "PSS-10: Validated 10-item perceived stress scale (Cohen et al., 1983)",
   "healthStressDailyLogTitle": "Daily Stress Log",
   "healthStressDailySummary": "This week: {count} entries, {average}",
+  "@healthStressDailySummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
   "healthStressDailyHint": "Quick daily input (0-10). Used when PSS-10 is unavailable.",
   "healthStressLogToday": "Log Today's Stress",
   "healthStressBreathworkTitle": "Breathwork & Meditation",
   "healthStressBreathworkSessions": "{count} sessions this week",
+  "@healthStressBreathworkSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthStressBreathworkNote": "Behavioral modifier: adds up to +5 to stress score (cap)",
   "healthStressMoodTitle": "Mood & Cognitive",
   "healthStressMoodEmpty": "No mood entries this period. Log your mood from the Today screen.",
   "healthStressMoodSummaryTitle": "Mood Summary",
   "healthStressMoodCount": "{count} mood entries this period",
+  "@healthStressMoodCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthStressCorrelationTitle": "Correlation Insights",
   "healthStressCorrelationEmpty": "Stress vs Sleep vs HRV correlations will appear here when sufficient data is available.",
   "healthStressCorrelationNote": "Correlation does not imply causation. These are observational patterns only.",
@@ -2393,6 +3456,13 @@
   "healthPss10ReverseScored": "(reverse scored)",
   "healthPss10Submit": "Submit",
   "healthPss10AnsweredCount": "{count}/10 Answered",
+  "@healthPss10AnsweredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthPss10OptionNever": "Never",
   "healthPss10OptionAlmostNever": "Almost Never",
   "healthPss10OptionSometimes": "Sometimes",
@@ -2470,6 +3540,13 @@
   "trackersTypeScale": "Scale",
   "trackersTypeNumeric": "Numeric",
   "trackersTypeNumericWithUnit": "Numeric ({unit})",
+  "@trackersTypeNumericWithUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "trackersIconFitness": "Fitness",
   "trackersIconFood": "Food",
   "trackersIconMoney": "Money",
@@ -2501,9 +3578,23 @@
   "trackerDetailPickTime": "Pick time",
   "trackerDetailEntryDone": "Done",
   "trackerDetailEntryValueWithUnit": "Value ({unit})",
+  "@trackerDetailEntryValueWithUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "trackerDetailEntryFieldText": "Text",
   "trackerDetailEntryFieldValue": "Value",
   "trackerDetailEntryFieldValueWithUnit": "Value ({unit})",
+  "@trackerDetailEntryFieldValueWithUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "trackerDetailEntryFieldNote": "Note (optional)",
   "trackerDetailValueDone": "Done",
   "trackerDetailValueNotDone": "Not done",
@@ -2513,6 +3604,13 @@
   "trackerDetailTypeScale": "Scale",
   "trackerDetailTypeNumeric": "Numeric",
   "trackerDetailTypeNumericWithUnit": "Numeric ({unit})",
+  "@trackerDetailTypeNumericWithUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "archiveTitle": "Archive Center",
   "archiveActionCancel": "Cancel",
   "archiveActionSelect": "Select",
@@ -2520,27 +3618,96 @@
   "archiveEmptyTitle": "No archived categories",
   "archiveEmptyMessage": "Archived categories will show up here.",
   "archiveArchivedOn": "Archived {date}",
+  "@archiveArchivedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "archiveMenuUnarchive": "Unarchive",
   "archiveMenuDeletePermanently": "Delete Permanently",
   "archiveSelectedCount": "Selected: {count}",
+  "@archiveSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "archiveBulkDelete": "Delete",
   "archiveBulkUnarchive": "Unarchive ({count})",
+  "@archiveBulkUnarchive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "archiveUnarchiveOneTitle": "Unarchive \"{title}\"?",
+  "@archiveUnarchiveOneTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "archiveUnarchiveManyTitle": "Unarchive selected categories?",
   "archiveDialogCancel": "Cancel",
   "archiveDialogUnarchive": "Unarchive",
   "archiveDialogDeletePermanently": "Delete Permanently",
   "archiveDeleteOneTitle": "Delete \"{title}\" permanently?",
+  "@archiveDeleteOneTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "archiveDeleteOneBody": "This action cannot be undone. All entries for this tracker will be permanently deleted.",
   "archiveDeleteManyTitle": "Delete {count} categories permanently?",
+  "@archiveDeleteManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "archiveDeleteManyBody": "This action cannot be undone. All entries for these trackers will be permanently deleted.",
   "archiveSnackRestored": "Restored",
   "archiveSnackDeleted": "Deleted permanently",
   "archiveSnackDeletedMany": "{count} categories deleted permanently",
+  "@archiveSnackDeletedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "archiveDateToday": "today",
   "archiveDateYesterday": "yesterday",
   "archiveDateDaysAgo": "{count} days ago",
+  "@archiveDateDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "archiveDateOn": "on {month}/{day}/{year}",
+  "@archiveDateOn": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "exportTitle": "Export",
   "exportSectionFormat": "Format",
   "exportSectionCategory": "Category",
@@ -2548,13 +3715,51 @@
   "exportSectionPreview": "Preview",
   "exportAllCategories": "All categories",
   "exportCategoryArchivedSuffix": "{title} (archived)",
+  "@exportCategoryArchivedSuffix": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "exportFieldCategory": "Category",
   "exportIncludeArchived": "Include archived categories",
   "exportRangeCustom": "Custom",
   "exportPreviewWillExport": "Will export: {count} entries",
+  "@exportPreviewWillExport": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportPreviewSkipped": "Skipped invalid: {count}",
+  "@exportPreviewSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportPreviewRange": "Range: {start} → {end}",
+  "@exportPreviewRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "exportPreviewCategory": "Category: {label}",
+  "@exportPreviewCategory": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "exportButtonExport": "Export to file",
   "exportButtonExporting": "Exporting...",
   "exportLastPathTitle": "Last export path",
@@ -2565,7 +3770,21 @@
   "exportSnackDone": "Exported",
   "searchTitle": "Search",
   "searchTabEntries": "Entries ({count})",
+  "@searchTabEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchTabCategories": "Categories ({count})",
+  "@searchTabCategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchLoadingTitle": "Loading",
   "searchLoadingMessage": "Preparing search…",
   "searchTypeToSearchTitle": "Type to search",
@@ -2574,6 +3793,13 @@
   "searchNoResultsTitle": "No results",
   "searchNoResultsMessage": "Try another search.",
   "searchShowingLatest": "Showing latest {count} (refine to see more)",
+  "@searchShowingLatest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchFieldLabel": "Search",
   "searchFilterAll": "All",
   "searchFilterCustom": "Custom",
@@ -2596,6 +3822,13 @@
   "healthLogsExport": "Export",
   "healthLogsClear": "Clear",
   "healthLogsShowingLatest": "Showing latest {count}",
+  "@healthLogsShowingLatest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthLogsEmptyTitle": "No logs yet",
   "healthLogsEmptyMessage": "Health logs will appear here.",
   "healthLogsEmptyFilterTitle": "No logs for this filter",
@@ -2603,6 +3836,13 @@
   "healthLogsSnackCopied": "Copied",
   "healthLogsExportUnsupported": "Export not supported yet",
   "healthLogsExportedTo": "Exported to {path}",
+  "@healthLogsExportedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "healthLogsExportFailed": "Export failed",
   "healthLogsClearDialogTitle": "Clear all health logs?",
   "healthLogsClearDialogBody": "This will permanently remove all logs.",
@@ -2613,10 +3853,34 @@
   "calendarEmptyDay": "No entries for this day.",
   "calendarUnknownLabel": "Unknown",
   "calendarKcal": "{calories} kcal",
+  "@calendarKcal": {
+    "placeholders": {
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
   "monthlyTitle": "Monthly • {year}-{month}",
+  "@monthlyTitle": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "monthlyPrevTooltip": "Prev",
   "monthlyNextTooltip": "Next",
   "monthlyBestStreak": "Best streak: {count}",
+  "@monthlyBestStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "monthlyWeekdayMon": "Mon",
   "monthlyWeekdayTue": "Tue",
   "monthlyWeekdayWed": "Wed",
@@ -2625,11 +3889,56 @@
   "monthlyWeekdaySat": "Sat",
   "monthlyWeekdaySun": "Sun",
   "monthlyDayDone": "Done: {done}/{total}",
+  "@monthlyDayDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "templatesMetaMarkerCount": "{count} markers",
+  "@templatesMetaMarkerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "templatesMetaMinutes": "{minutes} min",
+  "@templatesMetaMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "templatesMetaHours": "{hours} hours",
+  "@templatesMetaHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "templatesMetaWeeks": "{weeks} weeks",
+  "@templatesMetaWeeks": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
   "templatesMetaDaysPerWeek": "{days} days / week",
+  "@templatesMetaDaysPerWeek": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "templatesMetaFastCycle": "Fast cycle",
   "templatesMetaSustainable": "Sustainable",
   "templatesMetaLowCarbGrams": "< 100 g carbs",
@@ -2712,7 +4021,21 @@
   "financeBudgetEmptyBody": "Set a monthly limit per category; your spending is calculated automatically from real transactions.",
   "financeBudgetAddButton": "Add budget",
   "financeBudgetOfTotal": "/ {total} budget",
+  "@financeBudgetOfTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "financeBudgetConsumedPct": "{percent}% used",
+  "@financeBudgetConsumedPct": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "financeBudgetFormAddTitle": "Add budget",
   "financeBudgetFormEditTitle": "Edit budget",
   "financeBudgetFieldCategory": "Category",
@@ -2721,8 +4044,25 @@
   "financeGoalsEmptyBody": "Set a savings goal; we'll track your progress and estimated finish.",
   "financeGoalsAddButton": "Add goal",
   "financeGoalsActiveAverage": "{count} active goals · average",
+  "@financeGoalsActiveAverage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "financeGoalsEtaCompleted": "completed",
   "financeGoalsEtaMonths": "~{months} months · {amount}/month",
+  "@financeGoalsEtaMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "financeGoalsEtaNoContribution": "no monthly contribution set",
   "financeGoalsFormAddTitle": "Add goal",
   "financeGoalsFormEditTitle": "Edit goal",
@@ -2734,6 +4074,13 @@
   "financeSubsEmptyBody": "Add your active subscriptions; see your total monthly cost in one place.",
   "financeSubsAddSubscriptionButton": "Add subscription",
   "financeSubsActiveCount": "{count} active subscriptions",
+  "@financeSubsActiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "financeSubsPerMonth": "/ mo",
   "financeSubsPerYear": "/ yr",
   "financeSubsFormAddTitle": "Add subscription",
@@ -2763,8 +4110,29 @@
   "aiJournalStatusApplying": "Applying…",
   "aiJournalStatusCancelled": "Cancelled.",
   "aiJournalStatusApplied": "Applied {count} actions",
+  "@aiJournalStatusApplied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "aiJournalStatusError": "Error: {error}",
+  "@aiJournalStatusError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "routinesBuilderSaveFailedSnack": "Couldn't save: {error}",
+  "@routinesBuilderSaveFailedSnack": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "healthNoTrainingYet": "No training logged yet. Your workouts will appear here once you add them.",
   "healthNoBodyDataYet": "No body composition data yet.",
   "healthNoNutritionYet": "No nutrition logged yet. Your meals will appear here once you add them.",
@@ -2780,6 +4148,13 @@
   "archivedCatsErrorTitle": "Failed to load archived categories",
   "archivedCatsErrorMessage": "Please try again.",
   "archivedCatsUnitLabel": "Unit: {unit}",
+  "@archivedCatsUnitLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "archivedCatsUnarchiveTooltip": "Unarchive",
   "archivedCatsUnarchivedSnack": "Category unarchived",
   "archivedCatsActionFailedSnack": "Action failed",
@@ -2798,8 +4173,22 @@
   "sysRecoveryResetEverything": "RESET EVERYTHING",
   "sysRecoveryConfirmTitle": "Confirm Reset",
   "sysRecoveryTypeToConfirm": "Please type \"{token}\" to confirm:",
+  "@sysRecoveryTypeToConfirm": {
+    "placeholders": {
+      "token": {
+        "type": "String"
+      }
+    }
+  },
   "sysRecoveryConfirm": "Confirm",
   "sysRecoveryResetFailed": "Failed to reset: {error}",
+  "@sysRecoveryResetFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "safeRecoveryCriticalError": "CRITICAL ERROR",
   "safeRecoveryHeadline": "Something went wrong.",
   "safeRecoveryQuote": "\"LifeOS cannot continue safely. Try restarting the app.\"",
@@ -2814,8 +4203,22 @@
   "aiConfirmReviewTitle": "Review AI Results",
   "aiConfirmActionsTitle": "Confirm Actions",
   "aiConfirmConfidence": "Confidence: {percent}%",
+  "@aiConfirmConfidence": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "aiConfirmCancel": "Cancel",
   "aiConfirmApplyActions": "{count, plural, =0{Apply action} one{Apply {count} action} other{Apply {count} actions}}",
+  "@aiConfirmApplyActions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "lifeGoalActiveGoalsEmpty": "No active goals yet. Create your first goal above.",
   "educationPomodoroFocusTip": "Protect your focus window — take on your hardest task this session and save distractions for later.",
   "educationPomodoroFocusLabel": "Focus session",
@@ -2823,7 +4226,24 @@
   "educationPomodoroSessionsEmpty": "No completed sessions yet today. Your first finished focus session will appear here.",
   "educationPomodoroStatusDone": "done",
   "educationPomodoroDurationMinutes": "{minutes} min",
+  "@educationPomodoroDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "educationPomodoroDurationHoursMinutes": "{hours}h {minutes}min",
+  "@educationPomodoroDurationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "stressLevelOptimal": "Optimal – Ready",
   "stressLevelLow": "Low Stress",
   "stressLevelModerate": "Moderate Load",
@@ -2841,8 +4261,29 @@
   "recoveryRecHrvBelowBaseline": "HRV below baseline, consider a light day",
   "recoveryRecHrvSuppressed": "HRV significantly suppressed, prioritize rest",
   "recoveryRecRestingHrElevated": "Resting HR elevated by {bpm} bpm",
+  "@recoveryRecRestingHrElevated": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
   "recoveryRecLowSleep": "Only {hours}h sleep last night",
+  "@recoveryRecLowSleep": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "recoveryRecSleepDebt": "Accumulated sleep debt of {hours}h",
+  "@recoveryRecSleepDebt": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "recoveryRecHighTrainingLoad": "High training load recently, monitor recovery",
   "recoveryRecGood": "Recovery looks good, ready to train",
   "financeTodayNoTransactions": "No transactions today.",
@@ -2865,39 +4306,101 @@
   "brainCyclePhaseBlurbLuteal": "A slowing-down phase. Prioritize rest.",
   "onboardingRecoAddFailed": "Couldn't add. Please try again.",
   "onboardingRecoAddedWithProgram": "✓ {count} routines + 1 program added",
+  "@onboardingRecoAddedWithProgram": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "onboardingRecoAddedRoutinesOnly": "✓ {count} routines added",
+  "@onboardingRecoAddedRoutinesOnly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "onboardingRecoProgramSleepReset7": "7-Day Sleep Reset",
   "onboardingRecoProgramMorningReset21": "21-Day Morning Reset",
   "onboardingRecoProgramHabit66": "66-Day New Habit",
   "todayHydrationAddButton": "Add",
   "healthInsightSleepDebtTitle": "Accumulated Sleep Debt",
   "healthInsightSleepDebtReason": "Sleep debt of {hours} hours detected over the past week. AASM recommends 7+ hours/night.",
+  "@healthInsightSleepDebtReason": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightSleepDebtStep1": "Aim for 30-60 minutes of extra sleep over the next few nights",
   "healthInsightSleepDebtStep2": "Maintain a consistent sleep schedule",
   "healthInsightSleepDebtStep3": "Limit screen time 1 hour before bed",
   "healthInsightLoadSpikeTitle": "Training Load Spike",
   "healthInsightLoadSpikeReason": "Weekly training load increased by {percent}% vs last week. Rapid load increases may increase injury risk.",
+  "@healthInsightLoadSpikeReason": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "healthInsightLoadSpikeStep1": "Consider a lighter session or active recovery day",
   "healthInsightLoadSpikeStep2": "Monitor for unusual fatigue or joint discomfort",
   "healthInsightLoadSpikeStep3": "Gradually increase training load by 10-15% per week",
   "healthInsightStressHighTitle": "Elevated Stress Detected",
   "healthInsightStressHighReason": "Your stress score is {score}/100. {detail}",
+  "@healthInsightStressHighReason": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightStressHighStep1": "Try a 5-minute breathing exercise",
   "healthInsightStressHighStep2": "Take a short walk outdoors if possible",
   "healthInsightStressHighStep3": "Consider logging what is causing stress for awareness",
   "healthInsightNutritionTitle": "Nutrition Off Target",
   "healthInsightNutritionReason": "Your nutrition compliance score is {score}/100.",
+  "@healthInsightNutritionReason": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "healthInsightNutritionStep1": "Review your calorie and macro targets",
   "healthInsightNutritionStep2": "Plan meals ahead for the next 2-3 days",
   "healthInsightNutritionStep3": "Focus on protein intake first if tracking is difficult",
   "healthInsightCardioTitle": "Cardiometabolic Metrics",
   "healthInsightCardioReason": "Some cardiometabolic indicators are outside the normal range. {detail}",
+  "@healthInsightCardioReason": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightCardioStep1": "Discuss these trends with your healthcare provider",
   "healthInsightCardioStep2": "Continue regular monitoring",
   "healthInsightCardioDisclaimer": "This is not a medical diagnosis. Please consult a healthcare professional for clinical interpretation.",
   "healthInsightSystemStrainTitleHigh": "System Strain High",
   "healthInsightSystemStrainTitleElevated": "System Strain Elevated",
   "healthInsightSystemStrainReason": "Composite strain score: {score}/100. {factor}",
+  "@healthInsightSystemStrainReason": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "factor": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightSystemStrainFallbackFactor": "Multiple stress signals detected.",
   "healthInsightSystemStrainStep1": "Prioritize 8+ hours of sleep tonight",
   "healthInsightSystemStrainStep2": "Consider a rest or active recovery day",
@@ -2908,6 +4411,16 @@
   "healthInsightAutonomicStep3": "Focus on parasympathetic activation: nature walks, meditation",
   "healthInsightCardioRiskTitle": "Cardiometabolic Risk Elevated",
   "healthInsightCardioRiskReason": "Risk score: {score}/100. {factor}",
+  "@healthInsightCardioRiskReason": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "factor": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightCardioRiskFallbackFactor": "Multiple risk factors identified.",
   "healthInsightCardioRiskStep1": "Discuss risk profile with your healthcare provider",
   "healthInsightCardioRiskStep2": "Focus on modifiable factors: exercise, diet, stress management",
@@ -2916,11 +4429,35 @@
   "healthInsightCrpSpikeStep2": "Ensure adequate rest and recovery",
   "healthInsightCrpSpikeStep3": "Consider follow-up CRP test in 2-4 weeks",
   "healthInsightScreeningOverdueTitle": "{count, plural, =1{1 Screening Due} other{{count} Screenings Due}}",
+  "@healthInsightScreeningOverdueTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthInsightScreeningOverdueReason": "{count, plural, =1{You have 1 preventive screening that may be due for scheduling.} other{You have {count} preventive screenings that may be due for scheduling.}}",
+  "@healthInsightScreeningOverdueReason": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthInsightScreeningOverdueStep1": "Review your screening schedule in Health Timeline",
   "healthInsightScreeningOverdueStep2": "Schedule overdue checkups with your provider",
   "healthInsightScreeningOverdueDisclaimer": "General awareness reminders. Your provider determines actual screening schedule.",
   "healthInsightDimensionScoreReason": "Score: {score}/100. {detail}",
+  "@healthInsightDimensionScoreReason": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightFitnessLowTitle": "Fitness Needs Attention",
   "healthInsightFitnessModerateTitle": "Fitness Can Improve",
   "healthInsightStrengthLowTitle": "Strength Needs Attention",
@@ -2965,5 +4502,184 @@
   "screeningColonRationale": "Colorectal screening recommended starting at age 45.",
   "screeningSkinTitle": "Skin Cancer Screening",
   "screeningSkinRationale": "Annual skin examination recommended.",
-  "healthAnalyticsEmpty": "Not enough health data yet for analytics. As you start logging your activity, sleep, and nutrition, personalized insights will appear here."
+  "healthAnalyticsEmpty": "Not enough health data yet for analytics. As you start logging your activity, sleep, and nutrition, personalized insights will appear here.",
+  "genericError": "Something went wrong. Please try again.",
+  "paywallUpgradeCta": "Upgrade",
+  "paywallFeaturePremiumLabel": "{label} · Premium",
+  "@paywallFeaturePremiumLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallLabelMonthlySummary": "Monthly Summary",
+  "paywallLabelHealthAnalytics": "Health Analytics",
+  "paywallLabelEducationAnalytics": "Education Analytics",
+  "unitMinutesShort": "{value} min",
+  "@unitMinutesShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitHourShort": "h",
+  "unitMinutesRange": "{logged} / {target} min",
+  "@unitMinutesRange": {
+    "placeholders": {
+      "logged": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "unitDaysShort": "{value} d",
+  "@unitDaysShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitHoursMinutesShort": "{hours}h {minutes}m",
+  "@unitHoursMinutesShort": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "routineTypeAvoidLabel": "Quit",
+  "bloodCategoryHematology": "Hematology",
+  "bloodCategoryMetabolic": "Metabolic",
+  "bloodCategoryLipid": "Lipid",
+  "bloodCategoryLiver": "Liver",
+  "bloodCategoryKidney": "Kidney",
+  "bloodCategoryThyroid": "Thyroid",
+  "bloodCategoryHormone": "Hormone",
+  "bloodCategoryVitamin": "Vitamin",
+  "bloodCategoryMineral": "Mineral",
+  "bloodCategoryInflammation": "Inflammation",
+  "bloodCategoryCardiac": "Cardiac",
+  "meditationLevelBeginner": "Beginner",
+  "meditationLevelIntermediate": "Intermediate",
+  "meditationLevelAdvanced": "Advanced",
+  "meditationProg1Title": "7-Day Mindfulness",
+  "meditationProg1Style": "Mindfulness",
+  "meditationProg1Duration": "7 days × 10 min",
+  "meditationProg1Desc": "Returning to the breath, body scan, noticing the present moment.",
+  "meditationProg1S1": "Day 1 — Just breathing (10 min)",
+  "meditationProg1S2": "Day 2 — Body scan (10 min)",
+  "meditationProg1S3": "Day 3 — Observing thoughts (12 min)",
+  "meditationProg1S4": "Day 4 — Sound awareness (10 min)",
+  "meditationProg1S5": "Day 5 — Walking meditation (15 min)",
+  "meditationProg1S6": "Day 6 — Open awareness (15 min)",
+  "meditationProg1S7": "Day 7 — Gratitude + intention (12 min)",
+  "meditationProg2Title": "Metta (Loving-Kindness)",
+  "meditationProg2Style": "Loving-Kindness",
+  "meditationProg2Duration": "14 days × 12 min",
+  "meditationProg2Desc": "Sending compassion first to yourself, then to loved ones, then to everyone.",
+  "meditationProg2S1": "Week 1 — Love for yourself",
+  "meditationProg2S2": "Week 2 — To loved ones, strangers, and everyone",
+  "meditationProg3Title": "Breathwork Program",
+  "meditationProg3Style": "Pranayama",
+  "meditationProg3Duration": "21 days × 15 min",
+  "meditationProg3Desc": "4-7-8, box breathing, and alternate-nostril techniques.",
+  "meditationProg3S1": "Week 1 — 4-7-8 breathing",
+  "meditationProg3S2": "Week 2 — Box breathing (4-4-4-4)",
+  "meditationProg3S3": "Week 3 — Nadi Shodhana (alternate nostril)",
+  "meditationProg4Title": "Sleep Meditation",
+  "meditationProg4Style": "Yoga Nidra",
+  "meditationProg4Duration": "Flexible × 20 min",
+  "meditationProg4Desc": "Full-body relaxation in bed, drifting into sleep.",
+  "meditationProg4S1": "Body scan (20 min)",
+  "meditationProg4S2": "Yoga Nidra rotation (20 min)",
+  "meditationProg4S3": "Counting + breath (15 min)",
+  "meditationProg5Title": "Focus Building",
+  "meditationProg5Style": "Concentration",
+  "meditationProg5Duration": "30 days × 12 min",
+  "meditationProg5Desc": "Single-pointed focus and sustained attention.",
+  "meditationProg5S1": "Week 1 — Candle-flame gazing",
+  "meditationProg5S2": "Week 2 — Mantra repetition",
+  "meditationProg5S3": "Week 3 — Counting (1-10)",
+  "meditationProg5S4": "Week 4 — Open attention",
+  "meditationProg6Title": "Vipassana (Insight)",
+  "meditationProg6Style": "Insight",
+  "meditationProg6Duration": "60 days × 30 min",
+  "meditationProg6Desc": "Observing the impermanent nature of thoughts and feelings.",
+  "meditationProg6S1": "Month 1 — Anapana (breath awareness)",
+  "meditationProg6S2": "Month 2 — Vipassana (body sensation)",
+  "legalLastUpdated": "Last updated: {date}",
+  "@legalLastUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "legalPrivacyTitle": "Privacy Policy",
+  "legalPrivacyUpdatedDate": "14 May 2026",
+  "legalPrivacyContact": "For data deletion, portability, or objection requests: privacy@yulalab.com — answered within 30 days under GDPR/KVKK.",
+  "legalPrivacyS1Heading": "1. Data we collect",
+  "legalPrivacyS1P1": "LifeOS processes your health, finance, education, and life data on your device. If you create an account, your email and a hash of your password are stored in Supabase.",
+  "legalPrivacyS1P2": "Data that may be collected:",
+  "legalPrivacyS1P3": "• Account: email, hashed password",
+  "legalPrivacyS1P4": "• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Google Fit)",
+  "legalPrivacyS1P5": "• Finance: transaction, budget, goal, and subscription records",
+  "legalPrivacyS1P6": "• Life: habits, journal, gratitude, vision",
+  "legalPrivacyS1P7": "• Usage: session durations, crash reports (Sentry, opt-out available)",
+  "legalPrivacyS1P8": "• AI: all AI analysis runs on-device — cloud AI is disabled in this version, and your questions and journals never leave the device",
+  "legalPrivacyS2Heading": "2. Data storage",
+  "legalPrivacyS2P1": "All your health and finance data is stored encrypted with AES-256 on the device (SQLCipher + Hive). Cloud synchronization is optional.",
+  "legalPrivacyS2P2": "When you enable cloud sync, data is protected on Supabase (EU servers) with Row Level Security policies — no other user can access your data.",
+  "legalPrivacyS3Heading": "3. Third-party services",
+  "legalPrivacyS3P1": "• Supabase (auth + sync): EU/Germany region, GDPR compliant.",
+  "legalPrivacyS3P2": "• Cloud AI: disabled at build level in this version — the AI assistant and mentor run on an on-device model (Gemma).",
+  "legalPrivacyS3P3": "• Sentry: crash tracking (contains no personal data, can be opted out).",
+  "legalPrivacyS3P4": "• Apple App Store / Google Play Billing: subscription management.",
+  "legalPrivacyS3P5": "• Apple Health / Google Fit: read only with your permission.",
+  "legalPrivacyS4Heading": "4. AI data usage",
+  "legalPrivacyS4P1": "AI analysis runs on an on-device model (Gemma); your journals and questions never leave the device. Cloud AI is disabled in this version — if enabled in the future, your separate and explicit consent will be requested before any data is sent. Your data is NEVER used for AI training. To turn AI off completely: Me → Privacy → Disable AI.",
+  "legalPrivacyS5Heading": "5. Your GDPR / KVKK rights",
+  "legalPrivacyS5P1": "Under GDPR and KVKK you have the following rights:",
+  "legalPrivacyS5P2": "• Access your data and request a copy (Me → Export)",
+  "legalPrivacyS5P3": "• Correct your data",
+  "legalPrivacyS5P4": "• Delete your account and all your data (Me → Delete account)",
+  "legalPrivacyS5P5": "• Object to processing",
+  "legalPrivacyS5P6": "• Port your data to another service (JSON export)",
+  "legalPrivacyS6Heading": "6. Children's privacy",
+  "legalPrivacyS6P1": "LifeOS is not intended for users under 13. Parental consent is recommended for use between ages 13 and 18.",
+  "legalPrivacyS7Heading": "7. Changes",
+  "legalPrivacyS7P1": "When this policy changes, we will send an in-app notification. For significant changes, we will request your consent again.",
+  "legalTermsTitle": "Terms of Service",
+  "legalTermsUpdatedDate": "14 May 2026",
+  "legalTermsContact": "For legal questions and complaints: legal@yulalab.com",
+  "legalTermsS1Heading": "1. Service description",
+  "legalTermsS1P1": "LifeOS is a personal life operating system that helps you track your health, finance, education, life, and vehicle data in a single app. It is for informational purposes only — it is NOT medical, financial, or legal advice.",
+  "legalTermsS2Heading": "2. Account responsibility",
+  "legalTermsS2P1": "Your account security is your responsibility. You keep your password confidential. Notify us as soon as possible if your account is used without authorization.",
+  "legalTermsS3Heading": "3. Subscriptions and fees",
+  "legalTermsS3P1": "LifeOS core features are free. Plus / Pro subscriptions are charged monthly or annually.",
+  "legalTermsS3P2": "Subscriptions renew automatically through your App Store / Google Play account. Unless you cancel at least 24 hours before renewal, you will be charged for the next period.",
+  "legalTermsS3P3": "Cancellation: you can cancel anytime via App Store → Settings → Subscriptions or Google Play → Subscriptions.",
+  "legalTermsS4Heading": "4. Prohibited uses",
+  "legalTermsS4P1": "Using LifeOS for the following is prohibited:",
+  "legalTermsS4P2": "• Illegal activities",
+  "legalTermsS4P3": "• Unauthorized access to other users' data",
+  "legalTermsS4P4": "• Reverse engineering of the service",
+  "legalTermsS4P5": "• Spam, fake account creation, automated data scraping",
+  "legalTermsS5Heading": "5. Medical / financial disclaimer",
+  "legalTermsS5P1": "LifeOS health suggestions and AI insights are for informational purposes only. Consult your doctor for medical conditions and a financial advisor for financial decisions.",
+  "legalTermsS6Heading": "6. Limitation of liability",
+  "legalTermsS6P1": "LifeOS is provided \"as is\". It is not guaranteed to operate uninterrupted or error-free. We accept no liability for data loss or direct or indirect damages — regular backups are recommended.",
+  "legalTermsS7Heading": "7. Termination",
+  "legalTermsS7P1": "If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Me → Delete account).",
+  "legalTermsS8Heading": "8. Governing law",
+  "legalTermsS8P1": "These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts."
 }

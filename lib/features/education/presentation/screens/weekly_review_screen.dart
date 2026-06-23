@@ -128,7 +128,10 @@ class WeeklyReviewScreen extends ConsumerWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 6),
-                                Text('${progress}dk / ${target}dk',
+                                Text(
+                                    AppLocalizations.of(context)!
+                                        .unitMinutesRange(
+                                            '$progress', '$target'),
                                     style: LifeType.numCaption(context)),
                               ],
                             ),

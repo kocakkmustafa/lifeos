@@ -607,7 +607,6 @@
   "healthVitalsTopBarLabel": "Salud · Signos vitales",
   "healthVitalSignalsTitle": "Señales vitales.",
   "healthBloodworkTopBarLabel": "Salud · Biología · Análisis de sangre",
-  "healthLastBloodworkMeta": "ÚLTIMO ANÁLISIS · 14 DE FEBRERO · PANEL 3",
   "healthAllMarkersTitle": "Todos los marcadores.",
   "healthMarkersOutOfRangeMeta": "{count} MARCADORES · 3 FUERA DE RANGO",
   "healthAddPanelButton": "+ Añadir panel",

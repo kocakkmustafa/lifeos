@@ -50,7 +50,8 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                               fontSize: 18, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       Text(
-                        '${vm.loggedMinutes} / ${vm.targetMinutes} dk',
+                        AppLocalizations.of(context)!.unitMinutesRange(
+                            '${vm.loggedMinutes}', '${vm.targetMinutes}'),
                         style: LifeType.caption(context).copyWith(
                             color: LifeTokens.accent, fontSize: 13),
                       ),
@@ -100,7 +101,9 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                           ),
                         ),
                         Text(
-                          '${session.loggedMinutes} / ${session.targetMinutes} dk',
+                          AppLocalizations.of(context)!.unitMinutesRange(
+                              '${session.loggedMinutes}',
+                              '${session.targetMinutes}'),
                           style: LifeType.numCaption(context)
                               .copyWith(fontSize: 12),
                         ),
@@ -114,7 +117,8 @@ class _CardioProgramScreenState extends ConsumerState<CardioProgramScreen> {
                           padding: const EdgeInsets.only(right: 8),
                           child: _quickButton(
                             context,
-                            '+$min dk',
+                            AppLocalizations.of(context)!
+                                .unitMinutesShort('+$min'),
                             () => _logMinutes(
                                 session.id, session.name, min.toDouble()),
                           ),

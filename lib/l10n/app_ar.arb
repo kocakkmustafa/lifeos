@@ -607,7 +607,6 @@
   "healthVitalsTopBarLabel": "الصحة · العلامات الحيوية",
   "healthVitalSignalsTitle": "الإشارات الحيوية.",
   "healthBloodworkTopBarLabel": "الصحة · البيولوجيا · تحليل الدم",
-  "healthLastBloodworkMeta": "آخر تحليل · 14 فبراير · لوحة 3",
   "healthAllMarkersTitle": "جميع المؤشرات.",
   "healthMarkersOutOfRangeMeta": "{count} مؤشر · 3 خارج النطاق",
   "healthAddPanelButton": "+ إضافة لوحة",

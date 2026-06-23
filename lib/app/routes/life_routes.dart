@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/life/life_dashboard_screen.dart';
 import 'package:lifeos/features/brain/presentation/domain_content_screen.dart';
 import 'package:lifeos/features/life/screens/goal_setting_screen.dart';
@@ -126,15 +127,17 @@ final List<RouteBase> lifeRoutes = [
   ),
 
   // ── Project detail ───────────────────────────────
+  // No real project data source yet (deep-link only, no UI navigation).
+  // Build an empty project so the screen shows honest EmptyStates instead
+  // of fabricated financial milestones (st-03). progress 0 + empty
+  // milestones → EmptyState path in ProjectDetailScreen.
   GoRoute(
     path: '/life/project',
-    builder: (_, _) => ProjectDetailScreen(
+    builder: (context, _) => ProjectDetailScreen(
       project: LifeProject(
         id: 'default',
-        title: 'Acil fon · 6 ay gider',
-        category: ProjectCategory.financial,
-        progress: 0.72,
-        milestones: const ['₺50k', '₺100k', '₺162k', '₺225k'],
+        title: AppLocalizations.of(context)!.lifeHubProjects,
+        category: ProjectCategory.other,
       ),
     ),
   ),

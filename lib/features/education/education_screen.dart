@@ -287,7 +287,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text('0s 0d',
+            Text(AppLocalizations.of(context)!.unitHoursMinutesShort('0', '0'),
                 style: LifeType.hero(context).copyWith(fontSize: 32)),
             const SizedBox(width: 10),
             Text(

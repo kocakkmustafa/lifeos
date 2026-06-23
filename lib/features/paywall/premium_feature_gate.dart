@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Wraps a whole screen and shows a locked state when the user's tier lacks
 /// [feature]. The single-source, feature-level successor to the old domain
@@ -24,6 +25,7 @@ class PremiumFeatureGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final hasAccess = ref.watch(premiumServiceProvider).hasAccess(feature);
     if (hasAccess) return child;
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(title: Text(label)),
       body: Center(
@@ -34,14 +36,14 @@ class PremiumFeatureGate extends ConsumerWidget {
             children: [
               const Icon(Icons.lock_outline, size: 48),
               const SizedBox(height: 12),
-              Text('$label · Premium',
+              Text(l10n.paywallFeaturePremiumLabel(label),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                       fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => showPaywall(context, contextLabel: label),
-                child: const Text('Yükselt'),
+                child: Text(l10n.paywallUpgradeCta),
               ),
             ],
           ),

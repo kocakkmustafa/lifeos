@@ -607,7 +607,6 @@
   "healthVitalsTopBarLabel": "健康 · バイタル",
   "healthVitalSignalsTitle": "バイタルサイン。",
   "healthBloodworkTopBarLabel": "健康 · 生体 · 血液検査",
-  "healthLastBloodworkMeta": "最新の検査 · 2月14日 · パネル3",
   "healthAllMarkersTitle": "すべてのマーカー。",
   "healthMarkersOutOfRangeMeta": "{count} マーカー · 3件が範囲外",
   "healthAddPanelButton": "+ パネルを追加",

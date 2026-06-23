@@ -224,11 +224,10 @@ class GlassTheme {
       );
 
   // ── ThemeData ────────────────────────────────────────────────────
-  // Light + dark themes both produce the warm minimal look. The "dark"
-  // variant is kept so `MaterialApp.themeMode` switches still compile,
-  // but visually it now picks up the dark-paper LifeTokens overrides.
+  // Claude Design V2 is light-only (warm paper). There is no dark theme:
+  // `app.dart` pins `themeMode: ThemeMode.light` and never references a
+  // dark variant, so only the light theme is built here.
   static ThemeData get lightTheme => _baseLightTheme;
-  static ThemeData get darkTheme => _baseDarkTheme;
 
   static final ThemeData _baseLightTheme = ThemeData(
     brightness: Brightness.light,
@@ -340,68 +339,6 @@ class GlassTheme {
       ),
     ),
     dividerColor: LifeTokens.line,
-  );
-
-  static final ThemeData _baseDarkTheme = ThemeData(
-    brightness: Brightness.dark,
-    useMaterial3: true,
-    scaffoldBackgroundColor: LifeTokens.bgPrimaryDark,
-    colorScheme: const ColorScheme.dark(
-      primary: LifeTokens.accentDark,
-      onPrimary: LifeTokens.bgPrimaryDark,
-      primaryContainer: LifeTokens.accentSoftDark,
-      onPrimaryContainer: LifeTokens.inkPrimaryDark,
-      secondary: LifeTokens.success,
-      onSecondary: LifeTokens.bgPrimaryDark,
-      surface: LifeTokens.bgPrimaryDark,
-      onSurface: LifeTokens.inkPrimaryDark,
-      surfaceContainerHighest: LifeTokens.bgInsetDark,
-      surfaceContainerHigh: LifeTokens.bgInsetDark,
-      surfaceContainer: LifeTokens.bgElevatedDark,
-      surfaceContainerLow: LifeTokens.bgElevatedDark,
-      outline: LifeTokens.lineDark,
-      outlineVariant: LifeTokens.lineDark,
-      error: LifeTokens.danger,
-      onError: LifeTokens.bgPrimaryDark,
-    ),
-    textTheme: GoogleFonts.interTextTheme(
-      const TextTheme(
-        bodyLarge: TextStyle(color: LifeTokens.inkPrimaryDark, fontSize: 16),
-        bodyMedium: TextStyle(color: LifeTokens.inkPrimaryDark, fontSize: 15),
-        bodySmall: TextStyle(color: LifeTokens.inkSecondaryDark, fontSize: 13),
-      ),
-    ).copyWith(
-      displayLarge: GoogleFonts.fraunces(
-        color: LifeTokens.inkPrimaryDark,
-        fontWeight: FontWeight.w500,
-        fontSize: 36,
-      ),
-      displayMedium: GoogleFonts.fraunces(
-        color: LifeTokens.inkPrimaryDark,
-        fontWeight: FontWeight.w500,
-        fontSize: 28,
-      ),
-      headlineLarge: GoogleFonts.fraunces(
-        color: LifeTokens.inkPrimaryDark,
-        fontWeight: FontWeight.w500,
-        fontSize: 24,
-      ),
-      headlineMedium: GoogleFonts.fraunces(
-        color: LifeTokens.inkPrimaryDark,
-        fontWeight: FontWeight.w500,
-        fontSize: 20,
-      ),
-    ),
-    iconTheme: const IconThemeData(
-      color: LifeTokens.inkSecondaryDark,
-      size: 18,
-    ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: LifeTokens.bgPrimaryDark,
-      foregroundColor: LifeTokens.inkPrimaryDark,
-      elevation: 0,
-    ),
-    dividerColor: LifeTokens.lineDark,
   );
 
   /// Background "gradient" — flat paper now. Kept as `BoxDecoration` so the

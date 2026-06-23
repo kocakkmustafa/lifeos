@@ -62,11 +62,14 @@ class DietDetailScreen extends ConsumerWidget {
         loading: () => const Center(
           child: CircularProgressIndicator(color: LifeTokens.accent),
         ),
-        error: (e, _) => Center(
-          child: Text(
-              AppLocalizations.of(context)!.healthErrorWithDetail(e.toString()),
-              style: LifeType.body(context).copyWith(color: LifeTokens.danger)),
-        ),
+        error: (e, _) {
+          debugPrint('diet nutrition load failed: $e');
+          return Center(
+            child: Text(AppLocalizations.of(context)!.genericError,
+                style:
+                    LifeType.body(context).copyWith(color: LifeTokens.danger)),
+          );
+        },
       ),
     );
   }

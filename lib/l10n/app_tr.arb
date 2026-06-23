@@ -837,7 +837,6 @@
   "healthVitalsTopBarLabel": "Sağlık · Vitals",
   "healthVitalSignalsTitle": "Yaşamsal sinyaller.",
   "healthBloodworkTopBarLabel": "Sağlık · Biyoloji · Kan tahlili",
-  "healthLastBloodworkMeta": "SON TAHLİL · 14 ŞUBAT · PANEL 3",
   "healthAllMarkersTitle": "Tüm marker'lar.",
   "healthMarkersOutOfRangeMeta": "{count} MARKER · 3 SINIR DIŞI",
   "@healthMarkersOutOfRangeMeta": {
@@ -979,9 +978,9 @@
   "lifeTrendRising": "yükseliş",
   "lifeTrendFalling": "düşüş",
   "lifeTrendNotEnoughData": "Henüz yeterli veri yok",
-  "lifeCharacterEmptyMessage": "Karakter özelliklerini dedike çiftlik ekranında yönet.",
+  "lifeCharacterEmptyMessage": "Karakter özellikleri, günlük ve alışkanlık verilerin yeterli hâle geldiğinde burada görünür.",
   "lifeOpenCharacterFarm": "Karakter çiftliğini aç",
-  "lifeVisionEmptyMessage": "1/3/5/10 yıl vizyonlarını dedike defterde yaz.",
+  "lifeVisionEmptyMessage": "Henüz 10 yıllık vizyonunu yazmadın. Hayatının her alanı için nasıl bir gelecek istediğini buraya yaz.",
   "lifeOpenVisionNotebook": "Vizyon defterini aç",
   "lifeJournalHint": "Bugün aklından neler geçiyor?",
   "lifeSaveArrow": "Kaydet →",
@@ -3019,15 +3018,15 @@
   "weeklyEssenceEmpty": "Haftalık özetin için henüz yeterli veri yok. Ruh hâli, odak ve alışkanlıklarını takip ettikçe bu haftanın özü burada belirir.",
   "weeklyReflectionEmpty": "Henüz refleksiyon yok. Hafta boyunca notlar ve girdiler biriktikçe rehberli sorular ve içgörüler burada görünür.",
   "weeklyThemesEmpty": "Tema bulutu için henüz yeterli kayıt yok. Daha fazla girdi ekledikçe son 30 gününün öne çıkan temaları burada belirir.",
-  "lifeCharacterEmptyMessage": "Karakter özellikleri, günlük ve alışkanlık verilerin yeterli hâle geldiğinde burada görünür.",
   "lifeFreedomEmptyMessage": "Özgürlük simülatörü gerçek net değer ve birikim verilerinle çalışır. Finans bölümüne varlıklarını ve aylık birikimini ekledikçe ne zaman finansal özgürlüğe ulaşacağını burada görürsün.",
-  "lifeVisionEmptyMessage": "Henüz 10 yıllık vizyonunu yazmadın. Hayatının her alanı için nasıl bir gelecek istediğini buraya yaz.",
   "lifeProjectMilestonesEmpty": "Henüz kilometre taşı eklenmedi. Bu projeyi düzenleyerek hedeflerini ekle.",
   "lifeProjectResourcesEmpty": "Henüz kaynak eklenmedi. Bu proje için bütçe ve zaman gibi kaynakları ekle.",
   "lifeProjectDeadline": "Son tarih: {date}",
   "@lifeProjectDeadline": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "alignSuggestPushTask": "Bugün bir kritik görevi tamamla.",
@@ -3043,11 +3042,29 @@
   "backupSectionBackup": "Yedekle",
   "backupExportToFile": "Yedeği dosyaya aktar",
   "backupExportedTo": "Şuraya aktarıldı: {path}",
-  "@backupExportedTo": {"placeholders": {"path": {"type": "String"}}},
+  "@backupExportedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "backupLastExport": "Son aktarım: {path}",
-  "@backupLastExport": {"placeholders": {"path": {"type": "String"}}},
+  "@backupLastExport": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "backupExportedAt": "Aktarım zamanı: {dateTime}",
-  "@backupExportedAt": {"placeholders": {"dateTime": {"type": "String"}}},
+  "@backupExportedAt": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
   "backupSectionRestore": "Geri Yükle",
   "backupRestoreMode": "Geri yükleme modu",
   "backupModeReplace": "Değiştir",
@@ -3061,19 +3078,61 @@
   "backupRestoreButton": "Yedeği geri yükle",
   "backupPreviewTitle": "Önizleme",
   "backupPreviewSchema": "Şema: {version}",
-  "@backupPreviewSchema": {"placeholders": {"version": {"type": "String"}}},
+  "@backupPreviewSchema": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "backupPreviewExportedAt": "Aktarım zamanı: {date}",
-  "@backupPreviewExportedAt": {"placeholders": {"date": {"type": "String"}}},
+  "@backupPreviewExportedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "backupPreviewCategories": "Kategoriler: {count}",
-  "@backupPreviewCategories": {"placeholders": {"count": {"type": "int"}}},
+  "@backupPreviewCategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupPreviewEntries": "Kayıtlar: {count}",
-  "@backupPreviewEntries": {"placeholders": {"count": {"type": "int"}}},
+  "@backupPreviewEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupPreviewPlans": "Planlar: {count}",
-  "@backupPreviewPlans": {"placeholders": {"count": {"type": "int"}}},
+  "@backupPreviewPlans": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupPreviewNotes": "Notlar: {count}",
-  "@backupPreviewNotes": {"placeholders": {"count": {"type": "int"}}},
+  "@backupPreviewNotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupPreviewSkippedInvalid": "Atlanan geçersiz: {count}",
-  "@backupPreviewSkippedInvalid": {"placeholders": {"count": {"type": "int"}}},
+  "@backupPreviewSkippedInvalid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupRestoreDialogTitle": "Yedek geri yüklensin mi?",
   "backupRestoreDialogBody": "Bu işlem yerel verileri değiştirir. Güvenli bir yedeğinizin olduğundan emin olun.",
   "backupCancel": "İptal",
@@ -3110,10 +3169,22 @@
   "healthConnectAppleHealthDescription": "Otomatik veri senkronizasyonu için Apple Health'e bağlanın",
   "healthConnectHealthConnectDescription": "Otomatik veri senkronizasyonu için Google Health Connect'e bağlanın",
   "healthConnectLastSync": "Son senkronizasyon: {time}",
-  "@healthConnectLastSync": {"placeholders": {"time": {"type": "String"}}},
+  "@healthConnectLastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "healthConnectDataPermissions": "Veri İzinleri",
   "healthConnectPermissionDenied": "{metric} için izin reddedildi",
-  "@healthConnectPermissionDenied": {"placeholders": {"metric": {"type": "String"}}},
+  "@healthConnectPermissionDenied": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
   "healthConnectConflictResolutionTitle": "Veri Çakışması Çözümü",
   "healthConnectConflictResolutionDescription": "Aynı metrik için hem manuel hem otomatik veri bulunduğunda:",
   "healthConnectPreferAutomaticLabel": "Otomatiği tercih et (varsayılan)",
@@ -3132,13 +3203,25 @@
   "healthConnectMetricBloodPressure": "Kan Basıncı",
   "quickAddTitle": "Hızlı Ekle",
   "quickAddDateLabel": "Tarih: {date}",
-  "@quickAddDateLabel": {"placeholders": {"date": {"type": "String"}}},
+  "@quickAddDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "quickAddEmptyTitle": "Sabitlenmiş kategori yok",
   "quickAddEmptyMessage": "Hızlı Ekle'yi kullanmak için kategori sabitleyin.",
   "quickAddAddAllFilled": "Doldurulanları Ekle",
   "quickAddNothingToAdd": "Eklenecek bir şey yok",
   "quickAddAddedEntries": "{count} kayıt eklendi",
-  "@quickAddAddedEntries": {"placeholders": {"count": {"type": "int"}}},
+  "@quickAddAddedEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "quickAddInvalidNumber": "Geçersiz sayı",
   "quickAddNoteTooltip": "Not",
   "quickAddDone": "Tamamlandı",
@@ -3146,7 +3229,13 @@
   "quickAddValueLabel": "Değer",
   "quickAddNoteLabel": "Not",
   "quickAddAddedSingle": "Eklendi: {title}",
-  "@quickAddAddedSingle": {"placeholders": {"title": {"type": "String"}}},
+  "@quickAddAddedSingle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "quickAddAddButton": "Ekle",
   "quickAddUndo": "GERİ AL",
   "quickAddUndone": "Geri alındı",
@@ -3191,7 +3280,13 @@
   "healthNutritionFatsG": "Yağ (g)",
   "healthNutritionMealsPerDay": "Günlük öğün",
   "healthNutritionMealsCount": "{count} öğün",
-  "@healthNutritionMealsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@healthNutritionMealsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthNutritionNotes": "Notlar",
   "healthNutritionActive": "Aktif",
   "healthNutritionCancel": "İptal",
@@ -3238,12 +3333,24 @@
   "healthRecoverySleepError": "Uyku verisi yüklenemedi",
   "healthRecoverySleepDurationTitle": "Uyku Süresi",
   "healthRecoverySevenDayAvg": "7 günlük ort.: {hours}sa",
-  "@healthRecoverySevenDayAvg": {"placeholders": {"hours": {"type": "String"}}},
+  "@healthRecoverySevenDayAvg": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "healthRecoveryMeetsAasm": "AASM'yi karşılıyor",
   "healthRecoveryBelowAasm": "AASM altında (7sa+)",
   "healthRecoverySleepDebtTitle": "Uyku Borcu (7 gün)",
   "healthRecoverySleepDebtValue": "AASM hedefinin {hours} saat altında",
-  "@healthRecoverySleepDebtValue": {"placeholders": {"hours": {"type": "String"}}},
+  "@healthRecoverySleepDebtValue": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "healthRecoveryHrvTitle": "HRV (RMSSD) Referansı",
   "healthRecoveryHrvNote": "Kişisel 21 günlük referans. Evrensel eşik uygulanmaz.",
   "healthRecoveryRhrTitle": "Dinlenme Kalp Atışı Referansı",
@@ -3251,38 +3358,89 @@
   "healthRecoveryUnitMs": "ms",
   "healthRecoveryUnitBpm": "bpm",
   "healthRecoveryCurrentValue": "Şu an: {value} {unit}",
-  "@healthRecoveryCurrentValue": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
+  "@healthRecoveryCurrentValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "healthRecoveryBaselineValue": "Referans: {value} {unit}",
-  "@healthRecoveryBaselineValue": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
+  "@healthRecoveryBaselineValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "healthRecoveryReadinessTitle": "Hazırlık Puanı",
   "healthStressScreenTitle": "Stres & Zihin",
   "healthStressLogTooltip": "Stres verisi gir",
   "healthStressPss10Title": "PSS-10 Stres Değerlendirmesi",
   "healthStressPss10LatestScore": "Son Puan: {score}/40",
-  "@healthStressPss10LatestScore": {"placeholders": {"score": {"type": "int"}}},
+  "@healthStressPss10LatestScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "healthStressPss10InterpretLow": "Düşük algılanan stres",
   "healthStressPss10InterpretModerate": "Orta algılanan stres",
   "healthStressPss10InterpretHigh": "Yüksek algılanan stres",
   "healthStressPss10Completed": "Tamamlandı: {date}",
-  "@healthStressPss10Completed": {"placeholders": {"date": {"type": "String"}}},
+  "@healthStressPss10Completed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "healthStressPss10NotTaken": "Henüz PSS-10 değerlendirmesi yapılmadı. Doğru stres puanlaması için tamamlayın.",
   "healthStressPss10Retake": "PSS-10'u Tekrar Yap",
   "healthStressPss10Take": "PSS-10'u Yap",
   "healthStressPss10Citation": "PSS-10: Doğrulanmış 10 maddelik algılanan stres ölçeği (Cohen ve diğ., 1983)",
   "healthStressDailyLogTitle": "Günlük Stres Kaydı",
   "healthStressDailySummary": "Bu hafta: {count} kayıt, {average}",
-  "@healthStressDailySummary": {"placeholders": {"count": {"type": "int"}, "average": {"type": "String"}}},
+  "@healthStressDailySummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
   "healthStressDailyHint": "Hızlı günlük giriş (0-10). PSS-10 yoksa kullanılır.",
   "healthStressLogToday": "Bugünkü Stresi Kaydet",
   "healthStressBreathworkTitle": "Nefes Çalışması & Meditasyon",
   "healthStressBreathworkSessions": "Bu hafta {count} seans",
-  "@healthStressBreathworkSessions": {"placeholders": {"count": {"type": "int"}}},
+  "@healthStressBreathworkSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthStressBreathworkNote": "Davranışsal değiştirici: stres puanına en fazla +5 ekler (üst sınır)",
   "healthStressMoodTitle": "Ruh Hali & Bilişsel",
   "healthStressMoodEmpty": "Bu dönemde ruh hali kaydı yok. Ruh halini Bugün ekranından kaydet.",
   "healthStressMoodSummaryTitle": "Ruh Hali Özeti",
   "healthStressMoodCount": "Bu dönemde {count} ruh hali kaydı",
-  "@healthStressMoodCount": {"placeholders": {"count": {"type": "int"}}},
+  "@healthStressMoodCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthStressCorrelationTitle": "Korelasyon İçgörüleri",
   "healthStressCorrelationEmpty": "Yeterli veri olduğunda Stres / Uyku / HRV korelasyonları burada görünecek.",
   "healthStressCorrelationNote": "Korelasyon nedensellik anlamına gelmez. Bunlar yalnızca gözlemsel örüntülerdir.",
@@ -3298,7 +3456,13 @@
   "healthPss10ReverseScored": "(ters puanlanır)",
   "healthPss10Submit": "Gönder",
   "healthPss10AnsweredCount": "{count}/10 Yanıtlandı",
-  "@healthPss10AnsweredCount": {"placeholders": {"count": {"type": "int"}}},
+  "@healthPss10AnsweredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthPss10OptionNever": "Hiçbir zaman",
   "healthPss10OptionAlmostNever": "Neredeyse hiç",
   "healthPss10OptionSometimes": "Bazen",
@@ -3376,7 +3540,13 @@
   "trackersTypeScale": "Ölçek",
   "trackersTypeNumeric": "Sayısal",
   "trackersTypeNumericWithUnit": "Sayısal ({unit})",
-  "@trackersTypeNumericWithUnit": {"placeholders": {"unit": {"type": "String"}}},
+  "@trackersTypeNumericWithUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "trackersIconFitness": "Fitness",
   "trackersIconFood": "Yemek",
   "trackersIconMoney": "Para",
@@ -3408,11 +3578,23 @@
   "trackerDetailPickTime": "Saat seç",
   "trackerDetailEntryDone": "Tamamlandı",
   "trackerDetailEntryValueWithUnit": "Değer ({unit})",
-  "@trackerDetailEntryValueWithUnit": {"placeholders": {"unit": {"type": "String"}}},
+  "@trackerDetailEntryValueWithUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "trackerDetailEntryFieldText": "Metin",
   "trackerDetailEntryFieldValue": "Değer",
   "trackerDetailEntryFieldValueWithUnit": "Değer ({unit})",
-  "@trackerDetailEntryFieldValueWithUnit": {"placeholders": {"unit": {"type": "String"}}},
+  "@trackerDetailEntryFieldValueWithUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "trackerDetailEntryFieldNote": "Not (isteğe bağlı)",
   "trackerDetailValueDone": "Tamamlandı",
   "trackerDetailValueNotDone": "Tamamlanmadı",
@@ -3422,7 +3604,13 @@
   "trackerDetailTypeScale": "Ölçek",
   "trackerDetailTypeNumeric": "Sayısal",
   "trackerDetailTypeNumericWithUnit": "Sayısal ({unit})",
-  "@trackerDetailTypeNumericWithUnit": {"placeholders": {"unit": {"type": "String"}}},
+  "@trackerDetailTypeNumericWithUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "archiveTitle": "Arşiv Merkezi",
   "archiveActionCancel": "İptal",
   "archiveActionSelect": "Seç",
@@ -3430,36 +3618,96 @@
   "archiveEmptyTitle": "Arşivlenmiş kategori yok",
   "archiveEmptyMessage": "Arşivlenmiş kategoriler burada görünecek.",
   "archiveArchivedOn": "Arşivlenme: {date}",
-  "@archiveArchivedOn": {"placeholders": {"date": {"type": "String"}}},
+  "@archiveArchivedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "archiveMenuUnarchive": "Arşivden çıkar",
   "archiveMenuDeletePermanently": "Kalıcı Olarak Sil",
   "archiveSelectedCount": "Seçili: {count}",
-  "@archiveSelectedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@archiveSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "archiveBulkDelete": "Sil",
   "archiveBulkUnarchive": "Arşivden çıkar ({count})",
-  "@archiveBulkUnarchive": {"placeholders": {"count": {"type": "int"}}},
+  "@archiveBulkUnarchive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "archiveUnarchiveOneTitle": "\"{title}\" arşivden çıkarılsın mı?",
-  "@archiveUnarchiveOneTitle": {"placeholders": {"title": {"type": "String"}}},
+  "@archiveUnarchiveOneTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "archiveUnarchiveManyTitle": "Seçili kategoriler arşivden çıkarılsın mı?",
   "archiveDialogCancel": "İptal",
   "archiveDialogUnarchive": "Arşivden çıkar",
   "archiveDialogDeletePermanently": "Kalıcı Olarak Sil",
   "archiveDeleteOneTitle": "\"{title}\" kalıcı olarak silinsin mi?",
-  "@archiveDeleteOneTitle": {"placeholders": {"title": {"type": "String"}}},
+  "@archiveDeleteOneTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "archiveDeleteOneBody": "Bu işlem geri alınamaz. Bu izleyiciye ait tüm kayıtlar kalıcı olarak silinecek.",
   "archiveDeleteManyTitle": "{count} kategori kalıcı olarak silinsin mi?",
-  "@archiveDeleteManyTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@archiveDeleteManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "archiveDeleteManyBody": "Bu işlem geri alınamaz. Bu izleyicilere ait tüm kayıtlar kalıcı olarak silinecek.",
   "archiveSnackRestored": "Geri yüklendi",
   "archiveSnackDeleted": "Kalıcı olarak silindi",
   "archiveSnackDeletedMany": "{count} kategori kalıcı olarak silindi",
-  "@archiveSnackDeletedMany": {"placeholders": {"count": {"type": "int"}}},
+  "@archiveSnackDeletedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "archiveDateToday": "bugün",
   "archiveDateYesterday": "dün",
   "archiveDateDaysAgo": "{count} gün önce",
-  "@archiveDateDaysAgo": {"placeholders": {"count": {"type": "int"}}},
+  "@archiveDateDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "archiveDateOn": "{day}.{month}.{year}",
-  "@archiveDateOn": {"placeholders": {"year": {"type": "int"}, "month": {"type": "int"}, "day": {"type": "int"}}},
+  "@archiveDateOn": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "exportTitle": "Dışa Aktar",
   "exportSectionFormat": "Biçim",
   "exportSectionCategory": "Kategori",
@@ -3467,18 +3715,51 @@
   "exportSectionPreview": "Önizleme",
   "exportAllCategories": "Tüm kategoriler",
   "exportCategoryArchivedSuffix": "{title} (arşivlenmiş)",
-  "@exportCategoryArchivedSuffix": {"placeholders": {"title": {"type": "String"}}},
+  "@exportCategoryArchivedSuffix": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "exportFieldCategory": "Kategori",
   "exportIncludeArchived": "Arşivlenmiş kategorileri dahil et",
   "exportRangeCustom": "Özel",
   "exportPreviewWillExport": "Dışa aktarılacak: {count} kayıt",
-  "@exportPreviewWillExport": {"placeholders": {"count": {"type": "int"}}},
+  "@exportPreviewWillExport": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportPreviewSkipped": "Atlanan geçersiz: {count}",
-  "@exportPreviewSkipped": {"placeholders": {"count": {"type": "int"}}},
+  "@exportPreviewSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportPreviewRange": "Aralık: {start} → {end}",
-  "@exportPreviewRange": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "@exportPreviewRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "exportPreviewCategory": "Kategori: {label}",
-  "@exportPreviewCategory": {"placeholders": {"label": {"type": "String"}}},
+  "@exportPreviewCategory": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "exportButtonExport": "Dosyaya aktar",
   "exportButtonExporting": "Dışa aktarılıyor...",
   "exportLastPathTitle": "Son dışa aktarma yolu",
@@ -3489,9 +3770,21 @@
   "exportSnackDone": "Dışa aktarıldı",
   "searchTitle": "Ara",
   "searchTabEntries": "Kayıtlar ({count})",
-  "@searchTabEntries": {"placeholders": {"count": {"type": "int"}}},
+  "@searchTabEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchTabCategories": "Kategoriler ({count})",
-  "@searchTabCategories": {"placeholders": {"count": {"type": "int"}}},
+  "@searchTabCategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchLoadingTitle": "Yükleniyor",
   "searchLoadingMessage": "Arama hazırlanıyor…",
   "searchTypeToSearchTitle": "Aramak için yazın",
@@ -3500,7 +3793,13 @@
   "searchNoResultsTitle": "Sonuç yok",
   "searchNoResultsMessage": "Başka bir arama deneyin.",
   "searchShowingLatest": "En son {count} gösteriliyor (daha fazlası için daraltın)",
-  "@searchShowingLatest": {"placeholders": {"count": {"type": "int"}}},
+  "@searchShowingLatest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchFieldLabel": "Ara",
   "searchFilterAll": "Tümü",
   "searchFilterCustom": "Özel",
@@ -3523,7 +3822,13 @@
   "healthLogsExport": "Dışa aktar",
   "healthLogsClear": "Temizle",
   "healthLogsShowingLatest": "En son {count} gösteriliyor",
-  "@healthLogsShowingLatest": {"placeholders": {"count": {"type": "int"}}},
+  "@healthLogsShowingLatest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthLogsEmptyTitle": "Henüz günlük yok",
   "healthLogsEmptyMessage": "Sağlık günlükleri burada görünecek.",
   "healthLogsEmptyFilterTitle": "Bu filtre için günlük yok",
@@ -3531,7 +3836,13 @@
   "healthLogsSnackCopied": "Kopyalandı",
   "healthLogsExportUnsupported": "Dışa aktarma henüz desteklenmiyor",
   "healthLogsExportedTo": "Şuraya aktarıldı: {path}",
-  "@healthLogsExportedTo": {"placeholders": {"path": {"type": "String"}}},
+  "@healthLogsExportedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "healthLogsExportFailed": "Dışa aktarma başarısız",
   "healthLogsClearDialogTitle": "Tüm sağlık günlükleri temizlensin mi?",
   "healthLogsClearDialogBody": "Bu, tüm günlükleri kalıcı olarak kaldıracak.",
@@ -3542,13 +3853,34 @@
   "calendarEmptyDay": "Bu gün için kayıt yok.",
   "calendarUnknownLabel": "Bilinmeyen",
   "calendarKcal": "{calories} kcal",
-  "@calendarKcal": {"placeholders": {"calories": {"type": "int"}}},
+  "@calendarKcal": {
+    "placeholders": {
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
   "monthlyTitle": "Aylık • {year}-{month}",
-  "@monthlyTitle": {"placeholders": {"year": {"type": "int"}, "month": {"type": "String"}}},
+  "@monthlyTitle": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "monthlyPrevTooltip": "Önceki",
   "monthlyNextTooltip": "Sonraki",
   "monthlyBestStreak": "En iyi seri: {count}",
-  "@monthlyBestStreak": {"placeholders": {"count": {"type": "int"}}},
+  "@monthlyBestStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "monthlyWeekdayMon": "Pzt",
   "monthlyWeekdayTue": "Sal",
   "monthlyWeekdayWed": "Çar",
@@ -3557,17 +3889,56 @@
   "monthlyWeekdaySat": "Cmt",
   "monthlyWeekdaySun": "Paz",
   "monthlyDayDone": "Yapıldı: {done}/{total}",
-  "@monthlyDayDone": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@monthlyDayDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "templatesMetaMarkerCount": "{count} belirteç",
-  "@templatesMetaMarkerCount": {"placeholders": {"count": {"type": "int"}}},
+  "@templatesMetaMarkerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "templatesMetaMinutes": "{minutes} dk",
-  "@templatesMetaMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@templatesMetaMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "templatesMetaHours": "{hours} saat",
-  "@templatesMetaHours": {"placeholders": {"hours": {"type": "int"}}},
+  "@templatesMetaHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "templatesMetaWeeks": "{weeks} hafta",
-  "@templatesMetaWeeks": {"placeholders": {"weeks": {"type": "int"}}},
+  "@templatesMetaWeeks": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
   "templatesMetaDaysPerWeek": "{days} gün / hafta",
-  "@templatesMetaDaysPerWeek": {"placeholders": {"days": {"type": "int"}}},
+  "@templatesMetaDaysPerWeek": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "templatesMetaFastCycle": "Hızlı döngü",
   "templatesMetaSustainable": "Sürdürülebilir",
   "templatesMetaLowCarbGrams": "< 100 g karb",
@@ -3650,9 +4021,21 @@
   "financeBudgetEmptyBody": "Kategori başına aylık limit belirle; harcaman gerçek işlemlerden otomatik hesaplanır.",
   "financeBudgetAddButton": "Bütçe ekle",
   "financeBudgetOfTotal": "/ {total} bütçe",
-  "@financeBudgetOfTotal": {"placeholders": {"total": {"type": "String"}}},
+  "@financeBudgetOfTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "financeBudgetConsumedPct": "%{percent} tüketildi",
-  "@financeBudgetConsumedPct": {"placeholders": {"percent": {"type": "int"}}},
+  "@financeBudgetConsumedPct": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "financeBudgetFormAddTitle": "Bütçe ekle",
   "financeBudgetFormEditTitle": "Bütçeyi düzenle",
   "financeBudgetFieldCategory": "Kategori",
@@ -3661,10 +4044,25 @@
   "financeGoalsEmptyBody": "Bir tasarruf hedefi belirle; ilerlemeni ve tahmini bitişini takip edelim.",
   "financeGoalsAddButton": "Hedef ekle",
   "financeGoalsActiveAverage": "{count} aktif hedef · ortalama",
-  "@financeGoalsActiveAverage": {"placeholders": {"count": {"type": "int"}}},
+  "@financeGoalsActiveAverage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "financeGoalsEtaCompleted": "tamamlandı",
   "financeGoalsEtaMonths": "~{months} ay · ayda {amount}",
-  "@financeGoalsEtaMonths": {"placeholders": {"months": {"type": "int"}, "amount": {"type": "String"}}},
+  "@financeGoalsEtaMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "financeGoalsEtaNoContribution": "aylık katkı belirlenmedi",
   "financeGoalsFormAddTitle": "Hedef ekle",
   "financeGoalsFormEditTitle": "Hedefi düzenle",
@@ -3676,7 +4074,13 @@
   "financeSubsEmptyBody": "Aktif aboneliklerini ekle; aylık toplam maliyetini tek yerde gör.",
   "financeSubsAddSubscriptionButton": "Abonelik ekle",
   "financeSubsActiveCount": "{count} aktif abonelik",
-  "@financeSubsActiveCount": {"placeholders": {"count": {"type": "int"}}},
+  "@financeSubsActiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "financeSubsPerMonth": "/ ay",
   "financeSubsPerYear": "/ yıl",
   "financeSubsFormAddTitle": "Abonelik ekle",
@@ -3706,11 +4110,29 @@
   "aiJournalStatusApplying": "Uygulanıyor…",
   "aiJournalStatusCancelled": "İptal edildi.",
   "aiJournalStatusApplied": "{count} işlem uygulandı",
-  "@aiJournalStatusApplied": {"placeholders": {"count": {"type": "int"}}},
+  "@aiJournalStatusApplied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "aiJournalStatusError": "Hata: {error}",
-  "@aiJournalStatusError": {"placeholders": {"error": {"type": "String"}}},
+  "@aiJournalStatusError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "routinesBuilderSaveFailedSnack": "Kaydedilemedi: {error}",
-  "@routinesBuilderSaveFailedSnack": {"placeholders": {"error": {"type": "String"}}},
+  "@routinesBuilderSaveFailedSnack": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "healthNoTrainingYet": "Henüz antrenman kaydı yok. Egzersizini ekleyince burada görünecek.",
   "healthNoBodyDataYet": "Henüz vücut kompozisyonu verisi yok.",
   "healthNoNutritionYet": "Henüz beslenme kaydı yok. Öğünlerini ekleyince burada görünecek.",
@@ -3726,7 +4148,13 @@
   "archivedCatsErrorTitle": "Arşivlenmiş kategoriler yüklenemedi",
   "archivedCatsErrorMessage": "Lütfen tekrar dene.",
   "archivedCatsUnitLabel": "Birim: {unit}",
-  "@archivedCatsUnitLabel": {"placeholders": {"unit": {"type": "String"}}},
+  "@archivedCatsUnitLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "archivedCatsUnarchiveTooltip": "Arşivden çıkar",
   "archivedCatsUnarchivedSnack": "Kategori arşivden çıkarıldı",
   "archivedCatsActionFailedSnack": "İşlem başarısız",
@@ -3745,10 +4173,22 @@
   "sysRecoveryResetEverything": "HER ŞEYİ SIFIRLA",
   "sysRecoveryConfirmTitle": "Sıfırlamayı Onayla",
   "sysRecoveryTypeToConfirm": "Onaylamak için \"{token}\" yaz:",
-  "@sysRecoveryTypeToConfirm": {"placeholders": {"token": {"type": "String"}}},
+  "@sysRecoveryTypeToConfirm": {
+    "placeholders": {
+      "token": {
+        "type": "String"
+      }
+    }
+  },
   "sysRecoveryConfirm": "Onayla",
   "sysRecoveryResetFailed": "Sıfırlama başarısız: {error}",
-  "@sysRecoveryResetFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@sysRecoveryResetFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "safeRecoveryCriticalError": "KRİTİK HATA",
   "safeRecoveryHeadline": "Bir şey ters gitti.",
   "safeRecoveryQuote": "\"LifeOS güvenle devam edemiyor. Uygulamayı yeniden başlatmayı dene.\"",
@@ -3763,10 +4203,22 @@
   "aiConfirmReviewTitle": "Yapay Zeka Sonuçlarını İncele",
   "aiConfirmActionsTitle": "Eylemleri Onayla",
   "aiConfirmConfidence": "Güven: %{percent}",
-  "@aiConfirmConfidence": {"placeholders": {"percent": {"type": "int"}}},
+  "@aiConfirmConfidence": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "aiConfirmCancel": "İptal",
   "aiConfirmApplyActions": "{count, plural, =0{Eylemi uygula} other{{count} eylemi uygula}}",
-  "@aiConfirmApplyActions": {"placeholders": {"count": {"type": "int"}}},
+  "@aiConfirmApplyActions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "lifeGoalActiveGoalsEmpty": "Henüz aktif hedef yok. Yukarıdan ilk hedefini oluştur.",
   "educationPomodoroFocusTip": "Odak penceresini koru — en zorlu işi bu seansa al, dikkat dağıtanları sonraya bırak.",
   "educationPomodoroFocusLabel": "Odak seansı",
@@ -3774,9 +4226,24 @@
   "educationPomodoroSessionsEmpty": "Bugün henüz tamamlanan seans yok. İlk odak seansını bitirince burada görünecek.",
   "educationPomodoroStatusDone": "tamam",
   "educationPomodoroDurationMinutes": "{minutes} dk",
-  "@educationPomodoroDurationMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@educationPomodoroDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "educationPomodoroDurationHoursMinutes": "{hours}sa {minutes}dk",
-  "@educationPomodoroDurationHoursMinutes": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@educationPomodoroDurationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "stressLevelOptimal": "İyi durumda – Hazır",
   "stressLevelLow": "Düşük Stres",
   "stressLevelModerate": "Orta Düzey Yük",
@@ -3794,11 +4261,29 @@
   "recoveryRecHrvBelowBaseline": "HRV temel seviyenin altında, hafif bir gün düşünün",
   "recoveryRecHrvSuppressed": "HRV belirgin şekilde baskılanmış, dinlenmeye öncelik verin",
   "recoveryRecRestingHrElevated": "İstirahat nabzı {bpm} bpm yükselmiş",
-  "@recoveryRecRestingHrElevated": {"placeholders": {"bpm": {"type": "int"}}},
+  "@recoveryRecRestingHrElevated": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
   "recoveryRecLowSleep": "Dün gece yalnızca {hours} saat uyku",
-  "@recoveryRecLowSleep": {"placeholders": {"hours": {"type": "String"}}},
+  "@recoveryRecLowSleep": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "recoveryRecSleepDebt": "{hours} saatlik birikmiş uyku borcu",
-  "@recoveryRecSleepDebt": {"placeholders": {"hours": {"type": "String"}}},
+  "@recoveryRecSleepDebt": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "recoveryRecHighTrainingLoad": "Son zamanlarda yüksek antrenman yükü, toparlanmayı izleyin",
   "recoveryRecGood": "Toparlanma iyi görünüyor, antrenmana hazırsınız",
   "financeTodayNoTransactions": "Bugün için işlem yok.",
@@ -3821,47 +4306,101 @@
   "brainCyclePhaseBlurbLuteal": "Yavaşlama dönemi. Dinlenmeye öncelik.",
   "onboardingRecoAddFailed": "Eklenemedi. Lütfen tekrar dene.",
   "onboardingRecoAddedWithProgram": "✓ {count} rutin + 1 program eklendi",
-  "@onboardingRecoAddedWithProgram": {"placeholders": {"count": {"type": "int"}}},
+  "@onboardingRecoAddedWithProgram": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "onboardingRecoAddedRoutinesOnly": "✓ {count} rutin eklendi",
-  "@onboardingRecoAddedRoutinesOnly": {"placeholders": {"count": {"type": "int"}}},
+  "@onboardingRecoAddedRoutinesOnly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "onboardingRecoProgramSleepReset7": "7 Günlük Uyku Reset",
   "onboardingRecoProgramMorningReset21": "21 Günlük Sabah Reset",
   "onboardingRecoProgramHabit66": "66 Günlük Yeni Habit",
   "todayHydrationAddButton": "Ekle",
   "healthInsightSleepDebtTitle": "Birikmiş Uyku Borcu",
   "healthInsightSleepDebtReason": "Geçtiğimiz haftada {hours} saatlik uyku borcu tespit edildi. AASM gecede 7+ saat önerir.",
-  "@healthInsightSleepDebtReason": {"placeholders": {"hours": {"type": "String"}}},
+  "@healthInsightSleepDebtReason": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightSleepDebtStep1": "Önümüzdeki birkaç gece 30-60 dakika ekstra uyumayı hedefleyin",
   "healthInsightSleepDebtStep2": "Tutarlı bir uyku programı sürdürün",
   "healthInsightSleepDebtStep3": "Yatmadan 1 saat önce ekran süresini sınırlayın",
   "healthInsightLoadSpikeTitle": "Antrenman Yükü Sıçraması",
   "healthInsightLoadSpikeReason": "Haftalık antrenman yükü geçen haftaya göre %{percent} arttı. Hızlı yük artışları yaralanma riskini yükseltebilir.",
-  "@healthInsightLoadSpikeReason": {"placeholders": {"percent": {"type": "int"}}},
+  "@healthInsightLoadSpikeReason": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "healthInsightLoadSpikeStep1": "Daha hafif bir seans veya aktif toparlanma günü düşünün",
   "healthInsightLoadSpikeStep2": "Olağandışı yorgunluk veya eklem rahatsızlığı için kendinizi izleyin",
   "healthInsightLoadSpikeStep3": "Antrenman yükünü haftada %10-15 oranında kademeli artırın",
   "healthInsightStressHighTitle": "Yüksek Stres Tespit Edildi",
   "healthInsightStressHighReason": "Stres puanınız {score}/100. {detail}",
-  "@healthInsightStressHighReason": {"placeholders": {"score": {"type": "int"}, "detail": {"type": "String"}}},
+  "@healthInsightStressHighReason": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightStressHighStep1": "5 dakikalık bir nefes egzersizi deneyin",
   "healthInsightStressHighStep2": "Mümkünse dışarıda kısa bir yürüyüş yapın",
   "healthInsightStressHighStep3": "Farkındalık için stresinize neyin yol açtığını not etmeyi düşünün",
   "healthInsightNutritionTitle": "Beslenme Hedef Dışı",
   "healthInsightNutritionReason": "Beslenme uyum puanınız {score}/100.",
-  "@healthInsightNutritionReason": {"placeholders": {"score": {"type": "int"}}},
+  "@healthInsightNutritionReason": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "healthInsightNutritionStep1": "Kalori ve makro hedeflerinizi gözden geçirin",
   "healthInsightNutritionStep2": "Önümüzdeki 2-3 gün için öğünlerinizi önceden planlayın",
   "healthInsightNutritionStep3": "Takip zorsa önce protein alımına odaklanın",
   "healthInsightCardioTitle": "Kardiyometabolik Metrikler",
   "healthInsightCardioReason": "Bazı kardiyometabolik göstergeler normal aralığın dışında. {detail}",
-  "@healthInsightCardioReason": {"placeholders": {"detail": {"type": "String"}}},
+  "@healthInsightCardioReason": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightCardioStep1": "Bu eğilimleri sağlık uzmanınızla görüşün",
   "healthInsightCardioStep2": "Düzenli takibi sürdürün",
   "healthInsightCardioDisclaimer": "Bu bir tıbbi teşhis değildir. Klinik yorum için lütfen bir sağlık uzmanına danışın.",
   "healthInsightSystemStrainTitleHigh": "Sistem Yükü Yüksek",
   "healthInsightSystemStrainTitleElevated": "Sistem Yükü Artmış",
   "healthInsightSystemStrainReason": "Bileşik yük puanı: {score}/100. {factor}",
-  "@healthInsightSystemStrainReason": {"placeholders": {"score": {"type": "int"}, "factor": {"type": "String"}}},
+  "@healthInsightSystemStrainReason": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "factor": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightSystemStrainFallbackFactor": "Birden fazla stres sinyali tespit edildi.",
   "healthInsightSystemStrainStep1": "Bu gece 8+ saat uykuya öncelik verin",
   "healthInsightSystemStrainStep2": "Bir dinlenme veya aktif toparlanma günü düşünün",
@@ -3872,7 +4411,16 @@
   "healthInsightAutonomicStep3": "Parasempatik aktivasyona odaklanın: doğa yürüyüşleri, meditasyon",
   "healthInsightCardioRiskTitle": "Kardiyometabolik Risk Artmış",
   "healthInsightCardioRiskReason": "Risk puanı: {score}/100. {factor}",
-  "@healthInsightCardioRiskReason": {"placeholders": {"score": {"type": "int"}, "factor": {"type": "String"}}},
+  "@healthInsightCardioRiskReason": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "factor": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightCardioRiskFallbackFactor": "Birden fazla risk faktörü belirlendi.",
   "healthInsightCardioRiskStep1": "Risk profilinizi sağlık uzmanınızla görüşün",
   "healthInsightCardioRiskStep2": "Değiştirilebilir faktörlere odaklanın: egzersiz, beslenme, stres yönetimi",
@@ -3881,14 +4429,35 @@
   "healthInsightCrpSpikeStep2": "Yeterli dinlenme ve toparlanma sağlayın",
   "healthInsightCrpSpikeStep3": "2-4 hafta içinde takip CRP testi düşünün",
   "healthInsightScreeningOverdueTitle": "{count} Tarama Zamanı Geldi",
-  "@healthInsightScreeningOverdueTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@healthInsightScreeningOverdueTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthInsightScreeningOverdueReason": "{count, plural, other{Planlanması gerekebilecek {count} koruyucu taramanız var.}}",
-  "@healthInsightScreeningOverdueReason": {"placeholders": {"count": {"type": "int"}}},
+  "@healthInsightScreeningOverdueReason": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "healthInsightScreeningOverdueStep1": "Sağlık Zaman Tüneli'nde tarama programınızı gözden geçirin",
   "healthInsightScreeningOverdueStep2": "Zamanı geçmiş kontrolleri sağlık uzmanınızla planlayın",
   "healthInsightScreeningOverdueDisclaimer": "Genel farkındalık hatırlatıcıları. Gerçek tarama programınızı sağlık uzmanınız belirler.",
   "healthInsightDimensionScoreReason": "Puan: {score}/100. {detail}",
-  "@healthInsightDimensionScoreReason": {"placeholders": {"score": {"type": "int"}, "detail": {"type": "String"}}},
+  "@healthInsightDimensionScoreReason": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightFitnessLowTitle": "Fitness Dikkat Gerektiriyor",
   "healthInsightFitnessModerateTitle": "Fitness Geliştirilebilir",
   "healthInsightStrengthLowTitle": "Kuvvet Dikkat Gerektiriyor",
@@ -3933,5 +4502,184 @@
   "screeningColonRationale": "Kolorektal tarama 45 yaşından itibaren önerilir.",
   "screeningSkinTitle": "Cilt Kanseri Taraması",
   "screeningSkinRationale": "Yıllık cilt muayenesi önerilir.",
-  "healthAnalyticsEmpty": "Sağlık analitiği için henüz yeterli veri yok. Egzersiz, uyku ve beslenme verilerinizi kaydetmeye başladıkça kişisel içgörüler burada görünecek."
+  "healthAnalyticsEmpty": "Sağlık analitiği için henüz yeterli veri yok. Egzersiz, uyku ve beslenme verilerinizi kaydetmeye başladıkça kişisel içgörüler burada görünecek.",
+  "genericError": "Bir hata oluştu. Lütfen tekrar deneyin.",
+  "paywallUpgradeCta": "Yükselt",
+  "paywallFeaturePremiumLabel": "{label} · Premium",
+  "@paywallFeaturePremiumLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallLabelMonthlySummary": "Aylık Özet",
+  "paywallLabelHealthAnalytics": "Sağlık Analitiği",
+  "paywallLabelEducationAnalytics": "Eğitim Analitiği",
+  "unitMinutesShort": "{value} dk",
+  "@unitMinutesShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitHourShort": "sa",
+  "unitMinutesRange": "{logged} / {target} dk",
+  "@unitMinutesRange": {
+    "placeholders": {
+      "logged": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "unitDaysShort": "{value} gün",
+  "@unitDaysShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitHoursMinutesShort": "{hours}s {minutes}d",
+  "@unitHoursMinutesShort": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "routineTypeAvoidLabel": "Bırakma",
+  "bloodCategoryHematology": "Hematoloji",
+  "bloodCategoryMetabolic": "Metabolik",
+  "bloodCategoryLipid": "Lipid",
+  "bloodCategoryLiver": "Karaciğer",
+  "bloodCategoryKidney": "Böbrek",
+  "bloodCategoryThyroid": "Tiroid",
+  "bloodCategoryHormone": "Hormon",
+  "bloodCategoryVitamin": "Vitamin",
+  "bloodCategoryMineral": "Mineral",
+  "bloodCategoryInflammation": "İltihap",
+  "bloodCategoryCardiac": "Kardiyak",
+  "meditationLevelBeginner": "Başlangıç",
+  "meditationLevelIntermediate": "Orta",
+  "meditationLevelAdvanced": "İleri",
+  "meditationProg1Title": "7 Günlük Mindfulness",
+  "meditationProg1Style": "Mindfulness",
+  "meditationProg1Duration": "7 gün × 10 dk",
+  "meditationProg1Desc": "Nefese dönüş, vücut taraması, anı fark etme.",
+  "meditationProg1S1": "Gün 1 — Sadece nefes (10 dk)",
+  "meditationProg1S2": "Gün 2 — Vücut taraması (10 dk)",
+  "meditationProg1S3": "Gün 3 — Düşüncelere bakma (12 dk)",
+  "meditationProg1S4": "Gün 4 — Sesli farkındalık (10 dk)",
+  "meditationProg1S5": "Gün 5 — Yürüyüş meditasyonu (15 dk)",
+  "meditationProg1S6": "Gün 6 — Açık farkındalık (15 dk)",
+  "meditationProg1S7": "Gün 7 — Şükran + niyet (12 dk)",
+  "meditationProg2Title": "Metta (Sevgi-Şefkat)",
+  "meditationProg2Style": "Loving-Kindness",
+  "meditationProg2Duration": "14 gün × 12 dk",
+  "meditationProg2Desc": "Önce kendine, sonra yakınlarına, sonra herkese şefkat gönderme.",
+  "meditationProg2S1": "Hafta 1 — Kendine sevgi",
+  "meditationProg2S2": "Hafta 2 — Sevdiklerine, tanımadıklarına, herkese",
+  "meditationProg3Title": "Nefes Çalışması Programı",
+  "meditationProg3Style": "Pranayama",
+  "meditationProg3Duration": "21 gün × 15 dk",
+  "meditationProg3Desc": "4-7-8, kutu nefes, alternatif burun deliği teknikleri.",
+  "meditationProg3S1": "Hafta 1 — 4-7-8 nefes",
+  "meditationProg3S2": "Hafta 2 — Kutu nefes (4-4-4-4)",
+  "meditationProg3S3": "Hafta 3 — Nadi Shodhana (alternatif burun)",
+  "meditationProg4Title": "Uyku Meditasyonu",
+  "meditationProg4Style": "Yoga Nidra",
+  "meditationProg4Duration": "Esnek × 20 dk",
+  "meditationProg4Desc": "Yatakta yapılan tam vücut gevşeme + bilinç kaybetme.",
+  "meditationProg4S1": "Vücut taraması (20 dk)",
+  "meditationProg4S2": "Yoga Nidra rotation (20 dk)",
+  "meditationProg4S3": "Sayma + nefes (15 dk)",
+  "meditationProg5Title": "Odak Geliştirme",
+  "meditationProg5Style": "Concentration",
+  "meditationProg5Duration": "30 gün × 12 dk",
+  "meditationProg5Desc": "Tek noktaya yöneliş, dikkatin sürekliliği.",
+  "meditationProg5S1": "Hafta 1 — Mum aleve bakma",
+  "meditationProg5S2": "Hafta 2 — Mantra tekrarı",
+  "meditationProg5S3": "Hafta 3 — Sayma (1-10)",
+  "meditationProg5S4": "Hafta 4 — Açık dikkat",
+  "meditationProg6Title": "Vipassana (Insight)",
+  "meditationProg6Style": "Insight",
+  "meditationProg6Duration": "60 gün × 30 dk",
+  "meditationProg6Desc": "Düşünce ve duyguların geçici doğasını gözlemleme.",
+  "meditationProg6S1": "Ay 1 — Anapana (nefes farkındalığı)",
+  "meditationProg6S2": "Ay 2 — Vipassana (vücut sansasyonu)",
+  "legalLastUpdated": "Son güncelleme: {date}",
+  "@legalLastUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "legalPrivacyTitle": "Gizlilik Politikası",
+  "legalPrivacyUpdatedDate": "14 Mayıs 2026",
+  "legalPrivacyContact": "Veri silme, taşıma veya itiraz talepleri için: privacy@yulalab.com — KVKK kapsamında 30 gün içinde yanıtlanır.",
+  "legalPrivacyS1Heading": "1. Toplanan veriler",
+  "legalPrivacyS1P1": "LifeOS, sağlık, finans, eğitim ve yaşam verilerini cihazda işler. Hesap oluşturursan e-posta ve şifrenin hash'i Supabase'de saklanır.",
+  "legalPrivacyS1P2": "Toplanabilecek veriler:",
+  "legalPrivacyS1P3": "• Hesap: e-posta, hash'lenmiş şifre",
+  "legalPrivacyS1P4": "• Sağlık: uyku, antrenman, beslenme, ilaç, vital kayıtları (Apple Health/Google Fit'ten okuduğun veriler dahil)",
+  "legalPrivacyS1P5": "• Finans: işlem, bütçe, hedef, abonelik kayıtları",
+  "legalPrivacyS1P6": "• Yaşam: alışkanlık, journal, şükran, vizyon",
+  "legalPrivacyS1P7": "• Kullanım: oturum süreleri, crash raporları (Sentry, opt-out mümkün)",
+  "legalPrivacyS1P8": "• AI: tüm AI analizi cihaz üzerinde çalışır — bulut AI bu sürümde kapalıdır, soruların ve günlüklerin cihazdan çıkmaz",
+  "legalPrivacyS2Heading": "2. Veri depolama",
+  "legalPrivacyS2P1": "Tüm sağlık ve finans verilerin cihazda AES-256 ile şifrelenmiş olarak tutulur (SQLCipher + Hive). Bulut senkronizasyonu opsiyoneldir.",
+  "legalPrivacyS2P2": "Bulut sync'i açtığında veriler Supabase (EU sunucuları) üzerinde Row Level Security politikalarıyla korunur — başka bir kullanıcı verilerine erişemez.",
+  "legalPrivacyS3Heading": "3. Üçüncü taraf servisler",
+  "legalPrivacyS3P1": "• Supabase (auth + sync): EU/Almanya bölgesi, GDPR uyumlu.",
+  "legalPrivacyS3P2": "• Bulut AI: bu sürümde derleme düzeyinde devre dışı — AI asistan ve mentor cihaz-içi modelle (Gemma) çalışır.",
+  "legalPrivacyS3P3": "• Sentry: crash takibi (kişisel veri içermez, opt-out edilebilir).",
+  "legalPrivacyS3P4": "• Apple App Store / Google Play Billing: abonelik yönetimi.",
+  "legalPrivacyS3P5": "• Apple Health / Google Fit: sadece sen izin verirsen okunur.",
+  "legalPrivacyS4Heading": "4. AI veri kullanımı",
+  "legalPrivacyS4P1": "AI analizi cihaz-içi modelle (Gemma) yapılır; günlüklerin ve soruların cihazdan çıkmaz. Bulut AI bu sürümde kapalıdır — ileride açılırsa, veri gönderilmeden önce ayrı ve açık onayın istenir. Verilerin AI eğitiminde KULLANILMAZ. AI özelliğini tamamen kapatmak için: Ben → Gizlilik → AI'yi devre dışı bırak.",
+  "legalPrivacyS5Heading": "5. KVKK / GDPR hakların",
+  "legalPrivacyS5P1": "KVKK ve GDPR çerçevesinde şu haklara sahipsin:",
+  "legalPrivacyS5P2": "• Verilerine erişme ve kopyasını isteme (Ben → Dışa aktar)",
+  "legalPrivacyS5P3": "• Verilerini düzeltme",
+  "legalPrivacyS5P4": "• Hesabını ve tüm verilerini silme (Ben → Hesabımı sil)",
+  "legalPrivacyS5P5": "• İşlemeye itiraz etme",
+  "legalPrivacyS5P6": "• Verilerini başka servise taşıma (JSON export)",
+  "legalPrivacyS6Heading": "6. Çocukların gizliliği",
+  "legalPrivacyS6P1": "LifeOS 13 yaş altı kullanıcılara yönelik değildir. 13-18 yaş arası kullanım için ebeveyn onayı tavsiye edilir.",
+  "legalPrivacyS7Heading": "7. Değişiklikler",
+  "legalPrivacyS7P1": "Bu politika değiştirildiğinde uygulama içi bildirim göndereceğiz. Önemli değişikliklerde tekrar onay isteyeceğiz.",
+  "legalTermsTitle": "Kullanım Koşulları",
+  "legalTermsUpdatedDate": "14 Mayıs 2026",
+  "legalTermsContact": "Hukuki sorular ve şikayetler için: legal@yulalab.com",
+  "legalTermsS1Heading": "1. Hizmet tanımı",
+  "legalTermsS1P1": "LifeOS, kullanıcının sağlık, finans, eğitim, yaşam ve araç verilerini tek bir uygulamada takip etmesine yardım eden kişisel yaşam işletim sistemidir. Bilgi amaçlıdır — tıbbi, finansal veya hukuki tavsiye DEĞİLDİR.",
+  "legalTermsS2Heading": "2. Hesap sorumluluğu",
+  "legalTermsS2P1": "Hesap güvenliğin senin sorumluluğundadır. Şifrenin gizliliğini sen korursun. Hesabın izinsiz kullanıldığında en kısa sürede bize bildirim ver.",
+  "legalTermsS3Heading": "3. Abonelik ve ücretler",
+  "legalTermsS3P1": "LifeOS temel özellikleri ücretsizdir. Plus / Pro abonelikler aylık veya yıllık ücretlidir.",
+  "legalTermsS3P2": "Abonelik App Store / Google Play hesabından otomatik yenilenir. Yenilemeden 24 saat önceye kadar iptal etmezsen sonraki dönem ücretlendirilirsin.",
+  "legalTermsS3P3": "İptal: App Store → Settings → Subscriptions veya Google Play → Subscriptions üzerinden istediğin zaman iptal edebilirsin.",
+  "legalTermsS4Heading": "4. Yasak kullanımlar",
+  "legalTermsS4P1": "LifeOS'i şu amaçlarla kullanmak yasaktır:",
+  "legalTermsS4P2": "• Yasa dışı faaliyetler",
+  "legalTermsS4P3": "• Başka kullanıcıların verilerine yetkisiz erişim",
+  "legalTermsS4P4": "• Servisin tersine mühendisliği veya reverse engineering",
+  "legalTermsS4P5": "• Spam, sahte hesap üretimi, otomatik veri çekme (scraping)",
+  "legalTermsS5Heading": "5. Tıbbi/finansal disclaimer",
+  "legalTermsS5P1": "LifeOS'in sağlık önerileri ve AI içgörüleri sadece bilgi amaçlıdır. Tıbbi durum için doktorunuza, finansal kararlar için mali müşavirinize danışın.",
+  "legalTermsS6Heading": "6. Sorumluluk sınırı",
+  "legalTermsS6P1": "LifeOS \"olduğu gibi\" sunulur. Kesintisiz veya hatasız çalışacağı garanti edilmez. Veri kaybı, doğrudan veya dolaylı zararlar için sorumluluk üstlenmiyoruz — düzenli yedek alman önerilir.",
+  "legalTermsS7Heading": "7. Fesih",
+  "legalTermsS7P1": "Bu koşulları ihlal edersen hesabını askıya alma veya kapatma hakkını saklı tutarız. Sen de istediğin zaman hesabını silebilirsin (Ben → Hesabımı sil).",
+  "legalTermsS8Heading": "8. Uygulanacak hukuk",
+  "legalTermsS8P1": "Bu koşullar Türkiye Cumhuriyeti hukukuna tabidir. Anlaşmazlıklar İstanbul mahkemelerinin yetkisindedir."
 }

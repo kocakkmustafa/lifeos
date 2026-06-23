@@ -607,7 +607,6 @@
   "healthVitalsTopBarLabel": "Santé · Constantes",
   "healthVitalSignalsTitle": "Signaux vitaux.",
   "healthBloodworkTopBarLabel": "Santé · Biologie · Analyses de sang",
-  "healthLastBloodworkMeta": "DERNIÈRE ANALYSE · 14 FÉVRIER · PANEL 3",
   "healthAllMarkersTitle": "Tous les marqueurs.",
   "healthMarkersOutOfRangeMeta": "{count} MARQUEURS · 3 HORS PLAGE",
   "healthAddPanelButton": "+ Ajouter un panel",

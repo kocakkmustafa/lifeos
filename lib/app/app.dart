@@ -99,7 +99,6 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
           routerConfig: router,
           themeMode: ThemeMode.light,
           theme: GlassTheme.lightTheme,
-          darkTheme: GlassTheme.lightTheme,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) =>

@@ -36,7 +36,8 @@ class StretchProgramScreen extends ConsumerWidget {
                               fontSize: 18, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       Text(
-                        '${vm.loggedMinutes} / ${vm.targetMinutes} dk',
+                        AppLocalizations.of(context)!.unitMinutesRange(
+                            '${vm.loggedMinutes}', '${vm.targetMinutes}'),
                         style: LifeType.caption(context).copyWith(
                             color: LifeTokens.success, fontSize: 13),
                       ),
@@ -103,7 +104,9 @@ class StretchProgramScreen extends ConsumerWidget {
                               )),
                           Row(
                             children: [
-                              Text('${move.targetMinutes} dk',
+                              Text(
+                                  AppLocalizations.of(context)!
+                                      .unitMinutesShort('${move.targetMinutes}'),
                                   style: LifeType.numCaption(context)
                                       .copyWith(fontSize: 11)),
                               if (move.bodyArea != null) ...[
@@ -128,7 +131,8 @@ class StretchProgramScreen extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      '${move.loggedMinutes} dk',
+                      AppLocalizations.of(context)!
+                          .unitMinutesShort('${move.loggedMinutes}'),
                       style: LifeType.numCaption(context).copyWith(fontSize: 12),
                     ),
                   ],

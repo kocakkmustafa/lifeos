@@ -214,7 +214,7 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content: Text('"${r.name}" silindi'),
+                      content: Text(l10n.routinesDeletedSnack(r.name)),
                     ));
                   },
                 );

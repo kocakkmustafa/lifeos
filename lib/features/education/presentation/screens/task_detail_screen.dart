@@ -99,7 +99,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       _infoChip(
                         Icons.timer_outlined,
                         task.estimatedDurationMin != null
-                            ? '~${task.estimatedDurationMin} dk'
+                            ? AppLocalizations.of(context)!
+                                .unitMinutesShort('~${task.estimatedDurationMin}')
                             : AppLocalizations.of(context)!.educationTaskDetailNoEstimate,
                         LifeTokens.accent,
                       ),

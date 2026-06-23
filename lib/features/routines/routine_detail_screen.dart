@@ -106,9 +106,9 @@ class RoutineDetailScreen extends ConsumerWidget {
                         label: l10n.routinesEveryDayAt(_reminderTimeOf(r)!),
                         icon: Icons.alarm,
                         color: LifeTokens.accent),
-                  if (_typeLabelOf(r) != null)
+                  if (_typeLabelOf(r, l10n) != null)
                     _Pill(
-                        label: _typeLabelOf(r)!,
+                        label: _typeLabelOf(r, l10n)!,
                         icon: _typeIconOf(r),
                         color: LifeTokens.accent.withValues(alpha: 0.85)),
                 ],
@@ -189,7 +189,7 @@ class RoutineDetailScreen extends ConsumerWidget {
                 onPressed: () async {
                   double? value;
                   String? note;
-                  if (_typeLabelOf(r) != null) {
+                  if (_typeLabelOf(r, l10n) != null) {
                     final result = await showValueCheckInSheet(
                       context: context,
                       routine: r,
@@ -359,7 +359,7 @@ class RoutineDetailScreen extends ConsumerWidget {
 
   /// Human-readable label of the routine's tracker type. Returns null for
   /// `checkbox` (the default — no extra pill needed).
-  static String? _typeLabelOf(Routine r) {
+  static String? _typeLabelOf(Routine r, AppLocalizations l10n) {
     try {
       final decoded = jsonDecode(r.metadataJson);
       if (decoded is Map<String, dynamic>) {
@@ -372,17 +372,18 @@ class RoutineDetailScreen extends ConsumerWidget {
             return '$target ${unit ?? ''}'.trim();
           }
           if (kind == 'duration' && target != null) {
-            return '$target dk';
+            return l10n.unitMinutesShort('$target');
           }
           if (kind == 'targetByDate' && target != null) {
             final deadline = DateTime.tryParse(t['deadline'] as String? ?? '');
             if (deadline != null) {
               final daysLeft = deadline.difference(DateTime.now()).inDays;
-              return '$target ${unit ?? ''} · $daysLeft gün'.trim();
+              return '$target ${unit ?? ''} · ${l10n.unitDaysShort('$daysLeft')}'
+                  .trim();
             }
             return '$target ${unit ?? ''}'.trim();
           }
-          if (kind == 'avoid') return 'Bırakma';
+          if (kind == 'avoid') return l10n.routineTypeAvoidLabel;
         }
       }
     } catch (_) {}

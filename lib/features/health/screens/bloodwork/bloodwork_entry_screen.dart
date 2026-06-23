@@ -460,7 +460,9 @@ class _MarkerPickerSheetState extends State<_MarkerPickerSheet> {
                                     style: GlassTheme.manrope(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w600)),
-                                Text(m.category.label,
+                                Text(
+                                    m.category
+                                        .labelOf(AppLocalizations.of(context)!),
                                     style: GlassTheme.label.copyWith(
                                         color: GlassTheme.textTertiary)),
                               ],

@@ -75,7 +75,6 @@ Deno.serve(async (req) => {
   }
 
   const userId = user.id;
-  const userEmail = user.email;
 
   // 2. Service role ile veri silme + auth silme
   const adminClient = createClient(supabaseUrl, supabaseServiceKey);
@@ -101,8 +100,16 @@ Deno.serve(async (req) => {
       .from(table)
       .delete()
       .eq("user_id", userId);
-    if (error && !error.message.includes("does not exist")) {
-      deletionErrors.push(`${table}: ${error.message}`);
+    if (error) {
+      // Postgres 42P01 = undefined_table; PostgREST PGRST205 = table not found
+      // in schema cache. Either means the table simply doesn't exist on this
+      // project (drift) and is safe to skip. Match on the typed error code
+      // rather than brittle substring matching on the message.
+      const code = (error as { code?: string }).code;
+      const isMissingTable = code === "42P01" || code === "PGRST205";
+      if (!isMissingTable) {
+        deletionErrors.push(`${table}: ${error.message}`);
+      }
     }
   }
 
@@ -122,9 +129,10 @@ Deno.serve(async (req) => {
     );
   }
 
-  // 3. Başarılı — audit log için console (Supabase logs)
+  // 3. Başarılı — audit log için console (Supabase logs).
+  // PII minimizasyonu (KVKK/GDPR): yalnız userId loglanır, e-posta ASLA.
   console.log(
-    `[delete-account] User deleted: ${userId} (${userEmail}) — ` +
+    `[delete-account] User deleted: ${userId} — ` +
     `${deletionErrors.length} table cleanup warnings`,
   );
 

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 import 'package:lifeos/app/di/exports/finance_models.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Shared front screen for Income, Expense, and Savings logging.
@@ -84,6 +86,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final currencySymbol = ref.watch(currencySymbolProvider).value ?? r'$';
     final isSavings = widget.entryType == FinanceEntryType.savings;
     final assets =
         isSavings ? ref.watch(portfolioProvider) : <PortfolioAsset>[];
@@ -115,7 +118,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                       style: LifeType.caption(context).copyWith(
                           color: LifeTokens.inkSecondary, fontSize: 13)),
                   Text(
-                    '₺${todayTotal.toStringAsFixed(0)}',
+                    '$currencySymbol${todayTotal.toStringAsFixed(0)}',
                     style: LifeType.numLarge(context).copyWith(
                         color: _accentColor,
                         fontSize: 22,
@@ -143,7 +146,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                       hintText: '0',
                       hintStyle: LifeType.numInline(context).copyWith(
                           color: LifeTokens.inkTertiary, fontSize: 20),
-                      prefixText: '₺ ',
+                      prefixText: '$currencySymbol ',
                       prefixStyle: LifeType.numInline(context).copyWith(
                           color: _accentColor, fontSize: 20),
                       filled: true,
@@ -235,7 +238,8 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                                           ? LifeTokens.accent
                                           : LifeTokens.inkSecondary,
                                       fontSize: 13)),
-                              Text('₺${asset.currentValue.toStringAsFixed(0)}',
+                              Text(
+                                  '$currencySymbol${asset.currentValue.toStringAsFixed(0)}',
                                   style: LifeType.numCaption(context)
                                       .copyWith(fontSize: 11)),
                             ],
@@ -300,7 +304,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                 style: LifeType.sectionLabel(context),
               ),
               const SizedBox(height: 10),
-              ...entries.map(_buildEntryRow),
+              ...entries.map((e) => _buildEntryRow(e, currencySymbol)),
             ],
           ],
         ),
@@ -308,7 +312,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
     );
   }
 
-  Widget _buildEntryRow(DailyFinanceEntry entry) {
+  Widget _buildEntryRow(DailyFinanceEntry entry, String currencySymbol) {
     final time =
         '${entry.createdAt.hour.toString().padLeft(2, '0')}:${entry.createdAt.minute.toString().padLeft(2, '0')}';
     return Padding(
@@ -325,7 +329,7 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '₺${entry.amount.toStringAsFixed(0)}${entry.category != null ? '  ·  ${entry.category}' : ''}',
+                    '$currencySymbol${entry.amount.toStringAsFixed(0)}${entry.category != null ? '  ·  ${entry.category}' : ''}',
                     style: LifeType.body(context).copyWith(fontSize: 13),
                   ),
                   if (entry.note != null && entry.note!.isNotEmpty)
@@ -396,6 +400,6 @@ class _FinanceEntryScreenState extends ConsumerState<FinanceEntryScreen> {
       _selectedAssetId = null;
     });
 
-    Navigator.of(context).pop();
+    if (context.mounted && context.canPop()) context.pop();
   }
 }

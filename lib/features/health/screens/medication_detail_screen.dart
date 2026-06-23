@@ -65,11 +65,12 @@ class _MedicationDetailScreenState
             },
             loading: () => const Center(
                 child: CircularProgressIndicator(color: LifeTokens.accent)),
-            error: (e, _) => Text(
-                AppLocalizations.of(context)!
-                    .healthErrorWithDetail(e.toString()),
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.danger)),
+            error: (e, _) {
+              debugPrint('medication schedule load failed: $e');
+              return Text(AppLocalizations.of(context)!.genericError,
+                  style: LifeType.body(context)
+                      .copyWith(color: LifeTokens.danger));
+            },
           ),
         ],
       ),
@@ -182,6 +183,7 @@ class _MedicationDetailScreenState
                           {'list': updated.map((e) => e.toMap()).toList()},
                         );
                       } catch (e) {
+                        debugPrint('medication toggle save failed: $e');
                         if (!mounted) return;
                         setState(() {
                           _toggleOverrides.remove(med.id);
@@ -190,7 +192,7 @@ class _MedicationDetailScreenState
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                               content: Text(AppLocalizations.of(context)!
-                                  .healthMedSaveFailedSnack(e.toString()))),
+                                  .genericError)),
                         );
                       } finally {
                         if (mounted) {

@@ -607,7 +607,6 @@
   "healthVitalsTopBarLabel": "Здоровье · Показатели",
   "healthVitalSignalsTitle": "Жизненные показатели.",
   "healthBloodworkTopBarLabel": "Здоровье · Биология · Анализ крови",
-  "healthLastBloodworkMeta": "ПОСЛЕДНИЙ АНАЛИЗ · 14 ФЕВРАЛЯ · ПАНЕЛЬ 3",
   "healthAllMarkersTitle": "Все маркеры.",
   "healthMarkersOutOfRangeMeta": "{count} МАРКЕРОВ · 3 ВНЕ НОРМЫ",
   "healthAddPanelButton": "+ Добавить панель",

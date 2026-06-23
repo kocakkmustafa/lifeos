@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -173,10 +174,10 @@ final router = GoRouter(
         GoRoute(path: '/weekly', builder: (_, _) => const WeeklyScreen()),
         GoRoute(
             path: '/monthly',
-            builder: (_, _) => const PremiumFeatureGate(
+            builder: (context, _) => PremiumFeatureGate(
                 feature: PremiumFeature.monthlyDigest,
-                label: 'Aylık Özet',
-                child: MonthlyScreen())),
+                label: AppLocalizations.of(context)!.paywallLabelMonthlySummary,
+                child: const MonthlyScreen())),
 
         // ── Quick add & Search ─────────────────────────────────
         GoRoute(path: '/quick-add', builder: (_, _) => const QuickAddScreen()),
@@ -336,11 +337,12 @@ final router = GoRouter(
         // ── Legal: Gizlilik politikası + Kullanım koşulları ──
         GoRoute(
           path: '/legal/privacy',
-          builder: (_, _) => const LegalScreen(doc: privacyPolicyDoc),
+          builder: (_, _) =>
+              const LegalScreen(docType: LegalDocType.privacy),
         ),
         GoRoute(
           path: '/legal/terms',
-          builder: (_, _) => const LegalScreen(doc: termsOfServiceDoc),
+          builder: (_, _) => const LegalScreen(docType: LegalDocType.terms),
         ),
 
         // ── Analytics (legacy) → redirects to Weekly Summary

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/theme/glass_theme.dart';
 
 /// Categorization for grouping markers in the UI.
@@ -18,30 +19,32 @@ enum BloodMarkerCategory {
 }
 
 extension BloodMarkerCategoryX on BloodMarkerCategory {
-  String get label {
+  /// Localized category label. Pass the active [AppLocalizations] so the
+  /// label follows the device language instead of being hardcoded Turkish.
+  String labelOf(AppLocalizations l10n) {
     switch (this) {
       case BloodMarkerCategory.hematology:
-        return 'Hematoloji';
+        return l10n.bloodCategoryHematology;
       case BloodMarkerCategory.metabolic:
-        return 'Metabolik';
+        return l10n.bloodCategoryMetabolic;
       case BloodMarkerCategory.lipid:
-        return 'Lipid';
+        return l10n.bloodCategoryLipid;
       case BloodMarkerCategory.liver:
-        return 'Karaciğer';
+        return l10n.bloodCategoryLiver;
       case BloodMarkerCategory.kidney:
-        return 'Böbrek';
+        return l10n.bloodCategoryKidney;
       case BloodMarkerCategory.thyroid:
-        return 'Tiroid';
+        return l10n.bloodCategoryThyroid;
       case BloodMarkerCategory.hormone:
-        return 'Hormon';
+        return l10n.bloodCategoryHormone;
       case BloodMarkerCategory.vitamin:
-        return 'Vitamin';
+        return l10n.bloodCategoryVitamin;
       case BloodMarkerCategory.mineral:
-        return 'Mineral';
+        return l10n.bloodCategoryMineral;
       case BloodMarkerCategory.inflammation:
-        return 'İltihap';
+        return l10n.bloodCategoryInflammation;
       case BloodMarkerCategory.cardiac:
-        return 'Kardiyak';
+        return l10n.bloodCategoryCardiac;
     }
   }
 

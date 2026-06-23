@@ -20,6 +20,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
+import * as x509 from "https://esm.sh/@peculiar/x509@1.12.3";
 
 import {
   AppleJWSRenewalInfoDecodedPayload,
@@ -272,15 +273,20 @@ function mapAppleStatus(
 //
 // Apple signs notifications with an ECDSA leaf certificate; the JWS header
 // `x5c` carries the full chain: [leaf, intermediate, Apple Root CA G3]. The
-// trust contract here:
+// trust contract here is FAIL-CLOSED and validates the WHOLE chain:
 //
-//   1. The chain MUST terminate at the embedded Apple Root CA (constant
-//      string at the top of this file). We compare the root SHA-256 hash.
-//   2. The leaf certificate's public key MUST verify the JWS signature.
+//   1. x5c MUST be exactly [leaf, intermediate, root] (length === 3).
+//   2. The root (x5c[2]) MUST match Apple's embedded Root CA G3 byte-for-byte
+//      (trust-anchor pinning).
+//   3. Each certificate's signature MUST verify against its issuer's public
+//      key:  leaf ⟵ intermediate ⟵ root.  (root is self-signed → verified
+//      against the pinned anchor's own key.)
+//   4. Every certificate MUST be within its notBefore/notAfter validity window.
+//   5. Only THEN do we trust the leaf public key to verify the JWS signature.
 //
-// We rely on `jose` to extract `x5c` and verify the JWS; the chain-to-root
-// pinning is implemented manually because `jose` doesn't ship a chain
-// validator.
+// `jose` ships no chain validator, so we use `@peculiar/x509` to parse each
+// certificate, enforce validity windows, and verify every signature link.
+// Any failure throws → the caller returns 400 / does not upsert (fail-closed).
 
 async function verifyAppleJws<T>(jws: string): Promise<T> {
   // Decode protected header to extract x5c.
@@ -290,14 +296,62 @@ async function verifyAppleJws<T>(jws: string): Promise<T> {
     throw new Error("jws_missing_x5c");
   }
 
-  // Trust anchor pinning: the last cert in the chain MUST match Apple's
-  // embedded Root CA G3 byte-for-byte (modulo PEM whitespace).
-  const rootB64 = stripPem(APPLE_ROOT_CA_G3_PEM);
-  if (x5c[x5c.length - 1].replace(/\s+/g, "") !== rootB64.replace(/\s+/g, "")) {
+  // (1) Apple always sends a 3-element chain [leaf, intermediate, root].
+  // Reject anything else outright — a shorter/longer chain is never valid.
+  if (x5c.length !== 3) {
+    throw new Error("jws_unexpected_chain_length");
+  }
+
+  // (2) Trust anchor pinning: the last cert in the chain MUST match Apple's
+  // embedded Root CA G3 byte-for-byte (modulo PEM whitespace). This binds the
+  // whole chain to a key we control — a forged self-signed root cannot match.
+  const rootB64 = stripPem(APPLE_ROOT_CA_G3_PEM).replace(/\s+/g, "");
+  if (x5c[x5c.length - 1].replace(/\s+/g, "") !== rootB64) {
     throw new Error("jws_root_mismatch");
   }
 
-  // Import the leaf cert's public key, then verify the JWS.
+  // Parse all three certificates (peculiar accepts base64 DER directly).
+  let leaf: x509.X509Certificate;
+  let intermediate: x509.X509Certificate;
+  let root: x509.X509Certificate;
+  try {
+    leaf = new x509.X509Certificate(x5c[0].replace(/\s+/g, ""));
+    intermediate = new x509.X509Certificate(x5c[1].replace(/\s+/g, ""));
+    root = new x509.X509Certificate(x5c[2].replace(/\s+/g, ""));
+  } catch (_e) {
+    throw new Error("jws_cert_parse_failed");
+  }
+
+  // (4) Validity window — reject expired / not-yet-valid certs.
+  const now = new Date();
+  for (const c of [leaf, intermediate, root]) {
+    if (now < c.notBefore || now > c.notAfter) {
+      throw new Error("jws_cert_expired");
+    }
+  }
+
+  // (3) Chain signature verification: leaf ⟵ intermediate ⟵ root, and root
+  // self-signature against the pinned anchor (step 2 already guarantees this
+  // cert is byte-identical to Apple Root CA G3).
+  const leafOk = await leaf.verify({
+    publicKey: intermediate.publicKey,
+    signatureOnly: true,
+  });
+  if (!leafOk) throw new Error("jws_leaf_not_signed_by_intermediate");
+
+  const interOk = await intermediate.verify({
+    publicKey: root.publicKey,
+    signatureOnly: true,
+  });
+  if (!interOk) throw new Error("jws_intermediate_not_signed_by_root");
+
+  const rootOk = await root.verify({
+    publicKey: root.publicKey,
+    signatureOnly: true,
+  });
+  if (!rootOk) throw new Error("jws_root_self_signature_invalid");
+
+  // (5) Only now trust the leaf public key to verify the JWS signature.
   const leafPem = base64ToPem(x5c[0]);
   const publicKey = await jose.importX509(leafPem, "ES256");
 

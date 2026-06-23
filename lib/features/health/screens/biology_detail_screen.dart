@@ -49,10 +49,12 @@ class BiologyDetailScreen extends ConsumerWidget {
                   ),
             loading: () => const Center(
                 child: CircularProgressIndicator(color: LifeTokens.accent)),
-            error: (e, _) => Text(
-                AppLocalizations.of(context)!.healthErrorWithDetail(e.toString()),
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.danger)),
+            error: (e, _) {
+              debugPrint('biology vitals load failed: $e');
+              return Text(AppLocalizations.of(context)!.genericError,
+                  style: LifeType.body(context)
+                      .copyWith(color: LifeTokens.danger));
+            },
           ),
           const SizedBox(height: LifeTokens.space5),
           Text(AppLocalizations.of(context)!.healthBloodPanelHeader,

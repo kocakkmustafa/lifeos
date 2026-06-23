@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/onboarding/presentation/providers/finance_onboarding_provider.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -54,6 +55,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   Widget build(BuildContext context) {
     final state = ref.watch(financeOnboardingProvider);
     final notifier = ref.read(financeOnboardingProvider.notifier);
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
 
     return Scaffold(
       backgroundColor: LifeTokens.bgPrimary,
@@ -115,12 +117,12 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
                 onPageChanged: (idx) => setState(() => _currentPage = idx),
                 children: [
                   _buildStep1Identity(state, notifier),
-                  _buildStep2Baseline(state, notifier),
+                  _buildStep2Baseline(state, notifier, symbol),
                   _buildStep3Debt(state, notifier),
                   _buildStep4Risk(state, notifier),
-                  _buildStep5Portfolio(state, notifier),
-                  _buildStep6Targets(state, notifier),
-                  _buildStep7Review(state, notifier),
+                  _buildStep5Portfolio(state, notifier, symbol),
+                  _buildStep6Targets(state, notifier, symbol),
+                  _buildStep7Review(state, notifier, symbol),
                 ],
               ),
             ),
@@ -185,8 +187,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   }
 
   // ── Step 2: Baseline Numbers ────────────────────────────────────────────
-  Widget _buildStep2Baseline(
-      FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
+  Widget _buildStep2Baseline(FinanceOnboardingState state,
+      FinanceOnboardingNotifier notifier, String symbol) {
     if (_incomeCtrl.text.isEmpty && state.monthlyIncome > 0) {
       _incomeCtrl.text = state.monthlyIncome.toStringAsFixed(0);
     }
@@ -206,13 +208,13 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
         children: [
           _buildTextField(_incomeCtrl,
               AppLocalizations.of(context)!.onboardingFinanceFieldMonthlyIncome,
-              prefix: '\$ '),
+              prefix: '$symbol '),
           const SizedBox(height: 16),
           _buildTextField(
               _expenseCtrl,
               AppLocalizations.of(context)!
                   .onboardingFinanceFieldMonthlyFixedExpense,
-              prefix: '\$ '),
+              prefix: '$symbol '),
           const SizedBox(height: 16),
           if (state.monthlyIncome > 0)
             Container(
@@ -232,7 +234,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
                         fontSize: 14,
                         color: LifeTokens.inkSecondary,
                       )),
-                  Text('\$${state.dailyNetBudget.toStringAsFixed(2)}',
+                  Text('$symbol${state.dailyNetBudget.toStringAsFixed(2)}',
                       style: LifeType.numInline(context).copyWith(
                         color: LifeTokens.accent,
                         fontWeight: FontWeight.w600,
@@ -346,8 +348,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   }
 
   // ── Step 5: Portfolio Baseline ──────────────────────────────────────────
-  Widget _buildStep5Portfolio(
-      FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
+  Widget _buildStep5Portfolio(FinanceOnboardingState state,
+      FinanceOnboardingNotifier notifier, String symbol) {
     return _WizardPage(
       title: AppLocalizations.of(context)!.onboardingFinanceStep5Title,
       subtitle: AppLocalizations.of(context)!.onboardingFinanceStep5Subtitle,
@@ -376,7 +378,7 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
                               fontWeight: FontWeight.w600,
                             )),
                         if (a.currentValue != null)
-                          Text('\$${a.currentValue!.toStringAsFixed(2)}',
+                          Text('$symbol${a.currentValue!.toStringAsFixed(2)}',
                               style: LifeType.caption(context)),
                       ],
                     ),
@@ -403,8 +405,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   }
 
   // ── Step 6: Targets ─────────────────────────────────────────────────────
-  Widget _buildStep6Targets(
-      FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
+  Widget _buildStep6Targets(FinanceOnboardingState state,
+      FinanceOnboardingNotifier notifier, String symbol) {
     return _WizardPage(
       title: AppLocalizations.of(context)!.onboardingFinanceStep6Title,
       subtitle: AppLocalizations.of(context)!.onboardingFinanceStep6Subtitle,
@@ -476,11 +478,11 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
           if (state.monthlyIncome > 0) ...[
             _buildSummaryRow(
                 AppLocalizations.of(context)!.onboardingFinanceMonthlySavings,
-                '\$${state.monthlySavings.toStringAsFixed(2)}'),
+                '$symbol${state.monthlySavings.toStringAsFixed(2)}'),
             _buildSummaryRow(
                 AppLocalizations.of(context)!
                     .onboardingFinanceEmergencyFundTarget,
-                '\$${state.emergencyFundTarget.toStringAsFixed(0)}'),
+                '$symbol${state.emergencyFundTarget.toStringAsFixed(0)}'),
           ],
         ],
       ),
@@ -488,8 +490,8 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
   }
 
   // ── Step 7: Review ──────────────────────────────────────────────────────
-  Widget _buildStep7Review(
-      FinanceOnboardingState state, FinanceOnboardingNotifier notifier) {
+  Widget _buildStep7Review(FinanceOnboardingState state,
+      FinanceOnboardingNotifier notifier, String symbol) {
     return _WizardPage(
       title: AppLocalizations.of(context)!.onboardingFinanceStep7Title,
       subtitle: AppLocalizations.of(context)!.onboardingFinanceStep7Subtitle,
@@ -535,10 +537,10 @@ class _FinanceOnboardingFlowState extends ConsumerState<FinanceOnboardingFlow> {
               state.payFrequency),
           _buildSummaryRow(
               AppLocalizations.of(context)!.onboardingFinanceFieldMonthlyIncome,
-              '\$${state.monthlyIncome.toStringAsFixed(0)}'),
+              '$symbol${state.monthlyIncome.toStringAsFixed(0)}'),
           _buildSummaryRow(
               AppLocalizations.of(context)!.onboardingFinanceSummaryFixedExpense,
-              '\$${state.monthlyFixedExpense.toStringAsFixed(0)}'),
+              '$symbol${state.monthlyFixedExpense.toStringAsFixed(0)}'),
           _buildSummaryRow(
               AppLocalizations.of(context)!.onboardingFinanceSavingsRate,
               '${state.savingsRate.toStringAsFixed(1)}%'),

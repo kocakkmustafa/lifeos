@@ -10,112 +10,115 @@ import 'package:lifeos/shared/design/tokens.dart';
 class MeditationProgramsScreen extends StatelessWidget {
   const MeditationProgramsScreen({super.key});
 
-  static const _programs = <_Program>[
-    _Program(
-      id: 'mindfulness7',
-      title: '7 Günlük Mindfulness',
-      style: 'Mindfulness',
-      level: 'Başlangıç',
-      duration: '7 gün × 10 dk',
-      description: 'Nefese dönüş, vücut taraması, anı fark etme.',
-      color: LifeTokens.success,
-      sessions: [
-        'Gün 1 — Sadece nefes (10 dk)',
-        'Gün 2 — Vücut taraması (10 dk)',
-        'Gün 3 — Düşüncelere bakma (12 dk)',
-        'Gün 4 — Sesli farkındalık (10 dk)',
-        'Gün 5 — Yürüyüş meditasyonu (15 dk)',
-        'Gün 6 — Açık farkındalık (15 dk)',
-        'Gün 7 — Şükran + niyet (12 dk)',
-      ],
-    ),
-    _Program(
-      id: 'metta',
-      title: 'Metta (Sevgi-Şefkat)',
-      style: 'Loving-Kindness',
-      level: 'Başlangıç',
-      duration: '14 gün × 12 dk',
-      description:
-          'Önce kendine, sonra yakınlarına, sonra herkese şefkat gönderme.',
-      color: LifeTokens.domainLife,
-      sessions: [
-        'Hafta 1 — Kendine sevgi',
-        'Hafta 2 — Sevdiklerine, tanımadıklarına, herkese',
-      ],
-    ),
-    _Program(
-      id: 'breathwork',
-      title: 'Nefes Çalışması Programı',
-      style: 'Pranayama',
-      level: 'Orta',
-      duration: '21 gün × 15 dk',
-      description: '4-7-8, kutu nefes, alternatif burun deliği teknikleri.',
-      color: LifeTokens.domainEducation,
-      sessions: [
-        'Hafta 1 — 4-7-8 nefes',
-        'Hafta 2 — Kutu nefes (4-4-4-4)',
-        'Hafta 3 — Nadi Shodhana (alternatif burun)',
-      ],
-    ),
-    _Program(
-      id: 'sleep',
-      title: 'Uyku Meditasyonu',
-      style: 'Yoga Nidra',
-      level: 'Başlangıç',
-      duration: 'Esnek × 20 dk',
-      description: 'Yatakta yapılan tam vücut gevşeme + bilinç kaybetme.',
-      color: LifeTokens.domainVehicle,
-      sessions: [
-        'Vücut taraması (20 dk)',
-        'Yoga Nidra rotation (20 dk)',
-        'Sayma + nefes (15 dk)',
-      ],
-    ),
-    _Program(
-      id: 'focus',
-      title: 'Odak Geliştirme',
-      style: 'Concentration',
-      level: 'Orta',
-      duration: '30 gün × 12 dk',
-      description: 'Tek noktaya yöneliş, dikkatin sürekliliği.',
-      color: LifeTokens.warning,
-      sessions: [
-        'Hafta 1 — Mum aleve bakma',
-        'Hafta 2 — Mantra tekrarı',
-        'Hafta 3 — Sayma (1-10)',
-        'Hafta 4 — Açık dikkat',
-      ],
-    ),
-    _Program(
-      id: 'vipassana',
-      title: 'Vipassana (Insight)',
-      style: 'Insight',
-      level: 'İleri',
-      duration: '60 gün × 30 dk',
-      description: 'Düşünce ve duyguların geçici doğasını gözlemleme.',
-      color: LifeTokens.accent,
-      sessions: [
-        'Ay 1 — Anapana (nefes farkındalığı)',
-        'Ay 2 — Vipassana (vücut sansasyonu)',
-      ],
-    ),
-  ];
+  /// Localized program catalog. Built from [AppLocalizations] so program
+  /// titles, levels, durations, and session outlines follow the device
+  /// language instead of being hardcoded Turkish.
+  static List<_Program> _programsFor(AppLocalizations l10n) => [
+        _Program(
+          id: 'mindfulness7',
+          title: l10n.meditationProg1Title,
+          style: l10n.meditationProg1Style,
+          level: l10n.meditationLevelBeginner,
+          duration: l10n.meditationProg1Duration,
+          description: l10n.meditationProg1Desc,
+          color: LifeTokens.success,
+          sessions: [
+            l10n.meditationProg1S1,
+            l10n.meditationProg1S2,
+            l10n.meditationProg1S3,
+            l10n.meditationProg1S4,
+            l10n.meditationProg1S5,
+            l10n.meditationProg1S6,
+            l10n.meditationProg1S7,
+          ],
+        ),
+        _Program(
+          id: 'metta',
+          title: l10n.meditationProg2Title,
+          style: l10n.meditationProg2Style,
+          level: l10n.meditationLevelBeginner,
+          duration: l10n.meditationProg2Duration,
+          description: l10n.meditationProg2Desc,
+          color: LifeTokens.domainLife,
+          sessions: [
+            l10n.meditationProg2S1,
+            l10n.meditationProg2S2,
+          ],
+        ),
+        _Program(
+          id: 'breathwork',
+          title: l10n.meditationProg3Title,
+          style: l10n.meditationProg3Style,
+          level: l10n.meditationLevelIntermediate,
+          duration: l10n.meditationProg3Duration,
+          description: l10n.meditationProg3Desc,
+          color: LifeTokens.domainEducation,
+          sessions: [
+            l10n.meditationProg3S1,
+            l10n.meditationProg3S2,
+            l10n.meditationProg3S3,
+          ],
+        ),
+        _Program(
+          id: 'sleep',
+          title: l10n.meditationProg4Title,
+          style: l10n.meditationProg4Style,
+          level: l10n.meditationLevelBeginner,
+          duration: l10n.meditationProg4Duration,
+          description: l10n.meditationProg4Desc,
+          color: LifeTokens.domainVehicle,
+          sessions: [
+            l10n.meditationProg4S1,
+            l10n.meditationProg4S2,
+            l10n.meditationProg4S3,
+          ],
+        ),
+        _Program(
+          id: 'focus',
+          title: l10n.meditationProg5Title,
+          style: l10n.meditationProg5Style,
+          level: l10n.meditationLevelIntermediate,
+          duration: l10n.meditationProg5Duration,
+          description: l10n.meditationProg5Desc,
+          color: LifeTokens.warning,
+          sessions: [
+            l10n.meditationProg5S1,
+            l10n.meditationProg5S2,
+            l10n.meditationProg5S3,
+            l10n.meditationProg5S4,
+          ],
+        ),
+        _Program(
+          id: 'vipassana',
+          title: l10n.meditationProg6Title,
+          style: l10n.meditationProg6Style,
+          level: l10n.meditationLevelAdvanced,
+          duration: l10n.meditationProg6Duration,
+          description: l10n.meditationProg6Desc,
+          color: LifeTokens.accent,
+          sessions: [
+            l10n.meditationProg6S1,
+            l10n.meditationProg6S2,
+          ],
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final programs = _programsFor(l10n);
     return LifePageScaffold(
-      topBar: LifeTopBar(
-          leftLabel: AppLocalizations.of(context)!.lifeTopBarMeditation),
+      topBar: LifeTopBar(leftLabel: l10n.lifeTopBarMeditation),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(AppLocalizations.of(context)!.lifeMeditationTitle,
+          Text(l10n.lifeMeditationTitle,
               style: LifeType.h1(context).copyWith(fontSize: 24)),
           const SizedBox(height: 4),
-          Text(AppLocalizations.of(context)!.lifeMeditationSubtitle,
+          Text(l10n.lifeMeditationSubtitle,
               style: LifeType.caption(context)),
           const SizedBox(height: LifeTokens.space5),
-          ..._programs.map((p) => _ProgramCard(
+          ...programs.map((p) => _ProgramCard(
                 program: p,
                 onTap: () => _openProgram(context, p),
               )),

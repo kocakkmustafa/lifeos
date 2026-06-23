@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 /// Manages premium feature gating and subscription state.
@@ -61,6 +62,77 @@ class PremiumService {
           _plusFeatures.contains(feature);
     }
     return true;
+  }
+
+  /// Reconcile the local entitlement cache with the server-side
+  /// `subscriptions` table (the authoritative source written by the
+  /// apple-asn-v2 / google-rtdn webhooks).
+  ///
+  /// ADDITIVE + fail-safe by design:
+  ///   * The local Hive cache remains the source of truth for [isPremium] /
+  ///     [currentTier]. This method only *updates* that cache from the server
+  ///     when the backend is reachable AND returns a definitive row.
+  ///   * If the user is signed out, the table doesn't exist yet, the network
+  ///     is down, or any error occurs → graceful no-op (we never downgrade a
+  ///     user on an inconclusive read). This prevents a not-yet-deployed
+  ///     backend from silently revoking everyone's premium.
+  ///   * Only a server row in a terminal *inactive* state (expired / revoked /
+  ///     refunded) triggers a local deactivation; an active/grace row
+  ///     (re)activates locally. Anything else is left untouched.
+  ///
+  /// Safe to call opportunistically (e.g. on app resume / after auth changes).
+  Future<void> reconcileFromServer() async {
+    final client = SupabaseService.clientOrNull;
+    final userId = client?.auth.currentUser?.id;
+    if (client == null || userId == null) return; // signed out → no-op
+
+    try {
+      final rows = await client
+          .from('subscriptions')
+          .select('tier, status, expires_at')
+          .eq('user_id', userId)
+          .order('last_notification_at', ascending: false)
+          .limit(1);
+
+      if (rows.isEmpty) return; // no server record → trust local cache
+
+      final row = rows.first;
+      final status = row['status'] as String?;
+      final tier = row['tier'] as String?;
+      final expiresAt = row['expires_at'] as String?;
+      if (status == null) return;
+
+      const activeStates = {'active', 'in_grace_period', 'on_hold', 'paused'};
+      const inactiveStates = {'expired', 'revoked', 'refunded', 'cancelled'};
+
+      if (activeStates.contains(status) &&
+          tier != null &&
+          tier != 'free') {
+        // Reactivate / refresh the local cache from the authoritative row.
+        final expires = expiresAt != null
+            ? DateTime.tryParse(expiresAt)
+            : null;
+        await activatePremium(
+          transactionId:
+              (HiveService.readAppMeta()?['premiumTransactionId'] as String?) ??
+                  '',
+          expiresAt: expires ??
+              DateTime.now().add(const Duration(days: 31)),
+        );
+        final meta = HiveService.readAppMeta() ?? {};
+        await HiveService.writeAppMeta({
+          ...meta,
+          'subscriptionTier': tier,
+        });
+      } else if (inactiveStates.contains(status)) {
+        // Server says the entitlement ended → honor it locally.
+        await deactivatePremium();
+      }
+      // Unknown/transitional status → leave local cache untouched.
+    } catch (_) {
+      // Network error, missing table, RLS, etc. → fail-safe no-op.
+      // We deliberately do NOT downgrade the user on an inconclusive read.
+    }
   }
 
   /// Activate premium (called after successful purchase verification).

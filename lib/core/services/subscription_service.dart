@@ -6,6 +6,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:logging/logging.dart';
 
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 /// Internal subscription tier exposed to the UI (paywall, settings, gates).
@@ -198,7 +199,21 @@ class SubscriptionService {
       (p) => p.id == product.id,
       orElse: () => throw StateError('Product missing: ${product.id}'),
     );
-    final purchaseParam = PurchaseParam(productDetails: details);
+
+    // Link the purchase to the authenticated Supabase user so the store
+    // webhooks (apple-asn-v2 / google-rtdn) can resolve `user_id`:
+    //   * iOS:     applicationUserName → appAccountToken on the verified JWS
+    //              transaction (must be a UUID — Supabase auth.users.id is one).
+    //   * Android: applicationUserName → obfuscatedExternalAccountId on the
+    //              SubscriptionPurchaseV2 API response.
+    // Without this the webhook upserts the subscription row with user_id=NULL
+    // and the purchase cannot be attributed to a user. Null when signed out —
+    // the purchase still completes; the founder can backfill via the dashboard.
+    final userId = SupabaseService.clientOrNull?.auth.currentUser?.id;
+    final purchaseParam = PurchaseParam(
+      productDetails: details,
+      applicationUserName: userId,
+    );
 
     final completer = Completer<PurchaseResult>();
     late StreamSubscription<List<PurchaseDetails>> sub;

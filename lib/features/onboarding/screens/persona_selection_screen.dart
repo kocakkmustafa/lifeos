@@ -174,11 +174,11 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? GlassTheme.bgPrimary : GlassTheme.lightBg;
-    final fg = isDark ? Colors.white : GlassTheme.lightOnSurface;
-    final muted = isDark ? const Color(0xFF8A887F) : GlassTheme.lightOnSurfaceVariant;
-    final accent = isDark ? GlassTheme.primary : GlassTheme.lightPrimary;
+    // Claude Design V2 is light-only — no dark branch.
+    const bg = GlassTheme.lightBg;
+    const fg = GlassTheme.lightOnSurface;
+    const muted = GlassTheme.lightOnSurfaceVariant;
+    const accent = GlassTheme.lightPrimary;
 
     return Scaffold(
       backgroundColor: bg,
@@ -191,7 +191,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    icon: Icon(Icons.arrow_back, color: fg),
+                    icon: const Icon(Icons.arrow_back, color: fg),
                     onPressed: () => context.canPop()
                         ? context.pop()
                         : context.go('/onboarding'),
@@ -200,7 +200,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   Expanded(
                     child: Text(
                       AppLocalizations.of(context)!.onboardingPersonaHeaderLabel,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: muted,
                         fontSize: 12,
                         letterSpacing: 2.5,
@@ -218,7 +218,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                 children: [
                   Text(
                     AppLocalizations.of(context)!.onboardingPersonaTitle,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: fg,
                       fontSize: 32,
                       fontWeight: FontWeight.w800,
@@ -228,7 +228,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   const SizedBox(height: 8),
                   Text(
                     AppLocalizations.of(context)!.onboardingPersonaSubtitle,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: muted,
                       fontSize: 14,
                       height: 1.4,
@@ -252,7 +252,6 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                       tagline: _personaTagline(
                           AppLocalizations.of(context)!, p.id),
                       selected: _selected == p.id,
-                      isDark: isDark,
                       fg: fg,
                       muted: muted,
                       onTap: () => setState(() => _selected = p.id),
@@ -272,7 +271,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   onPressed: _selected == null || _saving ? null : _confirm,
                   style: FilledButton.styleFrom(
                     backgroundColor: accent,
-                    foregroundColor: isDark ? Colors.black : Colors.white,
+                    foregroundColor: Colors.white,
                     disabledBackgroundColor:
                         muted.withValues(alpha: 0.2),
                     disabledForegroundColor: muted,
@@ -327,7 +326,6 @@ class _PersonaCard extends StatelessWidget {
   final String title;
   final String tagline;
   final bool selected;
-  final bool isDark;
   final Color fg;
   final Color muted;
   final VoidCallback onTap;
@@ -337,7 +335,6 @@ class _PersonaCard extends StatelessWidget {
     required this.title,
     required this.tagline,
     required this.selected,
-    required this.isDark,
     required this.fg,
     required this.muted,
     required this.onTap,
@@ -353,17 +350,11 @@ class _PersonaCard extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: selected
-              ? persona.color.withValues(alpha: isDark ? 0.18 : 0.12)
-              : (isDark
-                  ? Colors.white.withValues(alpha: 0.04)
-                  : Colors.white),
+              ? persona.color.withValues(alpha: 0.12)
+              : Colors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected
-                ? persona.color
-                : (isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : GlassTheme.lightOutlineVariant),
+            color: selected ? persona.color : GlassTheme.lightOutlineVariant,
             width: selected ? 2 : 1,
           ),
           boxShadow: selected

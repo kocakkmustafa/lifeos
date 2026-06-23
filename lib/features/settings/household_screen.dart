@@ -68,8 +68,10 @@ class HouseholdScreen extends ConsumerWidget {
       await service.create(name: name);
       ref.invalidate(myHouseholdsProvider);
     } catch (e) {
+      debugPrint('household create failed: $e');
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.genericError)));
     }
   }
 
@@ -91,8 +93,10 @@ class HouseholdScreen extends ConsumerWidget {
         SnackBar(content: Text(l10n.settingsHouseholdJoinedSnack)),
       );
     } catch (e) {
+      debugPrint('household join failed: $e');
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.genericError)));
     }
   }
 
@@ -289,8 +293,11 @@ class _HouseholdDetailViewState extends ConsumerState<_HouseholdDetailView> {
       if (!mounted) return;
       setState(() => _inviteCode = invite.code);
     } catch (e) {
+      debugPrint('household invite generation failed: $e');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),
+      );
     } finally {
       if (mounted) setState(() => _generatingInvite = false);
     }

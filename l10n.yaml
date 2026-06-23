@@ -1,3 +1,5 @@
 arb-dir: lib/l10n
-template-arb-file: app_tr.arb
+# Template = app_en.arb (full superset). Missing keys in the other 9 locales
+# fall back to English, not Turkish. tr is a complete translation of en.
+template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart

@@ -1983,9 +1983,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthBloodworkTopBarLabel => 'Sağlık · Biyoloji · Kan tahlili';
 
   @override
-  String get healthLastBloodworkMeta => 'SON TAHLİL · 14 ŞUBAT · PANEL 3';
-
-  @override
   String get healthAllMarkersTitle => 'Tüm marker\'lar.';
 
   @override
@@ -9790,4 +9787,449 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get healthAnalyticsEmpty =>
       'Sağlık analitiği için henüz yeterli veri yok. Egzersiz, uyku ve beslenme verilerinizi kaydetmeye başladıkça kişisel içgörüler burada görünecek.';
+
+  @override
+  String get genericError => 'Bir hata oluştu. Lütfen tekrar deneyin.';
+
+  @override
+  String get paywallUpgradeCta => 'Yükselt';
+
+  @override
+  String paywallFeaturePremiumLabel(String label) {
+    return '$label · Premium';
+  }
+
+  @override
+  String get paywallLabelMonthlySummary => 'Aylık Özet';
+
+  @override
+  String get paywallLabelHealthAnalytics => 'Sağlık Analitiği';
+
+  @override
+  String get paywallLabelEducationAnalytics => 'Eğitim Analitiği';
+
+  @override
+  String unitMinutesShort(String value) {
+    return '$value dk';
+  }
+
+  @override
+  String get unitHourShort => 'sa';
+
+  @override
+  String unitMinutesRange(String logged, String target) {
+    return '$logged / $target dk';
+  }
+
+  @override
+  String unitDaysShort(String value) {
+    return '$value gün';
+  }
+
+  @override
+  String unitHoursMinutesShort(String hours, String minutes) {
+    return '${hours}s ${minutes}d';
+  }
+
+  @override
+  String get routineTypeAvoidLabel => 'Bırakma';
+
+  @override
+  String get bloodCategoryHematology => 'Hematoloji';
+
+  @override
+  String get bloodCategoryMetabolic => 'Metabolik';
+
+  @override
+  String get bloodCategoryLipid => 'Lipid';
+
+  @override
+  String get bloodCategoryLiver => 'Karaciğer';
+
+  @override
+  String get bloodCategoryKidney => 'Böbrek';
+
+  @override
+  String get bloodCategoryThyroid => 'Tiroid';
+
+  @override
+  String get bloodCategoryHormone => 'Hormon';
+
+  @override
+  String get bloodCategoryVitamin => 'Vitamin';
+
+  @override
+  String get bloodCategoryMineral => 'Mineral';
+
+  @override
+  String get bloodCategoryInflammation => 'İltihap';
+
+  @override
+  String get bloodCategoryCardiac => 'Kardiyak';
+
+  @override
+  String get meditationLevelBeginner => 'Başlangıç';
+
+  @override
+  String get meditationLevelIntermediate => 'Orta';
+
+  @override
+  String get meditationLevelAdvanced => 'İleri';
+
+  @override
+  String get meditationProg1Title => '7 Günlük Mindfulness';
+
+  @override
+  String get meditationProg1Style => 'Mindfulness';
+
+  @override
+  String get meditationProg1Duration => '7 gün × 10 dk';
+
+  @override
+  String get meditationProg1Desc =>
+      'Nefese dönüş, vücut taraması, anı fark etme.';
+
+  @override
+  String get meditationProg1S1 => 'Gün 1 — Sadece nefes (10 dk)';
+
+  @override
+  String get meditationProg1S2 => 'Gün 2 — Vücut taraması (10 dk)';
+
+  @override
+  String get meditationProg1S3 => 'Gün 3 — Düşüncelere bakma (12 dk)';
+
+  @override
+  String get meditationProg1S4 => 'Gün 4 — Sesli farkındalık (10 dk)';
+
+  @override
+  String get meditationProg1S5 => 'Gün 5 — Yürüyüş meditasyonu (15 dk)';
+
+  @override
+  String get meditationProg1S6 => 'Gün 6 — Açık farkındalık (15 dk)';
+
+  @override
+  String get meditationProg1S7 => 'Gün 7 — Şükran + niyet (12 dk)';
+
+  @override
+  String get meditationProg2Title => 'Metta (Sevgi-Şefkat)';
+
+  @override
+  String get meditationProg2Style => 'Loving-Kindness';
+
+  @override
+  String get meditationProg2Duration => '14 gün × 12 dk';
+
+  @override
+  String get meditationProg2Desc =>
+      'Önce kendine, sonra yakınlarına, sonra herkese şefkat gönderme.';
+
+  @override
+  String get meditationProg2S1 => 'Hafta 1 — Kendine sevgi';
+
+  @override
+  String get meditationProg2S2 =>
+      'Hafta 2 — Sevdiklerine, tanımadıklarına, herkese';
+
+  @override
+  String get meditationProg3Title => 'Nefes Çalışması Programı';
+
+  @override
+  String get meditationProg3Style => 'Pranayama';
+
+  @override
+  String get meditationProg3Duration => '21 gün × 15 dk';
+
+  @override
+  String get meditationProg3Desc =>
+      '4-7-8, kutu nefes, alternatif burun deliği teknikleri.';
+
+  @override
+  String get meditationProg3S1 => 'Hafta 1 — 4-7-8 nefes';
+
+  @override
+  String get meditationProg3S2 => 'Hafta 2 — Kutu nefes (4-4-4-4)';
+
+  @override
+  String get meditationProg3S3 => 'Hafta 3 — Nadi Shodhana (alternatif burun)';
+
+  @override
+  String get meditationProg4Title => 'Uyku Meditasyonu';
+
+  @override
+  String get meditationProg4Style => 'Yoga Nidra';
+
+  @override
+  String get meditationProg4Duration => 'Esnek × 20 dk';
+
+  @override
+  String get meditationProg4Desc =>
+      'Yatakta yapılan tam vücut gevşeme + bilinç kaybetme.';
+
+  @override
+  String get meditationProg4S1 => 'Vücut taraması (20 dk)';
+
+  @override
+  String get meditationProg4S2 => 'Yoga Nidra rotation (20 dk)';
+
+  @override
+  String get meditationProg4S3 => 'Sayma + nefes (15 dk)';
+
+  @override
+  String get meditationProg5Title => 'Odak Geliştirme';
+
+  @override
+  String get meditationProg5Style => 'Concentration';
+
+  @override
+  String get meditationProg5Duration => '30 gün × 12 dk';
+
+  @override
+  String get meditationProg5Desc =>
+      'Tek noktaya yöneliş, dikkatin sürekliliği.';
+
+  @override
+  String get meditationProg5S1 => 'Hafta 1 — Mum aleve bakma';
+
+  @override
+  String get meditationProg5S2 => 'Hafta 2 — Mantra tekrarı';
+
+  @override
+  String get meditationProg5S3 => 'Hafta 3 — Sayma (1-10)';
+
+  @override
+  String get meditationProg5S4 => 'Hafta 4 — Açık dikkat';
+
+  @override
+  String get meditationProg6Title => 'Vipassana (Insight)';
+
+  @override
+  String get meditationProg6Style => 'Insight';
+
+  @override
+  String get meditationProg6Duration => '60 gün × 30 dk';
+
+  @override
+  String get meditationProg6Desc =>
+      'Düşünce ve duyguların geçici doğasını gözlemleme.';
+
+  @override
+  String get meditationProg6S1 => 'Ay 1 — Anapana (nefes farkındalığı)';
+
+  @override
+  String get meditationProg6S2 => 'Ay 2 — Vipassana (vücut sansasyonu)';
+
+  @override
+  String legalLastUpdated(String date) {
+    return 'Son güncelleme: $date';
+  }
+
+  @override
+  String get legalPrivacyTitle => 'Gizlilik Politikası';
+
+  @override
+  String get legalPrivacyUpdatedDate => '14 Mayıs 2026';
+
+  @override
+  String get legalPrivacyContact =>
+      'Veri silme, taşıma veya itiraz talepleri için: privacy@yulalab.com — KVKK kapsamında 30 gün içinde yanıtlanır.';
+
+  @override
+  String get legalPrivacyS1Heading => '1. Toplanan veriler';
+
+  @override
+  String get legalPrivacyS1P1 =>
+      'LifeOS, sağlık, finans, eğitim ve yaşam verilerini cihazda işler. Hesap oluşturursan e-posta ve şifrenin hash\'i Supabase\'de saklanır.';
+
+  @override
+  String get legalPrivacyS1P2 => 'Toplanabilecek veriler:';
+
+  @override
+  String get legalPrivacyS1P3 => '• Hesap: e-posta, hash\'lenmiş şifre';
+
+  @override
+  String get legalPrivacyS1P4 =>
+      '• Sağlık: uyku, antrenman, beslenme, ilaç, vital kayıtları (Apple Health/Google Fit\'ten okuduğun veriler dahil)';
+
+  @override
+  String get legalPrivacyS1P5 =>
+      '• Finans: işlem, bütçe, hedef, abonelik kayıtları';
+
+  @override
+  String get legalPrivacyS1P6 => '• Yaşam: alışkanlık, journal, şükran, vizyon';
+
+  @override
+  String get legalPrivacyS1P7 =>
+      '• Kullanım: oturum süreleri, crash raporları (Sentry, opt-out mümkün)';
+
+  @override
+  String get legalPrivacyS1P8 =>
+      '• AI: tüm AI analizi cihaz üzerinde çalışır — bulut AI bu sürümde kapalıdır, soruların ve günlüklerin cihazdan çıkmaz';
+
+  @override
+  String get legalPrivacyS2Heading => '2. Veri depolama';
+
+  @override
+  String get legalPrivacyS2P1 =>
+      'Tüm sağlık ve finans verilerin cihazda AES-256 ile şifrelenmiş olarak tutulur (SQLCipher + Hive). Bulut senkronizasyonu opsiyoneldir.';
+
+  @override
+  String get legalPrivacyS2P2 =>
+      'Bulut sync\'i açtığında veriler Supabase (EU sunucuları) üzerinde Row Level Security politikalarıyla korunur — başka bir kullanıcı verilerine erişemez.';
+
+  @override
+  String get legalPrivacyS3Heading => '3. Üçüncü taraf servisler';
+
+  @override
+  String get legalPrivacyS3P1 =>
+      '• Supabase (auth + sync): EU/Almanya bölgesi, GDPR uyumlu.';
+
+  @override
+  String get legalPrivacyS3P2 =>
+      '• Bulut AI: bu sürümde derleme düzeyinde devre dışı — AI asistan ve mentor cihaz-içi modelle (Gemma) çalışır.';
+
+  @override
+  String get legalPrivacyS3P3 =>
+      '• Sentry: crash takibi (kişisel veri içermez, opt-out edilebilir).';
+
+  @override
+  String get legalPrivacyS3P4 =>
+      '• Apple App Store / Google Play Billing: abonelik yönetimi.';
+
+  @override
+  String get legalPrivacyS3P5 =>
+      '• Apple Health / Google Fit: sadece sen izin verirsen okunur.';
+
+  @override
+  String get legalPrivacyS4Heading => '4. AI veri kullanımı';
+
+  @override
+  String get legalPrivacyS4P1 =>
+      'AI analizi cihaz-içi modelle (Gemma) yapılır; günlüklerin ve soruların cihazdan çıkmaz. Bulut AI bu sürümde kapalıdır — ileride açılırsa, veri gönderilmeden önce ayrı ve açık onayın istenir. Verilerin AI eğitiminde KULLANILMAZ. AI özelliğini tamamen kapatmak için: Ben → Gizlilik → AI\'yi devre dışı bırak.';
+
+  @override
+  String get legalPrivacyS5Heading => '5. KVKK / GDPR hakların';
+
+  @override
+  String get legalPrivacyS5P1 =>
+      'KVKK ve GDPR çerçevesinde şu haklara sahipsin:';
+
+  @override
+  String get legalPrivacyS5P2 =>
+      '• Verilerine erişme ve kopyasını isteme (Ben → Dışa aktar)';
+
+  @override
+  String get legalPrivacyS5P3 => '• Verilerini düzeltme';
+
+  @override
+  String get legalPrivacyS5P4 =>
+      '• Hesabını ve tüm verilerini silme (Ben → Hesabımı sil)';
+
+  @override
+  String get legalPrivacyS5P5 => '• İşlemeye itiraz etme';
+
+  @override
+  String get legalPrivacyS5P6 =>
+      '• Verilerini başka servise taşıma (JSON export)';
+
+  @override
+  String get legalPrivacyS6Heading => '6. Çocukların gizliliği';
+
+  @override
+  String get legalPrivacyS6P1 =>
+      'LifeOS 13 yaş altı kullanıcılara yönelik değildir. 13-18 yaş arası kullanım için ebeveyn onayı tavsiye edilir.';
+
+  @override
+  String get legalPrivacyS7Heading => '7. Değişiklikler';
+
+  @override
+  String get legalPrivacyS7P1 =>
+      'Bu politika değiştirildiğinde uygulama içi bildirim göndereceğiz. Önemli değişikliklerde tekrar onay isteyeceğiz.';
+
+  @override
+  String get legalTermsTitle => 'Kullanım Koşulları';
+
+  @override
+  String get legalTermsUpdatedDate => '14 Mayıs 2026';
+
+  @override
+  String get legalTermsContact =>
+      'Hukuki sorular ve şikayetler için: legal@yulalab.com';
+
+  @override
+  String get legalTermsS1Heading => '1. Hizmet tanımı';
+
+  @override
+  String get legalTermsS1P1 =>
+      'LifeOS, kullanıcının sağlık, finans, eğitim, yaşam ve araç verilerini tek bir uygulamada takip etmesine yardım eden kişisel yaşam işletim sistemidir. Bilgi amaçlıdır — tıbbi, finansal veya hukuki tavsiye DEĞİLDİR.';
+
+  @override
+  String get legalTermsS2Heading => '2. Hesap sorumluluğu';
+
+  @override
+  String get legalTermsS2P1 =>
+      'Hesap güvenliğin senin sorumluluğundadır. Şifrenin gizliliğini sen korursun. Hesabın izinsiz kullanıldığında en kısa sürede bize bildirim ver.';
+
+  @override
+  String get legalTermsS3Heading => '3. Abonelik ve ücretler';
+
+  @override
+  String get legalTermsS3P1 =>
+      'LifeOS temel özellikleri ücretsizdir. Plus / Pro abonelikler aylık veya yıllık ücretlidir.';
+
+  @override
+  String get legalTermsS3P2 =>
+      'Abonelik App Store / Google Play hesabından otomatik yenilenir. Yenilemeden 24 saat önceye kadar iptal etmezsen sonraki dönem ücretlendirilirsin.';
+
+  @override
+  String get legalTermsS3P3 =>
+      'İptal: App Store → Settings → Subscriptions veya Google Play → Subscriptions üzerinden istediğin zaman iptal edebilirsin.';
+
+  @override
+  String get legalTermsS4Heading => '4. Yasak kullanımlar';
+
+  @override
+  String get legalTermsS4P1 => 'LifeOS\'i şu amaçlarla kullanmak yasaktır:';
+
+  @override
+  String get legalTermsS4P2 => '• Yasa dışı faaliyetler';
+
+  @override
+  String get legalTermsS4P3 =>
+      '• Başka kullanıcıların verilerine yetkisiz erişim';
+
+  @override
+  String get legalTermsS4P4 =>
+      '• Servisin tersine mühendisliği veya reverse engineering';
+
+  @override
+  String get legalTermsS4P5 =>
+      '• Spam, sahte hesap üretimi, otomatik veri çekme (scraping)';
+
+  @override
+  String get legalTermsS5Heading => '5. Tıbbi/finansal disclaimer';
+
+  @override
+  String get legalTermsS5P1 =>
+      'LifeOS\'in sağlık önerileri ve AI içgörüleri sadece bilgi amaçlıdır. Tıbbi durum için doktorunuza, finansal kararlar için mali müşavirinize danışın.';
+
+  @override
+  String get legalTermsS6Heading => '6. Sorumluluk sınırı';
+
+  @override
+  String get legalTermsS6P1 =>
+      'LifeOS \"olduğu gibi\" sunulur. Kesintisiz veya hatasız çalışacağı garanti edilmez. Veri kaybı, doğrudan veya dolaylı zararlar için sorumluluk üstlenmiyoruz — düzenli yedek alman önerilir.';
+
+  @override
+  String get legalTermsS7Heading => '7. Fesih';
+
+  @override
+  String get legalTermsS7P1 =>
+      'Bu koşulları ihlal edersen hesabını askıya alma veya kapatma hakkını saklı tutarız. Sen de istediğin zaman hesabını silebilirsin (Ben → Hesabımı sil).';
+
+  @override
+  String get legalTermsS8Heading => '8. Uygulanacak hukuk';
+
+  @override
+  String get legalTermsS8P1 =>
+      'Bu koşullar Türkiye Cumhuriyeti hukukuna tabidir. Anlaşmazlıklar İstanbul mahkemelerinin yetkisindedir.';
 }

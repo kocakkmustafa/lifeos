@@ -607,7 +607,6 @@
   "healthVitalsTopBarLabel": "건강 · 활력 징후",
   "healthVitalSignalsTitle": "활력 신호.",
   "healthBloodworkTopBarLabel": "건강 · 생체 · 혈액 검사",
-  "healthLastBloodworkMeta": "최근 검사 · 2월 14일 · 패널 3",
   "healthAllMarkersTitle": "모든 마커.",
   "healthMarkersOutOfRangeMeta": "{count}개 마커 · 3개 범위 초과",
   "healthAddPanelButton": "+ 패널 추가",

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/services/streak_service.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
@@ -54,6 +55,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final date = ref.watch(todayDateProvider);
     final health = ref.watch(healthAggregatesProvider(date));
     final finance = ref.watch(financeSummaryProvider(date));
+    final currencySymbol = ref.watch(currencySymbolProvider).value ?? r'$';
     final education = ref.watch(educationSummaryProvider(date));
     final alignment = ref.watch(alignmentScoreProvider(date));
     final vehicles = ref.watch(vehicleProvider);
@@ -128,7 +130,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               ),
               (
                 LifeDomain.finance,
-                _signedTry(finance.dailyNet),
+                _signedTry(finance.dailyNet, currencySymbol),
                 l10n.todayDomainFinance,
                 () => context.push('/finance'),
               ),
@@ -202,9 +204,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     return '${date.day} $month · $weekday';
   }
 
-  String _signedTry(double value) {
+  String _signedTry(double value, String symbol) {
     final sign = value > 0 ? '+' : (value < 0 ? '-' : '');
-    return '$sign₺${value.abs().round()}';
+    return '$sign$symbol${value.abs().round()}';
   }
 
   // ── Greeting ──────────────────────────────────────────────────────

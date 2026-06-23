@@ -101,7 +101,9 @@ class _HeroCard extends StatelessWidget {
                         style: GlassTheme.manrope(
                             fontSize: 18, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
-                    Text(marker.category.label,
+                    Text(
+                        marker.category
+                            .labelOf(AppLocalizations.of(context)!),
                         style: GlassTheme.label
                             .copyWith(color: GlassTheme.primary)),
                   ],

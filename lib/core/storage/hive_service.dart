@@ -57,6 +57,20 @@ class HiveService {
   static const String _streakDayStatusesBoxName = 'streak_day_statuses';
   static const String _streakUserStatusBoxName = 'streak_user_status';
 
+  /// 30-day rolling health baselines (HRV/RMSSD, resting HR, sleep, steps
+  /// history). Raw biometrics → must be encrypted at rest. Values are
+  /// `List<dynamic>` (not Map), so this box is opened untyped.
+  static const String _healthBaselinesRollingBoxName =
+      'health_baselines_rolling';
+
+  /// Vehicle records (make/model/mileage, insurance expiry, service dates,
+  /// expense history). Reveals ownership + financial/PII info → encrypted.
+  static const String _vehiclesDataBoxName = 'vehicles_data';
+
+  /// "Z raporu" voice-journal entries — transcripts + AI summaries of the
+  /// user's day. Personal narrative content → encrypted.
+  static const String _zRaporuEntriesBoxName = 'z_raporu_entries';
+
   /// AI Companion long-term memory cards — small JSON-ish records the AI
   /// references for continuity. Encrypted because facts can be sensitive
   /// (allergies, medications, relationships).
@@ -101,6 +115,17 @@ class HiveService {
     _secureSettingsBoxName,
     _aiMemoryFactsBoxName,
     _financeRulesBoxName,
+    _healthBaselinesRollingBoxName,
+    _vehiclesDataBoxName,
+    _zRaporuEntriesBoxName,
+  };
+
+  /// Sensitive boxes whose on-disk value type is NOT `Box<Map>`.
+  /// [_migrateUnencryptedBoxes] must open these untyped (`Box<dynamic>`) so the
+  /// legacy-format read does not trip Hive's value-type guard.
+  /// - [_healthBaselinesRollingBoxName] stores `List<dynamic>` values.
+  static const Set<String> _sensitiveDynamicBoxNames = {
+    _healthBaselinesRollingBoxName,
   };
 
   static Future<void> init() async {
@@ -202,6 +227,21 @@ class HiveService {
     );
   }
 
+  /// Opens an untyped [Box] with optional encryption if the box is in the
+  /// sensitive set and a cipher is available. Used for sensitive boxes that
+  /// store non-Map values (e.g. `List<dynamic>`).
+  static Future<Box<dynamic>> _openDynamicBox(
+    String name, {
+    required bool Function(int, int) compactionStrategy,
+  }) {
+    final cipher = _sensitiveBoxNames.contains(name) ? _cipher : null;
+    return Hive.openBox<dynamic>(
+      name,
+      compactionStrategy: compactionStrategy,
+      encryptionCipher: cipher,
+    );
+  }
+
   static Future<void> _openAllBoxes() async {
     // Compaction strategy: compact if > 50 entries and 20% deleted
     bool strategy(int entries, int deletedEntries) {
@@ -241,6 +281,11 @@ class HiveService {
       _openMapBox(_streakUserStatusBoxName, compactionStrategy: strategy),
       _openMapBox(_aiMemoryFactsBoxName, compactionStrategy: strategy),
       _openMapBox(_financeRulesBoxName, compactionStrategy: strategy),
+      // health_baselines_rolling stores List<dynamic> values → untyped box.
+      _openDynamicBox(_healthBaselinesRollingBoxName,
+          compactionStrategy: strategy),
+      _openMapBox(_vehiclesDataBoxName, compactionStrategy: strategy),
+      _openMapBox(_zRaporuEntriesBoxName, compactionStrategy: strategy),
       _openSecureSettingsBox(),
       _openAppHealthLogsBox(),
       _openConflictAuditsBox(),
@@ -360,6 +405,10 @@ class HiveService {
         try {
           if (boxName == _dailySummariesBoxName) {
             unencrypted = await Hive.openBox<DailySummary>(boxName);
+          } else if (_sensitiveDynamicBoxNames.contains(boxName)) {
+            // Non-Map value boxes (e.g. List<dynamic>) — open untyped so the
+            // legacy read does not trip Hive's value-type guard.
+            unencrypted = await Hive.openBox<dynamic>(boxName);
           } else {
             unencrypted = await Hive.openBox<Map>(boxName);
           }
@@ -388,6 +437,11 @@ class HiveService {
         Box<dynamic> encrypted;
         if (boxName == _dailySummariesBoxName) {
           encrypted = await Hive.openBox<DailySummary>(
+            boxName,
+            encryptionCipher: _cipher,
+          );
+        } else if (_sensitiveDynamicBoxNames.contains(boxName)) {
+          encrypted = await Hive.openBox<dynamic>(
             boxName,
             encryptionCipher: _cipher,
           );

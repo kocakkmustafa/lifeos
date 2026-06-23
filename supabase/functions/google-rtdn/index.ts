@@ -47,14 +47,100 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
   "";
 
+// ─── Pub/Sub push OIDC authentication ────────────────────────────────────────
+// The Pub/Sub push subscription is configured to attach an OIDC identity token
+// (Authorization: Bearer <jwt>) minted for a dedicated push service account.
+// We verify it FAIL-CLOSED: unsigned/forged/foreign callers are rejected with
+// 401 so a public POST can never inject a subscription row.
+//
+//   * RTDN_PUSH_AUDIENCE      — the audience the token must carry. Set this to
+//                               the full function URL configured on the push
+//                               subscription (recommended) or any agreed value.
+//   * RTDN_PUSH_SA_EMAIL      — the push service-account email; the token's
+//                               `email` claim must equal this.
+//   * RTDN_REQUIRE_OIDC       — "false" disables enforcement (NOT recommended;
+//                               only for a transitional window). Defaults to
+//                               enforced when an audience/SA is configured.
+const RTDN_PUSH_AUDIENCE = Deno.env.get("RTDN_PUSH_AUDIENCE") ?? "";
+const RTDN_PUSH_SA_EMAIL = Deno.env.get("RTDN_PUSH_SA_EMAIL") ?? "";
+const RTDN_REQUIRE_OIDC =
+  (Deno.env.get("RTDN_REQUIRE_OIDC") ?? "true").toLowerCase() !== "false";
+
+const GOOGLE_OIDC_ISSUERS = [
+  "https://accounts.google.com",
+  "accounts.google.com",
+];
+const GOOGLE_OIDC_JWKS = jose.createRemoteJWKSet(
+  new URL("https://www.googleapis.com/oauth2/v3/certs"),
+);
+
 const ANDROIDPUBLISHER_SCOPE =
   "https://www.googleapis.com/auth/androidpublisher";
+
+/**
+ * Verify the Pub/Sub push OIDC token on the request. FAIL-CLOSED:
+ *   - missing/malformed Authorization header → reject
+ *   - bad signature / wrong issuer → reject (jose throws)
+ *   - audience mismatch (when configured) → reject
+ *   - email claim ≠ configured push SA (when configured) → reject
+ *
+ * Returns null on success, or an error string on rejection. When enforcement
+ * is explicitly disabled AND no audience/SA is configured, returns null
+ * (transitional escape hatch — logged by the caller).
+ */
+async function verifyPushOidc(req: Request): Promise<string | null> {
+  const enforcement = RTDN_REQUIRE_OIDC ||
+    RTDN_PUSH_AUDIENCE !== "" || RTDN_PUSH_SA_EMAIL !== "";
+  if (!enforcement) {
+    console.warn("google-rtdn: OIDC enforcement disabled (transitional)");
+    return null;
+  }
+
+  const authHeader = req.headers.get("Authorization") ??
+    req.headers.get("authorization");
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return "missing_oidc_token";
+  }
+  const token = authHeader.slice("Bearer ".length).trim();
+  if (!token) return "empty_oidc_token";
+
+  let claims: jose.JWTPayload;
+  try {
+    const verifyOpts: jose.JWTVerifyOptions = {
+      issuer: GOOGLE_OIDC_ISSUERS,
+    };
+    if (RTDN_PUSH_AUDIENCE) verifyOpts.audience = RTDN_PUSH_AUDIENCE;
+    const result = await jose.jwtVerify(token, GOOGLE_OIDC_JWKS, verifyOpts);
+    claims = result.payload;
+  } catch (_err) {
+    return "oidc_verify_failed";
+  }
+
+  // Enforce the push service-account identity when configured.
+  if (RTDN_PUSH_SA_EMAIL) {
+    const email = claims["email"];
+    const emailVerified = claims["email_verified"];
+    if (email !== RTDN_PUSH_SA_EMAIL || emailVerified !== true) {
+      return "oidc_email_mismatch";
+    }
+  }
+
+  return null;
+}
 
 // ─── HTTP entry point ────────────────────────────────────────────────────────
 
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== "POST") {
     return new Response("Method Not Allowed", { status: 405 });
+  }
+
+  // Authenticate the Pub/Sub push caller via OIDC BEFORE doing any work.
+  // Fail-closed: an unauthenticated request can never reach the upsert path.
+  const oidcError = await verifyPushOidc(req);
+  if (oidcError) {
+    console.warn(`google-rtdn: OIDC rejected (${oidcError})`);
+    return jsonResponse({ error: "unauthorized" }, 401);
   }
 
   let envelope: PubSubEnvelope;
@@ -67,6 +153,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const messageData = envelope.message?.data;
   if (!messageData) {
     return jsonResponse({ error: "missing_message_data" }, 400);
+  }
+
+  // Replay protection (be-10): Pub/Sub guarantees at-least-once delivery and
+  // may redeliver the same messageId. Record it once; a duplicate is acked
+  // with 200 without re-processing (idempotent). Best-effort — if the dedup
+  // store is unavailable we still process (the upsert itself is idempotent on
+  // (store, original_transaction_id)).
+  const messageId = envelope.message?.messageId;
+  if (messageId) {
+    const seen = await recordWebhookEvent("google", messageId);
+    if (seen === "duplicate") {
+      return jsonResponse({ ok: true, reason: "duplicate" }, 200);
+    }
   }
 
   // Pub/Sub push delivers the payload as base64; decode + parse.
@@ -134,8 +233,16 @@ async function handleSubscription(
       "google-rtdn: failed to fetch SubscriptionPurchaseV2",
       err,
     );
-    // We still upsert what we know from the notification — better partial
-    // state than dropping the event entirely. Pub/Sub won't retry on 2xx.
+    // FAIL-CLOSED: without the authoritative SubscriptionPurchaseV2 we cannot
+    // trust the notification type alone to grant entitlement (the old fallback
+    // defaulted to `active`, letting a forged/replayed event mint a paid row).
+    // Return 500 so Pub/Sub retries later when the API is reachable again —
+    // we never upsert an unverified `active` state.
+    return jsonResponse({ error: "purchase_verification_failed" }, 500);
+  }
+
+  if (!purchase) {
+    return jsonResponse({ error: "purchase_verification_failed" }, 500);
   }
 
   const row = buildSubscriptionRow(n, purchase);
@@ -444,6 +551,37 @@ interface PubSubEnvelope {
     attributes?: Record<string, string>;
   };
   subscription?: string;
+}
+
+/**
+ * Record a webhook event id for replay protection. Returns:
+ *   - "new"        → first time we see this id (proceed)
+ *   - "duplicate"  → already processed (caller should ack & skip)
+ *   - "unknown"    → dedup store unavailable (caller proceeds; upsert is
+ *                    idempotent anyway)
+ *
+ * Relies on the `public.webhook_events` table (unique on store+event_id).
+ */
+async function recordWebhookEvent(
+  store: string,
+  eventId: string,
+): Promise<"new" | "duplicate" | "unknown"> {
+  try {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+    });
+    const { error } = await supabase
+      .from("webhook_events")
+      .insert({ store, event_id: eventId });
+    if (!error) return "new";
+    // 23505 = unique_violation → already seen.
+    if ((error as { code?: string }).code === "23505") return "duplicate";
+    console.warn("google-rtdn: webhook_events insert warning", error.message);
+    return "unknown";
+  } catch (err) {
+    console.warn("google-rtdn: webhook_events store unavailable", err);
+    return "unknown";
+  }
 }
 
 function jsonResponse(body: unknown, status: number): Response {

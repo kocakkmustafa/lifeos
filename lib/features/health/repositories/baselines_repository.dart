@@ -4,8 +4,13 @@ import 'package:lifeos/features/health/models/health_score_models.dart';
 class BaselinesRepository {
   static const String _boxName = 'health_baselines_rolling';
 
-  // Initialize box if not already handled by HiveService using generic approach
-  // We assume HiveService handles box opening generally, but for specific logic:
+  // This box holds raw biometrics (HRV/RMSSD, resting HR, sleep, steps history)
+  // and is registered as a sensitive ENCRYPTED box in HiveService — it is
+  // pre-opened (with the AES cipher) in HiveService._openAllBoxes() as an
+  // untyped Box<dynamic>. In normal app flow the guard below sees it already
+  // open and returns that cached encrypted instance. The fallback openBox is a
+  // safety net for isolated/test contexts where HiveService did not run; keep
+  // it untyped (Box<dynamic>) to match the registered type.
   Future<Box> _getBox() async {
     if (!Hive.isBoxOpen(_boxName)) {
       await Hive.openBox(_boxName);

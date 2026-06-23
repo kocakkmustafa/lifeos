@@ -1989,9 +1989,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthBloodworkTopBarLabel => 'Health · Biology · Bloodwork';
 
   @override
-  String get healthLastBloodworkMeta => 'LATEST PANEL · 14 FEBRUARY · PANEL 3';
-
-  @override
   String get healthAllMarkersTitle => 'All markers.';
 
   @override
@@ -9796,4 +9793,447 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthAnalyticsEmpty =>
       'Not enough health data yet for analytics. As you start logging your activity, sleep, and nutrition, personalized insights will appear here.';
+
+  @override
+  String get genericError => 'Something went wrong. Please try again.';
+
+  @override
+  String get paywallUpgradeCta => 'Upgrade';
+
+  @override
+  String paywallFeaturePremiumLabel(String label) {
+    return '$label · Premium';
+  }
+
+  @override
+  String get paywallLabelMonthlySummary => 'Monthly Summary';
+
+  @override
+  String get paywallLabelHealthAnalytics => 'Health Analytics';
+
+  @override
+  String get paywallLabelEducationAnalytics => 'Education Analytics';
+
+  @override
+  String unitMinutesShort(String value) {
+    return '$value min';
+  }
+
+  @override
+  String get unitHourShort => 'h';
+
+  @override
+  String unitMinutesRange(String logged, String target) {
+    return '$logged / $target min';
+  }
+
+  @override
+  String unitDaysShort(String value) {
+    return '$value d';
+  }
+
+  @override
+  String unitHoursMinutesShort(String hours, String minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String get routineTypeAvoidLabel => 'Quit';
+
+  @override
+  String get bloodCategoryHematology => 'Hematology';
+
+  @override
+  String get bloodCategoryMetabolic => 'Metabolic';
+
+  @override
+  String get bloodCategoryLipid => 'Lipid';
+
+  @override
+  String get bloodCategoryLiver => 'Liver';
+
+  @override
+  String get bloodCategoryKidney => 'Kidney';
+
+  @override
+  String get bloodCategoryThyroid => 'Thyroid';
+
+  @override
+  String get bloodCategoryHormone => 'Hormone';
+
+  @override
+  String get bloodCategoryVitamin => 'Vitamin';
+
+  @override
+  String get bloodCategoryMineral => 'Mineral';
+
+  @override
+  String get bloodCategoryInflammation => 'Inflammation';
+
+  @override
+  String get bloodCategoryCardiac => 'Cardiac';
+
+  @override
+  String get meditationLevelBeginner => 'Beginner';
+
+  @override
+  String get meditationLevelIntermediate => 'Intermediate';
+
+  @override
+  String get meditationLevelAdvanced => 'Advanced';
+
+  @override
+  String get meditationProg1Title => '7-Day Mindfulness';
+
+  @override
+  String get meditationProg1Style => 'Mindfulness';
+
+  @override
+  String get meditationProg1Duration => '7 days × 10 min';
+
+  @override
+  String get meditationProg1Desc =>
+      'Returning to the breath, body scan, noticing the present moment.';
+
+  @override
+  String get meditationProg1S1 => 'Day 1 — Just breathing (10 min)';
+
+  @override
+  String get meditationProg1S2 => 'Day 2 — Body scan (10 min)';
+
+  @override
+  String get meditationProg1S3 => 'Day 3 — Observing thoughts (12 min)';
+
+  @override
+  String get meditationProg1S4 => 'Day 4 — Sound awareness (10 min)';
+
+  @override
+  String get meditationProg1S5 => 'Day 5 — Walking meditation (15 min)';
+
+  @override
+  String get meditationProg1S6 => 'Day 6 — Open awareness (15 min)';
+
+  @override
+  String get meditationProg1S7 => 'Day 7 — Gratitude + intention (12 min)';
+
+  @override
+  String get meditationProg2Title => 'Metta (Loving-Kindness)';
+
+  @override
+  String get meditationProg2Style => 'Loving-Kindness';
+
+  @override
+  String get meditationProg2Duration => '14 days × 12 min';
+
+  @override
+  String get meditationProg2Desc =>
+      'Sending compassion first to yourself, then to loved ones, then to everyone.';
+
+  @override
+  String get meditationProg2S1 => 'Week 1 — Love for yourself';
+
+  @override
+  String get meditationProg2S2 =>
+      'Week 2 — To loved ones, strangers, and everyone';
+
+  @override
+  String get meditationProg3Title => 'Breathwork Program';
+
+  @override
+  String get meditationProg3Style => 'Pranayama';
+
+  @override
+  String get meditationProg3Duration => '21 days × 15 min';
+
+  @override
+  String get meditationProg3Desc =>
+      '4-7-8, box breathing, and alternate-nostril techniques.';
+
+  @override
+  String get meditationProg3S1 => 'Week 1 — 4-7-8 breathing';
+
+  @override
+  String get meditationProg3S2 => 'Week 2 — Box breathing (4-4-4-4)';
+
+  @override
+  String get meditationProg3S3 => 'Week 3 — Nadi Shodhana (alternate nostril)';
+
+  @override
+  String get meditationProg4Title => 'Sleep Meditation';
+
+  @override
+  String get meditationProg4Style => 'Yoga Nidra';
+
+  @override
+  String get meditationProg4Duration => 'Flexible × 20 min';
+
+  @override
+  String get meditationProg4Desc =>
+      'Full-body relaxation in bed, drifting into sleep.';
+
+  @override
+  String get meditationProg4S1 => 'Body scan (20 min)';
+
+  @override
+  String get meditationProg4S2 => 'Yoga Nidra rotation (20 min)';
+
+  @override
+  String get meditationProg4S3 => 'Counting + breath (15 min)';
+
+  @override
+  String get meditationProg5Title => 'Focus Building';
+
+  @override
+  String get meditationProg5Style => 'Concentration';
+
+  @override
+  String get meditationProg5Duration => '30 days × 12 min';
+
+  @override
+  String get meditationProg5Desc =>
+      'Single-pointed focus and sustained attention.';
+
+  @override
+  String get meditationProg5S1 => 'Week 1 — Candle-flame gazing';
+
+  @override
+  String get meditationProg5S2 => 'Week 2 — Mantra repetition';
+
+  @override
+  String get meditationProg5S3 => 'Week 3 — Counting (1-10)';
+
+  @override
+  String get meditationProg5S4 => 'Week 4 — Open attention';
+
+  @override
+  String get meditationProg6Title => 'Vipassana (Insight)';
+
+  @override
+  String get meditationProg6Style => 'Insight';
+
+  @override
+  String get meditationProg6Duration => '60 days × 30 min';
+
+  @override
+  String get meditationProg6Desc =>
+      'Observing the impermanent nature of thoughts and feelings.';
+
+  @override
+  String get meditationProg6S1 => 'Month 1 — Anapana (breath awareness)';
+
+  @override
+  String get meditationProg6S2 => 'Month 2 — Vipassana (body sensation)';
+
+  @override
+  String legalLastUpdated(String date) {
+    return 'Last updated: $date';
+  }
+
+  @override
+  String get legalPrivacyTitle => 'Privacy Policy';
+
+  @override
+  String get legalPrivacyUpdatedDate => '14 May 2026';
+
+  @override
+  String get legalPrivacyContact =>
+      'For data deletion, portability, or objection requests: privacy@yulalab.com — answered within 30 days under GDPR/KVKK.';
+
+  @override
+  String get legalPrivacyS1Heading => '1. Data we collect';
+
+  @override
+  String get legalPrivacyS1P1 =>
+      'LifeOS processes your health, finance, education, and life data on your device. If you create an account, your email and a hash of your password are stored in Supabase.';
+
+  @override
+  String get legalPrivacyS1P2 => 'Data that may be collected:';
+
+  @override
+  String get legalPrivacyS1P3 => '• Account: email, hashed password';
+
+  @override
+  String get legalPrivacyS1P4 =>
+      '• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Google Fit)';
+
+  @override
+  String get legalPrivacyS1P5 =>
+      '• Finance: transaction, budget, goal, and subscription records';
+
+  @override
+  String get legalPrivacyS1P6 => '• Life: habits, journal, gratitude, vision';
+
+  @override
+  String get legalPrivacyS1P7 =>
+      '• Usage: session durations, crash reports (Sentry, opt-out available)';
+
+  @override
+  String get legalPrivacyS1P8 =>
+      '• AI: all AI analysis runs on-device — cloud AI is disabled in this version, and your questions and journals never leave the device';
+
+  @override
+  String get legalPrivacyS2Heading => '2. Data storage';
+
+  @override
+  String get legalPrivacyS2P1 =>
+      'All your health and finance data is stored encrypted with AES-256 on the device (SQLCipher + Hive). Cloud synchronization is optional.';
+
+  @override
+  String get legalPrivacyS2P2 =>
+      'When you enable cloud sync, data is protected on Supabase (EU servers) with Row Level Security policies — no other user can access your data.';
+
+  @override
+  String get legalPrivacyS3Heading => '3. Third-party services';
+
+  @override
+  String get legalPrivacyS3P1 =>
+      '• Supabase (auth + sync): EU/Germany region, GDPR compliant.';
+
+  @override
+  String get legalPrivacyS3P2 =>
+      '• Cloud AI: disabled at build level in this version — the AI assistant and mentor run on an on-device model (Gemma).';
+
+  @override
+  String get legalPrivacyS3P3 =>
+      '• Sentry: crash tracking (contains no personal data, can be opted out).';
+
+  @override
+  String get legalPrivacyS3P4 =>
+      '• Apple App Store / Google Play Billing: subscription management.';
+
+  @override
+  String get legalPrivacyS3P5 =>
+      '• Apple Health / Google Fit: read only with your permission.';
+
+  @override
+  String get legalPrivacyS4Heading => '4. AI data usage';
+
+  @override
+  String get legalPrivacyS4P1 =>
+      'AI analysis runs on an on-device model (Gemma); your journals and questions never leave the device. Cloud AI is disabled in this version — if enabled in the future, your separate and explicit consent will be requested before any data is sent. Your data is NEVER used for AI training. To turn AI off completely: Me → Privacy → Disable AI.';
+
+  @override
+  String get legalPrivacyS5Heading => '5. Your GDPR / KVKK rights';
+
+  @override
+  String get legalPrivacyS5P1 =>
+      'Under GDPR and KVKK you have the following rights:';
+
+  @override
+  String get legalPrivacyS5P2 =>
+      '• Access your data and request a copy (Me → Export)';
+
+  @override
+  String get legalPrivacyS5P3 => '• Correct your data';
+
+  @override
+  String get legalPrivacyS5P4 =>
+      '• Delete your account and all your data (Me → Delete account)';
+
+  @override
+  String get legalPrivacyS5P5 => '• Object to processing';
+
+  @override
+  String get legalPrivacyS5P6 =>
+      '• Port your data to another service (JSON export)';
+
+  @override
+  String get legalPrivacyS6Heading => '6. Children\'s privacy';
+
+  @override
+  String get legalPrivacyS6P1 =>
+      'LifeOS is not intended for users under 13. Parental consent is recommended for use between ages 13 and 18.';
+
+  @override
+  String get legalPrivacyS7Heading => '7. Changes';
+
+  @override
+  String get legalPrivacyS7P1 =>
+      'When this policy changes, we will send an in-app notification. For significant changes, we will request your consent again.';
+
+  @override
+  String get legalTermsTitle => 'Terms of Service';
+
+  @override
+  String get legalTermsUpdatedDate => '14 May 2026';
+
+  @override
+  String get legalTermsContact =>
+      'For legal questions and complaints: legal@yulalab.com';
+
+  @override
+  String get legalTermsS1Heading => '1. Service description';
+
+  @override
+  String get legalTermsS1P1 =>
+      'LifeOS is a personal life operating system that helps you track your health, finance, education, life, and vehicle data in a single app. It is for informational purposes only — it is NOT medical, financial, or legal advice.';
+
+  @override
+  String get legalTermsS2Heading => '2. Account responsibility';
+
+  @override
+  String get legalTermsS2P1 =>
+      'Your account security is your responsibility. You keep your password confidential. Notify us as soon as possible if your account is used without authorization.';
+
+  @override
+  String get legalTermsS3Heading => '3. Subscriptions and fees';
+
+  @override
+  String get legalTermsS3P1 =>
+      'LifeOS core features are free. Plus / Pro subscriptions are charged monthly or annually.';
+
+  @override
+  String get legalTermsS3P2 =>
+      'Subscriptions renew automatically through your App Store / Google Play account. Unless you cancel at least 24 hours before renewal, you will be charged for the next period.';
+
+  @override
+  String get legalTermsS3P3 =>
+      'Cancellation: you can cancel anytime via App Store → Settings → Subscriptions or Google Play → Subscriptions.';
+
+  @override
+  String get legalTermsS4Heading => '4. Prohibited uses';
+
+  @override
+  String get legalTermsS4P1 => 'Using LifeOS for the following is prohibited:';
+
+  @override
+  String get legalTermsS4P2 => '• Illegal activities';
+
+  @override
+  String get legalTermsS4P3 => '• Unauthorized access to other users\' data';
+
+  @override
+  String get legalTermsS4P4 => '• Reverse engineering of the service';
+
+  @override
+  String get legalTermsS4P5 =>
+      '• Spam, fake account creation, automated data scraping';
+
+  @override
+  String get legalTermsS5Heading => '5. Medical / financial disclaimer';
+
+  @override
+  String get legalTermsS5P1 =>
+      'LifeOS health suggestions and AI insights are for informational purposes only. Consult your doctor for medical conditions and a financial advisor for financial decisions.';
+
+  @override
+  String get legalTermsS6Heading => '6. Limitation of liability';
+
+  @override
+  String get legalTermsS6P1 =>
+      'LifeOS is provided \"as is\". It is not guaranteed to operate uninterrupted or error-free. We accept no liability for data loss or direct or indirect damages — regular backups are recommended.';
+
+  @override
+  String get legalTermsS7Heading => '7. Termination';
+
+  @override
+  String get legalTermsS7P1 =>
+      'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Me → Delete account).';
+
+  @override
+  String get legalTermsS8Heading => '8. Governing law';
+
+  @override
+  String get legalTermsS8P1 =>
+      'These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.';
 }

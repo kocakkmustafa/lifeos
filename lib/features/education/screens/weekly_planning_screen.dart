@@ -67,7 +67,7 @@ class _WeeklyPlanningScreenState extends ConsumerState<WeeklyPlanningScreen> {
                   borderRadius:
                       BorderRadius.circular(LifeTokens.radiusInput),
                 ),
-                suffixText: 'sa',
+                suffixText: AppLocalizations.of(context)!.unitHourShort,
               ),
             ),
             const SizedBox(height: LifeTokens.space5),
